@@ -4,8 +4,10 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import requests
 
-ISSUER_EXPECTED='https://www.aidexacore.org.tr/auth/realms/aidexa'
-CLIENT_EXPECTED='aidexa-portal'
+import envconfig
+ISSUER_EXPECTED=envconfig.oidc_issuer()
+CLIENT_EXPECTED=envconfig.oidc_client_id()
+PUBLIC_ORIGIN=envconfig.public_origin()
 class IdentityUnavailable(Exception): pass
 
 def check_claims(data, subject, now=None):
@@ -49,7 +51,7 @@ CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' dat
 def headers(path):
     return {'Cache-Control':'no-store, private','Pragma':'no-cache','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':CSP}
 
-def same_origin(origin):return origin=='https://www.aidexacore.org.tr'
+def same_origin(origin):return origin==PUBLIC_ORIGIN
 
 def valid_csrf(expected, supplied):
     if not isinstance(expected,str) or not isinstance(supplied,str):return False

@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 jobs:
-  acceptance:
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -14,3 +14,15 @@ jobs:
         run: |
           mkdir -p /tmp/pybin && ln -sf "$(which python3)" /tmp/pybin/python
           PATH=/tmp/pybin:$PATH bash acceptance/run-postgres.sh
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build browser test image
+        run: docker build -t aidexa-acceptance-browser:local -f acceptance/Dockerfile.browser .
+      - name: Browser tests
+        run: |
+          for f in tests/browser/*_browser.py; do
+            echo "== $f"
+            docker run --rm --shm-size=1g -v "$PWD:/src" -w /src aidexa-acceptance-browser:local python "$f"
+          done

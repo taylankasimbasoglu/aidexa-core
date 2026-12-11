@@ -72,6 +72,20 @@ class Keycloak:
             out.extend(page)
             if len(page)<100:return out
         raise UpstreamError('Yönetilen kullanıcı sınırı aşıldı.')
+    def subject_exists(self,target):
+        """Exact subject lookup for the personnel module. True only if the Keycloak user id equals target,
+        the account is a normal (non service/federated) user and a member of the managed group.
+        Unknown id or malformed id -> False. Upstream failure -> UpstreamError (caller must deny)."""
+        try:target=uid(target)
+        except Rejected:return False
+        try:user=self.call('/users/'+target)
+        except UpstreamError as exc:
+            from urllib.error import HTTPError
+            if isinstance(exc.__cause__,HTTPError) and exc.__cause__.code==404:return False
+            raise
+        if not isinstance(user,dict) or user.get('id')!=target or user.get('serviceAccountClientId') or user.get('federationLink'):return False
+        groups=self.call('/users/'+target+'/groups')
+        return isinstance(groups,list) and any(isinstance(g,dict) and g.get('id')==self.group for g in groups)
     def safe_target(self,target,actor):
         target=uid(target)
         if target==actor:raise Rejected('Kendi yönetici hesabınız değiştirilemez.')

@@ -1,0 +1,129 @@
+"""Personnel module mount into the portal: feature flag, landing redirect, subject directory deny."""
+import importlib.util, json, os, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PORTAL = ROOT / 'portal'
+NEEDED = ('flask', 'flask_session', 'authlib', 'cachelib', 'requests', 'psycopg')
+MISSING = [m for m in NEEDED if importlib.util.find_spec(m) is None]
+
+ENV = {
+    'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa',
+    'OIDC_CLIENT_ID': 'aidexa-portal',
+    'OIDC_CLIENT_SECRET': 'test-secret-not-real',
+    'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula',
+    'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/',
+    'PORTAL_SECRET_KEY': 'k' * 40,
+}
+
+PROBE = r'''
+import sys, tempfile, json
+import cachelib.file as cf
+_orig = cf.FileSystemCache
+cf.FileSystemCache = lambda cache_dir, **kw: _orig(tempfile.mkdtemp(), **kw)
+sys.path[:0] = [sys.argv[1], sys.argv[2]]
+import wsgi_secure
+app = wsgi_secure.app
+c = app.test_client()
+B = 'https://www.aidexacore.org.tr'
+with c.session_transaction(base_url=B) as s:
+    s['sub'] = 'u1'; s['access_token'] = 't'; s['csrf'] = 'c' * 32
+r = c.get('/giris',base_url=B)
+people = c.get('/panel/people-v1/me/home-ui',base_url=B)
+print(json.dumps({'mounted': bool(app.extensions.get('aidexa_people_v1')), 'landing': r.headers.get('Location'), 'people_status': people.status_code}))
+'''
+
+
+def probe(extra):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
+    env.update(ENV); env.update(extra)
+    out = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL)], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
+    if out.returncode != 0:
+        raise AssertionError(out.stderr[-1500:])
+    return json.loads(out.stdout.strip().splitlines()[-1]), out
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class WsgiMountTests(unittest.TestCase):
+    def test_not_mounted_without_dsn(self):
+        r, _ = probe({})
+        self.assertFalse(r['mounted'])
+        self.assertEqual(r['landing'], '/panel')
+        self.assertEqual(r['people_status'], 404)
+
+    def test_empty_dsn_is_not_mounted(self):
+        r, _ = probe({'AIDEXA_PEOPLE_DSN': ''})
+        self.assertFalse(r['mounted']); self.assertEqual(r['landing'], '/panel')
+
+    def test_mounted_with_dsn_and_landing_switches(self):
+        dsn = 'postgresql://runtime:SECRETPW@127.0.0.1:1/none'
+        r, out = probe({'AIDEXA_PEOPLE_DSN': dsn, 'AIDEXA_ADMIN_ACR': 'aidexa-mfa'})
+        self.assertTrue(r['mounted'])
+        self.assertEqual(r['landing'], '/panel/people-v1/me/home-ui')
+        self.assertNotIn('SECRETPW', out.stdout + out.stderr)
+
+    def test_dsn_without_acr_fails_closed(self):
+        with self.assertRaises(AssertionError) as cm:
+            probe({'AIDEXA_PEOPLE_DSN': 'postgresql://u:SECRETPW@h/d'})
+        self.assertNotIn('SECRETPW', str(cm.exception))
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class SubjectExistsTests(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(PORTAL))
+        self.addCleanup(sys.path.remove, str(PORTAL))
+        import people_mount
+        self.pm = people_mount
+
+    def test_denies_without_directory(self):
+        self.assertIs(self.pm.make_subject_exists(None)('abc'), False)
+
+    def test_denies_non_true_values(self):
+        class D:
+            def subject_exists(self, s): return 'yes'
+        self.assertIs(self.pm.make_subject_exists(D())('abc'), False)
+
+    def test_exact_true_passes(self):
+        class D:
+            def subject_exists(self, s): return s == 'abc'
+        f = self.pm.make_subject_exists(D())
+        self.assertIs(f('abc'), True); self.assertIs(f('abcd'), False)
+
+    def test_upstream_error_never_true(self):
+        class D:
+            def subject_exists(self, s): raise RuntimeError('down')
+        with self.assertRaises(RuntimeError):
+            self.pm.make_subject_exists(D())('abc')
+
+    def test_keycloak_lookup(self):
+        import admin_backend as ab
+        k = ab.Keycloak.__new__(ab.Keycloak); k.group = 'G1'
+        calls = []
+        def call(path, *a, **kw):
+            calls.append(path)
+            if path.endswith('/groups'): return [{'id': 'G1'}]
+            return {'id': 'u-1'}
+        k.call = call
+        self.assertTrue(k.subject_exists('u-1'))
+        k.call = lambda p, *a, **kw: {'id': 'other'}
+        self.assertFalse(k.subject_exists('u-1'))
+        k.call = lambda p, *a, **kw: [{'id': 'X'}] if p.endswith('/groups') else {'id': 'u-1'}
+        self.assertFalse(k.subject_exists('u-1'))
+        k.call = lambda p, *a, **kw: {'id': 'u-1', 'serviceAccountClientId': 'svc'}
+        self.assertFalse(k.subject_exists('u-1'))
+        self.assertFalse(k.subject_exists('../x'))
+        def boom(p, *a, **kw): raise ab.UpstreamError('x')
+        k.call = boom
+        with self.assertRaises(ab.UpstreamError): k.subject_exists('u-1')
+        def notfound(p, *a, **kw):
+            from urllib.error import HTTPError
+            try: raise HTTPError('u', 404, 'nf', {}, None)
+            except HTTPError as e:
+                raise ab.UpstreamError('x') from e
+        k.call = notfound
+        self.assertFalse(k.subject_exists('u-1'))
+
+
+if __name__ == '__main__':
+    unittest.main()

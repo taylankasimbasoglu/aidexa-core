@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIDEXA | Kurumsal Uygulama Platformu</title>
+<link rel="icon" href="/favicon.ico?v=1.0.2" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=1.0.2">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=1.0.2">
+<link rel="stylesheet" href="/portal.css">
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img class="logo" src="/aidexa-logo.png?v=1.0.2" alt="AIDEXA CORE">
+    <div>
+      <strong>AIDEXA</strong>
+      <small>Kurumsal Uygulama Platformu</small>
+    </div>
+  </div>
+
+  {% if name %}
+  <div class="account">
+    <span>{{ name }}</span>
+    <form method="post" action="/cikis">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit">Çıkış Yap</button>
+    </form>
+  </div>
+  {% endif %}
+</header>
+
+<main>
+
+{% if view == "login" %}
+
+<section class="login">
+  <svg viewBox="0 0 24 24" class="login-icon"
+       fill="none" stroke="currentColor"
+       stroke-width="1.7" aria-hidden="true">
+    <path d="M12 2l9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6z"/>
+    <path d="M8 12l3 3 5-6"/>
+  </svg>
+
+  <div class="eyebrow">MERKEZİ ERİŞİM SİSTEMİ</div>
+  <h1>Kurumsal çalışma alanınız</h1>
+
+  <p>Tek kullanıcı hesabınızla yetkili olduğunuz
+     AIDEXA yazılımlarına erişin.</p>
+
+  <a class="primary" href="/giris/baslat">
+     Güvenli Giriş Yap
+  </a>
+
+  <small>OpenID Connect · Güvenli HTTPS bağlantısı</small>
+</section>
+
+{% elif view == "panel" %}
+
+<section class="intro">
+  <div>
+    <div class="eyebrow">KURUMSAL ÇALIŞMA ALANI</div>
+    <h1>Uygulama Merkezi</h1>
+    <p>Yetkiniz bulunan çalışma alanları</p>
+  </div>
+  <div class="counter">
+    <strong>{{ count }}</strong>
+    <span>Yetkili uygulama</span>
+  </div>
+</section>
+
+<div class="categories">
+
+{% for group in groups %}
+
+<details class="category">
+
+  <summary>
+    <div class="icon">
+      <svg viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.5"
+           stroke-linecap="round" stroke-linejoin="round"
+           aria-hidden="true">
+        <path d="{{ group.icon }}"/>
+      </svg>
+    </div>
+
+    <h2>{{ group.name }}</h2>
+
+    <span class="category-count">
+       {{ group.projects|length }} uygulama
+    </span>
+  </summary>
+
+  <div class="projects">
+
+  {% for project in group.projects %}
+
+    <article class="project">
+      <small>MOD-{{ project.code }}</small>
+      <h3>{{ project.name }}</h3>
+      <span class="route">{{ project.route }}</span>
+      <span class="status">Henüz yayımlanmadı</span>
+    </article>
+
+  {% endfor %}
+
+  </div>
+</details>
+
+{% else %}
+
+<p>Henüz hesabınıza uygulama erişim yetkisi verilmemiştir.</p>
+
+{% endfor %}
+
+</div>
+
+{% elif view == "denied" %}
+
+<section class="login">
+  <h1>Erişim yetkiniz bulunmuyor</h1>
+  <p>Portal erişimi için sistem yöneticinizle iletişime geçiniz.</p>
+</section>
+
+{% else %}
+
+<section class="login">
+  <h1>İşlem tamamlanamadı</h1>
+  <p>{{ message }}</p>
+  <a class="primary" href="/giris">Giriş ekranına dön</a>
+</section>
+
+{% endif %}
+
+</main>
+
+<footer>
+  AIDEXA · Kurumsal Uygulama Platformu · v1.1.0
+</footer>
+
+</body>
+</html>

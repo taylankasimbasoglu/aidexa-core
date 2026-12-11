@@ -17,7 +17,7 @@ class AudienceTests(unittest.TestCase):
         with self.assertRaises(Invalid): validate(dict(self.d,kind='religious_holiday',audience_subject='staff-1'))
     def test_snapshot_query_scoped(self):
         store=MagicMock(); c=store.tx.return_value.__enter__.return_value
-        c.execute.return_value.fetchall.side_effect=[[],[]]
+        c.execute.return_value.fetchall.side_effect=[[],[],[],[]]
         CalendarService(store).snapshot(date(2026,12,10),sub='staff-1')
         sql,args=c.execute.call_args_list[0].args
         self.assertIn("p.account_type='staff'",sql)

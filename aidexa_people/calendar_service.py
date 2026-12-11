@@ -41,9 +41,10 @@ def validate(d):
 
 class CalendarService:
     def __init__(self,store):self.store=store
-    def snapshot(self,now=None,sub=None):
+    def snapshot(self,now=None,sub=None,c=None):
+        from contextlib import nullcontext
         now=now or today(); end=date(now.year+1,12,31)
-        with self.store.tx() as c:
+        with (nullcontext(c) if c is not None else self.store.tx()) as c:
             rows=c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE active AND ends >= %s AND starts <= %s AND ( (audience_subject IS NULL AND audience_unit IS NULL AND cardinality(audience_subjects)=0 AND cardinality(audience_units)=0) OR EXISTS (SELECT 1 FROM aidexa_people.person p WHERE p.subject=%s AND p.active AND p.account_type=\'staff\' AND (p.subject=audience_subject OR p.unit_id=audience_unit OR p.subject=ANY(audience_subjects) OR p.unit_id=ANY(audience_units) OR (include_descendants AND EXISTS (WITH RECURSIVE ancestors AS (SELECT id,parent_id FROM aidexa_people.units WHERE id=p.unit_id AND active UNION SELECT u.id,u.parent_id FROM aidexa_people.units u JOIN ancestors a ON u.id=a.parent_id WHERE u.active) SELECT 1 FROM ancestors WHERE id=ANY(audience_units)))))) ORDER BY starts,id',(now,end,sub)).fetchall()
             rows=[{k:v for k,v in r.items() if k not in ('audience_subject','audience_unit','audience_subjects','audience_units','include_descendants')} for r in rows]
             bundles=c.execute('SELECT year,source,ramadan,sacrifice FROM aidexa_people.calendar_review WHERE withdrawn_at IS NULL AND year BETWEEN %s AND %s',(now.year-1,now.year+2)).fetchall()

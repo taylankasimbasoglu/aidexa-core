@@ -1,0 +1,147 @@
+import json, hashlib, time, math, threading, os
+from pathlib import Path
+from urllib.request import urlopen, Request
+from urllib.parse import urlencode, urlsplit
+from urllib.request import build_opener, HTTPRedirectHandler
+from datetime import datetime
+from zoneinfo import ZoneInfo
+ROOT=Path(__file__).resolve().parent
+CATALOG=json.loads((ROOT/'catalog.json').read_text())
+assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
+
+def portal_context(session, roles, publication=None):
+    name = session.get("name")
+    name = " ".join(name.split())[:200] if isinstance(name, str) else ""
+    roles = set(roles or ())
+    states = publication or {}
+    catalog = []
+    # Visibility is not authorization. Never send workspace/features of locked apps.
+    if 'portal-access' in roles:
+        for group in CATALOG:
+            apps = []
+            for a in group['apps']:
+                granted = 'access-' + a['slug'] in roles
+                visible = dict(a) if granted else {k: a[k] for k in (
+                    'slug', 'id', 'title', 'short', 'description', 'icon', 'code', 'asset')}
+                visible['access_granted'] = granted
+                state = states.get(a['slug'], 'unpublished')
+                visible['publication_state'] = state if state in ('in_development', 'review_ready') else 'unpublished'
+                apps.append(visible)
+            catalog.append({**group, 'apps': apps, 'access_granted': any(a['access_granted'] for a in apps)})
+    return dict(name=name or "Kullanıcı", preference_key=hashlib.sha256(str(session["sub"]).encode()).hexdigest(), csrf=session["csrf"], catalog=catalog, app_count=sum(a['access_granted'] for g in catalog for a in g['apps']), catalog_count=sum(len(g['apps']) for g in catalog))
+
+def allowed_catalog(roles):
+    if 'portal-access' not in roles: return []
+    return [{**g,'apps':apps} for g in CATALOG if (apps:=[a for a in g['apps'] if 'access-'+a['slug'] in roles])]
+
+def route_status(roles, group=None, app_id=None):
+    """HTTP decision for protected portal/module/preview routes. No I/O."""
+    if roles is None: return 302
+    if 'portal-access' not in roles: return 403
+    permitted=allowed_catalog(roles)
+    if group is not None:
+        if not any(g['id']==group for g in CATALOG):return 404
+        if not any(g['id']==group for g in permitted):return 403
+    if app_id is not None:
+        if not any(a['id']==app_id for g in CATALOG for a in g['apps']):return 404
+        if not any(a['id']==app_id for g in permitted for a in g['apps']):return 403
+    return 200
+
+def condition(code):
+    if code==0: return 'Açık'
+    if code in (1,2): return 'Parçalı bulutlu'
+    if code==3: return 'Bulutlu'
+    if code in (45,48): return 'Sisli'
+    if code in (51,53,55,56,57): return 'Çisenti'
+    if code in (61,63,65,66,67,80,81,82): return 'Yağmurlu'
+    if code in (71,73,75,77,85,86): return 'Karlı'
+    if code in (95,96,99): return 'Gök gürültülü'
+    return 'Durum bilgisi yok'
+
+class Weather:
+    def __init__(self,fetch=None):
+        self.fetch=fetch or self.remote;self.lock=threading.Lock();self.value=None;self.until=0
+    @staticmethod
+    def remote():
+        endpoint=os.environ.get('AIDEXA_WEATHER_ENDPOINT','')
+        u=urlsplit(endpoint)
+        if u.scheme!='https' or u.hostname not in {'api.open-meteo.com','customer-api.open-meteo.com'} or u.path!='/v1/forecast' or u.username or u.password or u.port not in (None,443) or u.query or u.fragment:
+            raise ValueError('Weather endpoint not configured or invalid')
+        params={'latitude':36.8969,'longitude':30.7133,'current':'temperature_2m,weather_code,is_day','timezone':'Europe/Istanbul','temperature_unit':'celsius'}
+        if u.hostname=='customer-api.open-meteo.com':
+            key=os.environ.get('AIDEXA_WEATHER_API_KEY')
+            if not key:raise ValueError('Weather API key missing')
+            params['apikey']=key
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self,*args,**kwargs):return None
+        with build_opener(NoRedirect()).open(Request(endpoint+'?'+urlencode(params),headers={'Accept':'application/json'}),timeout=5) as r:
+            raw=r.read(131073)
+            if len(raw)>131072:raise ValueError('Weather response too large')
+            return json.loads(raw)
+    def get(self):
+        with self.lock:
+            now=time.monotonic()
+            if self.value is not None and now<self.until:return self.value
+            try:
+                data=self.fetch()['current'];temp=data['temperature_2m'];code=data['weather_code']
+                if type(temp) not in (int,float) or not math.isfinite(temp) or not -80<temp<80 or type(code) is not int or data['is_day'] not in (0,1):raise ValueError('Invalid weather values')
+                observed=datetime.fromisoformat(data['time'])
+                if observed.tzinfo is None:observed=observed.replace(tzinfo=ZoneInfo('Europe/Istanbul'))
+                if abs((datetime.now(ZoneInfo('Europe/Istanbul'))-observed).total_seconds())>7200:raise ValueError('Stale weather')
+                self.value={'available':True,'temperature':temp,'description':condition(code),'observed_at':str(data['time']),'is_day':bool(data['is_day'])};self.until=now+600
+            except Exception:
+                self.value={'available':False};self.until=now+60
+            return self.value
+
+def register(app,verified_roles,publication=None,admin_enabled=False):
+    from flask import session, abort, redirect, jsonify, send_from_directory, make_response
+    weather=Weather()
+    def access():
+        if not session.get('sub') or not session.get('access_token'):return None
+        try: roles=verified_roles()
+        except Exception:abort(503)
+        if roles is None:session.clear();return None
+        if 'portal-access' not in roles:abort(403)
+        return set(roles)
+    def protected(response):
+        response=make_response(response);response.headers['Cache-Control']='no-store';return response
+    def route_page(group=None, app_id=None):
+        status=route_status(access(), group=group, app_id=app_id)
+        if status==302:return redirect('/giris')
+        if status!=200:abort(status)
+        return protected(send_from_directory(ROOT,'index.html'))
+    def page(group=None):return route_page(group=group)
+    def app_page(app_id):return route_page(app_id=app_id)
+    def context():
+        roles=access()
+        if roles is None:abort(401)
+        data=portal_context(session,roles,publication() if publication else None)
+        data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
+        return protected(jsonify(data))
+    def current_weather():
+        if access() is None:abort(401)
+        return protected(jsonify(weather.get()))
+    def asset(filename):
+        target=ROOT/'assets'/filename
+        if target.suffix.lower() not in {'.svg','.png','.webp','.jpg','.jpeg','.ico','.woff2'}:abort(404)
+        if not target.resolve().is_relative_to((ROOT/'assets').resolve()) or target.is_symlink():abort(404)
+        return send_from_directory(ROOT/'assets',filename)
+    def css():return send_from_directory(ROOT,'ui.css')
+    def js():return send_from_directory(ROOT,'portal.js')
+    if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
+    # Exact unpublished application routes only. Do not replace existing endpoints.
+    existing={rule.rule for rule in app.url_map.iter_rules()}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js'} | {'/'+a['id'] for g in CATALOG for a in g['apps']}
+    conflicts=existing.intersection(planned)
+    if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
+    app.view_functions['panel']=page
+    for g in CATALOG:
+        for a in g['apps']:
+            route='/'+a['id']
+            app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
+    app.add_url_rule('/panel/<group>','portal_v127_group',page)
+    app.add_url_rule('/portal-v127/context','portal_v127_context',context)
+    app.add_url_rule('/portal-v127/weather','portal_v127_weather',current_weather)
+    app.add_url_rule('/portal-v127/assets/<path:filename>','portal_v127_asset',asset)
+    app.add_url_rule('/portal-v127/ui.css','portal_v127_css',css)
+    app.add_url_rule('/portal-v127/portal.js','portal_v127_js',js)

@@ -1,0 +1,339 @@
+import os
+import secrets
+import requests
+
+from datetime import timedelta
+from pathlib import Path
+from urllib.parse import urlencode
+
+from flask import (
+    Flask, session, request, redirect,
+    render_template, abort, send_from_directory
+)
+
+from flask_session import Session
+from cachelib.file import FileSystemCache
+from authlib.integrations.flask_client import OAuth
+
+BASE = Path(__file__).parent
+ISSUER = os.environ["OIDC_ISSUER"]
+CLIENT = os.environ["OIDC_CLIENT_ID"]
+SECRET = os.environ["OIDC_CLIENT_SECRET"]
+CALLBACK = os.environ["OIDC_REDIRECT_URI"]
+LOGOUT_URI = os.environ["OIDC_POST_LOGOUT_REDIRECT_URI"]
+
+app = Flask(
+    __name__,
+    static_folder=None,
+    template_folder=str(BASE)
+)
+
+app.config.update(
+    SECRET_KEY=os.environ["PORTAL_SECRET_KEY"],
+    TRUSTED_HOSTS=["www.aidexacore.org.tr"],
+    SESSION_TYPE="cachelib",
+    SESSION_CACHELIB=FileSystemCache(
+        cache_dir="/sessions",
+        threshold=500,
+        mode=0o600
+    ),
+    SESSION_COOKIE_NAME="__Host-aidexa-portal",
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_PATH="/",
+    SESSION_PERMANENT=True,
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
+    SESSION_REFRESH_EACH_REQUEST=False,
+    MAX_CONTENT_LENGTH=16384
+)
+
+Session(app)
+
+oauth = OAuth(app)
+
+oauth.register(
+    name="keycloak",
+    client_id=CLIENT,
+    client_secret=SECRET,
+    server_metadata_url=(
+        ISSUER + "/.well-known/openid-configuration"
+    ),
+    client_kwargs={
+        "scope": "openid profile",
+        "code_challenge_method": "S256",
+        "token_endpoint_auth_method": "client_secret_basic"
+    }
+)
+
+CATEGORIES = {
+    "01": ("Küresel Araştırma ve Kaynak Geliştirme",
+           "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M2 12h20 M12 2c-6 6-6 14 0 20 M12 2c6 6 6 14 0 20"),
+    "02": ("Proje ve Kurumsal Gelişim",
+           "M3 6h6l2 3h10v12H3z M7 13h10 M7 17h6"),
+    "03": ("Sosyal Yardım Hizmetleri",
+           "M12 21L3 12C-2 4 8 1 12 7c4-6 14-3 9 5z"),
+    "04": ("Giyim Yardımı ve Mağaza Operasyonları",
+           "M8 3l4 3 4-3 6 5-3 5-3-2v10H8V11l-3 2-3-5z"),
+    "05": ("Kurumsal Uyum, Kalite ve Denetim",
+           "M12 2l9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6z M8 12l3 3 5-6"),
+    "06": ("Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+           "M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h8"),
+    "07": ("İdari İşler ve Kurumsal Varlık Yönetimi",
+           "M3 22V8l9-6 9 6v14z M9 22v-7h6v7 M7 10h2 M15 10h2"),
+    "08": ("Afet, Acil Durum ve Sağlık Operasyonları",
+           "M5 18v-6a7 7 0 0 1 14 0v6 M3 18h18v4H3z M12 2v2 M3 5l2 2 M21 5l-2 2"),
+    "09": ("Eğitim ve Kurumsal Yetkinlik Geliştirme",
+           "M2 8l10-5 10 5-10 5z M6 10v7l6 4 6-4v-7 M22 8v9"),
+    "10": ("Mali İşler, Bağış ve Finansal Kontrol",
+           "M3 5h18v16H3z M3 10h18 M16 13h5v5h-5z")
+}
+
+PROJECTS = []
+
+for line in (BASE / "catalog.txt").read_text().splitlines():
+    code, slug, route, name = line.split("|")
+
+    PROJECTS.append({
+        "code": code,
+        "category": code[:2],
+        "name": name,
+        "route": "/" + route,
+        "role": "access-" + slug
+    })
+
+assert len(PROJECTS) == 29
+assert len({p["route"] for p in PROJECTS}) == 29
+assert len({p["role"] for p in PROJECTS}) == 29
+
+
+def page(view, **kwargs):
+    return render_template("portal.html", view=view, **kwargs)
+
+
+@app.after_request
+def security_headers(response):
+
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "no-referrer"
+
+    response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+
+    return response
+
+
+@app.get("/saglik")
+def health():
+    return {"status": "ok", "projects": len(PROJECTS)}
+
+
+@app.get("/portal.css")
+def stylesheet():
+    return send_from_directory(BASE, "portal.css")
+
+
+@app.get("/")
+@app.get("/giris")
+def login_page():
+
+    if session.get("sub"):
+        return redirect("/panel")
+
+    return redirect("/giris/baslat")
+
+
+@app.get("/giris/baslat")
+def start_login():
+
+    session.clear()
+
+    try:
+        return oauth.keycloak.authorize_redirect(
+            CALLBACK,
+            nonce=secrets.token_urlsafe(32)
+        )
+    except Exception:
+        return page(
+            "error",
+            message="Kimlik doğrulama servisine ulaşılamadı."
+        ), 503
+
+
+@app.get("/giris/dogrula")
+def callback():
+
+    if not request.args.get("code") or not request.args.get("state"):
+        return page(
+            "error",
+            message="Geçersiz giriş isteği."
+        ), 400
+
+    try:
+
+        token = oauth.keycloak.authorize_access_token()
+        user = token.get("userinfo")
+
+        if not user or not user.get("sub"):
+            raise ValueError("Missing verified identity")
+
+        if not token.get("access_token"):
+            raise ValueError("Missing access token")
+
+        session.clear()
+
+        session["sub"] = user["sub"]
+
+        session["name"] = (
+            user.get("name")
+            or user.get("preferred_username")
+            or "Kullanıcı"
+        )
+
+        session["access_token"] = token["access_token"]
+        session["csrf"] = secrets.token_urlsafe(32)
+
+        app.session_interface.regenerate(session)
+
+        return redirect("/panel")
+
+    except Exception:
+
+        session.clear()
+
+        return page(
+            "error",
+            message="Giriş doğrulanamadı. Yeniden giriş yapınız."
+        ), 400
+
+
+def verified_roles():
+
+    response = requests.post(
+        ISSUER + "/protocol/openid-connect/token/introspect",
+        auth=(CLIENT, SECRET),
+        data={"token": session["access_token"]},
+        timeout=(5, 10),
+        allow_redirects=False
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+    if data.get("active") is not True:
+        return None
+
+    if data.get("sub") != session["sub"]:
+        return None
+
+    if (data.get("client_id") or data.get("azp")) != CLIENT:
+        return None
+
+    if data.get("iss", ISSUER) != ISSUER:
+        return None
+
+    roles = data.get("realm_access", {}).get("roles", [])
+
+    return set(roles)
+
+
+@app.get("/panel")
+def panel():
+
+    if not session.get("sub") or not session.get("access_token"):
+        return redirect("/giris")
+
+    try:
+        roles = verified_roles()
+    except Exception:
+        return page(
+            "error",
+            message="Erişim yetkileri doğrulanamadı."
+        ), 503
+
+    if roles is None:
+        session.clear()
+        return redirect("/giris")
+
+    if "portal-access" not in roles:
+        return page(
+            "denied",
+            name=session["name"],
+            csrf=session["csrf"]
+        ), 403
+
+    allowed = [
+        project for project in PROJECTS
+        if project["role"] in roles
+    ]
+
+    groups = []
+
+    for code, category in CATEGORIES.items():
+
+        projects = [
+            p for p in allowed
+            if p["category"] == code
+        ]
+
+        if projects:
+            groups.append({
+                "name": category[0],
+                "icon": category[1],
+                "projects": projects
+            })
+
+    return page(
+        "panel",
+        name=session["name"],
+        groups=groups,
+        count=len(allowed),
+        csrf=session["csrf"]
+    )
+
+
+@app.post("/cikis")
+def logout():
+
+    csrf = request.form.get("csrf", "")
+    expected = session.get("csrf", "")
+
+    if not expected or not secrets.compare_digest(csrf, expected):
+        abort(403)
+
+    session.clear()
+
+    return redirect(
+        ISSUER + "/protocol/openid-connect/logout?"
+        + urlencode({
+            "client_id": CLIENT,
+            "post_logout_redirect_uri": LOGOUT_URI
+        })
+    )
+
+
+@app.get("/admin")
+def administration():
+    abort(404)
+
+
+@app.get("/aidexa-logo.png")
+def branding_asset_0():
+    return send_from_directory(BASE, "aidexa-logo.png", mimetype="image/png")
+
+
+@app.get("/favicon.png")
+def branding_asset_1():
+    return send_from_directory(BASE, "favicon.png", mimetype="image/png")
+
+
+@app.get("/favicon.ico")
+def branding_asset_2():
+    return send_from_directory(BASE, "favicon.ico", mimetype="image/x-icon")
+
+
+@app.get("/apple-touch-icon.png")
+def branding_asset_3():
+    return send_from_directory(BASE, "apple-touch-icon.png", mimetype="image/png")

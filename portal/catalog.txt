@@ -1,0 +1,29 @@
+01.01|grant-research|hibe-arastirma|Küresel STK Fırsat ve Hibe Araştırma Merkezi
+01.02|training-exercise-research|egitim-arastirma|Küresel STK Eğitim ve Tatbikat Araştırma Merkezi
+02.01|project-proposal-studio|proje-studyosu|Proje ve Öneri Stüdyosu
+03.01|e-social-review|sosyal-inceleme|Elektronik Sosyal İnceleme Yönetim Sistemi
+03.02|household-analysis|hane-analiz|Hane Sosyoekonomik Analiz Sistemi
+03.03|aid-decision-support|karar-destek|Sosyal Yardım Karar Destek Sistemi
+03.04|cash-aid-tracking|nakdi-yardim|Nakdi Yardım Takip Sistemi
+03.05|international-student-registration|uluslararasi-ogrenci|Uluslararası Öğrenci Kayıt ve Takip Sistemi
+03.06|periodic-aid|periyodik-yardim|Periyodik Yardım Yönetim Sistemi
+04.01|clothing-size-request|giyim-yardimi|Giyim Yardımı Beden ve Talep Yönetim Sistemi
+04.02|clothing-performance|giyim-performans|Giyim Yardımı Hedef ve Performans Takip Sistemi
+04.03|store-appointment|magaza-randevu|Mağaza Randevu Yönetim Sistemi
+05.01|occupational-safety|isg|İş Sağlığı ve Güvenliği Yönetim Sistemi
+05.02|data-protection|kvkk|Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi
+05.03|quality-management|kalite|Kurumsal Kalite Yönetim Sistemi
+05.04|feedback-satisfaction|memnuniyet|Geri Bildirim ve Memnuniyet Yönetim Sistemi
+06.01|serial-document-control|belge-kocan|Seri Numaralı Belge ve Koçan Yönetim Sistemi
+06.02|corporate-archive|arsiv|Kurumsal Arşiv Yönetim Sistemi
+06.03|digital-instruction-notice|talimat-teblig|Dijital Talimat ve Tebliğ Yönetim Sistemi
+06.04|documentation|dokumantasyon|Kurumsal Dokümantasyon Yönetim Sistemi
+07.01|facility-management|tesis|Bina ve Tesis Yönetim Sistemi
+07.02|fixed-assets|demirbas|Demirbaş Yönetim Sistemi
+07.03|asset-custody|zimmet|Kurumsal Zimmet Yönetim Sistemi
+07.04|fleet-management|filo|Araç ve Filo Yönetim Sistemi
+08.01|disaster-emergency|afet|Afet ve Acil Durum Yönetim Sistemi
+09.01|training-competency|akademi|Deniz Feneri Kurumsal Eğitim ve Yetkinlik Akademisi
+10.01|restricted-donation|sartli-bagis|Şartlı Bağış Takip ve Kontrol Sistemi
+10.02|donation-box|kumbara|Kumbara Takip Sistemi
+10.03|invoice-payment|fatura|Fatura Ödeme Takip Sistemi

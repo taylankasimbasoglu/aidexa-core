@@ -4,25 +4,23 @@ on:
   push:
     branches: [main]
 jobs:
-  unit:
+  acceptance:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build acceptance image
-        run: docker build -t aidexa-acceptance-python:local -f acceptance/Dockerfile .
-      - name: PostgreSQL acceptance
+      - name: Build test image (Chromium + Playwright)
+        run: docker build -t aidexa-acceptance-python:local -f acceptance/Dockerfile.browser .
+      - name: PostgreSQL unit acceptance
         run: |
           mkdir -p /tmp/pybin && ln -sf "$(which python3)" /tmp/pybin/python
-          PATH=/tmp/pybin:$PATH bash acceptance/run-postgres.sh
-  browser:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build browser test image
-        run: docker build -t aidexa-acceptance-browser:local -f acceptance/Dockerfile.browser .
+          for i in 1 2 3; do
+            if PATH=/tmp/pybin:$PATH bash acceptance/run-postgres.sh; then exit 0; fi
+            echo "deneme $i basarisiz, temizleniyor"; docker ps -aq | xargs -r docker rm -f; sleep 5
+          done
+          exit 1
       - name: Browser tests
         run: |
-          for f in tests/browser/*_browser.py; do
+          for f in tests/*_browser.py tests/test_self_leave_ui.py; do
             echo "== $f"
-            docker run --rm --shm-size=1g -v "$PWD:/src" -w /src aidexa-acceptance-browser:local python "$f"
+            docker run --rm --shm-size=1g -v "$PWD:/src" -w /src aidexa-acceptance-python:local python "$f"
           done

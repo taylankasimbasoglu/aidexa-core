@@ -107,6 +107,11 @@ assert len({p["route"] for p in PROJECTS}) == 29
 assert len({p["role"] for p in PROJECTS}) == 29
 
 
+def landing_path():
+    """Post-login landing. /panel unless an optional module (personnel) sets POST_LOGIN_LANDING."""
+    return app.config.get("POST_LOGIN_LANDING") or "/panel"
+
+
 def page(view, **kwargs):
     return render_template("portal.html", view=view, **kwargs)
 
@@ -119,7 +124,8 @@ def security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "no-referrer"
 
-    response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+    if not (request.path.startswith("/panel/people-v1/") and response.headers.get("Content-Security-Policy")):
+        response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
 
     return response
 
@@ -139,7 +145,7 @@ def stylesheet():
 def login_page():
 
     if session.get("sub"):
-        return redirect("/panel")
+        return redirect(landing_path())
 
     return redirect("/giris/baslat")
 
@@ -196,7 +202,7 @@ def callback():
 
         app.session_interface.regenerate(session)
 
-        return redirect("/panel")
+        return redirect(landing_path())
 
     except Exception:
 

@@ -90,6 +90,8 @@ def mount(existing, *, admin_service=None, expected_acr=None):
     def roles():
         data=claims()
         return set(data['realm_access']['roles']) if data else None
+    # Request-scoped verified identity callbacks (introspected token), reused by optional modules.
+    app.extensions['aidexa_identity_v1']={'roles':roles,'claims':claims}
     register(app,roles,publication=admin_service.store.publication if admin_service is not None else None,admin_enabled=admin_service is not None)
     if admin_service is not None:
         if not expected_acr:raise RuntimeError('Explicit MFA assurance required')
@@ -102,7 +104,9 @@ def mount(existing, *, admin_service=None, expected_acr=None):
     @app.after_request
     def secure_response(response):
         if is_protected(request.path,app_paths):
-            for k,v in headers(request.path).items():response.headers[k]=v
+            for k,v in headers(request.path).items():
+                if k=='Content-Security-Policy' and request.path.startswith('/panel/people-v1/') and response.headers.get(k):continue  # personnel module sets its own per-page CSP
+                response.headers[k]=v
         return response
     app.extensions['aidexa_security_v129']=True
     return app

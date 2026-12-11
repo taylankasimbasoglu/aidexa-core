@@ -3,7 +3,9 @@ import json, os, ssl
 from pathlib import Path
 import app as legacy
 from security import mount
+from people_mount import mount_people
 
+gateway=None
 if os.environ.get('AIDEXA_ADMIN_ENABLED','0') == '1':
     from admin_backend import Keycloak, Store, Admin
     config=Path('/run/aidexa-admin')
@@ -18,3 +20,6 @@ if os.environ.get('AIDEXA_ADMIN_ENABLED','0') == '1':
     app=mount(legacy,admin_service=Admin(gateway,Store('/var/lib/aidexa-portal-admin/admin.db')),expected_acr=acr)
 else:
     app=mount(legacy)
+
+# Optional personnel module: only when AIDEXA_PEOPLE_DSN is set (runtime, least-privileged role).
+mount_people(app,os.environ,directory=gateway)

@@ -1,0 +1,11 @@
+...........................................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 124 tests in 0.196s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+PASS: inbox filter, next page, boundary controls (mock fetch)
+JS_CHECK=0
+Previous files: 153; byte-identical: 150; changed: ['README.md', 'aidexa_people/static/live-home.js', 'ui/live-home-main.js']

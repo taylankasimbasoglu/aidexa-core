@@ -1,0 +1,5 @@
+# Değiştirilmeyecek UI ve işlevler
+
+V8 Benim Sayfam, V10 Çalışma Sayfam, orijinal AIDEXA logosu. `reference/AIDEXA-Benim-Sayfam-V8.html`, `reference/work-template.html`, `ui/Benim-Sayfam-V8-original.html`, `ui/work-template.html`, `ui/assets/logo.png` ve `ui/AIDEXA-V10-Logo-*.html` baseline manifestte yer alır. Logo SHA-256: fd1133b4d1a9daf61df40ed309735c845b5a8823da31214ce33ff0157967946e. Referans HTML dosyaları demo amaçlıdır; canlıda kişisel veri/izin/istatistik üretmez. Canlı adaptörü referans görünüme göre koru, yalnız gerçek veri ve güvenli işlev ekle.
+
+Sol dar menü, ikonun sağındaki flyout, alt menü, ESC/dış tıklama, filtre ve liste korunması, 10 grup/29 uygulama/87 bölüm, ortak SVG, filtre, listeleme, sayfalama, kayıt formu, dashboard; V8 personel menüsü ve kutlama kartları. Mevcut login ve yetkiler korunur. Yeni UI değişikliği gerekirse gerekçe, ekran görüntüsü ve kullanıcı onayı iste; referans kaynağını sessizce değiştirme. Testlerin mevcut davranış doğrulamasını silme. Kümülatif geçmiş migration'ları ve fonksiyonlar korunur.

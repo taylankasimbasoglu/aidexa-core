@@ -1,0 +1,36 @@
+test_admin_mfa (test_domain.DomainTests.test_admin_mfa) ... ok
+test_amount (test_domain.DomainTests.test_amount) ... ok
+test_bad_amounts (test_domain.DomainTests.test_bad_amounts) ... ok
+test_family_bad (test_domain.DomainTests.test_family_bad) ... ok
+test_family_valid (test_domain.DomainTests.test_family_valid) ... ok
+test_identity (test_domain.DomainTests.test_identity) ... ok
+test_invalid_prefs (test_domain.DomainTests.test_invalid_prefs) ... ok
+test_json (test_domain.DomainTests.test_json) ... ok
+test_leap (test_domain.DomainTests.test_leap) ... ok
+test_next_year (test_domain.DomainTests.test_next_year) ... ok
+test_no_extra_family_data (test_domain.DomainTests.test_no_extra_family_data) ... ok
+test_no_fake_tenure (test_domain.DomainTests.test_no_fake_tenure) ... ok
+test_pref (test_domain.DomainTests.test_pref) ... ok
+test_tenure (test_domain.DomainTests.test_tenure) ... ok
+test_tenure_month_end (test_domain.DomainTests.test_tenure_month_end) ... ok
+test_today (test_domain.DomainTests.test_today) ... ok
+test_version (test_domain.DomainTests.test_version) ... ok
+test_approve (test_leave.LeaveTests.test_approve) ... ok
+test_available (test_leave.LeaveTests.test_available) ... ok
+test_charge_on_reject (test_leave.LeaveTests.test_charge_on_reject) ... ok
+test_exceeds_interval (test_leave.LeaveTests.test_exceeds_interval) ... ok
+test_missing_charge (test_leave.LeaveTests.test_missing_charge) ... ok
+test_no_double_completion (test_leave.LeaveTests.test_no_double_completion) ... ok
+test_owner_cancel (test_leave.LeaveTests.test_owner_cancel) ... ok
+test_owner_cannot_approve (test_leave.LeaveTests.test_owner_cannot_approve) ... ok
+test_past (test_leave.LeaveTests.test_past) ... ok
+test_transitions (test_leave.LeaveTests.test_transitions) ... ok
+test_valid_request (test_leave.LeaveTests.test_valid_request) ... ok
+test_zero (test_leave.LeaveTests.test_zero) ... ok
+test_end_to_end (test_postgres.PostgresTests.test_end_to_end) ... skipped 'Dedicated PostgreSQL test database not configured'
+
+----------------------------------------------------------------------
+Ran 30 tests in 0.001s
+
+OK (skipped=1)
+PASS: refresh, duplicate suppression, authorization stop

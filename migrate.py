@@ -1,0 +1,31 @@
+"""Explicit, non-destructive migration. Run once with separate owner DSN, not app DSN."""
+import os,hashlib,re
+from pathlib import Path
+
+def main():
+    import psycopg
+    from psycopg import sql
+    dsn=os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']; role=os.environ['AIDEXA_PEOPLE_RUNTIME_ROLE']
+    if not re.fullmatch(r'[a-z_][a-z0-9_]{0,62}',role): raise ValueError('Invalid role')
+    with psycopg.connect(dsn,connect_timeout=5) as c:
+        c.execute('SELECT pg_advisory_xact_lock(8216000)')
+        user=c.execute('SELECT current_user').fetchone()[0]
+        if user==role: raise ValueError('Migration and runtime roles must differ')
+        info=c.execute('SELECT rolsuper,rolcreaterole,rolcreatedb,rolbypassrls,rolreplication,rolcanlogin FROM pg_roles WHERE rolname=%s',(role,)).fetchone()
+        if not info or any(info[:5]) or not info[5]: raise ValueError('Runtime role must exist with restricted login privileges')
+        c.execute('CREATE SCHEMA IF NOT EXISTS aidexa_people')
+        c.execute('CREATE TABLE IF NOT EXISTS aidexa_people.schema_migrations (name text PRIMARY KEY, sha256 text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())')
+        for p in sorted(Path(__file__).resolve().parent.joinpath('migrations').glob('*.sql')):
+            raw=p.read_bytes(); sha=hashlib.sha256(raw).hexdigest(); old=c.execute('SELECT sha256 FROM aidexa_people.schema_migrations WHERE name=%s',(p.name,)).fetchone()
+            if old:
+                if old[0]!=sha: raise RuntimeError('Migration checksum mismatch: '+p.name)
+                continue
+            c.execute(raw.decode()); c.execute('INSERT INTO aidexa_people.schema_migrations(name,sha256) VALUES(%s,%s)',(p.name,sha));print('Applied',p.name)
+        r=sql.Identifier(role)
+        c.execute('REVOKE ALL ON SCHEMA aidexa_people FROM PUBLIC')
+        c.execute(sql.SQL('GRANT USAGE ON SCHEMA aidexa_people TO {}').format(r))
+        for table,priv in {'units':'SELECT,INSERT,UPDATE','person':'SELECT,INSERT,UPDATE','family_day':'SELECT,INSERT,UPDATE,DELETE','preference':'SELECT,INSERT,UPDATE','leave_balance':'SELECT,INSERT,UPDATE','leave_request':'SELECT,INSERT,UPDATE','org_revision':'SELECT,UPDATE','audit':'INSERT','life_news':'SELECT,INSERT,UPDATE','life_reaction':'SELECT,INSERT','recognition':'SELECT,INSERT,UPDATE','social_read':'SELECT,INSERT','content':'SELECT,INSERT,UPDATE','content_history':'SELECT,INSERT','source_status':'SELECT,INSERT,UPDATE','calendar_entry':'SELECT,INSERT,UPDATE','calendar_source_candidate':'SELECT,INSERT,UPDATE','calendar_publication_history':'SELECT,INSERT','calendar_coverage':'SELECT','calendar_coverage_history':'SELECT','calendar_review':'SELECT,INSERT,UPDATE','calendar_review_history':'SELECT,INSERT','calendar_notification':'SELECT,INSERT,UPDATE,DELETE','notification_retention_log':'INSERT','notification_retention_hold':'SELECT','city':'SELECT,INSERT,UPDATE','city_image':'SELECT,INSERT,UPDATE','city_default_image':'SELECT,UPDATE','city_weather':'SELECT,INSERT,UPDATE','city_weather_status':'SELECT,INSERT,UPDATE','learning_record':'SELECT,INSERT,UPDATE','skill_record':'SELECT,INSERT,UPDATE','support_ticket':'SELECT,INSERT,UPDATE','support_event':'SELECT,INSERT','staff_feedback':'SELECT,INSERT,UPDATE','staff_survey':'SELECT,INSERT,UPDATE','staff_survey_participation':'SELECT,INSERT','staff_survey_tally':'SELECT,INSERT,UPDATE'}.items():
+            c.execute(sql.SQL('GRANT '+priv+' ON aidexa_people.{} TO {}').format(sql.Identifier(table),r))
+        c.execute(sql.SQL('GRANT USAGE ON SEQUENCE aidexa_people.audit_id_seq TO {}').format(r))
+    print('Migration transaction committed')
+if __name__=='__main__':main()

@@ -1,0 +1,10 @@
+usage: calendar_source_store.py [-h] url year
+
+Explicit source collection; candidates never enter the published calendar.
+
+positional arguments:
+  url
+  year
+
+options:
+  -h, --help  show this help message and exit

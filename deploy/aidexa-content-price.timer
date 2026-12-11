@@ -1,0 +1,8 @@
+[Unit]
+Description=AIDEXA price collection
+[Timer]
+OnCalendar=*-*-* 00/6:15:00
+Persistent=true
+Unit=aidexa-content@price.service
+[Install]
+WantedBy=timers.target

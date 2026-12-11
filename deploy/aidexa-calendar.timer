@@ -1,0 +1,8 @@
+[Unit]
+Description=AIDEXA calendar inbox refresh
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+AccuracySec=1min
+[Install]
+WantedBy=timers.target

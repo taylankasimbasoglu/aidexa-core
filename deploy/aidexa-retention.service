@@ -1,0 +1,15 @@
+[Unit]
+Description=AIDEXA notification retention worker
+After=network-online.target
+[Service]
+Type=oneshot
+User=aidexa-calendar
+Group=aidexa-calendar
+WorkingDirectory=/opt/aidexa/portal/content
+EnvironmentFile=/etc/aidexa/notification-retention.env
+ExecStart=/opt/aidexa/portal/content/.venv/bin/python -m aidexa_people.notification_retention
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

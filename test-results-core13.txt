@@ -1,0 +1,9 @@
+....................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 101 tests in 0.171s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+
+Node polling, JS syntax and Python compile passed. 131 prior files retained; 34 reference/UI/migration files unchanged. New UI not browser-tested.

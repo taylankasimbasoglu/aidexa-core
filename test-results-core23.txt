@@ -1,0 +1,9 @@
+......................................................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 135 tests in 0.187s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+Previous files: 163; unchanged: 158; changed: ['README.md', 'aidexa_people/api.py', 'aidexa_people/calendar_notifications.py', 'aidexa_people/calendar_service.py', 'aidexa_people/calendar_worker.py']; added: 2

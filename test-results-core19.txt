@@ -1,0 +1,10 @@
+...........................................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 124 tests in 0.196s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+JS_CHECK=0
+Previous files: 151; preserved byte-identical: 146; changed: ['README.md', 'aidexa_people/api.py', 'aidexa_people/static/live-home.js', 'ui/live-home-main.js', 'aidexa_people/calendar_notifications.py']

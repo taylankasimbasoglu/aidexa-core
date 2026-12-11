@@ -1,0 +1,8 @@
+[Unit]
+Description=AIDEXA news collection
+[Timer]
+OnCalendar=*-*-* 00/3:15:00
+Persistent=true
+Unit=aidexa-content@news.service
+[Install]
+WantedBy=timers.target

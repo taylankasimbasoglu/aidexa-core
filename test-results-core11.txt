@@ -1,0 +1,237 @@
+test_fixed_next_year (test_calendar_service.CalendarTests.test_fixed_next_year) ... ok
+test_half_day (test_calendar_service.CalendarTests.test_half_day) ... ok
+test_no_fabricated_variable_dates (test_calendar_service.CalendarTests.test_no_fabricated_variable_dates) ... ok
+test_validation (test_calendar_service.CalendarTests.test_validation) ... ok
+test_first_day_not_anniversary (test_celebrations.CelebrationsTest.test_first_day_not_anniversary) ... ok
+test_leap (test_celebrations.CelebrationsTest.test_leap) ... ok
+test_optout (test_celebrations.CelebrationsTest.test_optout) ... ok
+test_retention (test_celebrations.CelebrationsTest.test_retention) ... ok
+test_review (test_celebrations.CelebrationsTest.test_review) ... ok
+test_today_both (test_celebrations.CelebrationsTest.test_today_both) ... ok
+test_year_boundary (test_celebrations.CelebrationsTest.test_year_boundary) ... ok
+test_bad_image (test_city.CityTests.test_bad_image) ... ok
+test_city_validation (test_city.CityTests.test_city_validation) ... ok
+test_invalid_image_fields (test_city.CityTests.test_invalid_image_fields) ... ok
+test_photo_optimization (test_city.CityTests.test_photo_optimization) ... ok
+test_weather (test_city.CityTests.test_weather) ... ok
+test_bad_money (test_content.ContentTests.test_bad_money) ... ok
+test_conflict_parse (test_content.ContentTests.test_conflict_parse) ... ok
+test_daily (test_content.ContentTests.test_daily) ... ok
+test_exact_money (test_content.ContentTests.test_exact_money) ... ok
+test_free (test_content.ContentTests.test_free) ... ok
+test_news_parse (test_content.ContentTests.test_news_parse) ... ok
+test_price_parse (test_content.ContentTests.test_price_parse) ... ok
+test_seed (test_content.ContentTests.test_seed) ... ok
+test_stale (test_content.ContentTests.test_stale) ... ok
+test_urls (test_content.ContentTests.test_urls) ... ok
+test_verified_records_isolation_archive_version (test_development.DevelopmentPostgresTests.test_verified_records_isolation_archive_version) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_completed (test_development.DevelopmentTests.test_completed) ... ok
+test_completion_requires_evidence_and_date (test_development.DevelopmentTests.test_completion_requires_evidence_and_date) ... ok
+test_expiry (test_development.DevelopmentTests.test_expiry) ... ok
+test_fields_and_version (test_development.DevelopmentTests.test_fields_and_version) ... ok
+test_kind_and_page (test_development.DevelopmentTests.test_kind_and_page) ... ok
+test_no_unearned_certificate_or_hours (test_development.DevelopmentTests.test_no_unearned_certificate_or_hours) ... ok
+test_planned (test_development.DevelopmentTests.test_planned) ... ok
+test_skill (test_development.DevelopmentTests.test_skill) ... ok
+test_admin_mfa (test_domain.DomainTests.test_admin_mfa) ... ok
+test_amount (test_domain.DomainTests.test_amount) ... ok
+test_bad_amounts (test_domain.DomainTests.test_bad_amounts) ... ok
+test_family_bad (test_domain.DomainTests.test_family_bad) ... ok
+test_family_valid (test_domain.DomainTests.test_family_valid) ... ok
+test_identity (test_domain.DomainTests.test_identity) ... ok
+test_invalid_prefs (test_domain.DomainTests.test_invalid_prefs) ... ok
+test_json (test_domain.DomainTests.test_json) ... ok
+test_leap (test_domain.DomainTests.test_leap) ... ok
+test_next_year (test_domain.DomainTests.test_next_year) ... ok
+test_no_extra_family_data (test_domain.DomainTests.test_no_extra_family_data) ... ok
+test_no_fake_tenure (test_domain.DomainTests.test_no_fake_tenure) ... ok
+test_pref (test_domain.DomainTests.test_pref) ... ok
+test_tenure (test_domain.DomainTests.test_tenure) ... ok
+test_tenure_month_end (test_domain.DomainTests.test_tenure_month_end) ... ok
+test_today (test_domain.DomainTests.test_today) ... ok
+test_version (test_domain.DomainTests.test_version) ... ok
+test_workflow (test_feedback.FeedbackPostgresTests.test_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_aggregate (test_feedback.FeedbackTests.test_aggregate) ... ok
+test_aggregate_inconsistent (test_feedback.FeedbackTests.test_aggregate_inconsistent) ... ok
+test_anonymous_boolean_and_shape (test_feedback.FeedbackTests.test_anonymous_boolean_and_shape) ... ok
+test_feedback_transitions (test_feedback.FeedbackTests.test_feedback_transitions) ... ok
+test_privacy_threshold (test_feedback.FeedbackTests.test_privacy_threshold) ... ok
+test_publish_close (test_feedback.FeedbackTests.test_publish_close) ... ok
+test_ratings (test_feedback.FeedbackTests.test_ratings) ... ok
+test_survey_dates (test_feedback.FeedbackTests.test_survey_dates) ... ok
+test_survey_questions (test_feedback.FeedbackTests.test_survey_questions) ... ok
+test_approve (test_leave.LeaveTests.test_approve) ... ok
+test_available (test_leave.LeaveTests.test_available) ... ok
+test_charge_on_reject (test_leave.LeaveTests.test_charge_on_reject) ... ok
+test_exceeds_interval (test_leave.LeaveTests.test_exceeds_interval) ... ok
+test_missing_charge (test_leave.LeaveTests.test_missing_charge) ... ok
+test_no_double_completion (test_leave.LeaveTests.test_no_double_completion) ... ok
+test_owner_cancel (test_leave.LeaveTests.test_owner_cancel) ... ok
+test_owner_cannot_approve (test_leave.LeaveTests.test_owner_cannot_approve) ... ok
+test_past (test_leave.LeaveTests.test_past) ... ok
+test_transitions (test_leave.LeaveTests.test_transitions) ... ok
+test_valid_request (test_leave.LeaveTests.test_valid_request) ... ok
+test_zero (test_leave.LeaveTests.test_zero) ... ok
+test_end_to_end (test_postgres.PostgresTests.test_end_to_end) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_approval (test_social.SocialTests.test_approval) ... ok
+test_preferences (test_social.SocialTests.test_preferences) ... ok
+test_reaction_type (test_social.SocialTests.test_reaction_type) ... ok
+test_upcoming (test_social.SocialTests.test_upcoming) ... ok
+test_validation (test_social.SocialTests.test_validation) ... ok
+test_withdraw (test_social.SocialTests.test_withdraw) ... ok
+test_scope_consent_revocation (test_social_postgres.SocialPostgres.test_scope_consent_revocation) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_owner_isolation_and_workflow (test_support.SupportPostgresTests.test_owner_isolation_and_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_create (test_support.SupportTests.test_create) ... ok
+test_invalid (test_support.SupportTests.test_invalid) ... ok
+test_owner_permissions (test_support.SupportTests.test_owner_permissions) ... ok
+test_required_message_and_version (test_support.SupportTests.test_required_message_and_version) ... ok
+test_route (test_support.SupportTests.test_route) ... ok
+test_state_conflicts (test_support.SupportTests.test_state_conflicts) ... ok
+test_terminal (test_support.SupportTests.test_terminal) ... ok
+test_transitions (test_support.SupportTests.test_transitions) ... ok
+
+----------------------------------------------------------------------
+Ran 91 tests in 0.181s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+Traceback (most recent call last):
+  File "/mnt/data/aidexa-core-11/tests/test_feedback_browser.py", line 18, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/mnt/data/aidexa-core-11/tests/test_feedback_browser.py", line 15, in main
+    assert p.locator('#rows img').count()==0;p.get_by_text('Kimliksiz',exact=True).wait_for();p.get_by_role('button',name='Ayrıntı').click();p.locator('#editor textarea').fill('İyileştirme notu');p.get_by_role('button',name='Kaydet').click();p.get_by_text('Değerlendirmede',exact=True).wait_for();assert p.evaluate('last.version===1 && last.status==="reviewing"');p.locator('#surveyTab').click();p.get_by_role('button',name='Yönet / Sonuç').click();p.get_by_role('button',name='Anketi kapat').click();p.get_by_text('Kapandı',exact=True).wait_for();p.get_by_role('button',name='Yönet / Sonuç').click();p.get_by_text('5 katılım · Toplu sonuçlar').wait_for();p.screenshot(path=str(root/'feedback-admin-test.png'));p.locator('#new').click();p.locator('#editor input[type=text]').fill('Yeni anket');p.locator('#editor input[type=date]').nth(0).fill('2026-12-10');p.locator('#editor input[type=date]').nth(1).fill('2026-12-20');p.locator('#editor textarea').fill('Soru 1\nSoru 2');p.get_by_role('button',name='Taslak oluştur').click();p.wait_for_function('last.questions?.length===2');assert p.evaluate('last.questions[1]==="Soru 2"')
+                                                                                                                                                                                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 18080, in wait_for
+    self._sync(self._impl_obj.wait_for(timeout=timeout, state=state))
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_locator.py", line 710, in wait_for
+    await self._frame.wait_for_selector(
+        self._selector, strict=True, timeout=timeout, state=state
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 369, in wait_for_selector
+    await self._channel.send(
+        "waitForSelector", self._timeout, locals_to_params(locals())
+    )
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Locator.wait_for: Error: strict mode violation: get_by_text("Değerlendirmede", exact=True) resolved to 2 elements:
+    1) <option value="reviewing">Değerlendirmede</option> aka get_by_label("DurumTümüYeniDeğerlendirmedeİ")
+    2) <span class="tag">Değerlendirmede</span> aka get_by_role("cell", name="Değerlendirmede").locator("span")
+
+Call log:
+  - waiting for get_by_text("Değerlendirmede", exact=True) to be visible
+
+PASS: anonymous payload, survey vote, safe display, feedback state, survey draft/close/results, feedback polling (synthetic API)
+test_fixed_next_year (test_calendar_service.CalendarTests.test_fixed_next_year) ... ok
+test_half_day (test_calendar_service.CalendarTests.test_half_day) ... ok
+test_no_fabricated_variable_dates (test_calendar_service.CalendarTests.test_no_fabricated_variable_dates) ... ok
+test_validation (test_calendar_service.CalendarTests.test_validation) ... ok
+test_first_day_not_anniversary (test_celebrations.CelebrationsTest.test_first_day_not_anniversary) ... ok
+test_leap (test_celebrations.CelebrationsTest.test_leap) ... ok
+test_optout (test_celebrations.CelebrationsTest.test_optout) ... ok
+test_retention (test_celebrations.CelebrationsTest.test_retention) ... ok
+test_review (test_celebrations.CelebrationsTest.test_review) ... ok
+test_today_both (test_celebrations.CelebrationsTest.test_today_both) ... ok
+test_year_boundary (test_celebrations.CelebrationsTest.test_year_boundary) ... ok
+test_bad_image (test_city.CityTests.test_bad_image) ... ok
+test_city_validation (test_city.CityTests.test_city_validation) ... ok
+test_invalid_image_fields (test_city.CityTests.test_invalid_image_fields) ... ok
+test_photo_optimization (test_city.CityTests.test_photo_optimization) ... ok
+test_weather (test_city.CityTests.test_weather) ... ok
+test_bad_money (test_content.ContentTests.test_bad_money) ... ok
+test_conflict_parse (test_content.ContentTests.test_conflict_parse) ... ok
+test_daily (test_content.ContentTests.test_daily) ... ok
+test_exact_money (test_content.ContentTests.test_exact_money) ... ok
+test_free (test_content.ContentTests.test_free) ... ok
+test_news_parse (test_content.ContentTests.test_news_parse) ... ok
+test_price_parse (test_content.ContentTests.test_price_parse) ... ok
+test_seed (test_content.ContentTests.test_seed) ... ok
+test_stale (test_content.ContentTests.test_stale) ... ok
+test_urls (test_content.ContentTests.test_urls) ... ok
+test_verified_records_isolation_archive_version (test_development.DevelopmentPostgresTests.test_verified_records_isolation_archive_version) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_completed (test_development.DevelopmentTests.test_completed) ... ok
+test_completion_requires_evidence_and_date (test_development.DevelopmentTests.test_completion_requires_evidence_and_date) ... ok
+test_expiry (test_development.DevelopmentTests.test_expiry) ... ok
+test_fields_and_version (test_development.DevelopmentTests.test_fields_and_version) ... ok
+test_kind_and_page (test_development.DevelopmentTests.test_kind_and_page) ... ok
+test_no_unearned_certificate_or_hours (test_development.DevelopmentTests.test_no_unearned_certificate_or_hours) ... ok
+test_planned (test_development.DevelopmentTests.test_planned) ... ok
+test_skill (test_development.DevelopmentTests.test_skill) ... ok
+test_admin_mfa (test_domain.DomainTests.test_admin_mfa) ... ok
+test_amount (test_domain.DomainTests.test_amount) ... ok
+test_bad_amounts (test_domain.DomainTests.test_bad_amounts) ... ok
+test_family_bad (test_domain.DomainTests.test_family_bad) ... ok
+test_family_valid (test_domain.DomainTests.test_family_valid) ... ok
+test_identity (test_domain.DomainTests.test_identity) ... ok
+test_invalid_prefs (test_domain.DomainTests.test_invalid_prefs) ... ok
+test_json (test_domain.DomainTests.test_json) ... ok
+test_leap (test_domain.DomainTests.test_leap) ... ok
+test_next_year (test_domain.DomainTests.test_next_year) ... ok
+test_no_extra_family_data (test_domain.DomainTests.test_no_extra_family_data) ... ok
+test_no_fake_tenure (test_domain.DomainTests.test_no_fake_tenure) ... ok
+test_pref (test_domain.DomainTests.test_pref) ... ok
+test_tenure (test_domain.DomainTests.test_tenure) ... ok
+test_tenure_month_end (test_domain.DomainTests.test_tenure_month_end) ... ok
+test_today (test_domain.DomainTests.test_today) ... ok
+test_version (test_domain.DomainTests.test_version) ... ok
+test_workflow (test_feedback.FeedbackPostgresTests.test_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_aggregate (test_feedback.FeedbackTests.test_aggregate) ... ok
+test_aggregate_inconsistent (test_feedback.FeedbackTests.test_aggregate_inconsistent) ... ok
+test_anonymous_boolean_and_shape (test_feedback.FeedbackTests.test_anonymous_boolean_and_shape) ... ok
+test_feedback_transitions (test_feedback.FeedbackTests.test_feedback_transitions) ... ok
+test_privacy_threshold (test_feedback.FeedbackTests.test_privacy_threshold) ... ok
+test_publish_close (test_feedback.FeedbackTests.test_publish_close) ... ok
+test_ratings (test_feedback.FeedbackTests.test_ratings) ... ok
+test_survey_dates (test_feedback.FeedbackTests.test_survey_dates) ... ok
+test_survey_questions (test_feedback.FeedbackTests.test_survey_questions) ... ok
+test_approve (test_leave.LeaveTests.test_approve) ... ok
+test_available (test_leave.LeaveTests.test_available) ... ok
+test_charge_on_reject (test_leave.LeaveTests.test_charge_on_reject) ... ok
+test_exceeds_interval (test_leave.LeaveTests.test_exceeds_interval) ... ok
+test_missing_charge (test_leave.LeaveTests.test_missing_charge) ... ok
+test_no_double_completion (test_leave.LeaveTests.test_no_double_completion) ... ok
+test_owner_cancel (test_leave.LeaveTests.test_owner_cancel) ... ok
+test_owner_cannot_approve (test_leave.LeaveTests.test_owner_cannot_approve) ... ok
+test_past (test_leave.LeaveTests.test_past) ... ok
+test_transitions (test_leave.LeaveTests.test_transitions) ... ok
+test_valid_request (test_leave.LeaveTests.test_valid_request) ... ok
+test_zero (test_leave.LeaveTests.test_zero) ... ok
+test_end_to_end (test_postgres.PostgresTests.test_end_to_end) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_approval (test_social.SocialTests.test_approval) ... ok
+test_preferences (test_social.SocialTests.test_preferences) ... ok
+test_reaction_type (test_social.SocialTests.test_reaction_type) ... ok
+test_upcoming (test_social.SocialTests.test_upcoming) ... ok
+test_validation (test_social.SocialTests.test_validation) ... ok
+test_withdraw (test_social.SocialTests.test_withdraw) ... ok
+test_scope_consent_revocation (test_social_postgres.SocialPostgres.test_scope_consent_revocation) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_owner_isolation_and_workflow (test_support.SupportPostgresTests.test_owner_isolation_and_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_create (test_support.SupportTests.test_create) ... ok
+test_invalid (test_support.SupportTests.test_invalid) ... ok
+test_owner_permissions (test_support.SupportTests.test_owner_permissions) ... ok
+test_required_message_and_version (test_support.SupportTests.test_required_message_and_version) ... ok
+test_route (test_support.SupportTests.test_route) ... ok
+test_state_conflicts (test_support.SupportTests.test_state_conflicts) ... ok
+test_terminal (test_support.SupportTests.test_terminal) ... ok
+test_transitions (test_support.SupportTests.test_transitions) ... ok
+
+----------------------------------------------------------------------
+Ran 91 tests in 0.158s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+
+PASS: retained 117 original files; 32 migration/reference/UI files byte-identical.
+Changed: ['README.md', 'aidexa_people/api.py', 'aidexa_people/static/live-home.js', 'aidexa_people/static/live-sync.js', 'aidexa_people/static/management.html', 'migrate.py']

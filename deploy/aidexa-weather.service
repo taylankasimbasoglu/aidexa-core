@@ -1,0 +1,15 @@
+[Unit]
+Description=AIDEXA city weather cache
+After=network-online.target
+[Service]
+Type=oneshot
+User=aidexa-weather
+Group=aidexa-weather
+WorkingDirectory=/opt/aidexa/portal/content
+EnvironmentFile=/etc/aidexa/weather-worker.env
+ExecStart=/opt/aidexa/portal/content/.venv/bin/python -m aidexa_people.weather_worker
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

@@ -1,0 +1,3 @@
+Targeted reconciliation tests: 2 passed
+Existing notification tests: 4 passed
+PostgreSQL/browser/server: not run

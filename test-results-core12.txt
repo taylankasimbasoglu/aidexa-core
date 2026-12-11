@@ -1,0 +1,11 @@
+...............................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 96 tests in 0.168s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: city management 3 slots, image payload, slideshow/poll preservation, no-image fallback, calendar rendering (mock fetch)
+PASS: city management 3 slots, image payload, slideshow/poll preservation, no-image fallback, calendar rendering, condition controls, automatic mode control, error notice (mock fetch)
+
+Previous files 127 preserved; 21 protected files byte-identical. Python/JS syntax checks passed. ZIP entries: 131.

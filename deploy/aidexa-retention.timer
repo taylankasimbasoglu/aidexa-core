@@ -1,0 +1,7 @@
+[Unit]
+Description=AIDEXA notification retention daily timer
+[Timer]
+OnCalendar=daily
+Persistent=true
+[Install]
+WantedBy=timers.target

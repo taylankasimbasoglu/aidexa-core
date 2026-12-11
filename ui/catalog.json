@@ -1,0 +1,1524 @@
+[
+  {
+    "id": "kuresel-arastirma-ve-kaynak-gelistirme",
+    "title": "Küresel Araştırma ve Kaynak Geliştirme",
+    "icon": "globe",
+    "apps": [
+      {
+        "slug": "grant-research",
+        "id": "hibe-arastirma",
+        "title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+        "short": "Hibe Araştırma Merkezi",
+        "description": "Hibe çağrıları ve uluslararası fon fırsatları.",
+        "icon": "globe",
+        "code": "MOD-01.01",
+        "asset": "icon-hibe-arastirma.svg",
+        "features": [
+          "Hibe çağrıları",
+          "Fon fırsatları",
+          "İş birliği"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Hibe çağrıları",
+              "columns": [
+                "Çağrı adı",
+                "Kaynak kuruluş",
+                "Ülke",
+                "Başvuru son tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Fon fırsatları",
+              "columns": [
+                "Fon adı",
+                "Program",
+                "Finansman türü",
+                "Bütçe aralığı",
+                "Durum"
+              ]
+            },
+            {
+              "title": "İş birliği",
+              "columns": [
+                "Kuruluş",
+                "Ülke",
+                "İş birliği alanı",
+                "İletişim durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "training-exercise-research",
+        "id": "egitim-arastirma",
+        "title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+        "short": "Eğitim ve Tatbikat Araştırma",
+        "description": "Eğitim, tatbikat ve kapasite geliştirme fırsatları.",
+        "icon": "book",
+        "code": "MOD-01.02",
+        "asset": "icon-egitim-arastirma.svg",
+        "features": [
+          "Eğitim fırsatları",
+          "Tatbikatlar",
+          "Kapasite geliştirme"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Eğitim fırsatları",
+              "columns": [
+                "Eğitim adı",
+                "Düzenleyen kuruluş",
+                "Tarih",
+                "Katılım koşulu",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Tatbikatlar",
+              "columns": [
+                "Tatbikat adı",
+                "Konum",
+                "Tarih",
+                "Katılım türü",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kapasite geliştirme",
+              "columns": [
+                "Program",
+                "Konu",
+                "Hedef yetkinlik",
+                "Süre",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-kuresel-arastirma-ve-kaynak-gelistirme.svg",
+    "illustration": "art-kuresel-arastirma-ve-kaynak-gelistirme.png",
+    "description": "Uluslararası hibe, iş birliği, eğitim ve kapasite geliştirme fırsatlarını araştırın.",
+    "code": "MOD-01"
+  },
+  {
+    "id": "proje-ve-kurumsal-gelisim",
+    "title": "Proje ve Kurumsal Gelişim",
+    "icon": "folder",
+    "apps": [
+      {
+        "slug": "project-proposal-studio",
+        "id": "proje-studyosu",
+        "title": "Proje ve Öneri Yönetim Platformu",
+        "short": "Proje ve Öneri Yönetim Platformu",
+        "description": "Önerilerin değerlendirilmesi ve proje yönetimi.",
+        "icon": "folder",
+        "code": "MOD-02.01",
+        "asset": "icon-proje-studyosu.svg",
+        "features": [
+          "Öneriler",
+          "Projeler",
+          "Şablonlar"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Öneriler",
+              "columns": [
+                "Öneri no",
+                "Başlık",
+                "Kategori",
+                "Değerlendirme durumu"
+              ]
+            },
+            {
+              "title": "Projeler",
+              "columns": [
+                "Proje no",
+                "Proje adı",
+                "Sorumlu",
+                "Aşama",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Şablonlar",
+              "columns": [
+                "Şablon adı",
+                "Tür",
+                "Sürüm",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-proje-ve-kurumsal-gelisim.svg",
+    "illustration": "art-proje-ve-kurumsal-gelisim.png",
+    "description": "Kurumsal proje ve önerilerin geliştirilmesi, değerlendirilmesi ve izlenmesi için çalışma alanı.",
+    "code": "MOD-02"
+  },
+  {
+    "id": "sosyal-yardim-hizmetleri",
+    "title": "Sosyal Yardım Hizmetleri",
+    "icon": "heart",
+    "apps": [
+      {
+        "slug": "e-social-review",
+        "id": "sosyal-inceleme",
+        "title": "Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)",
+        "short": "E-Sosyal İnceleme",
+        "description": "Başvuruların sosyal inceleme ve değerlendirmesi.",
+        "icon": "clipboard",
+        "code": "MOD-03.01",
+        "asset": "icon-sosyal-inceleme.svg",
+        "features": [
+          "Başvurular",
+          "Sosyal inceleme",
+          "Değerlendirme"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Başvurular",
+              "columns": [
+                "Dosya no",
+                "Başvuru tarihi",
+                "İl",
+                "Başvuru türü",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Sosyal inceleme",
+              "columns": [
+                "İnceleme no",
+                "Dosya no",
+                "Planlanan tarih",
+                "İnceleme durumu"
+              ]
+            },
+            {
+              "title": "Değerlendirme",
+              "columns": [
+                "Dosya no",
+                "İnceleme tarihi",
+                "Eksik bilgi",
+                "Değerlendirme durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "household-analysis",
+        "id": "hane-analiz",
+        "title": "Hane Sosyoekonomik Analiz Sistemi",
+        "short": "Hane Analizi",
+        "description": "Hane yapısı ve sosyal ihtiyaç analizi.",
+        "icon": "house",
+        "code": "MOD-03.02",
+        "asset": "icon-hane-analiz.svg",
+        "features": [
+          "Hane bilgileri",
+          "Sosyoekonomik analiz",
+          "İhtiyaçlar"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Hane bilgileri",
+              "columns": [
+                "Hane no",
+                "İl",
+                "Hane büyüklüğü",
+                "Güncelleme durumu"
+              ]
+            },
+            {
+              "title": "Sosyoekonomik analiz",
+              "columns": [
+                "Hane no",
+                "Gelir dönemi",
+                "Gider dönemi",
+                "Analiz durumu"
+              ]
+            },
+            {
+              "title": "İhtiyaçlar",
+              "columns": [
+                "Hane no",
+                "İhtiyaç kategorisi",
+                "Öncelik",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "aid-decision-support",
+        "id": "karar-destek",
+        "title": "Sosyal Yardım Karar Destek Sistemi",
+        "short": "Yardım Karar Destek",
+        "description": "Yardım karar süreçlerine veri temelli destek.",
+        "icon": "scale",
+        "code": "MOD-03.03",
+        "asset": "icon-karar-destek.svg",
+        "features": [
+          "Uygunluk",
+          "Karar süreçleri",
+          "Değerlendirme"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Uygunluk",
+              "columns": [
+                "Dosya no",
+                "Yardım türü",
+                "Kriter seti",
+                "İnceleme durumu"
+              ]
+            },
+            {
+              "title": "Karar süreçleri",
+              "columns": [
+                "Karar no",
+                "Dosya no",
+                "Karar tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Değerlendirme",
+              "columns": [
+                "Dosya no",
+                "Değerlendirme kriteri",
+                "Gerekçe",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "cash-aid-tracking",
+        "id": "nakdi-yardim",
+        "title": "Nakdi Yardım Takip Sistemi",
+        "short": "Nakdi Yardım Takip",
+        "description": "Nakdi yardım planlama ve ödeme takibi.",
+        "icon": "wallet",
+        "code": "MOD-03.04",
+        "asset": "icon-nakdi-yardim.svg",
+        "features": [
+          "Ödeme planı",
+          "Takip",
+          "Raporlama"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Ödeme planı",
+              "columns": [
+                "Plan no",
+                "Dosya no",
+                "Dönem",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Takip",
+              "columns": [
+                "Ödeme no",
+                "Plan no",
+                "Ödeme tarihi",
+                "Ödeme durumu"
+              ]
+            },
+            {
+              "title": "Raporlama",
+              "columns": [
+                "Rapor adı",
+                "Dönem",
+                "Yardım türü",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "international-student-registration",
+        "id": "uluslararasi-ogrenci",
+        "title": "Uluslararası Öğrenci Kayıt ve Takip Sistemi",
+        "short": "Uluslararası Öğrenci",
+        "description": "Öğrenci başvuru ve kayıt süreçleri.",
+        "icon": "cap",
+        "code": "MOD-03.05",
+        "asset": "icon-uluslararasi-ogrenci.svg",
+        "features": [
+          "Başvuru",
+          "Öğrenci kayıtları",
+          "Takip"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Başvuru",
+              "columns": [
+                "Başvuru no",
+                "Üniversite",
+                "Program",
+                "Başvuru tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Öğrenci kayıtları",
+              "columns": [
+                "Öğrenci dosya no",
+                "Üniversite",
+                "Öğrenim düzeyi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Takip",
+              "columns": [
+                "Dosya no",
+                "Akademik dönem",
+                "Belge durumu",
+                "Destek durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "periodic-aid",
+        "id": "periyodik-yardim",
+        "title": "Periyodik Yardım Yönetim Sistemi",
+        "short": "Periyodik Yardımlar",
+        "description": "Düzenli yardım dönemlerinin planlanması.",
+        "icon": "calendar",
+        "code": "MOD-03.06",
+        "asset": "icon-periyodik-yardim.svg",
+        "features": [
+          "Yardım planı",
+          "Periyot",
+          "Teslimat takibi"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Yardım planı",
+              "columns": [
+                "Plan no",
+                "Dosya no",
+                "Yardım türü",
+                "Başlangıç",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Periyot",
+              "columns": [
+                "Plan no",
+                "Sıklık",
+                "Sonraki dönem",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Teslimat takibi",
+              "columns": [
+                "Teslimat no",
+                "Dosya no",
+                "Tarih",
+                "Teslim durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-sosyal-yardim-hizmetleri.svg",
+    "illustration": "art-sosyal-yardim-hizmetleri.png",
+    "description": "Sosyal yardım başvuruları, sosyal inceleme, hane analizi ve yardım kararlarına yönelik çalışma alanları.",
+    "code": "MOD-03"
+  },
+  {
+    "id": "giyim-yardimi-ve-magaza-operasyonlari",
+    "title": "Giyim Yardımı ve Mağaza Operasyonları",
+    "icon": "shirt",
+    "apps": [
+      {
+        "slug": "clothing-size-request",
+        "id": "giyim-yardimi",
+        "title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+        "short": "Beden Ölçü Talep",
+        "description": "Giyim yardımı beden ve talep takibi.",
+        "icon": "measure",
+        "code": "MOD-04.01",
+        "asset": "icon-giyim-yardimi.svg",
+        "features": [
+          "Beden ölçüleri",
+          "Talep formları",
+          "Teslimat noktaları"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Beden ölçüleri",
+              "columns": [
+                "Dosya no",
+                "Fert referansı",
+                "Üst beden",
+                "Alt beden",
+                "Ayakkabı no",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Talep formları",
+              "columns": [
+                "Talep no",
+                "Dosya no",
+                "Teslimat noktası",
+                "Form durumu"
+              ]
+            },
+            {
+              "title": "Teslimat noktaları",
+              "columns": [
+                "Nokta adı",
+                "İl",
+                "İlçe",
+                "Kapasite",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "clothing-performance",
+        "id": "giyim-performans",
+        "title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+        "short": "Giyim Performans",
+        "description": "Hedef ve gerçekleşme performansı.",
+        "icon": "chart",
+        "code": "MOD-04.02",
+        "asset": "icon-giyim-performans.svg",
+        "features": [
+          "Hedefler",
+          "Gerçekleşme",
+          "Performans"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Hedefler",
+              "columns": [
+                "Hedef no",
+                "Dönem",
+                "Mağaza",
+                "Hedef aile sayısı",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Gerçekleşme",
+              "columns": [
+                "Dönem",
+                "Mağaza",
+                "Teslim alan aile",
+                "Gerçekleşme oranı"
+              ]
+            },
+            {
+              "title": "Performans",
+              "columns": [
+                "Rapor",
+                "Dönem",
+                "Hedef",
+                "Gerçekleşme",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "store-appointment",
+        "id": "magaza-randevu",
+        "title": "Mağaza Randevu Yönetim Sistemi",
+        "short": "Mağaza Randevu",
+        "description": "Mağaza ziyaretlerinin randevu planlaması.",
+        "icon": "calendar",
+        "code": "MOD-04.03",
+        "asset": "icon-magaza-randevu.svg",
+        "features": [
+          "Randevu takvimi",
+          "Saat planı",
+          "Mağaza"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Randevu takvimi",
+              "columns": [
+                "Randevu no",
+                "Dosya no",
+                "Mağaza",
+                "Tarih",
+                "Saat",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Saat planı",
+              "columns": [
+                "Mağaza",
+                "Tarih",
+                "Saat aralığı",
+                "Kapasite",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Mağaza",
+              "columns": [
+                "Mağaza adı",
+                "İl",
+                "İlçe",
+                "Çalışma saatleri",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-giyim-yardimi-ve-magaza-operasyonlari.svg",
+    "illustration": "art-giyim-yardimi-ve-magaza-operasyonlari.png",
+    "description": "Giyim yardımı talepleri, hedef ve performans takibi ile mağaza randevuları.",
+    "code": "MOD-04"
+  },
+  {
+    "id": "kurumsal-uyum-kalite-ve-denetim",
+    "title": "Kurumsal Uyum, Kalite ve Denetim",
+    "icon": "shield",
+    "apps": [
+      {
+        "slug": "occupational-safety",
+        "id": "isg",
+        "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+        "short": "İSG Yönetimi",
+        "description": "İş sağlığı ve güvenliği süreçleri.",
+        "icon": "helmet",
+        "code": "MOD-05.01",
+        "asset": "icon-isg.svg",
+        "features": [
+          "Risk değerlendirme",
+          "İSG kayıtları",
+          "Kontroller"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Risk değerlendirme",
+              "columns": [
+                "Risk no",
+                "İş alanı",
+                "Tehlike",
+                "Öncelik",
+                "Durum"
+              ]
+            },
+            {
+              "title": "İSG kayıtları",
+              "columns": [
+                "Kayıt no",
+                "Kayıt türü",
+                "Tarih",
+                "Sorumlu",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kontroller",
+              "columns": [
+                "Ekipman",
+                "Kontrol tarihi",
+                "Sonraki kontrol",
+                "Sonuç"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "data-protection",
+        "id": "kvkk",
+        "title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+        "short": "KVKK Yönetimi",
+        "description": "Kişisel veri koruma ve uyum süreçleri.",
+        "icon": "lock",
+        "code": "MOD-05.02",
+        "asset": "icon-kvkk.svg",
+        "features": [
+          "Veri envanteri",
+          "Uyum",
+          "Başvurular"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Veri envanteri",
+              "columns": [
+                "Faaliyet",
+                "Veri kategorisi",
+                "İşleme amacı",
+                "Saklama süresi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Uyum",
+              "columns": [
+                "Kontrol no",
+                "Yükümlülük",
+                "Sorumlu",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Başvurular",
+              "columns": [
+                "Talep no",
+                "Talep türü",
+                "Alınma tarihi",
+                "Yanıt süresi",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "quality-management",
+        "id": "kalite",
+        "title": "Kurumsal Kalite Yönetim Sistemi",
+        "short": "Kalite Yönetimi",
+        "description": "Kalite standartları ve iyileştirme süreçleri.",
+        "icon": "badge",
+        "code": "MOD-05.03",
+        "asset": "icon-kalite.svg",
+        "features": [
+          "Süreçler",
+          "Dokümanlar",
+          "Denetimler"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Süreçler",
+              "columns": [
+                "Süreç no",
+                "Süreç adı",
+                "Süreç sahibi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Dokümanlar",
+              "columns": [
+                "Doküman no",
+                "Adı",
+                "Sürüm",
+                "Onay durumu"
+              ]
+            },
+            {
+              "title": "Denetimler",
+              "columns": [
+                "Denetim no",
+                "Kapsam",
+                "Tarih",
+                "Bulgu durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "feedback-satisfaction",
+        "id": "memnuniyet",
+        "title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+        "short": "Geri Bildirim ve Memnuniyet",
+        "description": "Geri bildirim ve memnuniyet yönetimi.",
+        "icon": "chat",
+        "code": "MOD-05.04",
+        "asset": "icon-memnuniyet.svg",
+        "features": [
+          "Geri bildirim",
+          "Memnuniyet",
+          "İyileştirme"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Geri bildirim",
+              "columns": [
+                "Kayıt no",
+                "Kanal",
+                "Konu",
+                "Tarih",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Memnuniyet",
+              "columns": [
+                "Anket adı",
+                "Hedef grup",
+                "Dönem",
+                "Yanıt durumu"
+              ]
+            },
+            {
+              "title": "İyileştirme",
+              "columns": [
+                "Aksiyon no",
+                "Konu",
+                "Sorumlu",
+                "Termin",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-kurumsal-uyum-kalite-ve-denetim.svg",
+    "illustration": "art-kurumsal-uyum-kalite-ve-denetim.png",
+    "description": "Kurumsal uyum, iş sağlığı ve güvenliği, kalite ve memnuniyet süreçlerine yönelik çalışma alanları.",
+    "code": "MOD-05"
+  },
+  {
+    "id": "kurumsal-bilgi-belge-ve-arsiv-yonetimi",
+    "title": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+    "icon": "files",
+    "apps": [
+      {
+        "slug": "serial-document-control",
+        "id": "belge-kocan",
+        "title": "Seri Numaralı Belge ve Koçan Yönetim Sistemi",
+        "short": "Belge Koçan Yönetimi",
+        "description": "Seri numaralı belgelerin zimmet ve kullanım takibi.",
+        "icon": "doc",
+        "code": "MOD-06.01",
+        "asset": "icon-belge-kocan.svg",
+        "features": [
+          "Seri numarası",
+          "Koçan",
+          "Zimmet"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Seri numarası",
+              "columns": [
+                "Belge türü",
+                "Seri",
+                "İlk numara",
+                "Son numara",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Koçan",
+              "columns": [
+                "Koçan no",
+                "Belge türü",
+                "Numara aralığı",
+                "Kalan adet",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Zimmet",
+              "columns": [
+                "Zimmet no",
+                "Koçan no",
+                "Teslim tarihi",
+                "Teslim durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "corporate-archive",
+        "id": "arsiv",
+        "title": "Kurumsal Arşiv Yönetim Sistemi",
+        "short": "Kurumsal Arşiv",
+        "description": "Kurumsal arşiv ve erişim yönetimi.",
+        "icon": "archive",
+        "code": "MOD-06.02",
+        "asset": "icon-arsiv.svg",
+        "features": [
+          "Arşiv kayıtları",
+          "Sınıflandırma",
+          "Arama"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Arşiv kayıtları",
+              "columns": [
+                "Kayıt no",
+                "Belge adı",
+                "Kategori",
+                "Tarih",
+                "Konum"
+              ]
+            },
+            {
+              "title": "Sınıflandırma",
+              "columns": [
+                "Sınıf kodu",
+                "Sınıf adı",
+                "Saklama süresi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Arama",
+              "columns": [
+                "Belge no",
+                "Belge adı",
+                "Anahtar kelime",
+                "Arşiv konumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "digital-instruction-notice",
+        "id": "talimat-teblig",
+        "title": "Dijital Talimat ve Tebliğ Yönetim Sistemi",
+        "short": "Dijital Talimat ve Tebliğ",
+        "description": "Talimatların yayımlanması ve tebliğ takibi.",
+        "icon": "notify",
+        "code": "MOD-06.03",
+        "asset": "icon-talimat-teblig.svg",
+        "features": [
+          "Talimat",
+          "Tebliğ",
+          "Takip"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Talimat",
+              "columns": [
+                "Talimat no",
+                "Başlık",
+                "Yayın tarihi",
+                "Sürüm",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Tebliğ",
+              "columns": [
+                "Tebliğ no",
+                "Talimat no",
+                "Hedef birim",
+                "Tebliğ tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Takip",
+              "columns": [
+                "Talimat no",
+                "Birim",
+                "Okuma durumu",
+                "Teyit tarihi"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "documentation",
+        "id": "dokumantasyon",
+        "title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+        "short": "Dokümantasyon",
+        "description": "Doküman ve sürüm yönetimi.",
+        "icon": "book",
+        "code": "MOD-06.04",
+        "asset": "icon-dokumantasyon.svg",
+        "features": [
+          "Dokümanlar",
+          "Sürüm",
+          "Onay"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Dokümanlar",
+              "columns": [
+                "Doküman no",
+                "Başlık",
+                "Tür",
+                "Sürüm",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Sürüm",
+              "columns": [
+                "Doküman no",
+                "Sürüm",
+                "Değişiklik tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Onay",
+              "columns": [
+                "Onay no",
+                "Doküman no",
+                "Onay aşaması",
+                "Tarih",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi.svg",
+    "illustration": "art-kurumsal-bilgi-belge-ve-arsiv-yonetimi.png",
+    "description": "Seri numaralı belgeler, kurumsal arşiv, talimat ve dokümantasyon süreçleri.",
+    "code": "MOD-06"
+  },
+  {
+    "id": "idari-isler-ve-kurumsal-varlik-yonetimi",
+    "title": "İdari İşler ve Kurumsal Varlık Yönetimi",
+    "icon": "bank",
+    "apps": [
+      {
+        "slug": "facility-management",
+        "id": "tesis",
+        "title": "Bina ve Tesis Yönetim Sistemi",
+        "short": "Bina ve Tesis",
+        "description": "Bina, tesis ve bakım planlaması.",
+        "icon": "building",
+        "code": "MOD-07.01",
+        "asset": "icon-tesis.svg",
+        "features": [
+          "Tesis kayıtları",
+          "Bakım",
+          "Alan yönetimi"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Tesis kayıtları",
+              "columns": [
+                "Tesis no",
+                "Tesis adı",
+                "İl",
+                "Kullanım türü",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Bakım",
+              "columns": [
+                "Bakım no",
+                "Tesis no",
+                "Bakım türü",
+                "Planlanan tarih",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Alan yönetimi",
+              "columns": [
+                "Alan no",
+                "Tesis",
+                "Alan türü",
+                "Kullanım durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "fixed-assets",
+        "id": "demirbas",
+        "title": "Demirbaş Yönetim Sistemi",
+        "short": "Demirbaş Yönetimi",
+        "description": "Demirbaş envanteri ve yaşam döngüsü.",
+        "icon": "desk",
+        "code": "MOD-07.02",
+        "asset": "icon-demirbas.svg",
+        "features": [
+          "Envanter",
+          "Konum",
+          "Durum"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Envanter",
+              "columns": [
+                "Demirbaş no",
+                "Varlık adı",
+                "Kategori",
+                "Edinim tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Konum",
+              "columns": [
+                "Demirbaş no",
+                "Birim",
+                "Konum",
+                "Son kontrol"
+              ]
+            },
+            {
+              "title": "Durum",
+              "columns": [
+                "Demirbaş no",
+                "Kondisyon",
+                "Kontrol tarihi",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "asset-custody",
+        "id": "zimmet",
+        "title": "Kurumsal Zimmet Yönetim Sistemi",
+        "short": "Zimmet Yönetimi",
+        "description": "Varlık zimmet, devir ve iade süreçleri.",
+        "icon": "id",
+        "code": "MOD-07.03",
+        "asset": "icon-zimmet.svg",
+        "features": [
+          "Zimmet",
+          "Devir",
+          "İade"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Zimmet",
+              "columns": [
+                "Zimmet no",
+                "Varlık no",
+                "Teslim tarihi",
+                "Birim",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Devir",
+              "columns": [
+                "Devir no",
+                "Varlık no",
+                "Kaynak birim",
+                "Hedef birim",
+                "Durum"
+              ]
+            },
+            {
+              "title": "İade",
+              "columns": [
+                "İade no",
+                "Zimmet no",
+                "İade tarihi",
+                "Teslim durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "fleet-management",
+        "id": "filo",
+        "title": "Araç ve Filo Yönetim Sistemi",
+        "short": "Araç ve Filo",
+        "description": "Araç envanteri, bakım ve kullanım takibi.",
+        "icon": "car",
+        "code": "MOD-07.04",
+        "asset": "icon-filo.svg",
+        "features": [
+          "Araç kayıtları",
+          "Bakım",
+          "Gider"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Araç kayıtları",
+              "columns": [
+                "Araç no",
+                "Plaka",
+                "Araç türü",
+                "Birim",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Bakım",
+              "columns": [
+                "Bakım no",
+                "Araç no",
+                "Bakım türü",
+                "Tarih",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Gider",
+              "columns": [
+                "Gider no",
+                "Araç no",
+                "Gider türü",
+                "Dönem",
+                "Tutar"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-idari-isler-ve-kurumsal-varlik-yonetimi.svg",
+    "illustration": "art-idari-isler-ve-kurumsal-varlik-yonetimi.png",
+    "description": "Bina, tesis, demirbaş, zimmet ve araç yönetimine yönelik çalışma alanları.",
+    "code": "MOD-07"
+  },
+  {
+    "id": "afet-acil-durum-ve-saglik-operasyonlari",
+    "title": "Afet, Acil Durum ve Sağlık Operasyonları",
+    "icon": "alarm",
+    "apps": [
+      {
+        "slug": "disaster-emergency",
+        "id": "afet",
+        "title": "Afet ve Acil Durum Yönetim Sistemi",
+        "short": "Afet ve Acil Durum",
+        "description": "Afet ve acil durum operasyon planlaması.",
+        "icon": "alarm",
+        "code": "MOD-08.01",
+        "asset": "icon-afet.svg",
+        "features": [
+          "Hazırlık",
+          "Koordinasyon",
+          "Kaynak planı"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Hazırlık",
+              "columns": [
+                "Plan no",
+                "Senaryo",
+                "Ekip",
+                "Son gözden geçirme",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Koordinasyon",
+              "columns": [
+                "Olay no",
+                "Olay türü",
+                "Bölge",
+                "Ekip",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kaynak planı",
+              "columns": [
+                "Kaynak no",
+                "Kaynak türü",
+                "Miktar",
+                "Konum",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-afet-acil-durum-ve-saglik-operasyonlari.svg",
+    "illustration": "art-afet-acil-durum-ve-saglik-operasyonlari.png",
+    "description": "Afet ve acil durum hazırlığı, planlama ve koordinasyon süreçlerine yönelik çalışma alanı.",
+    "code": "MOD-08"
+  },
+  {
+    "id": "egitim-ve-kurumsal-yetkinlik-gelistirme",
+    "title": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+    "icon": "cap",
+    "apps": [
+      {
+        "slug": "training-competency",
+        "id": "akademi",
+        "title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+        "short": "Kurumsal Eğitim Akademisi",
+        "description": "Eğitim ve kurumsal yetkinlik geliştirme.",
+        "icon": "cap",
+        "code": "MOD-09.01",
+        "asset": "icon-akademi.svg",
+        "features": [
+          "Eğitimler",
+          "Yetkinlik",
+          "Katılım"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Eğitimler",
+              "columns": [
+                "Eğitim no",
+                "Eğitim adı",
+                "Eğitmen",
+                "Tarih",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Yetkinlik",
+              "columns": [
+                "Yetkinlik kodu",
+                "Görev",
+                "Seviye",
+                "Değerlendirme durumu"
+              ]
+            },
+            {
+              "title": "Katılım",
+              "columns": [
+                "Oturum no",
+                "Eğitim no",
+                "Katılım tarihi",
+                "Tamamlanma durumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-egitim-ve-kurumsal-yetkinlik-gelistirme.svg",
+    "illustration": "art-egitim-ve-kurumsal-yetkinlik-gelistirme.png",
+    "description": "Kurumsal eğitim, yetkinlik geliştirme ve öğrenme süreçleri.",
+    "code": "MOD-09"
+  },
+  {
+    "id": "mali-isler-bagis-ve-finansal-kontrol",
+    "title": "Mali İşler, Bağış ve Finansal Kontrol",
+    "icon": "coins",
+    "apps": [
+      {
+        "slug": "restricted-donation",
+        "id": "sartli-bagis",
+        "title": "Şartlı Bağış Takip ve Kontrol Sistemi",
+        "short": "Şartlı Bağış",
+        "description": "Şartlı bağışların amaç ve harcama kontrolü.",
+        "icon": "gift",
+        "code": "MOD-10.01",
+        "asset": "icon-sartli-bagis.svg",
+        "features": [
+          "Bağış amacı",
+          "Tahsis",
+          "Kontrol"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Bağış amacı",
+              "columns": [
+                "Bağış no",
+                "Amaç",
+                "Tarih",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Tahsis",
+              "columns": [
+                "Tahsis no",
+                "Bağış no",
+                "Proje referansı",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kontrol",
+              "columns": [
+                "Kontrol no",
+                "Bağış no",
+                "Harcama uygunluğu",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "donation-box",
+        "id": "kumbara",
+        "title": "Kumbara Takip Sistemi",
+        "short": "Kumbara Takip",
+        "description": "Kumbara kayıt ve takip süreçleri.",
+        "icon": "pig",
+        "code": "MOD-10.02",
+        "asset": "icon-kumbara.svg",
+        "features": [
+          "Kumbara kayıtları",
+          "Tahsilat",
+          "Takip"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Kumbara kayıtları",
+              "columns": [
+                "Kumbara no",
+                "Konum",
+                "Teslim tarihi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Tahsilat",
+              "columns": [
+                "Tahsilat no",
+                "Kumbara no",
+                "Tarih",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Takip",
+              "columns": [
+                "Kumbara no",
+                "Son ziyaret",
+                "Sonraki ziyaret",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
+        "slug": "invoice-payment",
+        "id": "fatura",
+        "title": "Fatura Ödeme Takip Sistemi",
+        "short": "Fatura Ödeme Takip",
+        "description": "Fatura planlama ve ödeme takibi.",
+        "icon": "doc",
+        "code": "MOD-10.03",
+        "asset": "icon-fatura.svg",
+        "features": [
+          "Faturalar",
+          "Ödeme planı",
+          "Takip"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Faturalar",
+              "columns": [
+                "Fatura no",
+                "Tedarikçi",
+                "Fatura tarihi",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Ödeme planı",
+              "columns": [
+                "Plan no",
+                "Fatura no",
+                "Vade tarihi",
+                "Tutar",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Takip",
+              "columns": [
+                "Fatura no",
+                "Ödeme tarihi",
+                "Ödeme referansı",
+                "Durum"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-mali-isler-bagis-ve-finansal-kontrol.svg",
+    "illustration": "art-mali-isler-bagis-ve-finansal-kontrol.png",
+    "description": "Şartlı bağış, kumbara ve fatura ödeme süreçlerine yönelik bağımsız çalışma alanları.",
+    "code": "MOD-10"
+  }
+]

@@ -1,0 +1,276 @@
+test_default_public (test_calendar_audience.AudienceTests.test_default_public) ... ok
+test_exclusive (test_calendar_audience.AudienceTests.test_exclusive) ... ok
+test_holiday_public (test_calendar_audience.AudienceTests.test_holiday_public) ... ok
+test_person (test_calendar_audience.AudienceTests.test_person) ... ok
+test_snapshot_query_scoped (test_calendar_audience.AudienceTests.test_snapshot_query_scoped) ... ERROR
+test_count (test_calendar_audience_count.AudienceCountTests.test_count) ... ok
+test_invalid (test_calendar_audience_count.AudienceCountTests.test_invalid) ... ok
+test_conflict_and_duplicate (test_calendar_conflicts.ConflictTests.test_conflict_and_duplicate) ... ok
+test_distinct (test_calendar_conflicts.ConflictTests.test_distinct) ... ok
+test_audience_revokes (test_calendar_edit_notifications.EditNotifications.test_audience_revokes) ... ok
+test_date_revokes (test_calendar_edit_notifications.EditNotifications.test_date_revokes) ... ok
+test_title_preserves_read (test_calendar_edit_notifications.EditNotifications.test_title_preserves_read) ... ok
+test_history_scoped (test_calendar_history.HistoryTests.test_history_scoped) ... ok
+test_invalid_year (test_calendar_history.HistoryTests.test_invalid_year) ... ok
+test_review_records_history (test_calendar_history.HistoryTests.test_review_records_history) ... ok
+test_distinct_events (test_calendar_identity.IdentityTests.test_distinct_events) ... ok
+test_revoke_does_not_target_other_identity (test_calendar_identity.IdentityTests.test_revoke_does_not_target_other_identity) ... ok
+test_stable_identity (test_calendar_identity.IdentityTests.test_stable_identity) ... ok
+test_count (test_calendar_inbox_page.InboxPageTests.test_count) ... ok
+test_invalid (test_calendar_inbox_page.InboxPageTests.test_invalid) ... ok
+test_page_scope_and_next (test_calendar_inbox_page.InboxPageTests.test_page_scope_and_next) ... ERROR
+test_read_all (test_calendar_inbox_page.InboxPageTests.test_read_all) ... ok
+test_deduplicate (test_calendar_multi_audience.MultiAudienceTests.test_deduplicate) ... ok
+test_descendants_require_units (test_calendar_multi_audience.MultiAudienceTests.test_descendants_require_units) ... ok
+test_holiday_reject (test_calendar_multi_audience.MultiAudienceTests.test_holiday_reject) ... ok
+test_legacy_conflict (test_calendar_multi_audience.MultiAudienceTests.test_legacy_conflict) ... ok
+test_limit (test_calendar_multi_audience.MultiAudienceTests.test_limit) ... ok
+test_invalid_and_missing (test_calendar_notifications.InboxTests.test_invalid_and_missing) ... ok
+test_key_stable (test_calendar_notifications.InboxTests.test_key_stable) ... ok
+test_read_scoped (test_calendar_notifications.InboxTests.test_read_scoped) ... ok
+test_sync_scoped (test_calendar_notifications.InboxTests.test_sync_scoped) ... ok
+test_targeted_inbox (test_calendar_postgres.CalendarPostgresTests.test_targeted_inbox) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_ambiguous_denied (test_calendar_reconcile.ReconcileTests.test_ambiguous_denied) ... ERROR
+test_revoked_scoped (test_calendar_reconcile.ReconcileTests.test_revoked_scoped) ... ERROR
+test_unique_merge (test_calendar_reconcile.ReconcileTests.test_unique_merge) ... ERROR
+test_empty_authoritative_set (test_calendar_reminder_reconcile.ReligiousReconcileTests.test_empty_authoritative_set) ... ok
+test_scoped_horizon (test_calendar_reminder_reconcile.ReligiousReconcileTests.test_scoped_horizon) ... ok
+test_dedup_cross_year (test_calendar_reminders.ReminderTests.test_dedup_cross_year) ... ok
+test_missing (test_calendar_reminders.ReminderTests.test_missing) ... ok
+test_preferences (test_calendar_reminders.ReminderTests.test_preferences) ... ok
+test_today_and_past (test_calendar_reminders.ReminderTests.test_today_and_past) ... ok
+test_validation (test_calendar_reminders.ReminderTests.test_validation) ... ok
+test_duplicate_keys_revoked_once (test_calendar_revocation.RevocationTests.test_duplicate_keys_revoked_once) ... ok
+test_snapshot_generated_after_shared_lock (test_calendar_revocation.RevocationTests.test_snapshot_generated_after_shared_lock) ... ok
+test_target_change_revokes_old (test_calendar_revocation.RevocationTests.test_target_change_revokes_old) ... ok
+test_fixed_next_year (test_calendar_service.CalendarTests.test_fixed_next_year) ... ok
+test_half_day (test_calendar_service.CalendarTests.test_half_day) ... ok
+test_no_fabricated_variable_dates (test_calendar_service.CalendarTests.test_no_fabricated_variable_dates) ... ok
+test_validation (test_calendar_service.CalendarTests.test_validation) ... ok
+test_single_transaction_and_reconcile (test_calendar_snapshot_count.SnapshotCountTests.test_single_transaction_and_reconcile) ... ok
+test_ambiguous (test_calendar_source.SourceTests.test_ambiguous) ... ok
+test_candidate (test_calendar_source.SourceTests.test_candidate) ... ok
+test_host (test_calendar_source.SourceTests.test_host) ... ok
+test_missing (test_calendar_source.SourceTests.test_missing) ... ok
+test_collect_and_failure (test_calendar_source_worker.WorkerTests.test_collect_and_failure) ... ok
+test_disabled (test_calendar_source_worker.WorkerTests.test_disabled) ... ok
+test_invalid (test_calendar_source_worker.WorkerTests.test_invalid) ... ok
+test_not_holiday (test_calendar_special.SpecialTests.test_not_holiday) ... ok
+test_unique (test_calendar_special.SpecialTests.test_unique) ... ok
+test_window (test_calendar_special.SpecialTests.test_window) ... ok
+test_cross_year (test_calendar_verified.ReviewTests.test_cross_year) ... ok
+test_cross_year_bundle (test_calendar_verified.ReviewTests.test_cross_year_bundle) ... ok
+test_invalid (test_calendar_verified.ReviewTests.test_invalid) ... ok
+test_lengths (test_calendar_verified.ReviewTests.test_lengths) ... ok
+test_merge (test_calendar_verified.ReviewTests.test_merge) ... ok
+test_next_year_eve (test_calendar_verified.ReviewTests.test_next_year_eve) ... ok
+test_past (test_calendar_verified.ReviewTests.test_past) ... ok
+test_already_withdrawn (test_calendar_withdraw.WithdrawTests.test_already_withdrawn) ... ok
+test_invalid (test_calendar_withdraw.WithdrawTests.test_invalid) ... ok
+test_stale (test_calendar_withdraw.WithdrawTests.test_stale) ... ok
+test_success (test_calendar_withdraw.WithdrawTests.test_success) ... ok
+test_batch_validation (test_calendar_worker.WorkerTests.test_batch_validation) ... ok
+test_failure_count (test_calendar_worker.WorkerTests.test_failure_count) ... ok
+test_worker (test_calendar_worker.WorkerTests.test_worker) ... ok
+test_first_day_not_anniversary (test_celebrations.CelebrationsTest.test_first_day_not_anniversary) ... ok
+test_leap (test_celebrations.CelebrationsTest.test_leap) ... ok
+test_optout (test_celebrations.CelebrationsTest.test_optout) ... ok
+test_retention (test_celebrations.CelebrationsTest.test_retention) ... ok
+test_review (test_celebrations.CelebrationsTest.test_review) ... ok
+test_today_both (test_celebrations.CelebrationsTest.test_today_both) ... ok
+test_year_boundary (test_celebrations.CelebrationsTest.test_year_boundary) ... ok
+test_bad_image (test_city.CityTests.test_bad_image) ... ok
+test_city_validation (test_city.CityTests.test_city_validation) ... ok
+test_invalid_image_fields (test_city.CityTests.test_invalid_image_fields) ... ok
+test_photo_optimization (test_city.CityTests.test_photo_optimization) ... ok
+test_weather (test_city.CityTests.test_weather) ... ok
+test_matching_and_order (test_city_rules.CityRulesTests.test_matching_and_order) ... ok
+test_offline_ip (test_city_rules.CityRulesTests.test_offline_ip) ... ok
+test_opt_in_and_fallback (test_city_rules.CityRulesTests.test_opt_in_and_fallback) ... ok
+test_tags (test_city_rules.CityRulesTests.test_tags) ... ok
+test_unknown_and_stale (test_city_rules.CityRulesTests.test_unknown_and_stale) ... ok
+test_bad_money (test_content.ContentTests.test_bad_money) ... ok
+test_conflict_parse (test_content.ContentTests.test_conflict_parse) ... ok
+test_daily (test_content.ContentTests.test_daily) ... ok
+test_exact_money (test_content.ContentTests.test_exact_money) ... ok
+test_free (test_content.ContentTests.test_free) ... ok
+test_news_parse (test_content.ContentTests.test_news_parse) ... ok
+test_price_parse (test_content.ContentTests.test_price_parse) ... ok
+test_seed (test_content.ContentTests.test_seed) ... ok
+test_stale (test_content.ContentTests.test_stale) ... ok
+test_urls (test_content.ContentTests.test_urls) ... ok
+test_verified_records_isolation_archive_version (test_development.DevelopmentPostgresTests.test_verified_records_isolation_archive_version) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_completed (test_development.DevelopmentTests.test_completed) ... ok
+test_completion_requires_evidence_and_date (test_development.DevelopmentTests.test_completion_requires_evidence_and_date) ... ok
+test_expiry (test_development.DevelopmentTests.test_expiry) ... ok
+test_fields_and_version (test_development.DevelopmentTests.test_fields_and_version) ... ok
+test_kind_and_page (test_development.DevelopmentTests.test_kind_and_page) ... ok
+test_no_unearned_certificate_or_hours (test_development.DevelopmentTests.test_no_unearned_certificate_or_hours) ... ok
+test_planned (test_development.DevelopmentTests.test_planned) ... ok
+test_skill (test_development.DevelopmentTests.test_skill) ... ok
+test_admin_mfa (test_domain.DomainTests.test_admin_mfa) ... ok
+test_amount (test_domain.DomainTests.test_amount) ... ok
+test_bad_amounts (test_domain.DomainTests.test_bad_amounts) ... ok
+test_family_bad (test_domain.DomainTests.test_family_bad) ... ok
+test_family_valid (test_domain.DomainTests.test_family_valid) ... ok
+test_identity (test_domain.DomainTests.test_identity) ... ok
+test_invalid_prefs (test_domain.DomainTests.test_invalid_prefs) ... ok
+test_json (test_domain.DomainTests.test_json) ... ok
+test_leap (test_domain.DomainTests.test_leap) ... ok
+test_next_year (test_domain.DomainTests.test_next_year) ... ok
+test_no_extra_family_data (test_domain.DomainTests.test_no_extra_family_data) ... ok
+test_no_fake_tenure (test_domain.DomainTests.test_no_fake_tenure) ... ok
+test_pref (test_domain.DomainTests.test_pref) ... ok
+test_tenure (test_domain.DomainTests.test_tenure) ... ok
+test_tenure_month_end (test_domain.DomainTests.test_tenure_month_end) ... ok
+test_today (test_domain.DomainTests.test_today) ... ok
+test_version (test_domain.DomainTests.test_version) ... ok
+test_workflow (test_feedback.FeedbackPostgresTests.test_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_aggregate (test_feedback.FeedbackTests.test_aggregate) ... ok
+test_aggregate_inconsistent (test_feedback.FeedbackTests.test_aggregate_inconsistent) ... ok
+test_anonymous_boolean_and_shape (test_feedback.FeedbackTests.test_anonymous_boolean_and_shape) ... ok
+test_feedback_transitions (test_feedback.FeedbackTests.test_feedback_transitions) ... ok
+test_privacy_threshold (test_feedback.FeedbackTests.test_privacy_threshold) ... ok
+test_publish_close (test_feedback.FeedbackTests.test_publish_close) ... ok
+test_ratings (test_feedback.FeedbackTests.test_ratings) ... ok
+test_survey_dates (test_feedback.FeedbackTests.test_survey_dates) ... ok
+test_survey_questions (test_feedback.FeedbackTests.test_survey_questions) ... ok
+test_approve (test_leave.LeaveTests.test_approve) ... ok
+test_available (test_leave.LeaveTests.test_available) ... ok
+test_charge_on_reject (test_leave.LeaveTests.test_charge_on_reject) ... ok
+test_exceeds_interval (test_leave.LeaveTests.test_exceeds_interval) ... ok
+test_missing_charge (test_leave.LeaveTests.test_missing_charge) ... ok
+test_no_double_completion (test_leave.LeaveTests.test_no_double_completion) ... ok
+test_owner_cancel (test_leave.LeaveTests.test_owner_cancel) ... ok
+test_owner_cannot_approve (test_leave.LeaveTests.test_owner_cannot_approve) ... ok
+test_past (test_leave.LeaveTests.test_past) ... ok
+test_transitions (test_leave.LeaveTests.test_transitions) ... ok
+test_valid_request (test_leave.LeaveTests.test_valid_request) ... ok
+test_zero (test_leave.LeaveTests.test_zero) ... ok
+test_batch_and_audit (test_notification_retention.RetentionTests.test_batch_and_audit) ... ok
+test_disabled (test_notification_retention.RetentionTests.test_disabled) ... ok
+test_explicit_policy (test_notification_retention.RetentionTests.test_explicit_policy) ... ok
+test_invalid (test_notification_retention.RetentionTests.test_invalid) ... ok
+test_preview_no_delete_or_audit (test_notification_retention.RetentionTests.test_preview_no_delete_or_audit) ... ok
+test_end_to_end (test_postgres.PostgresTests.test_end_to_end) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_audit_apply (test_retention_holds.HoldTests.test_audit_apply) ... ok
+test_audit_preview (test_retention_holds.HoldTests.test_audit_preview) ... ok
+test_hold_predicate (test_retention_holds.HoldTests.test_hold_predicate) ... ok
+test_invalid (test_retention_holds.HoldTests.test_invalid) ... ok
+test_approval (test_social.SocialTests.test_approval) ... ok
+test_preferences (test_social.SocialTests.test_preferences) ... ok
+test_reaction_type (test_social.SocialTests.test_reaction_type) ... ok
+test_upcoming (test_social.SocialTests.test_upcoming) ... ok
+test_validation (test_social.SocialTests.test_validation) ... ok
+test_withdraw (test_social.SocialTests.test_withdraw) ... ok
+test_scope_consent_revocation (test_social_postgres.SocialPostgres.test_scope_consent_revocation) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_owner_isolation_and_workflow (test_support.SupportPostgresTests.test_owner_isolation_and_workflow) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_create (test_support.SupportTests.test_create) ... ok
+test_invalid (test_support.SupportTests.test_invalid) ... ok
+test_owner_permissions (test_support.SupportTests.test_owner_permissions) ... ok
+test_required_message_and_version (test_support.SupportTests.test_required_message_and_version) ... ok
+test_route (test_support.SupportTests.test_route) ... ok
+test_state_conflicts (test_support.SupportTests.test_state_conflicts) ... ok
+test_terminal (test_support.SupportTests.test_terminal) ... ok
+test_transitions (test_support.SupportTests.test_transitions) ... ok
+
+======================================================================
+ERROR: test_snapshot_query_scoped (test_calendar_audience.AudienceTests.test_snapshot_query_scoped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/aidexa49/tests/test_calendar_audience.py", line 21, in test_snapshot_query_scoped
+    CalendarService(store).snapshot(date(2026,12,10),sub='staff-1')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/aidexa49/aidexa_people/calendar_service.py", line 50, in snapshot
+    published=c.execute("SELECT year,source,ramadan,sacrifice FROM aidexa_people.calendar_source_candidate WHERE published_at IS NOT NULL AND unpublished_at IS NULL AND year BETWEEN %s AND %s",(now.year-1,now.year+2)).fetchall()
+  File "/usr/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1230, in _execute_mock_call
+    result = next(effect)
+StopIteration
+
+======================================================================
+ERROR: test_page_scope_and_next (test_calendar_inbox_page.InboxPageTests.test_page_scope_and_next)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/aidexa49/tests/test_calendar_inbox_page.py", line 12, in test_page_scope_and_next
+    result=self.inbox.page('owner','unread',10,2)
+  File "/tmp/aidexa49/aidexa_people/calendar_notifications.py", line 100, in page
+    self.reconcile(c,sub)
+    ~~~~~~~~~~~~~~^^^^^^^
+  File "/tmp/aidexa49/aidexa_people/calendar_notifications.py", line 43, in reconcile
+    calendar=CalendarService(self.store).snapshot(now,sub=sub)
+  File "/tmp/aidexa49/aidexa_people/calendar_service.py", line 49, in snapshot
+    bundles=c.execute('SELECT year,source,ramadan,sacrifice FROM aidexa_people.calendar_review WHERE withdrawn_at IS NULL AND year BETWEEN %s AND %s',(now.year-1,now.year+2)).fetchall()
+  File "/usr/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/unittest/mock.py", line 1230, in _execute_mock_call
+    result = next(effect)
+StopIteration
+
+======================================================================
+ERROR: test_ambiguous_denied (test_calendar_reconcile.ReconcileTests.test_ambiguous_denied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 18, in test_ambiguous_denied
+    calls=self.run_rows([self.row('a',True),self.row('b',False)]); self.assertFalse(any('SET notification_key=' in x[0] for x in calls)); self.assertEqual(sum(x[0].startswith('DELETE') for x in calls),2)
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 11, in run_rows
+    CalendarNotifications(None).reconcile(c,'owner')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/aidexa49/aidexa_people/calendar_notifications.py", line 43, in reconcile
+    calendar=CalendarService(self.store).snapshot(now,sub=sub)
+  File "/tmp/aidexa49/aidexa_people/calendar_service.py", line 46, in snapshot
+    with self.store.tx() as c:
+         ^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'tx'
+
+======================================================================
+ERROR: test_revoked_scoped (test_calendar_reconcile.ReconcileTests.test_revoked_scoped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 14, in test_revoked_scoped
+    r=self.row('a',False); calls=self.run_rows([r]); self.assertIn(('DELETE FROM aidexa_people.calendar_notification WHERE subject=%s AND notification_key=%s',('owner',notification_key(r))),calls)
+                                 ~~~~~~~~~~~~~^^^^^
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 11, in run_rows
+    CalendarNotifications(None).reconcile(c,'owner')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/aidexa49/aidexa_people/calendar_notifications.py", line 43, in reconcile
+    calendar=CalendarService(self.store).snapshot(now,sub=sub)
+  File "/tmp/aidexa49/aidexa_people/calendar_service.py", line 46, in snapshot
+    with self.store.tx() as c:
+         ^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'tx'
+
+======================================================================
+ERROR: test_unique_merge (test_calendar_reconcile.ReconcileTests.test_unique_merge)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 16, in test_unique_merge
+    calls=self.run_rows([self.row('a',True)]); self.assertTrue(any('COALESCE(n.read_at,o.read_at)' in x[0] for x in calls)); self.assertTrue(any('SET notification_key=' in x[0] for x in calls))
+  File "/tmp/aidexa49/tests/test_calendar_reconcile.py", line 11, in run_rows
+    CalendarNotifications(None).reconcile(c,'owner')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/tmp/aidexa49/aidexa_people/calendar_notifications.py", line 43, in reconcile
+    calendar=CalendarService(self.store).snapshot(now,sub=sub)
+  File "/tmp/aidexa49/aidexa_people/calendar_service.py", line 46, in snapshot
+    with self.store.tx() as c:
+         ^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'tx'
+
+----------------------------------------------------------------------
+Ran 175 tests in 0.252s
+
+FAILED (errors=5, skipped=6)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+Source 1, year 2026: failed (RuntimeError)
+Source 2, year 2027: 1 unreviewed candidates
+Calendar source collection disabled

@@ -1,0 +1,1 @@
+CORE34: source archive CRC verified; all previous paths preserved. SQL migration authored, PostgreSQL execution deferred. No server acceptance performed.

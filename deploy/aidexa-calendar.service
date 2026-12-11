@@ -1,0 +1,15 @@
+[Unit]
+Description=AIDEXA calendar inbox worker
+After=network-online.target
+[Service]
+Type=oneshot
+User=aidexa-calendar
+Group=aidexa-calendar
+WorkingDirectory=/opt/aidexa/portal/content
+EnvironmentFile=/etc/aidexa/calendar-worker.env
+ExecStart=/opt/aidexa/portal/content/.venv/bin/python -m aidexa_people.calendar_worker
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

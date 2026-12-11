@@ -1,0 +1,4 @@
+ALTER TABLE aidexa_people.calendar_source_candidate ADD COLUMN published_at timestamptz, ADD COLUMN published_by varchar(128), ADD COLUMN publication_reason text, ADD COLUMN unpublished_at timestamptz;
+ALTER TABLE aidexa_people.calendar_source_candidate ADD CONSTRAINT publication_accepted CHECK (published_at IS NULL OR (decision='accepted' AND published_by IS NOT NULL AND publication_reason IS NOT NULL));
+CREATE UNIQUE INDEX calendar_active_candidate_pair ON aidexa_people.calendar_source_candidate(ramadan,sacrifice) WHERE published_at IS NOT NULL AND unpublished_at IS NULL;
+CREATE TABLE aidexa_people.calendar_publication_history (id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, source text NOT NULL, year integer NOT NULL, ramadan date NOT NULL, sacrifice date NOT NULL, action text NOT NULL CHECK(action IN ('publish','withdraw')), actor varchar(128) NOT NULL, reason text NOT NULL, recorded_at timestamptz NOT NULL DEFAULT now());

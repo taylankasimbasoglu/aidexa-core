@@ -1,0 +1,10 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const source=await readFile(new URL('../aidexa_people/static/live-sync.js',import.meta.url),'utf8');
+const {startPeopleSync}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const seen=[];const error=[];let call=0;
+const stop=startPeopleSync({interval:1000,onSnapshot:s=>seen.push(s.revision),onError:e=>error.push(e.status),fetcher:async()=>{call++;return call===4?{ok:false,status:403}:{ok:true,json:async()=>({status:'linked',revision:call===1?1:2,orgRevision:0})}}});
+await new Promise(r=>setTimeout(r,3400));stop();assert.deepEqual(seen,[1,2]);assert.deepEqual(error,[403]);assert.equal(call,4);console.log('PASS: refresh, duplicate suppression, authorization stop');
+const inboxSeen=[];let n=0;
+const stopInbox=startPeopleSync({interval:1000,onSnapshot:s=>inboxSeen.push(s.calendarUnread),onError:e=>{throw e},fetcher:async()=>({ok:true,json:async()=>({status:'linked',revision:1,calendarInbox:[],calendarUnread:++n===1?2:1})})});
+await new Promise(r=>setTimeout(r,2200));stopInbox();assert.deepEqual(inboxSeen,[2,1]);console.log('PASS: inbox-only count changes trigger refresh');

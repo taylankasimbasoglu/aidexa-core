@@ -1,0 +1,10 @@
+...........................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 108 tests in 0.186s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: calendar.js syntax
+PASS: refresh, duplicate suppression, authorization stop
+Previous files retained: 138; unchanged: 131; package files: 141

@@ -1,0 +1,1 @@
+Static package check only; PostgreSQL/pgAudit execution deferred. Migration 022 added without changing earlier migrations.

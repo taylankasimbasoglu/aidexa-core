@@ -1,0 +1,12 @@
+..........................s..........................................................s.........................s.........................s......ss........
+----------------------------------------------------------------------
+Ran 154 tests in 0.187s
+
+OK (skipped=6)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+PASS: inbox-only count changes trigger refresh
+
+Shell syntax: passed
+Docker/PostgreSQL execution: blocked (not installed)

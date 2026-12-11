@@ -1,0 +1,50 @@
+"""Operator-enabled background materialization; no external delivery or identity bypass."""
+import os
+from .db import Store
+from .domain import today, Forbidden, Missing
+from .calendar_service import CalendarService
+from .calendar_reminders import reminders
+from .calendar_notifications import CalendarNotifications
+
+
+def run(store, batch_size=100):
+    if type(batch_size) is not int or not 1 <= batch_size <= 500:
+        raise ValueError('Invalid batch size')
+    now = today()
+    service = CalendarService(store)
+    inbox = CalendarNotifications(store)
+    cursor = ''
+    processed = skipped = failed = 0
+    while True:
+        with store.tx() as c:
+            rows = c.execute("SELECT subject FROM aidexa_people.person WHERE active AND account_type='staff' AND subject>%s ORDER BY subject LIMIT %s", (cursor,batch_size)).fetchall()
+        if not rows:
+            break
+        for row in rows:
+            cursor = row['subject']
+            try:
+                with store.tx() as c:
+                    store.lock(c,cursor,staff=True)
+                    c.execute('SELECT pg_advisory_xact_lock_shared(8216005)')
+                    calendar = service.snapshot(now,sub=cursor)
+                    pref = c.execute('SELECT settings FROM aidexa_people.preference WHERE subject=%s',(cursor,)).fetchone()
+                    inbox.reconcile(c,cursor)
+                    inbox.insert_rows(c,cursor,reminders(calendar,pref['settings'] if pref else {},now))
+                processed += 1
+            except (Forbidden,Missing):
+                skipped += 1
+            except Exception:
+                failed += 1
+    return dict(processed=processed,skipped=skipped,failed=failed)
+
+
+def main():
+    if os.environ.get('AIDEXA_CALENDAR_WORKER_ENABLED') != 'YES':
+        raise SystemExit('Calendar worker not enabled')
+    result = run(Store(os.environ['AIDEXA_PEOPLE_DSN']))
+    print(result)
+    if result['failed']:
+        raise SystemExit(2)
+
+if __name__ == '__main__':
+    main()

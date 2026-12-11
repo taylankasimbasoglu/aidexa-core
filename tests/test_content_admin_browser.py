@@ -1,0 +1,7 @@
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]; static=root/'aidexa_people/static'
+def main():
+ with sync_playwright() as w:
+  b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page();p.route('**/*',lambda r:r.abort());p.set_content((static/'content.html').read_text());p.evaluate('''()=>{window.calls=[];window.fetch=async(u,o)=>{calls.push([u,o]);return {ok:true,json:async()=>u.endsWith('/context')?{csrf:'test-token'}:{items:[{id:'00000000-0000-4000-8000-000000000001',version:2,active:true,origin:'automatic',payload:{title:'Test',region:'Gazze',unit:'1 adet',kind:'listed',amount:'100',currency:'TRY',url:'https://www.denizfeneri.org.tr/'}}]}}}}''');p.add_script_tag(content=(static/'content.js').read_text());p.get_by_role('button',name='Yardım bedelleri').click();p.get_by_role('button',name='Düzenle').click();p.locator('[name=amount]').fill('120');p.get_by_role('button',name='Kaydet').click();p.wait_for_function("calls.some(x=>x[1].method==='PUT')");call=p.evaluate("calls.find(x=>x[1].method==='PUT')[1]");import json;assert json.loads(call['body'])['version']==2;assert json.loads(call['body'])['payload']['amount']=='120';assert call['headers']['X-CSRF-Token']=='test-token';b.close();print('PASS: manual price editor, revision and CSRF (mock fetch)')
+if __name__=='__main__':main()

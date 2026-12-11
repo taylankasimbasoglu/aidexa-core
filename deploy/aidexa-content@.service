@@ -1,0 +1,15 @@
+[Unit]
+Description=AIDEXA verified content collection (%i)
+After=network-online.target
+[Service]
+Type=oneshot
+User=aidexa-content
+Group=aidexa-content
+WorkingDirectory=/opt/aidexa/portal/content
+EnvironmentFile=/etc/aidexa/content-worker.env
+ExecStart=/opt/aidexa/portal/content/.venv/bin/python -m aidexa_people.content_worker %i
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=600

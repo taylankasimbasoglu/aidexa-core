@@ -1,0 +1,5 @@
+# Existing portal provides Flask; do not replace existing Flask installation.
+psycopg[binary]>=3.2,<4
+requests>=2.32,<3
+beautifulsoup4>=4.12,<5
+Pillow>=11.3,<13

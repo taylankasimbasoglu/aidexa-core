@@ -1,0 +1,285 @@
+"""Mount into existing verified portal Flask app. No independent login or token parsing."""
+import hmac
+from datetime import date, datetime
+from uuid import UUID
+from decimal import Decimal
+from .domain import Invalid, Conflict, Missing, Forbidden, subject, admin_allowed
+
+def jsonable(v):
+    if isinstance(v,(date,datetime)): return v.isoformat()
+    if isinstance(v,UUID): return str(v)
+    if isinstance(v,Decimal): return str(v)
+    if isinstance(v,dict): return {k:jsonable(x) for k,x in v.items()}
+    if isinstance(v,(tuple,list)): return [jsonable(x) for x in v]
+    return v
+
+def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr):
+    from flask import request, session, jsonify, abort
+    import psycopg
+    if app.extensions.get('aidexa_people_v1'): raise RuntimeError('Already mounted')
+    if not all(callable(fn) for fn in (verified_roles,verified_claims,verified_subject_exists)): raise ValueError('Verified identity callbacks required')
+    if not isinstance(expected_acr,str) or not expected_acr: raise ValueError('Explicit admin MFA assurance required')
+    from .leave import LeaveWorkflow
+    leave=LeaveWorkflow(store)
+    from .social import Social
+    social=Social(store)
+    from .content import Content
+    content=Content(store)
+    from .calendar_service import CalendarService
+    cal=CalendarService(store)
+    from .city import CityService
+    from .city_rules import lookup_ip
+    city=CityService(store)
+    from .development import Development
+    development=Development(store)
+    from .support import Support
+    support=Support(store)
+    from .feedback import Feedback
+    feedback=Feedback(store)
+    from .calendar_notifications import CalendarNotifications
+    inbox=CalendarNotifications(store)
+    prefix='/panel/people-v1'
+    def actor(admin=False):
+        s=session.get('sub')
+        if not s or not session.get('access_token'): abort(401)
+        try:
+            roles=verified_roles()
+            claims=verified_claims() if admin and roles and 'portal-admin' in roles else None
+        except Exception: abort(503)
+        if roles is None: abort(401)
+        if 'portal-access' not in roles: abort(403)
+        if admin and not admin_allowed(roles,claims,expected_acr,s): abort(403)
+        return subject(s)
+    def body(limit=32768):
+        if request.headers.get('Origin')!='https://www.aidexacore.org.tr' or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'): abort(403)
+        a=session.get('csrf'); b=request.headers.get('X-CSRF-Token')
+        if not isinstance(a,str) or not isinstance(b,str) or not 16<=len(a)<=256 or not 16<=len(b)<=256 or not a.isascii() or not b.isascii() or not hmac.compare_digest(a,b): abort(403)
+        if not request.is_json or request.content_length is None or request.content_length>limit: abort(400)
+        d=request.get_json();
+        if not isinstance(d,dict): raise Invalid('JSON nesnesi gerekli')
+        return d
+    def wrap(fn):
+        from functools import wraps
+        @wraps(fn)
+        def call(**kwargs):
+            try: return jsonify(jsonable(fn(**kwargs)))
+            except Invalid as e: return jsonify(error=str(e)),400
+            except Conflict as e: return jsonify(error=str(e)),409
+            except Missing as e: return jsonify(error=str(e)),404
+            except Forbidden as e: return jsonify(error=str(e)),403
+            except psycopg.errors.UniqueViolation: return jsonify(error='Bu kayıt zaten mevcut'),409
+            except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
+        return call
+    @app.after_request
+    def headers(r):
+        if request.path.startswith(prefix+'/'):
+            r.headers['Cache-Control']='no-store, private';r.headers['Pragma']='no-cache';r.headers['X-Content-Type-Options']='nosniff';r.headers['Cross-Origin-Resource-Policy']='same-origin'
+        return r
+    def me():
+        from .celebrations import celebrations
+        a=actor()
+        snapshot=store.snapshot(a)
+        snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}))
+        snapshot['social']=social.snapshot(a)
+        snapshot['content']=content.snapshot() if snapshot.get('status')=='linked' else None
+        snapshot['calendar']=cal.snapshot(sub=a) if snapshot.get('status')=='linked' else None
+        from .calendar_reminders import reminders
+        if snapshot['calendar'] is not None:
+            snapshot['calendar']['reminders']=reminders(snapshot['calendar'],snapshot.get('prefs',{})) if snapshot.get('profile',{}).get('type')=='staff' else []
+        if snapshot.get('status')=='linked' and (snapshot.get('profile') or {}).get('type')=='staff':
+            snapshot['calendarInbox'],snapshot['calendarUnread']=inbox.sync(a,lambda: reminders(cal.snapshot(sub=a),snapshot.get('prefs',{})),with_count=True)
+        # Only trust the WSGI peer address; never parse forwarded headers here.
+        prefs=snapshot.get('prefs',{})
+        detected=lookup_ip(request.remote_addr) if prefs.get('cityMode')=='auto' else None
+        snapshot['city']=city.snapshot(prefs,detected) if snapshot.get('status')=='linked' else None
+        snapshot['development']=development.snapshot(a) if snapshot.get('status')=='linked' else None
+        snapshot['support']=support.snapshot(a) if snapshot.get('status')=='linked' else None
+        snapshot['feedback']=feedback.snapshot(a) if snapshot.get('status')=='linked' else None
+        return snapshot
+    def family_put(ident): return store.put_family(actor(),ident,body())
+    def family_delete(ident): return store.delete_family(actor(),ident,body())
+    def settings(): return store.put_prefs(actor(),body())
+    def people(): actor(True);return {'items':store.list_people()}
+    def person_put(sub):
+        a=actor(True); sub=subject(sub); d=body()
+        try: exists=verified_subject_exists(sub)
+        except Exception: abort(503)
+        if exists is not True: abort(404)
+        return store.put_person(a,sub,d)
+    def units(): actor(True);return {'items':store.list_units()}
+    def unit_put(ident): return store.put_unit(actor(True),ident,body())
+    def leave_put(sub): return store.put_leave(actor(True),subject(sub),body())
+    def context():
+        a=actor(); return {'subject':a,'csrf':session.get('csrf')}
+    def admin_context():
+        a=actor(True); return {'subject':a,'csrf':session.get('csrf')}
+    def my_requests(): return {'items':leave.list(actor())}
+    def request_create(ident): return leave.create(actor(),ident,body())
+    def request_cancel(ident):
+        a=actor();return leave.decide(a,a,ident,body(),owner=True)
+    def admin_leave(sub): actor(True);return store.read_leave(subject(sub))
+    def admin_requests(): actor(True);return {'items':leave.list()}
+    def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
+    routes=[('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('PUT','/admin/leave/<sub>',leave_put)]
+    for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def social_mine(): return {'items':social.submissions(actor())}
+    def social_submit(ident):
+        a=actor();return social.create(a,a,ident,body(),True)
+    def social_owner_decide(ident): return social.decide(actor(),ident,body(),True)
+    def social_admin_list(): actor(True);return {'items':social.submissions()}
+    def social_admin_create(sub,ident): return social.create(actor(True),subject(sub),ident,body(),False)
+    def social_admin_decide(ident): return social.decide(actor(True),ident,body(),False)
+    def social_react(ident): return social.react(actor(),ident,body())
+    def calendar_history_page():
+        a=actor()
+        try:
+            offset=int(request.args.get('offset','0')); limit=int(request.args.get('limit','50'))
+        except ValueError: raise Invalid('Geçersiz sayfa')
+        return inbox.page(a,request.args.get('status','all'),offset,limit)
+    app.add_url_rule(prefix+'/me/calendar-inbox','people_calendar_inbox',wrap(calendar_history_page),methods=['GET'])
+    def calendar_read_all(): return inbox.mark_all_read(actor(),body())
+    app.add_url_rule(prefix+'/me/calendar-read-all','people_calendar_read_all',wrap(calendar_read_all),methods=['POST'])
+    def calendar_read(): return inbox.mark_read(actor(),body())
+    app.add_url_rule(prefix+'/me/calendar-read','people_calendar_read',wrap(calendar_read),methods=['POST'])
+    def social_read(): return social.mark_read(actor(),body())
+    def recognition_list(): actor(True);return {'items':social.recognitions()}
+    def recognition_create(sub,ident): return social.recognition(actor(True),subject(sub),ident,body())
+    def recognition_revoke(ident): return social.revoke(actor(True),ident,body())
+    for method,path,fn in [('GET','/me/life-news',social_mine),('PUT','/me/life-news/<ident>',social_submit),('PATCH','/me/life-news/<ident>',social_owner_decide),('POST','/me/life-news/<ident>/react',social_react),('POST','/me/social-read',social_read),('GET','/admin/life-news',social_admin_list),('PUT','/admin/life-news/<sub>/<ident>',social_admin_create),('PATCH','/admin/life-news/<ident>',social_admin_decide),('GET','/admin/recognition',recognition_list),('PUT','/admin/recognition/<sub>/<ident>',recognition_create),('PATCH','/admin/recognition/<ident>',recognition_revoke)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def content_list(kind): actor(True);return {'items':content.list(kind)}
+    def content_put(kind,ident): return content.put(actor(True),kind,ident,body())
+    def content_history(ident): actor(True);return {'items':content.history(ident)}
+    for method,path,fn in [('GET','/admin/content/<kind>',content_list),('PUT','/admin/content/<kind>/<ident>',content_put),('GET','/admin/content-history/<ident>',content_history)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def retention_status():
+        actor(True)
+        import os
+        from .notification_retention import policy
+        try: values=policy(os.environ)
+        except (ValueError,KeyError): raise Invalid('Sunucu saklama yapılandırması geçersiz')
+        return {'enabled':values is not None,'readDays':values[0] if values else None,'unreadDays':values[1] if values else None,'batch':500}
+    def retention_preview():
+        actor(True)
+        from .notification_retention import run
+        d=body()
+        if set(d)!={'readDays','unreadDays'} or any(type(d[k]) is not int or not 31<=d[k]<=3650 for k in d): raise Invalid('Saklama süresi 31–3650 gün olmalıdır')
+        return {'eligibleInBatch':run(store,d['readDays'],d['unreadDays'],preview=True),'batch':500}
+    app.add_url_rule(prefix+'/admin/retention','people_retention_status',wrap(retention_status),methods=['GET'])
+    app.add_url_rule(prefix+'/admin/retention-preview','people_retention_preview',wrap(retention_preview),methods=['POST'])
+    def calendar_audience_count():
+        actor(True); return cal.audience_count(body())
+    app.add_url_rule(prefix+'/admin/calendar-audience-count','people_calendar_audience_count',wrap(calendar_audience_count),methods=['POST'])
+    def calendar_list(): actor(True);return {'items':cal.list()}
+    def calendar_put(ident): return cal.put(actor(True),ident,body())
+    app.add_url_rule(prefix+'/admin/calendar','people_calendar_list',wrap(calendar_list),methods=['GET'])
+    app.add_url_rule(prefix+'/admin/calendar/<ident>','people_calendar_put',wrap(calendar_put),methods=['PUT'])
+    def calendar_candidates(year):
+        actor(True)
+        from .calendar_source_store import candidates
+        from .calendar_source_store import publication_status
+        return {'items':candidates(store,year),**publication_status(store,year)}
+    def calendar_candidate_decision(year):
+        from .calendar_source_store import review_candidate
+        return review_candidate(store,actor(True),year,body())
+    app.add_url_rule(prefix+'/admin/calendar-candidates/<int:year>','people_calendar_candidates',wrap(calendar_candidates),methods=['GET'])
+    app.add_url_rule(prefix+'/admin/calendar-candidates/<int:year>/decision','people_calendar_candidate_decision',wrap(calendar_candidate_decision),methods=['POST'])
+    def calendar_candidate_publication(year):
+        from .calendar_source_store import publish_candidate
+        return publish_candidate(store,actor(True),year,body())
+    app.add_url_rule(prefix+'/admin/calendar-candidates/<int:year>/publication','people_calendar_candidate_publication',wrap(calendar_candidate_publication),methods=['POST'])
+    def calendar_reviews(): actor(True);return {'items':cal.reviews()}
+    def calendar_review(year): return cal.review(actor(True),year,body())
+    app.add_url_rule(prefix+'/admin/calendar-reviews','people_calendar_reviews',wrap(calendar_reviews),methods=['GET'])
+    app.add_url_rule(prefix+'/admin/calendar-reviews/<int:year>','people_calendar_review',wrap(calendar_review),methods=['PUT'])
+    def calendar_history(year): actor(True);return {'items':cal.history(year)}
+    app.add_url_rule(prefix+'/admin/calendar-reviews/<int:year>/history','people_calendar_history',wrap(calendar_history),methods=['GET'])
+    def calendar_withdraw(year): return cal.withdraw(actor(True),year,body())
+    app.add_url_rule(prefix+'/admin/calendar-reviews/<int:year>/withdraw','people_calendar_withdraw',wrap(calendar_withdraw),methods=['POST'])
+    def city_list(): actor(True);return city.list()
+    def city_put(ident): return city.put_city(actor(True),ident,body())
+    def city_image_put(ident,slot): return city.put_image(actor(True),ident,slot,body(11_300_000))
+    def city_reorder(ident): return city.reorder(actor(True),ident,body())
+    for method,path,fn in [('GET','/admin/cities',city_list),('PUT','/admin/cities/<ident>',city_put),('PUT','/admin/city-image/<ident>/<int:slot>',city_image_put),('POST','/admin/city-order/<ident>',city_reorder)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def city_asset(ident,slot,admin=False):
+        actor(admin)
+        from flask import Response
+        try: return Response(city.image(ident,slot,admin),mimetype='image/webp')
+        except (Missing,Invalid): abort(404)
+        except psycopg.Error: abort(503)
+    app.add_url_rule(prefix+'/city-image/<ident>/<int:slot>','people_city_asset',city_asset)
+    app.add_url_rule(prefix+'/admin/city-image/<ident>/<int:slot>','people_city_admin_asset',lambda ident,slot:city_asset(ident,slot,True),methods=['GET'])
+    def development_page():
+        try: return int(request.args.get('page','1'))
+        except ValueError: raise Invalid('Geçersiz sayfa')
+    def development_mine(kind): return development.list(actor(),kind,page=development_page())
+    def development_admin_list(sub,kind):
+        actor(True);return development.list(subject(sub),kind,admin=True,page=development_page())
+    def development_put(sub,kind,ident): return development.put(actor(True),subject(sub),kind,ident,body())
+    for method,path,fn in [('GET','/me/development/<kind>',development_mine),('GET','/admin/development/<sub>/<kind>',development_admin_list),('PUT','/admin/development/<sub>/<kind>/<ident>',development_put)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def support_list(admin=False):
+        a=actor(admin)
+        return support.list(a,admin,development_page(),request.args.get('status',''),request.args.get('category',''))
+    def support_create(ident): return support.create(actor(),ident,body())
+    def support_detail(ident,admin=False): return support.detail(actor(admin),ident,admin)
+    def support_change(ident,admin=False): return support.change(actor(admin),ident,body(),admin)
+    for scope in ('me','admin'):
+        is_admin=scope=='admin'
+        base=prefix+'/'+scope+'/support'
+        app.add_url_rule(base,'support_list_'+scope,wrap(lambda admin=is_admin:support_list(admin)),methods=['GET'])
+        app.add_url_rule(base+'/<ident>','support_detail_'+scope,wrap(lambda ident,admin=is_admin:support_detail(ident,admin)),methods=['GET'])
+        app.add_url_rule(base+'/<ident>','support_change_'+scope,wrap(lambda ident,admin=is_admin:support_change(ident,admin)),methods=['PATCH'])
+    app.add_url_rule(prefix+'/me/support/<ident>','support_create',wrap(support_create),methods=['PUT'])
+    def feedback_list(admin=False):return feedback.list(actor(admin),admin,development_page(),request.args.get('status',''),request.args.get('category',''))
+    def feedback_create():return feedback.create(actor(),body())
+    def feedback_change(ident):return feedback.change(actor(True),ident,body())
+    def survey_list(admin=False):return feedback.surveys(actor(admin),admin,development_page())
+    def survey_create(ident):return feedback.create_survey(actor(True),ident,body())
+    def survey_change(ident):return feedback.survey_change(actor(True),ident,body())
+    def survey_vote(ident):return feedback.vote(actor(),ident,body())
+    def survey_results(ident):actor(True);return feedback.results(ident)
+    for scope in ('me','admin'):
+        is_admin=scope=='admin'
+        app.add_url_rule(prefix+'/'+scope+'/feedback','feedback_list_'+scope,wrap(lambda admin=is_admin:feedback_list(admin)),methods=['GET'])
+        app.add_url_rule(prefix+'/'+scope+'/surveys','survey_list_'+scope,wrap(lambda admin=is_admin:survey_list(admin)),methods=['GET'])
+    for method,path,fn in [('POST','/me/feedback',feedback_create),('PATCH','/admin/feedback/<ident>',feedback_change),('PUT','/admin/surveys/<ident>',survey_create),('PATCH','/admin/surveys/<ident>',survey_change),('POST','/me/surveys/<ident>/vote',survey_vote),('GET','/admin/surveys/<ident>/results',survey_results)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    from flask import send_from_directory
+    from pathlib import Path
+    def admin_ui(asset='management.html'):
+        actor(True)
+        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css'): abort(404)
+        response=send_from_directory(Path(__file__).parent/'static',asset)
+        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        return response
+    app.add_url_rule(prefix+'/admin/ui','people_admin_ui',admin_ui)
+    app.add_url_rule(prefix+'/admin/content-ui','people_content_ui',lambda:admin_ui('content.html'))
+    app.add_url_rule(prefix+'/admin/city-ui','people_city_ui',lambda:admin_ui('city.html'))
+    app.add_url_rule(prefix+'/admin/retention-ui','people_retention_ui',lambda:admin_ui('retention.html'))
+    app.add_url_rule(prefix+'/admin/calendar-ui','people_calendar_ui',lambda:admin_ui('calendar.html'))
+    app.add_url_rule(prefix+'/admin/development-ui','people_development_ui',lambda:admin_ui('development.html'))
+    app.add_url_rule(prefix+'/admin/support-ui','people_admin_support_ui',lambda:admin_ui('support.html'))
+    app.add_url_rule(prefix+'/admin/feedback-ui','people_admin_feedback_ui',lambda:admin_ui('feedback.html'))
+    app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
+    def self_ui(asset='self-leave.html'):
+        actor()
+        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css'): abort(404)
+        response=send_from_directory(Path(__file__).parent/'static',asset)
+        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        return response
+    app.add_url_rule(prefix+'/me/leave-ui','people_self_leave_ui',self_ui)
+    app.add_url_rule(prefix+'/me/development-ui','people_self_development_ui',lambda:self_ui('development.html'))
+    app.add_url_rule(prefix+'/me/support-ui','people_self_support_ui',lambda:self_ui('support.html'))
+    app.add_url_rule(prefix+'/me/feedback-ui','people_self_feedback_ui',lambda:self_ui('feedback.html'))
+    app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
+    def home_ui(asset='live-home.html'):
+        actor()
+        if asset not in ('live-home.html','live-home.js','live-sync.js'): abort(404)
+        response=send_from_directory(Path(__file__).parent/'static',asset)
+        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        return response
+    app.add_url_rule(prefix+'/me/home-ui','people_home_ui',home_ui)
+    app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)
+    app.extensions['aidexa_people_v1']=True

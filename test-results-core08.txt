@@ -1,0 +1,112 @@
+test_fixed_next_year (test_calendar_service.CalendarTests.test_fixed_next_year) ... ok
+test_half_day (test_calendar_service.CalendarTests.test_half_day) ... ok
+test_no_fabricated_variable_dates (test_calendar_service.CalendarTests.test_no_fabricated_variable_dates) ... ok
+test_validation (test_calendar_service.CalendarTests.test_validation) ... ok
+test_first_day_not_anniversary (test_celebrations.CelebrationsTest.test_first_day_not_anniversary) ... ok
+test_leap (test_celebrations.CelebrationsTest.test_leap) ... ok
+test_optout (test_celebrations.CelebrationsTest.test_optout) ... ok
+test_retention (test_celebrations.CelebrationsTest.test_retention) ... ok
+test_review (test_celebrations.CelebrationsTest.test_review) ... ok
+test_today_both (test_celebrations.CelebrationsTest.test_today_both) ... ok
+test_year_boundary (test_celebrations.CelebrationsTest.test_year_boundary) ... ok
+test_bad_image (test_city.CityTests.test_bad_image) ... ok
+test_city_validation (test_city.CityTests.test_city_validation) ... ok
+test_invalid_image_fields (test_city.CityTests.test_invalid_image_fields) ... ok
+test_photo_optimization (test_city.CityTests.test_photo_optimization) ... ok
+test_weather (test_city.CityTests.test_weather) ... ok
+test_bad_money (test_content.ContentTests.test_bad_money) ... ok
+test_conflict_parse (test_content.ContentTests.test_conflict_parse) ... ok
+test_daily (test_content.ContentTests.test_daily) ... ok
+test_exact_money (test_content.ContentTests.test_exact_money) ... ok
+test_free (test_content.ContentTests.test_free) ... ok
+test_news_parse (test_content.ContentTests.test_news_parse) ... ok
+test_price_parse (test_content.ContentTests.test_price_parse) ... ok
+test_seed (test_content.ContentTests.test_seed) ... ok
+test_stale (test_content.ContentTests.test_stale) ... ok
+test_urls (test_content.ContentTests.test_urls) ... ok
+test_admin_mfa (test_domain.DomainTests.test_admin_mfa) ... ok
+test_amount (test_domain.DomainTests.test_amount) ... ok
+test_bad_amounts (test_domain.DomainTests.test_bad_amounts) ... ok
+test_family_bad (test_domain.DomainTests.test_family_bad) ... ok
+test_family_valid (test_domain.DomainTests.test_family_valid) ... ok
+test_identity (test_domain.DomainTests.test_identity) ... ok
+test_invalid_prefs (test_domain.DomainTests.test_invalid_prefs) ... ok
+test_json (test_domain.DomainTests.test_json) ... ok
+test_leap (test_domain.DomainTests.test_leap) ... ok
+test_next_year (test_domain.DomainTests.test_next_year) ... ok
+test_no_extra_family_data (test_domain.DomainTests.test_no_extra_family_data) ... ok
+test_no_fake_tenure (test_domain.DomainTests.test_no_fake_tenure) ... ok
+test_pref (test_domain.DomainTests.test_pref) ... ok
+test_tenure (test_domain.DomainTests.test_tenure) ... ok
+test_tenure_month_end (test_domain.DomainTests.test_tenure_month_end) ... ok
+test_today (test_domain.DomainTests.test_today) ... ok
+test_version (test_domain.DomainTests.test_version) ... ok
+test_approve (test_leave.LeaveTests.test_approve) ... ok
+test_available (test_leave.LeaveTests.test_available) ... ok
+test_charge_on_reject (test_leave.LeaveTests.test_charge_on_reject) ... ok
+test_exceeds_interval (test_leave.LeaveTests.test_exceeds_interval) ... ok
+test_missing_charge (test_leave.LeaveTests.test_missing_charge) ... ok
+test_no_double_completion (test_leave.LeaveTests.test_no_double_completion) ... ok
+test_owner_cancel (test_leave.LeaveTests.test_owner_cancel) ... ok
+test_owner_cannot_approve (test_leave.LeaveTests.test_owner_cannot_approve) ... ok
+test_past (test_leave.LeaveTests.test_past) ... ok
+test_transitions (test_leave.LeaveTests.test_transitions) ... ok
+test_valid_request (test_leave.LeaveTests.test_valid_request) ... ok
+test_zero (test_leave.LeaveTests.test_zero) ... ok
+test_end_to_end (test_postgres.PostgresTests.test_end_to_end) ... skipped 'Dedicated PostgreSQL test database not configured'
+test_approval (test_social.SocialTests.test_approval) ... ok
+test_preferences (test_social.SocialTests.test_preferences) ... ok
+test_reaction_type (test_social.SocialTests.test_reaction_type) ... ok
+test_upcoming (test_social.SocialTests.test_upcoming) ... ok
+test_validation (test_social.SocialTests.test_validation) ... ok
+test_withdraw (test_social.SocialTests.test_withdraw) ... ok
+test_scope_consent_revocation (test_social_postgres.SocialPostgres.test_scope_consent_revocation) ... skipped 'Dedicated PostgreSQL test database not configured'
+
+----------------------------------------------------------------------
+Ran 63 tests in 0.207s
+
+OK (skipped=2)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+PASS: private data render, celebration modal, XSS text, polling update, missing leave and authorization clear (mock fetch)
+Traceback (most recent call last):
+  File "/mnt/data/aidexa-core-08/tests/test_city_browser.py", line 10, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/mnt/data/aidexa-core-08/tests/test_city_browser.py", line 9, in main
+    p.close();p=browser.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.set_content((static/'live-home.html').read_text());p.evaluate('''()=>{window.data={status:'linked',profile:{type:'staff',first:'Sentetik',last:'Test'},revision:1,prefs:{},family:[],leave:null,tenure:null,celebrations:[],city:{selected:'Antalya',cities:[{code:'antalya',name:'Antalya'}],interval:7,images:[{city:'antalya',slot:1,version:1,title:'Birinci görsel'},{city:'antalya',slot:2,version:1,title:'İkinci görsel'}],weather:{temperature:18,label:'Açık',stale:false}},calendar:{holidays:[{title:'Yılbaşı',starts:'2027-01-01',ends:'2027-01-01'}],events:[{title:'Örnek eğitim',starts:'2027-01-02',ends:'2027-01-02'}],variableDatesVerified:false,notice:'Değişken takvim doğrulanmadı.'}};window.fetch=async()=>({ok:true,json:async()=>structuredClone(data)})}''');js=(static/'live-home.js').read_text().replace("import {startPeopleSync} from './live-sync.js';",(static/'live-sync.js').read_text().replace('export function','function'));p.add_script_tag(content=js);p.wait_for_function("document.querySelector('#photoTitle').textContent==='Birinci görsel'");assert '18' in p.locator('#temperature').inner_text();assert 'Yılbaşı' in p.locator('#holidayRows').inner_text();assert 'Örnek eğitim' in p.locator('#eventRows').inner_text();p.locator('#next').click();assert p.locator('#photoTitle').inner_text()=='İkinci görsel';p.wait_for_timeout(3500);assert p.locator('#photoTitle').inner_text()=='İkinci görsel';p.evaluate("data.city.images=[]; data.city.weather=null");p.wait_for_function("document.querySelector('#photoTitle').textContent==='Kurumsal görünüm'",timeout=7000);assert p.locator('#temperature').inner_text()=='— °C';assert p.locator('#photo').evaluate('(e)=>e.style.backgroundImage')=='none';assert not errors,errors;browser.close();print('PASS: city management 3 slots, image payload, slideshow/poll preservation, no-image fallback, calendar rendering (mock fetch)')
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 11595, in wait_for_function
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.wait_for_function(
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<4 lines>...
+        )
+        ^
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_page.py", line 1110, in wait_for_function
+    return await self._main_frame.wait_for_function(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 878, in wait_for_function
+    await self._channel.send("waitForFunction", self._timeout, params)
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 69, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/opt/pyvenv/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 559, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.wait_for_function: Timeout 7000ms exceeded.
+
+CORE08 correction: polling dedup key previously omitted shared city/calendar/content/social fields. Included them; rerun follows.
+PASS: city management 3 slots, image payload, slideshow/poll preservation, no-image fallback, calendar rendering (mock fetch)
+PASS: refresh, duplicate suppression, authorization stop
+
+PASS: 83 previous files retained; 27 reference/UI/migration files unchanged.

@@ -1,0 +1,16 @@
+[Unit]
+Description=AIDEXA unreviewed calendar source collection
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+User=aidexa-calendar
+Group=aidexa-calendar
+WorkingDirectory=/opt/aidexa/portal/content
+EnvironmentFile=/etc/aidexa/calendar-source.env
+ExecStart=/opt/aidexa/portal/content/.venv/bin/python -m aidexa_people.calendar_source_worker
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

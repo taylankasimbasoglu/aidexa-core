@@ -1,0 +1,8 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+OK
+Source 1, year 2026: failed (RuntimeError)
+Source 2, year 2027: 1 unreviewed candidates
+Calendar source collection disabled

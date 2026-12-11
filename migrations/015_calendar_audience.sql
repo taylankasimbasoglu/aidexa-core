@@ -1,0 +1,1 @@
+ALTER TABLE aidexa_people.calendar_entry ADD COLUMN audience_subject varchar(128) REFERENCES aidexa_people.person(subject), ADD COLUMN audience_unit uuid REFERENCES aidexa_people.units(id), ADD CHECK (num_nonnulls(audience_subject,audience_unit)<=1), ADD CHECK (kind <> 'religious_holiday' OR num_nonnulls(audience_subject,audience_unit)=0);

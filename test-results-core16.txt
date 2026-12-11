@@ -1,0 +1,10 @@
+..............................................s.........................s.....................s......ss........
+----------------------------------------------------------------------
+Ran 111 tests in 0.183s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB
+PASS: refresh, duplicate suppression, authorization stop
+Previous files retained: 141; unchanged: 138; package files: 144
+PASS: live-home-main.js syntax

@@ -1,0 +1,7 @@
+.........................................................................s.........................s.........................s......ss........
+----------------------------------------------------------------------
+Ran 142 tests in 0.205s
+
+OK (skipped=5)
+PASS: original PNG decoded in both pages
+PASS: staff leave request/cancel + CSRF/version with simulated fetch, not HTTP/DB

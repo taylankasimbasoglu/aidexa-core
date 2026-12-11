@@ -1,0 +1,1 @@
+Targeted pytest: 4 passed. Python compilation passed. No PostgreSQL, official source, browser or live server tests.

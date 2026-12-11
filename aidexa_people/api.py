@@ -13,7 +13,7 @@ def jsonable(v):
     if isinstance(v,(tuple,list)): return [jsonable(x) for x in v]
     return v
 
-def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr):
+def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None):
     from flask import request, session, jsonify, abort
     import psycopg
     if app.extensions.get('aidexa_people_v1'): raise RuntimeError('Already mounted')
@@ -38,6 +38,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     feedback=Feedback(store)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
+    if public_origin is None:
+        from envconfig import public_origin as _origin  # portal/envconfig.py, AIDEXA_PUBLIC_ORIGIN; varsayilan canli origin
+        public_origin=_origin()
     prefix='/panel/people-v1'
     def actor(admin=False):
         s=session.get('sub')
@@ -51,7 +54,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         if admin and not admin_allowed(roles,claims,expected_acr,s): abort(403)
         return subject(s)
     def body(limit=32768):
-        if request.headers.get('Origin')!='https://www.aidexacore.org.tr' or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'): abort(403)
+        if request.headers.get('Origin')!=public_origin or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'): abort(403)
         a=session.get('csrf'); b=request.headers.get('X-CSRF-Token')
         if not isinstance(a,str) or not isinstance(b,str) or not 16<=len(a)<=256 or not 16<=len(b)<=256 or not a.isascii() or not b.isascii() or not hmac.compare_digest(a,b): abort(403)
         if not request.is_json or request.content_length is None or request.content_length>limit: abort(400)

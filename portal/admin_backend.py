@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlencode, quote, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, ProxyHandler
+import envconfig
 from portal_backend import CATALOG
 ROOT=Path(__file__).resolve().parent
 APPS={a['slug']:a for g in CATALOG for a in g['apps']}
@@ -44,11 +45,11 @@ class Keycloak:
     """Dedicated service account, HTTPS internal endpoint, scoped by managed group.
     The service account must have fine-grained permissions independently of this code.
     """
-    def __init__(self,base,client,secret,group_id,group_path,*,tls_context=None):
+    def __init__(self,base,client,secret,group_id,group_path,*,tls_context=None,realm=None):
         p=urlsplit(base)
         if p.scheme!='https' or not p.hostname or p.username or p.password or p.query or p.fragment or p.path.rstrip('/')!='/auth':raise ValueError('HTTPS Keycloak /auth endpoint required')
-        if not client or client in {'admin-cli','aidexa-portal'} or not secret:raise ValueError('Dedicated service account required')
-        self.base=base.rstrip('/');self.client=client;self.secret=secret;self.group=uid(group_id);self.group_path=group_path;self.opener=build_opener(ProxyHandler({}),NoRedirect(),HTTPSHandler(context=tls_context or ssl.create_default_context()))
+        if not client or client in {'admin-cli','aidexa-portal',envconfig.oidc_client_id()} or not secret:raise ValueError('Dedicated service account required')
+        self.realm=realm or envconfig.oidc_realm();self.base=base.rstrip('/');self.client=client;self.secret=secret;self.group=uid(group_id);self.group_path=group_path;self.opener=build_opener(ProxyHandler({}),NoRedirect(),HTTPSHandler(context=tls_context or ssl.create_default_context()))
         if not group_path.startswith('/') or group_path=='/':raise ValueError('Managed group required')
     def request(self,path,method='GET',data=None,token=None,form=False):
         headers={'Accept':'application/json'};body=None
@@ -62,8 +63,8 @@ class Keycloak:
                 return json.loads(raw) if raw else None
         except Exception as exc:raise UpstreamError('Kimlik servisi işlemi doğrulanamadı.') from exc
     def token(self):
-        return self.request('/realms/aidexa/protocol/openid-connect/token','POST',{'grant_type':'client_credentials','client_id':self.client,'client_secret':self.secret},form=True)['access_token']
-    def call(self,path,method='GET',data=None):return self.request('/admin/realms/aidexa'+path,method,data,self.token())
+        return self.request('/realms/'+self.realm+'/protocol/openid-connect/token','POST',{'grant_type':'client_credentials','client_id':self.client,'client_secret':self.secret},form=True)['access_token']
+    def call(self,path,method='GET',data=None):return self.request('/admin/realms/'+self.realm+path,method,data,self.token())
     def members(self):
         out=[]
         for start in range(0,10000,100):

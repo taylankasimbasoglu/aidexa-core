@@ -11,6 +11,7 @@ from flask import (
     render_template, abort, send_from_directory
 )
 
+import envconfig
 from flask_session import Session
 from cachelib.file import FileSystemCache
 from authlib.integrations.flask_client import OAuth
@@ -30,7 +31,7 @@ app = Flask(
 
 app.config.update(
     SECRET_KEY=os.environ["PORTAL_SECRET_KEY"],
-    TRUSTED_HOSTS=["www.aidexacore.org.tr"],
+    TRUSTED_HOSTS=envconfig.trusted_hosts(),
     SESSION_TYPE="cachelib",
     SESSION_CACHELIB=FileSystemCache(
         cache_dir="/sessions",

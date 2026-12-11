@@ -28,7 +28,7 @@ def run(store, batch_size=100):
                     c.execute('SELECT pg_advisory_xact_lock_shared(8216005)')
                     calendar = service.snapshot(now,sub=cursor)
                     pref = c.execute('SELECT settings FROM aidexa_people.preference WHERE subject=%s',(cursor,)).fetchone()
-                    inbox.reconcile(c,cursor)
+                    inbox.reconcile_full(c,cursor)
                     inbox.insert_rows(c,cursor,reminders(calendar,pref['settings'] if pref else {},now))
                 processed += 1
             except (Forbidden,Missing):

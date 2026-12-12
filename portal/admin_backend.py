@@ -7,12 +7,15 @@ from pathlib import Path
 from urllib.parse import urlencode, quote, urlsplit
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, ProxyHandler
 import envconfig
+import mfa_policy
 from portal_backend import CATALOG
 ROOT=Path(__file__).resolve().parent
 APPS={a['slug']:a for g in CATALOG for a in g['apps']}
 ROLES={'portal-access',*('access-'+s for s in APPS)}
+MFA_ROLES=('portal-access','portal-admin',*sorted(ROLES-{'portal-access'}))
 STATES={'unpublished','in_development','review_ready'}
 class Rejected(Exception): pass
+class Conflict(Rejected): pass
 class UpstreamError(Exception): pass
 
 def authorize(roles, claims, expected_acr, subject, now=None):
@@ -163,7 +166,9 @@ class Store:
         if self.path.is_symlink():raise ValueError('Symlink forbidden')
         fd=os.open(self.path,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600);os.close(fd)
         if self.path.stat().st_mode & 0o077:raise ValueError('Private database required')
-        with self.db() as db:db.executescript('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,actor TEXT,action TEXT,target TEXT,outcome TEXT);CREATE TABLE IF NOT EXISTS publication(slug TEXT PRIMARY KEY,state TEXT NOT NULL);')
+        with self.db() as db:
+            db.executescript('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,actor TEXT,action TEXT,target TEXT,outcome TEXT);CREATE TABLE IF NOT EXISTS publication(slug TEXT PRIMARY KEY,state TEXT NOT NULL);CREATE TABLE IF NOT EXISTS mfa_policy(role TEXT PRIMARY KEY,required INTEGER NOT NULL CHECK(required IN (0,1)),updated_by TEXT NOT NULL,updated_at INTEGER NOT NULL,version INTEGER NOT NULL);')
+            db.execute("INSERT OR IGNORE INTO mfa_policy VALUES('portal-admin',1,'system',?,1)",(int(time.time()),))
     @contextmanager
     def db(self):
         db=sqlite3.connect(self.path,timeout=10)
@@ -184,6 +189,42 @@ class Store:
         if slug not in APPS or state not in STATES:raise Rejected('Yayın durumu geçersiz. Canlı yayın bu panelden açılamaz.')
         with self.db() as db:db.execute('INSERT INTO publication VALUES(?,?) ON CONFLICT(slug) DO UPDATE SET state=excluded.state',(slug,state))
 
+    def mfa_policy(self):
+        """Her bilinen rol icin {required,locked,version}. Kayit yok = kapali (surum 0); portal-admin her zaman acik+kilitli."""
+        with self.db() as db:rows={r[0]:(bool(r[1]),r[2]) for r in db.execute('SELECT role,required,version FROM mfa_policy')}
+        out={}
+        for role in MFA_ROLES:
+            locked=role in mfa_policy.LOCKED_ON;req,ver=rows.get(role,(False,0))
+            out[role]={'required':True if locked else req,'locked':locked,'version':ver}
+        return out
+    def mfa_required_roles(self):
+        return mfa_policy.effective_required(r for r,v in self.mfa_policy().items() if v['required'])
+    @staticmethod
+    def mfa_changes(changes):
+        """Girdi dogrulamasi; [(rol,bool,surum)] dondurur."""
+        if not isinstance(changes,list) or not 1<=len(changes)<=len(MFA_ROLES):raise Rejected('Geçersiz MFA değişikliği.')
+        out=[];seen=set()
+        for c in changes:
+            if not isinstance(c,dict) or set(c)-{'role','required','version'}:raise Rejected('Geçersiz MFA değişikliği.')
+            role,req,ver=c.get('role'),c.get('required'),c.get('version')
+            if role not in MFA_ROLES or role in seen:raise Rejected('Tanımsız veya tekrarlanan rol.')
+            if type(req) is not bool or type(ver) is not int or ver<0:raise Rejected('Geçersiz MFA değişikliği.')
+            if role in mfa_policy.LOCKED_ON and not req:raise Rejected('Yönetici ekranları her zaman MFA ister; portal-admin için MFA kapatılamaz.')
+            seen.add(role);out.append((role,req,ver))
+        return out
+    def set_mfa_policy(self,actor,changes):
+        """Tek islemde atomik; herhangi bir rolun surumu uyusmazsa hicbiri uygulanmaz (Conflict -> 409)."""
+        items=self.mfa_changes(changes);now=int(time.time())
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current={r[0]:(bool(r[1]),r[2]) for r in db.execute('SELECT role,required,version FROM mfa_policy')}
+            for role,req,ver in items:
+                if current.get(role,(False,0))[1]!=ver:raise Conflict('MFA politikası başka bir yönetici tarafından değiştirilmiş; sayfayı yenileyip tekrar deneyin.')
+            for role,req,ver in items:
+                if current.get(role,(False,0))[0]==req and role in current:continue
+                if role not in current and not req:continue
+                db.execute('INSERT INTO mfa_policy VALUES(?,?,?,?,1) ON CONFLICT(role) DO UPDATE SET required=excluded.required,updated_by=excluded.updated_by,updated_at=excluded.updated_at,version=version+1',(role,int(req),actor,now))
+
 class Admin:
     def __init__(self,gateway,store):self.gateway=gateway;self.store=store
     def mutate(self,actor,action,data):
@@ -195,6 +236,10 @@ class Admin:
         elif action=='activate':target=uid(target);fn=lambda:self.gateway.activate(target,data.get('password'),actor)
         elif action=='disable':target=uid(target);fn=lambda:self.gateway.disable(target,actor)
         elif action=='revoke':target=uid(target);fn=lambda:self.gateway.revoke(target,actor)
+        elif action=='mfa_policy':
+            try:items=self.store.mfa_changes(data.get('changes'));target='mfa:'+','.join(r+('=on' if q else '=off') for r,q,_ in items)
+            except Rejected:target='mfa:invalid'  # reddedilen deneme de denetim kaydina girer; fn ayni hatayi tekrar uretir
+            fn=lambda:self.store.set_mfa_policy(actor,data.get('changes'))
         elif action=='publication':
             target=data.get('slug');
             if target not in APPS:raise Rejected('Geçersiz uygulama.')
@@ -206,7 +251,7 @@ class Admin:
         except Exception:self.store.finish(key,'unconfirmed');raise
         self.store.finish(key,'success');return result
 
-def register_admin(app,verified_roles,verified_claims,service,expected_acr):
+def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepup_enabled=False):
     """verified_claims must return *server-introspected* current token claims,
     with active/sub/client/issuer checks. Never pass decoded unsigned JWT claims.
     Explicitly configure ACR mapping and real MFA flow before enabling.
@@ -226,7 +271,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr):
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)
                 elif action=='sessions':data=service.gateway.sessions(uid(request.args.get('id')),sub)
@@ -237,6 +282,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr):
                 if not request.is_json or request.content_length is None or request.content_length>16384:abort(400)
                 data={'result':service.mutate(sub,action,request.get_json())}
             r=jsonify(data)
+        except Conflict as e:r=jsonify(error=str(e));r.status_code=409
         except Rejected as e:r=jsonify(error=str(e));r.status_code=400
         except UpstreamError:r=jsonify(error='Kimlik servisi işlemi doğrulanamadı; denetim kaydını kontrol edin.');r.status_code=502
         r.headers['Cache-Control']='no-store';return r

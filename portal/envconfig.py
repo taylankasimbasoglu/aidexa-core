@@ -94,3 +94,20 @@ def oidc_client_id(env=None):
 
 def oidc_realm(env=None):
     return urlsplit(oidc_issuer(env)).path.rsplit('/', 1)[1]
+
+
+def mfa_stepup_enabled(env=None):
+    """AIDEXA_MFA_STEPUP_ENABLED: giriste rol bazli MFA yukseltmesi. Varsayilan KAPALI.
+
+    Yalniz 1/true/yes/on (acik) ve 0/false/no/off (kapali) kabul edilir; baska deger acilista reddedilir.
+    Yonetici ekranlarinin kendi ACR sarti bu bayraktan bagimsizdir.
+    """
+    raw = _get(env, 'AIDEXA_MFA_STEPUP_ENABLED')
+    if raw is None:
+        return False
+    value = raw.lower()
+    if value in ('1', 'true', 'yes', 'on'):
+        return True
+    if value in ('0', 'false', 'no', 'off'):
+        return False
+    raise ValueError('AIDEXA_MFA_STEPUP_ENABLED yalniz 1/0 (true/false) olabilir')

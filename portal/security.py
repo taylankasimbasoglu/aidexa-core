@@ -66,7 +66,7 @@ def mutation_allowed(origin,expected,supplied,fetch_site=None):
 def is_protected(path,app_paths):
     return path=='/panel' or path.startswith('/panel/') or path in ('/admin','/cikis') or path.startswith(('/portal-v127/','/portal-admin-v128/')) or path in app_paths
 
-def mount(existing, *, admin_service=None, expected_acr=None):
+def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=None):
     """Call once AFTER original app is imported. Keep its OIDC login and logout handlers.
     Admin disabled by default. Enable only after real MFA and delegated permissions test.
     """
@@ -97,7 +97,20 @@ def mount(existing, *, admin_service=None, expected_acr=None):
     register(app,roles,publication=admin_service.store.publication if admin_service is not None else None,admin_enabled=admin_service is not None)
     if admin_service is not None:
         if not expected_acr:raise RuntimeError('Explicit MFA assurance required')
-        register_admin(app,roles,claims,admin_service,expected_acr)
+        register_admin(app,roles,claims,admin_service,expected_acr,stepup_enabled=bool(mfa_stepup_acr))
+    if mfa_stepup_acr:
+        # Rol bazli MFA yukseltmesi (A-08). Yalniz AIDEXA_MFA_STEPUP_ENABLED=1 iken kurulur; yoksa giris akisi degismez.
+        import mfa_policy
+        def required_roles():
+            if admin_service is not None:return admin_service.store.mfa_required_roles()
+            return mfa_policy.effective_required(())
+        def decide(attempt):
+            """'proceed' | 'retry' | 'fail' | 'unavailable'. Callback'te yeni oturum icin cagrilir."""
+            try:data=identity.claims(session.get('access_token'),session.get('sub'))
+            except IdentityUnavailable:return 'unavailable'
+            if not data:return mfa_policy.FAIL
+            return mfa_policy.stepup_decision(set(data['realm_access']['roles']),data.get('acr'),required_roles(),mfa_stepup_acr,attempt)
+        app.extensions['aidexa_mfa_stepup_v1']={'acr':mfa_stepup_acr,'decide':decide}
     @app.before_request
     def origin_guard():
         if request.method not in ('GET','HEAD','OPTIONS') and (request.path=='/cikis' or is_protected(request.path,app_paths)):

@@ -154,12 +154,22 @@ def login_page():
 @app.get("/giris/baslat")
 def start_login():
 
+    stepup = app.extensions.get("aidexa_mfa_stepup_v1")
+    mfa_retry = bool(stepup) and request.args.get("mfa") == "1"
+
     session.clear()
+
+    extra = {}
+    if mfa_retry:
+        # Dongu korumasi: bu denemede MFA zaten bir kez istendi; callback ikinci kez yonlendirmez.
+        session["mfa_attempt"] = 1
+        extra["acr_values"] = stepup["acr"]
 
     try:
         return oauth.keycloak.authorize_redirect(
             CALLBACK,
-            nonce=secrets.token_urlsafe(32)
+            nonce=secrets.token_urlsafe(32),
+            **extra
         )
     except Exception:
         return page(
@@ -176,6 +186,8 @@ def callback():
             "error",
             message="Geçersiz giriş isteği."
         ), 400
+
+    mfa_attempt = session.get("mfa_attempt", 0)
 
     try:
 
@@ -202,6 +214,27 @@ def callback():
         session["csrf"] = secrets.token_urlsafe(32)
 
         app.session_interface.regenerate(session)
+
+        stepup = app.extensions.get("aidexa_mfa_stepup_v1")
+        if stepup:
+            outcome = stepup["decide"](mfa_attempt)
+            if outcome == "retry":
+                session.clear()
+                return redirect("/giris/baslat?mfa=1")
+            if outcome == "unavailable":
+                session.clear()
+                return page(
+                    "error",
+                    message="Erişim yetkileri doğrulanamadı."
+                ), 503
+            if outcome != "proceed":
+                session.clear()
+                return page(
+                    "error",
+                    message="İki adımlı doğrulama (MFA) tamamlanamadı. "
+                            "Rolünüz için MFA gerekiyor; lütfen doğrulama uygulamanızdaki 6 haneli kodla yeniden giriş yapın. "
+                            "Sorun sürerse yöneticinizle iletişime geçin."
+                ), 403
 
         return redirect(landing_path())
 

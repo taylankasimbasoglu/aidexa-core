@@ -82,7 +82,10 @@ def main():
         p, errors, _ = run(b, ctx, '/panel')
         g0 = fx.CATALOG[0]['id']
         p.click(f'[data-group="{g0}"]')
-        assert p.locator('.subnav .appbutton').count() == 2
+        # A-18: ana menude moduller asagiya dogru acilmaz; uygulamalar yan flyout'ta secilir.
+        assert p.locator('#nav .subnav').count() == 0 and p.locator('#nav .appbutton').count() == 0
+        assert p.locator('#moduleFlyout').is_visible() and p.locator('#moduleFlyout .fly-app').count() == 2
+        p.keyboard.press('Escape')
         p.click('#toggle')
         assert 'collapsed' in p.get_attribute('#shell', 'class')
         p.click(f'[data-group="{g0}"]')
@@ -157,6 +160,61 @@ def main():
         assert 'collapsed' not in p.get_attribute('#shell', 'class') and p.inner_html('#toggle') == fold
         assert not errors, errors
         p.close()
+
+        # 3d) A-18: her ana modul kendi adli sekmesinde; ayni modul tekrar secilince ayni sekme.
+        p, errors, _ = run(b, ctx, '/panel')
+        assert p.evaluate('window.name') == 'aidexa-calisma'
+        p.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
+        p.reload(); p.wait_for_selector('#nav .navbutton')
+        a0 = fx.CATALOG[0]['apps'][0]
+        p.hover(f'[data-group="{g0}"]')
+        assert p.locator('#nav .subnav').count() == 0
+        assert p.locator('#moduleFlyout .fly-app').count() == 2 and p.get_attribute('#moduleFlyout .fly-app >> nth=0', 'href') == '/' + a0['id']
+        p.click('#moduleFlyout .fly-app >> nth=0')
+        assert p.evaluate('window.__opens') == [['/' + a0['id'], 'aidexa-mod-' + g0]], p.evaluate('window.__opens')
+        assert not p.locator('#moduleFlyout').is_visible()
+        p.hover(f'[data-group="{g0}"]')
+        p.click('#moduleFlyout .fly-title')
+        assert p.evaluate('window.__opens')[-1] == ['/panel/' + g0, 'aidexa-mod-' + g0]
+        p.hover(f'[data-group="{g1}"]')
+        p.click('#moduleFlyout .fly-app >> nth=0')
+        assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g1 and len(p.evaluate('window.__opens')) == 3
+        # Panodaki modul kartlari da ayni adli sekmeyi kullanir; orta tus/Ctrl+tikla normal baglanti olarak kalir.
+        tile = p.locator(f'.apptile[data-mod="{g0}"]').first
+        assert tile.get_attribute('href').startswith('/')
+        tile.click()
+        assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g0 and len(p.evaluate('window.__opens')) == 4
+        assert not errors, errors
+        p.close()
+
+        # Gercek yeni sekme: adli pencere yeniden kullanilir, ikinci sekme acilmaz; modul sekmesinde yalniz o modulun uygulamalari.
+        bc = b.new_context(viewport={'width': 1600, 'height': 1000})
+        bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
+        main = bc.new_page(); main.goto(fx.BASE + '/panel'); main.wait_for_selector('#nav .navbutton')
+        main.hover(f'[data-group="{g0}"]')
+        with bc.expect_page() as pi:
+            main.click('#moduleFlyout .fly-app >> nth=0')
+        mod = pi.value; mod.wait_for_selector('#nav .navbutton')
+        assert mod.evaluate('window.name') == 'aidexa-mod-' + g0 and len(bc.pages) == 2
+        assert mod.url == fx.BASE + '/' + a0['id'], mod.url
+        listed = mod.eval_on_selector_all('#nav .modapp', 'bs=>bs.map(b=>b.title)')
+        assert listed == [a['title'] for a in fx.CATALOG[0]['apps'] if a['slug'] in grants], listed
+        assert mod.locator('#nav [data-group]').count() == 0 and mod.locator('#nav .subnav .appbutton').count() == len(a0['workspace']['sections'])
+        assert fx.CATALOG[2]['title'] not in mod.inner_text('#nav') and 'MODÜLLER' not in mod.inner_text('#nav')
+        main.bring_to_front(); main.hover(f'[data-group="{g0}"]')
+        main.click('#moduleFlyout .fly-title')
+        mod.wait_for_url(fx.BASE + '/panel/' + g0)
+        assert len(bc.pages) == 2, len(bc.pages)
+        # Modul sekmesinden Ana Sayfa: Calisma Sayfam sekmesi yeniden kullanilir.
+        mod.click('#nav [data-home-main]')
+        main.wait_for_timeout(300)
+        assert len(bc.pages) == 2 and main.evaluate('window.name') == 'aidexa-calisma'
+        # Ikinci modul ikinci sekmede acilir.
+        main.bring_to_front(); main.hover(f'[data-group="{g1}"]')
+        with bc.expect_page() as pi2:
+            main.click('#moduleFlyout .fly-app >> nth=0')
+        assert pi2.value.evaluate('window.name') == 'aidexa-mod-' + g1 and len(bc.pages) == 3
+        bc.close()
 
         # 3c) A-17: YONETIM bolumu yalniz portal-admin rolunde; personel ogeleri personel modulune, Yonetici Ayarlar admin servisine bagli.
         PA = '/panel/people-v1/admin'

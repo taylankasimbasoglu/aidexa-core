@@ -14,3 +14,4 @@
 .logoutDialog{position:fixed;inset:0;margin:auto;width:min(420px,92vw);height:fit-content;max-height:92vh;border:1px solid #d6dde5;border-radius:16px;padding:26px;background:#fbfcfd;color:#34475d;box-shadow:0 20px 80px #1a263755}.logoutDialog::backdrop{background:#1c2839a8}.logoutDialog h2{font-size:21px;margin-bottom:10px}.logoutDialog p{margin-bottom:18px}.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .modal-body a{color:#2f68ad}.tablewrap .table{margin-bottom:0}
 @media(max-width:760px){.shell:not(.mobileExpanded) .navhead{justify-content:center}}
+.apptile{display:block;text-decoration:none}.fly-app,.fly-title{text-decoration:none}.fly-title{color:inherit;display:block}.fly-title:hover b{color:#315f94}.modapp{padding-left:10px}

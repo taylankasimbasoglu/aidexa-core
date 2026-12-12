@@ -23,6 +23,10 @@ def check_claims(data, subject, now=None):
     if any(type(x) not in (int,float) or not math.isfinite(x) for x in (exp,nbf)):return None
     if exp<=now or nbf>now:return None
     realm=data.get('realm_access')
+    if realm is None:
+        # Portal rolu olmayan kullanicinin token'inda realm_access hic bulunmaz. Bu gecersiz token degil,
+        # "yetkisiz kullanici"dir: bos rol listesiyle devam edilir, portal 'erisim yok' ekranini gosterir.
+        realm={'roles':[]};data={**data,'realm_access':realm}
     if not isinstance(realm,dict):return None
     roles=realm.get('roles')
     if not isinstance(roles,list) or any(not isinstance(r,str) for r in roles):return None

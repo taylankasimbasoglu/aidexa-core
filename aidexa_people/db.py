@@ -1,4 +1,5 @@
 """PostgreSQL repository. SQL parameters only; one transaction per operation."""
+import re
 from contextlib import contextmanager
 from uuid import UUID, uuid4
 from .domain import *
@@ -7,6 +8,20 @@ from .domain import *
 def uuid(v):
     try: return UUID(str(v))
     except (ValueError,TypeError): raise Invalid('Geçersiz kayıt kimliği') from None
+
+UNIT_SELECT=('SELECT u.id,u.code,u.name,u.parent_id,u.active,u.version,u.unit_type_id,u.manager_title AS manager_title_raw,u.manager_subject,u.functional_unit_id,'
+ 't.name AS type_name,t.default_manager_title AS type_default_title,t.active AS type_active,'
+ 'mp.first_name AS manager_first,mp.last_name AS manager_last,f.code AS functional_code,f.name AS functional_name '
+ 'FROM aidexa_people.units u LEFT JOIN aidexa_people.unit_types t ON t.id=u.unit_type_id LEFT JOIN aidexa_people.person mp ON mp.subject=u.manager_subject LEFT JOIN aidexa_people.units f ON f.id=u.functional_unit_id')
+
+def unit_row(r):
+    """Flat DB row -> API shape: keeps legacy columns, adds nested type/manager/functional objects."""
+    raw=r['manager_title_raw']
+    return {'id':r['id'],'code':r['code'],'name':r['name'],'parent_id':r['parent_id'],'active':r['active'],'version':r['version'],
+     'unit_type_id':r['unit_type_id'],'unit_type':{'id':r['unit_type_id'],'name':r['type_name'],'active':r['type_active']} if r['unit_type_id'] else None,
+     'manager_title_raw':raw,'manager_title':raw or r['type_default_title'],'manager_title_default':r['type_default_title'],
+     'manager_subject':r['manager_subject'],'manager_person':{'subject':r['manager_subject'],'name':(r['manager_first']+' '+r['manager_last']).strip()} if r['manager_subject'] and r['manager_first'] is not None else None,
+     'functional_unit_id':r['functional_unit_id'],'functional_unit':{'id':r['functional_unit_id'],'code':r['functional_code'],'name':r['functional_name']} if r['functional_unit_id'] else None}
 
 class Store:
     def __init__(self,dsn): self.dsn=dsn
@@ -50,7 +65,38 @@ class Store:
         with self.tx() as c:
             return c.execute('SELECT p.subject,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id ORDER BY p.last_name,p.first_name,p.subject LIMIT 5000').fetchall()
     def list_units(self):
-        with self.tx() as c: return c.execute('SELECT * FROM aidexa_people.units ORDER BY name,id LIMIT 5000').fetchall()
+        with self.tx() as c:
+            rows=c.execute(UNIT_SELECT+' ORDER BY u.name,u.id LIMIT 5000').fetchall()
+        return [unit_row(r) for r in rows]
+    def list_unit_types(self):
+        with self.tx() as c: return c.execute('SELECT t.*,(SELECT count(*) FROM aidexa_people.units u WHERE u.unit_type_id=t.id) AS unit_count FROM aidexa_people.unit_types t ORDER BY t.sort_order,t.name,t.id LIMIT 500').fetchall()
+    def put_unit_type(self,actor,ident,d):
+        shape(d,('code','name','defaultManagerTitle','sortOrder','active','version'))
+        code=d['code']
+        if not isinstance(code,str) or not re.fullmatch(r'[A-Z0-9_]{1,40}',code): raise Invalid('Tür kodu yalnız büyük harf, rakam ve alt çizgi içerebilir')
+        name=text(d['name']); title=text(d['defaultManagerTitle']); active=boolean(d['active']); order=d['sortOrder']
+        if type(order) is not int or not 0<=order<=9999: raise Invalid('Geçersiz sıra')
+        ident=uuid(ident)
+        with self.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(8216001)')
+            old=c.execute('SELECT version,code FROM aidexa_people.unit_types WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+            if old:
+                if old['version']!=version(d['version']): raise Conflict('Birim türü değişti')
+                if old['code']!=code: raise Invalid('Tür kodu değiştirilemez')
+                r=c.execute('UPDATE aidexa_people.unit_types SET name=%s,default_manager_title=%s,sort_order=%s,active=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING id,version',(name,title,order,active,ident)).fetchone()
+            else:
+                if d['version'] is not None: raise Conflict('Birim türü mevcut değil')
+                r=c.execute('INSERT INTO aidexa_people.unit_types(id,code,name,default_manager_title,sort_order,active) VALUES(%s,%s,%s,%s,%s,%s) RETURNING id,version',(ident,code,name,title,order,active)).fetchone()
+            self.audit(c,actor,str(ident),'unit_type.upsert'); return r
+    def delete_unit_type(self,actor,ident,d):
+        shape(d,('version',)); ident=uuid(ident)
+        with self.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(8216001)')
+            old=c.execute('SELECT version FROM aidexa_people.unit_types WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+            if not old: raise Missing('Birim türü bulunamadı')
+            if old['version']!=version(d['version']): raise Conflict('Birim türü değişti')
+            if c.execute('SELECT 1 FROM aidexa_people.units WHERE unit_type_id=%s LIMIT 1',(ident,)).fetchone(): raise Conflict('Kullanımdaki birim türü silinemez; pasif yapın')
+            c.execute('DELETE FROM aidexa_people.unit_types WHERE id=%s',(ident,)); self.audit(c,actor,str(ident),'unit_type.delete'); return {'deleted':True}
     def put_person(self,actor,sub,d):
         shape(d,('first','last','title','unitId','start','type','active','version'))
         first,last=text(d['first']),text(d['last']); title=text(d['title'],200,False); active=boolean(d['active']); typ=d['type']
@@ -71,24 +117,37 @@ class Store:
                 r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active) VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active)).fetchone()
             self.audit(c,actor,sub,'person.upsert'); return r
     def put_unit(self,actor,ident,d):
-        shape(d,('code','name','parentId','active','version'))
+        shape(d,('code','name','parentId','active','version'),('typeId','managerTitle','managerSubject','functionalUnitId'))
         code=text(d['code'],40); name=text(d['name'],200); active=boolean(d['active']); parent=uuid(d['parentId']) if d['parentId'] is not None else None
         ident=uuid(ident)
+        ext={}
+        if 'typeId' in d: ext['unit_type_id']=uuid(d['typeId']) if d['typeId'] is not None else None
+        if 'managerTitle' in d:
+            t=d['managerTitle']; ext['manager_title']=(text(t,100,False) or None) if t is not None else None
+        if 'managerSubject' in d: ext['manager_subject']=subject(d['managerSubject']) if d['managerSubject'] is not None else None
+        if 'functionalUnitId' in d: ext['functional_unit_id']=uuid(d['functionalUnitId']) if d['functionalUnitId'] is not None else None
+        if ext.get('functional_unit_id')==ident: raise Invalid('Fonksiyonel bağlı birim kendisi olamaz')
         with self.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
-            old=c.execute('SELECT version FROM aidexa_people.units WHERE id=%s',(ident,)).fetchone()
+            old=c.execute('SELECT version,unit_type_id,manager_title,manager_subject,functional_unit_id FROM aidexa_people.units WHERE id=%s',(ident,)).fetchone()
             if parent:
                 if parent==ident: raise Invalid('Birim kendisine bağlanamaz')
                 if not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active',(parent,)).fetchone(): raise Invalid('Aktif üst birim seçin')
                 cycle=c.execute('WITH RECURSIVE chain(id,parent_id) AS (SELECT id,parent_id FROM aidexa_people.units WHERE id=%s UNION SELECT u.id,u.parent_id FROM aidexa_people.units u JOIN chain x ON u.id=x.parent_id) SELECT 1 FROM chain WHERE id=%s',(parent,ident)).fetchone()
                 if cycle: raise Invalid('Organizasyon döngüsü oluşturulamaz')
             if not active and (c.execute('SELECT 1 FROM aidexa_people.units WHERE parent_id=%s AND active LIMIT 1',(ident,)).fetchone() or c.execute('SELECT 1 FROM aidexa_people.person WHERE unit_id=%s AND active LIMIT 1',(ident,)).fetchone()): raise Conflict('Aktif alt birim/personel mevcut')
+            cur={k:(old[k] if old else None) for k in ('unit_type_id','manager_title','manager_subject','functional_unit_id')}
+            new={**cur,**ext}
+            if new['unit_type_id'] is not None and new['unit_type_id']!=cur['unit_type_id'] and not c.execute('SELECT 1 FROM aidexa_people.unit_types WHERE id=%s AND active',(new['unit_type_id'],)).fetchone(): raise Invalid('Aktif birim türü seçin')
+            if new['functional_unit_id'] is not None and new['functional_unit_id']!=cur['functional_unit_id'] and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s',(new['functional_unit_id'],)).fetchone(): raise Invalid('Fonksiyonel bağlı birim bulunamadı')
+            if new['manager_subject'] is not None and new['manager_subject']!=cur['manager_subject'] and not c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s',(new['manager_subject'],)).fetchone(): raise Invalid('Birim yöneticisi için personel kartı bulunamadı')
+            vals=(new['unit_type_id'],new['manager_title'],new['manager_subject'],new['functional_unit_id'])
             if old:
                 if old['version']!=version(d['version']): raise Conflict('Birim değişti')
-                r=c.execute('UPDATE aidexa_people.units SET code=%s,name=%s,parent_id=%s,active=%s,version=version+1 WHERE id=%s RETURNING id,version',(code,name,parent,active,ident)).fetchone()
+                r=c.execute('UPDATE aidexa_people.units SET code=%s,name=%s,parent_id=%s,active=%s,unit_type_id=%s,manager_title=%s,manager_subject=%s,functional_unit_id=%s,version=version+1 WHERE id=%s RETURNING id,version',(code,name,parent,active,*vals,ident)).fetchone()
             else:
                 if d['version'] is not None: raise Conflict('Birim mevcut değil')
-                r=c.execute('INSERT INTO aidexa_people.units(id,code,name,parent_id,active) VALUES(%s,%s,%s,%s,%s) RETURNING id,version',(ident,code,name,parent,active)).fetchone()
+                r=c.execute('INSERT INTO aidexa_people.units(id,code,name,parent_id,active,unit_type_id,manager_title,manager_subject,functional_unit_id) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,version',(ident,code,name,parent,active,*vals)).fetchone()
             c.execute('UPDATE aidexa_people.org_revision SET revision=revision+1 WHERE id=1');self.audit(c,actor,str(ident),'unit.upsert');return r
     def put_family(self,sub,ident,d):
         shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)

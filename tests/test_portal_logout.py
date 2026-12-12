@@ -127,21 +127,25 @@ class OriginGuardUnchanged(unittest.TestCase):
 
 
 class FrontendContract(unittest.TestCase):
-    """CSP 'self': satir ici betik/stil yok; onay penceresi DOM API'siyle kurulur."""
+    """CSP 'self': satir ici betik/stil yok; onay penceresi A-14 sonrasi V10 kabugunda (profil menusu -> #logoutDialog).
+
+    A-14 ile arayuz bilerek degisti: eski '#logoutBtn' dugmesi ve '$(\'dialog\')' ile kurulan onay penceresi yerine
+    profil menusundeki 'Oturumu kapat' ogesi ayni metinli #logoutDialog'u acar (Benim Sayfam A-12 ile ayni).
+    Guvenlik iddialari (POST /cikis, csrf, satir ici kod yok) korunur.
+    """
     js = (PORTAL / 'portal.js').read_text(encoding='utf-8')
     html = (PORTAL / 'index.html').read_text(encoding='utf-8')
 
-    def test_logout_button_opens_confirm_first(self):
-        self.assertIn("$('logoutBtn').onclick=confirmLogout", self.js)
-        self.assertNotRegex(self.js, r"\$\('logoutBtn'\)\.onclick=\(\)=>\{const form")
-        for t in ("'Oturumu kapat'", "'Oturumu kapatmak istiyor musunuz?'", "'Vazgeç'"):
-            self.assertIn(t, self.js)
+    def test_logout_menu_item_opens_confirm_first(self):
+        self.assertIn("$('menuLogout').onclick=()=>{closeMenu(false);logoutDialog.showModal();$('logoutCancel').focus()}", self.js)
+        for t in ('Oturumu kapat', 'Oturumu kapatmak istiyor musunuz?', 'Vazgeç'):
+            self.assertIn(t, self.html)
 
-    def test_profile_menu_uses_same_dialog(self):
-        self.assertIn("action('Oturumu kapat',()=>{$('dialog').close();$('logoutBtn').click()}", self.js)
+    def test_confirm_posts_logout_with_csrf(self):
+        self.assertIn("form.action='/cikis'", self.js)
+        self.assertIn("input.name='csrf';input.value=context.csrf", self.js)
 
-    def test_default_close_button_has_id_and_no_inline_code(self):
-        self.assertIn('id="dialogClose"', self.html)
+    def test_no_inline_code_in_html(self):
         self.assertNotRegex(self.html, r'<script(?![^>]*\bsrc=)')
         self.assertNotRegex(self.html, r'\sstyle=|\sonclick=')
 

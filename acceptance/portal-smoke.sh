@@ -115,6 +115,14 @@ esac
 req GET /portal-v127/context ctx
 [ "$(code ctx)" = "401" ] && ok "/portal-v127/context oturumsuz 401" || fail "/portal-v127/context beklenen 401, gelen $(code ctx)"
 
+# 3b) A-14: V10 arayuz dosyalari imajda ve sunuluyor (Dockerfile COPY eksigini yakalar)
+for f in v10.css vendor/bootstrap.min.css vendor/bootstrap.bundle.min.js portal.js; do
+  req GET "/portal-v127/$f" asset_v10
+  [ "$(code asset_v10)" = "200" ] && ok "/portal-v127/$f 200" || fail "/portal-v127/$f beklenen 200, gelen $(code asset_v10)"
+done
+req GET /portal-v127/vendor/LICENSE.txt asset_lic
+[ "$(code asset_lic)" = "404" ] && ok "vendor izinli liste disi dosya 404" || fail "vendor LICENSE.txt beklenen 404, gelen $(code asset_lic)"
+
 # 4) Basliklar
 echo "== 4) Guvenlik basliklari"
 for r in giris panel; do

@@ -133,6 +133,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if roles is None:abort(401)
         data=portal_context(session,roles,publication() if publication else None)
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
+        # A-14: Benim Sayfam menu ogesi yalniz personel modulu (aidexa_people) bagliyken gosterilir.
+        data['personal_available']=bool(app.extensions.get('aidexa_people_v1'))
         return protected(jsonify(data))
     def current_weather():
         if access() is None:abort(401)
@@ -144,10 +146,15 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return send_from_directory(ROOT/'assets',filename)
     def css():return send_from_directory(ROOT,'ui.css')
     def js():return send_from_directory(ROOT,'portal.js')
+    def v10css():return send_from_directory(ROOT,'v10.css')
+    def vendor(filename):
+        # Yalniz Bootstrap dosyalari (ui/vendor ile ayni); baska yol 404.
+        if filename not in {'bootstrap.min.css','bootstrap.bundle.min.js'}:abort(404)
+        return send_from_directory(ROOT/'vendor',filename)
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js'} | {'/'+a['id'] for g in CATALOG for a in g['apps']}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | {'/'+a['id'] for g in CATALOG for a in g['apps']}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
@@ -161,3 +168,5 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/assets/<path:filename>','portal_v127_asset',asset)
     app.add_url_rule('/portal-v127/ui.css','portal_v127_css',css)
     app.add_url_rule('/portal-v127/portal.js','portal_v127_js',js)
+    app.add_url_rule('/portal-v127/v10.css','portal_v127_v10css',v10css)
+    app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)

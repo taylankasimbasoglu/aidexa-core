@@ -133,6 +133,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if roles is None:abort(401)
         data=portal_context(session,roles,publication() if publication else None)
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
+        # A-17: YONETIM menu bolumu gorunurlugu icin; yetki degildir (ekranlar kendi MFA/rol korumasini uygular).
+        data['is_admin']='portal-admin' in roles
         # A-14: Benim Sayfam menu ogesi yalniz personel modulu (aidexa_people) bagliyken gosterilir.
         data['personal_available']=bool(app.extensions.get('aidexa_people_v1'))
         return protected(jsonify(data))

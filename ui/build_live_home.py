@@ -7,6 +7,7 @@ s=BeautifulSoup((root/'AIDEXA-V10-Logo-Birlesik-Prototip.html').read_text(),'htm
 old='\n'.join(x.get_text() for x in s.find_all('script'))
 # Reuse only trusted static icon definitions and medal artwork, never demo state.
 parts=[re.search(r'const paths=\{.*?\};',old,re.S).group(),*re.findall(r'Object\.assign\(paths,\{.*?\}\);',old,re.S)]
+parts.append("Object.assign(paths,{menuFold:'<path d=\"M3 6h18M3 18h18M12 12h9M8 9l-3 3 3 3\"/>',menuUnfold:'<path d=\"M3 6h18M3 18h18M12 12h9M4 9l3 3-3 3\"/>'});")
 medal=re.search(r'function medal\(.*?(?=function badgeGallery)',old,re.S).group()
 colors=re.search(r'(?:const |let |,)medalColors=\{.*?\}',old,re.S).group(); colors='const '+colors[colors.index('medalColors='):]+';'
 for x in s.find_all('script'): x.decompose()
@@ -30,6 +31,17 @@ style2=s.new_tag('style');style2.string=('.profileMenu{position:fixed;z-index:30
  '.logoutDialog::backdrop{background:#1c2839a8}.logoutDialog h2{font-size:21px;margin-bottom:10px}.logoutDialog p{margin-bottom:18px}'
  '.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}')
 s.head.append(style2)
+# A-16: sol menu daraltma dugmesi menunun ustune, ilk baslik ("CALISMA ALANIM") ile ayni satira, saga hizali tasinir.
+cap=s.select_one('.navCaption');tog=s.select_one('#sideToggle')
+navhead=s.new_tag('div',attrs={'class':'navHead'});cap.insert_before(navhead);navhead.append(cap.extract());navhead.append(tog.extract())
+tog['data-icon']='menuFold'
+style3=s.new_tag('style');style3.string=('.navHead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;min-height:30px}'
+ '.navHead .navCaption{margin:0;white-space:nowrap}'
+ '.layout .mainNav #sideToggle{position:static;transform:none;width:30px;min-width:30px;height:30px;min-height:30px;flex:none;padding:0;border:0;background:transparent;box-shadow:none;border-radius:8px;z-index:auto;color:#53667c}'
+ '.layout .mainNav #sideToggle:hover{background:#e7ebf0;border:0}.layout .mainNav #sideToggle svg{width:20px;height:20px}'
+ '.navCollapsed .navHead{justify-content:center}'
+ '.mainNav,.navItem,.layout{transition:none!important}')
+s.head.append(style3)
 menu=BeautifulSoup('<div class="profileMenu" id="profileMenu" role="menu" aria-label="Profil menüsü" hidden><button type="button" role="menuitem" id="menuProfile">Personel kartım</button><button type="button" role="menuitem" id="menuLogout">Oturumu kapat</button></div><dialog aria-labelledby="logoutTitle" class="logoutDialog" id="logoutDialog"><h2 id="logoutTitle">Oturumu kapat</h2><p id="logoutText">Oturumu kapatmak istiyor musunuz?</p><div class="dialog-actions"><button type="button" id="logoutCancel">Vazgeç</button><button class="primary" type="button" id="logoutConfirm">Oturumu kapat</button></div></dialog>','html.parser')
 s.body.append(menu)
 # Keep shell visible on failure but no personal contents until authenticated snapshot.

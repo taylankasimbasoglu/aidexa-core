@@ -34,6 +34,13 @@ class ContextAndRoutes(unittest.TestCase):
         c, _ = self.make({'portal-access'}, people=True)
         self.assertIs(c.get('/portal-v127/context').get_json()['personal_available'], True)
 
+    def test_context_is_admin_follows_portal_admin_role(self):
+        # A-17: YONETIM menusu gorunurlugu; yetki degil.
+        c, _ = self.make({'portal-access'})
+        self.assertIs(c.get('/portal-v127/context').get_json()['is_admin'], False)
+        c, _ = self.make({'portal-access', 'portal-admin'})
+        self.assertIs(c.get('/portal-v127/context').get_json()['is_admin'], True)
+
     def test_context_marks_only_granted_apps(self):
         c, mod = self.make({'portal-access', 'access-' + mod_slug()})
         data = c.get('/portal-v127/context').get_json()

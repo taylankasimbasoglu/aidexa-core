@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import requests
 
 import envconfig
+import mfa_policy
 ISSUER_EXPECTED=envconfig.oidc_issuer()
 CLIENT_EXPECTED=envconfig.oidc_client_id()
 PUBLIC_ORIGIN=envconfig.public_origin()
@@ -157,6 +158,28 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
             if not data:return mfa_policy.FAIL
             return mfa_policy.stepup_decision(set(data['realm_access']['roles']),data.get('acr'),required_roles(),mfa_stepup_acr,attempt)
         app.extensions['aidexa_mfa_stepup_v1']={'acr':mfa_stepup_acr,'decide':decide}
+    def admin_gate(roles,claims,expected,sub,path):
+        """A-21: yonetici SAYFA istegi reddedildiginde bos 403 yerine Turkce sayfa ya da MFA yeniden dogrulama yonlendirmesi.
+        Yetkisi (portal-access+portal-admin) olmayana asla yeniden dogrulama sunulmaz. Sayfa disi yol: None (cagiran 403 verir)."""
+        import time as _t
+        from flask import render_template, make_response, redirect
+        from urllib.parse import quote
+        if not mfa_policy.admin_page_path(path):return None
+        common={'name':session.get('name'),'csrf':session.get('csrf')}
+        def shown(body,status):
+            r=make_response(body,status);r.headers['Cache-Control']='no-store';return r
+        if not roles or 'portal-access' not in roles or 'portal-admin' not in roles:
+            return shown(render_template('portal.html',view='denied',**common),403)
+        retry='/giris/yeniden-dogrula?next='+quote(path,safe='/')
+        if mfa_policy.admin_claims_state(claims,expected,sub)!='reverify':
+            return shown(render_template('portal.html',view='error',message='Bu sayfaya erişim yetkiniz bulunmuyor.',**common),403)
+        done=session.get('reverify_done')
+        if type(done) in (int,float) and 0<=_t.time()-done<=120:
+            # Dongu korumasi: yeniden dogrulamadan hemen sonra kontrol yine basarisizsa otomatik yonlendirme yok.
+            session.pop('reverify_done',None);session.modified=True
+            return shown(render_template('portal.html',view='error',message='Yönetici ekranı için iki adımlı doğrulama tamamlanamadı. Lütfen telefonunuzdaki doğrulama uygulamasıyla yeniden giriş yapın; sorun sürerse yöneticinizle iletişime geçin.',retry_href=retry,retry_label='Yeniden dene',**common),403)
+        return redirect(retry)
+    app.extensions['aidexa_admin_gate_v1']=admin_gate
     @app.before_request
     def origin_guard():
         if request.method not in ('GET','HEAD','OPTIONS') and (request.path=='/cikis' or is_protected(request.path,app_paths)):

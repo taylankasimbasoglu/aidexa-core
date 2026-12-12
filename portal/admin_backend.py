@@ -23,7 +23,7 @@ def authorize(roles, claims, expected_acr, subject, now=None):
     if not roles or not {'portal-access','portal-admin'}.issubset(roles):return False
     if not expected_acr or not isinstance(claims,dict):return False
     t=claims.get('auth_time')
-    return (claims.get('active') is True and claims.get('sub')==subject and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-t<=300)
+    return (claims.get('active') is True and claims.get('sub')==subject and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-t<=mfa_policy.ADMIN_MFA_MAX_AGE)
 
 def uid(value):
     if not isinstance(value,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',value):raise Rejected('Geçersiz kullanıcı kimliği.')
@@ -266,7 +266,17 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
         if not authorize(roles,claims,expected_acr,sub):abort(403)
         return sub
     def page():
-        actor();r=make_response(send_from_directory(ROOT,'admin.html'));r.headers['Cache-Control']='no-store';return r
+        sub=session.get('sub')
+        if not sub or not session.get('access_token'):abort(401)
+        try:roles=verified_roles();claims=verified_claims() if roles and 'portal-admin' in roles else None
+        except Exception:abort(503)
+        if not authorize(roles,claims,expected_acr,sub):
+            # A-21: bos Werkzeug 403 yerine Turkce sayfa / MFA yeniden dogrulama yonlendirmesi (yalniz sayfa istegi).
+            gate=app.extensions.get('aidexa_admin_gate_v1')
+            response=gate(roles,claims,expected_acr,sub,request.path) if gate else None
+            if response is None:abort(403)
+            return response
+        r=make_response(send_from_directory(ROOT,'admin.html'));r.headers['Cache-Control']='no-store';return r
     def api(action):
         sub=actor()
         try:

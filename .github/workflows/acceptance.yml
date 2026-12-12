@@ -24,3 +24,12 @@ jobs:
             echo "== $f"
             docker run --rm --shm-size=1g -v "$PWD:/src" -w /src aidexa-acceptance-python:local python "$f"
           done
+  portal-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portal imajini derle
+        run: docker build -f portal/Dockerfile -t aidexa/portal:ci .
+      - name: Portal imaji duman testi
+        run: bash acceptance/portal-smoke.sh aidexa/portal:ci

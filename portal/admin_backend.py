@@ -105,6 +105,10 @@ class Keycloak:
         return user
     def users(self):
         return [{k:u.get(k) for k in ('id','username','firstName','lastName','email','enabled')} for u in self.members()]
+    def directory_users(self):
+        """A-23: managed-group members for the personnel form. Only id/username/firstName/lastName; service-account and
+        federated users are left out (same rule as subject_exists). Uses members() (group members, paginated)."""
+        return [{k:(u.get(k) if isinstance(u.get(k),str) else '') for k in ('id','username','firstName','lastName')} for u in self.members() if isinstance(u,dict) and not u.get('serviceAccountClientId') and not u.get('federationLink')]
     def create(self,data,actor):
         user=user_fields(data,True)
         apps=data.get('apps',[])

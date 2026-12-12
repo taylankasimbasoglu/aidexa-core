@@ -16,6 +16,16 @@ def make_subject_exists(directory):
     return subject_exists
 
 
+def make_directory_users(directory):
+    """Listing callback for the personnel form (A-23): members of the managed Keycloak group as
+    [{id,username,firstName,lastName}] only (no e-mail or other attributes, no service/federated accounts).
+    No directory configured -> None (the API answers 503). Directory errors propagate (the API answers 502)."""
+    if directory is None:return None
+    def directory_users():
+        return directory.directory_users()
+    return directory_users
+
+
 def mount_people(app,environ,*,directory=None):
     """Mount aidexa_people.api.register when environ has AIDEXA_PEOPLE_DSN. Returns True if mounted."""
     dsn=environ.get('AIDEXA_PEOPLE_DSN','')
@@ -27,6 +37,6 @@ def mount_people(app,environ,*,directory=None):
     import envconfig
     from aidexa_people.api import register
     from aidexa_people.db import Store
-    register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ))
+    register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory))
     app.config['POST_LOGIN_LANDING']=LANDING
     return True

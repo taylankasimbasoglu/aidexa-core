@@ -296,7 +296,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         except HTTPException as e:
             # Sayfa istegi (Benim Sayfam): oturum yoksa girise, portal yetkisi yoksa portalin Turkce
             # 'Erisim yetkiniz bulunmuyor' sayfasina (/panel) yonlendirilir. Dosya istekleri ve 503 degismez.
-            if asset=='live-home.html' and e.code==401: return redirect('/giris')
+            if asset=='live-home.html' and e.code==401:
+                # Suresi dolmus/gecersiz token: /panel ile ayni davranis, oturum temizlenir. Temizlenmezse
+                # /giris oturumu gorup tekrar Benim Sayfam'a yollar ve sonsuz yonlendirme olusur.
+                session.clear(); return redirect('/giris')
             if asset=='live-home.html' and e.code==403: return redirect('/panel')
             raise
         if asset not in ('live-home.html','live-home.js','live-sync.js'): abort(404)

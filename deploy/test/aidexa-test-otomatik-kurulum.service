@@ -1,0 +1,9 @@
+[Unit]
+Description=AIDEXA test otomatik kurulumu (yalniz test; A-19)
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aidexa/kaynak/deploy/test/otomatik-kurulum.sh
+TimeoutStartSec=900

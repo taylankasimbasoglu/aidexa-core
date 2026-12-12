@@ -1,0 +1,10 @@
+[Unit]
+Description=AIDEXA test otomatik kurulumu her 3 dakikada (A-19)
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

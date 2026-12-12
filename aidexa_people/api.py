@@ -290,7 +290,15 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(prefix+'/me/feedback-ui','people_self_feedback_ui',lambda:self_ui('feedback.html'))
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
     def home_ui(asset='live-home.html'):
-        actor()
+        from werkzeug.exceptions import HTTPException
+        from flask import redirect
+        try: actor()
+        except HTTPException as e:
+            # Sayfa istegi (Benim Sayfam): oturum yoksa girise, portal yetkisi yoksa portalin Turkce
+            # 'Erisim yetkiniz bulunmuyor' sayfasina (/panel) yonlendirilir. Dosya istekleri ve 503 degismez.
+            if asset=='live-home.html' and e.code==401: return redirect('/giris')
+            if asset=='live-home.html' and e.code==403: return redirect('/panel')
+            raise
         if asset not in ('live-home.html','live-home.js','live-sync.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']=home_csp

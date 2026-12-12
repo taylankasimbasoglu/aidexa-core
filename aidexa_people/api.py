@@ -13,6 +13,17 @@ def jsonable(v):
     if isinstance(v,(tuple,list)): return [jsonable(x) for x in v]
     return v
 
+def home_form_action(public_origin,env=None):
+    """Benim Sayfam CSP form-action: POST /cikis (ayni kaynak) ve ardindan Keycloak cikis adresine yonlendirme.
+    Keycloak baska bir kaynaktaysa o kaynak da eklenir (portal/security.py ile ayni kural)."""
+    try:
+        import envconfig
+        from urllib.parse import urlsplit
+        u=urlsplit(envconfig.oidc_issuer(env)); origin=u.scheme+'://'+u.netloc
+    except Exception:
+        return "'self'"
+    return "'self'" if origin==public_origin else "'self' "+origin
+
 def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None):
     from flask import request, session, jsonify, abort
     import psycopg
@@ -42,6 +53,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from envconfig import public_origin as _origin  # portal/envconfig.py, AIDEXA_PUBLIC_ORIGIN; varsayilan canli origin
         public_origin=_origin()
     prefix='/panel/people-v1'
+    home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
     def actor(admin=False):
         s=session.get('sub')
         if not s or not session.get('access_token'): abort(401)
@@ -281,7 +293,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         actor()
         if asset not in ('live-home.html','live-home.js','live-sync.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
-        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        response.headers['Content-Security-Policy']=home_csp
         return response
     app.add_url_rule(prefix+'/me/home-ui','people_home_ui',home_ui)
     app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)

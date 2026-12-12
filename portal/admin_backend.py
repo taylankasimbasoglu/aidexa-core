@@ -97,7 +97,7 @@ class Keycloak:
         if user.get('serviceAccountClientId') or user.get('federationLink'):raise Rejected('Korunan hesap.')
         # Fail closed for any non-portal effective realm privilege or client mapping.
         effective=self.call('/users/'+target+'/role-mappings/realm/composite')
-        safe=ROLES|{'default-roles-aidexa','offline_access','uma_authorization'}
+        safe=ROLES|{'default-roles-'+self.realm,'offline_access','uma_authorization'}
         if any(r['name'] not in safe for r in effective):raise Rejected('Korunan veya kapsam dışı rol.')
         # Refuse accounts with unexpected client role mappings (including realm-management).
         mappings=self.call('/users/'+target+'/role-mappings').get('clientMappings',{})

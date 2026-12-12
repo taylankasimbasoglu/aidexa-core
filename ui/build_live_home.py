@@ -13,6 +13,8 @@ for x in s.find_all('script'): x.decompose()
 s.select_one('#work').decompose()
 for x in s.select('[data-open=admin]'): x.decompose()
 s.select_one('#saveHint').string='Merkezi personel sistemi'
+# A-15: 'Calisma Alanina Gecis Yapiniz' dugmesi ve alt yazisi kaldirilir; gecis sol menudeki Calisma Sayfam ile.
+s.select_one('.intro-action').decompose()
 for x in s.select('[data-icon]'):
     # Icons are populated by the static extracted definitions.
     x.clear()

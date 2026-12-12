@@ -61,7 +61,9 @@ def main():
         assert p.inner_text('#topName') == 'Sentetik Kullanıcı'
         p.click('#nav [data-go="/panel/people-v1/me/home-ui"]')
         p.wait_for_url(fx.BASE + '/panel/people-v1/me/home-ui')
-        assert 'goWork' in p.content() and 'Çalışma Alanına Geçiş Yapınız' in p.content()
+        # A-15: gecis dugmesi kaldirildi; V10'a donus sol menudeki Calisma Sayfam ile.
+        assert 'goWork' not in p.content() and 'Çalışma Alanına Geçiş Yapınız' not in p.content()
+        assert p.locator('[data-page=work]').count() == 1
         assert not errors, errors
         p.close()
 

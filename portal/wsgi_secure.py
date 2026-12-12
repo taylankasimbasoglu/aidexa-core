@@ -13,7 +13,7 @@ if envconfig.mfa_stepup_enabled():
     if not stepup_acr:raise ValueError('AIDEXA_MFA_STEPUP_ENABLED=1 icin AIDEXA_ADMIN_ACR gerekli')
 
 gateway=None
-if os.environ.get('AIDEXA_ADMIN_ENABLED','0') == '1':
+if envconfig.admin_enabled():
     from admin_backend import Keycloak, Store, Admin
     config=Path('/run/aidexa-admin')
     data=json.loads((config/'service.json').read_text())

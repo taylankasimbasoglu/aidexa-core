@@ -49,6 +49,24 @@ class Identity:
             return check_claims(r.json(),subject)
         except IdentityUnavailable:raise
         except Exception:raise IdentityUnavailable('Identity verification unavailable') from None
+    def refresh(self,refresh_token):
+        """A-13: Keycloak'tan refresh_token ile yeni token seti ister. Yeni access token'i DOGRULAMAZ (cagiran claims() ile dogrular).
+        Dondurur: {'access_token':..,'refresh_token'?:..,'id_token'?:..} | None (400/401: invalid_grant vb., oturum bitmis).
+        Ag hatasi, 5xx ve beklenmeyen yanitlar IdentityUnavailable. Token'lar asla loglanmaz."""
+        if not isinstance(refresh_token,str) or not refresh_token or len(refresh_token)>32768:return None
+        try:
+            r=self.post(self.issuer+'/protocol/openid-connect/token',auth=(self.client,self.secret),data={'grant_type':'refresh_token','refresh_token':refresh_token},timeout=(5,10),allow_redirects=False)
+            if r.status_code in (400,401):return None
+            if r.status_code!=200:raise IdentityUnavailable('Token refresh unavailable')
+            data=r.json()
+            if not isinstance(data,dict) or not isinstance(data.get('access_token'),str) or not data['access_token'] or len(data['access_token'])>32768:raise IdentityUnavailable('Token refresh unavailable')
+            out={'access_token':data['access_token']}
+            for k in ('refresh_token','id_token'):
+                v=data.get(k)
+                if isinstance(v,str) and v and len(v)<=32768:out[k]=v
+            return out
+        except IdentityUnavailable:raise
+        except Exception:raise IdentityUnavailable('Token refresh unavailable') from None
 
 def _origin(url):
     p=urlsplit(url);return p.scheme+'://'+p.netloc
@@ -95,9 +113,27 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         raise RuntimeError('Server-side session interface required')
     identity=Identity(existing.ISSUER,existing.CLIENT,existing.SECRET)
     app_paths={'/'+a['id'] for group in CATALOG for a in group['apps']}
+    def verified_with_refresh():
+        """A-13: access token suresi dolduysa (introspection active=false) oturumdaki refresh token ile sessizce yenile.
+        Yeni token ayni check_claims kontrollerinden (ayni sub dahil) gecmeden oturuma yazilmaz.
+        Yenileme basarisizsa oturum temizlenir (temiz giris); ag/5xx hatasi IdentityUnavailable (503) olarak yayilir."""
+        sub=session.get('sub')
+        data=identity.claims(session.get('access_token'),sub)
+        if data is not None:return data
+        refresh_token=session.get('refresh_token')
+        if not isinstance(sub,str) or not sub or not isinstance(refresh_token,str) or not refresh_token:return None
+        tokens=identity.refresh(refresh_token)
+        data=identity.claims(tokens['access_token'],sub) if tokens else None
+        if data is None:
+            session.clear();return None
+        session['access_token']=tokens['access_token']
+        session['refresh_token']=tokens.get('refresh_token',refresh_token)
+        if tokens.get('id_token'):session['id_token']=tokens['id_token']
+        session.modified=True
+        return data
     def claims():
         if not hasattr(g,'aidexa_claims'):
-            g.aidexa_claims=identity.claims(session.get('access_token'),session.get('sub'))
+            g.aidexa_claims=verified_with_refresh()
         return g.aidexa_claims
     def roles():
         data=claims()

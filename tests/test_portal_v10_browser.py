@@ -158,6 +158,31 @@ def main():
         assert not errors, errors
         p.close()
 
+        # 3c) A-17: YONETIM bolumu yalniz portal-admin rolunde; personel ogeleri personel modulune, Yonetici Ayarlar admin servisine bagli.
+        PA = '/panel/people-v1/admin'
+        for kw, expect_label, expect_people, expect_settings in (
+                (dict(admin=True), True, True, True), (dict(admin=True, personal=False), True, False, True),
+                (dict(admin=False, is_admin=True), True, True, False), (dict(admin=False, is_admin=True, personal=False), False, False, False),
+                (dict(admin=False, is_admin=False), False, False, False)):
+            pa, errs, _ = run(b, fx.make_context(grants, **kw), '/panel')
+            labels = pa.eval_on_selector_all('#nav .navlabel', 'bs=>bs.map(b=>b.textContent)')
+            assert labels == (['MODÜLLER', 'YÖNETİM'] if expect_label else ['MODÜLLER']), (kw, labels)
+            assert (pa.locator('#nav [data-group="yonetim-personel"]').count() == 1) == expect_people, kw
+            assert (pa.locator('#nav [data-go="/admin"]').count() == 1) == expect_settings, kw
+            if not expect_label:
+                assert 'YÖNETİM' not in pa.inner_text('#nav') and pa.locator('#nav [data-go^="/panel/people-v1/admin"]').count() == 0, kw
+            if expect_label and expect_people:
+                # YONETIM, MODULLER'in altindadir; flyout fare ile acilir ve tum personel yonetim ekranlarini listeler.
+                assert pa.locator('#nav .navlabel').nth(1).bounding_box()['y'] > pa.locator('#nav [data-group]').nth(2).bounding_box()['y']
+                pa.hover('[data-group="yonetim-personel"]')
+                assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'Personel ve Organizasyon'
+                urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
+                assert urls == [PA + u for u in ('/ui', '/content-ui', '/city-ui', '/calendar-ui', '/development-ui', '/support-ui', '/feedback-ui', '/retention-ui')], urls
+                pa.hover('[data-group="' + fx.CATALOG[0]['id'] + '"]')  # moduller arasi gecis: yonetim flyout'u hemen kapanir
+                assert pa.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title'] and pa.locator('.groupbutton.fly-active').count() == 1
+            assert not errs, errs
+            pa.close()
+
         p, errors, _ = run(b, ctx, '/panel')
         # Arama yalniz yetkili icerikte.
         p.keyboard.press('Control+k')

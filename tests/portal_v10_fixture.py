@@ -18,11 +18,12 @@ import portal_backend  # noqa: E402
 CATALOG = portal_backend.CATALOG
 
 
-def make_context(granted_slugs, publication=None, personal=True, admin=False, name='Sentetik Kullanıcı'):
+def make_context(granted_slugs, publication=None, personal=True, admin=False, is_admin=None, name='Sentetik Kullanıcı'):
     roles = {'portal-access'} | {'access-' + s for s in granted_slugs}
     ctx = portal_backend.portal_context({'name': name, 'sub': 'sentetik', 'csrf': CSRF}, roles, publication or {})
     ctx['personal_available'] = personal
     ctx['admin_available'] = admin
+    ctx['is_admin'] = admin if is_admin is None else is_admin
     return ctx
 
 

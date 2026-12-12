@@ -219,6 +219,9 @@ def callback():
         )
 
         session["access_token"] = token["access_token"]
+        # A-11: Keycloak cikisinda id_token_hint gonderilebilsin diye (yalniz sunucu tarafli oturumda).
+        if token.get("id_token"):
+            session["id_token"] = token["id_token"]
         session["csrf"] = secrets.token_urlsafe(32)
 
         app.session_interface.regenerate(session)
@@ -351,14 +354,21 @@ def logout():
     if not expected or not secrets.compare_digest(csrf, expected):
         abort(403)
 
+    # A-11: id_token session.clear() oncesinde okunur; Keycloak'in kendi onay sayfasi cikmasin.
+    id_token = session.get("id_token")
+
     session.clear()
+
+    params = {
+        "client_id": CLIENT,
+        "post_logout_redirect_uri": LOGOUT_URI
+    }
+    if id_token:
+        params["id_token_hint"] = id_token
 
     return redirect(
         ISSUER + "/protocol/openid-connect/logout?"
-        + urlencode({
-            "client_id": CLIENT,
-            "post_logout_redirect_uri": LOGOUT_URI
-        })
+        + urlencode(params)
     )
 
 

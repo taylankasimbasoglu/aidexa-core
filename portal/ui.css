@@ -119,3 +119,4 @@
 .calendar-day{min-width:0;padding:5px!important}.calendar-day.has-note{box-shadow:inset 0 -3px #3269ad}.calendar-notes{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:9px}.calendar-notes .search{width:100%;min-width:0}.calendar-note{display:flex;gap:8px;align-items:center;justify-content:space-between}.calendar-note span{overflow-wrap:anywhere;min-width:0}.quick-calendar .calendar-day.today{background:#3269ad;color:white}
 /* USR-04/05: visibility is separate from authorization */
 .locked-app .status{color:var(--muted,#64748b)}.locked-control:disabled,.locked-app button:disabled,.nav:disabled{cursor:not-allowed;opacity:.78}.locked-group .tile-arrow{font-size:14px}.locked-app .module-mini-label{opacity:.75}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}

@@ -105,10 +105,26 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return set(roles)
     def protected(response):
         response=make_response(response);response.headers['Cache-Control']='no-store';return response
+    def html_status(status, portal_denied=False):
+        # Sayfa isteklerinde Werkzeug'un Ingilizce hata sayfasi yerine portalin Turkce sayfasi gosterilir.
+        # Durum kodu ayni kalir (403/404/503); yalniz govde degisir. API yollari (context, weather) degismez.
+        from flask import render_template
+        common={'name':session.get('name'),'csrf':session.get('csrf')}
+        if portal_denied:
+            body=render_template('portal.html',view='denied',**common)
+        else:
+            message={403:'Bu sayfaya erişim yetkiniz bulunmuyor.',404:'Aradığınız sayfa bulunamadı.',
+                     503:'Erişim yetkileri şu anda doğrulanamıyor. Lütfen biraz sonra yeniden deneyin.'}.get(status,'İşlem tamamlanamadı.')
+            body=render_template('portal.html',view='error',message=message,**common)
+        return protected(make_response(body,status))
     def route_page(group=None, app_id=None):
-        status=route_status(access(), group=group, app_id=app_id)
+        from werkzeug.exceptions import Forbidden, ServiceUnavailable
+        try:roles=access()
+        except Forbidden:return html_status(403,portal_denied=True)
+        except ServiceUnavailable:return html_status(503)
+        status=route_status(roles, group=group, app_id=app_id)
         if status==302:return redirect('/giris')
-        if status!=200:abort(status)
+        if status!=200:return html_status(status)
         return protected(send_from_directory(ROOT,'index.html'))
     def page(group=None):return route_page(group=group)
     def app_page(app_id):return route_page(app_id=app_id)

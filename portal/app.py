@@ -4,7 +4,7 @@ import requests
 
 from datetime import timedelta
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from flask import (
     Flask, session, request, redirect,
@@ -20,6 +20,14 @@ BASE = Path(__file__).parent
 ISSUER = os.environ["OIDC_ISSUER"]
 CLIENT = os.environ["OIDC_CLIENT_ID"]
 SECRET = os.environ["OIDC_CLIENT_SECRET"]
+_issuer = urlsplit(ISSUER)
+_issuer_origin = _issuer.scheme + "://" + _issuer.netloc
+_form_action = "'self'" if _issuer_origin == envconfig.public_origin() else "'self' " + _issuer_origin
+APP_CSP = (
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
+    "connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; "
+    "form-action " + _form_action + "; object-src 'none'"
+)
 CALLBACK = os.environ["OIDC_REDIRECT_URI"]
 LOGOUT_URI = os.environ["OIDC_POST_LOGOUT_REDIRECT_URI"]
 
@@ -123,10 +131,10 @@ def security_headers(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Referrer-Policy"] = "same-origin"
 
     if not (request.path.startswith("/panel/people-v1/") and response.headers.get("Content-Security-Policy")):
-        response.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+        response.headers["Content-Security-Policy"] = APP_CSP
 
     return response
 

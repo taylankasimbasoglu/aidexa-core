@@ -1,5 +1,5 @@
 """Mount into existing verified portal Flask app. No independent login or token parsing."""
-import hmac
+import hmac, re
 from datetime import date, datetime
 from uuid import UUID
 from decimal import Decimal
@@ -24,11 +24,12 @@ def home_form_action(public_origin,env=None):
         return "'self'"
     return "'self'" if origin==public_origin else "'self' "+origin
 
-def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None):
+def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None,verified_directory_users=None):
     from flask import request, session, jsonify, abort
     import psycopg
     if app.extensions.get('aidexa_people_v1'): raise RuntimeError('Already mounted')
     if not all(callable(fn) for fn in (verified_roles,verified_claims,verified_subject_exists)): raise ValueError('Verified identity callbacks required')
+    if verified_directory_users is not None and not callable(verified_directory_users): raise ValueError('Directory listing callback must be callable')
     if not isinstance(expected_acr,str) or not expected_acr: raise ValueError('Explicit admin MFA assurance required')
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
@@ -126,6 +127,20 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         except Exception: abort(503)
         if exists is not True: abort(404)
         return store.put_person(a,sub,d)
+    def directory_users():
+        # A-23: yonetilen Keycloak grubu uyeleri; yalniz id/username/ad/soyad. E-posta ve diger alanlar sunucuda elenir.
+        actor(True)
+        if verified_directory_users is None: return jsonify(error='Yönetim dizini bağlı değil'),503
+        try:
+            listed=verified_directory_users()
+            linked={p['subject'] for p in store.list_people()}
+        except Exception: return jsonify(error='Yönetim dizinine şu anda ulaşılamıyor'),502
+        out=[]
+        for u in listed if isinstance(listed,list) else []:
+            if not isinstance(u,dict) or not isinstance(u.get('id'),str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',u['id']): continue
+            name=lambda k:u.get(k) if isinstance(u.get(k),str) else ''
+            out.append({'id':u['id'],'username':name('username'),'firstName':name('firstName'),'lastName':name('lastName'),'linked':u['id'] in linked})
+        return jsonify(items=out)
     def units(): actor(True);return {'items':store.list_units()}
     def unit_put(ident): return store.put_unit(actor(True),ident,body())
     def leave_put(sub): return store.put_leave(actor(True),subject(sub),body())
@@ -266,6 +281,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         app.add_url_rule(prefix+'/'+scope+'/surveys','survey_list_'+scope,wrap(lambda admin=is_admin:survey_list(admin)),methods=['GET'])
     for method,path,fn in [('POST','/me/feedback',feedback_create),('PATCH','/admin/feedback/<ident>',feedback_change),('PUT','/admin/surveys/<ident>',survey_create),('PATCH','/admin/surveys/<ident>',survey_change),('POST','/me/surveys/<ident>/vote',survey_vote),('GET','/admin/surveys/<ident>/results',survey_results)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    app.add_url_rule(prefix+'/admin/directory-users','people_directory_users',directory_users,methods=['GET'])
     from flask import send_from_directory
     from pathlib import Path
     def admin_ui(asset='management.html'):

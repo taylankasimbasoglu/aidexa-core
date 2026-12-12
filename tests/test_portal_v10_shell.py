@@ -72,6 +72,45 @@ class ContextAndRoutes(unittest.TestCase):
         self.assertEqual(r.status_code, 403)
         self.assertIn('Bu sayfaya erişim yetkiniz bulunmuyor.', r.get_data(as_text=True))
 
+    def test_personel_module_shell_route_is_admin_and_people_gated(self):
+        # A-17 (yenilendi): /panel/personel sanal modul kabugu; portal-access + portal-admin ve personel modulu bagli olmali.
+        c, _ = self.make({'portal-access', 'portal-admin'}, people=True)
+        r = c.get('/panel/personel')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('id="shell"', r.get_data(as_text=True))
+        self.assertEqual(r.headers['Cache-Control'], 'no-store')
+        # Yonetici degil: Turkce 403. Personel modulu bagli degil: Turkce 404. Portal erisimi yok: portal 403 sayfasi.
+        c, _ = self.make({'portal-access'}, people=True)
+        r = c.get('/panel/personel')
+        self.assertEqual(r.status_code, 403)
+        self.assertIn('Bu sayfaya erişim yetkiniz bulunmuyor.', r.get_data(as_text=True))
+        c, _ = self.make({'portal-access', 'portal-admin'}, people=False)
+        r = c.get('/panel/personel')
+        self.assertEqual(r.status_code, 404)
+        self.assertIn('Aradığınız sayfa bulunamadı.', r.get_data(as_text=True))
+        c, _ = self.make({'portal-admin'}, people=True)
+        self.assertEqual(c.get('/panel/personel').status_code, 403)
+        # Katalogdaki gercek bir modul adresi davranisi degismedi: yetkisiz modul 403, olmayan modul 404.
+        c, mod = self.make({'portal-access', 'portal-admin'}, people=True)
+        self.assertEqual(c.get('/panel/' + mod.CATALOG[0]['id']).status_code, 403)
+        self.assertEqual(c.get('/panel/yok-boyle-modul').status_code, 404)
+
+    def test_personel_module_shell_requires_login(self):
+        from flask import Flask
+        sys.path.insert(0, str(PORTAL))
+        try:
+            sys.modules.pop('portal_backend', None)
+            import portal_backend
+        finally:
+            sys.path.remove(str(PORTAL))
+        app = Flask('t2', template_folder=str(PORTAL)); app.secret_key = 'test'
+        app.add_url_rule('/panel', 'panel', lambda: 'eski')
+        app.extensions['aidexa_people_v1'] = True
+        portal_backend.register(app, lambda: {'portal-access', 'portal-admin'})
+        r = app.test_client().get('/panel/personel')
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers['Location'].endswith('/giris'))
+
 
 def mod_slug():
     import json
@@ -101,6 +140,15 @@ class SourceContract(unittest.TestCase):
             self.assertIn(t, self.html + self.js)
         for t in ('Oturumu kapat', 'Oturumu kapatmak istiyor musunuz?', 'Vazgeç'):
             self.assertIn(t, self.html)
+
+    def test_a20_menu_skeleton_sources(self):
+        # A-20: alt katman kabukta; Ayarlar ve YONETIM orta menude degil; Ortak Tanimlar icin arka uc yok, sahte oge yok.
+        self.assertIn('id="navBottom"', self.html)
+        self.assertIn('Kullanıcılar ve Roller', self.js)
+        self.assertIn('YÖNETİM', self.js)
+        self.assertNotIn('Yönetici Ayarlar', self.js)
+        self.assertNotIn('Ortak Tanımlar', self.html + self.js)
+        self.assertNotIn('yonetim-personel', self.js)
 
     def test_dockerfile_copies_v10_files(self):
         for f in ('portal/v10.css', 'portal/vendor/'):

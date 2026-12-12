@@ -42,6 +42,11 @@ style3=s.new_tag('style');style3.string=('.navHead{display:flex;align-items:cent
  '.navCollapsed .navHead{justify-content:center}'
  '.mainNav,.navItem,.layout{transition:none!important}')
 s.head.append(style3)
+# A-20: V8 menusunde Ayarlar ogesi menunun altina (profil blogunun ustune) tasinir; gorunum baska yerde degismez.
+ayar=s.select_one('#mainNav [data-open=settings]');nav_bottom=s.new_tag('div',attrs={'class':'navBottom'})
+s.select_one('#mainNav .navFoot').insert_before(nav_bottom);nav_bottom.append(ayar.extract())
+style4=s.new_tag('style');style4.string='.mainNav nav{flex:1;align-content:start}.navBottom{display:grid;gap:8px;border-top:1px solid #d8dde3;padding-top:8px}'
+s.head.append(style4)
 menu=BeautifulSoup('<div class="profileMenu" id="profileMenu" role="menu" aria-label="Profil menüsü" hidden><button type="button" role="menuitem" id="menuProfile">Personel kartım</button><button type="button" role="menuitem" id="menuLogout">Oturumu kapat</button></div><dialog aria-labelledby="logoutTitle" class="logoutDialog" id="logoutDialog"><h2 id="logoutTitle">Oturumu kapat</h2><p id="logoutText">Oturumu kapatmak istiyor musunuz?</p><div class="dialog-actions"><button type="button" id="logoutCancel">Vazgeç</button><button class="primary" type="button" id="logoutConfirm">Oturumu kapat</button></div></dialog>','html.parser')
 s.body.append(menu)
 # Keep shell visible on failure but no personal contents until authenticated snapshot.

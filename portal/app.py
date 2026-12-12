@@ -222,6 +222,9 @@ def callback():
         # A-11: Keycloak cikisinda id_token_hint gonderilebilsin diye (yalniz sunucu tarafli oturumda).
         if token.get("id_token"):
             session["id_token"] = token["id_token"]
+        # A-13: refresh token yalniz sunucu tarafli oturumda tutulur, tarayiciya gitmez.
+        if token.get("refresh_token"):
+            session["refresh_token"] = token["refresh_token"]
         session["csrf"] = secrets.token_urlsafe(32)
 
         app.session_interface.regenerate(session)

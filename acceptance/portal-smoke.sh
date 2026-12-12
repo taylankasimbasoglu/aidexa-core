@@ -77,6 +77,7 @@ if [ "$(docker inspect -f '{{.State.Running}}' "$NAME")" = "true" ]; then
   ok "konteyner 10 sn sonra hala calisiyor"
 else
   fail "konteyner kapandi"
+  docker logs "$NAME" 2>&1 | tail -30 >&2
 fi
 if docker logs "$NAME" 2>&1 | grep -q "Traceback"; then
   fail "konteyner gunlugunde Traceback var"
@@ -87,7 +88,9 @@ fi
 
 req() { # req <yontem> <yol> <cikti-onek> [ek curl argumanlari]
   local m="$1" p="$2" o="$3"; shift 3
-  curl -sS -X "$m" -o "$TMP/$o.body" -D "$TMP/$o.hdr" -w '%{http_code}' -H "Host: $HOST" "$@" "$BASE$p" > "$TMP/$o.code"
+  curl -sS -X "$m" -o "$TMP/$o.body" -D "$TMP/$o.hdr" -w '%{http_code}' -H "Host: $HOST" "$@" "$BASE$p" > "$TMP/$o.code" 2>"$TMP/$o.err" || {
+    echo "000" > "$TMP/$o.code"; : > "$TMP/$o.hdr"; cat "$TMP/$o.err" >&2
+  }
 }
 code() { cat "$TMP/$1.code"; }
 hdr()  { tr -d '\r' < "$TMP/$1.hdr" | grep -i "^$2:" | head -1 | cut -d: -f2- | sed 's/^ *//' || true; }

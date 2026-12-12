@@ -37,6 +37,15 @@ class HomeDeniedTests(unittest.TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertTrue(r.headers['Location'].endswith('/giris'))
 
+    def test_expired_token_clears_session_to_avoid_redirect_loop(self):
+        c = self.make(None)  # introspection: active=false -> roller None
+        r = c.get(HOME)
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers['Location'].endswith('/giris'))
+        with c.session_transaction() as s:
+            self.assertNotIn('sub', s)
+            self.assertNotIn('access_token', s)
+
     def test_identity_unavailable_stays_503(self):
         r = self.make(RuntimeError('keycloak yok')).get(HOME)
         self.assertEqual(r.status_code, 503)

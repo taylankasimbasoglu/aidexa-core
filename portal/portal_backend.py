@@ -9,6 +9,9 @@ ROOT=Path(__file__).resolve().parent
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
 
+PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
+assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
+
 def portal_context(session, roles, publication=None):
     name = session.get("name")
     name = " ".join(name.split())[:200] if isinstance(name, str) else ""
@@ -126,7 +129,22 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
         return protected(send_from_directory(ROOT,'index.html'))
-    def page(group=None):return route_page(group=group)
+    def personel_page():
+        # A-17: sanal modul 'personel' (V10 modul sekmesi kabugu). Yetki: portal-access + portal-admin ve personel modulu bagli.
+        # Personel yonetim sayfalarinin kendi guvenligi degismez; bu yalniz kabuk sayfasinin gorunurluk kapisidir.
+        from werkzeug.exceptions import Forbidden, ServiceUnavailable
+        try:roles=access()
+        except Forbidden:return html_status(403,portal_denied=True)
+        except ServiceUnavailable:return html_status(503)
+        status=route_status(roles)
+        if status==302:return redirect('/giris')
+        if status!=200:return html_status(status)
+        if 'portal-admin' not in roles:return html_status(403)
+        if not app.extensions.get('aidexa_people_v1'):return html_status(404)
+        return protected(send_from_directory(ROOT,'index.html'))
+    def page(group=None):
+        if group==PERSONEL_GROUP:return personel_page()
+        return route_page(group=group)
     def app_page(app_id):return route_page(app_id=app_id)
     def context():
         roles=access()

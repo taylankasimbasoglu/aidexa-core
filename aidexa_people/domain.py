@@ -21,6 +21,15 @@ def text(v, limit=100, required=True):
     if len(v)>limit or (required and not v) or any(ord(c)<32 for c in v): raise Invalid('Geçersiz metin uzunluğu veya karakter')
     return v
 
+REGISTRY_RE=re.compile(r'P[0-9]{7}')
+def registry_no(v,required=True):
+    """A-24: Personel Sicil Numarasi: P + 7 rakam. required=False iken None 'degisiklik yok' demektir."""
+    if v is None or (isinstance(v,str) and not v.strip()):
+        if required: raise Invalid('Personel Sicil Numarası zorunludur')
+        return None
+    if not isinstance(v,str) or not REGISTRY_RE.fullmatch(v.strip()): raise Invalid('Biçim P + 7 rakam olmalı (örn. P3407001)')
+    return v.strip()
+
 def subject(v):
     if not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',v): raise Invalid('Geçersiz kullanıcı kimliği')
     return v

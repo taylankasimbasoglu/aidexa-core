@@ -46,7 +46,13 @@ class Identity:
         except IdentityUnavailable:raise
         except Exception:raise IdentityUnavailable('Identity verification unavailable') from None
 
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+def _origin(url):
+    p=urlsplit(url);return p.scheme+'://'+p.netloc
+# Cikis sonrasi Keycloak oturum kapatma adresine yonlendirme bir form gonderiminin devamidir;
+# Keycloak baska bir kaynakta ise (test.* -> www.*/auth) form-action bu kaynagi da icermeli.
+ISSUER_ORIGIN=_origin(ISSUER_EXPECTED)
+FORM_ACTION="'self'" if ISSUER_ORIGIN==PUBLIC_ORIGIN else "'self' "+ISSUER_ORIGIN
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action "+FORM_ACTION+"; object-src 'none'"
 
 def headers(path):
     return {'Cache-Control':'no-store, private','Pragma':'no-cache','X-Content-Type-Options':'nosniff','Cross-Origin-Resource-Policy':'same-origin','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy':CSP}

@@ -25,3 +25,34 @@ class ReferrerPolicyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FormActionTests(unittest.TestCase):
+    """Cikis sonrasi Keycloak'a yonlendirme CSP form-action ile engellenmemeli."""
+
+    def _load(self, env):
+        import importlib, os, sys
+        sys.path.insert(0, str(ROOT))
+        old = {k: os.environ.get(k) for k in env}
+        try:
+            os.environ.update(env)
+            import security
+            return importlib.reload(security)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+
+    def test_live_same_origin_keeps_self_only(self):
+        s = self._load({"AIDEXA_PUBLIC_ORIGIN": "https://www.aidexacore.org.tr",
+                        "OIDC_ISSUER": "https://www.aidexacore.org.tr/auth/realms/aidexa"})
+        self.assertIn("form-action 'self';", s.CSP)
+
+    def test_test_site_allows_issuer_origin(self):
+        s = self._load({"AIDEXA_PUBLIC_ORIGIN": "https://test.aidexacore.org.tr",
+                        "AIDEXA_TRUSTED_HOSTS": "test.aidexacore.org.tr",
+                        "OIDC_ISSUER": "https://www.aidexacore.org.tr/auth/realms/aidexa-test"})
+        self.assertIn("form-action 'self' https://www.aidexacore.org.tr;", s.CSP)
+        self.assertNotIn("*", s.CSP)

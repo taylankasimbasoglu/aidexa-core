@@ -30,7 +30,7 @@ def main():
         sel.select_option('kc-new-1')
         assert p.locator('input[name=subject]').input_value()=='kc-new-1'
         assert p.locator('input[name=first]').input_value()=='Ayşe' and p.locator('input[name=last]').input_value()=='Örnek'
-        p.locator('input[name=last]').fill('Düzenlendi')
+        p.locator('input[name=last]').fill('Düzenlendi');p.locator('input[name=registry]').fill('P0034001')
         p.get_by_role('button',name='Kaydet',exact=True).click();p.wait_for_function("writes.length===1")
         path,data,csrf=p.evaluate('writes[0]');assert path.endswith('/admin/people/kc-new-1'),path
         assert data['first']=='Ayşe' and data['last']=='Düzenlendi' and data['version'] is None and csrf=='test-admin-csrf-1234'
@@ -42,7 +42,7 @@ def main():
         assert not errors,errors;p.close()
         p,errors=page(b,'empty');p.locator('p[role=status]',has_text='Henüz kartı olmayan kullanıcı yok').wait_for()
         assert p.locator('select[name=directoryUser]').is_disabled() and p.locator('input[name=subject]').input_value()==''
-        p.locator('input[name=first]').fill('A');p.locator('input[name=last]').fill('B');p.get_by_role('button',name='Kaydet',exact=True).click();p.get_by_text('Önce bir kullanıcı seçin.').wait_for();assert p.evaluate('writes.length')==0
+        p.locator('input[name=first]').fill('A');p.locator('input[name=last]').fill('B');p.locator('input[name=registry]').fill('P0034002');p.get_by_role('button',name='Kaydet',exact=True).click();p.get_by_text('Önce bir kullanıcı seçin.').wait_for();assert p.evaluate('writes.length')==0
         assert not errors,errors;p.close()
         p,errors=page(b,'down');p.locator('p[role=status]',has_text='Yönetim dizini bağlı değil').wait_for();assert p.locator('select[name=directoryUser]').is_disabled()
         assert not errors,errors;p.close();b.close()

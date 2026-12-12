@@ -63,7 +63,7 @@ class Store:
             return {'status':'linked','profile':{'first':p['first_name'],'last':p['last_name'],'title':p['title'],'unit':p['unit'] or '', 'start':p['start_date'].isoformat() if p['start_date'] else None,'type':p['account_type']},'family':f,'leave':l,'tenure':t,'prefs':pref['settings'] if pref else {},'revision':p['version'],'orgRevision':rev}
     def list_people(self):
         with self.tx() as c:
-            return c.execute('SELECT p.subject,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id ORDER BY p.last_name,p.first_name,p.subject LIMIT 5000').fetchall()
+            return c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id ORDER BY p.last_name,p.first_name,p.subject LIMIT 5000').fetchall()
     def list_units(self):
         with self.tx() as c:
             rows=c.execute(UNIT_SELECT+' ORDER BY u.name,u.id LIMIT 5000').fetchall()
@@ -97,25 +97,46 @@ class Store:
             if old['version']!=version(d['version']): raise Conflict('Birim türü değişti')
             if c.execute('SELECT 1 FROM aidexa_people.units WHERE unit_type_id=%s LIMIT 1',(ident,)).fetchone(): raise Conflict('Kullanımdaki birim türü silinemez; pasif yapın')
             c.execute('DELETE FROM aidexa_people.unit_types WHERE id=%s',(ident,)); self.audit(c,actor,str(ident),'unit_type.delete'); return {'deleted':True}
-    def put_person(self,actor,sub,d):
-        shape(d,('first','last','title','unitId','start','type','active','version'))
+    def put_person(self,actor,sub,d,require_registry_no=False):
+        """require_registry_no=True: HTTP yonetim yolu (A-24). Eski dogrudan cagrilar (testler) sicil vermeden calisir; verilirse hep dogrulanir."""
+        shape(d,('first','last','title','unitId','start','type','active','version'),('registryNo',))
         first,last=text(d['first']),text(d['last']); title=text(d['title'],200,False); active=boolean(d['active']); typ=d['type']
         if typ not in ('staff','review'): raise Invalid('Geçersiz hesap türü')
         unit=uuid(d['unitId']) if d['unitId'] is not None else None; start=day(d['start']) if d['start'] is not None else None
         if start and not date(1900,1,1)<=start<=today(): raise Invalid('İşe giriş tarihi gelecekte olamaz')
-        if typ=='review' and (start or unit or title): raise Invalid('İnceleme hesabına personel bilgisi eklenemez')
+        if typ=='review' and (start or unit or title or d.get('registryNo') is not None): raise Invalid('İnceleme hesabına personel bilgisi eklenemez')
+        reg=registry_no(d.get('registryNo'),required=require_registry_no and typ=='staff')
         with self.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
-            old=c.execute('SELECT account_type,version FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
+            old=c.execute('SELECT account_type,version,registry_no FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
             if unit and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active',(unit,)).fetchone(): raise Invalid('Aktif birim seçin')
+            if reg:
+                used=c.execute('SELECT person_subject FROM aidexa_people.used_registry_numbers WHERE registry_no=%s',(reg,)).fetchone()
+                if (used and used['person_subject']!=sub) or c.execute('SELECT 1 FROM aidexa_people.person WHERE registry_no=%s AND subject<>%s',(reg,sub)).fetchone(): raise Conflict('Bu sicil numarası daha önce kullanıldı')
             if old:
                 if old['version']!=version(d['version']): raise Conflict('Kayıt değişti')
                 if old['account_type']!=typ: raise Conflict('Hesap türü dönüşümü ayrı onaylı süreç gerektirir')
-                r=c.execute('UPDATE aidexa_people.person SET first_name=%s,last_name=%s,title=%s,unit_id=%s,start_date=%s,active=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s RETURNING version',(first,last,title,unit,start,active,sub)).fetchone()
+                r=c.execute('UPDATE aidexa_people.person SET first_name=%s,last_name=%s,title=%s,unit_id=%s,start_date=%s,active=%s,registry_no=COALESCE(%s,registry_no),version=version+1,updated_at=clock_timestamp() WHERE subject=%s RETURNING version',(first,last,title,unit,start,active,reg,sub)).fetchone()
             else:
                 if d['version'] is not None: raise Conflict('Kayıt mevcut değil')
-                r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active) VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active)).fetchone()
+                r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active,registry_no) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active,reg)).fetchone()
+            if reg:
+                c.execute('INSERT INTO aidexa_people.used_registry_numbers(registry_no,person_subject) VALUES(%s,%s) ON CONFLICT DO NOTHING',(reg,sub))
+                before=old['registry_no'] if old else None
+                if before!=reg: self.audit(c,actor,sub,'person.registry_no:%s>%s'%(before or '-',reg))
             self.audit(c,actor,sub,'person.upsert'); return r
+    def suggest_registry_no(self,unit_id):
+        """A-24: yer kodu = birimden yukari ilk Genel Mudurluk/Temsilcilik/Sube biriminin 4 haneli kodu; oneri = o yer kodundaki en buyuk sira + 1."""
+        unit=uuid(unit_id)
+        warn='Sicil numarası önerilemedi: bağlı olduğu Genel Müdürlük / Temsilcilik / Şube biriminin kodu 4 haneli olmalı.'
+        with self.tx() as c:
+            if not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s',(unit,)).fetchone(): raise Missing('Birim bulunamadı')
+            row=c.execute("WITH RECURSIVE chain(id,parent_id,code,type_id,depth) AS (SELECT id,parent_id,code,unit_type_id,0 FROM aidexa_people.units WHERE id=%s UNION ALL SELECT u.id,u.parent_id,u.code,u.unit_type_id,x.depth+1 FROM aidexa_people.units u JOIN chain x ON u.id=x.parent_id WHERE x.depth<50) SELECT ch.code FROM chain ch JOIN aidexa_people.unit_types t ON t.id=ch.type_id WHERE t.code IN ('GENEL_MUDURLUK','TEMSILCILIK','SUBE') ORDER BY ch.depth LIMIT 1",(unit,)).fetchone()
+            if not row or not re.fullmatch(r'[0-9]{4}',row['code']): return {'suggestion':None,'placeCode':None,'warning':warn}
+            place=row['code']
+            n=c.execute("SELECT max(seq) AS m FROM (SELECT substr(registry_no,6)::int AS seq FROM aidexa_people.used_registry_numbers WHERE substr(registry_no,2,4)=%s UNION ALL SELECT substr(registry_no,6)::int FROM aidexa_people.person WHERE registry_no IS NOT NULL AND substr(registry_no,2,4)=%s) q",(place,place)).fetchone()['m'] or 0
+            if n+1>999: return {'suggestion':None,'placeCode':place,'warning':'Sicil numarası önerilemedi: %s yer kodu için 999 sınırına ulaşıldı.'%place}
+            return {'suggestion':'P%s%03d'%(place,n+1),'placeCode':place,'warning':None}
     def put_unit(self,actor,ident,d):
         shape(d,('code','name','parentId','active','version'),('typeId','managerTitle','managerSubject','functionalUnitId'))
         code=text(d['code'],40); name=text(d['name'],200); active=boolean(d['active']); parent=uuid(d['parentId']) if d['parentId'] is not None else None

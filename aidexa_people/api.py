@@ -126,7 +126,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         try: exists=verified_subject_exists(sub)
         except Exception: abort(503)
         if exists is not True: abort(404)
-        return store.put_person(a,sub,d)
+        return store.put_person(a,sub,d,require_registry_no=True)
     def directory_users():
         # A-23: yonetilen Keycloak grubu uyeleri; yalniz id/username/ad/soyad. E-posta ve diger alanlar sunucuda elenir.
         actor(True)
@@ -141,6 +141,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             name=lambda k:u.get(k) if isinstance(u.get(k),str) else ''
             out.append({'id':u['id'],'username':name('username'),'firstName':name('firstName'),'lastName':name('lastName'),'linked':u['id'] in linked})
         return jsonify(items=out)
+    def registry_suggest():
+        actor(True); return store.suggest_registry_no(request.args.get('unit_id',''))
     def units(): actor(True);return {'items':store.list_units()}
     def unit_put(ident): return store.put_unit(actor(True),ident,body())
     def unit_types(): actor(True);return {'items':store.list_unit_types()}
@@ -158,7 +160,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def admin_leave(sub): actor(True);return store.read_leave(subject(sub))
     def admin_requests(): actor(True);return {'items':leave.list()}
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
-    routes=[('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('PUT','/admin/leave/<sub>',leave_put)]
+    routes=[('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def social_mine(): return {'items':social.submissions(actor())}
     def social_submit(ident):

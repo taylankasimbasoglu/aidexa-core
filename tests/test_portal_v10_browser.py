@@ -214,9 +214,30 @@ def main():
         mod.wait_for_url(fx.BASE + '/panel/' + g0)
         assert len(bc.pages) == 2, len(bc.pages)
         # Modul sekmesinden Ana Sayfa: Calisma Sayfam sekmesi yeniden kullanilir.
+        # A-18 inceltme: Ana Sayfa acik ana sekmeye GECER; yeni sekme acilmaz, ana sekme yeniden yuklenmez (isaret degiskeni korunur).
+        assert mod.get_attribute('#nav [data-home-main]', 'href') == '/panel' and mod.get_attribute('#nav [data-home-main]', 'target') == 'aidexa-calisma'
+        main.evaluate('window.__marker=42'); main_url = main.url
         mod.click('#nav [data-home-main]')
-        main.wait_for_timeout(300)
+        main.wait_for_timeout(500)
         assert len(bc.pages) == 2 and main.evaluate('window.name') == 'aidexa-calisma'
+        assert main.evaluate('window.__marker') == 42 and main.url == main_url, 'ana sekme yeniden yuklendi'
+        # V8 Benim Sayfam'in Calisma Sayfam ogesi de ayni davranir (modul sekmesinden V8'e gidilmis olsun).
+        v8 = {'/panel/people-v1/home-assets/live-home.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(fx.STATIC / 'live-home.js').read_text(encoding='utf-8')),
+              '/panel/people-v1/home-assets/live-sync.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(fx.STATIC / 'live-sync.js').read_text(encoding='utf-8'))}
+        bc.unroute(fx.BASE + '/**'); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None, extra=v8))
+        mod.goto(fx.BASE + '/panel/people-v1/me/home-ui'); mod.wait_for_selector('[data-page=work]')
+        assert mod.evaluate('window.name') == 'aidexa-mod-' + g0
+        mod.click('[data-page=work]')
+        main.wait_for_timeout(500)
+        assert len(bc.pages) == 2 and main.evaluate('window.__marker') == 42 and main.url == main_url
+        # Ana sekme kapaliysa 'aidexa-calisma' adli yeni sekmede /panel acilir.
+        main.close()
+        with bc.expect_page() as pn:
+            mod.click('[data-page=work]')
+        newmain = pn.value; newmain.wait_for_url(fx.BASE + '/panel'); newmain.wait_for_selector('#nav .navbutton')
+        assert newmain.evaluate('window.name') == 'aidexa-calisma' and len(bc.pages) == 2
+        main = newmain
+        bc.unroute(fx.BASE + '/**'); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
         # Ikinci modul ikinci sekmede acilir.
         main.bring_to_front(); main.hover(f'[data-group="{g1}"]')
         with bc.expect_page() as pi2:

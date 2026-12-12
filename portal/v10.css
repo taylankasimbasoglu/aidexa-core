@@ -17,3 +17,4 @@
 .apptile{display:block;text-decoration:none}.fly-app,.fly-title{text-decoration:none}.fly-title{color:inherit;display:block}.fly-title:hover b{color:#315f94}.modapp{padding-left:10px}
 /* A-20: Ayarlar ve YONETIM menunun altinda sabit (profil blogunun ustunde) */
 .navbottom{flex:none;border-top:1px solid #edf0f4;padding:6px 0 8px}.navbottom:empty{display:none}.collapsed .navbottom .navlabel{display:none}
+a.navbutton{text-decoration:none}

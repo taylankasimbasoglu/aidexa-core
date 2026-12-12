@@ -56,7 +56,7 @@ function bottomNav(){let b=`<button type="button" class="navbutton" data-action=
 // YONETIM yalniz yoneticilere; icinde gosterilecek ekran yoksa bolum gizlenir. Ortak Tanimlar icin arka uc yok: oge eklenmedi.
 if(adminSettings)b+=`<div class="navlabel">YÖNETİM</div><button type="button" class="navbutton ${location.pathname==='/admin'?'active':''}" data-go="/admin" title="Kullanıcılar ve Roller">${icon('shield')}<span class="navtext">Kullanıcılar ve Roller</span></button>`;
 return b}
-function moduleNav(g){const home=`<button type="button" class="navbutton" data-home-main title="Çalışma Sayfam">${icon('home')}<span class="navtext">Ana Sayfa</span></button>`;
+function moduleNav(g){const home=`<a class="navbutton" data-home-main href="/panel" target="aidexa-calisma" title="Çalışma Sayfam">${icon('home')}<span class="navtext">Ana Sayfa</span></a>`;
 const label=`<div class="navlabel">${esc(g.title)}</div>`;
 if(g.virtual)return topNav(home)+label+g.apps.map(x=>`<button type="button" class="appbutton modapp" data-go="${esc(x.url)}" title="${esc(x.title)}">${icon(x.icon)}<span class="navtext">${esc(x.short||x.title)}</span></button>`).join('');
 return topNav(home)+label+g.apps.map(x=>`<button type="button" class="appbutton modapp ${route.app?.id===x.id?'active':''}" data-go="/${esc(x.id)}" title="${esc(x.title)}">${icon(x.icon)}<span class="navtext">${esc(x.short||x.title)}</span></button>${route.app?.id===x.id?`<div class="subnav">${x.workspace.sections.map((t,i)=>`<button type="button" class="appbutton ${section===i?'active':''}" data-section="${i}">${icon('table')}<span class="navtext">${esc(t.title)}</span></button>`).join('')}</div>`:''}`).join('')}
@@ -108,7 +108,9 @@ function toggleFlyout(id,anchor){if(flyGroup===id){if(flyHover){flyHover=false;c
 $('moduleFlyout').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-fly-close'))return closeFlyout(true);if(b.dataset.flyExpand){const id=b.dataset.flyExpand;flyExpanded.has(id)?flyExpanded.delete(id):flyExpanded.add(id);renderFlyout();Array.from($('moduleFlyout').querySelectorAll('[data-fly-expand]')).find(x=>x.dataset.flyExpand===id)?.focus({preventScroll:true});return}if(b.dataset.flyUrl)return openModule(b.dataset.flyUrl,flyGroup);if(b.dataset.flyApp)openModule('/'+b.dataset.flyApp+(b.dataset.flySection?'#s'+b.dataset.flySection:''),flyGroup)});
 // A-18: her ana modul kendi adli sekmesinde acilir (ayni modul tekrar secilince ayni sekme kullanilir).
 function openModule(url,groupId){closeFlyout();const w=window.open(url,'aidexa-mod-'+groupId);if(w){try{w.focus()}catch(_){}}else location.assign(url)}
-function openMain(){const w=window.open('/panel','aidexa-calisma');if(w){try{w.focus()}catch(_){}}else location.assign('/panel')}
+// A-18 inceltme: modul sekmesinden Ana Sayfa, acik Calisma Sayfam sekmesine gecer (yeniden yuklemez); yoksa yeni 'aidexa-calisma' sekmesinde /panel acar.
+function openMain(){const w=window.open('','aidexa-calisma');if(!w){location.assign('/panel');return}try{if(w.location.href==='about:blank')w.location.replace('/panel')}catch(_){}try{w.focus()}catch(_){}}
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-home-main]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openMain()});
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-mod]');if(!a||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();openModule(a.getAttribute('href'),a.dataset.mod)});
 if(route.kind==='home')window.name='aidexa-calisma';
 // A-16: fare ile ustune gelince acilir, ayrilinca kapanir; bir moduldan digerine gecis aninda (tek acik flyout).

@@ -1,0 +1,335 @@
+"""A-21: yonetici ekranlari MFA tazelik penceresi 900 sn ve sayfa isteklerinde yeniden dogrulama.
+
+Gercek Keycloak yok: Identity._post (introspection) taklit edilir; authorize_redirect gercek authlib ile uretilir
+(sunucu metaverisi onceden doldurulur), token degisimi taklit edilir. Oturum deposu gecici dizindedir.
+"""
+import importlib.util, os, sys, tempfile, time, unittest
+from pathlib import Path
+from unittest import mock
+from urllib.parse import urlsplit, parse_qs
+
+ROOT = Path(__file__).resolve().parents[1]
+PORTAL = ROOT / 'portal'
+NEEDED = ('flask', 'flask_session', 'authlib', 'cachelib', 'requests', 'psycopg')
+MISSING = [m for m in NEEDED if importlib.util.find_spec(m) is None]
+
+ISSUER = 'https://kc.example.test/realms/aidexa-test'
+CLIENT = 'portal-test'
+ACR = 'aidexa-mfa'
+ORIGIN = 'https://portal.example.test'
+ENV = {
+    'OIDC_ISSUER': ISSUER, 'OIDC_CLIENT_ID': CLIENT, 'OIDC_CLIENT_SECRET': 'x',
+    'OIDC_REDIRECT_URI': ORIGIN + '/giris/dogrula',
+    'OIDC_POST_LOGOUT_REDIRECT_URI': ORIGIN + '/giris',
+    'PORTAL_SECRET_KEY': 'test-secret-key', 'AIDEXA_PUBLIC_ORIGIN': ORIGIN, 'AIDEXA_ADMIN_ACR': ACR,
+}
+KW = {'base_url': ORIGIN}
+ADMIN_ROLES = ['portal-access', 'portal-admin']
+PEOPLE_PAGES = ['/panel/people-v1/admin/ui', '/panel/people-v1/admin/content-ui', '/panel/people-v1/admin/city-ui',
+                '/panel/people-v1/admin/retention-ui', '/panel/people-v1/admin/calendar-ui',
+                '/panel/people-v1/admin/development-ui', '/panel/people-v1/admin/support-ui',
+                '/panel/people-v1/admin/feedback-ui']
+STALE_MSG = 'iki adımlı doğrulama tamamlanamadı'
+
+
+class Resp:
+    def __init__(self, status, body=None):
+        self.status_code = status; self._body = body if body is not None else {}
+
+    def json(self):
+        return self._body
+
+
+def claims(roles=ADMIN_ROLES, **extra):
+    d = {'active': True, 'sub': 'u1', 'iss': ISSUER, 'client_id': CLIENT, 'azp': CLIENT, 'aud': [CLIENT],
+         'exp': time.time() + 300, 'nbf': 0, 'realm_access': {'roles': list(roles)},
+         'acr': ACR, 'auth_time': time.time() - 10}
+    d.update(extra)
+    return d
+
+
+class Fake:
+    def __init__(self):
+        self.introspect = {}
+
+    def __call__(self, url, **kw):
+        if url.endswith('/token/introspect'):
+            return Resp(200, self.introspect.get(kw['data']['token'], {'active': False}))
+        raise AssertionError('beklenmeyen istek: ' + url)
+
+
+class FakeGateway:
+    """Keycloak admin gecidi taklidi: yalniz kullanici listesi bos doner."""
+    def users(self):
+        return []
+
+
+class EqualConstants(unittest.TestCase):
+    def test_window_constant_equal_in_both_modules(self):
+        sys.path.insert(0, str(PORTAL)); sys.path.insert(0, str(ROOT))
+        try:
+            import mfa_policy
+            from aidexa_people import domain
+        finally:
+            sys.path.remove(str(PORTAL)); sys.path.remove(str(ROOT))
+        self.assertEqual(mfa_policy.ADMIN_MFA_MAX_AGE, 900)
+        self.assertEqual(domain.ADMIN_MFA_MAX_AGE, mfa_policy.ADMIN_MFA_MAX_AGE)
+
+    def test_boundary_899_900_901_in_domain(self):
+        from aidexa_people.domain import admin_allowed
+        c = dict(active=True, sub='abc', acr='mfa', auth_time=1000); r = {'portal-admin', 'portal-access'}
+        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 1899))
+        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 1900))
+        self.assertFalse(admin_allowed(r, c, 'mfa', 'abc', 1901))
+        self.assertFalse(admin_allowed(r, dict(c, auth_time=None), 'mfa', 'abc', 1100))
+        self.assertFalse(admin_allowed(r, dict(c, acr='x'), 'mfa', 'abc', 1100))
+
+    def test_boundary_899_900_901_in_authorize(self):
+        sys.path.insert(0, str(PORTAL))
+        try:
+            sys.modules.pop('admin_backend', None)
+            import admin_backend as ab
+        finally:
+            sys.path.remove(str(PORTAL))
+        c = dict(active=True, sub='abc', acr='mfa', auth_time=1000); r = {'portal-admin', 'portal-access'}
+        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 1899))
+        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 1900))
+        self.assertFalse(ab.authorize(r, c, 'mfa', 'abc', 1901))
+        self.assertFalse(ab.authorize(r, dict(c, auth_time=None), 'mfa', 'abc', 1100))
+        self.assertFalse(ab.authorize({'portal-access'}, c, 'mfa', 'abc', 1100))
+        self.assertFalse(ab.authorize(r, dict(c, sub='x'), 'mfa', 'abc', 1100))
+
+    def test_claims_state_and_next_validation(self):
+        sys.path.insert(0, str(PORTAL))
+        try:
+            import mfa_policy as m
+        finally:
+            sys.path.remove(str(PORTAL))
+        c = dict(active=True, sub='abc', acr='mfa', auth_time=1000)
+        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 1899), 'ok')
+        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 1901), 'reverify')
+        self.assertEqual(m.admin_claims_state(dict(c, acr='pwd'), 'mfa', 'abc', 1100), 'reverify')
+        self.assertEqual(m.admin_claims_state({k: v for k, v in c.items() if k != 'auth_time'}, 'mfa', 'abc', 1100), 'reverify')
+        self.assertEqual(m.admin_claims_state(dict(c, active=False), 'mfa', 'abc', 1100), 'deny')
+        self.assertEqual(m.admin_claims_state(dict(c, sub='o'), 'mfa', 'abc', 1100), 'deny')
+        self.assertEqual(m.admin_claims_state(c, '', 'abc', 1100), 'deny')
+        for good in ['/admin', '/panel/people-v1/admin/ui', '/panel/people-v1/admin/city-ui']:
+            self.assertEqual(m.safe_admin_next(good), good)
+        for bad in ['//evil', 'https://x', '/panel', '/panel/people-v1/admin/people', '/admin?x=1', '/admin/', '/admin#a',
+                    '/panel/people-v1/admin/../me/leave-ui', '\\evil', 'admin', '', None, '/panel/people-v1/ui/management.html']:
+            self.assertIsNone(m.safe_admin_next(bad), bad)
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class ReverifyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import cachelib.file as cf
+        cls.tmp = tempfile.TemporaryDirectory()
+        real = cf.FileSystemCache
+        cls.fake = Fake()
+        cls._patches = [
+            mock.patch.dict(os.environ, ENV),
+            mock.patch.object(cf, 'FileSystemCache', lambda cache_dir, **kw: real(cls.tmp.name, **kw)),
+            mock.patch.object(sys, 'path', [str(PORTAL), str(ROOT)] + sys.path),
+        ]
+        for p in cls._patches:
+            p.start()
+        for m in ('app', 'security', 'envconfig', 'portal_backend', 'admin_backend', 'mfa_policy'):
+            sys.modules.pop(m, None)
+        spec = importlib.util.spec_from_file_location('app', PORTAL / 'app.py')
+        cls.mod = importlib.util.module_from_spec(spec)
+        sys.modules['app'] = cls.mod
+        spec.loader.exec_module(cls.mod)
+        import security, admin_backend
+        cls.security = security
+        cls._post = mock.patch.object(security.Identity, '_post', staticmethod(lambda *a, **k: cls.fake(*a, **k)))
+        cls._post.start()
+        store = admin_backend.Store(Path(cls.tmp.name) / 'admin.db')
+        cls.service = admin_backend.Admin(FakeGateway(), store)
+        security.mount(cls.mod, admin_service=cls.service, expected_acr=ACR, mfa_stepup_acr=ACR)
+        ext = cls.mod.app.extensions['aidexa_identity_v1']
+        from aidexa_people.api import register
+        register(cls.mod.app, object(), ext['roles'], ext['claims'], lambda s: False, ACR, public_origin=ORIGIN)
+        cls.mod.oauth.keycloak.server_metadata = {
+            'issuer': ISSUER, 'authorization_endpoint': ISSUER + '/protocol/openid-connect/auth',
+            'token_endpoint': ISSUER + '/protocol/openid-connect/token', '_loaded_at': time.time()}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._post.stop()
+        for m in ('app', 'security', 'envconfig', 'portal_backend', 'admin_backend', 'mfa_policy'):
+            sys.modules.pop(m, None)
+        for p in reversed(cls._patches):
+            p.stop()
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.fake.introspect = {}
+        self.c = self.mod.app.test_client()
+
+    def seed(self, token='at', sub='u1', **extra):
+        with self.c.session_transaction(**KW) as s:
+            s['sub'] = sub; s['name'] = 'Test Yonetici'; s['csrf'] = 'c' * 32; s['access_token'] = token
+            s.update(extra)
+
+    def session(self):
+        with self.c.session_transaction(**KW) as s:
+            return dict(s)
+
+    def login(self, roles=ADMIN_ROLES, **extra):
+        self.seed(); self.fake.introspect['at'] = claims(roles, **extra)
+
+    # --- sayfa istekleri: pencere ve yonlendirme ---
+    def test_fresh_admin_page_ok_at_899_and_stale_at_901(self):
+        self.login(auth_time=time.time() - 899)
+        self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
+        self.login(auth_time=time.time() - 901)
+        r = self.c.get('/admin', **KW)
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.headers['Location'], '/giris/yeniden-dogrula?next=/admin')
+
+    def test_people_pages_fresh_ok_stale_redirects(self):
+        for path in PEOPLE_PAGES:
+            self.login(auth_time=time.time() - 899)
+            self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
+            self.login(auth_time=time.time() - 901)
+            r = self.c.get(path, **KW)
+            self.assertEqual(r.status_code, 302, path)
+            self.assertEqual(r.headers['Location'], '/giris/yeniden-dogrula?next=' + path)
+
+    def test_wrong_or_missing_acr_and_missing_auth_time_redirect(self):
+        for extra in ({'acr': 'pwd'}, {'acr': None}, {'auth_time': None}):
+            self.login(**extra)
+            self.assertEqual(self.c.get('/admin', **KW).status_code, 302, extra)
+        self.seed(); c = claims(); del c['auth_time']; self.fake.introspect['at'] = c
+        self.assertEqual(self.c.get('/admin', **KW).status_code, 302)
+
+    def test_non_admin_gets_turkish_denied_never_reverify(self):
+        for roles in (['portal-access'], []):
+            for path in ['/admin', '/panel/people-v1/admin/ui']:
+                self.login(roles)
+                r = self.c.get(path, **KW)
+                self.assertEqual(r.status_code, 403, (roles, path))
+                body = r.get_data(as_text=True)
+                self.assertIn('Erişim yetkiniz bulunmuyor', body)
+                self.assertNotIn('Forbidden', body)
+                self.assertNotIn('yeniden-dogrula', r.headers.get('Location', '') + body)
+
+    def test_admin_without_portal_access_gets_denied_page(self):
+        self.login(['portal-admin'])
+        r = self.c.get('/panel/people-v1/admin/ui', **KW)
+        self.assertEqual(r.status_code, 403)
+        self.assertIn('Erişim yetkiniz bulunmuyor', r.get_data(as_text=True))
+
+    def test_json_api_stays_json_403_no_redirect(self):
+        self.login(auth_time=time.time() - 901)
+        r = self.c.get('/portal-admin-v128/api/context', **KW)
+        self.assertEqual(r.status_code, 403)
+        self.assertNotIn('Location', r.headers)
+        r = self.c.get('/panel/people-v1/admin/people', **KW)
+        self.assertEqual(r.status_code, 403)
+        self.assertNotIn('Location', r.headers)
+        # 899 sn: API de gecer (pencere ayni)
+        self.login(auth_time=time.time() - 899)
+        self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 200)
+
+    def test_people_static_asset_not_redirected(self):
+        self.login(auth_time=time.time() - 901)
+        r = self.c.get('/panel/people-v1/ui/management.js', **KW)
+        self.assertEqual(r.status_code, 403)
+        self.assertNotIn('Location', r.headers)
+
+    # --- yeniden dogrulama rotasi ---
+    def test_reverify_builds_authorize_url_with_acr_and_max_age_zero(self):
+        self.login(auth_time=time.time() - 901)
+        r = self.c.get('/giris/yeniden-dogrula?next=/admin', **KW)
+        self.assertEqual(r.status_code, 302)
+        u = urlsplit(r.headers['Location']); q = parse_qs(u.query)
+        self.assertEqual(u.path, '/realms/aidexa-test/protocol/openid-connect/auth')
+        self.assertEqual(q['acr_values'], [ACR]); self.assertEqual(q['max_age'], ['0'])
+        self.assertEqual(q['client_id'], [CLIENT]); self.assertEqual(q['code_challenge_method'], ['S256'])
+        self.assertIn('state', q); self.assertIn('nonce', q)
+        s = self.session()
+        self.assertEqual(s['reverify'], {'next': '/admin', 'sub': 'u1'})
+        self.assertEqual(s['sub'], 'u1')  # oturum temizlenmedi
+
+    def test_reverify_rejects_unsafe_next(self):
+        self.login()
+        for bad in ['//evil', 'https://x', '/panel', '/panel/people-v1/admin/people', '/admin?a=1', '']:
+            r = self.c.get('/giris/yeniden-dogrula', query_string={'next': bad}, **KW)
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertNotIn('Location', r.headers)
+        self.assertEqual(self.c.get('/giris/yeniden-dogrula', **KW).status_code, 400)
+        self.assertNotIn('reverify', self.session())
+
+    def test_reverify_refused_for_non_admin_and_anonymous(self):
+        self.login(['portal-access'])
+        r = self.c.get('/giris/yeniden-dogrula?next=/admin', **KW)
+        self.assertEqual(r.status_code, 403)
+        self.assertNotIn('Location', r.headers)
+        self.assertNotIn('reverify', self.session())
+        anon = self.mod.app.test_client()
+        r = anon.get('/giris/yeniden-dogrula?next=/admin', **KW)
+        self.assertEqual(r.status_code, 302); self.assertTrue(r.headers['Location'].endswith('/giris'))
+
+    # --- callback ---
+    def reverify_callback(self, token_sub='u1', new_claims=None, next_path='/admin'):
+        self.login(auth_time=time.time() - 901)
+        self.c.get('/giris/yeniden-dogrula?next=' + next_path, **KW)
+        self.fake.introspect['new-at'] = new_claims or claims()
+        tok = {'access_token': 'new-at', 'userinfo': {'sub': token_sub, 'name': 'T'}}
+        with mock.patch.object(self.mod.oauth.keycloak, 'authorize_access_token', return_value=tok):
+            return self.c.get('/giris/dogrula?code=c&state=s', **KW)
+
+    def test_callback_after_reverify_redirects_to_next_and_page_opens(self):
+        r = self.reverify_callback()
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(r.headers['Location'], '/admin')
+        self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
+        s = self.session()
+        self.assertEqual(s['access_token'], 'new-at'); self.assertNotIn('reverify', s)
+
+    def test_callback_after_reverify_people_page(self):
+        r = self.reverify_callback(next_path='/panel/people-v1/admin/city-ui')
+        self.assertEqual(r.headers['Location'], '/panel/people-v1/admin/city-ui')
+        self.assertEqual(self.c.get('/panel/people-v1/admin/city-ui', **KW).status_code, 200)
+
+    def test_still_failing_after_reverify_shows_turkish_page_without_loop(self):
+        r = self.reverify_callback(new_claims=claims(auth_time=time.time() - 5000))  # Keycloak auth_time'i yenilemedi
+        self.assertEqual(r.status_code, 302)  # mfa step-up: yine de karar admin sayfa kapisindadir (acr dogru)
+        page = self.c.get(r.headers['Location'], **KW)
+        self.assertEqual(page.status_code, 403)
+        body = page.get_data(as_text=True)
+        self.assertIn(STALE_MSG, body)
+        self.assertIn('telefonunuzdaki doğrulama uygulamasıyla', body)
+        self.assertIn('href="/giris/yeniden-dogrula?next=/admin"', body)
+        self.assertNotIn('Location', page.headers)
+        # bayrak tuketildi: kullanici butona basmadan yeniden istek yine tek seferlik yonlendirme verir, dongu degil
+        again = self.c.get('/admin', **KW)
+        self.assertEqual(again.status_code, 302)
+
+    def test_acr_not_returned_after_reverify_hits_stepup_fail_once_not_retry(self):
+        r = self.reverify_callback(new_claims=claims(acr='pwd'))
+        self.assertEqual(r.status_code, 403)  # mfa_policy.FAIL: tekrar 'retry' yonlendirmesi yok
+        self.assertNotIn('/giris/baslat', r.headers.get('Location', ''))
+        self.assertIn('İki adımlı doğrulama (MFA) tamamlanamadı', r.get_data(as_text=True))
+        self.assertNotIn('sub', self.session())
+
+    def test_different_user_after_reverify_is_not_sent_to_admin_page(self):
+        r = self.reverify_callback(token_sub='u2', new_claims=claims(sub='u2'))
+        self.assertEqual(r.status_code, 302)
+        self.assertNotEqual(r.headers['Location'], '/admin')
+
+    def test_normal_login_callback_unchanged(self):
+        tok = {'access_token': 'at2', 'userinfo': {'sub': 'u1'}}
+        self.fake.introspect['at2'] = claims(['portal-access'], acr='pwd')
+        with mock.patch.object(self.mod.oauth.keycloak, 'authorize_access_token', return_value=tok):
+            r = self.c.get('/giris/dogrula?code=c&state=s', **KW)
+        self.assertEqual(r.status_code, 302)
+        self.assertTrue(r.headers['Location'].endswith('/panel'))
+        self.assertNotIn('reverify_done', self.session())
+
+
+if __name__ == '__main__':
+    unittest.main()

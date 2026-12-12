@@ -28,8 +28,8 @@ class DomainTests(unittest.TestCase):
             with self.subTest(d=d),self.assertRaises(Invalid): prefs(d)
     def test_admin_mfa(self):
         claims=dict(active=True,sub='abc',acr='mfa',auth_time=1000);roles={'portal-admin','portal-access'}
-        self.assertTrue(admin_allowed(roles,claims,'mfa','abc',1100))
-        for r,c,a,s,t in [(roles,claims,'mfa','other',1100),(roles,claims,'mfa','abc',1301),({'portal-access'},claims,'mfa','abc',1100),(roles,claims,'','abc',1100),(roles,dict(claims,active=False),'mfa','abc',1100)]:self.assertFalse(admin_allowed(r,c,a,s,t))
+        self.assertTrue(admin_allowed(roles,claims,'mfa','abc',1100));self.assertTrue(admin_allowed(roles,claims,'mfa','abc',1900))
+        for r,c,a,s,t in [(roles,claims,'mfa','other',1100),(roles,claims,'mfa','abc',1901),({'portal-access'},claims,'mfa','abc',1100),(roles,claims,'','abc',1100),(roles,dict(claims,active=False),'mfa','abc',1100)]:self.assertFalse(admin_allowed(r,c,a,s,t))
     def test_identity(self):
         for v in ('x/y','x\n',None,'a'*129):
             with self.assertRaises(Invalid): subject(v)

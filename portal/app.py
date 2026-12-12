@@ -1,5 +1,6 @@
 import os
 import secrets
+import time
 import requests
 
 from datetime import timedelta
@@ -12,6 +13,7 @@ from flask import (
 )
 
 import envconfig
+import mfa_policy
 from flask_session import Session
 from cachelib.file import FileSystemCache
 from authlib.integrations.flask_client import OAuth
@@ -186,6 +188,60 @@ def start_login():
         ), 503
 
 
+@app.get("/giris/yeniden-dogrula")
+def reverify_login():
+    """A-21: yonetici ekrani icin MFA'yi yenile. Yalniz portal-access+portal-admin sahibi, yalniz izinli yonetici sayfa yollari.
+    acr_values (beklenen MFA seviyesi) + max_age=0 (Keycloak kimligi yeniden sorar, auth_time yenilenir, OTP istenir).
+    Oturum TEMIZLENMEZ (authlib state/nonce ayni oturumda tutulur); donus yolu ve tek seferlik bayrak oturumdadir."""
+    target = mfa_policy.safe_admin_next(request.args.get("next"))
+    if not target:
+        return page("error", message="Geçersiz yönlendirme isteği."), 400
+
+    acr = os.environ.get("AIDEXA_ADMIN_ACR", "")
+    identity = app.extensions.get("aidexa_identity_v1")
+    if not acr or not identity:
+        abort(404)
+
+    if not session.get("sub") or not session.get("access_token"):
+        return redirect("/giris")
+
+    try:
+        roles = identity["roles"]()
+    except Exception:
+        return page(
+            "error",
+            message="Erişim yetkileri doğrulanamadı."
+        ), 503
+
+    if roles is None:
+        session.clear()
+        return redirect("/giris")
+
+    if not {"portal-access", "portal-admin"} <= set(roles):
+        return page(
+            "denied",
+            name=session.get("name"),
+            csrf=session.get("csrf")
+        ), 403
+
+    session["reverify"] = {"next": target, "sub": session["sub"]}
+    session.pop("reverify_done", None)
+
+    try:
+        return oauth.keycloak.authorize_redirect(
+            CALLBACK,
+            nonce=secrets.token_urlsafe(32),
+            acr_values=acr,
+            max_age=0
+        )
+    except Exception:
+        session.pop("reverify", None)
+        return page(
+            "error",
+            message="Kimlik doğrulama servisine ulaşılamadı."
+        ), 503
+
+
 @app.get("/giris/dogrula")
 def callback():
 
@@ -196,6 +252,12 @@ def callback():
         ), 400
 
     mfa_attempt = session.get("mfa_attempt", 0)
+    reverify = session.get("reverify")
+    reverify_next = None
+    if isinstance(reverify, dict):
+        reverify_next = mfa_policy.safe_admin_next(reverify.get("next"))
+        # Yeniden dogrulamada MFA yukseltmesi bir kez daha 'retry' dongusune girmez.
+        mfa_attempt = 1
 
     try:
 
@@ -207,6 +269,8 @@ def callback():
 
         if not token.get("access_token"):
             raise ValueError("Missing access token")
+
+        previous_sub = reverify.get("sub") if isinstance(reverify, dict) else None
 
         session.clear()
 
@@ -249,6 +313,11 @@ def callback():
                             "Rolünüz için MFA gerekiyor; lütfen doğrulama uygulamanızdaki 6 haneli kodla yeniden giriş yapın. "
                             "Sorun sürerse yöneticinizle iletişime geçin."
                 ), 403
+
+        if reverify_next and previous_sub == user["sub"]:
+            # A-21: yeniden dogrulama tamam; ayni kullanici ise yonetici sayfasina don. Bayrak dongu korumasi icindir.
+            session["reverify_done"] = time.time()
+            return redirect(reverify_next)
 
         return redirect(landing_path())
 

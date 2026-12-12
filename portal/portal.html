@@ -129,7 +129,7 @@
 <section class="login">
   <h1>İşlem tamamlanamadı</h1>
   <p>{{ message }}</p>
-  <a class="primary" href="/giris">Giriş ekranına dön</a>
+  {% if retry_href %}<a class="primary" href="{{ retry_href }}">{{ retry_label or "Yeniden dene" }}</a>{% else %}<a class="primary" href="/giris">Giriş ekranına dön</a>{% endif %}
 </section>
 
 {% endif %}

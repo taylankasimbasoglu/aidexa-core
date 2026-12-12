@@ -90,6 +90,75 @@ def main():
         assert p.locator('#moduleFlyout .fly-app').count() == 2
         p.keyboard.press('Escape')
         assert not p.locator('#moduleFlyout').is_visible()
+        assert not errors, errors
+        p.close()
+
+        # 3b) A-16: daraltma dugmesi menunun ustunde, ilk baslik satirinda; ikon degisir; menuler fare ile acilip kapanir.
+        p, errors, _ = run(b, ctx, '/panel')
+        g1, g2 = fx.CATALOG[2]['id'], fx.CATALOG[3]['id']
+        box = lambda sel: p.locator(sel).first.bounding_box()
+        cap, tog, side, first_nav = box('.navhead .navlabel'), box('#toggle'), box('.sidebar'), box('#nav .navbutton')
+        assert tog['y'] < cap['y'] + cap['height'] and tog['y'] + tog['height'] > cap['y'], (tog, cap)  # ayni satir
+        assert tog['x'] > cap['x'] + cap['width'] - 1 and tog['x'] + tog['width'] <= side['x'] + side['width'], (tog, cap, side)  # saga hizali, menu icinde
+        assert tog['y'] + tog['height'] <= first_nav['y'] and tog['y'] < side['y'] + 140, (tog, first_nav)  # menunun ustunde
+        assert p.inner_text('.navhead .navlabel') == 'ÇALIŞMA ALANI'
+        fold = p.inner_html('#toggle')
+        assert 'M8 9l-3 3 3 3' in fold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü daralt' and p.get_attribute('#toggle', 'aria-expanded') == 'true'
+        # Fare ile ustune gelince acilir; baska moduluna gecince oncekisi hemen kapanir (tek acik flyout).
+        p.hover(f'[data-group="{g0}"]')
+        assert p.locator('#moduleFlyout').is_visible() and p.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title']
+        p.hover(f'[data-group="{g1}"]')
+        assert p.locator('#moduleFlyout').is_visible() and p.locator('.fly-head b').inner_text() == fx.CATALOG[2]['title']  # bekleme yok
+        assert p.locator('.groupbutton.fly-active').count() == 1 and p.locator('#moduleFlyout .fly-head').count() == 1
+        assert p.get_attribute(f'[data-group="{g0}"]', 'aria-expanded') == 'false' and p.get_attribute(f'[data-group="{g1}"]', 'aria-expanded') == 'true'
+        # Flyout'a gecis (capraz hareket) acik kalir; menu+flyout disina cikinca kapanir.
+        fb = p.locator('#moduleFlyout').bounding_box()
+        p.mouse.move(fb['x'] + 40, fb['y'] + 30, steps=6)
+        p.wait_for_timeout(300)
+        assert p.locator('#moduleFlyout').is_visible()
+        p.mouse.move(900, 700, steps=4)
+        p.wait_for_timeout(300)
+        assert not p.locator('#moduleFlyout').is_visible() and p.locator('.groupbutton.fly-active').count() == 0
+        # Moduller disindaki menu ogesine gelmek acik flyout'u hemen kapatir.
+        p.hover(f'[data-group="{g2}"]')
+        assert p.locator('#moduleFlyout').is_visible()
+        p.hover('#nav [data-go="/panel"]')
+        assert not p.locator('#moduleFlyout').is_visible()
+        # Esc kapatir; disariya tiklama kapatir.
+        p.hover(f'[data-group="{g0}"]')
+        assert p.locator('#moduleFlyout').is_visible()
+        p.keyboard.press('Escape')
+        assert not p.locator('#moduleFlyout').is_visible()
+        p.hover(f'[data-group="{g0}"]')
+        p.mouse.click(900, 700)
+        assert not p.locator('#moduleFlyout').is_visible()
+        # Daraltilmis menu: dugme ustte gorunur, ikon degisir, hover ve tiklama calisir.
+        p.click('#toggle')
+        assert 'collapsed' in p.get_attribute('#shell', 'class')
+        unfold = p.inner_html('#toggle')
+        assert unfold != fold and 'M4 9l3 3-3 3' in unfold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü genişlet' and p.get_attribute('#toggle', 'aria-expanded') == 'false'
+        tog, side, first_nav = box('#toggle'), box('.sidebar'), box('#nav .navbutton')
+        assert p.locator('#toggle').is_visible() and side['x'] <= tog['x'] and tog['x'] + tog['width'] <= side['x'] + side['width'] and tog['y'] + tog['height'] <= first_nav['y'], (tog, side)
+        p.hover(f'[data-group="{g0}"]')
+        assert p.locator('#moduleFlyout').is_visible()
+        p.hover(f'[data-group="{g1}"]')
+        assert p.locator('.fly-head b').inner_text() == fx.CATALOG[2]['title'] and p.locator('.groupbutton.fly-active').count() == 1
+        p.mouse.move(900, 700, steps=4)
+        p.wait_for_timeout(300)
+        assert not p.locator('#moduleFlyout').is_visible()
+        p.click(f'[data-group="{g0}"]')  # tiklama hala acar ve fare ayrilinca acik kalir
+        assert p.locator('#moduleFlyout').is_visible()
+        p.mouse.move(900, 700, steps=4)
+        p.wait_for_timeout(300)
+        assert p.locator('#moduleFlyout').is_visible()
+        p.keyboard.press('Escape')
+        assert not p.locator('#moduleFlyout').is_visible()
+        p.click('#toggle')
+        assert 'collapsed' not in p.get_attribute('#shell', 'class') and p.inner_html('#toggle') == fold
+        assert not errors, errors
+        p.close()
+
+        p, errors, _ = run(b, ctx, '/panel')
         # Arama yalniz yetkili icerikte.
         p.keyboard.press('Control+k')
         p.fill('#searchInput', fx.CATALOG[1]['apps'][0]['short'])

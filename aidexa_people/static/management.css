@@ -3,3 +3,6 @@
 textarea{font:inherit;width:100%;border:1px solid #cbd4de;border-radius:7px;padding:10px;resize:vertical;background:#fbfcfd;color:#25384d}.actions button{padding:6px 9px}td p{margin:6px 0;font-size:13px}
 input[type=hidden]{display:none}select:disabled{opacity:.6;cursor:not-allowed}.error{color:#9b4355}
 .tree{list-style:none;margin:0;padding:0}.tree .tree{padding-left:22px;margin:4px 0 0 6px;border-left:1px solid #e1e5eb}.tree li{padding:5px 0}.func{color:#36577c;font-weight:600}
+
+/* Staff-only fields are hidden for review accounts. */
+form[data-help-form=person] [hidden]{display:none!important}

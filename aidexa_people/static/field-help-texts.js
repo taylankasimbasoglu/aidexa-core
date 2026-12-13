@@ -10,13 +10,13 @@ const cardHelp=T('Benim Sayfam ekranında bu kartın gösterilip gösterilmeyece
 
 H.management={
  peopleQuery:T('Listeyi ad, sicil numarası veya birim adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','Ayşe veya P3407001',false),
- registryFilter:T('Listeyi sicil numarası olan veya olmayan personelle sınırlar. Sicil numarası olmayan kartlar kaydedilirken numara girilmelidir.',null,false),
+ registryFilter:T('Listeyi sicil numarası olan veya olmayan personelle sınırlar. Sicil numarası olmayan personel kartları kaydedilirken numara girilmelidir; inceleme hesaplarında sicil bulunmaz.',null,false),
  titleQuery:T('Unvan listesini unvan adı veya grup adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','müdür',false),
  typeFilter:T('Birim listesini seçilen birim türüne göre süzer. “Türü olmayanlar” henüz türü atanmamış birimleri gösterir.',null,false)
 };
 H.person={
  directoryUser:T('Yönetilen Keycloak grubundaki, henüz personel kartı olmayan bir kullanıcıyı seçin. Yeni giriş hesabı oluşturmaz.',null,true),
- registry:T('Personel Sicil Numarası: P + 4 haneli yer kodu + 3 haneli sıra. Birim seçildiğinde sistem bir öneri getirir; öneriyi değiştirebilirsiniz. Daha önce kullanılmış bir numara başka personele verilemez.','P3407001',true),
+ registry:T('Personel Sicil Numarası: P + 4 haneli yer kodu + 3 haneli sıra. Birim seçildiğinde sistem bir öneri getirir; öneriyi değiştirebilirsiniz. Daha önce kullanılmış bir numara başka personele verilemez. Yalnızca personel hesapları için zorunludur.','P3407001',true),
  first:T('Personelin adı. En fazla 100 karakter. Giriş yapılan Keycloak hesabındaki ad otomatik gelir, gerekirse düzeltebilirsiniz.','Ayşe',true),
  last:T('Personelin soyadı. En fazla 100 karakter.','Yılmaz',true),
  title:T('Personelin unvanı (görev adı). En fazla 200 karakter; boş bırakılabilir.','Uzman Yardımcısı',false),
@@ -26,7 +26,7 @@ H.person={
  division:T('Seçilen konuma bağlı aktif birim. Konumun alt birimi yoksa bu adım görünmez; boş bırakırsanız personel doğrudan konuma bağlanır.','Yardım Hizmetleri Müdürlüğü',false),
  subdivision:T('Seçilen birime bağlı aktif alt birim. Daha alt birim varsa yeni bir adım açılır; boş bırakırsanız personel bir üst seçime bağlanır.',null,false),
  start:T('Personelin kurumda işe başladığı tarih. 01.01.1900 tarihinden önce veya bugünden sonra olamaz.','01.09.2020',false),
- type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez.',null,true),
+ type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez. Mevcut kartın hesap türü bu ekrandan değiştirilemez.',null,true),
  active
 };
 H.unit={

@@ -3,6 +3,7 @@ from datetime import date
 from .domain import Invalid, Conflict, Missing, Forbidden, shape, text, day, today, boolean, version
 from .db import uuid
 
+LINKS={'learning':('training','training_id','trainingId'),'skill':('competency','competency_id','competencyId')}
 KINDS={'learning':('learning_record',('title','provider','status','started','completed','minutes','certificate_ref','expires','evidence','active'),'started'), 'skill':('skill_record',('title','level','target','assessed','evidence','active'),'assessed')}
 
 def integer(v,lo,hi):
@@ -16,7 +17,7 @@ def bounded_day(v):
 
 def values(kind,d,now=None):
     if kind not in KINDS: raise Invalid('Kayıt türü geçersiz')
-    now=now or today(); shape(d,(*KINDS[kind][1],'version'))
+    now=now or today(); shape(d,(*KINDS[kind][1],'version'),(LINKS[kind][2],))
     ver=None if d['version'] is None else version(d['version'])
     title=text(d['title'],180); active=boolean(d['active'])
     if kind=='skill':
@@ -41,26 +42,30 @@ def descriptor(kind):
 class Development:
     def __init__(self,store): self.store=store
     def list(self,sub,kind,admin=False,page=1):
-        table,fields,order=descriptor(kind); page=integer(page,1,10000)
+        table,fields,order=descriptor(kind); page=integer(page,1,10000); link=LINKS[kind][1]
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
             where='subject=%s'+('' if admin else ' AND active')
-            rows=c.execute(f'SELECT id,{",".join(fields)},version FROM aidexa_people.{table} WHERE {where} ORDER BY {order} DESC,id LIMIT 51 OFFSET %s',(sub,(page-1)*50)).fetchall()
+            rows=c.execute(f'SELECT id,{",".join(fields)},{link},version FROM aidexa_people.{table} WHERE {where} ORDER BY {order} DESC,id LIMIT 51 OFFSET %s',(sub,(page-1)*50)).fetchall()
             return {'items':rows[:50],'page':page,'hasMore':len(rows)>50}
     def put(self,actor,sub,kind,ident,d):
-        table,fields,_=descriptor(kind); ident=uuid(ident); vals,ver=values(kind,d)
+        table,fields,_=descriptor(kind); ident=uuid(ident); vals,ver=values(kind,d); ckind,link,idkey=LINKS[kind]
+        from .catalog import Catalog
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
-            old=c.execute(f'SELECT subject,version FROM aidexa_people.{table} WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+            old=c.execute(f'SELECT subject,version,{link} AS link FROM aidexa_people.{table} WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+            # A-30: ad katalogdan gelir (kimlik verilmediyse eski istemci: basliga gore eslestirilir/Aktarılan grubunda olusturulur); title sutunu katalog adiyla tutulur.
+            item,name=Catalog(self.store,ckind).link(c,actor,d.get(idkey),vals[0],old['link'] if old else None)
+            vals=(name,*vals[1:])
             if old:
                 if old['subject']!=sub: raise Missing('Kayıt bulunamadı')
                 if old['version']!=ver: raise Conflict('Kayıt değişti; yeniden yükleyin')
-                assignments=','.join(k+'=%s' for k in fields)
-                r=c.execute(f'UPDATE aidexa_people.{table} SET {assignments},version=version+1,updated_at=clock_timestamp() WHERE id=%s AND subject=%s RETURNING id,version',(*vals,ident,sub)).fetchone()
+                assignments=','.join(k+'=%s' for k in (*fields,link))
+                r=c.execute(f'UPDATE aidexa_people.{table} SET {assignments},version=version+1,updated_at=clock_timestamp() WHERE id=%s AND subject=%s RETURNING id,version',(*vals,item,ident,sub)).fetchone()
             else:
                 if ver is not None: raise Conflict('Kayıt bulunamadı; yeniden yükleyin')
-                marks=','.join(['%s']*(len(fields)+2))
-                r=c.execute(f'INSERT INTO aidexa_people.{table}(id,subject,{",".join(fields)}) VALUES({marks}) RETURNING id,version',(ident,sub,*vals)).fetchone()
+                marks=','.join(['%s']*(len(fields)+3))
+                r=c.execute(f'INSERT INTO aidexa_people.{table}(id,subject,{",".join(fields)},{link}) VALUES({marks}) RETURNING id,version',(ident,sub,*vals,item)).fetchone()
             self.store.audit(c,actor,sub,'development.'+kind+'.upsert');self.store.bump(c,sub)
             return r
     def snapshot(self,sub):

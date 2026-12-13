@@ -141,3 +141,28 @@
   --aidx-content-padding: 20px 26px;
   --aidx-panel-padding: 20px;
 }
+
+[data-aidx-token-scope="people-table"] {
+  --aidx-table-cell-padding: 11px 8px;
+  --aidx-table-row-border: 1px solid #edf0f3;
+  --aidx-table-header-color: #65768a;
+  --aidx-table-header-font-size: 12px;
+}
+
+[data-aidx-token-scope="update-notice"] {
+  --aidx-notice-bg: #eef1f5;
+  --aidx-notice-text: #243348;
+  --aidx-notice-border: 1px solid #cbd4de;
+  --aidx-notice-title: #243348;
+  --aidx-notice-muted: #5b6b7f;
+  --aidx-notice-more: #5b6b7f;
+  --aidx-notice-link: #3c6da8;
+  --aidx-notice-button-bg: #fff;
+  --aidx-notice-button-text: #34475d;
+  --aidx-notice-button-border: 1px solid #cbd4de;
+  --aidx-notice-primary-bg: #243348;
+  --aidx-notice-primary-border: #243348;
+  --aidx-notice-primary-text: #fff;
+  --aidx-notice-primary-hover-bg: #1b2635;
+  --aidx-notice-primary-hover-border: #1b2635;
+}

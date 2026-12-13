@@ -253,13 +253,13 @@ H['survey-new']={
 
 // Saklama, izin, Benim Sayfam
 H.retention={
- read:T('Okunmuş bildirimlerin silinmeden önce saklanacağı gün sayısı (31–3650). Bu ekran yalnızca önizleme yapar, veri silmez.','90',true),
- unread:T('Okunmamış bildirimlerin saklanacağı gün sayısı (31–3650).','180',true)
+ read:T('Okunmuş bildirimlerin silinmeden önce saklanacağı gün sayısı (31–3650, tam sayı). Bu ekran yalnızca önizleme yapar; veri silmez ve politikayı değiştirmez.','90',true),
+ unread:T('Okunmamış bildirimlerin saklanacağı gün sayısı (31–3650, tam sayı). Bu ekran yalnızca önizleme yapar; veri silmez ve politikayı değiştirmez.','180',true)
 };
 H['self-leave']={
- start:T('İznin ilk günü.',null,true),
- end:T('İznin son günü (bu gün dahil).',null,true),
- days:T('Talep ettiğiniz izin günü sayısı (0,5 – 366). Gün sayısı İK tarafından doğrulanır; talep oluşturmak izin onayı anlamına gelmez.','2',true)
+ start:T('İznin ilk günü. Geçmiş bir tarih seçilemez; bugün veya sonraki bir gün seçiniz.',null,true),
+ end:T('İznin son günü (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil tarih aralığı en fazla 366 gündür.',null,true),
+ days:T('Bu formda 0,5–366 gün arasında yarım günlük adımlarla talep giriniz. Talep edilen gün sayısı, başlangıç ve bitiş dahil tarih aralığını aşamaz. Gün sayısı İK tarafından doğrulanır; talep oluşturmak izin onayı anlamına gelmez.','2',true)
 };
 H['home-settings']={celebrationDays:T('Özel gün geçtikten sonra kutlamanın kaç gün daha görüneceği (0–30).','3',true),calendarReminderDays:T('Takvim hatırlatmalarının kaç gün önceden gösterileceği (0–30).','3',true),
  celebrate:T('Doğum günü gibi özel günlerin kutlama kartı olarak gösterilmesini açar veya kapatır.',null,false),calendarReminders:T('Yaklaşan takvim kayıtları için hatırlatma gösterilmesini açar veya kapatır.',null,false),

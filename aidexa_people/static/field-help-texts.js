@@ -150,6 +150,39 @@ H['calendar-candidates']={'candidate-year':T('Kaynak adaylarını görmek istedi
 
 // Gelişim
 const evidence=r=>T('Kaydın dayandığı belge veya doğrulama kaynağı. En fazla 300 karakter.','Eğitim sertifikası',r);
+// A-30 / A-37: Eğitim ve Yetkinlik Yönetimi
+H.training={
+ training:T('Oturumun eğitimi. Katalogdan arayarak seçin; listede yoksa adı yazıp bir eğitim grubu seçerek ekleyebilirsiniz (herkes için listeye girer).','Deprem Farkındalığı',true),
+ started:T('Eğitimin ilk günü. Kayıtlara başlangıç tarihi olarak yazılır.','02.11.2026',true),
+ ended:T('Eğitimin son günü; bugünden ileri olamaz. Katılanların kaydında tamamlanma tarihi olur.','03.11.2026',true),
+ hours:T('Eğitimin toplam süresi (saat). 0’dan büyük, en fazla 1000; kayda dakika olarak işlenir.','8',true),
+ trainer:T('Eğitimi veren kişi veya kurum. En fazla 180 karakter.','AFAD Antalya İl Müdürlüğü',true),
+ venueType:T('Eğitimin yüz yüze bir yerde mi yoksa çevrimiçi mi yapıldığı.',null,true),
+ venue:T('Eğitimin yapıldığı yer veya çevrimiçi platform. Yer türü “Yer” ise zorunludur. En fazla 200 karakter.','Antalya Temsilciliği toplantı salonu',false),
+ certificateGiven:T('İşaretlerseniz katılanlar için kişisel sertifika numarası girilebilir.',null,false),
+ validityMonths:T('Sertifikanın geçerlilik süresi (ay, 1–600). Sertifika numarası girilen katılımcıların kaydında bitiş tarihinden itibaren hesaplanan son geçerlilik tarihi olur.','24',false),
+ description:T('Oturumla ilgili serbest not. En fazla 1000 karakter.',null,false),
+ personPick:T('Personeli ad, soyad, sicil numarası veya birime göre arayıp listeye tek tek ekler. Yalnız aktif personel eklenebilir; aynı kişi iki kez eklenmez.','Ayşe veya P3407001',false),
+ unitPick:T('Seçilen birim veya konumdaki tüm aktif personeli listeye ekler. Eklenenleri listeden tek tek çıkarabilirsiniz.','Antalya Temsilciliği',false),
+ unitSub:T('İşaretliyse seçilen birimin alt birimlerindeki personel de eklenir.',null,false),
+ registryPaste:T('Sicil numaralarını (P + 7 rakam) satır, boşluk, virgül veya noktalı virgülle ayırarak yapıştırın. Bulunamayan ve pasif olanlar ayrıca gösterilir; tekrar eden numaralar bir kez sayılır.','P3407001\nP3407002',false),
+ colAttendance:T('Katıldı: eğitimin tamamına katıldı. Kısmen katıldı: süreyi girin. Katılmadı: dosyasına kayıt açılmaz.',null,true),
+ colHours:T('Kişinin katıldığı süre (saat). Boş bırakılırsa eğitimin tüm süresi sayılır; “Kısmen” için zorunludur ve eğitim süresini aşamaz.','5',false),
+ colCert:T('Kişiye verilen sertifika numarası. Yalnız “Sertifika verildi” işaretliyse girilir; girilmezse kişide sertifika kaydı açılmaz.','SRT-2026-114',false),
+ colScore:T('Varsa sınav veya değerlendirme puanı (0–100 tam sayı).','85',false),
+ filterFrom:T('Seçilen tarih aralığıyla çakışan oturumları listeler. Boş bırakılabilir.',null,false),
+ filterTo:T('Tarih aralığının sonu. Boş bırakılabilir.',null,false),
+ filterTraining:T('Yalnız seçilen eğitimin oturumlarını gösterir.',null,false),
+ filterUnit:T('Katılımcıları seçilen birimde (alt birimler dahil) bulunan oturumları ve raporu gösterir.',null,false),
+ catQuery:T('Listeyi ad veya grup adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','deprem',false),
+ catGroupFilter:T('Listeyi seçilen gruba göre sınırlar.',null,false)
+};
+H['training-catalog']={
+ name:T('Katalogdaki ad. En fazla 180 karakter; büyük/küçük harf ve fazla boşluk farkı yok sayılır, aynı ad ikinci kez eklenemez. Yeniden adlandırma bağlı kayıtlara yansır.','Deprem Farkındalığı',true),
+ group:T('Kalemin bağlı olduğu grup. Listelerde grup başlığı altında gösterilir; grup değişikliği kayıtları etkilemez.',null,true),
+ target:T('Birleştirilen kalemin kayıtlarının taşınacağı, korunacak kalem. Birleştirme geri alınamaz.',null,true),
+ active
+};
 H['development-learning']={
  title:T('Eğitimin adı. En fazla 180 karakter.',null,true),
  provider:T('Eğitimi veren kurum. En fazla 180 karakter.',null,true),

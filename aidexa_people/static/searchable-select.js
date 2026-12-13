@@ -37,6 +37,12 @@ function highlight(parent,text,q){
  parent.append(document.createTextNode(text.slice(i+q.length)));
 }
 
+/* data-ss-sort: eklenen seçenek Türkçe alfabetik konuma yerleşir (Python tarafı titles.tr_sort_key ile aynı sıralama: harf olmayanlar önce, sonra a b c ç d … ı i j … ö … ş … ü … z). */
+const TR_ORDER='abcçdefgğhıijklmnoöpqrsştuüvwxyz',TR_UP='ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ';
+function trKey(s){return [...String(s).trim().replace(/\s+/g,' ')].map(ch=>{const i=TR_UP.indexOf(ch),c=i>=0?TR_ORDER[i]:ch,k=TR_ORDER.indexOf(c);return k>=0?1000+k:c.codePointAt(0)})}
+function trCompare(a,b){const x=trKey(a),y=trKey(b);for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length}
+function sortHost(host){const opts=[...host.children].filter(o=>o.tagName==='OPTION'&&o.value!=='');opts.sort((a,b)=>trCompare(a.dataset.name||a.text,b.dataset.name||b.text));for(const o of opts)host.append(o)}
+
 class Ctl{
  constructor(sel){
   this.sel=sel;this.multi=sel.multiple;this.id='ss-'+(++uid);this.q='';this.active=-1;this.visible=[];this.adding=null;
@@ -148,7 +154,7 @@ class Ctl{
   if(!groups.length){this.finishAdd(text,null);return}
   this.adding=text;this.list.replaceChildren();this.status.hidden=true;
   const box=mk('li','ss-addpanel');box.setAttribute('role','presentation');
-  const msg=mk('p',null,'“'+text+'” için unvan grubunu seçin (zorunlu).');
+  const msg=mk('p',null,'“'+text+'” için '+(this.sel.dataset.ssGroupLabel||'unvan')+' grubunu seçin (zorunlu).');
   const gs=mk('select','ss-addgroup');gs.setAttribute('data-ss-skip','1');gs.setAttribute('aria-label','Grup');gs.append(new Option('Grup seçin',''));
   for(const g of groups)gs.append(new Option(g.label,g.label));
   const err=mk('p','ss-err');err.setAttribute('role','alert');err.hidden=true;
@@ -169,7 +175,7 @@ class Ctl{
   let o=[...this.sel.options].find(x=>x.value===String(r.value));
   if(!o){o=new Option(r.label||text,String(r.value));
    const host=(groupEl&&[...this.sel.querySelectorAll('optgroup')].find(g=>g===groupEl||g.dataset.groupId===groupEl.dataset.groupId))||(r.groupLabel&&[...this.sel.querySelectorAll('optgroup')].find(g=>g.label===r.groupLabel))||this.sel;
-   host.append(o)}
+   host.append(o);if(this.sel.dataset.ssSort)sortHost(host)}
   if(this.multi)o.selected=true;else this.sel.value=o.value;
   this.adding=null;this.fire();this.refresh();
   if(this.multi){this.search.value='';this.q='';this.render(true);this.search.focus()}else this.close(true);

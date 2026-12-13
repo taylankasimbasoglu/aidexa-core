@@ -249,8 +249,8 @@ H['feedback-detail']={
 H['survey-new']={
  title:T('Anketin adı. En fazla 180 karakter.',null,true),
  startsOn:T('Anketin açılacağı tarih.',null,true),
- endsOn:T('Anketin kapanacağı tarih.',null,true),
- questions:T('Her satıra bir soru yazın; en fazla 10 soru. Tüm sorular 1–5 memnuniyet ölçeğiyle yanıtlanır. Yayınlanan anket değiştirilemez.',null,true)
+ endsOn:T('Anketin kapanacağı tarih. Başlangıçtan önce olamaz; iki tarih arasındaki fark en fazla 366 gündür.',null,true),
+ questions:T('Her satıra bir soru yazın (1–10 soru). Her soru en fazla 300 karakter olmalıdır; aynı soru tekrarlanamaz. Tüm sorular 1–5 memnuniyet ölçeğiyle yanıtlanır. Yayınlanan anket değiştirilemez.',null,true)
 };
 
 // Saklama, izin, Benim Sayfam
@@ -271,15 +271,15 @@ H['home-family']={
  'Ad / açıklama':T('Özel günün kime veya neye ait olduğunu belirten ad veya kısa açıklama. En fazla 100 karakter.','Ayşe’nin doğum günü',true),
  'Tür':T('Özel günün türü: çocuk veya eş doğum günü, evlilik yıl dönümü, kendi doğum günüm veya diğer.',null,true),
  'Ay':T('Özel günün ayı, 1–12 arası sayı.','5',true),
- 'Gün':T('Özel günün ayın kaçıncı günü olduğu, 1–31 arası sayı.','14',true)
+ 'Gün':T('Özel günün ayın kaçıncı günü olduğu. Seçilen aya göre 1–28/29/30/31 arası tam sayı; 29 Şubat kaydı kabul edilir ve artık olmayan yıllarda 28 Şubat olarak gösterilir.','14',true)
 };
 H['home-news']={
  category:T('Haberin türü. Listeden uygun olanı seçin.',null,true),
  title:T('Haber başlığı. En fazla 160 karakter.',null,true),
  message:T('Haber metni. En fazla 1200 karakter. Üçüncü kişilere ait bilgiler için gerekli izne sahip olmalısınız.',null,true),
  audience:T('Haberi kimlerin göreceğini seçin: yalnızca kendi biriminiz veya tüm personel.',null,true),
- starts:T('Yayının başlayacağı gün.',null,true),
- ends:T('Yayının sona ereceği gün (bu gün dahil).',null,true),
+ starts:T('Yayının başlayacağı gün. Bugün ile bugünden sonraki 90. gün arasında seçilmelidir.',null,true),
+ ends:T('Yayının sona ereceği gün (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil en fazla 31 gün yayımlanabilir.',null,true),
  'Metnin paylaşımına onay veriyorum. İlgili diğer kişilerin gerekli izinleri vardır.':T('Haber İK onayına gönderilmeden önce metnin paylaşımını ve ilgili kişilerin izinlerini onaylamanız gerekir.',null,true)
 };
 

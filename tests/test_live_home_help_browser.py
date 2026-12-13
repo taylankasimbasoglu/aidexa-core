@@ -14,6 +14,13 @@ def main():
             p.locator('#drawer[open] form[data-help-form=%s]'%form).wait_for(timeout=5000)
             labels=p.locator('#drawer form[data-help-form=%s] label'%form).count();helps=p.locator('#drawer form[data-help-form=%s] button.fh-btn'%form).count()
             assert labels==helps and helps>=min(n,4),(form,labels,helps)
+            if form=='home-family':
+                month=p.get_by_label('Ay',exact=True);day=p.get_by_label('Gün',exact=True)
+                month.fill('4');day.fill('31');assert day.get_attribute('max')=='30' and day.evaluate('e=>e.validity.rangeOverflow')
+                month.fill('2');day.fill('29');assert day.get_attribute('max')=='29' and day.evaluate('e=>e.validity.valid')
+                day.fill('30');assert day.evaluate('e=>e.validity.rangeOverflow')
+                month.fill('1');day.fill('31');assert day.get_attribute('max')=='31' and day.evaluate('e=>e.validity.valid')
+                p.locator('#drawer .rowitem button',has_text='Düzenle').click();assert month.input_value()=='12' and day.input_value()=='10' and day.get_attribute('max')=='31'
             first=p.locator('#drawer form[data-help-form=%s] button.fh-btn'%form).first;first.click()
             pop=p.locator('#'+first.get_attribute('aria-controls'));assert pop.is_visible() and pop.evaluate("e=>e.closest('dialog')!==null")
             p.keyboard.press('Escape');assert pop.is_hidden() and p.evaluate("document.querySelector('#drawer').open")

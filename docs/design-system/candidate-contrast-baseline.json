@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "factory_blob": "ba8a1bfea3d98397f5b60a0f97e7fa6fb3671f92",
+  "status": "selected_flat_pairs_only",
+  "scopes": [
+    {
+      "scope": "v10",
+      "ok": false,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 11.7013,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 12.7883,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "ratio": 4.6184,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "page-bg",
+          "ratio": 4.2259,
+          "pass": false
+        },
+        {
+          "foreground": "menu-active-text",
+          "background": "menu-active-bg",
+          "ratio": 5.7272,
+          "pass": true
+        }
+      ],
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "text-muted",
+          "background": "page-bg"
+        }
+      ]
+    },
+    {
+      "scope": "ui-kit",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "button-primary-text",
+          "background": "button-primary",
+          "ratio": 5.1832,
+          "pass": true
+        },
+        {
+          "foreground": "button-primary-text",
+          "background": "button-primary-hover",
+          "ratio": 6.7559,
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scope": "people-management",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 8.7128,
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scope": "portal-blue",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 13.4509,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 15.2802,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "ratio": 5.4334,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "page-bg",
+          "ratio": 4.7829,
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 14.1068,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 16.8196,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "ratio": 7.0641,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "page-bg",
+          "ratio": 5.9247,
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scope": "portal-night",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 16.4786,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 12.9028,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "ratio": 7.9532,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "page-bg",
+          "ratio": 10.1572,
+          "pass": true
+        }
+      ],
+      "errors": []
+    },
+    {
+      "scope": "portal-violet",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "page-bg",
+          "ratio": 13.308,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 15.3823,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "surface",
+          "ratio": 6.0022,
+          "pass": true
+        },
+        {
+          "foreground": "text-muted",
+          "background": "page-bg",
+          "ratio": 5.1928,
+          "pass": true
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

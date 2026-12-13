@@ -113,7 +113,9 @@ class Store:
             c.execute('DELETE FROM aidexa_people.unit_types WHERE id=%s',(ident,)); self.audit(c,actor,str(ident),'unit_type.delete'); return {'deleted':True}
     def put_person(self,actor,sub,d,require_registry_no=False):
         """require_registry_no=True: HTTP yonetim yolu (A-24). Eski dogrudan cagrilar (testler) sicil vermeden calisir; verilirse hep dogrulanir."""
-        shape(d,('first','last','title','unitId','start','type','active','version'),('registryNo','titleIds'))
+        shape(d,('first','last','title','unitId','start','type','active','version'),('registryNo','titleIds','hazardClass','vehicleUse'))
+        if 'hazardClass' in d and d['hazardClass'] not in (None,'az_tehlikeli','tehlikeli'): raise Invalid('Geçersiz tehlike sınıfı')
+        if 'vehicleUse' in d and d['vehicleUse'] is not None and not isinstance(d['vehicleUse'],bool): raise Invalid('Geçersiz araç kullanım değeri')
         first,last=text(d['first']),text(d['last']); title=text(d['title'],200,False); active=boolean(d['active']); typ=d['type']
         if typ not in ('staff','review'): raise Invalid('Geçersiz hesap türü')
         unit=uuid(d['unitId']) if d['unitId'] is not None else None; start=day(d['start']) if d['start'] is not None else None
@@ -122,7 +124,9 @@ class Store:
         reg=registry_no(d.get('registryNo'),required=require_registry_no and typ=='staff')
         with self.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
-            old=c.execute('SELECT account_type,version,registry_no FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
+            old=c.execute('SELECT account_type,version,registry_no,hazard_class,vehicle_use FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
+            hazard=d['hazardClass'] if 'hazardClass' in d else (old['hazard_class'] if old else None)
+            vehicle=d['vehicleUse'] if 'vehicleUse' in d else (old['vehicle_use'] if old else None)
             if unit and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active',(unit,)).fetchone(): raise Invalid('Aktif birim seçin')
             if reg:
                 used=c.execute('SELECT person_subject FROM aidexa_people.used_registry_numbers WHERE registry_no=%s',(reg,)).fetchone()
@@ -130,10 +134,10 @@ class Store:
             if old:
                 if old['version']!=version(d['version']): raise Conflict('Kayıt değişti')
                 if old['account_type']!=typ: raise Conflict('Hesap türü dönüşümü ayrı onaylı süreç gerektirir')
-                r=c.execute('UPDATE aidexa_people.person SET first_name=%s,last_name=%s,title=%s,unit_id=%s,start_date=%s,active=%s,registry_no=COALESCE(%s,registry_no),version=version+1,updated_at=clock_timestamp() WHERE subject=%s RETURNING version',(first,last,title,unit,start,active,reg,sub)).fetchone()
+                r=c.execute('UPDATE aidexa_people.person SET first_name=%s,last_name=%s,title=%s,unit_id=%s,start_date=%s,active=%s,registry_no=COALESCE(%s,registry_no),hazard_class=%s,vehicle_use=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s RETURNING version',(first,last,title,unit,start,active,reg,hazard,vehicle,sub)).fetchone()
             else:
                 if d['version'] is not None: raise Conflict('Kayıt mevcut değil')
-                r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active,registry_no) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active,reg)).fetchone()
+                r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active,registry_no,hazard_class,vehicle_use) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active,reg,hazard,vehicle)).fetchone()
             if 'titleIds' in d:
                 from .titles import Titles
                 Titles(self).set_person_titles(c,actor,sub,d['titleIds'])

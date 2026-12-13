@@ -60,7 +60,7 @@ class Store:
             pref=c.execute('SELECT settings FROM aidexa_people.preference WHERE subject=%s',(sub,)).fetchone()
             f=[]; l=None; t=None
             if p['account_type']=='staff':
-                for r in c.execute('SELECT id,name,kind,month,day FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall():
+                for r in c.execute('SELECT id,name,kind,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall():
                     n=next_day(r['month'],r['day']); f.append(dict(r,id=str(r['id']),kind=KINDS[r['kind']],kindCode=r['kind'],nextDate=n.isoformat(),remainingDays=(n-today()).days))
                 l=c.execute('SELECT carry,earned,used,pending,as_of,reference FROM aidexa_people.leave_balance WHERE subject=%s',(sub,)).fetchone()
                 if l:
@@ -70,7 +70,7 @@ class Store:
             return {'status':'linked','profile':{'first':p['first_name'],'last':p['last_name'],'title':p['title'],'unit':p['unit'] or '', 'start':p['start_date'].isoformat() if p['start_date'] else None,'type':p['account_type']},'family':f,'leave':l,'tenure':t,'prefs':pref['settings'] if pref else {},'revision':p['version'],'orgRevision':rev}
     def list_people(self):
         with self.tx() as c:
-            rows=c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LIMIT 5000').fetchall()
+            rows=c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,p.hazard_class,p.vehicle_use,u.hazard_class AS unit_hazard_class,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LIMIT 5000').fetchall()
             from .titles import Titles,tr_sort_key
             titles=Titles(self).person_titles(c,[r['subject'] for r in rows])
         for r in rows: r['titles']=titles.get(r['subject'],[])
@@ -220,6 +220,10 @@ class Store:
             if not r: raise Conflict('Bildirim ayarları değişti')
             self.audit(c,actor,'vehicle_notice','vehicle_notice.update')
             return {'version':r['version']}
+    def family_hr_list(self,sub):
+        with self.tx() as c:
+            rows=c.execute('SELECT id,name,kind,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall()
+        return {'items':[dict(r,id=str(r['id'])) for r in rows]}
     def put_family_hr(self,actor,sub,ident,d):
         """A-60: İK aile kaydı girer. Kayıt source='hr' olur; personel değiştiremez, silemez."""
         shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)

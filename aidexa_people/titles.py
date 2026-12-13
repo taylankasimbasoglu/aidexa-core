@@ -36,7 +36,7 @@ class Titles:
         """Gruplar (sort_order sirasi) ve unvanlar (Turkce alfabetik). Birlestirilmis/pasif unvanlar yalniz include_inactive ile."""
         with self.store.tx() as c:
             groups=c.execute('SELECT id,name,sort_order,active FROM aidexa_people.title_groups ORDER BY sort_order,name_key').fetchall()
-            rows=c.execute('SELECT t.id,t.name,t.group_id,t.active,t.merged_into,t.version,(SELECT count(*) FROM aidexa_people.person_titles pt WHERE pt.title_id=t.id) AS used_count FROM aidexa_people.titles t'+('' if include_inactive else ' WHERE t.active')).fetchall()
+            rows=c.execute('SELECT t.id,t.name,t.group_id,t.active,t.merged_into,t.version,t.vehicle_use,(SELECT count(*) FROM aidexa_people.person_titles pt WHERE pt.title_id=t.id) AS used_count FROM aidexa_people.titles t'+('' if include_inactive else ' WHERE t.active')).fetchall()
         gname={g['id']:g['name'] for g in groups}
         items=[{**r,'group_name':gname.get(r['group_id'])} for r in rows]
         order={g['id']:i for i,g in enumerate(groups)}
@@ -47,8 +47,8 @@ class Titles:
         """{subject: [ {id,name} ... ]} Turkce alfabetik."""
         if not subjects: return {}
         out={}
-        for r in c.execute('SELECT pt.person_subject,t.id,t.name FROM aidexa_people.person_titles pt JOIN aidexa_people.titles t ON t.id=pt.title_id WHERE pt.person_subject=ANY(%s)',(list(subjects),)).fetchall():
-            out.setdefault(r['person_subject'],[]).append({'id':r['id'],'name':r['name']})
+        for r in c.execute('SELECT pt.person_subject,t.id,t.name,t.vehicle_use FROM aidexa_people.person_titles pt JOIN aidexa_people.titles t ON t.id=pt.title_id WHERE pt.person_subject=ANY(%s)',(list(subjects),)).fetchall():
+            out.setdefault(r['person_subject'],[]).append({'id':r['id'],'name':r['name'],'vehicle_use':r['vehicle_use']})
         for v in out.values(): v.sort(key=lambda t:tr_sort_key(t['name']))
         return out
 
@@ -78,7 +78,7 @@ class Titles:
 
     def update(self,actor,ident,d):
         """Yeniden adlandir / grup degistir / pasiflestir. Alanlar verilmezse korunur."""
-        shape(d,('version',),('name','groupId','active'))
+        shape(d,('version',),('name','groupId','active','vehicleUse'))
         ident=uuid(ident)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216002)')
@@ -89,10 +89,11 @@ class Titles:
             name=clean_name(d['name']) if 'name' in d else old['name']
             key=title_key(name);gid=uuid(d['groupId']) if 'groupId' in d else old['group_id']
             active=boolean(d['active']) if 'active' in d else old['active']
+            vehicle=boolean(d['vehicleUse']) if 'vehicleUse' in d else old['vehicle_use']
             if gid!=old['group_id'] and not c.execute('SELECT 1 FROM aidexa_people.title_groups WHERE id=%s AND active',(gid,)).fetchone(): raise Invalid('Unvan grubu seçin')
             dup=c.execute('SELECT id FROM aidexa_people.titles WHERE name_key=%s AND id<>%s',(key,ident)).fetchone()
             if dup: raise Conflict('Bu adla başka bir unvan zaten var')
-            c.execute('UPDATE aidexa_people.titles SET name=%s,name_key=%s,group_id=%s,active=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(name,key,gid,active,ident))
+            c.execute('UPDATE aidexa_people.titles SET name=%s,name_key=%s,group_id=%s,active=%s,vehicle_use=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(name,key,gid,active,vehicle,ident))
             if name!=old['name'] or key!=old['name_key']: self._refresh_person_text(c,ident)
             self.store.audit(c,actor,str(ident),'title.update')
             return {'id':ident,'version':old['version']+1}

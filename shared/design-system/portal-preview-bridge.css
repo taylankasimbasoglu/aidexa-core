@@ -1,0 +1,39 @@
+/* DS-02: explicit root-only opt-in. Keep the original CSS and responsive cascade. */
+:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"] {
+  --bg: var(--aidx-page-bg, #f3f5f7);
+  --card: var(--aidx-surface, #fff);
+  --line: var(--aidx-border, #dfe5ec);
+  --text: var(--aidx-text, #243348);
+  --sub: var(--aidx-text-muted, #68768a);
+  --blue: var(--aidx-accent, #3c6da8);
+  --light: var(--aidx-accent-subtle, #e7eff9);
+  --nav: var(--aidx-sidebar-width, 248px);
+  --gold: var(--aidx-accent-gold, #b77b25);
+}
+:where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .navbutton.active,
+:where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .appbutton.active {
+  background: var(--aidx-menu-active-bg, #dfeafb);
+  color: var(--aidx-menu-active-text, #285b95);
+}
+/* Match the existing root theme. No aliasing for mismatched/unknown themes. */
+:root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"]:not([data-theme]),
+:root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"][data-theme="blue"],
+:root[data-aidx-token-scope="portal-fluent-gray"][data-aidx-preview="portal"][data-theme="slate"],
+:root[data-aidx-token-scope="portal-night"][data-aidx-preview="portal"][data-theme="night"],
+:root[data-aidx-token-scope="portal-violet"][data-aidx-preview="portal"][data-theme="violet"] {
+  --bg: var(--aidx-page-bg);
+  --surface: var(--aidx-surface);
+  --side: var(--aidx-sidebar-bg);
+  --side2: var(--aidx-sidebar-gradient-end);
+  --ink: var(--aidx-text);
+  --muted: var(--aidx-text-muted);
+  --accent: var(--aidx-accent);
+  --accent2: var(--aidx-accent-secondary);
+  --line: var(--aidx-border);
+  --shadow: var(--aidx-panel-shadow);
+  --radius: var(--aidx-panel-radius);
+  --card: var(--aidx-card-bg);
+  --focus: var(--aidx-focus);
+}
+/* Portal factory-tokens.css is a required dependency. Never activate independently.
+   Direct hard-coded colors, layout, motion, focus rules and JS remain untouched. */

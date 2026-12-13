@@ -1,0 +1,48 @@
+/* AIDEXA ortak arayüz standardı (A-28 alan yardımı, A-29 geri düğmesi + ekmek kırıntısı, A-31 düğme standardı).
+   CSP uyumlu: yalnız harici dosya, satır içi stil yok. V10 mavisi #3e6fa9. */
+:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#8ab4ec}
+.ui-ico{width:16px;height:16px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- A-31: Ekle / Düzenle düğmeleri ---- */
+button.ui-btn,a.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;line-height:1.2;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+button.ui-btn:disabled{cursor:not-allowed}
+button.ui-btn.btn-add,a.ui-btn.btn-add{background:var(--ui-blue);border:1px solid var(--ui-blue);color:#fff}
+button.ui-btn.btn-add:hover:not(:disabled),a.ui-btn.btn-add:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:#fff}
+button.ui-btn.btn-add .ui-ico,a.ui-btn.btn-add .ui-ico{color:#fff}
+button.ui-btn.btn-edit,a.ui-btn.btn-edit{background:#fff;border:1px solid var(--ui-line);color:var(--ui-text)}
+button.ui-btn.btn-edit:hover:not(:disabled),a.ui-btn.btn-edit:hover{background:#f0f5fc;border-color:#7a9ac2;color:var(--ui-text)}
+button.ui-btn.btn-edit .ui-ico,a.ui-btn.btn-edit .ui-ico{color:var(--ui-blue)}
+button.ui-btn:focus-visible,a.ui-btn:focus-visible,.ui-back:focus-visible,.ui-crumb a:focus-visible,button.fh-btn:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+/* işlem sütunları: düğme metni asla bölünmez */
+th.col-actions,td.col-actions{white-space:nowrap;overflow-wrap:normal;word-break:keep-all;width:1%;min-width:max-content}
+td.col-actions .actions{flex-wrap:nowrap}
+td.col-actions button{white-space:nowrap}
+
+/* ---- A-29: geri düğmesi ve ekmek kırıntısı ---- */
+.ui-headcol{display:grid;gap:6px;min-width:0}
+.ui-crumb{display:block;font-size:12px;color:#66778a;letter-spacing:0;margin:0}
+.ui-crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ui-crumb li{display:inline-flex;align-items:center;gap:8px}
+.ui-crumb li+li::before{content:"›";color:#8a97a8}
+.ui-crumb a{border:0;padding:0;background:none;border-radius:3px;color:var(--ui-blue);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.ui-crumb a:hover{color:var(--ui-blue-hover)}
+.ui-crumb [aria-current=page]{color:var(--ui-text);font-weight:600}
+.ui-titlerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ui-titlerow h1{margin:0}
+.ui-back{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:#fff;border:1px solid var(--ui-line);border-radius:8px;padding:8px 12px;color:var(--ui-text);font-weight:600;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.ui-back:hover{background:#f0f5fc;border-color:#7a9ac2}
+.ui-back .ui-ico{color:var(--ui-blue)}
+
+/* ---- A-28: alan yardımı ("?") ---- */
+.fh-head{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+button.fh-btn{width:20px;height:20px;min-width:20px;padding:0;margin:0;border:1px solid #7a9ac2;border-radius:50%;background:#fff;color:var(--ui-blue);font-size:12px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+.fh-pop{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:10px 12px;background:#fff;color:var(--ui-text);border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 8px 24px #34475d2e;font-size:13px;font-weight:400;line-height:1.45;letter-spacing:0;text-align:left}
+.fh-pop[hidden]{display:none}
+.fh-pop p{margin:0 0 6px}
+.fh-pop p:last-child{margin-bottom:0}
+.fh-pop .fh-example{color:#4a5d73}
+.fh-pop .fh-req{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;border:1px solid var(--ui-line);color:#4a5d73;background:#f3f5f7}
+.fh-pop .fh-req[data-required=true]{color:#8a3347;border-color:#e3b9c2;background:#fbf1f3}
+
+@media(prefers-reduced-motion:reduce){button.ui-btn,a.ui-btn,.ui-back,button.fh-btn{transition:none}}

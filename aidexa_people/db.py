@@ -204,6 +204,22 @@ class Store:
             r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'self')).fetchone()
             if not r: raise Missing('Özel gün bulunamadı')
             self.audit(c,sub,sub,'family.upsert');return {'id':str(ident),'version':self.bump(c,sub)}
+    def vehicle_notice_settings(self):
+        with self.tx() as c: r=c.execute('SELECT warn_days,near_days,expire_days,version FROM aidexa_people.vehicle_notice_settings WHERE id=1').fetchone()
+        return dict(r)
+    def put_vehicle_notice_settings(self,actor,d):
+        """A-62: 30 / 7 / 0 gün varsayılanı; İK/Ayarlar'dan değiştirilir. Sıra: expire <= near <= warn."""
+        shape(d,('warnDays','nearDays','expireDays','version'))
+        vals=[d[k] for k in ('warnDays','nearDays','expireDays')]
+        if any(type(x) is not int or not 0<=x<=365 for x in vals): raise Invalid('Bildirim günleri 0-365 arasında olmalı')
+        warn,near,expire=vals
+        if not expire<=near<=warn: raise Invalid('Sıra: süre dolumu ≤ yakın ≤ uyarı olmalı')
+        with self.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(8216002)')
+            r=c.execute('UPDATE aidexa_people.vehicle_notice_settings SET warn_days=%s,near_days=%s,expire_days=%s,version=version+1 WHERE id=1 AND version=%s RETURNING version',(warn,near,expire,version(d['version']))).fetchone()
+            if not r: raise Conflict('Bildirim ayarları değişti')
+            self.audit(c,actor,'vehicle_notice','vehicle_notice.update')
+            return {'version':r['version']}
     def put_family_hr(self,actor,sub,ident,d):
         """A-60: İK aile kaydı girer. Kayıt source='hr' olur; personel değiştiremez, silemez."""
         shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)

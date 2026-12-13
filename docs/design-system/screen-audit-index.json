@@ -8,10 +8,12 @@
     "static_control_ids": 71,
     "unmatched_literal_ids": 4,
     "event_markers": 163,
-    "candidate_test_screens": 12,
+    "candidate_test_screens": 15,
     "inspected_test_files": 5,
     "test_definitions": 0,
-    "direct_browser_scripts": 5
+    "direct_browser_scripts": 5,
+    "synthetic_behavior_scenarios_passed": 9,
+    "synthetic_behavior_scenarios_executed": 9
   },
   "counts": {
     "button": {
@@ -181,11 +183,35 @@
     },
     {
       "screen": "aidexa_people/static/retention.html",
-      "candidates": []
+      "candidates": [
+        {
+          "path": "tests/test_field_help_coverage_browser.py",
+          "blob": "4ac5bc885e22f49347a715724f5869951fed9067",
+          "status": "existing_field_help_coverage_source_read_not_run"
+        },
+        {
+          "path": "tests/test_retention_leave_state_browser.py",
+          "blob": "de889802522690ad5aa9732870ea5037338482fc",
+          "status": "executed_synthetic_primary_js_only",
+          "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+        }
+      ]
     },
     {
       "screen": "aidexa_people/static/self-leave.html",
-      "candidates": []
+      "candidates": [
+        {
+          "path": "tests/test_self_leave_ui.py",
+          "blob": "427d7df3100e92e52f374b9388a3ac79b1d87f55",
+          "status": "existing_direct_browser_contract_source_read_not_run"
+        },
+        {
+          "path": "tests/test_retention_leave_state_browser.py",
+          "blob": "de889802522690ad5aa9732870ea5037338482fc",
+          "status": "executed_synthetic_primary_js_only",
+          "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+        }
+      ]
     },
     {
       "screen": "aidexa_people/static/support.html",
@@ -229,7 +255,13 @@
     },
     {
       "screen": "portal/portal.html",
-      "candidates": []
+      "candidates": [
+        {
+          "path": "tests/test_portal_denied_page.py",
+          "blob": "c219b09d0e980763b5bb6384cad8327c7a370e5f",
+          "status": "existing_server_denied_and_error_contract_source_read_not_run"
+        }
+      ]
     }
   ],
   "inspected_tests": [
@@ -300,5 +332,24 @@
       "source_evidence": "data-profile; profileButtons selected by attribute in portal/portal.js",
       "status": "source_binding_identified_runtime_not_verified"
     }
-  ]
+  ],
+  "behavior_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "test": {
+      "path": "tests/test_retention_leave_state_browser.py",
+      "blob": "de889802522690ad5aa9732870ea5037338482fc",
+      "status": "executed_synthetic_primary_js_only",
+      "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+    },
+    "source_blobs": {
+      "aidexa_people/static/retention.html": "8e06b8eb80b1c0dece07f14bb5f1abe15704e37d",
+      "aidexa_people/static/retention.js": "f945dc293f17cf2eadefacf830d230e5e6705084",
+      "aidexa_people/static/self-leave.html": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "aidexa_people/static/self-leave.js": "a6c6cd79f2e69fa9c474dcb769417bf11fa90f47"
+    },
+    "result": "9/9 PASS in local Chromium/Playwright with mocked fetch and blocked network; original HTML loaded after removing external script/link tags; primary JS injected; no shared helpers, CSS, server/DB or real user data",
+    "portal_login_source": "portal/app.py blob a33dc87a981c88b1f7540a835c6e851435a9da63: /giris redirects to /giris/baslat for anonymous session; authorize_redirect to Keycloak, failure renders error 503. portal.html login branch not evidence of real login display; real OIDC/MFA acceptance remains open."
+  }
 }

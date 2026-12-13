@@ -108,6 +108,10 @@ class CityService:
                 r=by[src];c.execute('UPDATE aidexa_people.city_image SET title=%s,note=%s,attribution=%s,data=%s,active=%s,light=%s,condition=%s,version=version+1 WHERE city_code=%s AND slot=%s',(r['title'],r['note'],r['attribution'],r['data'],r['active'],r['light'],r['condition'],ident,dest))
             self.store.audit(c,actor,ident,'city.image.reorder')
         return {'ok':True}
+    def unit_city(self,subject):
+        with self.store.tx() as c:
+            r=c.execute('SELECT u.city_code FROM aidexa_people.person p JOIN aidexa_people.units u ON u.id=p.unit_id WHERE p.subject=%s AND u.city_code IS NOT NULL',(subject,)).fetchone()
+        return r['city_code'] if r else None
     def snapshot(self,prefs,detected=None):
         with self.store.tx() as c:
             cities=c.execute('SELECT code,name FROM aidexa_people.city WHERE active ORDER BY name').fetchall()

@@ -48,7 +48,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .calendar_service import CalendarService
     cal=CalendarService(store)
     from .city import CityService
-    from .city_rules import lookup_ip
     city=CityService(store)
     from .development import Development
     development=Development(store)
@@ -117,9 +116,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             snapshot['calendar']['reminders']=reminders(snapshot['calendar'],snapshot.get('prefs',{})) if snapshot.get('profile',{}).get('type')=='staff' else []
         if snapshot.get('status')=='linked' and (snapshot.get('profile') or {}).get('type')=='staff':
             snapshot['calendarInbox'],snapshot['calendarUnread']=inbox.sync(a,lambda: reminders(cal.snapshot(sub=a),snapshot.get('prefs',{})),with_count=True)
-        # Only trust the WSGI peer address; never parse forwarded headers here.
         prefs=snapshot.get('prefs',{})
-        detected=lookup_ip(request.remote_addr) if prefs.get('cityMode')=='auto' else None
+        detected=city.unit_city(a) if prefs.get('cityMode')=='auto' else None
         snapshot['city']=city.snapshot(prefs,detected) if snapshot.get('status')=='linked' else None
         snapshot['development']=development.snapshot(a) if snapshot.get('status')=='linked' else None
         snapshot['support']=support.snapshot(a) if snapshot.get('status')=='linked' else None

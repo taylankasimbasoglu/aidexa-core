@@ -33,6 +33,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     if not isinstance(expected_acr,str) or not expected_acr: raise ValueError('Explicit admin MFA assurance required')
     from .titles import Titles
     titles=Titles(store)
+    from .catalog import Catalog
+    catalogs={'trainings':Catalog(store,'training'),'competencies':Catalog(store,'competency')}
+    from .training_sessions import TrainingSessions
+    sessions=TrainingSessions(store)
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
     from .social import Social
@@ -257,6 +261,29 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         except psycopg.Error: abort(503)
     app.add_url_rule(prefix+'/city-image/<ident>/<int:slot>','people_city_asset',city_asset)
     app.add_url_rule(prefix+'/admin/city-image/<ident>/<int:slot>','people_city_admin_asset',lambda ident,slot:city_asset(ident,slot,True),methods=['GET'])
+    # A-30 egitim/yetkinlik katalogu ve A-37 toplu egitim girisi: yalniz yonetici (portal-admin + MFA).
+    # Not: access-training-competency rolu uygulama erisim rolüdür (modülü açma); ayrı bir "Eğitim ve Yetkinlik yöneticisi" rolü tanımlı değildir.
+    def catalog_routes(name,cat):
+        def lst(): actor(True);return cat.catalog(include_inactive=request.args.get('all')=='1')
+        def add(): return cat.add(actor(True),body())
+        def put(ident): return cat.update(actor(True),ident,body())
+        def merge(ident): return cat.merge(actor(True),ident,body())
+        def delete(ident): return cat.delete(actor(True),ident,body())
+        base=prefix+'/admin/'+name
+        for method,path,fn,tag in [('GET','',lst,'list'),('POST','',add,'add'),('PUT','/<ident>',put,'put'),('POST','/<ident>/merge',merge,'merge'),('DELETE','/<ident>',delete,'delete')]:
+            app.add_url_rule(base+path,'people_v1_catalog_%s_%s'%(name,tag),wrap(fn),methods=[method])
+    for name,cat in catalogs.items(): catalog_routes(name,cat)
+    def session_list(): actor(True);return sessions.list(request.args,development_page())
+    def session_get(ident): actor(True);return sessions.get(ident)
+    def session_put(ident): return sessions.put(actor(True),ident,body())
+    def session_report(): actor(True);return sessions.report(request.args)
+    def session_unit(): actor(True);return sessions.unit_members(request.args.get('unit_id',''),request.args.get('sub')=='1')
+    def session_registry():
+        actor(True);d=body();shape_keys=set(d)
+        if shape_keys!={'registryNos'}: raise Invalid('Geçersiz alanlar')
+        return sessions.resolve_registry(d['registryNos'])
+    for method,path,fn in [('GET','/admin/training-sessions',session_list),('GET','/admin/training-sessions/<ident>',session_get),('PUT','/admin/training-sessions/<ident>',session_put),('GET','/admin/training-report',session_report),('GET','/admin/training-lookup/unit',session_unit),('POST','/admin/training-lookup/registry',session_registry)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def development_page():
         try: return int(request.args.get('page','1'))
         except ValueError: raise Invalid('Geçersiz sayfa')
@@ -298,7 +325,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js'): abort(404)
+        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -308,6 +335,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(prefix+'/admin/retention-ui','people_retention_ui',lambda:admin_ui('retention.html'))
     app.add_url_rule(prefix+'/admin/calendar-ui','people_calendar_ui',lambda:admin_ui('calendar.html'))
     app.add_url_rule(prefix+'/admin/development-ui','people_development_ui',lambda:admin_ui('development.html'))
+    app.add_url_rule(prefix+'/admin/training-ui','people_admin_training_ui',lambda:admin_ui('training.html'))
     app.add_url_rule(prefix+'/admin/support-ui','people_admin_support_ui',lambda:admin_ui('support.html'))
     app.add_url_rule(prefix+'/admin/feedback-ui','people_admin_feedback_ui',lambda:admin_ui('feedback.html'))
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)

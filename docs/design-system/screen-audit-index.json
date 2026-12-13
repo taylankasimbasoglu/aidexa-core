@@ -386,5 +386,55 @@
       "tests/test_portal_v10_browser.py",
       "tests/test_live_home_browser.py"
     ]
+  },
+  "portal_menu_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "source_blob": "a8c5154e3e8844eda4eedab88d40b903433c0bd7",
+    "test": {
+      "path": "tests/test_portal_menu_isolated_browser.py",
+      "blob": "c669da28bb759263c5fc8cf23b9d910db741af44"
+    },
+    "browser": "Chromium 144.0.7559.96",
+    "result": "10/10 behavior groups PASS",
+    "viewports": [
+      1280,
+      390
+    ],
+    "excerpt_verification": {
+      "method": "UTF-16 length and FNV-1a 32-bit transfer check; full source git blob checked when running repository mode",
+      "search": {
+        "length": 944,
+        "fnv": "04116d59"
+      },
+      "keydown": {
+        "length": 220,
+        "fnv": "cf654444"
+      },
+      "menu": {
+        "length": 9601,
+        "fnv": "142b55cc"
+      }
+    },
+    "limitations": "Local excerpt mode executed, not full repository mode. Synthetic geometry/CSS, context/catalog/route/icon/modal/window.open adapter. Direct function calls and dispatched pointer events; not proof of full portal layout, event delegation, access control, actual navigation or logout. Existing full test_portal_v10_browser.py not executed."
+  },
+  "field_help_dictionary_evidence": {
+    "path": "docs/design-system/field-help-dictionary-audit.json",
+    "blob": "e7bdbabb700817bebb50f0f7737c1944fdd11e40",
+    "source_blob": "d62a2079ea86319dbddf415a1b8a674b6821a0c2",
+    "summary": {
+      "groups": 38,
+      "entries": 221,
+      "description_present": 221,
+      "explicit_required": 124,
+      "explicit_optional": 97,
+      "no_explicit_required_flag": 0,
+      "examples": 81,
+      "loop_expansions": 15,
+      "overrides": []
+    },
+    "status": "source_structure_only",
+    "remaining": "Actual rendered field coverage, CSP, server rule consistency and full test_field_help_coverage_browser.py execution"
   }
 }

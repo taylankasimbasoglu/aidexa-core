@@ -203,7 +203,7 @@ def main():
         assert fx.CATALOG[2]['title'] not in mod.inner_text('#nav') and 'MODÜLLER' not in mod.inner_text('#nav')
         # A-20: modul sekmesi iskeleti. Ust: Ana Sayfa, Benim Sayfam, Bildirimler; orta: modul uygulamalari; alt: Ayarlar (YONETIM yok: yonetici degil).
         tops = mod.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())')
-        assert tops[:3] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler'] and tops[3] == fx.CATALOG[0]['title'], tops
+        assert tops[:4] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler', 'Yenilikler'] and tops[4] == fx.CATALOG[0]['title'], tops
         assert mod.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())') == ['Ayarlar']
         assert 'YÖNETİM' not in mod.inner_text('body') and 'Ayarlar ve Tanımlar' not in mod.inner_text('body')
         ys = lambda sel: mod.locator(sel).first.bounding_box()
@@ -261,14 +261,15 @@ def main():
             assert pa.locator('#nav [data-go^="/panel/people-v1/admin"]').count() == 0, kw  # personel ekranlari ana menude dogrudan yok; flyout'ta
             # Alt katman: Ayarlar her zaman; YONETIM yalniz yonetici servisi acikken (Kullanicilar ve Roller), aksi halde bolum gizli.
             bottom = pa.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())')
-            assert bottom == (['Ayarlar', 'YÖNETİM', 'Kullanıcılar ve Roller'] if expect_users else ['Ayarlar']), (kw, bottom)
+            # A-33: YONETIM > Yenilikler personel modulu bagliyken portal-admin icin (expect_people) gorunur.
+            assert bottom == ['Ayarlar'] + (['YÖNETİM'] if expect_users or expect_people else []) + (['Kullanıcılar ve Roller'] if expect_users else []) + (['Yenilikler'] if expect_people else []), (kw, bottom)
             assert (pa.locator('#navBottom [data-go="/admin"]').count() == 1) == expect_users, kw
             assert 'YÖNETİM' not in pa.inner_text('#nav') and 'Ortak Tanımlar' not in pa.inner_text('body'), kw
-            if not expect_users:
+            if not (expect_users or expect_people):
                 assert 'YÖNETİM' not in pa.inner_text('body'), kw
             # Ayarlar ana menu orta katmaninda degil; ust katman: Ana Sayfa, Benim Sayfam, Bildirimler.
             assert pa.locator('#nav [data-action="settings"]').count() == 0, kw
-            assert pa.eval_on_selector_all('#nav > :nth-child(-n+%d)' % (4 if kw.get('personal', True) else 3), 'bs=>bs.map(b=>b.textContent.trim())') == ['Ana Sayfa'] + (['Benim Sayfam'] if kw.get('personal', True) else []) + ['Bildirimler', 'MODÜLLER'], kw
+            assert pa.eval_on_selector_all('#nav > :nth-child(-n+%d)' % (5 if kw.get('personal', True) else 3), 'bs=>bs.map(b=>b.textContent.trim())') == ['Ana Sayfa'] + (['Benim Sayfam'] if kw.get('personal', True) else []) + ['Bildirimler'] + (['Yenilikler'] if kw.get('personal', True) else []) + ['MODÜLLER'], kw
             # Konum: Ayarlar ve YONETIM, MODULLER ogelerinin altinda ve profil blogunun ustunde.
             lastgrp = pa.locator('#nav [data-group]').last.bounding_box()
             st, prof = pa.locator('#navBottom [data-action="settings"]').bounding_box(), pa.locator('.staff').bounding_box()
@@ -309,9 +310,9 @@ def main():
 
         # 3e) A-17/A-20: /panel/personel modul sekmesi kabugu; iskelet ve ayni sekmede gezinme.
         pe, errs, _ = run(b, fx.make_context(grants, admin=True), '/panel/personel')
-        assert pe.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())')[:4] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler', 'Personel ve Organizasyon']
+        assert pe.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())')[:5] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler', 'Yenilikler', 'Personel ve Organizasyon']
         assert pe.eval_on_selector_all('#nav .modapp', 'bs=>bs.map(b=>b.dataset.go)') == PEOPLE_URLS
-        assert pe.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())') == ['Ayarlar', 'YÖNETİM', 'Kullanıcılar ve Roller']
+        assert pe.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())') == ['Ayarlar', 'YÖNETİM', 'Kullanıcılar ve Roller', 'Yenilikler']
         assert pe.locator('#nav [data-group]').count() == 0 and 'MODÜLLER' not in pe.inner_text('#nav')
         assert pe.eval_on_selector_all('.apptile', 'bs=>bs.map(b=>b.getAttribute("href"))') == PEOPLE_URLS
         assert pe.inner_text('#crumbTitle') == 'Personel ve Organizasyon' and 'Ortak Tanımlar' not in pe.inner_text('body')

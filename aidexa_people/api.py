@@ -24,7 +24,7 @@ def home_form_action(public_origin,env=None):
         return "'self'"
     return "'self'" if origin==public_origin else "'self' "+origin
 
-def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None,verified_directory_users=None):
+def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None,verified_directory_users=None,catalog=None,running_version=None):
     from flask import request, session, jsonify, abort
     import psycopg
     if app.extensions.get('aidexa_people_v1'): raise RuntimeError('Already mounted')
@@ -33,6 +33,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     if not isinstance(expected_acr,str) or not expected_acr: raise ValueError('Explicit admin MFA assurance required')
     from .titles import Titles
     titles=Titles(store)
+    from .releases import Releases
+    releases=Releases(store,catalog,running_version)
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
     from .social import Social
@@ -57,7 +59,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         public_origin=_origin()
     prefix='/panel/people-v1'
     home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
-    def actor(admin=False,page=False):
+    def actor(admin=False,page=False,with_roles=False):
         s=session.get('sub')
         if not s or not session.get('access_token'): abort(401)
         try:
@@ -72,7 +74,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             if response is not None: abort(response)
         if 'portal-access' not in roles: abort(403)
         if admin and not admin_allowed(roles,claims,expected_acr,s): abort(403)
-        return subject(s)
+        return (subject(s),set(roles)) if with_roles else subject(s)
     def body(limit=32768):
         if request.headers.get('Origin')!=public_origin or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'): abort(403)
         a=session.get('csrf'); b=request.headers.get('X-CSRF-Token')
@@ -169,6 +171,15 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
     routes=[('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def rel_status(): a,r=actor(with_roles=True);return releases.status(a,r)
+    def rel_list(): a,r=actor(with_roles=True);return releases.listing(a,r)
+    def rel_read(): a,r=actor(with_roles=True);return releases.mark(a,r,body())
+    def rel_admin_list(): actor(True);return releases.admin_list()
+    def rel_put(ident): return releases.put(actor(True),ident,body())
+    def rel_publish(ident): return releases.publish(actor(True),ident,body())
+    def rel_delete(ident): return releases.delete(actor(True),ident,body())
+    for method,path,fn in [('GET','/me/releases/status',rel_status),('GET','/me/releases',rel_list),('POST','/me/releases/read',rel_read),('GET','/admin/releases',rel_admin_list),('PUT','/admin/releases/<ident>',rel_put),('POST','/admin/releases/<ident>/publish',rel_publish),('DELETE','/admin/releases/<ident>',rel_delete)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def social_mine(): return {'items':social.submissions(actor())}
     def social_submit(ident):
         a=actor();return social.create(a,a,ident,body(),True)
@@ -298,7 +309,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js'): abort(404)
+        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -309,17 +320,19 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(prefix+'/admin/calendar-ui','people_calendar_ui',lambda:admin_ui('calendar.html'))
     app.add_url_rule(prefix+'/admin/development-ui','people_development_ui',lambda:admin_ui('development.html'))
     app.add_url_rule(prefix+'/admin/support-ui','people_admin_support_ui',lambda:admin_ui('support.html'))
+    app.add_url_rule(prefix+'/admin/releases-ui','people_admin_releases_ui',lambda:admin_ui('releases.html'))
     app.add_url_rule(prefix+'/admin/feedback-ui','people_admin_feedback_ui',lambda:admin_ui('feedback.html'))
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
     def self_ui(asset='self-leave.html'):
         actor()
-        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js'): abort(404)
+        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
     app.add_url_rule(prefix+'/me/leave-ui','people_self_leave_ui',self_ui)
     app.add_url_rule(prefix+'/me/development-ui','people_self_development_ui',lambda:self_ui('development.html'))
     app.add_url_rule(prefix+'/me/support-ui','people_self_support_ui',lambda:self_ui('support.html'))
+    app.add_url_rule(prefix+'/me/releases-ui','people_self_releases_ui',lambda:self_ui('releases.html'))
     app.add_url_rule(prefix+'/me/feedback-ui','people_self_feedback_ui',lambda:self_ui('feedback.html'))
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
     def home_ui(asset='live-home.html'):
@@ -335,7 +348,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 session.clear(); return redirect('/giris')
             if asset=='live-home.html' and e.code==403: return redirect('/panel')
             raise
-        if asset not in ('live-home.html','live-home.js','live-sync.js','ui-kit.js','ui-kit.css','field-help-texts.js'): abort(404)
+        if asset not in ('live-home.html','live-home.js','live-sync.js','ui-kit.js','ui-kit.css','field-help-texts.js','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']=home_csp
         return response

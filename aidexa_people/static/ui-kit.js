@@ -12,7 +12,10 @@ const ICONS={
  back:'<path d="M19 12H5m6-6-6 6 6 6"/>'
 };
 function icon(name){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ui-ico');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=ICONS[name]||'';return s}
-const MODULE_NAME='Personel ve Organizasyon',MODULE_URL='/panel/people-v1/admin/ui',HOME_URL='/panel';
+const DEFAULT_MODULE_NAME='Personel ve Organizasyon',DEFAULT_MODULE_URL='/panel/people-v1/admin/ui',HOME_URL='/panel';
+// A-33: Personel modülü dışındaki yönetim ekranları (örn. Yenilikler) üst adımı body[data-crumb-module/-url] ile belirler (yalnız aynı kaynak yolu).
+const SAFE_URL=/^\/[A-Za-z0-9._~\/-]*$/;
+let MODULE_NAME=DEFAULT_MODULE_NAME,MODULE_URL=DEFAULT_MODULE_URL;
 
 /* ---------- A-31 düğmeler ---------- */
 function kindOf(b){
@@ -97,6 +100,7 @@ function pageHeader(){
  const adminPage=location.pathname.includes('/admin/');
  const sub=b.dataset.crumb||(adminPage?b.dataset.crumbAdmin:'');
  const main=b.hasAttribute('data-crumb-main');
+ if(b.dataset.crumbModule&&SAFE_URL.test(b.dataset.crumbModuleUrl||'')&&!(b.dataset.crumbModuleUrl||'').startsWith('//')){MODULE_NAME=b.dataset.crumbModule;MODULE_URL=b.dataset.crumbModuleUrl}
  if(!sub&&!main)return;
  const h1=document.querySelector('header h1');if(!h1)return;
  b.dataset.uiHeader='1';

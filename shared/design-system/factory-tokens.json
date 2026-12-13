@@ -8,7 +8,8 @@
     "portal/portal.css": "2bd9da484e4b72d8c70d48991603d043e0080080",
     "portal/admin.css": "9b1e08e6e5040396a26d33545644585ad123cb15",
     "aidexa_people/static/ui-kit.css": "08366aea8b22c2e5b106a0d59110ddde2547b508",
-    "aidexa_people/static/management.css": "e98115b8d87470d2e4a860af55ec5c1cdd893cb3"
+    "aidexa_people/static/management.css": "e98115b8d87470d2e4a860af55ec5c1cdd893cb3",
+    "aidexa_people/static/update-notice.css": "603fc434f02ab55209c4122742ff226aef1e7d94"
   },
   "scopes": {
     "v10": {
@@ -819,6 +820,143 @@
         "source": "portal/admin.css",
         "selector": ".adm-panel",
         "property": "padding",
+        "occurrence": 1
+      }
+    },
+    "people-table": {
+      "table-cell-padding": {
+        "value": "11px 8px",
+        "source": "aidexa_people/static/management.css",
+        "selector": "th,td",
+        "property": "padding",
+        "occurrence": 1
+      },
+      "table-row-border": {
+        "value": "1px solid #edf0f3",
+        "source": "aidexa_people/static/management.css",
+        "selector": "th,td",
+        "property": "border-bottom",
+        "occurrence": 1
+      },
+      "table-header-color": {
+        "value": "#65768a",
+        "source": "aidexa_people/static/management.css",
+        "selector": "th",
+        "property": "color",
+        "occurrence": 1
+      },
+      "table-header-font-size": {
+        "value": "12px",
+        "source": "aidexa_people/static/management.css",
+        "selector": "th",
+        "property": "font-size",
+        "occurrence": 1
+      }
+    },
+    "update-notice": {
+      "notice-bg": {
+        "value": "#eef1f5",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box",
+        "property": "background",
+        "occurrence": 1
+      },
+      "notice-text": {
+        "value": "#243348",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-border": {
+        "value": "1px solid #cbd4de",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box",
+        "property": "border",
+        "occurrence": 1
+      },
+      "notice-title": {
+        "value": "#243348",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-title",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-muted": {
+        "value": "#5b6b7f",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-sub",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-more": {
+        "value": "#5b6b7f",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-more",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-link": {
+        "value": "#3c6da8",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-link",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-button-bg": {
+        "value": "#fff",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-btn",
+        "property": "background",
+        "occurrence": 1
+      },
+      "notice-button-text": {
+        "value": "#34475d",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-btn",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-button-border": {
+        "value": "1px solid #cbd4de",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-btn",
+        "property": "border",
+        "occurrence": 1
+      },
+      "notice-primary-bg": {
+        "value": "#243348",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-primary",
+        "property": "background",
+        "occurrence": 1
+      },
+      "notice-primary-border": {
+        "value": "#243348",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-primary",
+        "property": "border-color",
+        "occurrence": 1
+      },
+      "notice-primary-text": {
+        "value": "#fff",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-primary",
+        "property": "color",
+        "occurrence": 1
+      },
+      "notice-primary-hover-bg": {
+        "value": "#1b2635",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-primary:hover:not(:disabled)",
+        "property": "background",
+        "occurrence": 1
+      },
+      "notice-primary-hover-border": {
+        "value": "#1b2635",
+        "source": "aidexa_people/static/update-notice.css",
+        "selector": ".un-box .un-primary:hover:not(:disabled)",
+        "property": "border-color",
         "occurrence": 1
       }
     }

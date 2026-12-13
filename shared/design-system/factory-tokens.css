@@ -1,0 +1,143 @@
+/* DS-02 — kaynak değerleri. Opt-in: mevcut ekranlara otomatik uygulanmaz. */
+[data-aidx-token-scope="v10"] {
+  --aidx-page-bg: #f3f5f7;
+  --aidx-surface: #fff;
+  --aidx-border: #dfe5ec;
+  --aidx-text: #243348;
+  --aidx-text-muted: #68768a;
+  --aidx-accent: #3c6da8;
+  --aidx-accent-subtle: #e7eff9;
+  --aidx-accent-gold: #b77b25;
+  --aidx-sidebar-width: 248px;
+  --aidx-font: 13px/1.45 'Segoe UI',Arial,sans-serif;
+  --aidx-sidebar-bg: #fff;
+  --aidx-sidebar-collapsed-width: 72px;
+  --aidx-sidebar-tablet-width: 220px;
+  --aidx-sidebar-mobile-width: 64px;
+  --aidx-sidebar-mobile-expanded-width: 218px;
+  --aidx-menu-active-bg: #dfeafb;
+  --aidx-menu-active-text: #285b95;
+  --aidx-topbar-height: 58px;
+  --aidx-panel-radius: 8px;
+  --aidx-panel-shadow: 0 2px 6px #293f541f;
+  --aidx-flyout-radius: 10px;
+  --aidx-flyout-z-index: 1050;
+}
+
+[data-aidx-token-scope="portal-blue"] {
+  --aidx-page-bg: #dcebf9;
+  --aidx-surface: #f2f8ff;
+  --aidx-sidebar-bg: #092748;
+  --aidx-sidebar-gradient-end: #12365e;
+  --aidx-text: #102038;
+  --aidx-text-muted: #526781;
+  --aidx-accent: #086bdf;
+  --aidx-accent-secondary: #139bff;
+  --aidx-border: #bcd1e6;
+  --aidx-panel-shadow: 0 7px 13px #183f7425,0 1px 2px #183f7420;
+  --aidx-panel-radius: 15px;
+  --aidx-card-bg: linear-gradient(145deg,#fff,#e7f2ff);
+  --aidx-focus: #087bff;
+}
+
+[data-aidx-token-scope="portal-fluent-gray"] {
+  --aidx-page-bg: #e0e6ec;
+  --aidx-surface: #f7f9fc;
+  --aidx-sidebar-bg: #263241;
+  --aidx-sidebar-gradient-end: #354557;
+  --aidx-text: #111827;
+  --aidx-text-muted: #4c5663;
+  --aidx-accent: #006ee8;
+  --aidx-accent-secondary: #1597ff;
+  --aidx-border: #d0d9e3;
+  --aidx-panel-shadow: 0 5px 8px #263e5b29,0 1px 2px #263e5b19;
+  --aidx-panel-radius: 17px;
+  --aidx-card-bg: linear-gradient(145deg,#fbfdff 8%,#e6ecf3 100%);
+  --aidx-focus: #087bff;
+}
+
+[data-aidx-token-scope="portal-night"] {
+  --aidx-page-bg: #07182a;
+  --aidx-surface: #152d47;
+  --aidx-sidebar-bg: #061323;
+  --aidx-sidebar-gradient-end: #102841;
+  --aidx-text: #f0f6ff;
+  --aidx-text-muted: #b3c5da;
+  --aidx-accent: #1876d9;
+  --aidx-accent-secondary: #41b8ff;
+  --aidx-border: #355774;
+  --aidx-panel-shadow: 0 7px 16px #0005;
+  --aidx-panel-radius: 15px;
+  --aidx-card-bg: linear-gradient(145deg,#233d59,#11283f);
+  --aidx-focus: #087bff;
+}
+
+[data-aidx-token-scope="portal-violet"] {
+  --aidx-page-bg: #eae7f5;
+  --aidx-surface: #faf8ff;
+  --aidx-sidebar-bg: #25254c;
+  --aidx-sidebar-gradient-end: #393164;
+  --aidx-text: #211c3c;
+  --aidx-text-muted: #625c78;
+  --aidx-accent: #6743c5;
+  --aidx-accent-secondary: #9770ed;
+  --aidx-border: #d4caee;
+  --aidx-panel-shadow: 0 7px 15px #34256c22;
+  --aidx-panel-radius: 15px;
+  --aidx-card-bg: linear-gradient(145deg,#fff,#eeebfa);
+  --aidx-focus: #087bff;
+}
+
+[data-aidx-token-scope="portal-common"] {
+  --aidx-font: 'Segoe UI',Arial,sans-serif;
+  --aidx-button-radius: 10px;
+  --aidx-button-motion: transform .16s,box-shadow .16s;
+  --aidx-button-hover-transform: translateY(-2px);
+  --aidx-button-active-transform: translateY(1px);
+}
+
+[data-aidx-token-scope="ui-kit"] {
+  --aidx-button-primary: #3e6fa9;
+  --aidx-button-primary-hover: #345d8f;
+  --aidx-border: #cbd4de;
+  --aidx-text: #34475d;
+  --aidx-focus: #8ab4ec;
+  --aidx-icon-width: 16px;
+  --aidx-icon-height: 16px;
+  --aidx-icon-stroke-width: 2;
+  --aidx-button-motion: background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease;
+  --aidx-button-gap: 7px;
+  --aidx-back-radius: 8px;
+  --aidx-back-padding: 8px 12px;
+  --aidx-button-primary-text: #fff;
+}
+
+[data-aidx-token-scope="login"] {
+  --aidx-page-bg: #edf4f1;
+  --aidx-text: #183b35;
+  --aidx-font: system-ui, sans-serif;
+  --aidx-brand: #087c65;
+  --aidx-accent: #0cb387;
+  --aidx-card-radius: 28px;
+  --aidx-button-bg: linear-gradient(145deg,#0cb387,#087c65);
+  --aidx-button-radius: 12px;
+}
+
+[data-aidx-token-scope="people-management"] {
+  --aidx-page-bg: #f3f5f7;
+  --aidx-text: #34475d;
+  --aidx-font: system-ui,-apple-system,sans-serif;
+  --aidx-font-size: 14px;
+  --aidx-card-radius: 14px;
+  --aidx-card-padding: 20px;
+  --aidx-card-shadow: 0 4px 14px #34475d09;
+  --aidx-input-radius: 7px;
+}
+
+[data-aidx-token-scope="admin-layout"] {
+  --aidx-font-size: 14px;
+  --aidx-sidebar-padding: 18px 12px;
+  --aidx-topbar-height: 70px;
+  --aidx-content-padding: 20px 26px;
+  --aidx-panel-padding: 20px;
+}

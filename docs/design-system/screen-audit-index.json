@@ -681,6 +681,13 @@
       "PR review and acceptance"
     ],
     "working_rule": "Önce mevcut kaynak, mevcut kurumsal karar, mevcut veri yapısı ve testler incelenecek; yalnızca doğrulanmış eksiklikler üzerinde değişiklik yapılacak.",
-    "scope": "No changes to live, Keycloak roles, MFA, DB or OPS-07."
+    "scope": "No changes to live, Keycloak roles, MFA, DB or OPS-07.",
+    "sequential_acceptance_rule": "Aktif işlem yeşile dönmeden bir sonraki işleme geçilmeyecek.",
+    "active_acceptance_order": [
+      "Yaşam Haberleri regresyon kabulü",
+      "Portal Yönetimi tam tarayıcı kabulü",
+      "İzin günü hassasiyet kuralı",
+      "Eğitim saati hassasiyet kuralı"
+    ]
   }
 }

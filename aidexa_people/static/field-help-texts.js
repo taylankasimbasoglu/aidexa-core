@@ -131,13 +131,15 @@ H['calendar-entry']={
  kind:T('Kaydın türü: değişken dinî bayram, etkinlik veya kuruma özel gün. Dinî bayram kayıtlarına hedef kitle atanamaz.',null,true),
  title:T('Takvimde görünecek başlık. En fazla 180 karakter.','Personel toplantısı',true),
  starts:T('İlk gün. 2000–2100 arası bir tarih olmalıdır.',null,true),
- ends:T('Son gün (bu gün dahil). Başlangıçtan önce olamaz; en fazla 31 gün sürebilir.',null,true),
+ ends:T('Son gün (bu gün dahil). 2000–2100 aralığında olmalı; başlangıçtan önce olamaz. İki tarih arasındaki fark en fazla 31 gündür (iki tarih dahil 32 gün).',null,true),
  source:T('Kaydın dayandığı kaynak veya doğrulama bilgisi. En fazla 500 karakter.','Diyanet takvimi',true),
  half_day:T('İşaretliyse kayıt yarım gün olarak işlenir; bu durumda başlangıç ve bitiş aynı gün olmalıdır.',null,false),
  active:T('İşaretliyse kayıt takvimde yayımlanır.',null,false),
- audience_subject:T('Kaydı yalnızca tek bir personele göstermek için personel seçin. Boş bırakılırsa kayıt herkese açıktır. Birim veya çoklu hedef ile birlikte kullanılamaz.',null,false),
- audience_unit:T('Kaydı yalnızca seçilen birimin personeline göstermek için birim seçin. Boş bırakılırsa kayıt herkese açıktır. Tek personel ile birlikte kullanılamaz.',null,false),
- include_descendants:T('İşaretliyse seçilen birimlerin alt birimlerindeki personel de hedefe dahil edilir.',null,false)
+ audience_subject:T('Kaydı yalnızca tek bir personele göstermek için personel seçin. Tüm hedef alanları boşsa kayıt herkese açıktır. Birim veya çoklu hedef ile birlikte kullanılamaz.',null,false),
+ audience_unit:T('Kaydı yalnızca seçilen birimin personeline göstermek için birim seçin. Tüm hedef alanları boşsa kayıt herkese açıktır. Tek personel veya çoklu hedef ile birlikte kullanılamaz.',null,false),
+ multiPersonSearch:T('Aktif personelleri arayın ve kutucuklarla birden çok kişi seçin. En fazla 200 kişi seçilebilir. Arama mevcut seçimleri silmez. Tekil hedef alanlarını boş bırakın.',null,false),
+ multiUnitSearch:T('Aktif birimleri arayın ve kutucuklarla birden çok birim seçin. En fazla 200 birim seçilebilir. Arama mevcut seçimleri silmez. Tekil hedef alanlarını boş bırakın.',null,false),
+ include_descendants:T('Yalnız çoklu hedefte en az bir birim seçildiğinde kullanılabilir. İşaretliyse seçilen birimlerin alt birimlerindeki personel de hedefe dahil edilir.',null,false)
 };
 H['calendar-review']={
  year:T('Ramazan ayının başladığı yıl. 2000–2100 arası.','2027',true),

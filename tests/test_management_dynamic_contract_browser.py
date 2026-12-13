@@ -101,6 +101,11 @@ def run(browser):
         help_text(p,'person',name,'100 karakter')
     help_text(p,'person','titles','en fazla 5 unvan')
     help_text(p,'person','start','01.01.1900')
+    start=field(p,'person','start')
+    expect(start).to_have_attribute('min','1900-01-01')
+    start.fill('1899-12-31');assert start.evaluate('e=>e.validity.rangeUnderflow')
+    start.fill('9999-12-31');assert start.evaluate('e=>e.validity.rangeOverflow')
+    start.fill('')
     p.locator('form[data-help-form=person] [name=directoryUser]').select_option('p2')
     expect(field(p,'person','first')).to_have_value('Yeni')
     expect(field(p,'person','last')).to_have_value('Personel')
@@ -150,6 +155,9 @@ def run(browser):
     for name in ('carry','earned','used','pending'):
         numeric(p,'balance',name,'0','99999')
         help_text(p,'balance',name,'99999')
+    as_of=field(p,'balance','asOf')
+    as_of.fill('9999-12-31');assert as_of.evaluate('e=>e.validity.rangeOverflow')
+    as_of.fill('2026-12-10')
     text_limit(p,'balance','reference',200)
     help_text(p,'balance','reference','200 karakter')
     assert p.evaluate('writes.length')==0

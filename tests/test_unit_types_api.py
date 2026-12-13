@@ -126,7 +126,7 @@ class PutUnitValidationTests(unittest.TestCase):
     def test_unit_row_effective_title(self):
         from aidexa_people.db import unit_row
         base = dict(id=1, code='c', name='n', parent_id=None, active=True, version=1, unit_type_id=None, manager_title_raw=None, manager_subject=None, functional_unit_id=None,
-                    type_name=None, type_default_title=None, type_active=None, manager_first=None, manager_last=None, functional_code=None, functional_name=None)
+                    type_name=None, type_default_title=None, type_active=None, manager_first=None, manager_last=None, functional_code=None, functional_name=None, city_code=None, hazard_class=None)
         self.assertIsNone(unit_row(base)['manager_title']); self.assertIsNone(unit_row(base)['unit_type'])
         r = unit_row({**base, 'unit_type_id': 5, 'type_name': 'Müdürlük', 'type_default_title': 'Müdür', 'type_active': True})
         self.assertEqual((r['manager_title'], r['manager_title_raw'], r['unit_type']['name']), ('Müdür', None, 'Müdürlük'))

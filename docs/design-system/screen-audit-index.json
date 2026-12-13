@@ -473,5 +473,68 @@
       "dynamic field and server validation correspondence",
       "full application/real server acceptance"
     ]
+  },
+  "claude_live_baseline_20261214": {
+    "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-4d035a9a-e01f-44ab-b394-11a28b12e967",
+    "commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "version": "1.4.0",
+    "sha256_files_ok": 21,
+    "failed": 0,
+    "scope": "Claude reported live baseline, not PR36 candidate; redacted visual attachment not supplied",
+    "findings": [
+      "V10 index does not load UI Kit",
+      "KAR-003: admin/personnel sticky top and side bars absent",
+      "KAR-004: full-width form and permission group heading gap"
+    ]
+  },
+  "dynamic_management_20261214": {
+    "scope": "isolated source function simulation and real Chromium fragments with synthetic adapters; not complete application",
+    "source_blobs": {
+      "management": "bd28363b850ba91fd938ec5f280248cfc7875cbc",
+      "field_help": "860ed986e5e576ac6013f46bccfb9638869eb85f",
+      "ui_kit": "2613b2122ba8ac5619dcd90b671a0a7339fb7f05",
+      "management_css": "cef6a8abba53d97156bed23ea5e6cb88a9d5b008"
+    },
+    "source_function_groups_passed": 6,
+    "isolated_browser_cases": [
+      {
+        "group": "leave decision dynamic help, native bounds, payload, static help",
+        "widths": [
+          1280,
+          390
+        ],
+        "status": "pass",
+        "fragment_fingerprint": [
+          957,
+          1348878994
+        ],
+        "ui_help_fragment_fingerprint": [
+          3936,
+          2146756582
+        ]
+      },
+      {
+        "group": "review account hidden/disabled controls, null payload, staff restore, immutable type",
+        "widths": [
+          1280,
+          390
+        ],
+        "status": "pass",
+        "fragment_fingerprint": [
+          1852,
+          2117515580
+        ]
+      }
+    ],
+    "regression_test": {
+      "path": "tests/test_management_dynamic_contract_browser.py",
+      "blob": "e05d8ffb03fff642154b3e1d2774f760e3335f81",
+      "status": "committed_not_executed"
+    },
+    "open": [
+      "full dynamic help coverage",
+      "self leave 0.5 vs server decimal decision",
+      "PR candidate full regression and review"
+    ]
   }
 }

@@ -160,7 +160,11 @@ ss -ltnpH 2>/dev/null | awk '{print $4, $6}' | sed -E 's/pid=[0-9]+,fd=[0-9]+//g
 bolum "14. Ayar dosyaları (/etc/aidexa) — yalnız ad, izin ve DEĞİŞKEN ADLARI"
 find /etc/aidexa -type f 2>/dev/null | sort | while read -r f; do
   echo "--- $(stat -c '%a %U' "$f") $f"
-  sed -nE 's/^\s*(export\s+)?([A-Za-z_][A-Za-z0-9_]*)=.*/    \2/p' "$f" 2>/dev/null | sort -u | tr '\n' ' '; echo
+  # Değişken adları YALNIZ .env dosyalarından okunur. Anahtar, sertifika ve diğer
+  # dosyaların içeriğine hiç bakılmaz (PEM satırlarındaki '=' yüzünden parça sızmasın).
+  case "$f" in
+    *.env) sed -nE 's/^\s*(export\s+)?([A-Za-z_][A-Za-z0-9_]*)=.*/    \2/p' "$f" 2>/dev/null | sort -u | tr '\n' ' '; echo ;;
+  esac
 done
 
 bolum "15. Yedekler (klasör boyutları ve son dosyalar)"

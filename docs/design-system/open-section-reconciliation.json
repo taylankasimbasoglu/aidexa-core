@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "catalog_blob": "238ba4f9a1ca3ab57bb9f071ae9d6c3d9a783c34",
+  "source_inventory_blob": "2f23cec8d549a106e9d0be4da2e94ec578a95228",
+  "prior_mapping_blob": "7290f3f1d8a7231c81c1ec514a43fe05bae09245",
+  "reference": {
+    "title": "AIDEXA_Guncel_Modul_Envanteri_CURRENT.md",
+    "date": "2026-10-04",
+    "scope": "current reference file, later Linear decisions need reconciliation"
+  },
+  "status": "analysis_not_approved",
+  "source_revalidation": {
+    "tree_entries": 563,
+    "tree_truncated": false,
+    "html_and_svg_blob_matches": 88,
+    "protected_css_test_missing": []
+  },
+  "rows": [
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "Hibe çağrıları",
+      "columns": [
+        "Çağrı adı",
+        "Kaynak kuruluş",
+        "Ülke",
+        "Başvuru son tarihi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Hibe çağrısı işlevi A–E envanterinde yok.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "Fon fırsatları",
+      "columns": [
+        "Fon adı",
+        "Program",
+        "Finansman türü",
+        "Bütçe aralığı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Fon fırsatı bağımsız araştırma işlevi.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "İş birliği",
+      "columns": [
+        "Kuruluş",
+        "Ülke",
+        "İş birliği alanı",
+        "İletişim durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Kurumsal iş birliği araştırması için yerleşim onayı gerekli.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Eğitim fırsatları",
+      "columns": [
+        "Eğitim adı",
+        "Düzenleyen kuruluş",
+        "Tarih",
+        "Katılım koşulu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; A01 tüketici adayı",
+      "evidence_or_gap": "Dış fırsat taraması kurum içi eğitimle özdeş değildir.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Tatbikatlar",
+      "columns": [
+        "Tatbikat adı",
+        "Konum",
+        "Tarih",
+        "Katılım türü",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Dış tatbikat arama işlevi açıkça listelenmemiş.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Kapasite geliştirme",
+      "columns": [
+        "Program",
+        "Konu",
+        "Hedef yetkinlik",
+        "Süre",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01 ilişki adayı; sahiplik belirsiz",
+      "evidence_or_gap": "Kapasite geliştirme programı dış araştırmadan ayrıştırılmalı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Öneriler",
+      "columns": [
+        "Öneri no",
+        "Başlık",
+        "Kategori",
+        "Değerlendirme durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Öneri yönetimi üst envanterde yok.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Projeler",
+      "columns": [
+        "Proje no",
+        "Proje adı",
+        "Sorumlu",
+        "Aşama",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Proje yaşam döngüsü üst envanterde yok.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Şablonlar",
+      "columns": [
+        "Şablon adı",
+        "Tür",
+        "Sürüm",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik tüketim adayı",
+      "evidence_or_gap": "İş şablonları belge servisinden ayrı. EXA-37 teknik kabiliyet; iş sahipliği kanıtı değil.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Beden ölçüleri",
+      "columns": [
+        "Dosya no",
+        "Fert referansı",
+        "Üst beden",
+        "Alt beden",
+        "Ayakkabı no",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A02",
+      "evidence_or_gap": "İhtiyaç ve Talep Yönetimi; fert ölçüsü sahipliği ayrıca doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Talep formları",
+      "columns": [
+        "Talep no",
+        "Dosya no",
+        "Teslimat noktası",
+        "Form durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A02; B02/C03 ilişkisi aday",
+      "evidence_or_gap": "Talep iş kaydı A02; form motoru C03, randevu B02 ayrı. Form/teslimat sözleşmesi açık.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Teslimat noktaları",
+      "columns": [
+        "Nokta adı",
+        "İl",
+        "İlçe",
+        "Kapasite",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03; B02 ilişkisi aday",
+      "evidence_or_gap": "Sevkiyat/Teslimat, mağaza ve randevu noktasının veri sahibi doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Hedefler",
+      "columns": [
+        "Hedef no",
+        "Dönem",
+        "Mağaza",
+        "Hedef aile sayısı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03",
+      "evidence_or_gap": "Giyim Mağazası Yönetimi; hedef sahibi aday.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Gerçekleşme",
+      "columns": [
+        "Dönem",
+        "Mağaza",
+        "Teslim alan aile",
+        "Gerçekleşme oranı"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03; C04 tüketimi",
+      "evidence_or_gap": "Teslim gerçekleşmesi lojistik kaynak verisine dayanır.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Performans",
+      "columns": [
+        "Rapor",
+        "Dönem",
+        "Hedef",
+        "Gerçekleşme",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "C04; A03 kaynak",
+      "evidence_or_gap": "EXA-50 ortak KPI sözleşmesi; hedef/gerçekleşme hesabı onayı açık.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "Risk değerlendirme",
+      "columns": [
+        "Risk no",
+        "İş alanı",
+        "Tehlike",
+        "Öncelik",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A06; A01 personel ilişkisi",
+      "evidence_or_gap": "Operasyon riski A06 aday; A-48 ayrı İSG tasarım ve İK personel verisi, EXA-49 sahiplik ayrımı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "İSG kayıtları",
+      "columns": [
+        "Kayıt no",
+        "Kayıt türü",
+        "Tarih",
+        "Sorumlu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01/A06",
+      "evidence_or_gap": "İSG kaydının türüne göre veri sahibi; EXA-54 sağlık ve Filo sınırları; A-48.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "Kontroller",
+      "columns": [
+        "Ekipman",
+        "Kontrol tarihi",
+        "Sonraki kontrol",
+        "Sonuç"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A06",
+      "evidence_or_gap": "Ekipman ve periyodik kontrol; sağlık uygunluğu ile karıştırılmaz.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Veri envanteri",
+      "columns": [
+        "Faaliyet",
+        "Veri kategorisi",
+        "İşleme amacı",
+        "Saklama süresi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41",
+      "evidence_or_gap": "Veri envanteri ve saklama kapsamı doğrulandı, kullanıcıya dönük modül yerleşimi yok.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Uyum",
+      "columns": [
+        "Kontrol no",
+        "Yükümlülük",
+        "Sorumlu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41/52",
+      "evidence_or_gap": "Kurum geneli uyum ve personel uyum kapsamı ayrı; A01 sadece personel alt kapsamı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Başvurular",
+      "columns": [
+        "Talep no",
+        "Talep türü",
+        "Alınma tarihi",
+        "Yanıt süresi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41",
+      "evidence_or_gap": "İlgili kişi başvurusu görevde açık, UI sahipliği belirtilmemiş.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Süreçler",
+      "columns": [
+        "Süreç no",
+        "Süreç adı",
+        "Süreç sahibi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D01 teknik ilişki adayı",
+      "evidence_or_gap": "Kurumsal süreç yönetimi, otomasyon motoruyla özdeş değil.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Dokümanlar",
+      "columns": [
+        "Doküman no",
+        "Adı",
+        "Sürüm",
+        "Onay durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik ilişki adayı",
+      "evidence_or_gap": "Kalite dokümanlarının kullanıcı işlevi; EXA-37 teknik dosya yeteneği.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Denetimler",
+      "columns": [
+        "Denetim no",
+        "Kapsam",
+        "Tarih",
+        "Bulgu durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-49",
+      "evidence_or_gap": "Denetim/bulgu/DÖF kapsamı mevcut görevde var, kalite sistemi yerleşimi yok.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "Geri bildirim",
+      "columns": [
+        "Kayıt no",
+        "Kanal",
+        "Konu",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Kurum geneli kayıt, personel geri bildirim ekranıyla özdeş değil.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "Memnuniyet",
+      "columns": [
+        "Anket adı",
+        "Hedef grup",
+        "Dönem",
+        "Yanıt durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; C03 ilişkisi",
+      "evidence_or_gap": "Anket motoru C03, memnuniyet işlevi ayrı sahiplik gerektirir.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "İyileştirme",
+      "columns": [
+        "Aksiyon no",
+        "Konu",
+        "Sorumlu",
+        "Termin",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-49 ilişkisi aday",
+      "evidence_or_gap": "İyileştirme takibi DÖF ile ilişkilendirilebilir, iş sahibi henüz kesin değil.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Dokümanlar",
+      "columns": [
+        "Doküman no",
+        "Başlık",
+        "Tür",
+        "Sürüm",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik ilişki",
+      "evidence_or_gap": "Kullanıcı doküman yönetimi D03 teknik servisinden ayrı. EXA-37.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Sürüm",
+      "columns": [
+        "Doküman no",
+        "Sürüm",
+        "Değişiklik tarihi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "D03 teknik kabiliyet",
+      "evidence_or_gap": "Versiyonlama envanterde açık ve EXA-37 ile destekli; kullanıcı ekranı sahipliği açık.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Onay",
+      "columns": [
+        "Onay no",
+        "Doküman no",
+        "Onay aşaması",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "B01/D01 ilişki adayı",
+      "evidence_or_gap": "Belge onayı ile talimat tebliği aynı işlem değil; kapsam doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Hazırlık",
+      "columns": [
+        "Plan no",
+        "Senaryo",
+        "Ekip",
+        "Son gözden geçirme",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Afet hazırlığı üst envanterde ayrı işlev değil.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Koordinasyon",
+      "columns": [
+        "Olay no",
+        "Olay türü",
+        "Bölge",
+        "Ekip",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Afet koordinasyonu yerleşimi kararı açık.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Kaynak planı",
+      "columns": [
+        "Kaynak no",
+        "Kaynak türü",
+        "Miktar",
+        "Konum",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; A03/A06 tüketim ilişkisi aday",
+      "evidence_or_gap": "Kaynak planı lojistik/idari veriden yararlanabilir, iş sahibi belirlenmedi.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Eğitimler",
+      "columns": [
+        "Eğitim no",
+        "Eğitim adı",
+        "Eğitmen",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01",
+      "evidence_or_gap": "Kurumsal Eğitim Yönetimi açık; daha geniş akademi işlevi doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Yetkinlik",
+      "columns": [
+        "Yetkinlik kodu",
+        "Görev",
+        "Seviye",
+        "Değerlendirme durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01 aday",
+      "evidence_or_gap": "Yetkinlik akademisi geniş kapsamı A01 üst envanterde açıkça belirtilmemiş.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Katılım",
+      "columns": [
+        "Oturum no",
+        "Eğitim no",
+        "Katılım tarihi",
+        "Tamamlanma durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01",
+      "evidence_or_gap": "Kurumsal eğitim katılımı ilişkili; katılım kuralı ayrı.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Faturalar",
+      "columns": [
+        "Fatura no",
+        "Tedarikçi",
+        "Fatura tarihi",
+        "Tutar",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Mali İşler açık; fatura işlevi ayrıca tanımlanmamış.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Ödeme planı",
+      "columns": [
+        "Plan no",
+        "Fatura no",
+        "Vade tarihi",
+        "Tutar",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Ödeme planı mali işlevle ilişkili; yetkili karar eksik.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Takip",
+      "columns": [
+        "Fatura no",
+        "Ödeme tarihi",
+        "Ödeme referansı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Ödeme takibi iş sahibi aday; ödeme ve yetki sözleşmesi açık.",
+      "approval": "pending",
+      "runtime": "not_verified"
+    }
+  ]
+}

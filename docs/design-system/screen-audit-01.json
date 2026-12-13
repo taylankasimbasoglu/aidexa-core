@@ -1,6 +1,6 @@
 {
   "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
-  "method": "lexical signals only; no runtime or completeness claim",
+  "method": "Lexical HTML/JS markup, selected DOM factory calls (e/el/node/createElement), event properties and state signals. Not exhaustive or runtime verification.",
   "rows": [
     {
       "screen": "aidexa_people/static/calendar.html",
@@ -58,7 +58,25 @@
       "unmatched_ids": [],
       "events": 0,
       "fetch": 1,
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "dom_factory_signals": {
+        "button": 8,
+        "form": 1,
+        "input": 3,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 13,
+      "state_signals": {
+        "disabled": 12,
+        "hidden": 0,
+        "aria": 0
+      }
     },
     {
       "screen": "aidexa_people/static/city.html",
@@ -100,7 +118,25 @@
       "unmatched_ids": [],
       "events": 0,
       "fetch": 1,
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "dom_factory_signals": {
+        "button": 4,
+        "form": 2,
+        "input": 1,
+        "select": 1,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 4,
+      "state_signals": {
+        "disabled": 0,
+        "hidden": 0,
+        "aria": 2
+      }
     },
     {
       "screen": "aidexa_people/static/content.html",
@@ -138,7 +174,25 @@
       "unmatched_ids": [],
       "events": 0,
       "fetch": 1,
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "dom_factory_signals": {
+        "button": 2,
+        "form": 1,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 3,
+      "state_signals": {
+        "disabled": 4,
+        "hidden": 0,
+        "aria": 1
+      }
     },
     {
       "screen": "aidexa_people/static/development.html",
@@ -194,7 +248,25 @@
       "unmatched_ids": [],
       "events": 0,
       "fetch": 1,
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "dom_factory_signals": {
+        "button": 3,
+        "form": 1,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 2,
+        "td": 2,
+        "th": 2,
+        "dialog": 0
+      },
+      "event_property_assignments": 10,
+      "state_signals": {
+        "disabled": 7,
+        "hidden": 7,
+        "aria": 2
+      }
     },
     {
       "screen": "aidexa_people/static/feedback.html",
@@ -254,7 +326,25 @@
       "unmatched_ids": [],
       "events": 0,
       "fetch": 1,
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "dom_factory_signals": {
+        "button": 3,
+        "form": 1,
+        "input": 2,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 1,
+        "td": 2,
+        "th": 1,
+        "dialog": 0
+      },
+      "event_property_assignments": 12,
+      "state_signals": {
+        "disabled": 5,
+        "hidden": 7,
+        "aria": 2
+      }
     }
   ]
 }

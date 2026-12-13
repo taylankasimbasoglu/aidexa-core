@@ -117,11 +117,11 @@ H.city={
  active:T('Pasif şehir Benim Sayfam ekranında seçilemez.',null,false)
 };
 H['city-photo']={
- title:T('Görselin başlığı. En fazla 120 karakter.',null,false),
+ title:T('Görselin başlığı. En fazla 120 karakter. Yayındaki görsellerde zorunludur.',null,false),
  note:T('Görselle ilgili kısa açıklama. En fazla 250 karakter.',null,false),
- attribution:T('Fotoğrafın kaynağı ve kullanım hakkı bilgisi. Fotoğraf yüklenirken zorunludur. En fazla 300 karakter.','Fotoğraf: Kurum arşivi, kullanım izni mevcut',false),
+ attribution:T('Fotoğrafın kaynağı ve kullanım hakkı bilgisi. Yayındaki görsellerde zorunludur. Fotoğrafı eklerken kaynak bilgisini de giriniz. En fazla 300 karakter.','Fotoğraf: Kurum arşivi, kullanım izni mevcut',false),
  active:T('İşaretliyse görsel yayında gösterilir.',null,false),
- file:T('JPEG, PNG veya WebP biçiminde, en fazla 8 MB bir fotoğraf seçin.',null,false),
+ file:T('JPEG, PNG veya WebP biçiminde, en fazla 8 MB bir fotoğraf seçin. Yayınlamak için mevcut bir fotoğraf veya yeni bir dosya gerekir.',null,false),
  light:T('Görselin hangi saatlerde gösterileceği: her zaman, gündüz veya gece.',null,false),
  condition:T('Görselin hangi hava koşulunda gösterileceği. “Tümü” her koşulda gösterir.',null,false)
 };
@@ -155,7 +155,7 @@ H.training={
  training:T('Oturumun eğitimi. Katalogdan arayarak seçin; listede yoksa adı yazıp bir eğitim grubu seçerek ekleyebilirsiniz (herkes için listeye girer).','Deprem Farkındalığı',true),
  started:T('Eğitimin ilk günü. Kayıtlara başlangıç tarihi olarak yazılır.','02.11.2026',true),
  ended:T('Eğitimin son günü; bugünden ileri olamaz. Katılanların kaydında tamamlanma tarihi olur.','03.11.2026',true),
- hours:T('Eğitimin toplam süresi (saat). 0’dan büyük, en fazla 1000; kayda dakika olarak işlenir.','8',true),
+ hours:T('Eğitimin toplam süresi (saat). Bu form 0,25–1000 saat arasında 0,25 saatlik adımları kabul eder; kayda dakika olarak işlenir.','8',true),
  trainer:T('Eğitimi veren kişi veya kurum. En fazla 180 karakter.','AFAD Antalya İl Müdürlüğü',true),
  venueType:T('Eğitimin yüz yüze bir yerde mi yoksa çevrimiçi mi yapıldığı.',null,true),
  venue:T('Eğitimin yapıldığı yer veya çevrimiçi platform. Yer türü “Yer” ise zorunludur. En fazla 200 karakter.','Antalya Temsilciliği toplantı salonu',false),
@@ -167,7 +167,7 @@ H.training={
  unitSub:T('İşaretliyse seçilen birimin alt birimlerindeki personel de eklenir.',null,false),
  registryPaste:T('Sicil numaralarını (P + 7 rakam) satır, boşluk, virgül veya noktalı virgülle ayırarak yapıştırın. Bulunamayan ve pasif olanlar ayrıca gösterilir; tekrar eden numaralar bir kez sayılır.','P3407001\nP3407002',false),
  colAttendance:T('Katıldı: eğitimin tamamına katıldı. Kısmen katıldı: süreyi girin. Katılmadı: dosyasına kayıt açılmaz.',null,true),
- colHours:T('Kişinin katıldığı süre (saat). Boş bırakılırsa eğitimin tüm süresi sayılır; “Kısmen” için zorunludur ve eğitim süresini aşamaz.','5',false),
+ colHours:T('Kişinin katıldığı süre (saat). Bu formda 0,25 saatlik adımlarla girilir; “Katıldı” için boş bırakılırsa eğitimin tüm süresi sayılır. “Kısmen” için zorunludur, eğitim süresini aşamaz. “Katılmadı” için kullanılmaz.','5',false),
  colCert:T('Kişiye verilen sertifika numarası. Yalnız “Sertifika verildi” işaretliyse girilir; girilmezse kişide sertifika kaydı açılmaz.','SRT-2026-114',false),
  colScore:T('Varsa sınav veya değerlendirme puanı (0–100 tam sayı).','85',false),
  filterFrom:T('Seçilen tarih aralığıyla çakışan oturumları listeler. Boş bırakılabilir.',null,false),
@@ -189,10 +189,10 @@ H['development-learning']={
  status:T('Eğitimin durumu. Süre, sertifika ve tamamlanma alanları yalnızca “Tamamlandı” durumunda doldurulur.',null,true),
  started:T('Eğitimin başladığı tarih.',null,true),
  completed:T('Eğitimin tamamlandığı tarih. Yalnızca tamamlanan eğitimlerde zorunludur.',null,false),
- minutes:T('Tamamlanan eğitim süresi, dakika olarak (0–60000).','120',false),
+ minutes:T('Tamamlanan eğitim süresi, dakika olarak (0–60000, tam sayı). Yalnız tamamlanmış eğitimlerde kullanılır.','120',false),
  certificate_ref:T('Sertifika numarası veya referansı. En fazla 180 karakter.',null,false),
  expires:T('Sertifikanın son geçerlilik tarihi; süresiz ise boş bırakın.',null,false),
- evidence:evidence(false),
+ evidence:T('Kaydın dayandığı belge veya doğrulama kaynağı. Tamamlanmış eğitimlerde zorunludur. En fazla 300 karakter.','Eğitim sertifikası',false),
  active:T('İşaretli kayıtlar aktif sayılır.',null,false)
 };
 H['development-skill']={
@@ -222,10 +222,10 @@ H['support-new']={
 };
 H['support-action']={
  action:T('Talep üzerinde yapılacak işlem. Seçenekler talebin mevcut durumuna göre değişir.',null,true),
- message:T('İşlemle birlikte kaydedilecek mesaj. Mesaj, yanıt isteme, çözüm ve yeniden açma işlemlerinde zorunludur. En fazla 2000 karakter.',null,false),
- category:T('Yönlendirme sırasında talebin yeni kategorisi.',null,false),
+ message:T('İşlemle birlikte kaydedilecek mesaj. Mesaj gönderme, yanıt isteme, çözüm ve yeniden açma işlemlerinde zorunludur. Diğer işlemlerde isteğe bağlıdır. En fazla 2000 karakter.',null,false),
+ category:T('Yönlendirme sırasında talebin yeni kategorisi; bu işlemde zorunludur.',null,false),
  unitId:T('Talebi ele alacak birim. Seçilmezse birim atanmaz.',null,false),
- priority:T('Yönlendirme sırasında talebin yeni önceliği.',null,false)
+ priority:T('Yönlendirme sırasında talebin yeni önceliği; bu işlemde zorunludur.',null,false)
 };
 
 // Geri bildirim

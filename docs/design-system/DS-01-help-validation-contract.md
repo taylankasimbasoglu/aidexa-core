@@ -19,3 +19,11 @@ Kaynak doğrulama: api.py blob 69aa2a0602a61a3eb871669d8a1af5a920922eb6; leave.p
 
 ## Kapanış
 DS-01 2/6 kesin kabul. Dinamik form/sözlük mutabakatı, gerçek ekran ve bütünleşik test, 13 modül karar mutabakatı, PR kabulü açık. DS-02 ve bağımlı işler ilerletilmedi. Değişen yardım dosyası taslak dalda; main ve canlıya uygulanmadı.
+
+
+## 14.12.2026 — Dinamik yardım ve CI devamı
+
+- [Kabul #134](https://github.com/taylankasimbasoglu/aidexa-core/actions/runs/49168763583): PostgreSQL/birim paketi 439 test (55 skip, OK); portal imajı/duman testi başarılı. 7 tarayıcı betiği geçti; eski `ui-kit.js` blob sabitlemesi yüzünden 8. betik durdu. 678c0fb commit'inde yalnız manuel fragment doğrulamasına SHA sabitlemesi bırakıldı; depo testinde güncel kaynak çalıştırılır. [Kabul #135](https://github.com/taylankasimbasoglu/aidexa-core/actions/runs/49169166586) kayıt anında sürüyor.
+- 678c0fb: kurumsal içerik haber, yardım bedeli ve günlük mesaj formları `content.validate` ile uyumlu alan sınırları; sabit bedelde 0,01–1.000.000.000/iki ondalık, serbest tutarda alan devre dışı ve payload null. Yerel Chromium 144.0.7559.96: 1280 ve 390 pikselde 3'er grup, 6/6 PASS. Tam `content.js` blob e6b0ebf; yardım parçaları UTF-16/FNV (2180,3044312884) ve (3936,2146756582); sentetik DOM/API, tam CSS/CSP kabulü değil. Yeni depo tarayıcı betiği ve management CSS/searchable select regresyonu CI'da çalıştırılacak.
+- Koşullu yardım: eğitim tamamlama ve doğrulama kaynağı, destek mesajı/yönlendirme, eğitim oturumu yer/sertifika, şehir fotoğrafı yayın başlık/kaynak/dosya; mevcut backend kurallarına göre opt-in durum etiketi ve native zorunluluk. Ek testler mevcut kapsam betiklerine işlendi; tam kabul henüz doğrulanmadı. Eğitim saatinin UI 0,25 adımı ve backend iki ondalık kabulü ayrıca kayda alındı; izin günü gibi mevcut hassasiyet değiştirilmedi.
+- DS-01 3/6; Claude teslimi tamam. 33 katalog sahiplik kararı, tam dinamik yardım/ekran kapsamı ve nihai PR kabulü açık. Main/canlı değişmedi.

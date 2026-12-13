@@ -64,9 +64,13 @@ def main():
         assert p.locator('select[name=training]').input_value()=='t1'
         # --- oturum alanları ---
         p.fill('input[name=started]','2026-11-02');p.fill('input[name=ended]','2026-11-03');p.fill('input[name=hours]','8');p.fill('input[name=trainer]','AFAD Antalya')
-        assert p.locator('input[name=validityMonths]').is_disabled()
-        p.check('input[name=certificateGiven]');assert p.locator('input[name=validityMonths]').is_enabled();p.fill('input[name=validityMonths]','24')
-        p.select_option('select[name=venueType]','online');assert not p.locator('input[name=venue]').evaluate('e=>e.required')
+        def badge(name):
+            b=p.locator('[name='+name+']').locator('xpath=ancestor::label').locator('.fh-btn')
+            return p.locator('#'+b.get_attribute('aria-controls')+' .fh-req').inner_text()
+        assert p.locator('input[name=validityMonths]').is_disabled() and badge('validityMonths')=='Bu işlemde kullanılmaz'
+        assert badge('venue')=='Zorunlu'
+        p.check('input[name=certificateGiven]');assert p.locator('input[name=validityMonths]').is_enabled() and badge('validityMonths')=='İsteğe bağlı';p.fill('input[name=validityMonths]','24')
+        p.select_option('select[name=venueType]','online');assert not p.locator('input[name=venue]').evaluate('e=>e.required') and badge('venue')=='İsteğe bağlı'
         # --- katılımcı: 1) tek tek ---
         pk=ss(p,'personPick');pk.locator('button.ss-trigger').click();pk.locator('input.ss-search').fill('P0034001');pk.locator('li.ss-opt').first.click()
         assert p.locator('tbody tr').count()==1 and 'Eda Şen' in p.locator('tbody').inner_text()

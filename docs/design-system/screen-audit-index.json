@@ -536,5 +536,58 @@
       "self leave 0.5 vs server decimal decision",
       "PR candidate full regression and review"
     ]
+  },
+  "dynamic_help_contract_20261214": {
+    "previous_candidate": "678c0fbfff7fbcd7ff066ba692416cdbb197ca08",
+    "prior_ci": {
+      "run_id": 49168763583,
+      "commit": "6520912fb307fd3d7c8275b46b67b9a2177b6453",
+      "postgres_reported": 439,
+      "skipped": 55,
+      "portal_smoke": "pass",
+      "browser_scripts_passed_before_failure": 7,
+      "failure": "obsolete ui-kit.js blob assertion in test_help_validation_contract_browser.py",
+      "status": "failure"
+    },
+    "fix_ci": {
+      "run_id": 49169166586,
+      "status_at_record": "in_progress"
+    },
+    "content_local": {
+      "source_blob": "e6b0ebf9a0618b467d31f9de74573463d768765f",
+      "help_fragment_fingerprint": [
+        2180,
+        3044312884
+      ],
+      "ui_help_fragment_fingerprint": [
+        3936,
+        2146756582
+      ],
+      "chromium": "144.0.7559.96",
+      "widths": [
+        1280,
+        390
+      ],
+      "groups_passed": 6,
+      "scope": "exact complete content.js plus verified dictionary and UI Kit help fragments, synthetic markup/API; no full CSP/CSS or real writes"
+    },
+    "candidate_tests": {
+      "management": "tests/test_management_dynamic_contract_browser.py",
+      "content": "tests/test_content_dynamic_contract_browser.py",
+      "conditional_help": "tests/test_field_help_coverage_browser.py",
+      "training": "tests/test_training_browser.py",
+      "status": "full CI pending"
+    },
+    "new_conditional_groups": [
+      "development completion and evidence",
+      "support message and routing",
+      "training venue and certificate",
+      "city publication title/source/file"
+    ],
+    "open_rules": [
+      "self-leave 0.5 day UI vs backend decimal",
+      "training 0.25 hour UI vs backend two decimals"
+    ],
+    "note": "No new business rule approved; current numeric steps retained. No catalogue/live changes."
   }
 }

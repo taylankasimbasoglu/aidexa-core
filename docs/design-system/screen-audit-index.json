@@ -551,7 +551,8 @@
     },
     "fix_ci": {
       "run_id": 49169166586,
-      "status_at_record": "in_progress"
+      "status_at_record": "in_progress",
+      "status_verified": "success"
     },
     "content_local": {
       "source_blob": "e6b0ebf9a0618b467d31f9de74573463d768765f",
@@ -576,7 +577,7 @@
       "content": "tests/test_content_dynamic_contract_browser.py",
       "conditional_help": "tests/test_field_help_coverage_browser.py",
       "training": "tests/test_training_browser.py",
-      "status": "full CI pending"
+      "status": "CI #135 and #136 success; later candidate regression open"
     },
     "new_conditional_groups": [
       "development completion and evidence",
@@ -589,5 +590,97 @@
       "training 0.25 hour UI vs backend two decimals"
     ],
     "note": "No new business rule approved; current numeric steps retained. No catalogue/live changes."
+  },
+  "dynamic_help_followup_20261214": {
+    "source_commit": "103602d5298f1d1aeac5a52b0f46c98dee756137",
+    "ci": [
+      {
+        "run": 135,
+        "id": 49169166586,
+        "status": "success",
+        "reported": 439,
+        "skipped": 55,
+        "browser_scripts": 31
+      },
+      {
+        "run": 136,
+        "id": 49169489580,
+        "status": "success",
+        "reported": 439,
+        "skipped": 55,
+        "browser_scripts": 31
+      },
+      {
+        "run": 137,
+        "id": 49169815374,
+        "status": "failure",
+        "reason": "calendar fixture and CSP expression"
+      },
+      {
+        "run": 139,
+        "id": 49170158397,
+        "status": "failure",
+        "reason": "same pre-fix calendar fixture"
+      },
+      {
+        "run": 140,
+        "id": 49170366275,
+        "status": "failure",
+        "postgres": "pass",
+        "reason": "social personal creation test timeout",
+        "diagnosis": "set_content synthetic page does not guarantee crypto.randomUUID; test fixture fallback added; full retest required"
+      },
+      {
+        "run": 142,
+        "id": 49170565175,
+        "status": "in_progress",
+        "postgres": "pass"
+      },
+      {
+        "run": 143,
+        "id": 49171042140,
+        "status": "in_progress"
+      }
+    ],
+    "source_changes": [
+      {
+        "commit": "616752fa",
+        "scope": "calendar and management dates",
+        "source_cases_passed": 13
+      },
+      {
+        "commit": "fe4d7229",
+        "scope": "survey and family day",
+        "source_cases_passed": 21
+      },
+      {
+        "commit": "a6454257",
+        "scope": "social dates and CSP calendar fixture",
+        "source_cases_passed": 8
+      },
+      {
+        "commit": "1b33c101",
+        "scope": "release forms, item cap and schedule",
+        "source_cases_passed": 17
+      },
+      {
+        "commit": "103602d5",
+        "scope": "portal admin user fields, password and live catalog counts",
+        "source_cases_passed": 19
+      }
+    ],
+    "dictionary": {
+      "source_blob": "1f268f0f11ba840b896c2d3189e41a1da24e7bc5",
+      "groups": 38,
+      "entries": 223
+    },
+    "open": [
+      "current candidate full browser regression",
+      "33 catalogue subsection ownership decisions",
+      "leave and training decimal policies",
+      "PR review and acceptance"
+    ],
+    "working_rule": "Önce mevcut kaynak, mevcut kurumsal karar, mevcut veri yapısı ve testler incelenecek; yalnızca doğrulanmış eksiklikler üzerinde değişiklik yapılacak.",
+    "scope": "No changes to live, Keycloak roles, MFA, DB or OPS-07."
   }
 }

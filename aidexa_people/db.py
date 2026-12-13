@@ -200,13 +200,26 @@ class Store:
         shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)
         with self.tx() as c:
             self.lock(c,sub,d['version'],staff=True)
-            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals)).fetchone()
+            if c.execute('SELECT 1 FROM aidexa_people.family_day WHERE id=%s AND source=%s',(ident,'hr')).fetchone(): raise Forbidden('İK kaydı personel tarafından değiştirilemez')
+            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'self')).fetchone()
             if not r: raise Missing('Özel gün bulunamadı')
             self.audit(c,sub,sub,'family.upsert');return {'id':str(ident),'version':self.bump(c,sub)}
+    def put_family_hr(self,actor,sub,ident,d):
+        """A-60: İK aile kaydı girer. Kayıt source='hr' olur; personel değiştiremez, silemez."""
+        shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)
+        with self.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(8216001)')
+            if not c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone(): raise Missing('Personel kartı bulunamadı')
+            old=c.execute('SELECT subject,source FROM aidexa_people.family_day WHERE id=%s',(ident,)).fetchone()
+            if old and old['subject']!=sub: raise Forbidden('Kayıt bu personele ait değil')
+            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day,source=EXCLUDED.source WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'hr')).fetchone()
+            if not r: raise Missing('Özel gün bulunamadı')
+            self.audit(c,actor,sub,'family.hr_upsert');return {'id':str(ident)}
     def delete_family(self,sub,ident,d):
         shape(d,('version',)); ident=uuid(ident)
         with self.tx() as c:
             self.lock(c,sub,d['version'],staff=True)
+            if c.execute('SELECT 1 FROM aidexa_people.family_day WHERE id=%s AND subject=%s AND source=%s',(ident,sub,'hr')).fetchone(): raise Forbidden('İK kaydı personel tarafından silinemez')
             if not c.execute('DELETE FROM aidexa_people.family_day WHERE subject=%s AND id=%s RETURNING id',(sub,ident)).fetchone(): raise Missing('Özel gün bulunamadı')
             self.audit(c,sub,sub,'family.delete');return {'version':self.bump(c,sub)}
     def put_prefs(self,sub,d):

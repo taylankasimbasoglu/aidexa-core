@@ -22,3 +22,7 @@ CREATE TABLE IF NOT EXISTS aidexa_people.vehicle_notice_settings (
  version bigint NOT NULL DEFAULT 1
 );
 INSERT INTO aidexa_people.vehicle_notice_settings(id) VALUES(1) ON CONFLICT(id) DO NOTHING;
+-- Aile kayıtları (A-60, A-61): İK kaydı source='hr' olur; personel değiştiremez, silemez.
+ALTER TABLE aidexa_people.family_day ADD COLUMN IF NOT EXISTS source varchar(10) NOT NULL DEFAULT 'self';
+ALTER TABLE aidexa_people.family_day DROP CONSTRAINT IF EXISTS family_day_source_check;
+ALTER TABLE aidexa_people.family_day ADD CONSTRAINT family_day_source_check CHECK(source IN ('self','hr'));

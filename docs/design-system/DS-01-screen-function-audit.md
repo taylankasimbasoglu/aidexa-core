@@ -45,3 +45,12 @@
 - docs/design-system/screen-audit-01.json: 31e363274b813e54ec9e239eaee5803b6709a030
 - docs/design-system/screen-audit-02.json: 8540e178bbcb8db7d049cb2f029f9fe1da446121
 - docs/design-system/screen-audit-03.json: f259f6dd36e3d9d607259ea30d0b46c33c851671
+
+
+## 14.12.2026 — Güncel test kapsamı ve kanıt (ChatGPT)
+
+Önceki 12/15 isim eşlemesi ilk taramadır, güncel test envanteri screen-audit-index.json'dadır. test_self_leave_ui.py mevcut doğrudan talep/iptal/CSRF/version betiği (bu turda çalıştırılmadı); test_field_help_coverage_browser.py retention ve self-leave alan yardımı kapsamı; test_notification_retention.py ve test_retention_holds.py arka uç mock testleri; test_portal_denied_page.py 403/404/503 ve rol kontrolü kaynakları okundu, çalıştırılmadı. 15/15 ekran için en az bir ilgili test adayı (giriş şablonunda kısmi sunucu hata/ret kapsamı); bu tam test kapsamı değildir.
+
+Yeni tests/test_retention_leave_state_browser.py: Git blob de889802522690ad5aa9732870ea5037338482fc yerel çalıştırılan betikle birebir. Orijinal 4 HTML/JS Git blob eşleşmesi kontrol edildi. Yerel Chromium/Playwright, sentetik fetch ve ağ engeli, dış script/link kaldırılıp ana JS yüklenerek 9/9 PASS: retention alt sınır geçersiz/no request, önizleme payload/CSRF, 500 sonrası tekrar, ilk 403 engeli, kapalı politika önizleme; self-leave doğrulanmamış bakiye, personel dışı, 403 sonrası eski kayıt/bakiye temizliği, 409 sürüm çakışması/CSRF. Gerçek imha veya sunucu isteği yok. CSS, ortak JS, gerçek API/DB ve SSO kabulü değildir.
+
+portal/app.py kaynak incelemesi: anonim /giris -> /giris/baslat -> Keycloak authorize_redirect; servis hatası 503. portal.html içindeki login dalını gerçek giriş ekranı kabul etmek hatalı olur. Gerçek yönlendirme, OIDC/MFA ve sunucu kabulü açık. DS-01 kapanış kapısı değişmedi; 2/6 kesin kabul; DS-02 ve diğer bağımlı işlere geçilmedi.

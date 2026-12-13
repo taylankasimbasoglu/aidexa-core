@@ -1,0 +1,141 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "WCAG relative luminance opaque sRGB; selected source pairs, not runtime acceptance",
+  "checks": [
+    {
+      "scope": "v10",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#243348",
+      "bg_value": "#f3f5f7",
+      "ratio": 11.701,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-blue",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#102038",
+      "bg_value": "#dcebf9",
+      "ratio": 13.451,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#111827",
+      "bg_value": "#e0e6ec",
+      "ratio": 14.107,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-night",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#f0f6ff",
+      "bg_value": "#07182a",
+      "ratio": 16.479,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-violet",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#211c3c",
+      "bg_value": "#eae7f5",
+      "ratio": 13.308,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "people-management",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#34475d",
+      "bg_value": "#f3f5f7",
+      "ratio": 8.713,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "login",
+      "foreground": "text",
+      "background": "page-bg",
+      "fg_value": "#183b35",
+      "bg_value": "#edf4f1",
+      "ratio": 10.963,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "v10",
+      "foreground": "text-muted",
+      "background": "surface",
+      "fg_value": "#68768a",
+      "bg_value": "#fff",
+      "ratio": 4.618,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-blue",
+      "foreground": "text-muted",
+      "background": "surface",
+      "fg_value": "#526781",
+      "bg_value": "#f2f8ff",
+      "ratio": 5.433,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "foreground": "text-muted",
+      "background": "surface",
+      "fg_value": "#4c5663",
+      "bg_value": "#f7f9fc",
+      "ratio": 7.064,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-night",
+      "foreground": "text-muted",
+      "background": "surface",
+      "fg_value": "#b3c5da",
+      "bg_value": "#152d47",
+      "ratio": 7.953,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "portal-violet",
+      "foreground": "text-muted",
+      "background": "surface",
+      "fg_value": "#625c78",
+      "bg_value": "#faf8ff",
+      "ratio": 6.002,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "ui-kit",
+      "foreground": "button-primary-text",
+      "background": "button-primary",
+      "fg_value": "#fff",
+      "bg_value": "#3e6fa9",
+      "ratio": 5.183,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "ui-kit",
+      "foreground": "button-primary-text",
+      "background": "button-primary-hover",
+      "fg_value": "#fff",
+      "bg_value": "#345d8f",
+      "ratio": 6.756,
+      "normal_text_4_5": true
+    },
+    {
+      "scope": "v10",
+      "foreground": "menu-active-text",
+      "background": "menu-active-bg",
+      "fg_value": "#285b95",
+      "bg_value": "#dfeafb",
+      "ratio": 5.727,
+      "normal_text_4_5": true
+    }
+  ]
+}

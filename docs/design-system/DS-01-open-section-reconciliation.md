@@ -57,3 +57,10 @@ Kaynak kanalı ChatGPT. 13.12.2026. Bu analiz yeni modül yerleşimi, veri sahip
 - 13 uygulamanın 39 alt bölümü ayrı incelendi; tüm eski kayıtlar korunur. Onaylı kesin yerleşim henüz doğrulanmadığından mevcut katalog kodu değişmez.
 - Claude'a EXA-58 üzerinden mevcut çalışan sürüm, yetkili tasarım kararları, sentetik ekran ve bileşen davranış kanıtı istenir. Gerçek kişisel veri, gizli değer, canlı müdahale yok.
 - Kaynak bütünlüğü kontrolü başarılı; tam metin mutabakatı, gerçek ekran ve PR kabulü açık. 2/6 kesin kabul maddesi korunur. Bu analizde yeni görev, yeni kullanıcı kararı, kod/menü/renk değişikliği yok.
+
+
+## 14.12.2026 — Claude kapanış devri (Linear EXA-58)
+
+[Karar mutabakatı ve çalışan sürüm kanıtı](https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439): 13 uygulama / 39 alt bölüm incelemesi tamamlandı. MOD-05.01 ve MOD-09.01 için 6 alt bölümün kesin kararları raporlandı; 33 alt bölümün veri sahipliği/yerleşim kararı açık. A-39/A-10: İSG → İdari İşler kesin grup düzeltmesi, henüz uygulanmadı. Eğitim ve Yetkinlik Yönetimi: A-30/A-36/A-37/A-41. A-10 yetki/menü grubu bilgisi veri sahipliği kararı değildir. JSON'da her satır için Claude inceleme sonucu ve kaynak ayrı tutulur. Yeni karar veya katalog taşıma yapılmadı.
+
+[Canlı dosya SHA256 kontrolü](https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-4d035a9a-e01f-44ab-b394-11a28b12e967): Claude raporuna göre 21/21 OK, 0 FAILED; canlı 1.4.0, ac056cd569c75b6c9f71daf2528b782a12e349bb. PR36 tabanının UI dosyaları aynı; bu kanıt PR36 aday değişikliklerinin canlıya uygulandığı anlamına gelmez. KAR-003: yönetim ve personel ekranlarında sabit üst/sol menü eksik; V10 ui-kit yüklemiyor. KAR-004: tam sayfa form/grup başlığı açık. Gerçek ekran kanıtı ve kullanıcı geri bildirimi Claude raporunda; görsel dosya eki yok. Bu oturumda asıl dört ortak Linear belgesinin tam metni erişilemedi; kaynak kararları Claude teslimi üzerinden kayda alındı.

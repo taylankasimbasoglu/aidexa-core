@@ -78,15 +78,20 @@ function closePanels(){editing=null;for(const id of ['editor','panel']){$(id).hi
 function labelled(text,control){const l=e('label');l.append(document.createTextNode(text),control);return l}
 function input(name,type,val,req){const x=e('input');x.name=name;x.id=name;x.type=type;x.value=val??'';x.required=!!req;return x}
 
-function itemRow(it){
+// Keep the existing release server contract: VERSION_RE, MAX_ITEMS, future ISO timestamp.
+const MAX_ITEMS=40;
+const validReleaseVersion=v=>/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(v.trim());
+const localMinute=d=>{const p=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const nextMinute=now=>new Date((Math.floor(now/60000)+1)*60000);
+function itemRow(it,onChange){
  const row=e('div','','row');row.dataset.row='1';
- const kind=e('select');kind.name='kind';for(const k of meta.kinds)kind.append(new Option(k.title,k.key));kind.value=it.kind||'yeni';
- const mod=e('select');mod.name='module';
+ const kind=e('select');kind.name='kind';kind.required=true;for(const k of meta.kinds)kind.append(new Option(k.title,k.key));kind.value=it.kind||'yeni';
+ const mod=e('select');mod.name='module';mod.required=true;
  const seen=new Map();
  for(const o of meta.modules){let g=o.group?seen.get(o.group):null;if(o.group&&!g){g=e('optgroup');g.label=o.group;seen.set(o.group,g);mod.append(g)}(g||mod).append(new Option(o.title,o.key))}
  mod.value=it.module||'genel';
  const txt=e('textarea');txt.name='text';txt.maxLength=500;txt.required=true;txt.value=it.text||'';
- const rm=e('button','Kaldır');rm.type='button';rm.onclick=()=>{if(document.querySelectorAll('#editor [data-row]').length>1)row.remove();else notice('En az bir madde gerekli.')};
+ const rm=e('button','Kaldır');rm.type='button';rm.onclick=()=>{if(document.querySelectorAll('#editor [data-row]').length>1){row.remove();onChange()}else notice('En az bir madde gerekli.')};
  row.append(labelled('Tür',kind),labelled('Modül',mod),labelled('Açıklama',txt),rm);return row;
 }
 function openEditor(n){
@@ -95,20 +100,23 @@ function openEditor(n){
  const f=$('editor');f.hidden=false;
  f.append(e('h2',n?'Notu düzenle':'Yeni not'));
  const form=e('form');
- const ver=input('appVersion','text',n?n.app_version:meta.running,true);ver.maxLength=64;
- const useRun=e('button','Çalışan sürümü kullan');useRun.type='button';useRun.disabled=!meta.running;useRun.onclick=()=>{ver.value=meta.running};
+ const ver=input('appVersion','text',n?n.app_version:meta.running,true);ver.maxLength=64;const syncVersion=()=>ver.setCustomValidity(!ver.value||validReleaseVersion(ver.value)?'':'Sürüm harf veya rakamla başlamalı; yalnız harf, rakam, nokta, tire ve alt çizgi içerebilir.');ver.addEventListener('input',syncVersion);syncVersion();
+ const useRun=e('button','Çalışan sürümü kullan');useRun.type='button';useRun.disabled=!meta.running;useRun.onclick=()=>{ver.value=meta.running;syncVersion()};
  const line=e('div','','inline');line.append(labelled('Sürüm',ver),useRun);
  const title=input('title','text',n?n.title:'',true);title.maxLength=200;
  const list=e('div');list.id='itemList';
- for(const it of (n?n.items:[{}]))list.append(itemRow(it));
- const addb=e('button','Madde ekle');addb.type='button';addb.dataset.ui='add';addb.onclick=()=>list.append(itemRow({}));
+ const addb=e('button','Madde ekle');addb.type='button';addb.dataset.ui='add';
+ const count=e('p','','muted');count.setAttribute('role','status');const syncItems=()=>{const n=list.querySelectorAll('[data-row]').length;count.textContent=n+' / '+MAX_ITEMS+' madde';addb.disabled=n>=MAX_ITEMS};
+ for(const it of (n?n.items:[{}]))list.append(itemRow(it,syncItems));
+ addb.onclick=()=>{if(list.querySelectorAll('[data-row]').length<MAX_ITEMS){list.append(itemRow({},syncItems));syncItems()}};syncItems();
  const save=e('button','Kaydet');save.type='submit';save.className='primary';
  const cancel=e('button','Vazgeç');cancel.type='button';cancel.onclick=closePanels;
  const acts=e('div','','formactions');acts.append(save,cancel);
- form.append(line,labelled('Başlık',title),e('h3','Maddeler'),list,addb,acts);
+ form.append(line,labelled('Başlık',title),e('h3','Maddeler'),list,count,addb,acts);
  form.onsubmit=ev=>{ev.preventDefault();
   const items=[...list.querySelectorAll('[data-row]')].map(r=>({kind:r.querySelector('[name=kind]').value,module:r.querySelector('[name=module]').value,text:r.querySelector('[name=text]').value}));
-  run(()=>req(root+'/admin/releases/'+editing.id,'PUT',{appVersion:ver.value,title:title.value,items,version:editing.version}),'Kaydedildi.');
+  if(!validReleaseVersion(ver.value)){syncVersion();ver.reportValidity();return}if(items.length<1||items.length>MAX_ITEMS){notice('En az bir, en fazla 40 madde girilmeli.');return}
+  run(()=>req(root+'/admin/releases/'+editing.id,'PUT',{appVersion:ver.value.trim(),title:title.value,items,version:editing.version}),'Kaydedildi.');
  };
  f.append(form);ver.focus();
 }
@@ -124,9 +132,9 @@ function askPublishNow(n){
 }
 function askSchedule(n){
  const at=input('publishAt','datetime-local','',true);
- const d=new Date(Date.now()+3600000);d.setMinutes(0,0,0);const p=x=>String(x).padStart(2,'0');at.min=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());
+ at.min=localMinute(nextMinute(Date.now()));
  const l=labelled('Yayın zamanı',at);
- confirmPanel('Sonra yayınla','Seçtiğiniz zaman geldiğinde not kendiliğinden yayınlanır. Yayınlamak yalnız duyurur; hiçbir güncellemeyi kurmaz.','Zamanla',()=>{
+ confirmPanel('Sonra yayınla','Seçtiğiniz zaman tarayıcınızın yerel saat dilimine göre değerlendirilir. Liste Türkiye saatiyle gösterilir. Zaman geldiğinde not kendiliğinden yayınlanır. Yayınlamak yalnız duyurur; hiçbir güncellemeyi kurmaz.','Zamanla',()=>{
   if(!at.value){notice('Yayın zamanı seçin.');return}
   const t=new Date(at.value);if(Number.isNaN(t.getTime())||t.getTime()<=Date.now()){notice('Yayın zamanı gelecekte olmalı.');return}
   run(()=>req(root+'/admin/releases/'+n.id+'/publish','POST',{mode:'schedule',at:t.toISOString(),version:n.version}),'Yayın zamanlandı.');

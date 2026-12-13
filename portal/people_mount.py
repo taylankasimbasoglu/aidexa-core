@@ -37,6 +37,10 @@ def mount_people(app,environ,*,directory=None):
     import envconfig
     from aidexa_people.api import register
     from aidexa_people.db import Store
-    register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory))
+    try:
+        from portal_backend import CATALOG
+    except Exception:
+        CATALOG=None
+    register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory),catalog=CATALOG)
     app.config['POST_LOGIN_LANDING']=LANDING
     return True

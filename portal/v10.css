@@ -28,3 +28,6 @@ a.navbutton{text-decoration:none}
 .btn.btn-edit svg,.btn.btn-edit .icon{color:#3e6fa9;stroke:currentColor}
 .btn.btn-add:focus-visible,.btn.btn-edit:focus-visible{outline:3px solid #8ab4ec;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.btn.btn-add,.btn.btn-edit,.btn.btn-primary{transition:none}}
+
+/* A-33: Yenilikler okunmamis noktasi (bellcount ile ayni renk) */
+.navbutton.hasdot{position:relative}.navdot{width:8px;height:8px;border-radius:50%;background:#9b5465;flex:none}.navdot[hidden]{display:none}.collapsed .navdot{position:absolute;top:8px;right:8px}.mobileExpanded.collapsed .navdot{position:static}

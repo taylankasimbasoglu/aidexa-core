@@ -281,6 +281,15 @@ H['home-news']={
  'Metnin paylaşımına onay veriyorum. İlgili diğer kişilerin gerekli izinleri vardır.':T('Haber İK onayına gönderilmeden önce metnin paylaşımını ve ilgili kişilerin izinlerini onaylamanız gerekir.',null,true)
 };
 
+H.releases={
+ appVersion:T('Notun hangi uygulama sürümü için olduğu. Güncelleme kutusu yalnız çalışan sürüm bu sürümle aynıysa gösterilir. “Çalışan sürümü kullan” düğmesi şu an çalışan sürümü getirir.','2a7075e',true),
+ title:T('Notun kısa başlığı. En fazla 200 karakter. Kullanıcılar bu başlığı Yenilikler listesinde görür.','Personel ve ortak ekran yenilikleri',true),
+ kind:T('Maddenin türü: Yeni (yeni özellik), Güncellendi (var olan özellikte değişiklik) veya Düzeltildi (giderilen hata).',null,true),
+ module:T('Maddeyi kimlerin göreceğini belirler. “Genel” herkese görünür; bir modül veya uygulama seçerseniz yalnız o alana erişimi olanlar görür. Yöneticiler tüm maddeleri görür.',null,true),
+ text:T('Maddenin sade Türkçe açıklaması. En fazla 500 karakter. Teknik terim kullanmadan, kullanıcının ne değiştiğini anlayacağı şekilde yazın.','Form alanlarının yanındaki “?” düğmesi yardım gösterir.',true),
+ publishAt:T('Notun kendiliğinden yayınlanacağı tarih ve saat (gelecekte olmalı). Zaman geldiğinde not duyurulur; yayınlamak hiçbir güncellemeyi kurmaz.',null,true)
+};
+
 // Portal yönetim merkezi
 H['portal-user']={
  username:T('Kullanıcının giriş adı. Oluşturulduktan sonra değiştirilemez. En fazla 254 karakter.','ayse.yilmaz',true),

@@ -18,7 +18,7 @@ def a16_toggle(p):
 def a20_menu_bottom(p):
     # A-20: V8 menusunde Ayarlar altta (profil blogunun ustunde); ust ogeler Benim Sayfam, Calisma Sayfam, Bildirimler.
     box=lambda sel:p.locator(sel).bounding_box()
-    assert p.eval_on_selector_all('#mainNav nav .navItem','bs=>bs.map(b=>b.getAttribute("aria-label"))')==['Benim Sayfam','Çalışma Sayfam','Bildirimler']
+    assert p.eval_on_selector_all('#mainNav nav .navItem','bs=>bs.map(b=>b.getAttribute("aria-label"))')==['Benim Sayfam','Çalışma Sayfam','Bildirimler','Yenilikler']
     assert p.eval_on_selector_all('#mainNav .navBottom .navItem','bs=>bs.map(b=>b.getAttribute("aria-label"))')==['Ayarlar'] and p.locator('#mainNav nav [data-open=settings]').count()==0
     last,st,foot=box('#mainNav nav .navItem:last-child'),box('#mainNav .navBottom [data-open=settings]'),box('#mainNav .navFoot')
     assert st['y']>last['y']+last['height'] and st['y']+st['height']<=foot['y'],(last,st,foot)

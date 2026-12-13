@@ -1,0 +1,20 @@
+/* A-33: güncelleme bildirimi (sağ alt; V10 #notice ile aynı konum). V10 mavisi #3c6da8. */
+.un-box{position:fixed;right:20px;bottom:18px;z-index:1990;width:min(360px,calc(100vw - 40px));box-sizing:border-box;background:#fff;color:#243348;border:1px solid #dfe5ec;border-left:4px solid #3c6da8;border-radius:10px;box-shadow:0 8px 28px #1a263733;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.un-box .un-title{margin:0 0 2px;font-size:15px;font-weight:700;color:#243348}
+.un-box .un-sub{margin:0 0 8px;color:#68768a;font-size:13px}
+.un-box .un-list{margin:0 0 6px;padding-left:18px}
+.un-box .un-list li{margin:0 0 4px}
+.un-box .un-kind{font-size:11px;font-weight:700;border-radius:10px;padding:1px 7px;background:#e7eff9;color:#285b95}
+.un-box .un-guncellendi{background:#f3ecdd;color:#8a5d13}
+.un-box .un-duzeltildi{background:#e6f2ea;color:#2c6a43}
+.un-box .un-more{margin:0 0 6px;color:#68768a;font-size:12px}
+.un-box .un-warn{margin:6px 0;padding:8px 10px;background:#fbf1f3;border:1px solid #e6c4cc;border-radius:7px;color:#7d3446;font-size:13px}
+.un-box .un-warn[hidden],.un-box [hidden]{display:none}
+.un-box .un-link{display:inline-block;margin:2px 0 10px;color:#3c6da8;text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.un-box .un-link:focus-visible,.un-box .un-btn:focus-visible{outline:3px solid #8ab4ec;outline-offset:2px}
+.un-box .un-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.un-box .un-btn{border:1px solid #cbd4de;border-radius:7px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:#34475d;white-space:nowrap}
+.un-box .un-btn:hover:not(:disabled){background:#f0f5fc;border-color:#7a9ac2}
+.un-box .un-primary{background:#3c6da8;border-color:#3c6da8;color:#fff}
+.un-box .un-primary:hover:not(:disabled){background:#345d8f;border-color:#345d8f}
+.un-box .un-btn:disabled{opacity:.6;cursor:not-allowed}

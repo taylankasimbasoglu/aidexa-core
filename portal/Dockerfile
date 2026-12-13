@@ -8,6 +8,10 @@ COPY --chmod=644 portal/app.py portal/portal_backend.py portal/security.py porta
 COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
+# A-33: calisan surum (Yenilikler guncelleme bildirimi). Derleme argumani verilirse o (orn. commit sha7); verilmezse
+# derlenen dosyalardan turetilen 'yapi-<7 hane>' parmak izi yazilir. Calisma aninda AIDEXA_APP_VERSION ortam degiskeni oncelikli.
+ARG AIDEXA_VERSION=
+RUN v="${AIDEXA_VERSION}"; if [ -z "$v" ]; then v="yapi-$(find /app -type f ! -name dependencies.lock ! -name VERSION -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-7)"; fi; printf '%s' "$v" > /app/VERSION && chmod 644 /app/VERSION
 EXPOSE 8080/tcp
 USER 10001:10001
 CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "4", "--timeout", "40", "--worker-tmp-dir", "/tmp", "wsgi_secure:app"]

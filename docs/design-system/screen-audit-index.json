@@ -10,7 +10,8 @@
     "event_markers": 163,
     "candidate_test_screens": 12,
     "inspected_test_files": 5,
-    "test_definitions": 0
+    "test_definitions": 0,
+    "direct_browser_scripts": 5
   },
   "counts": {
     "button": {
@@ -237,36 +238,67 @@
       "sha": "c6c87cf7fa504f96757601783db52c79d216870a",
       "definitions": [],
       "asserts": 48,
-      "status": "source_only_not_run"
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
     },
     {
       "path": "tests/test_searchable_select_browser.py",
       "sha": "896417623a16810c96aca62b69ef4aa593efe7eb",
       "definitions": [],
       "asserts": 38,
-      "status": "source_only_not_run"
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
     },
     {
       "path": "tests/test_field_help_coverage_browser.py",
       "sha": "4ac5bc885e22f49347a715724f5869951fed9067",
       "definitions": [],
       "asserts": 5,
-      "status": "source_only_not_run"
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
     },
     {
       "path": "tests/test_portal_v10_browser.py",
       "sha": "a8bb5cb65d9e106b632ad7f992f6e9c96854ff62",
       "definitions": [],
       "asserts": 142,
-      "status": "source_only_not_run"
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
     },
     {
       "path": "tests/test_live_home_browser.py",
       "sha": "e04ae2d8095d701c9b4a08e6344cc0146aad9ba4",
       "definitions": [],
       "asserts": 20,
-      "status": "source_only_not_run"
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
     }
   ],
-  "status": "source_only"
+  "status": "source_only",
+  "literal_id_review": [
+    {
+      "screen": "aidexa_people/static/releases.html",
+      "id": "back",
+      "source_evidence": "native href=/panel/people-v1/me/home-ui",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/training.html",
+      "id": "back",
+      "source_evidence": "native href=/panel/people-v1/admin/ui",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "portal/index.html",
+      "id": "globalSearch",
+      "source_evidence": "data-action=search; searchModal and delegated action handling in portal/portal.js",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "portal/index.html",
+      "id": "profileBtn",
+      "source_evidence": "data-profile; profileButtons selected by attribute in portal/portal.js",
+      "status": "source_binding_identified_runtime_not_verified"
+    }
+  ]
 }

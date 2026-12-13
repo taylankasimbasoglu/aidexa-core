@@ -117,6 +117,7 @@ def run(browser):
     p.locator('form[data-help-form=person] button[type=submit]').click()
     expect(p.locator('#notice')).to_contain_text('Kayıt sunucuda güncellendi')
     assert p.evaluate('writes.at(-1)')=={'path':'/admin/people/p2','method':'PUT','body':{'registryNo':None,'first':'Yeni','last':'Personel','title':'','titleIds':[],'unitId':None,'start':None,'type':'review','active':True,'version':None},'csrf':'synthetic-csrf'}
+    expect(field(p,'person','first')).to_have_value('')
     p.get_by_role('button',name='Düzenle',exact=True).click()
     expect(field(p,'person','type')).to_be_disabled()
     p.evaluate('writes.length=0')
@@ -173,6 +174,7 @@ def run(browser):
     p.get_by_role('button',name='Ayrıntı').click()
     field(p,'leave-decision','action').select_option('reject')
     p.locator('form[data-help-form=leave-decision] button[type=submit]').click()
+    expect(p.locator('form[data-help-form=leave-decision]')).to_have_count(0)
     expect(p.locator('#notice')).to_contain_text('Kayıt sunucuda güncellendi')
     assert p.evaluate('writes.at(-1)')=={'path':'/admin/leave-requests/p1/r1','method':'PATCH',
       'body':{'version':4,'action':'reject'},'csrf':'synthetic-csrf'}

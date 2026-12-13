@@ -169,7 +169,7 @@ def test_admin_page(b):
     add=p.get_by_role('button',name='Madde ekle');p.evaluate("()=>{const b=[...document.querySelectorAll('#editor button')].find(e=>e.textContent.trim()==='Madde ekle');for(let i=0;i<41;i++)b.click()}")
     assert p.locator('#editor [data-row]').count()==40 and add.is_disabled() and '40 / 40 madde' in ed.inner_text()
     p.locator('#editor [data-row]').last.get_by_role('button',name='Kaldır').click();assert p.locator('#editor [data-row]').count()==39 and add.is_enabled()
-    p.evaluate("()=>{while(document.querySelectorAll('#editor [data-row]').length>1)document.querySelector('#editor [data-row]:last-child button:last-child').click()}")
+    p.evaluate("()=>{while(document.querySelectorAll('#editor [data-row]').length>1)document.querySelector('#editor [data-row]:last-child > button').click()}")
     assert p.locator('#editor [data-row]').count()==1
     p.get_by_label('Başlık', exact=True).fill('Yeni yenilik'); p.locator('#editor [name=text]').first.fill('İlk madde'); p.get_by_role('button', name='Madde ekle').click(); assert p.locator('#editor [data-row]').count() == 2
     row2 = p.locator('#editor [data-row]').nth(1); row2.locator('[name=kind]').select_option('duzeltildi'); row2.locator('[name=module]').select_option('app1'); row2.locator('[name=text]').fill('İkinci madde')

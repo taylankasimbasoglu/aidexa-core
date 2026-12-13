@@ -9,7 +9,7 @@
     "date": "2026-10-04",
     "scope": "current reference file, later Linear decisions need reconciliation"
   },
-  "status": "analysis_not_approved",
+  "status": "claude_review_complete_ownership_pending",
   "source_revalidation": {
     "tree_entries": 563,
     "tree_truncated": false,
@@ -33,7 +33,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Hibe çağrısı işlevi A–E envanterinde yok.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-01.01",
@@ -51,7 +57,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Fon fırsatı bağımsız araştırma işlevi.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-01.01",
@@ -68,7 +80,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Kurumsal iş birliği araştırması için yerleşim onayı gerekli.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-01.02",
@@ -86,7 +104,13 @@
       "owner_candidate": "Belirlenmedi; A01 tüketici adayı",
       "evidence_or_gap": "Dış fırsat taraması kurum içi eğitimle özdeş değildir.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-01.02",
@@ -104,7 +128,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Dış tatbikat arama işlevi açıkça listelenmemiş.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-01.02",
@@ -122,7 +152,13 @@
       "owner_candidate": "A01 ilişki adayı; sahiplik belirsiz",
       "evidence_or_gap": "Kapasite geliştirme programı dış araştırmadan ayrıştırılmalı.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-02.01",
@@ -139,7 +175,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Öneri yönetimi üst envanterde yok.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-02.01",
@@ -157,7 +199,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Proje yaşam döngüsü üst envanterde yok.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-02.01",
@@ -174,7 +222,13 @@
       "owner_candidate": "Belirlenmedi; D03 teknik tüketim adayı",
       "evidence_or_gap": "İş şablonları belge servisinden ayrı. EXA-37 teknik kabiliyet; iş sahipliği kanıtı değil.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.01",
@@ -193,7 +247,13 @@
       "owner_candidate": "A02",
       "evidence_or_gap": "İhtiyaç ve Talep Yönetimi; fert ölçüsü sahipliği ayrıca doğrulanmalı.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.01",
@@ -210,7 +270,13 @@
       "owner_candidate": "A02; B02/C03 ilişkisi aday",
       "evidence_or_gap": "Talep iş kaydı A02; form motoru C03, randevu B02 ayrı. Form/teslimat sözleşmesi açık.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.01",
@@ -228,7 +294,13 @@
       "owner_candidate": "A03; B02 ilişkisi aday",
       "evidence_or_gap": "Sevkiyat/Teslimat, mağaza ve randevu noktasının veri sahibi doğrulanmalı.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.02",
@@ -246,7 +318,13 @@
       "owner_candidate": "A03",
       "evidence_or_gap": "Giyim Mağazası Yönetimi; hedef sahibi aday.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.02",
@@ -263,7 +341,13 @@
       "owner_candidate": "A03; C04 tüketimi",
       "evidence_or_gap": "Teslim gerçekleşmesi lojistik kaynak verisine dayanır.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-04.02",
@@ -281,7 +365,13 @@
       "owner_candidate": "C04; A03 kaynak",
       "evidence_or_gap": "EXA-50 ortak KPI sözleşmesi; hedef/gerçekleşme hesabı onayı açık.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.01",
@@ -298,8 +388,19 @@
       "publication": "unpublished",
       "owner_candidate": "A06; A01 personel ilişkisi",
       "evidence_or_gap": "Operasyon riski A06 aday; A-48 ayrı İSG tasarım ve İK personel verisi, EXA-49 sahiplik ayrımı.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §2",
+          "A-44"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.01",
@@ -316,8 +417,19 @@
       "publication": "unpublished",
       "owner_candidate": "A01/A06",
       "evidence_or_gap": "İSG kaydının türüne göre veri sahibi; EXA-54 sağlık ve Filo sınırları; A-48.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §4,5,7,8,11",
+          "A-48 (kanal teyidi açık)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.01",
@@ -333,8 +445,20 @@
       "publication": "unpublished",
       "owner_candidate": "A06",
       "evidence_or_gap": "Ekipman ve periyodik kontrol; sağlık uygunluğu ile karıştırılmaz.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §9",
+          "A-45",
+          "A-44"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.02",
@@ -352,7 +476,16 @@
       "owner_candidate": "Belirlenmedi; EXA-41",
       "evidence_or_gap": "Veri envanteri ve saklama kapsamı doğrulandı, kullanıcıya dönük modül yerleşimi yok.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.02",
@@ -369,7 +502,16 @@
       "owner_candidate": "Belirlenmedi; EXA-41/52",
       "evidence_or_gap": "Kurum geneli uyum ve personel uyum kapsamı ayrı; A01 sadece personel alt kapsamı.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.02",
@@ -387,7 +529,16 @@
       "owner_candidate": "Belirlenmedi; EXA-41",
       "evidence_or_gap": "İlgili kişi başvurusu görevde açık, UI sahipliği belirtilmemiş.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.03",
@@ -404,7 +555,15 @@
       "owner_candidate": "Belirlenmedi; D01 teknik ilişki adayı",
       "evidence_or_gap": "Kurumsal süreç yönetimi, otomasyon motoruyla özdeş değil.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat/politika)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.03",
@@ -421,7 +580,15 @@
       "owner_candidate": "Belirlenmedi; D03 teknik ilişki adayı",
       "evidence_or_gap": "Kalite dokümanlarının kullanıcı işlevi; EXA-37 teknik dosya yeteneği.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat/politika)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.03",
@@ -438,7 +605,16 @@
       "owner_candidate": "Belirlenmedi; EXA-49",
       "evidence_or_gap": "Denetim/bulgu/DÖF kapsamı mevcut görevde var, kalite sistemi yerleşimi yok.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-39",
+          "A-46"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.04",
@@ -456,7 +632,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Kurum geneli kayıt, personel geri bildirim ekranıyla özdeş değil.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.04",
@@ -473,7 +655,13 @@
       "owner_candidate": "Belirlenmedi; C03 ilişkisi",
       "evidence_or_gap": "Anket motoru C03, memnuniyet işlevi ayrı sahiplik gerektirir.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-05.04",
@@ -491,7 +679,15 @@
       "owner_candidate": "Belirlenmedi; EXA-49 ilişkisi aday",
       "evidence_or_gap": "İyileştirme takibi DÖF ile ilişkilendirilebilir, iş sahibi henüz kesin değil.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-39 (yalnız İSG)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-06.04",
@@ -509,7 +705,13 @@
       "owner_candidate": "Belirlenmedi; D03 teknik ilişki",
       "evidence_or_gap": "Kullanıcı doküman yönetimi D03 teknik servisinden ayrı. EXA-37.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-06.04",
@@ -526,7 +728,15 @@
       "owner_candidate": "D03 teknik kabiliyet",
       "evidence_or_gap": "Versiyonlama envanterde açık ve EXA-37 ile destekli; kullanıcı ekranı sahipliği açık.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-06.04",
@@ -544,7 +754,15 @@
       "owner_candidate": "B01/D01 ilişki adayı",
       "evidence_or_gap": "Belge onayı ile talimat tebliği aynı işlem değil; kapsam doğrulanmalı.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-42 §3 (ortak motor)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-08.01",
@@ -562,7 +780,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Afet hazırlığı üst envanterde ayrı işlev değil.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-08.01",
@@ -580,7 +804,13 @@
       "owner_candidate": "Belirlenmedi",
       "evidence_or_gap": "Afet koordinasyonu yerleşimi kararı açık.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-08.01",
@@ -598,7 +828,13 @@
       "owner_candidate": "Belirlenmedi; A03/A06 tüketim ilişkisi aday",
       "evidence_or_gap": "Kaynak planı lojistik/idari veriden yararlanabilir, iş sahibi belirlenmedi.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-09.01",
@@ -615,8 +851,20 @@
       "publication": "unpublished",
       "owner_candidate": "A01",
       "evidence_or_gap": "Kurumsal Eğitim Yönetimi açık; daha geniş akademi işlevi doğrulanmalı.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-30",
+          "A-37",
+          "A-41"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-09.01",
@@ -632,8 +880,19 @@
       "publication": "unpublished",
       "owner_candidate": "A01 aday",
       "evidence_or_gap": "Yetkinlik akademisi geniş kapsamı A01 üst envanterde açıkça belirtilmemiş.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-30",
+          "A-36"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-09.01",
@@ -649,8 +908,18 @@
       "publication": "unpublished",
       "owner_candidate": "A01",
       "evidence_or_gap": "Kurumsal eğitim katılımı ilişkili; katılım kuralı ayrı.",
-      "approval": "pending",
-      "runtime": "not_verified"
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-37"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-10.03",
@@ -668,7 +937,13 @@
       "owner_candidate": "A04 aday",
       "evidence_or_gap": "Mali İşler açık; fatura işlevi ayrıca tanımlanmamış.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-10.03",
@@ -686,7 +961,13 @@
       "owner_candidate": "A04 aday",
       "evidence_or_gap": "Ödeme planı mali işlevle ilişkili; yetkili karar eksik.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     },
     {
       "legacy_code": "MOD-10.03",
@@ -703,7 +984,28 @@
       "owner_candidate": "A04 aday",
       "evidence_or_gap": "Ödeme takibi iş sahibi aday; ödeme ve yetki sözleşmesi açık.",
       "approval": "pending",
-      "runtime": "not_verified"
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      }
     }
-  ]
+  ],
+  "claude_reconciliation": {
+    "reviewed_rows": 39,
+    "confirmed_rows": 6,
+    "open_ownership_rows": 33,
+    "reviewed_applications": 13,
+    "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+    "group_correction": {
+      "code": "MOD-05.01",
+      "from": "Kurumsal Uyum, Kalite ve Denetim",
+      "to": "İdari İşler",
+      "decision": "A-39 / A-10",
+      "status": "confirmed_decision_reported_not_implemented"
+    },
+    "note": "Mevcut katalog ve runtime değiştirilmedi; 33 açık sahiplik kararı korunur."
+  }
 }

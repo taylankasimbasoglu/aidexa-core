@@ -30,7 +30,7 @@ git checkout -q main && git merge -q --ff-only origin/main || { log "HATA: ff-on
 grep -q 'AIDEXA_ADMIN_ENABLED: "true"' "$COMPOSE" && { log "HATA: AIDEXA_ADMIN_ENABLED \"true\"; once \"0\" veya \"1\" yapilmali"; exit 1; }
 
 log "BASLADI ${UZAK:0:7} (calisan: $CALISAN)"
-if ! docker build -q -f portal/Dockerfile -t "$HEDEF" --label org.opencontainers.image.revision="$UZAK" . >/dev/null 2>>"$LOG"; then
+if ! docker build -q -f portal/Dockerfile --build-arg AIDEXA_VERSION="${UZAK:0:7}" -t "$HEDEF" --label org.opencontainers.image.revision="$UZAK" . >/dev/null 2>>"$LOG"; then
   log "HATA: imaj derlenemedi ${UZAK:0:7}"; exit 1
 fi
 B="$YEDEK/test-portal-compose.yaml.bak-$(date +%Y%m%d-%H%M%S)"; cp -p "$COMPOSE" "$B"

@@ -3,3 +3,27 @@
 textarea{font:inherit;width:100%;border:1px solid #cbd4de;border-radius:7px;padding:10px;resize:vertical;background:#fbfcfd;color:#25384d}.actions button{padding:6px 9px}td p{margin:6px 0;font-size:13px}
 input[type=hidden]{display:none}select:disabled{opacity:.6;cursor:not-allowed}.error{color:#9b4355}
 .tree{list-style:none;margin:0;padding:0}.tree .tree{padding-left:22px;margin:4px 0 0 6px;border-left:1px solid #e1e5eb}.tree li{padding:5px 0}.func{color:#36577c;font-weight:600}
+.org-scroll{overflow-x:auto;padding-bottom:8px}
+.org-children{list-style:none;margin:20px 0 0;padding:0;display:flex;justify-content:center;position:relative}
+.org-children:not(.org-top)::before{content:'';position:absolute;top:-20px;left:50%;height:20px;border-left:1px solid #aab4c2}
+.org-top{margin:0;min-width:max-content}
+.org-li{position:relative;display:flex;flex-direction:column;align-items:center;padding:20px 10px 0}
+.org-top>.org-li{padding-top:0}
+.org-li::before,.org-li::after{content:'';position:absolute;top:0;width:50%;height:20px;border-top:1px solid #aab4c2}
+.org-li::before{right:50%}
+.org-li::after{left:50%;border-left:1px solid #aab4c2}
+.org-top>.org-li::before,.org-top>.org-li::after,.org-li:only-child::before,.org-li:only-child::after{display:none}
+.org-li:first-child::before{border-top:0}
+.org-li:last-child::after{border-top:0}
+.org-box{width:230px;box-sizing:border-box;border:1px solid;border-radius:6px;padding:8px 10px;font-size:13px;color:#1f2d3d;text-align:left;background:#fff}
+.org-box .org-title{font-size:14px}
+.org-meta{color:#5a6777;font-size:12px;margin-top:2px}
+.org-members{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.org-member{background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.08);border-radius:4px;padding:4px 6px;font-size:12px}
+.org-root{background:#fff;border-color:#8c98a8}
+.org-c0{background:#e6e8fb;border-color:#6b72d4}
+.org-c1{background:#fde4ea;border-color:#d4577a}
+.org-c2{background:#ddf5ef;border-color:#2a9f86}
+.org-c3{background:#fcefd8;border-color:#c98a1c}
+.org-c4{background:#efe6fb;border-color:#8a55c9}
+.org-c5{background:#e4f3dd;border-color:#4d9a38}

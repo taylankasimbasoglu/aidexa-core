@@ -24,7 +24,7 @@
 | portal.html | 1 | 0 | 1/0 | 0/0 | 0/0 | 0/0 | 0/0 | 0 | 0/0 | 0 |
 
 ## Kalan kanıtlar
-- 4 id için ana JS sabit dize referansı görülmedi; bağlantı, ortak/delege olay, dinamik selector veya sunucu davranışı incelenmeli. Hata olarak sayılmadı.
+- 4 id için ana JS sabit dize referansı görülmedi; ikinci incelemede kaynak bağlantıları belirlendi: releases/training back normal href; portal globalSearch data-action=search; profileBtn data-profile. Dinamik çalışma henüz doğrulanmadı; bu dört kayıt eksik işlev olarak sınıflandırılmaz.
   - aidexa_people/static/releases.html: back
   - aidexa_people/static/training.html: back
   - portal/index.html: globalSearch, profileBtn
@@ -32,7 +32,7 @@
   - aidexa_people/static/retention.html
   - aidexa_people/static/self-leave.html
   - portal/portal.html
-- 5 mevcut test dosyası tam kaynak okundu; 0 test tanımı bulundu, hiçbiri bu turda çalıştırılmadı.
+- 5 mevcut test dosyası tam kaynak okundu. Bunlar pytest test_* fonksiyonu değil, main() üzerinden doğrudan çalışan Playwright betikleridir. Hiçbiri bu turda çalıştırılmadı.
   - tests/test_ui_standard_browser.py: 0 tanım, 48 assert işareti.
   - tests/test_searchable_select_browser.py: 0 tanım, 38 assert işareti.
   - tests/test_field_help_coverage_browser.py: 0 tanım, 5 assert işareti.

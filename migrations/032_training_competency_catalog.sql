@@ -479,6 +479,10 @@ FROM (VALUES
  ('Vizyon Oluşturma','Yönetsel ve Liderlik')
 ) AS v(name,grp) ON CONFLICT (name_key) DO NOTHING;
 
+-- "Aktarılan" grubu her zaman bulunur (uygulama, katalogda olmayan eski basliklari buraya ekler; calisma rolu grup yazamaz). Bos iken ekranlarda gorunmez.
+INSERT INTO aidexa_people.training_groups(id,name,name_key,sort_order) VALUES(gen_random_uuid(),'Aktarılan',translate('Aktarılan','ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ','abcçdefgğhıijklmnoöpqrsştuüvwxyz'),90) ON CONFLICT (name_key) DO NOTHING;
+INSERT INTO aidexa_people.competency_groups(id,name,name_key,sort_order) VALUES(gen_random_uuid(),'Aktarılan',translate('Aktarılan','ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ','abcçdefgğhıijklmnoöpqrsştuüvwxyz'),90) ON CONFLICT (name_key) DO NOTHING;
+
 -- Mevcut kayit basliklarini katalogla bagla: eslesen baglanir, eslesmeyen "Aktarılan" grubunda olusturulup baglanir (sayilar NOTICE olarak yazilir).
 DO $$
 DECLARE k text := 'ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ'; l text := 'abcçdefgğhıijklmnoöpqrsştuüvwxyz'; gid uuid; made integer := 0; linked integer := 0; total integer := 0;

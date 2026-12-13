@@ -1,0 +1,826 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "status": "preparatory_source_snapshot_not_runtime_approval",
+  "source_blobs": {
+    "portal/v10.css": "9a04b497aebe03bee7548c5ed0c1e196f8999c06",
+    "portal/ui.css": "62ff3d9c4db7aebb2dcfe3ae0cb6415167514888",
+    "portal/portal.css": "2bd9da484e4b72d8c70d48991603d043e0080080",
+    "portal/admin.css": "9b1e08e6e5040396a26d33545644585ad123cb15",
+    "aidexa_people/static/ui-kit.css": "08366aea8b22c2e5b106a0d59110ddde2547b508",
+    "aidexa_people/static/management.css": "e98115b8d87470d2e4a860af55ec5c1cdd893cb3"
+  },
+  "scopes": {
+    "v10": {
+      "page-bg": {
+        "value": "#f3f5f7",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--bg",
+        "occurrence": 1
+      },
+      "surface": {
+        "value": "#fff",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--card",
+        "occurrence": 1
+      },
+      "border": {
+        "value": "#dfe5ec",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--line",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#243348",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--text",
+        "occurrence": 1
+      },
+      "text-muted": {
+        "value": "#68768a",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--sub",
+        "occurrence": 1
+      },
+      "accent": {
+        "value": "#3c6da8",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--blue",
+        "occurrence": 1
+      },
+      "accent-subtle": {
+        "value": "#e7eff9",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--light",
+        "occurrence": 1
+      },
+      "accent-gold": {
+        "value": "#b77b25",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--gold",
+        "occurrence": 1
+      },
+      "sidebar-width": {
+        "value": "248px",
+        "source": "portal/v10.css",
+        "selector": ":root",
+        "property": "--nav",
+        "occurrence": 1
+      },
+      "font": {
+        "value": "13px/1.45 'Segoe UI',Arial,sans-serif",
+        "source": "portal/v10.css",
+        "selector": "body",
+        "property": "font",
+        "occurrence": 1
+      },
+      "sidebar-bg": {
+        "value": "#fff",
+        "source": "portal/v10.css",
+        "selector": ".sidebar",
+        "property": "background",
+        "occurrence": 1
+      },
+      "sidebar-collapsed-width": {
+        "value": "72px",
+        "source": "portal/v10.css",
+        "selector": ".shell.collapsed",
+        "property": "--nav",
+        "occurrence": 1
+      },
+      "sidebar-tablet-width": {
+        "value": "220px",
+        "source": "portal/v10.css",
+        "selector": ".shell",
+        "property": "--nav",
+        "occurrence": 2
+      },
+      "sidebar-mobile-width": {
+        "value": "64px",
+        "source": "portal/v10.css",
+        "selector": ".shell",
+        "property": "--nav",
+        "occurrence": 3
+      },
+      "sidebar-mobile-expanded-width": {
+        "value": "218px",
+        "source": "portal/v10.css",
+        "selector": ".shell.mobileExpanded",
+        "property": "--nav",
+        "occurrence": 1
+      },
+      "menu-active-bg": {
+        "value": "#dfeafb",
+        "source": "portal/v10.css",
+        "selector": ".navbutton.active,.appbutton.active",
+        "property": "background",
+        "occurrence": 1
+      },
+      "menu-active-text": {
+        "value": "#285b95",
+        "source": "portal/v10.css",
+        "selector": ".navbutton.active,.appbutton.active",
+        "property": "color",
+        "occurrence": 1
+      },
+      "topbar-height": {
+        "value": "58px",
+        "source": "portal/v10.css",
+        "selector": ".topbar",
+        "property": "height",
+        "occurrence": 1
+      },
+      "panel-radius": {
+        "value": "8px",
+        "source": "portal/v10.css",
+        "selector": ".panel",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "panel-shadow": {
+        "value": "0 2px 6px #293f541f",
+        "source": "portal/v10.css",
+        "selector": ".panel",
+        "property": "box-shadow",
+        "occurrence": 1
+      },
+      "flyout-radius": {
+        "value": "10px",
+        "source": "portal/v10.css",
+        "selector": ".module-flyout",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "flyout-z-index": {
+        "value": "1050",
+        "source": "portal/v10.css",
+        "selector": ".module-flyout",
+        "property": "z-index",
+        "occurrence": 1
+      }
+    },
+    "portal-blue": {
+      "page-bg": {
+        "value": "#dcebf9",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--bg",
+        "occurrence": 1
+      },
+      "surface": {
+        "value": "#f2f8ff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--surface",
+        "occurrence": 1
+      },
+      "sidebar-bg": {
+        "value": "#092748",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--side",
+        "occurrence": 1
+      },
+      "sidebar-gradient-end": {
+        "value": "#12365e",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--side2",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#102038",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--ink",
+        "occurrence": 1
+      },
+      "text-muted": {
+        "value": "#526781",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--muted",
+        "occurrence": 1
+      },
+      "accent": {
+        "value": "#086bdf",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--accent",
+        "occurrence": 1
+      },
+      "accent-secondary": {
+        "value": "#139bff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--accent2",
+        "occurrence": 1
+      },
+      "border": {
+        "value": "#bcd1e6",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--line",
+        "occurrence": 1
+      },
+      "panel-shadow": {
+        "value": "0 7px 13px #183f7425,0 1px 2px #183f7420",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--shadow",
+        "occurrence": 1
+      },
+      "panel-radius": {
+        "value": "15px",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--radius",
+        "occurrence": 1
+      },
+      "card-bg": {
+        "value": "linear-gradient(145deg,#fff,#e7f2ff)",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--card",
+        "occurrence": 1
+      },
+      "focus": {
+        "value": "#087bff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--focus",
+        "occurrence": 1
+      }
+    },
+    "portal-fluent-gray": {
+      "page-bg": {
+        "value": "#e0e6ec",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--bg",
+        "occurrence": 2
+      },
+      "surface": {
+        "value": "#f7f9fc",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--surface",
+        "occurrence": 2
+      },
+      "sidebar-bg": {
+        "value": "#263241",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--side",
+        "occurrence": 2
+      },
+      "sidebar-gradient-end": {
+        "value": "#354557",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--side2",
+        "occurrence": 2
+      },
+      "text": {
+        "value": "#111827",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--ink",
+        "occurrence": 2
+      },
+      "text-muted": {
+        "value": "#4c5663",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--muted",
+        "occurrence": 2
+      },
+      "accent": {
+        "value": "#006ee8",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--accent",
+        "occurrence": 2
+      },
+      "accent-secondary": {
+        "value": "#1597ff",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--accent2",
+        "occurrence": 2
+      },
+      "border": {
+        "value": "#d0d9e3",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--line",
+        "occurrence": 2
+      },
+      "panel-shadow": {
+        "value": "0 5px 8px #263e5b29,0 1px 2px #263e5b19",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--shadow",
+        "occurrence": 2
+      },
+      "panel-radius": {
+        "value": "17px",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--radius",
+        "occurrence": 2
+      },
+      "card-bg": {
+        "value": "linear-gradient(145deg,#fbfdff 8%,#e6ecf3 100%)",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=slate]",
+        "property": "--card",
+        "occurrence": 2
+      },
+      "focus": {
+        "value": "#087bff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--focus",
+        "occurrence": 1
+      }
+    },
+    "portal-night": {
+      "page-bg": {
+        "value": "#07182a",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--bg",
+        "occurrence": 1
+      },
+      "surface": {
+        "value": "#152d47",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--surface",
+        "occurrence": 1
+      },
+      "sidebar-bg": {
+        "value": "#061323",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--side",
+        "occurrence": 1
+      },
+      "sidebar-gradient-end": {
+        "value": "#102841",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--side2",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#f0f6ff",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--ink",
+        "occurrence": 1
+      },
+      "text-muted": {
+        "value": "#b3c5da",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--muted",
+        "occurrence": 1
+      },
+      "accent": {
+        "value": "#1876d9",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--accent",
+        "occurrence": 1
+      },
+      "accent-secondary": {
+        "value": "#41b8ff",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--accent2",
+        "occurrence": 1
+      },
+      "border": {
+        "value": "#355774",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--line",
+        "occurrence": 1
+      },
+      "panel-shadow": {
+        "value": "0 7px 16px #0005",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--shadow",
+        "occurrence": 1
+      },
+      "panel-radius": {
+        "value": "15px",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--radius",
+        "occurrence": 1
+      },
+      "card-bg": {
+        "value": "linear-gradient(145deg,#233d59,#11283f)",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=night]",
+        "property": "--card",
+        "occurrence": 1
+      },
+      "focus": {
+        "value": "#087bff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--focus",
+        "occurrence": 1
+      }
+    },
+    "portal-violet": {
+      "page-bg": {
+        "value": "#eae7f5",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--bg",
+        "occurrence": 1
+      },
+      "surface": {
+        "value": "#faf8ff",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--surface",
+        "occurrence": 1
+      },
+      "sidebar-bg": {
+        "value": "#25254c",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--side",
+        "occurrence": 1
+      },
+      "sidebar-gradient-end": {
+        "value": "#393164",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--side2",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#211c3c",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--ink",
+        "occurrence": 1
+      },
+      "text-muted": {
+        "value": "#625c78",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--muted",
+        "occurrence": 1
+      },
+      "accent": {
+        "value": "#6743c5",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--accent",
+        "occurrence": 1
+      },
+      "accent-secondary": {
+        "value": "#9770ed",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--accent2",
+        "occurrence": 1
+      },
+      "border": {
+        "value": "#d4caee",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--line",
+        "occurrence": 1
+      },
+      "panel-shadow": {
+        "value": "0 7px 15px #34256c22",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--shadow",
+        "occurrence": 1
+      },
+      "panel-radius": {
+        "value": "15px",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--radius",
+        "occurrence": 1
+      },
+      "card-bg": {
+        "value": "linear-gradient(145deg,#fff,#eeebfa)",
+        "source": "portal/ui.css",
+        "selector": "[data-theme=violet]",
+        "property": "--card",
+        "occurrence": 1
+      },
+      "focus": {
+        "value": "#087bff",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "--focus",
+        "occurrence": 1
+      }
+    },
+    "portal-common": {
+      "font": {
+        "value": "'Segoe UI',Arial,sans-serif",
+        "source": "portal/ui.css",
+        "selector": ":root",
+        "property": "font-family",
+        "occurrence": 1
+      },
+      "button-radius": {
+        "value": "10px",
+        "source": "portal/ui.css",
+        "selector": ".btn",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "button-motion": {
+        "value": "transform .16s,box-shadow .16s",
+        "source": "portal/ui.css",
+        "selector": ".btn",
+        "property": "transition",
+        "occurrence": 1
+      },
+      "button-hover-transform": {
+        "value": "translateY(-2px)",
+        "source": "portal/ui.css",
+        "selector": ".btn:hover,.tile:hover",
+        "property": "transform",
+        "occurrence": 1
+      },
+      "button-active-transform": {
+        "value": "translateY(1px)",
+        "source": "portal/ui.css",
+        "selector": ".btn:active,.tile:active",
+        "property": "transform",
+        "occurrence": 1
+      }
+    },
+    "ui-kit": {
+      "button-primary": {
+        "value": "#3e6fa9",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--ui-blue",
+        "occurrence": 1
+      },
+      "button-primary-hover": {
+        "value": "#345d8f",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--ui-blue-hover",
+        "occurrence": 1
+      },
+      "border": {
+        "value": "#cbd4de",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--ui-line",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#34475d",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--ui-text",
+        "occurrence": 1
+      },
+      "focus": {
+        "value": "#8ab4ec",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--ui-focus",
+        "occurrence": 1
+      },
+      "icon-width": {
+        "value": "16px",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ".ui-ico",
+        "property": "width",
+        "occurrence": 1
+      },
+      "icon-height": {
+        "value": "16px",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ".ui-ico",
+        "property": "height",
+        "occurrence": 1
+      },
+      "icon-stroke-width": {
+        "value": "2",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ".ui-ico",
+        "property": "stroke-width",
+        "occurrence": 1
+      },
+      "button-motion": {
+        "value": "background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": "button.ui-btn,a.ui-btn",
+        "property": "transition",
+        "occurrence": 1
+      },
+      "button-gap": {
+        "value": "7px",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": "button.ui-btn,a.ui-btn",
+        "property": "gap",
+        "occurrence": 1
+      },
+      "back-radius": {
+        "value": "8px",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ".ui-back",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "back-padding": {
+        "value": "8px 12px",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ".ui-back",
+        "property": "padding",
+        "occurrence": 1
+      },
+      "button-primary-text": {
+        "value": "#fff",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": "button.ui-btn.btn-add,a.ui-btn.btn-add",
+        "property": "color",
+        "occurrence": 1
+      }
+    },
+    "login": {
+      "page-bg": {
+        "value": "#edf4f1",
+        "source": "portal/portal.css",
+        "selector": ":root",
+        "property": "background",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#183b35",
+        "source": "portal/portal.css",
+        "selector": ":root",
+        "property": "color",
+        "occurrence": 1
+      },
+      "font": {
+        "value": "system-ui, sans-serif",
+        "source": "portal/portal.css",
+        "selector": ":root",
+        "property": "font-family",
+        "occurrence": 1
+      },
+      "brand": {
+        "value": "#087c65",
+        "source": "portal/portal.css",
+        "selector": ".brand strong",
+        "property": "color",
+        "occurrence": 1
+      },
+      "accent": {
+        "value": "#0cb387",
+        "source": "portal/portal.css",
+        "selector": ".login-icon",
+        "property": "color",
+        "occurrence": 1
+      },
+      "card-radius": {
+        "value": "28px",
+        "source": "portal/portal.css",
+        "selector": ".login",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "button-bg": {
+        "value": "linear-gradient(145deg,#0cb387,#087c65)",
+        "source": "portal/portal.css",
+        "selector": ".primary,button",
+        "property": "background",
+        "occurrence": 1
+      },
+      "button-radius": {
+        "value": "12px",
+        "source": "portal/portal.css",
+        "selector": ".primary,button",
+        "property": "border-radius",
+        "occurrence": 1
+      }
+    },
+    "people-management": {
+      "page-bg": {
+        "value": "#f3f5f7",
+        "source": "aidexa_people/static/management.css",
+        "selector": ":root",
+        "property": "background",
+        "occurrence": 1
+      },
+      "text": {
+        "value": "#34475d",
+        "source": "aidexa_people/static/management.css",
+        "selector": ":root",
+        "property": "color",
+        "occurrence": 1
+      },
+      "font": {
+        "value": "system-ui,-apple-system,sans-serif",
+        "source": "aidexa_people/static/management.css",
+        "selector": ":root",
+        "property": "font-family",
+        "occurrence": 1
+      },
+      "font-size": {
+        "value": "14px",
+        "source": "aidexa_people/static/management.css",
+        "selector": ":root",
+        "property": "font-size",
+        "occurrence": 1
+      },
+      "card-radius": {
+        "value": "14px",
+        "source": "aidexa_people/static/management.css",
+        "selector": ".card",
+        "property": "border-radius",
+        "occurrence": 1
+      },
+      "card-padding": {
+        "value": "20px",
+        "source": "aidexa_people/static/management.css",
+        "selector": ".card",
+        "property": "padding",
+        "occurrence": 1
+      },
+      "card-shadow": {
+        "value": "0 4px 14px #34475d09",
+        "source": "aidexa_people/static/management.css",
+        "selector": ".card",
+        "property": "box-shadow",
+        "occurrence": 1
+      },
+      "input-radius": {
+        "value": "7px",
+        "source": "aidexa_people/static/management.css",
+        "selector": "input,select",
+        "property": "border-radius",
+        "occurrence": 1
+      }
+    },
+    "admin-layout": {
+      "font-size": {
+        "value": "14px",
+        "source": "portal/admin.css",
+        "selector": ".adm",
+        "property": "font-size",
+        "occurrence": 1
+      },
+      "sidebar-padding": {
+        "value": "18px 12px",
+        "source": "portal/admin.css",
+        "selector": ".adm-side",
+        "property": "padding",
+        "occurrence": 1
+      },
+      "topbar-height": {
+        "value": "70px",
+        "source": "portal/admin.css",
+        "selector": ".adm-top",
+        "property": "height",
+        "occurrence": 1
+      },
+      "content-padding": {
+        "value": "20px 26px",
+        "source": "portal/admin.css",
+        "selector": ".adm-content",
+        "property": "padding",
+        "occurrence": 1
+      },
+      "panel-padding": {
+        "value": "20px",
+        "source": "portal/admin.css",
+        "selector": ".adm-panel",
+        "property": "padding",
+        "occurrence": 1
+      }
+    }
+  }
+}

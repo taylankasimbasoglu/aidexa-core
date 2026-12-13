@@ -53,16 +53,16 @@ H['unit-type']={
  active:T('Pasif türler yeni birimlere atanamaz; mevcut atamalar korunur.',null,false)
 };
 H.balance={
- carry:T('Önceki yıldan devreden izin günü sayısı. İK kayıtlarıyla doğrulanmış değer girilmelidir. 0 veya daha büyük.','5',true),
- earned:T('Bu yıl hak edilen izin günü sayısı.','14',true),
- used:T('Bugüne kadar kullanılan izin günü. Kullanılan, harici bekleyen ve onaylı izinler için ayrılan toplam, devreden + hak edilenden büyük olamaz.','3',true),
- pending:T('İK sistemi dışında bekleyen veya ayrılmış izin günü sayısı.','0',true),
+ carry:T('Önceki yıldan devreden izin günü sayısı. İK kayıtlarıyla doğrulanmış değer girilmelidir. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','5',true),
+ earned:T('Bu yıl hak edilen izin günü sayısı. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','14',true),
+ used:T('Bugüne kadar kullanılan izin günü (0–99999; en fazla iki ondalık basamak). Kullanılan, harici bekleyen ve onaylı izinler için ayrılan toplam, devreden + hak edilenden büyük olamaz.','3',true),
+ pending:T('İK sistemi dışında bekleyen veya ayrılmış izin günü sayısı. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','0',true),
  asOf:T('Bakiyenin İK tarafından doğrulandığı tarih. Gelecekte olamaz.',null,true),
  reference:T('Bakiyenin dayandığı İK kayıt referansı (belge/evrak numarası veya kaydın adı). En fazla 200 karakter.','İK-2026-0142',true)
 };
 H['leave-decision']={
  action:T('Talep üzerinde yapılacak işlem. Bekleyen talepler onaylanır veya reddedilir; onaylı talepler tamamlanır veya iptal edilir.',null,true),
- charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı. Yalnızca onay işleminde zorunludur; diğer işlemlerde kullanılmaz.','2',true)
+ charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı (0,01–99999; en fazla iki ondalık basamak). Yalnızca onay işleminde zorunludur; diğer işlemlerde kullanılmaz.','2',true)
 };
 const social={
  subject:T('Haberin veya takdirin ilişkilendirileceği aktif personel. Yalnızca personel hesapları listelenir.',null,true),

@@ -1,5 +1,5 @@
 /* A-33: güncelleme bildirimi (sağ alt; V10 #notice ile aynı konum). Düz dikdörtgen, dolu V10 mavisi zemin, beyaz yazı. */
-.un-box{position:fixed;right:20px;bottom:18px;z-index:1990;width:min(360px,calc(100vw - 40px));box-sizing:border-box;background:#3c6da8;color:#fff;border:0;border-radius:0;box-shadow:none;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.un-box{position:fixed;right:20px;bottom:18px;z-index:1990;width:min(560px,calc(100vw - 40px));box-sizing:border-box;background:#3c6da8;color:#fff;border:0;border-radius:0;box-shadow:none;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .un-box .un-title{margin:0 0 2px;font-size:15px;font-weight:700;color:#fff}
 .un-box .un-sub{margin:0 0 8px;color:#e3ecf8;font-size:13px}
 .un-box .un-list{margin:0 0 6px;padding-left:18px}

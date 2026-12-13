@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "factory_blob": "ba8a1bfea3d98397f5b60a0f97e7fa6fb3671f92",
+  "factory_blob": "ef939c0421a40c7a9c5d721b86cae5193484cfac",
   "status": "selected_flat_pairs_only",
   "scopes": [
     {
@@ -36,6 +36,24 @@
           "background": "menu-active-bg",
           "ratio": 5.7272,
           "pass": true
+        },
+        {
+          "foreground": "#364459",
+          "background": "sidebar-bg",
+          "ratio": 9.8686,
+          "pass": true
+        },
+        {
+          "foreground": "accent",
+          "background": "surface",
+          "ratio": 5.3232,
+          "pass": true
+        },
+        {
+          "foreground": "accent",
+          "background": "page-bg",
+          "ratio": 4.8707,
+          "pass": true
         }
       ],
       "errors": [
@@ -61,6 +79,18 @@
           "background": "button-primary-hover",
           "ratio": 6.7559,
           "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "#ffffff",
+          "ratio": 9.5222,
+          "pass": true
+        },
+        {
+          "foreground": "text",
+          "background": "#f0f5fc",
+          "ratio": 8.6932,
+          "pass": true
         }
       ],
       "errors": []
@@ -80,7 +110,7 @@
     },
     {
       "scope": "portal-blue",
-      "ok": true,
+      "ok": false,
       "checks": [
         {
           "foreground": "text",
@@ -105,13 +135,43 @@
           "background": "page-bg",
           "ratio": 4.7829,
           "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-bg",
+          "ratio": 13.9915,
+          "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-gradient-end",
+          "ratio": 11.384,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent",
+          "ratio": 5.0252,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent-secondary",
+          "ratio": 2.9329,
+          "pass": false
         }
       ],
-      "errors": []
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "#ffffff",
+          "background": "accent-secondary"
+        }
+      ]
     },
     {
       "scope": "portal-fluent-gray",
-      "ok": true,
+      "ok": false,
       "checks": [
         {
           "foreground": "text",
@@ -136,13 +196,43 @@
           "background": "page-bg",
           "ratio": 5.9247,
           "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-bg",
+          "ratio": 12.0891,
+          "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-gradient-end",
+          "ratio": 9.1222,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent",
+          "ratio": 4.7775,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent-secondary",
+          "ratio": 3.0424,
+          "pass": false
         }
       ],
-      "errors": []
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "#ffffff",
+          "background": "accent-secondary"
+        }
+      ]
     },
     {
       "scope": "portal-night",
-      "ok": true,
+      "ok": false,
       "checks": [
         {
           "foreground": "text",
@@ -167,13 +257,43 @@
           "background": "page-bg",
           "ratio": 10.1572,
           "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-bg",
+          "ratio": 17.3519,
+          "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-gradient-end",
+          "ratio": 13.9268,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent",
+          "ratio": 4.5335,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent-secondary",
+          "ratio": 2.2047,
+          "pass": false
         }
       ],
-      "errors": []
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "#ffffff",
+          "background": "accent-secondary"
+        }
+      ]
     },
     {
       "scope": "portal-violet",
-      "ok": true,
+      "ok": false,
       "checks": [
         {
           "foreground": "text",
@@ -197,6 +317,116 @@
           "foreground": "text-muted",
           "background": "page-bg",
           "ratio": 5.1928,
+          "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-bg",
+          "ratio": 13.4865,
+          "pass": true
+        },
+        {
+          "foreground": "#f2f7ff",
+          "background": "sidebar-gradient-end",
+          "ratio": 10.8627,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent",
+          "ratio": 6.5917,
+          "pass": true
+        },
+        {
+          "foreground": "#ffffff",
+          "background": "accent-secondary",
+          "ratio": 3.5858,
+          "pass": false
+        }
+      ],
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "#ffffff",
+          "background": "accent-secondary"
+        }
+      ]
+    },
+    {
+      "scope": "people-table",
+      "ok": false,
+      "checks": [
+        {
+          "foreground": "table-header-color",
+          "background": "#ffffff",
+          "ratio": 4.6546,
+          "pass": true
+        },
+        {
+          "foreground": "table-header-color",
+          "background": "#f3f5f7",
+          "ratio": 4.2589,
+          "pass": false
+        }
+      ],
+      "errors": [
+        {
+          "code": "LOW_CONTRAST",
+          "foreground": "table-header-color",
+          "background": "#f3f5f7"
+        }
+      ]
+    },
+    {
+      "scope": "update-notice",
+      "ok": true,
+      "checks": [
+        {
+          "foreground": "notice-text",
+          "background": "notice-bg",
+          "ratio": 11.2879,
+          "pass": true
+        },
+        {
+          "foreground": "notice-title",
+          "background": "notice-bg",
+          "ratio": 11.2879,
+          "pass": true
+        },
+        {
+          "foreground": "notice-muted",
+          "background": "notice-bg",
+          "ratio": 4.8091,
+          "pass": true
+        },
+        {
+          "foreground": "notice-more",
+          "background": "notice-bg",
+          "ratio": 4.8091,
+          "pass": true
+        },
+        {
+          "foreground": "notice-link",
+          "background": "notice-bg",
+          "ratio": 4.6986,
+          "pass": true
+        },
+        {
+          "foreground": "notice-button-text",
+          "background": "notice-button-bg",
+          "ratio": 9.5222,
+          "pass": true
+        },
+        {
+          "foreground": "notice-primary-text",
+          "background": "notice-primary-bg",
+          "ratio": 12.7883,
+          "pass": true
+        },
+        {
+          "foreground": "notice-primary-text",
+          "background": "notice-primary-hover-bg",
+          "ratio": 15.2699,
           "pass": true
         }
       ],

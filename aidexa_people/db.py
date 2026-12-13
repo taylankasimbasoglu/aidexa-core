@@ -63,10 +63,17 @@ class Store:
             return {'status':'linked','profile':{'first':p['first_name'],'last':p['last_name'],'title':p['title'],'unit':p['unit'] or '', 'start':p['start_date'].isoformat() if p['start_date'] else None,'type':p['account_type']},'family':f,'leave':l,'tenure':t,'prefs':pref['settings'] if pref else {},'revision':p['version'],'orgRevision':rev}
     def list_people(self):
         with self.tx() as c:
-            return c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id ORDER BY p.last_name,p.first_name,p.subject LIMIT 5000').fetchall()
+            rows=c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LIMIT 5000').fetchall()
+            from .titles import Titles,tr_sort_key
+            titles=Titles(self).person_titles(c,[r['subject'] for r in rows])
+        for r in rows: r['titles']=titles.get(r['subject'],[])
+        # Turkce alfabetik (A-32): soyad, ad, subject
+        return sorted(rows,key=lambda r:(tr_sort_key(r['last_name']),tr_sort_key(r['first_name']),r['subject']))
     def list_units(self):
         with self.tx() as c:
             rows=c.execute(UNIT_SELECT+' ORDER BY u.name,u.id LIMIT 5000').fetchall()
+        from .titles import tr_sort_key
+        rows.sort(key=lambda r:(tr_sort_key(r['name']),str(r['id'])))
         return [unit_row(r) for r in rows]
     def list_unit_types(self):
         with self.tx() as c: return c.execute('SELECT t.*,(SELECT count(*) FROM aidexa_people.units u WHERE u.unit_type_id=t.id) AS unit_count FROM aidexa_people.unit_types t ORDER BY t.sort_order,t.name,t.id LIMIT 500').fetchall()
@@ -99,12 +106,12 @@ class Store:
             c.execute('DELETE FROM aidexa_people.unit_types WHERE id=%s',(ident,)); self.audit(c,actor,str(ident),'unit_type.delete'); return {'deleted':True}
     def put_person(self,actor,sub,d,require_registry_no=False):
         """require_registry_no=True: HTTP yonetim yolu (A-24). Eski dogrudan cagrilar (testler) sicil vermeden calisir; verilirse hep dogrulanir."""
-        shape(d,('first','last','title','unitId','start','type','active','version'),('registryNo',))
+        shape(d,('first','last','title','unitId','start','type','active','version'),('registryNo','titleIds'))
         first,last=text(d['first']),text(d['last']); title=text(d['title'],200,False); active=boolean(d['active']); typ=d['type']
         if typ not in ('staff','review'): raise Invalid('Geçersiz hesap türü')
         unit=uuid(d['unitId']) if d['unitId'] is not None else None; start=day(d['start']) if d['start'] is not None else None
         if start and not date(1900,1,1)<=start<=today(): raise Invalid('İşe giriş tarihi gelecekte olamaz')
-        if typ=='review' and (start or unit or title or d.get('registryNo') is not None): raise Invalid('İnceleme hesabına personel bilgisi eklenemez')
+        if typ=='review' and (start or unit or title or d.get('titleIds') or d.get('registryNo') is not None): raise Invalid('İnceleme hesabına personel bilgisi eklenemez')
         reg=registry_no(d.get('registryNo'),required=require_registry_no and typ=='staff')
         with self.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
@@ -120,6 +127,9 @@ class Store:
             else:
                 if d['version'] is not None: raise Conflict('Kayıt mevcut değil')
                 r=c.execute('INSERT INTO aidexa_people.person(subject,first_name,last_name,title,unit_id,start_date,account_type,active,registry_no) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING version',(sub,first,last,title,unit,start,typ,active,reg)).fetchone()
+            if 'titleIds' in d:
+                from .titles import Titles
+                Titles(self).set_person_titles(c,actor,sub,d['titleIds'])
             if reg:
                 c.execute('INSERT INTO aidexa_people.used_registry_numbers(registry_no,person_subject) VALUES(%s,%s) ON CONFLICT DO NOTHING',(reg,sub))
                 before=old['registry_no'] if old else None

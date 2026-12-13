@@ -11,6 +11,7 @@ const cardHelp=T('Benim Sayfam ekranında bu kartın gösterilip gösterilmeyece
 H.management={
  peopleQuery:T('Listeyi ad, sicil numarası veya birim adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','Ayşe veya P3407001',false),
  registryFilter:T('Listeyi sicil numarası olan veya olmayan personelle sınırlar. Sicil numarası olmayan kartlar kaydedilirken numara girilmelidir.',null,false),
+ titleQuery:T('Unvan listesini unvan adı veya grup adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','müdür',false),
  typeFilter:T('Birim listesini seçilen birim türüne göre süzer. “Türü olmayanlar” henüz türü atanmamış birimleri gösterir.',null,false)
 };
 H.person={
@@ -20,7 +21,10 @@ H.person={
  last:T('Personelin soyadı. En fazla 200 karakter.','Yılmaz',true),
  title:T('Personelin unvanı (görev adı). En fazla 200 karakter; boş bırakılabilir.','Uzman Yardımcısı',false),
  titles:T('Personelin unvanlarını listeden seçin; birden fazla unvan seçilebilir. Aradığınız unvan listede yoksa yazıp bir grup seçerek ekleyebilirsiniz.','Müdür, Proje Yöneticisi',false),
- unit:T('Personelin bağlı olduğu aktif birim. Birim seçildiğinde sicil numarası önerisi bu birimin bağlı olduğu yer koduna göre hazırlanır.','Antalya Temsilciliği',false),
+ locType:T('Personelin çalıştığı konumun türü: Genel Merkez, Şube veya Temsilcilik. Seçim, aşağıdaki konum listesini belirler; üst adımı değiştirirseniz alt adımlar temizlenir.','Temsilcilik',false),
+ location:T('Seçilen türdeki aktif konum. Genel Merkez tek ise otomatik seçilir. Personel, seçtiğiniz en alt birime bağlanır; sicil numarası önerisi bu birimin yer koduna göre hazırlanır.','Antalya Temsilciliği',false),
+ division:T('Seçilen konuma bağlı aktif birim. Konumun alt birimi yoksa bu adım görünmez; boş bırakırsanız personel doğrudan konuma bağlanır.','Yardım Hizmetleri Müdürlüğü',false),
+ subdivision:T('Seçilen birime bağlı aktif alt birim. Daha alt birim varsa yeni bir adım açılır; boş bırakırsanız personel bir üst seçime bağlanır.',null,false),
  start:T('Personelin kurumda işe başladığı tarih. Gelecekte bir tarih girilemez.','01.09.2020',false),
  type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez.',null,true),
  active
@@ -35,6 +39,12 @@ H.unit={
  functional:T('Bu birimin işlevsel (fonksiyonel) olarak bağlı olduğu başka bir birim. Organizasyon ağacında “⇢” işaretiyle gösterilir. Kendisi seçilemez.',null,false),
  active
 };
+H['title-admin']={
+ name:T('Unvanın adı. En fazla 200 karakter. Aynı ad (büyük/küçük harf ve fazla boşluk farkı yok sayılarak) ikinci kez eklenemez.','Proje Yöneticisi',true),
+ group:T('Unvanın listelerde hangi başlık altında görüneceği. Yeni unvan eklerken grup seçmek zorunludur.',null,true),
+ active:T('Pasif unvan yeni personele atanamaz; mevcut atamalar korunur. Kullanılan unvan silinemez, yalnızca pasifleştirilebilir veya birleştirilebilir.',null,false)
+};
+H['title-merge']={target:T('Birleştirilen unvana sahip tüm personel bu hedef unvana taşınır; aynı kişide iki kez görünmez. Birleştirilen unvan pasif olur ve geri alınamaz.',null,true)};
 H['unit-type']={
  code:T('Türün sistem kodu. Yalnızca büyük harf, rakam ve alt çizgi içerebilir; en fazla 40 karakter. Oluşturulduktan sonra değiştirilemez.','KOORDINATORLUK',true),
  name:T('Türün görünen adı. En fazla 100 karakter.','Koordinatörlük',true),

@@ -436,5 +436,42 @@
     },
     "status": "source_structure_only",
     "remaining": "Actual rendered field coverage, CSP, server rule consistency and full test_field_help_coverage_browser.py execution"
+  },
+  "help_contract_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "static_groups": [
+      {
+        "path": "docs/design-system/static-help-audit-01.json",
+        "blob": "a54aa1217b6c958b0bfda61770375000042bf33c"
+      },
+      {
+        "path": "docs/design-system/static-help-audit-02.json",
+        "blob": "4ac5327a841d3b0d3fa6e52103ef56ef6779e0ca"
+      }
+    ],
+    "static_screens": 15,
+    "static_dictionary_matches": 19,
+    "native_flag_matches": 18,
+    "conditional_review": "development/staff scope selection guarded by load/edit",
+    "remaining_dictionary_entries_not_matched_by_static_scan": 202,
+    "changed_help_file": {
+      "path": "aidexa_people/static/field-help-texts.js",
+      "blob": "29a7252891eb0d8f6192528cbda7889dd3636bbf",
+      "changed_descriptions": 5
+    },
+    "test": {
+      "path": "tests/test_help_validation_contract_browser.py",
+      "blob": "087ed9458d1e174ce29008d54a2f16750766b52a",
+      "status": "PASS 7/7 isolated groups; 10 native number boundaries",
+      "mode": "verified original HTML and UI kit blobs, verified amended dictionary fragment; full dictionary and real backend not run"
+    },
+    "open": [
+      "self-leave UI 0.5 step vs backend two decimal places",
+      "conditional charged help label",
+      "dynamic field and server validation correspondence",
+      "full application/real server acceptance"
+    ]
   }
 }

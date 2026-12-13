@@ -18,3 +18,13 @@
 /* A-20: Ayarlar ve YONETIM menunun altinda sabit (profil blogunun ustunde) */
 .navbottom{flex:none;border-top:1px solid #edf0f4;padding:6px 0 8px}.navbottom:empty{display:none}.collapsed .navbottom .navlabel{display:none}
 a.navbutton{text-decoration:none}
+
+/* A-31: Ekle / Düzenle düğme standardı (V10). Ekle: dolgulu mavi + beyaz "+" ikonu; Düzenle: beyaz + mavi kalem ikonu. */
+.btn.btn-add,.btn.btn-primary{background:#3e6fa9;border:1px solid #3e6fa9;color:#fff;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+.btn.btn-add:hover:not(:disabled),.btn.btn-primary:hover:not(:disabled){background:#345d8f;border-color:#345d8f;color:#fff}
+.btn.btn-add svg,.btn.btn-add .icon{color:#fff;stroke:currentColor}
+.btn.btn-edit{background:#fff;border:1px solid #cbd4de;color:#34475d;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+.btn.btn-edit:hover:not(:disabled){background:#f0f5fc;border-color:#7a9ac2;color:#34475d}
+.btn.btn-edit svg,.btn.btn-edit .icon{color:#3e6fa9;stroke:currentColor}
+.btn.btn-add:focus-visible,.btn.btn-edit:focus-visible{outline:3px solid #8ab4ec;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.btn.btn-add,.btn.btn-edit,.btn.btn-primary{transition:none}}

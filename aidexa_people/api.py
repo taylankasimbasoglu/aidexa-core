@@ -291,7 +291,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css'): abort(404)
+        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -306,7 +306,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
     def self_ui(asset='self-leave.html'):
         actor()
-        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css'): abort(404)
+        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -328,7 +328,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 session.clear(); return redirect('/giris')
             if asset=='live-home.html' and e.code==403: return redirect('/panel')
             raise
-        if asset not in ('live-home.html','live-home.js','live-sync.js'): abort(404)
+        if asset not in ('live-home.html','live-home.js','live-sync.js','ui-kit.js','ui-kit.css','field-help-texts.js'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']=home_csp
         return response

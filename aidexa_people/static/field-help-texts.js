@@ -294,12 +294,12 @@ H.releases={
 
 // Portal yönetim merkezi
 H['portal-user']={
- username:T('Kullanıcının giriş adı. Oluşturulduktan sonra değiştirilemez. En fazla 254 karakter.','ayse.yilmaz',true),
- firstName:T('Kullanıcının adı.',null,true),
- lastName:T('Kullanıcının soyadı.',null,true),
- email:T('Kullanıcının kurumsal e-posta adresi.','ayse.yilmaz@ornek.org.tr',true)
+ username:T('Kullanıcının giriş adı. Oluşturulduktan sonra değiştirilemez. 3–64 ASCII harf, rakam, nokta, tire veya alt çizgi içermelidir.','ayse.yilmaz',true),
+ firstName:T('Kullanıcının adı. En fazla 254 karakter; boş bırakılamaz.',null,true),
+ lastName:T('Kullanıcının soyadı. En fazla 254 karakter; boş bırakılamaz.',null,true),
+ email:T('Kullanıcının kurumsal e-posta adresi. En fazla 254 karakter; geçerli adres biçimi gereklidir.','ayse.yilmaz@ornek.org.tr',true)
 };
-H['portal-activate']={password:T('Hesabı etkinleştirmek için geçici parola. En az 16 karakter olmalıdır; kullanıcıya güvenli bir kanalla iletin. İlk girişte değiştirmesi gerekir.',null,true)};
+H['portal-activate']={password:T('Hesabı etkinleştirmek için geçici parola. 16–128 karakter olmalıdır; kontrol karakteri içeremez. Kullanıcıya güvenli bir kanalla iletin. İlk girişte değiştirmesi gerekir.',null,true)};
 
 window.AIDEXA_FIELD_HELP=H;
 })();

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "factory_manifest_blob": "ba8a1bfea3d98397f5b60a0f97e7fa6fb3671f92",
+  "factory_manifest_blob": "ef939c0421a40c7a9c5d721b86cae5193484cfac",
   "scope": "source declaration mapping; component adoption and runtime evidence remain open",
   "rows": [
     {
@@ -1132,6 +1132,196 @@
       "source": "portal/admin.css",
       "editable_in_preliminary_validator": false,
       "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-cell-padding",
+      "component": "Personel tablosu",
+      "selector": "th,td",
+      "property": "padding",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-row-border",
+      "component": "Personel tablosu",
+      "selector": "th,td",
+      "property": "border-bottom",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-header-color",
+      "component": "Personel tablosu",
+      "selector": "th",
+      "property": "color",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-header-font-size",
+      "component": "Personel tablosu",
+      "selector": "th",
+      "property": "font-size",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "border",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-title",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-title",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-muted",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-sub",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-more",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-more",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-link",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-link",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "border",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "border-color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-hover-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary:hover:not(:disabled)",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-hover-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary:hover:not(:disabled)",
+      "property": "border-color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
     }
   ]
 }

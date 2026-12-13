@@ -71,7 +71,8 @@ function addHelp(label){
  label.dataset.fhText=textNode.data.trim();
  const info=lookup(label,control);if(!info)return;
  label.dataset.fh='1';
- const required=typeof info.r==='boolean'?info.r:control.required;
+ const dynamicRequired=control.hasAttribute('data-help-dynamic-required');
+ const required=dynamicRequired?(!control.disabled&&control.required):typeof info.r==='boolean'?info.r:control.required;
  const name=label.dataset.fhText.replace(/\s*\((isteğe bağlı|zorunlu)\)\s*$/i,'');
  const head=document.createElement('span');head.className='fh-head';textNode.replaceWith(head);
  const id='fh-pop-'+(++seq),txt=document.createElement('span');txt.id='fh-txt-'+seq;txt.className='fh-text';txt.append(textNode);head.append(txt);
@@ -85,7 +86,9 @@ function addHelp(label){
  head.append(btn);
  control.setAttribute('aria-describedby',[control.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
  registry.set(btn,pop);
- btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open&&open.btn===btn)closeHelp();else openHelp(btn,pop)});
+ const syncRequired=()=>{if(!dynamicRequired)return;const tag=pop.querySelector('.fh-req'),required=!control.disabled&&control.required;tag.dataset.required=String(required);tag.textContent=control.disabled?'Bu işlemde kullanılmaz':required?'Zorunlu':'İsteğe bağlı'};
+ if(dynamicRequired){syncRequired();control.form?.addEventListener('change',syncRequired)}
+ btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open&&open.btn===btn)closeHelp();else{syncRequired();openHelp(btn,pop)}});
 }
 function sweepHelp(){for(const [btn,pop] of registry)if(!btn.isConnected){if(open&&open.btn===btn)open=null;pop.remove();registry.delete(btn)}}
 document.addEventListener('click',e=>{if(open&&!open.pop.contains(e.target)&&e.target!==open.btn)closeHelp()},true);

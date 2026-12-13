@@ -17,15 +17,15 @@ H.management={
 H.person={
  directoryUser:T('Yönetilen Keycloak grubundaki, henüz personel kartı olmayan bir kullanıcıyı seçin. Yeni giriş hesabı oluşturmaz.',null,true),
  registry:T('Personel Sicil Numarası: P + 4 haneli yer kodu + 3 haneli sıra. Birim seçildiğinde sistem bir öneri getirir; öneriyi değiştirebilirsiniz. Daha önce kullanılmış bir numara başka personele verilemez.','P3407001',true),
- first:T('Personelin adı. En fazla 200 karakter. Giriş yapılan Keycloak hesabındaki ad otomatik gelir, gerekirse düzeltebilirsiniz.','Ayşe',true),
- last:T('Personelin soyadı. En fazla 200 karakter.','Yılmaz',true),
+ first:T('Personelin adı. En fazla 100 karakter. Giriş yapılan Keycloak hesabındaki ad otomatik gelir, gerekirse düzeltebilirsiniz.','Ayşe',true),
+ last:T('Personelin soyadı. En fazla 100 karakter.','Yılmaz',true),
  title:T('Personelin unvanı (görev adı). En fazla 200 karakter; boş bırakılabilir.','Uzman Yardımcısı',false),
- titles:T('Personelin unvanlarını listeden seçin; birden fazla unvan seçilebilir. Aradığınız unvan listede yoksa yazıp bir grup seçerek ekleyebilirsiniz.','Müdür, Proje Yöneticisi',false),
+ titles:T('Personelin unvanlarını listeden seçin; en fazla 5 unvan seçilebilir. Aradığınız unvan listede yoksa yazıp bir grup seçerek ekleyebilirsiniz.','Müdür, Proje Yöneticisi',false),
  locType:T('Personelin çalıştığı konumun türü: Genel Merkez, Şube veya Temsilcilik. Seçim, aşağıdaki konum listesini belirler; üst adımı değiştirirseniz alt adımlar temizlenir.','Temsilcilik',false),
  location:T('Seçilen türdeki aktif konum. Genel Merkez tek ise otomatik seçilir. Personel, seçtiğiniz en alt birime bağlanır; sicil numarası önerisi bu birimin yer koduna göre hazırlanır.','Antalya Temsilciliği',false),
  division:T('Seçilen konuma bağlı aktif birim. Konumun alt birimi yoksa bu adım görünmez; boş bırakırsanız personel doğrudan konuma bağlanır.','Yardım Hizmetleri Müdürlüğü',false),
  subdivision:T('Seçilen birime bağlı aktif alt birim. Daha alt birim varsa yeni bir adım açılır; boş bırakırsanız personel bir üst seçime bağlanır.',null,false),
- start:T('Personelin kurumda işe başladığı tarih. Gelecekte bir tarih girilemez.','01.09.2020',false),
+ start:T('Personelin kurumda işe başladığı tarih. 01.01.1900 tarihinden önce veya bugünden sonra olamaz.','01.09.2020',false),
  type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez.',null,true),
  active
 };
@@ -55,14 +55,14 @@ H['unit-type']={
 H.balance={
  carry:T('Önceki yıldan devreden izin günü sayısı. İK kayıtlarıyla doğrulanmış değer girilmelidir. 0 veya daha büyük.','5',true),
  earned:T('Bu yıl hak edilen izin günü sayısı.','14',true),
- used:T('Bugüne kadar kullanılan izin günü. Kullanılan ve harici bekleyen toplamı devreden + hak edilenden büyük olamaz.','3',true),
+ used:T('Bugüne kadar kullanılan izin günü. Kullanılan, harici bekleyen ve onaylı izinler için ayrılan toplam, devreden + hak edilenden büyük olamaz.','3',true),
  pending:T('İK sistemi dışında bekleyen veya ayrılmış izin günü sayısı.','0',true),
  asOf:T('Bakiyenin İK tarafından doğrulandığı tarih. Gelecekte olamaz.',null,true),
  reference:T('Bakiyenin dayandığı İK kayıt referansı (belge/evrak numarası veya kaydın adı). En fazla 200 karakter.','İK-2026-0142',true)
 };
 H['leave-decision']={
  action:T('Talep üzerinde yapılacak işlem. Bekleyen talepler onaylanır veya reddedilir; onaylı talepler tamamlanır veya iptal edilir.',null,true),
- charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı. Yalnızca onay işleminde istenir.','2',true)
+ charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı. Yalnızca onay işleminde zorunludur; diğer işlemlerde kullanılmaz.','2',true)
 };
 const social={
  subject:T('Haberin veya takdirin ilişkilendirileceği aktif personel. Yalnızca personel hesapları listelenir.',null,true),
@@ -72,8 +72,8 @@ const social={
 H['life-news']={...social,
  category:T('Haberin türü. Listeden uygun olanı seçin.','Doğum günü',true),
  audience:T('Haberi kimlerin göreceğini belirler: yalnızca kendi birimi veya tüm personel.',null,true),
- starts:T('Haberin yayına girdiği ilk gün.',null,true),
- ends:T('Haberin yayında kalacağı son gün (bu gün dahil).',null,true)
+ starts:T('Haberin yayına girdiği ilk gün. Bugün ile bugünden sonraki 90. gün arasında seçilmelidir.',null,true),
+ ends:T('Haberin yayında kalacağı son gün (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil en fazla 31 gün yayımlanabilir.',null,true)
 };
 H.recognition=social;
 

@@ -9,7 +9,8 @@ else if(path.endsWith('/context'))j={csrf:'test-admin-csrf-1234'};
 else if(path.endsWith('/admin/people'))j={items:[{subject:'kc-1',registry_no:'P3407001',first_name:'Ayşe',last_name:'Yıldız',active:true,account_type:'staff',version:1,unit:'Akdeniz'},{subject:'kc-2',registry_no:null,first_name:'Can',last_name:'Eski',active:true,account_type:'staff',version:1,unit:null}]};
 else if(path.endsWith('/admin/directory-users'))j={items:[{id:'kc-new',username:'yeni',firstName:'Yeni',lastName:'Kişi',linked:false}]};
 else if(path.includes('/admin/registry-no/suggest')){asked.push(path);const u=new URL(path,'http://x').searchParams.get('unit_id');j=u==='u-gm'?{suggestion:'P0034005',placeCode:'0034',warning:null}:{suggestion:null,placeCode:null,warning:warn}}
-else if(path.endsWith('/admin/units'))j={items:[{id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:null,active:true,version:1},{id:'u-yk',code:'YK',name:'Yönetim Kurulu',parent_id:null,active:true,version:1}]};
+else if(path.endsWith('/admin/unit-types'))j={items:[{id:'t-gm',code:'GENEL_MUDURLUK',name:'Genel Müdürlük',default_manager_title:'Genel Müdür',sort_order:30,active:true,version:1,unit_count:1},{id:'t-sb',code:'SUBE',name:'Şube',default_manager_title:'Şube Başkanı',sort_order:100,active:true,version:1,unit_count:1}]};
+else if(path.endsWith('/admin/units'))j={items:[{id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:null,active:true,version:1,unit_type_id:'t-gm'},{id:'u-sb',code:'SB',name:'Test Şube',parent_id:null,active:true,version:1,unit_type_id:'t-sb'}]};
 return {ok,status,json:async()=>structuredClone(j)}}}'''
 def main():
     with sync_playwright() as w:
@@ -26,9 +27,9 @@ def main():
         r=p.locator('input[name=registry]');assert r.get_attribute('required') is not None and r.input_value()==''
         assert p.locator('input[name=subject]').get_attribute('type')=='hidden'
         p.locator('select[name=directoryUser]').select_option('kc-new')
-        p.locator('select[name=unit]').select_option('u-yk');p.get_by_text(WARN).wait_for();assert r.input_value()==''
-        p.locator('select[name=unit]').select_option('u-gm');p.wait_for_function("document.querySelector('input[name=registry]').value==='P0034005'")
-        r.fill('P0034099');p.locator('select[name=unit]').select_option('u-yk');p.locator('select[name=unit]').select_option('u-gm');p.wait_for_timeout(300);assert r.input_value()=='P0034099'  # elle duzenlenen deger ezilmez
+        p.locator('select[name=unit_step_0]').select_option('t-sb');p.locator('select[name=unit_step_1]').select_option('u-sb');p.get_by_text(WARN).wait_for();assert r.input_value()==''
+        p.locator('select[name=unit_step_0]').select_option('t-gm');p.wait_for_function("document.querySelector('input[name=registry]').value==='P0034005'")
+        r.fill('P0034099');p.locator('select[name=unit_step_0]').select_option('t-sb');p.locator('select[name=unit_step_0]').select_option('t-gm');p.wait_for_timeout(300);assert r.input_value()=='P0034099'  # elle duzenlenen deger ezilmez
         p.get_by_role('button',name='Kaydet',exact=True).click();p.wait_for_function("writes.length===1")
         path,data=p.evaluate('writes[0]');assert data['registryNo']=='P0034099' and path.endswith('/admin/people/kc-new'),data
         # sicilsiz eski kart: goruntulenir, kaydetmek icin zorunlu

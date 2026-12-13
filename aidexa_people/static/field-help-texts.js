@@ -78,13 +78,13 @@ H['life-news']={...social,
 H.recognition=social;
 
 // İçerik yönetimi
-const url=T('Resmî kaynağın tam https bağlantısı. Yalnızca izin verilen kurumsal alan adları kabul edilir (ör. denizfeneri.org.tr).','https://www.denizfeneri.org.tr/haber/ornek',true);
+const url=T('Resmî kaynağın tam https bağlantısı. En fazla 1000 karakter. Yalnızca izin verilen kurumsal alan adları kabul edilir (ör. denizfeneri.org.tr).','https://www.denizfeneri.org.tr/haber/ornek',true);
 H['content-news']={
  title:T('Haberin başlığı. En fazla 180 karakter.','Ramazan yardım kampanyası başladı',true),
  body:T('Haberin kısa özeti. En fazla 600 karakter.',null,true),
  date:T('Haberin yayın tarihi. Gelecekte bir tarih girilemez.',null,true),
  url,
- image:T('Resmî haber fotoğrafının https adresi. Yalnızca kurumsal alan adı kabul edilir; fotoğraf yoksa boş bırakın.',null,false),
+ image:T('Resmî haber fotoğrafının https adresi. En fazla 1000 karakter. Yalnızca kurumsal alan adı kabul edilir; fotoğraf yoksa boş bırakın.',null,false),
  active:T('İşaretliyse haber yayımlanır; işaretsizse kayıt pasif kalır ve gösterilmez.',null,false)
 };
 H['content-price']={
@@ -92,7 +92,7 @@ H['content-price']={
  region:T('Projenin yürütüldüğü bölge. En fazla 100 karakter.','Afrika',true),
  unit:T('Bedelin ölçü birimi. En fazla 100 karakter.','Kuyu başına',true),
  kind:T('“listed” sabit bir tutar belirtir; “free” serbest tutar demektir ve tutar girilmez.',null,true),
- amount:T('Bedel tutarı. 0’dan büyük, en fazla iki ondalık basamaklı sayı. Serbest tutarda boş bırakılır.','1500.00',true),
+ amount:T('Bedel tutarı. Sabit tutarda 0,01–1.000.000.000 arasında, en fazla iki ondalık basamaklı sayı zorunludur. Serbest tutarda kullanılmaz.','1500.00',true),
  currency:T('Tutarın para birimi: TRY, USD veya EUR.',null,true),
  url,
  active:T('İşaretliyse bedel yayımlanır; işaretsizse kayıt pasif kalır.',null,false)
@@ -101,7 +101,7 @@ H['content-daily']={
  category:T('Mesajın türü: Özgün iyilik sözü, Ayet bilgisi veya Hadis bilgisi.',null,true),
  text:T('Günün mesajı metni. En fazla 1200 karakter.',null,true),
  source:T('Mesajın kaynağı. En fazla 200 karakter.','Kur’an-ı Kerim, Bakara 2:261',true),
- url:T('Kaynak bağlantısı. Yalnızca izin verilen kaynak sitelerinden (Diyanet, Sunnah.com) https adresi girilebilir; yoksa boş bırakın.',null,false),
+ url:T('Kaynak bağlantısı. En fazla 1000 karakter. Yalnızca izin verilen kaynak sitelerinden (Diyanet, Sunnah.com) https adresi girilebilir; yoksa boş bırakın.',null,false),
  date:T('Mesajın belirli bir güne sabitlenmesi için tarih. Boş bırakılırsa mesaj genel havuza girer.',null,false),
  reviewed:T('Editoryal kontrolü yapılmış mesajlar yayınlanabilir. Onaylanmamış mesaj gösterilmez.',null,false),
  active:T('İşaretliyse mesaj yayımlanır; işaretsizse pasif kalır.',null,false)

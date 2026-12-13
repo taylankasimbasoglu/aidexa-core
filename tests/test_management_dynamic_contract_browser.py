@@ -1,5 +1,6 @@
 """EXA-58: isolated dynamic management forms using the actual HTML/JS/help/UI kit.
-Synthetic API only. No live service, real user, SSO, database or CSS acceptance.
+Synthetic API only. Actual management and UI Kit styles and searchable select included.
+No live service, real user, SSO, database or visual acceptance.
 Run: python tests/test_management_dynamic_contract_browser.py
 """
 import os
@@ -49,7 +50,9 @@ def open_page(browser):
     html=re.sub(r'<script\b[^>]*>.*?</script>|<link\b[^>]*>', '',html,flags=re.S|re.I)
     page.set_content(html)
     page.evaluate(MOCK)
-    for name in ('field-help-texts.js','ui-kit.js','management.js'):
+    for name in ('management.css','ui-kit.css'):
+        page.add_style_tag(content=(STATIC/name).read_text(encoding='utf-8'))
+    for name in ('field-help-texts.js','ui-kit.js','management.js','searchable-select.js'):
         page.add_script_tag(content=(STATIC/name).read_text(encoding='utf-8'))
     return page,errors
 
@@ -62,8 +65,9 @@ def field(p, form, name):
 
 def help_text(p, form, name, fragment):
     x=field(p,form,name)
-    expect(x.locator('..').locator('.fh-btn')).to_have_count(1)
-    pop_id=x.locator('..').locator('.fh-btn').get_attribute('aria-controls')
+    btn=x.locator('xpath=ancestor::label').locator('.fh-btn')
+    expect(btn).to_have_count(1)
+    pop_id=btn.get_attribute('aria-controls')
     expect(p.locator('#'+pop_id+' .fh-what')).to_contain_text(fragment)
 
 
@@ -110,7 +114,9 @@ def run(browser):
         expect(x).to_be_disabled()
         expect(x).to_be_hidden()
     assert not registry.evaluate('e=>e.required')
+    expect(field(p,'person','titles').locator('xpath=ancestor::label')).to_be_hidden()
     kind.select_option('staff')
+    expect(field(p,'person','titles').locator('xpath=ancestor::label')).to_be_visible()
     expect(registry).to_have_value('P3407002')
     assert registry.evaluate('e=>e.required')
     kind.select_option('review')

@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "summary": {
+    "screens": 15,
+    "source_blob_matches": 29,
+    "primary_js": 14,
+    "static_control_ids": 71,
+    "unmatched_literal_ids": 4,
+    "event_markers": 163,
+    "candidate_test_screens": 12,
+    "inspected_test_files": 5,
+    "test_definitions": 0
+  },
+  "counts": {
+    "button": {
+      "html_screens": 12,
+      "js_markup_screens": 1
+    },
+    "form": {
+      "html_screens": 4,
+      "js_markup_screens": 1
+    },
+    "field": {
+      "html_screens": 7,
+      "js_markup_screens": 1
+    },
+    "table": {
+      "html_screens": 5,
+      "js_markup_screens": 1
+    },
+    "filter": {
+      "html_screens": 3,
+      "js_markup_screens": 1
+    },
+    "pagination": {
+      "html_screens": 3,
+      "js_markup_screens": 0
+    },
+    "chart": {
+      "html_screens": 1,
+      "js_markup_screens": 1
+    },
+    "dialog": {
+      "html_screens": 3,
+      "js_markup_screens": 0
+    },
+    "notice": {
+      "html_screens": 14,
+      "js_markup_screens": 0
+    },
+    "navigation": {
+      "html_screens": 8,
+      "js_markup_screens": 1
+    },
+    "card": {
+      "html_screens": 10,
+      "js_markup_screens": 1
+    }
+  },
+  "screen_batches": [
+    {
+      "path": "docs/design-system/screen-audit-01.json",
+      "blob": "31e363274b813e54ec9e239eaee5803b6709a030"
+    },
+    {
+      "path": "docs/design-system/screen-audit-02.json",
+      "blob": "8540e178bbcb8db7d049cb2f029f9fe1da446121"
+    },
+    {
+      "path": "docs/design-system/screen-audit-03.json",
+      "blob": "f259f6dd36e3d9d607259ea30d0b46c33c851671"
+    }
+  ],
+  "screen_test_candidates": [
+    {
+      "screen": "aidexa_people/static/calendar.html",
+      "candidates": [
+        {
+          "path": "tests/test_calendar_inbox_browser.py",
+          "blob": "0f46a982adf531ac15c188b04c4c7864a125c99c",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/city.html",
+      "candidates": [
+        {
+          "path": "tests/test_city_browser.py",
+          "blob": "844a6b326a37fc26bfb7d0df3f053656fb46bd3e",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/content.html",
+      "candidates": [
+        {
+          "path": "tests/test_content_admin_browser.py",
+          "blob": "9e1b56688e418354b003b854cb6126f06dfa5bb5",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_content_browser.py",
+          "blob": "5506a744de0341d7e6a7c8fc3e91ea608db69a6e",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/development.html",
+      "candidates": [
+        {
+          "path": "tests/test_development_browser.py",
+          "blob": "4a05e85edfeb9cb8ca792ce809806de8fb11cf27",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/feedback.html",
+      "candidates": [
+        {
+          "path": "tests/test_feedback_browser.py",
+          "blob": "d9a5e19fe471bcebecec002cea87ef409da38807",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/live-home.html",
+      "candidates": [
+        {
+          "path": "tests/test_live_home_browser.py",
+          "blob": "e04ae2d8095d701c9b4a08e6344cc0146aad9ba4",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_live_home_help_browser.py",
+          "blob": "509c0e1f8eeb2bfa492615841814a117b6292be1",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_live_home_logout_browser.py",
+          "blob": "187af32ab59fee2ea415c3ccc1e8a76735ddb57f",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/management.html",
+      "candidates": [
+        {
+          "path": "tests/test_people_user_picker_browser.py",
+          "blob": "583dafe111b697b3e96040e255e9a3b8e086c5b7",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_person_cascade_titles_browser.py",
+          "blob": "96ba745190f4c5ced2f307bdbc664324dc218a28",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_unit_types_browser.py",
+          "blob": "cc42f8d03909b509fae1138634e8880260bb4396",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/releases.html",
+      "candidates": [
+        {
+          "path": "tests/test_releases_browser.py",
+          "blob": "9c3503155beb6495137aac2b59127e6e033a5788",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/retention.html",
+      "candidates": []
+    },
+    {
+      "screen": "aidexa_people/static/self-leave.html",
+      "candidates": []
+    },
+    {
+      "screen": "aidexa_people/static/support.html",
+      "candidates": [
+        {
+          "path": "tests/test_support_browser.py",
+          "blob": "9da04333596fa9b88f200947d998203ea8fb6c04",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/training.html",
+      "candidates": [
+        {
+          "path": "tests/test_training_browser.py",
+          "blob": "2a4c474b48da61a3bab5ce3dbae49718daf781a1",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/admin.html",
+      "candidates": [
+        {
+          "path": "tests/test_portal_admin_ui_browser.py",
+          "blob": "32ea3089400dd9c6fd78fbbf47f782a5a39f2d78",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/index.html",
+      "candidates": [
+        {
+          "path": "tests/test_portal_v10_browser.py",
+          "blob": "a8bb5cb65d9e106b632ad7f992f6e9c96854ff62",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/portal.html",
+      "candidates": []
+    }
+  ],
+  "inspected_tests": [
+    {
+      "path": "tests/test_ui_standard_browser.py",
+      "sha": "c6c87cf7fa504f96757601783db52c79d216870a",
+      "definitions": [],
+      "asserts": 48,
+      "status": "source_only_not_run"
+    },
+    {
+      "path": "tests/test_searchable_select_browser.py",
+      "sha": "896417623a16810c96aca62b69ef4aa593efe7eb",
+      "definitions": [],
+      "asserts": 38,
+      "status": "source_only_not_run"
+    },
+    {
+      "path": "tests/test_field_help_coverage_browser.py",
+      "sha": "4ac5bc885e22f49347a715724f5869951fed9067",
+      "definitions": [],
+      "asserts": 5,
+      "status": "source_only_not_run"
+    },
+    {
+      "path": "tests/test_portal_v10_browser.py",
+      "sha": "a8bb5cb65d9e106b632ad7f992f6e9c96854ff62",
+      "definitions": [],
+      "asserts": 142,
+      "status": "source_only_not_run"
+    },
+    {
+      "path": "tests/test_live_home_browser.py",
+      "sha": "e04ae2d8095d701c9b4a08e6344cc0146aad9ba4",
+      "definitions": [],
+      "asserts": 20,
+      "status": "source_only_not_run"
+    }
+  ],
+  "status": "source_only"
+}

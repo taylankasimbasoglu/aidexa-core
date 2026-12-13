@@ -46,7 +46,7 @@ def main():
         # ---- A-28: yardim ac/kapat, tek acik, tam metin ----
         p=open_page(b,P+'/admin/ui',errors)
         p.get_by_role('button',name='Yeni personel',exact=True).click()
-        p.wait_for_function("!document.querySelector('select[name=directoryUser]').disabled")
+        p.wait_for_function("()=>!document.querySelector('select[name=directoryUser]').disabled")
         pick=popover(p,'Kullanıcı seç');assert pick.get_attribute('aria-expanded')=='false'
         pid=pick.get_attribute('aria-controls');pop=p.locator('#'+pid);assert pop.get_attribute('role')=='tooltip' and pop.is_hidden()
         pick.click();assert pop.is_visible() and pick.get_attribute('aria-expanded')=='true'
@@ -119,8 +119,8 @@ def main():
         assert unit.locator('option').all_inner_texts()==['Birim seç','Genel Müdürlük','Antalya Temsilciliği'],unit.locator('option').all_inner_texts()
         assert person.locator('option').all_inner_texts()==['Personel seç','Ayşe Yılmaz']
         assert p.locator('label',has_text='Hedef birim (isteğe bağlı)').count()>=1 and 'u-ant' not in p.locator('#editor').inner_text()
-        p.locator('input[name=title]').fill('Yeni etkinlik');p.locator('input[name=starts]').fill('2027-03-01');p.locator('input[name=ends]').fill('2027-03-01');p.locator('input[name=source]').fill('İK');unit.select_option('u-ant')
-        p.get_by_role('button',name='Kaydet',exact=True).click();p.wait_for_function('writes.length===1')
+        p.locator('select[name=kind]').select_option('event');p.locator('input[name=title]').fill('Yeni etkinlik');p.locator('input[name=starts]').fill('2027-03-01');p.locator('input[name=ends]').fill('2027-03-01');p.locator('input[name=source]').fill('İK');unit.select_option('u-ant')
+        p.get_by_role('button',name='Kaydet',exact=True).click();p.wait_for_function('()=>window.writes.length===1')
         path,method,data=p.evaluate('writes[0]');assert method=='PUT' and data['audience_unit']=='u-ant' and data['audience_subject'] is None,data
         miss=p.evaluate("[...document.querySelectorAll('#editor label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&l.dataset.fhText&&!l.querySelector('.fh-btn')&&l.querySelector('[name]')).map(l=>l.textContent)");assert not miss,miss
         # sabit sayfa formlari (yillik paket, aday yili) da yardimli
@@ -128,7 +128,7 @@ def main():
         assert p.get_by_role('button',name='Yeni kayıt',exact=True).get_attribute('class').count('btn-add')==1
         assert not errors,errors;p.context.close()
         # ---- destek / geri bildirim formlari ----
-        p=open_page(b,P+'/admin/support-ui',errors);p.locator('#workspace').wait_for();p.wait_for_function("!document.querySelector('#workspace').hidden")
+        p=open_page(b,P+'/admin/support-ui',errors);p.locator('#workspace').wait_for();p.wait_for_function("()=>!document.querySelector('#workspace').hidden")
         for l in ('Durum','Kategori','Bu sayfada ara'):popover(p,l)
         assert not errors,errors;p.context.close();b.close()
     print('PASS: alan yardımı (aç/kapat/Esc/dış tık/tek açık/tam metin), UUID→seçim, geri düğmesi + ekmek kırıntısı, Ekle/Düzenle düğme standardı (CSP altında)')

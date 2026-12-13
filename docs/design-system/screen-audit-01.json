@@ -1,0 +1,260 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "lexical signals only; no runtime or completeness claim",
+  "rows": [
+    {
+      "screen": "aidexa_people/static/calendar.html",
+      "html_sha": "e9ca35a8056926259854e2e5fe41ea0f8f95e81e",
+      "primary_script": "aidexa_people/static/calendar.js",
+      "js_sha": "788e725cd9dd9a8ae53901f4bfb2a021ed40eb9b",
+      "html": {
+        "button": 3,
+        "form": 1,
+        "field": 6,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 0,
+        "card": 4
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "review",
+        "year",
+        "source",
+        "ramadan",
+        "sacrifice",
+        "reviewed",
+        "candidate-year",
+        "candidate-load",
+        "new"
+      ],
+      "referenced_ids": [
+        "review",
+        "year",
+        "source",
+        "ramadan",
+        "sacrifice",
+        "reviewed",
+        "candidate-year",
+        "candidate-load",
+        "new"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/city.html",
+      "html_sha": "02444e6aba70b5b9544bbb70afc3b2b70e530862",
+      "primary_script": "aidexa_people/static/city.js",
+      "js_sha": "b4f9d6e7ae55298a77450f2ff93dfa95f538c96f",
+      "html": {
+        "button": 1,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 0,
+        "card": 1
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "add"
+      ],
+      "referenced_ids": [
+        "add"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/content.html",
+      "html_sha": "524b03c4e2fb5f1d5e61ae791bcd41326fb0f51d",
+      "primary_script": "aidexa_people/static/content.js",
+      "js_sha": "b006365766c09d35fef1d2721e9aa97d7730413a",
+      "html": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 1,
+        "card": 0
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [],
+      "referenced_ids": [],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/development.html",
+      "html_sha": "ba8cc3e9b06386002d245dd6f7d6dc295d9d7140",
+      "primary_script": "aidexa_people/static/development.js",
+      "js_sha": "e3f1944055b26751f60baa997de0f81dbe9e7974",
+      "html": {
+        "button": 5,
+        "form": 0,
+        "field": 2,
+        "table": 1,
+        "filter": 1,
+        "pagination": 1,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 1,
+        "card": 2
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "back",
+        "staff",
+        "learning",
+        "skill",
+        "filter",
+        "new",
+        "prev",
+        "next"
+      ],
+      "referenced_ids": [
+        "back",
+        "staff",
+        "learning",
+        "skill",
+        "filter",
+        "new",
+        "prev",
+        "next"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/feedback.html",
+      "html_sha": "b8d95566b87b44a0201365eabc3cdce33dad1113",
+      "primary_script": "aidexa_people/static/feedback.js",
+      "js_sha": "0e6bf3f932a29bb754d9bda9a6d42fe88ec597d8",
+      "html": {
+        "button": 6,
+        "form": 0,
+        "field": 3,
+        "table": 1,
+        "filter": 1,
+        "pagination": 1,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 2,
+        "card": 2
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "back",
+        "feedbackTab",
+        "surveyTab",
+        "status",
+        "category",
+        "search",
+        "refresh",
+        "new",
+        "prev",
+        "next"
+      ],
+      "referenced_ids": [
+        "back",
+        "feedbackTab",
+        "surveyTab",
+        "status",
+        "category",
+        "search",
+        "refresh",
+        "new",
+        "prev",
+        "next"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "runtime": "not_verified"
+    }
+  ]
+}

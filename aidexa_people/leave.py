@@ -9,6 +9,8 @@ def request_values(d):
     shape(d,('version','start','end','days'))
     v=version(d['version']); a,b=day(d['start']),day(d['end']); n=amount(d['days'])
     if a<today() or b<a or (b-a).days>365 or n<=0 or n>(b-a).days+1: raise Invalid('İzin tarihleri veya gün sayısı geçersiz')
+    # Staff requests use half-day increments; HR charges and balances retain decimal precision.
+    if n % Decimal('0.5') != 0: raise Invalid('Talep edilen gün sayısı 0,5 gün ve katları olmalıdır')
     return v,a,b,n
 
 def decision_values(d):

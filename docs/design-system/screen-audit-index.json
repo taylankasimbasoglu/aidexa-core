@@ -766,11 +766,41 @@
     }
   },
   "training_quarter_hour_acceptance_20261214": {
-    "status": "yellow",
+    "status": "green",
     "approved_rule": "session and participant hours positive multiples of 0.25, max 1000; absent zero unchanged",
     "scope": "training_sessions.hours_value only; preserve development minutes, schema and legacy rows; edited legacy sessions must satisfy new rule",
     "prior_acceptance": 155,
     "tests": "unit, PostgreSQL transfer/rejection and browser native invalid/no-write extended; pending CI",
+    "next_task": "integrated_regression",
+    "final_ci": {
+      "run": 156,
+      "id": 49351958845,
+      "commit": "bcf1c30fcc529b3459b44eecfdd5e4f5961b30f5",
+      "conclusion": "success",
+      "tests_total": 457,
+      "passed": 402,
+      "skipped": 55,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "integrated_regression_20261214": {
+    "status": "yellow",
+    "prior_ci": 156,
+    "confirmed_missing_test_dependencies": [
+      "flask_session",
+      "authlib",
+      "cachelib"
+    ],
+    "skipped_count": 55,
+    "skip_groups": {
+      "admin_reverify": 16,
+      "mfa_policy": 8,
+      "portal_logout": 6,
+      "portal_people_mount": 9,
+      "portal_token_refresh": 16
+    },
+    "change": "acceptance/Dockerfile.browser installs existing portal/requirements.txt alongside root requirements, pip check and import preflight; production unchanged",
     "next_task": "not_started"
   }
 }

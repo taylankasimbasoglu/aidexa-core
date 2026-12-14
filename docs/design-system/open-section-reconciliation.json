@@ -1636,5 +1636,267 @@
       "skipped": 0,
       "browser_scripts": 32
     }
+  },
+  "current_candidate_revalidation": {
+    "source_commit": "ffb234bfc10aa84cdec9a669d5fbfa7899f9e300",
+    "source_catalog_blob": "4e3ae5a11d132c0f71c05e9a04c7db9416ca5cd9",
+    "historical_baseline_preserved": true,
+    "source_titles_resolved_by": "ONAY-DS-007 / EXA-58#comment-156d37e6-d44e-45aa-baea-289ebe0be739",
+    "naming_commit": "7e4f0548e44b5332e463092256b19068dff3f11d",
+    "governance_candidate_commit": "b0ad571b51d2144145d3b011e0f282d9c9cc248a",
+    "groups": 10,
+    "apps": 29,
+    "sections": 87,
+    "all_29_catalog_names_codes_slugs_routes_match": true,
+    "all_39_section_rows_codes_titles_columns_match": true,
+    "scope_evidence_verified_ids": [
+      "KM-16",
+      "KM-17",
+      "KM-18",
+      "KM-34",
+      "KM-35",
+      "KM-36"
+    ],
+    "scope_open_count": 33,
+    "data_permission_acceptance_open_count": 39,
+    "runtime_acceptance": "pending",
+    "ci_run": 49379959901,
+    "ci_result_at_record": "in_progress",
+    "rows": [
+      {
+        "id": "KM-01",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-02",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-03",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-04",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-05",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-06",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-07",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-08",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-09",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-10",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-11",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-12",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-13",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-14",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-15",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-16",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-17",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-18",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-19",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-20",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-21",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-22",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-23",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-24",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-25",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-26",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-27",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-28",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-29",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-30",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-31",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-32",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-33",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-34",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-35",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-36",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-37",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-38",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-39",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      }
+    ]
   }
 }

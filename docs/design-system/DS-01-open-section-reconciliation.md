@@ -123,3 +123,17 @@ Aşağıdaki 39 satırın tamamı için ayrıntılı karar paketi JSON'da; iş s
 ### Kapanış koşulu
 
 - 33 açık yerleşim kararı, 6 raporlu kararın veri/yetki ayrıntısı ve ad farkları yetkili kaynak ya da kullanıcı onayıyla kesinleşmeli. Mevcut katalog, roller, menü, yayın durumu ve canlı korunur. İSG grup taşıması Claude ile koordine; personel işlev kodu DS kapsamında değiştirilmez. İş sahibi ile ortak servis teknik sahibi farklı tutulur. Sıra 06 sarı; sıra 07 başlamadı.
+
+
+## 14.12.2026 — Aday sürüm yeniden doğrulaması
+
+Bu ek tarihsel kaynak matrisi ve önerileri değiştirmez. Üstteki eski ad/grup farkları başlangıç durumunun kanıtıdır; güncel aday aşağıdadır.
+
+- Aday kaynak: `ffb234bfc10aa84cdec9a669d5fbfa7899f9e300`; portal ve UI katalog blobu `4e3ae5a11d132c0f71c05e9a04c7db9416ca5cd9`.
+- ONAY-DS-007: üç onaylı başlık metin kataloğunda düzeltildi (`7e4f0548`). 29/29 kod, slug, kısa adres ve görünen ad eşleşiyor.
+- A-39/A-10: yalnız İSG (KM-16–18) İdari İşler ve Kurumsal Varlık Yönetimi grubunda; MOD-05.01, occupational-safety, /isg ve access-occupational-safety korunuyor. Diğer 36 satırın grup bilgisi değişmedi.
+- 10 grup, 29 uygulama, 87 alt bölüm korunuyor. 39/39 satırda modül kodu/başlık/bölüm/sütun eşleşmesi.
+- PR40 salt okunur CURRENT aday kopyası `b0ad571b` üzerinden A-39/45/48 ve A-30/37 kapsamı doğrudan okundu: KM-16–18 ve KM-34–36 kapsam kanıtı; kalan 33 yerleşim açık. 39 satırın veri ve yetki kabulü açık.
+- [CI 161](https://github.com/taylankasimbasoglu/aidexa-core/actions/runs/49379959901) kayıt anında devam ediyor. Gerçek Keycloak/SSO ve görsel kabul yok. DS-01 2/6 kesin kabul korunur; main, canlı ve rol atamaları değişmedi.
+
+Makine okunabilir güncel fark: open-section-reconciliation.json, current_candidate_revalidation.

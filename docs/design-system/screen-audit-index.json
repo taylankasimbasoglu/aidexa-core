@@ -689,5 +689,69 @@
       "İzin günü hassasiyet kuralı",
       "Eğitim saati hassasiyet kuralı"
     ]
+  },
+  "leave_half_day_acceptance_20261214": {
+    "source_commit": "57634d05e7d935fb6bfcbcad0a348ee201faa537",
+    "approved_rule": {
+      "staff_request": "positive multiples of 0.5 within existing date interval",
+      "hr_charge": "existing two decimal precision",
+      "balance": "unchanged",
+      "schema": "unchanged"
+    },
+    "local_unit": {
+      "test_blob": "c47460ea471e2341b69a65168ca400415380bb95",
+      "passed": 18,
+      "failed": 0,
+      "mode": "verified source fragments and exact test file; mock transaction, not DB",
+      "fragments": {
+        "domain_imports": [
+          312,
+          3078603524
+        ],
+        "shape_version": [
+          303,
+          3669208848
+        ],
+        "day_amount": [
+          609,
+          795364119
+        ],
+        "uuid": [
+          128,
+          2925400608
+        ],
+        "leave_functions": [
+          1863,
+          3331423216
+        ],
+        "create": [
+          855,
+          3442780878
+        ]
+      }
+    },
+    "local_browser": {
+      "chromium": "144.0.7559.96",
+      "html_blob": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "js_blob": "a6c6cd79f2e69fa9c474dcb769417bf11fa90f47",
+      "widths": [
+        1280,
+        390
+      ],
+      "groups_passed": 4,
+      "mode": "exact HTML/JS, external CSS/scripts removed, synthetic fetch; not full app"
+    },
+    "ci": {
+      "last_success": {
+        "run": 146,
+        "id": 49171519115,
+        "commit": "e21d0ba68f62ac2baa4b159a7a652565d07e0b07"
+      },
+      "current_source_runs": 0,
+      "current_source_check_runs": 0,
+      "status": "blocked_pending_new_candidate_ci"
+    },
+    "status": "yellow",
+    "next_task": "not_started"
   }
 }

@@ -38,3 +38,12 @@ DS-01 2/6 kesin kabul. Dinamik form/sözlük mutabakatı, gerçek ekran ve büt�
 - Çalışma ilkesi (kullanıcı onayı): Önce mevcut kaynak, mevcut kurumsal karar, mevcut veri yapısı ve testler incelenecek; yalnızca doğrulanmış eksiklikler üzerinde değişiklik yapılacak.
 
 - Sıralı kabul ilkesi (kullanıcı onayı): Aktif işlem yeşile dönmeden bir sonraki işleme geçilmeyecek. Yeşil yalnız geliştirme, gerekli testler ve kabul doğrulandığında verilir. Sarı/kırmızı aktif işte kalınır; yeni bağımlı geliştirme açılmaz. Aktif sıra: Yaşam Haberleri regresyon kabulü → Portal Yönetimi tam tarayıcı kabulü → izin günü hassasiyet kuralı → eğitim saati hassasiyet kuralı. Bekleyen kabul, tamamlanmış kabul değildir.
+
+
+## 14.12.2026 — İzin günü hassasiyeti / sıralı kabul
+
+- #144 ve #146 bütünleşik kabulü başarılı: 439 test, 55 skip, 384 başarılı ve 32 tarayıcı betiği. Yaşam Haberleri ve Portal Yönetimi aday kabulü tamamlandı. #146, izin günü değişikliğinden önceki adaydır.
+- Kullanıcı onayı: yeni personel taleplerinde 0,5 günlük adımlar; İK onayı ve izin bakiyesi iki ondalık olarak korunur. 57634d05 `request_values` Decimal modulo kontrolü; ortak `domain.amount`, `decision_values`, DB numeric(7,2), geçmiş kayıtlar ve UI değişmedi. İki mevcut test genişletildi.
+- Bağımsız yerel yeniden doğrulama: tests/test_leave.py Git blob c47460ea471e2341b69a65168ca400415380bb95, ilgili domain/leave/uuid kaynak parçaları FNV-1a/UTF-16 uzunluk eşleşmesi, 18/18 unittest PASS; geçersiz talep store.tx açmaz (Mock). Tam depo/gerçek DB testi değildir.
+- Yerel Chromium 144.0.7559.96: özgün self-leave.html (8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5) ve self-leave.js (a6c6cd79f2e69fa9c474dcb769417bf11fa90f47) Git blob birebir doğrulandı. Dış CSS/script kaldırılmış, mock fetch, ağ engelli; 1280 ve 390 pikselde 2'şer grup, 4/4 PASS: 0,75/1,25/2,01 geçersiz no-write, 0,5/1/1,5/366 native valid, 1,5 gönderim, iptal, CSRF/version. Tam CSS/CSP/HTTP/PostgreSQL kabulü değildir.
+- 57634d05 için commit Actions runs=0 ve check-runs=0; son dal CI #146 (önceki aday). Mevcut workflow pull_request veya main push ile tetikleniyor; workflow_dispatch mevcut değil. Bağlı araçta yeni workflow dispatch yok. Eski SHA testini tekrar çalıştırmak kabul kanıtı olmaz. Bu nedenle izin işi sarı ve eğitim saati başlatılmadı; yeni aday CI kanıtı bekleniyor. Main/canlı değişmedi, otomasyon duraklatılmış durumda.

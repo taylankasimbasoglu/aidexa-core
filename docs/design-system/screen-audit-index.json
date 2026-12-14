@@ -785,7 +785,7 @@
     }
   },
   "integrated_regression_20261214": {
-    "status": "yellow",
+    "status": "green",
     "prior_ci": 156,
     "confirmed_missing_test_dependencies": [
       "flask_session",
@@ -801,6 +801,45 @@
       "portal_token_refresh": 16
     },
     "change": "acceptance/Dockerfile.browser installs existing portal/requirements.txt alongside root requirements, pip check and import preflight; production unchanged",
+    "next_task": "catalog_reconciliation",
+    "final_ci": {
+      "run": 157,
+      "id": 49353912822,
+      "commit": "1e47e6c2f378febacf8f77aff92bdb6b94366c80",
+      "tests_total": 457,
+      "passed": 457,
+      "skipped": 0,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "catalog_decision_packet_20261214": {
+    "status": "yellow",
+    "verified_source_rows": 39,
+    "reported_confirmed_placement": 6,
+    "pending_placement": 33,
+    "proposal_rows": 39,
+    "source_title_mismatches": [
+      {
+        "code": "MOD-02.01",
+        "slug": "project-proposal-studio",
+        "json_title": "Proje ve Öneri Yönetim Platformu",
+        "txt_title": "Proje ve Öneri Stüdyosu"
+      },
+      {
+        "code": "MOD-03.01",
+        "slug": "e-social-review",
+        "json_title": "Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)",
+        "txt_title": "Elektronik Sosyal İnceleme Yönetim Sistemi"
+      },
+      {
+        "code": "MOD-09.01",
+        "slug": "training-competency",
+        "json_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+        "txt_title": "Deniz Feneri Kurumsal Eğitim ve Yetkinlik Akademisi"
+      }
+    ],
+    "source_file": "docs/design-system/open-section-reconciliation.json",
     "next_task": "not_started"
   }
 }

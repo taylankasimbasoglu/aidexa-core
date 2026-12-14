@@ -59,3 +59,8 @@ DS-01 2/6 kesin kabul. Dinamik form/sözlük mutabakatı, gerçek ekran ve büt�
 
 - #156 SHA bcf1c30f: iki iş success; 457 test, 402 PASS, 55 skip; 32/32 browser betiği. test_quarter_hour_increments, test_session_and_participant_precision, test_quarter_hour_transfer_and_rejection gerçek PostgreSQL PASS; eğitim browser, izin, sosyal, portal PASS. Sıra 04 yeşil.
 - Sıra 05 kapsam denetimi: 55 skip tamamı eksik flask_session/authlib/cachelib; admin_reverify 16, mfa_policy 8, portal_logout 6, portal_people_mount 9, portal_token_refresh 16. Mevcut acceptance/Dockerfile.browser yalnız kök requirements, Flask, playwright kuruyordu; portal/requirements.txt pinleri eklenir, pip check ve açık import preflight eklenir. Üretim bağımlılıkları, uygulama, güvenlik politikası, test beklentileri, test komutları değişmez. Tam kapsam yeniden kabulü bekleniyor; atlanan testler başarılı sayılmaz. Node20 checkout uyarısı ayrı teknik borç, mevcut kapsam dışında. Sıra 05 sarı, katalog başlamadı.
+
+
+## 14.12.2026 — Sıra 05 nihai regresyon kabulü
+
+#157 SHA 1e47e6c2: 457/457 test PASS, 0 skip, 32/32 bağımsız tarayıcı betiği, portal-image success. Önceki 55 test bağımlılık eklemesiyle yürütüldü. ResourceWarning ve checkout Node20 deprecation ayrı teknik borç; gerçek SSO/canlı kabulü değildir. Sıra 05 yeşil; sıra 06 katalog karar paketi aktif. Personel ve Organizasyon işlev geliştirmesi Claude, ortak DS ChatGPT. Main/canlı değişmedi.

@@ -1,7 +1,7 @@
 01.01|grant-research|hibe-arastirma|Küresel STK Fırsat ve Hibe Araştırma Merkezi
 01.02|training-exercise-research|egitim-arastirma|Küresel STK Eğitim ve Tatbikat Araştırma Merkezi
-02.01|project-proposal-studio|proje-studyosu|Proje ve Öneri Stüdyosu
-03.01|e-social-review|sosyal-inceleme|Elektronik Sosyal İnceleme Yönetim Sistemi
+02.01|project-proposal-studio|proje-studyosu|Proje ve Öneri Yönetim Platformu
+03.01|e-social-review|sosyal-inceleme|Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)
 03.02|household-analysis|hane-analiz|Hane Sosyoekonomik Analiz Sistemi
 03.03|aid-decision-support|karar-destek|Sosyal Yardım Karar Destek Sistemi
 03.04|cash-aid-tracking|nakdi-yardim|Nakdi Yardım Takip Sistemi
@@ -23,7 +23,7 @@
 07.03|asset-custody|zimmet|Kurumsal Zimmet Yönetim Sistemi
 07.04|fleet-management|filo|Araç ve Filo Yönetim Sistemi
 08.01|disaster-emergency|afet|Afet ve Acil Durum Yönetim Sistemi
-09.01|training-competency|akademi|Deniz Feneri Kurumsal Eğitim ve Yetkinlik Akademisi
+09.01|training-competency|akademi|AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi
 10.01|restricted-donation|sartli-bagis|Şartlı Bağış Takip ve Kontrol Sistemi
 10.02|donation-box|kumbara|Kumbara Takip Sistemi
 10.03|invoice-payment|fatura|Fatura Ödeme Takip Sistemi

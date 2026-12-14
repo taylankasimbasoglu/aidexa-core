@@ -90,7 +90,16 @@ def main():
         rows=p.locator('tbody tr');rows.nth(0).locator('select').select_option('absent');assert rows.nth(0).locator('input').first.is_disabled()
         rows.nth(1).locator('select').select_option('partial');p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert rows.nth(1).locator('input').first.evaluate('e=>!e.validity.valid')  # kısmen: süre zorunlu, tarayıcı gönderimi durdurur
         assert p.locator('.preview').count()==0
-        rows.nth(1).locator('input').first.fill('3.5');rows.nth(2).locator('input').nth(1).fill('SRT-1');rows.nth(2).locator('input').nth(2).fill('90')
+        duration=rows.nth(1).locator('input').first
+        duration.fill('0.30');assert duration.evaluate('e=>e.validity.stepMismatch')
+        p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert p.locator('.preview').count()==0
+        duration.fill('0.25');assert duration.evaluate('e=>e.validity.valid')
+        duration.fill('3.5')
+        hours=p.locator('input[name=hours]');hours.fill('8.10');assert hours.evaluate('e=>e.validity.stepMismatch')
+        p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert p.locator('.preview').count()==0
+        assert p.evaluate("writes.filter(w=>w[0].includes('training-sessions')).length")==0
+        hours.fill('8');assert hours.evaluate('e=>e.validity.valid')
+        rows.nth(2).locator('input').nth(1).fill('SRT-1');rows.nth(2).locator('input').nth(2).fill('90')
         p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();prev=p.locator('.preview').inner_text();assert '2 kişiye aktarılacak, 1 kişi katılmadı' in prev and '1 kişi için sertifika numarası girilmedi' in prev,prev
         assert p.evaluate("writes.filter(w=>w[0].includes('training-sessions')).length")==0  # onay öncesi yazma yok
         p.get_by_role('button',name='Onayla ve dosyalara aktar').click();p.wait_for_function("writes.some(w=>w[0].includes('training-sessions'))")

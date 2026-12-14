@@ -751,7 +751,26 @@
       "current_source_check_runs": 0,
       "status": "blocked_pending_new_candidate_ci"
     },
+    "status": "green",
+    "next_task": "training_precision",
+    "final_ci": {
+      "run": 155,
+      "id": 49349608948,
+      "commit": "d07b8bd97846794300247bc3a7833616b475f27f",
+      "conclusion": "success",
+      "tests_total": 454,
+      "passed": 399,
+      "skipped": 55,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "training_quarter_hour_acceptance_20261214": {
     "status": "yellow",
+    "approved_rule": "session and participant hours positive multiples of 0.25, max 1000; absent zero unchanged",
+    "scope": "training_sessions.hours_value only; preserve development minutes, schema and legacy rows; edited legacy sessions must satisfy new rule",
+    "prior_acceptance": 155,
+    "tests": "unit, PostgreSQL transfer/rejection and browser native invalid/no-write extended; pending CI",
     "next_task": "not_started"
   }
 }

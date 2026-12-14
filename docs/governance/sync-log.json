@@ -1,0 +1,17 @@
+[
+  {
+    "run": "GOV-SYNC-04",
+    "mode": "manual",
+    "started_from_commit": "9831ef50cb591456b0bf1ed80e7928cb3b27f4ff",
+    "at": "2026-12-14T18:33:07Z",
+    "exported_by": "claude-code",
+    "checked_by": "claude-code-denetci-ajan",
+    "documents": 11,
+    "changed": 11,
+    "result": "basarili",
+    "sensitive_scan": {
+      "findings": 1
+    },
+    "note": "Ilk manuel aktarim. Otomatik senkronizasyon, API anahtari ve GitHub Actions kapsam disi."
+  }
+]

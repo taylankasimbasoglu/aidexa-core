@@ -10,23 +10,23 @@ const cardHelp=T('Benim Sayfam ekranında bu kartın gösterilip gösterilmeyece
 
 H.management={
  peopleQuery:T('Listeyi ad, sicil numarası veya birim adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','Ayşe veya P3407001',false),
- registryFilter:T('Listeyi sicil numarası olan veya olmayan personelle sınırlar. Sicil numarası olmayan personel kartları kaydedilirken numara girilmelidir; inceleme hesaplarında sicil bulunmaz.',null,false),
+ registryFilter:T('Listeyi sicil numarası olan veya olmayan personelle sınırlar. Sicil numarası olmayan kartlar kaydedilirken numara girilmelidir.',null,false),
  titleQuery:T('Unvan listesini unvan adı veya grup adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','müdür',false),
  typeFilter:T('Birim listesini seçilen birim türüne göre süzer. “Türü olmayanlar” henüz türü atanmamış birimleri gösterir.',null,false)
 };
 H.person={
  directoryUser:T('Yönetilen Keycloak grubundaki, henüz personel kartı olmayan bir kullanıcıyı seçin. Yeni giriş hesabı oluşturmaz.',null,true),
- registry:T('Personel Sicil Numarası: P + 4 haneli yer kodu + 3 haneli sıra. Birim seçildiğinde sistem bir öneri getirir; öneriyi değiştirebilirsiniz. Daha önce kullanılmış bir numara başka personele verilemez. Yalnızca personel hesapları için zorunludur.','P3407001',true),
- first:T('Personelin adı. En fazla 100 karakter. Giriş yapılan Keycloak hesabındaki ad otomatik gelir, gerekirse düzeltebilirsiniz.','Ayşe',true),
- last:T('Personelin soyadı. En fazla 100 karakter.','Yılmaz',true),
+ registry:T('Personel Sicil Numarası: P + 4 haneli yer kodu + 3 haneli sıra. Birim seçildiğinde sistem bir öneri getirir; öneriyi değiştirebilirsiniz. Daha önce kullanılmış bir numara başka personele verilemez.','P3407001',true),
+ first:T('Personelin adı. En fazla 200 karakter. Giriş yapılan Keycloak hesabındaki ad otomatik gelir, gerekirse düzeltebilirsiniz.','Ayşe',true),
+ last:T('Personelin soyadı. En fazla 200 karakter.','Yılmaz',true),
  title:T('Personelin unvanı (görev adı). En fazla 200 karakter; boş bırakılabilir.','Uzman Yardımcısı',false),
- titles:T('Personelin unvanlarını listeden seçin; en fazla 5 unvan seçilebilir. Aradığınız unvan listede yoksa yazıp bir grup seçerek ekleyebilirsiniz.','Müdür, Proje Yöneticisi',false),
+ titles:T('Personelin unvanlarını listeden seçin; birden fazla unvan seçilebilir. Aradığınız unvan listede yoksa yazıp bir grup seçerek ekleyebilirsiniz.','Müdür, Proje Yöneticisi',false),
  locType:T('Personelin çalıştığı konumun türü: Genel Merkez, Şube veya Temsilcilik. Seçim, aşağıdaki konum listesini belirler; üst adımı değiştirirseniz alt adımlar temizlenir.','Temsilcilik',false),
  location:T('Seçilen türdeki aktif konum. Genel Merkez tek ise otomatik seçilir. Personel, seçtiğiniz en alt birime bağlanır; sicil numarası önerisi bu birimin yer koduna göre hazırlanır.','Antalya Temsilciliği',false),
  division:T('Seçilen konuma bağlı aktif birim. Konumun alt birimi yoksa bu adım görünmez; boş bırakırsanız personel doğrudan konuma bağlanır.','Yardım Hizmetleri Müdürlüğü',false),
  subdivision:T('Seçilen birime bağlı aktif alt birim. Daha alt birim varsa yeni bir adım açılır; boş bırakırsanız personel bir üst seçime bağlanır.',null,false),
- start:T('Personelin kurumda işe başladığı tarih. 01.01.1900 tarihinden önce veya bugünden sonra olamaz.','01.09.2020',false),
- type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez. Mevcut kartın hesap türü bu ekrandan değiştirilemez.',null,true),
+ start:T('Personelin kurumda işe başladığı tarih. Gelecekte bir tarih girilemez.','01.09.2020',false),
+ type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez.',null,true),
  hazard:T('Personele özel tehlike sınıfı. “Birimden alınsın” seçilirse bağlı olduğu birimin tehlike sınıfı geçerlidir; kişiye atanan sınıf birimin sınıfını geçersiz kılar. Hiçbiri atanmamışsa uyarı gösterilir. Az tehlikelide periyodik muayene 5 yılda, tehlikelide 3 yılda bir yapılır.','Tehlikeli',false),
  vehicle:T('Personelin görevi gereği araç kullanıp kullanmayacağı. “Unvandan alınsın” seçilirse unvanlardan biri araç kullanır olarak işaretliyse “Evet” kabul edilir. Araç kullanan personel için renk körlüğü ve görme keskinliği yılda bir kontrol edilir.',null,false),
  active
@@ -69,16 +69,16 @@ H['unit-type']={
  active:T('Pasif türler yeni birimlere atanamaz; mevcut atamalar korunur.',null,false)
 };
 H.balance={
- carry:T('Önceki yıldan devreden izin günü sayısı. İK kayıtlarıyla doğrulanmış değer girilmelidir. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','5',true),
- earned:T('Bu yıl hak edilen izin günü sayısı. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','14',true),
- used:T('Bugüne kadar kullanılan izin günü (0–99999; en fazla iki ondalık basamak). Kullanılan, harici bekleyen ve onaylı izinler için ayrılan toplam, devreden + hak edilenden büyük olamaz.','3',true),
- pending:T('İK sistemi dışında bekleyen veya ayrılmış izin günü sayısı. 0–99999 arasında, en fazla iki ondalık basamak girilebilir.','0',true),
+ carry:T('Önceki yıldan devreden izin günü sayısı. İK kayıtlarıyla doğrulanmış değer girilmelidir. 0 veya daha büyük.','5',true),
+ earned:T('Bu yıl hak edilen izin günü sayısı.','14',true),
+ used:T('Bugüne kadar kullanılan izin günü. Kullanılan ve harici bekleyen toplamı devreden + hak edilenden büyük olamaz.','3',true),
+ pending:T('İK sistemi dışında bekleyen veya ayrılmış izin günü sayısı.','0',true),
  asOf:T('Bakiyenin İK tarafından doğrulandığı tarih. Gelecekte olamaz.',null,true),
  reference:T('Bakiyenin dayandığı İK kayıt referansı (belge/evrak numarası veya kaydın adı). En fazla 200 karakter.','İK-2026-0142',true)
 };
 H['leave-decision']={
  action:T('Talep üzerinde yapılacak işlem. Bekleyen talepler onaylanır veya reddedilir; onaylı talepler tamamlanır veya iptal edilir.',null,true),
- charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı (0,01–99999; en fazla iki ondalık basamak). Yalnızca onay işleminde zorunludur; diğer işlemlerde kullanılmaz.','2',true)
+ charged:T('İK tarafından doğrulanmış, bakiyeden düşülecek izin günü sayısı. Yalnızca onay işleminde istenir.','2',true)
 };
 const social={
  subject:T('Haberin veya takdirin ilişkilendirileceği aktif personel. Yalnızca personel hesapları listelenir.',null,true),
@@ -88,19 +88,19 @@ const social={
 H['life-news']={...social,
  category:T('Haberin türü. Listeden uygun olanı seçin.','Doğum günü',true),
  audience:T('Haberi kimlerin göreceğini belirler: yalnızca kendi birimi veya tüm personel.',null,true),
- starts:T('Haberin yayına girdiği ilk gün. Bugün ile bugünden sonraki 90. gün arasında seçilmelidir.',null,true),
- ends:T('Haberin yayında kalacağı son gün (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil en fazla 31 gün yayımlanabilir.',null,true)
+ starts:T('Haberin yayına girdiği ilk gün.',null,true),
+ ends:T('Haberin yayında kalacağı son gün (bu gün dahil).',null,true)
 };
 H.recognition=social;
 
 // İçerik yönetimi
-const url=T('Resmî kaynağın tam https bağlantısı. En fazla 1000 karakter. Yalnızca izin verilen kurumsal alan adları kabul edilir (ör. denizfeneri.org.tr).','https://www.denizfeneri.org.tr/haber/ornek',true);
+const url=T('Resmî kaynağın tam https bağlantısı. Yalnızca izin verilen kurumsal alan adları kabul edilir (ör. denizfeneri.org.tr).','https://www.denizfeneri.org.tr/haber/ornek',true);
 H['content-news']={
  title:T('Haberin başlığı. En fazla 180 karakter.','Ramazan yardım kampanyası başladı',true),
  body:T('Haberin kısa özeti. En fazla 600 karakter.',null,true),
  date:T('Haberin yayın tarihi. Gelecekte bir tarih girilemez.',null,true),
  url,
- image:T('Resmî haber fotoğrafının https adresi. En fazla 1000 karakter. Yalnızca kurumsal alan adı kabul edilir; fotoğraf yoksa boş bırakın.',null,false),
+ image:T('Resmî haber fotoğrafının https adresi. Yalnızca kurumsal alan adı kabul edilir; fotoğraf yoksa boş bırakın.',null,false),
  active:T('İşaretliyse haber yayımlanır; işaretsizse kayıt pasif kalır ve gösterilmez.',null,false)
 };
 H['content-price']={
@@ -108,7 +108,7 @@ H['content-price']={
  region:T('Projenin yürütüldüğü bölge. En fazla 100 karakter.','Afrika',true),
  unit:T('Bedelin ölçü birimi. En fazla 100 karakter.','Kuyu başına',true),
  kind:T('“listed” sabit bir tutar belirtir; “free” serbest tutar demektir ve tutar girilmez.',null,true),
- amount:T('Bedel tutarı. Sabit tutarda 0,01–1.000.000.000 arasında, en fazla iki ondalık basamaklı sayı zorunludur. Serbest tutarda kullanılmaz.','1500.00',true),
+ amount:T('Bedel tutarı. 0’dan büyük, en fazla iki ondalık basamaklı sayı. Serbest tutarda boş bırakılır.','1500.00',true),
  currency:T('Tutarın para birimi: TRY, USD veya EUR.',null,true),
  url,
  active:T('İşaretliyse bedel yayımlanır; işaretsizse kayıt pasif kalır.',null,false)
@@ -117,7 +117,7 @@ H['content-daily']={
  category:T('Mesajın türü: Özgün iyilik sözü, Ayet bilgisi veya Hadis bilgisi.',null,true),
  text:T('Günün mesajı metni. En fazla 1200 karakter.',null,true),
  source:T('Mesajın kaynağı. En fazla 200 karakter.','Kur’an-ı Kerim, Bakara 2:261',true),
- url:T('Kaynak bağlantısı. En fazla 1000 karakter. Yalnızca izin verilen kaynak sitelerinden (Diyanet, Sunnah.com) https adresi girilebilir; yoksa boş bırakın.',null,false),
+ url:T('Kaynak bağlantısı. Yalnızca izin verilen kaynak sitelerinden (Diyanet, Sunnah.com) https adresi girilebilir; yoksa boş bırakın.',null,false),
  date:T('Mesajın belirli bir güne sabitlenmesi için tarih. Boş bırakılırsa mesaj genel havuza girer.',null,false),
  reviewed:T('Editoryal kontrolü yapılmış mesajlar yayınlanabilir. Onaylanmamış mesaj gösterilmez.',null,false),
  active:T('İşaretliyse mesaj yayımlanır; işaretsizse pasif kalır.',null,false)
@@ -133,11 +133,11 @@ H.city={
  active:T('Pasif şehir Benim Sayfam ekranında seçilemez.',null,false)
 };
 H['city-photo']={
- title:T('Görselin başlığı. En fazla 120 karakter. Yayındaki görsellerde zorunludur.',null,false),
+ title:T('Görselin başlığı. En fazla 120 karakter.',null,false),
  note:T('Görselle ilgili kısa açıklama. En fazla 250 karakter.',null,false),
- attribution:T('Fotoğrafın kaynağı ve kullanım hakkı bilgisi. Yayındaki görsellerde zorunludur. Fotoğrafı eklerken kaynak bilgisini de giriniz. En fazla 300 karakter.','Fotoğraf: Kurum arşivi, kullanım izni mevcut',false),
+ attribution:T('Fotoğrafın kaynağı ve kullanım hakkı bilgisi. Fotoğraf yüklenirken zorunludur. En fazla 300 karakter.','Fotoğraf: Kurum arşivi, kullanım izni mevcut',false),
  active:T('İşaretliyse görsel yayında gösterilir.',null,false),
- file:T('JPEG, PNG veya WebP biçiminde, en fazla 8 MB bir fotoğraf seçin. Yayınlamak için mevcut bir fotoğraf veya yeni bir dosya gerekir.',null,false),
+ file:T('JPEG, PNG veya WebP biçiminde, en fazla 8 MB bir fotoğraf seçin.',null,false),
  light:T('Görselin hangi saatlerde gösterileceği: her zaman, gündüz veya gece.',null,false),
  condition:T('Görselin hangi hava koşulunda gösterileceği. “Tümü” her koşulda gösterir.',null,false)
 };
@@ -147,15 +147,13 @@ H['calendar-entry']={
  kind:T('Kaydın türü: değişken dinî bayram, etkinlik veya kuruma özel gün. Dinî bayram kayıtlarına hedef kitle atanamaz.',null,true),
  title:T('Takvimde görünecek başlık. En fazla 180 karakter.','Personel toplantısı',true),
  starts:T('İlk gün. 2000–2100 arası bir tarih olmalıdır.',null,true),
- ends:T('Son gün (bu gün dahil). 2000–2100 aralığında olmalı; başlangıçtan önce olamaz. İki tarih arasındaki fark en fazla 31 gündür (iki tarih dahil 32 gün).',null,true),
+ ends:T('Son gün (bu gün dahil). Başlangıçtan önce olamaz; en fazla 31 gün sürebilir.',null,true),
  source:T('Kaydın dayandığı kaynak veya doğrulama bilgisi. En fazla 500 karakter.','Diyanet takvimi',true),
  half_day:T('İşaretliyse kayıt yarım gün olarak işlenir; bu durumda başlangıç ve bitiş aynı gün olmalıdır.',null,false),
  active:T('İşaretliyse kayıt takvimde yayımlanır.',null,false),
- audience_subject:T('Kaydı yalnızca tek bir personele göstermek için personel seçin. Tüm hedef alanları boşsa kayıt herkese açıktır. Birim veya çoklu hedef ile birlikte kullanılamaz.',null,false),
- audience_unit:T('Kaydı yalnızca seçilen birimin personeline göstermek için birim seçin. Tüm hedef alanları boşsa kayıt herkese açıktır. Tek personel veya çoklu hedef ile birlikte kullanılamaz.',null,false),
- multiPersonSearch:T('Aktif personelleri arayın ve kutucuklarla birden çok kişi seçin. En fazla 200 kişi seçilebilir. Arama mevcut seçimleri silmez. Tekil hedef alanlarını boş bırakın.',null,false),
- multiUnitSearch:T('Aktif birimleri arayın ve kutucuklarla birden çok birim seçin. En fazla 200 birim seçilebilir. Arama mevcut seçimleri silmez. Tekil hedef alanlarını boş bırakın.',null,false),
- include_descendants:T('Yalnız çoklu hedefte en az bir birim seçildiğinde kullanılabilir. İşaretliyse seçilen birimlerin alt birimlerindeki personel de hedefe dahil edilir.',null,false)
+ audience_subject:T('Kaydı yalnızca tek bir personele göstermek için personel seçin. Boş bırakılırsa kayıt herkese açıktır. Birim veya çoklu hedef ile birlikte kullanılamaz.',null,false),
+ audience_unit:T('Kaydı yalnızca seçilen birimin personeline göstermek için birim seçin. Boş bırakılırsa kayıt herkese açıktır. Tek personel ile birlikte kullanılamaz.',null,false),
+ include_descendants:T('İşaretliyse seçilen birimlerin alt birimlerindeki personel de hedefe dahil edilir.',null,false)
 };
 H['calendar-review']={
  year:T('Ramazan ayının başladığı yıl. 2000–2100 arası.','2027',true),
@@ -173,7 +171,7 @@ H.training={
  training:T('Oturumun eğitimi. Katalogdan arayarak seçin; listede yoksa adı yazıp bir eğitim grubu seçerek ekleyebilirsiniz (herkes için listeye girer).','Deprem Farkındalığı',true),
  started:T('Eğitimin ilk günü. Kayıtlara başlangıç tarihi olarak yazılır.','02.11.2026',true),
  ended:T('Eğitimin son günü; bugünden ileri olamaz. Katılanların kaydında tamamlanma tarihi olur.','03.11.2026',true),
- hours:T('Eğitimin toplam süresi (saat). Bu form 0,25–1000 saat arasında 0,25 saatlik adımları kabul eder; kayda dakika olarak işlenir.','8',true),
+ hours:T('Eğitimin toplam süresi (saat). 0’dan büyük, en fazla 1000; kayda dakika olarak işlenir.','8',true),
  trainer:T('Eğitimi veren kişi veya kurum. En fazla 180 karakter.','AFAD Antalya İl Müdürlüğü',true),
  venueType:T('Eğitimin yüz yüze bir yerde mi yoksa çevrimiçi mi yapıldığı.',null,true),
  venue:T('Eğitimin yapıldığı yer veya çevrimiçi platform. Yer türü “Yer” ise zorunludur. En fazla 200 karakter.','Antalya Temsilciliği toplantı salonu',false),
@@ -185,7 +183,7 @@ H.training={
  unitSub:T('İşaretliyse seçilen birimin alt birimlerindeki personel de eklenir.',null,false),
  registryPaste:T('Sicil numaralarını (P + 7 rakam) satır, boşluk, virgül veya noktalı virgülle ayırarak yapıştırın. Bulunamayan ve pasif olanlar ayrıca gösterilir; tekrar eden numaralar bir kez sayılır.','P3407001\nP3407002',false),
  colAttendance:T('Katıldı: eğitimin tamamına katıldı. Kısmen katıldı: süreyi girin. Katılmadı: dosyasına kayıt açılmaz.',null,true),
- colHours:T('Kişinin katıldığı süre (saat). Bu formda 0,25 saatlik adımlarla girilir; “Katıldı” için boş bırakılırsa eğitimin tüm süresi sayılır. “Kısmen” için zorunludur, eğitim süresini aşamaz. “Katılmadı” için kullanılmaz.','5',false),
+ colHours:T('Kişinin katıldığı süre (saat). Boş bırakılırsa eğitimin tüm süresi sayılır; “Kısmen” için zorunludur ve eğitim süresini aşamaz.','5',false),
  colCert:T('Kişiye verilen sertifika numarası. Yalnız “Sertifika verildi” işaretliyse girilir; girilmezse kişide sertifika kaydı açılmaz.','SRT-2026-114',false),
  colScore:T('Varsa sınav veya değerlendirme puanı (0–100 tam sayı).','85',false),
  filterFrom:T('Seçilen tarih aralığıyla çakışan oturumları listeler. Boş bırakılabilir.',null,false),
@@ -207,10 +205,10 @@ H['development-learning']={
  status:T('Eğitimin durumu. Süre, sertifika ve tamamlanma alanları yalnızca “Tamamlandı” durumunda doldurulur.',null,true),
  started:T('Eğitimin başladığı tarih.',null,true),
  completed:T('Eğitimin tamamlandığı tarih. Yalnızca tamamlanan eğitimlerde zorunludur.',null,false),
- minutes:T('Tamamlanan eğitim süresi, dakika olarak (0–60000, tam sayı). Yalnız tamamlanmış eğitimlerde kullanılır.','120',false),
+ minutes:T('Tamamlanan eğitim süresi, dakika olarak (0–60000).','120',false),
  certificate_ref:T('Sertifika numarası veya referansı. En fazla 180 karakter.',null,false),
  expires:T('Sertifikanın son geçerlilik tarihi; süresiz ise boş bırakın.',null,false),
- evidence:T('Kaydın dayandığı belge veya doğrulama kaynağı. Tamamlanmış eğitimlerde zorunludur. En fazla 300 karakter.','Eğitim sertifikası',false),
+ evidence:evidence(false),
  active:T('İşaretli kayıtlar aktif sayılır.',null,false)
 };
 H['development-skill']={
@@ -240,10 +238,10 @@ H['support-new']={
 };
 H['support-action']={
  action:T('Talep üzerinde yapılacak işlem. Seçenekler talebin mevcut durumuna göre değişir.',null,true),
- message:T('İşlemle birlikte kaydedilecek mesaj. Mesaj gönderme, yanıt isteme, çözüm ve yeniden açma işlemlerinde zorunludur. Diğer işlemlerde isteğe bağlıdır. En fazla 2000 karakter.',null,false),
- category:T('Yönlendirme sırasında talebin yeni kategorisi; bu işlemde zorunludur.',null,false),
+ message:T('İşlemle birlikte kaydedilecek mesaj. Mesaj, yanıt isteme, çözüm ve yeniden açma işlemlerinde zorunludur. En fazla 2000 karakter.',null,false),
+ category:T('Yönlendirme sırasında talebin yeni kategorisi.',null,false),
  unitId:T('Talebi ele alacak birim. Seçilmezse birim atanmaz.',null,false),
- priority:T('Yönlendirme sırasında talebin yeni önceliği; bu işlemde zorunludur.',null,false)
+ priority:T('Yönlendirme sırasında talebin yeni önceliği.',null,false)
 };
 
 // Geri bildirim
@@ -265,19 +263,19 @@ H['feedback-detail']={
 H['survey-new']={
  title:T('Anketin adı. En fazla 180 karakter.',null,true),
  startsOn:T('Anketin açılacağı tarih.',null,true),
- endsOn:T('Anketin kapanacağı tarih. Başlangıçtan önce olamaz; iki tarih arasındaki fark en fazla 366 gündür.',null,true),
- questions:T('Her satıra bir soru yazın (1–10 soru). Her soru en fazla 300 karakter olmalıdır; aynı soru tekrarlanamaz. Tüm sorular 1–5 memnuniyet ölçeğiyle yanıtlanır. Yayınlanan anket değiştirilemez.',null,true)
+ endsOn:T('Anketin kapanacağı tarih.',null,true),
+ questions:T('Her satıra bir soru yazın; en fazla 10 soru. Tüm sorular 1–5 memnuniyet ölçeğiyle yanıtlanır. Yayınlanan anket değiştirilemez.',null,true)
 };
 
 // Saklama, izin, Benim Sayfam
 H.retention={
- read:T('Okunmuş bildirimlerin silinmeden önce saklanacağı gün sayısı (31–3650, tam sayı). Bu ekran yalnızca önizleme yapar; veri silmez ve politikayı değiştirmez.','90',true),
- unread:T('Okunmamış bildirimlerin saklanacağı gün sayısı (31–3650, tam sayı). Bu ekran yalnızca önizleme yapar; veri silmez ve politikayı değiştirmez.','180',true)
+ read:T('Okunmuş bildirimlerin silinmeden önce saklanacağı gün sayısı (31–3650). Bu ekran yalnızca önizleme yapar, veri silmez.','90',true),
+ unread:T('Okunmamış bildirimlerin saklanacağı gün sayısı (31–3650).','180',true)
 };
 H['self-leave']={
- start:T('İznin ilk günü. Geçmiş bir tarih seçilemez; bugün veya sonraki bir gün seçiniz.',null,true),
- end:T('İznin son günü (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil tarih aralığı en fazla 366 gündür.',null,true),
- days:T('Bu formda 0,5–366 gün arasında yarım günlük adımlarla talep giriniz. Talep edilen gün sayısı, başlangıç ve bitiş dahil tarih aralığını aşamaz. Gün sayısı İK tarafından doğrulanır; talep oluşturmak izin onayı anlamına gelmez.','2',true)
+ start:T('İznin ilk günü.',null,true),
+ end:T('İznin son günü (bu gün dahil).',null,true),
+ days:T('Talep ettiğiniz izin günü sayısı (0,5 – 366). Gün sayısı İK tarafından doğrulanır; talep oluşturmak izin onayı anlamına gelmez.','2',true)
 };
 H['home-settings']={celebrationDays:T('Özel gün geçtikten sonra kutlamanın kaç gün daha görüneceği (0–30).','3',true),calendarReminderDays:T('Takvim hatırlatmalarının kaç gün önceden gösterileceği (0–30).','3',true),
  celebrate:T('Doğum günü gibi özel günlerin kutlama kartı olarak gösterilmesini açar veya kapatır.',null,false),calendarReminders:T('Yaklaşan takvim kayıtları için hatırlatma gösterilmesini açar veya kapatır.',null,false),
@@ -287,35 +285,35 @@ H['home-family']={
  'Ad / açıklama':T('Özel günün kime veya neye ait olduğunu belirten ad veya kısa açıklama. En fazla 100 karakter.','Ayşe’nin doğum günü',true),
  'Tür':T('Özel günün türü: çocuk veya eş doğum günü, evlilik yıl dönümü, kendi doğum günüm veya diğer.',null,true),
  'Ay':T('Özel günün ayı, 1–12 arası sayı.','5',true),
- 'Gün':T('Özel günün ayın kaçıncı günü olduğu. Seçilen aya göre 1–28/29/30/31 arası tam sayı; 29 Şubat kaydı kabul edilir ve artık olmayan yıllarda 28 Şubat olarak gösterilir.','14',true)
+ 'Gün':T('Özel günün ayın kaçıncı günü olduğu, 1–31 arası sayı.','14',true)
 };
 H['home-news']={
  category:T('Haberin türü. Listeden uygun olanı seçin.',null,true),
  title:T('Haber başlığı. En fazla 160 karakter.',null,true),
  message:T('Haber metni. En fazla 1200 karakter. Üçüncü kişilere ait bilgiler için gerekli izne sahip olmalısınız.',null,true),
  audience:T('Haberi kimlerin göreceğini seçin: yalnızca kendi biriminiz veya tüm personel.',null,true),
- starts:T('Yayının başlayacağı gün. Bugün ile bugünden sonraki 90. gün arasında seçilmelidir.',null,true),
- ends:T('Yayının sona ereceği gün (bu gün dahil). Başlangıçtan önce olamaz; başlangıç ve bitiş dahil en fazla 31 gün yayımlanabilir.',null,true),
+ starts:T('Yayının başlayacağı gün.',null,true),
+ ends:T('Yayının sona ereceği gün (bu gün dahil).',null,true),
  'Metnin paylaşımına onay veriyorum. İlgili diğer kişilerin gerekli izinleri vardır.':T('Haber İK onayına gönderilmeden önce metnin paylaşımını ve ilgili kişilerin izinlerini onaylamanız gerekir.',null,true)
 };
 
 H.releases={
- appVersion:T('Notun hangi uygulama sürümü için olduğu. En fazla 64 karakter; harf veya rakamla başlamalı, yalnız harf, rakam, nokta, tire ve alt çizgi içermelidir. Güncelleme kutusu yalnız çalışan sürüm bu sürümle eşleşirse gösterilir. “Çalışan sürümü kullan” düğmesi şu an çalışan sürümü getirir.','2a7075e',true),
+ appVersion:T('Notun hangi uygulama sürümü için olduğu. Güncelleme kutusu yalnız çalışan sürüm bu sürümle aynıysa gösterilir. “Çalışan sürümü kullan” düğmesi şu an çalışan sürümü getirir.','2a7075e',true),
  title:T('Notun kısa başlığı. En fazla 200 karakter. Kullanıcılar bu başlığı Yenilikler listesinde görür.','Personel ve ortak ekran yenilikleri',true),
  kind:T('Maddenin türü: Yeni (yeni özellik), Güncellendi (var olan özellikte değişiklik) veya Düzeltildi (giderilen hata).',null,true),
  module:T('Maddeyi kimlerin göreceğini belirler. “Genel” herkese görünür; bir modül veya uygulama seçerseniz yalnız o alana erişimi olanlar görür. Yöneticiler tüm maddeleri görür.',null,true),
- text:T('Maddenin sade Türkçe açıklaması. En fazla 500 karakter. Bir notta 1–40 madde bulunabilir. Teknik terim kullanmadan, kullanıcının ne değiştiğini anlayacağı şekilde yazın.','Form alanlarının yanındaki “?” düğmesi yardım gösterir.',true),
- publishAt:T('Notun kendiliğinden yayınlanacağı tarih ve saat (gelecekte olmalı). Giriş tarayıcının yerel saat dilimine göredir; liste Türkiye saatiyle gösterilir. Zaman geldiğinde not duyurulur; yayınlamak hiçbir güncellemeyi kurmaz.',null,true)
+ text:T('Maddenin sade Türkçe açıklaması. En fazla 500 karakter. Teknik terim kullanmadan, kullanıcının ne değiştiğini anlayacağı şekilde yazın.','Form alanlarının yanındaki “?” düğmesi yardım gösterir.',true),
+ publishAt:T('Notun kendiliğinden yayınlanacağı tarih ve saat (gelecekte olmalı). Zaman geldiğinde not duyurulur; yayınlamak hiçbir güncellemeyi kurmaz.',null,true)
 };
 
 // Portal yönetim merkezi
 H['portal-user']={
- username:T('Kullanıcının giriş adı. Oluşturulduktan sonra değiştirilemez. 3–64 ASCII harf, rakam, nokta, tire veya alt çizgi içermelidir.','ayse.yilmaz',true),
- firstName:T('Kullanıcının adı. En fazla 254 karakter; boş bırakılamaz.',null,true),
- lastName:T('Kullanıcının soyadı. En fazla 254 karakter; boş bırakılamaz.',null,true),
- email:T('Kullanıcının kurumsal e-posta adresi. En fazla 254 karakter; geçerli adres biçimi gereklidir.','ayse.yilmaz@ornek.org.tr',true)
+ username:T('Kullanıcının giriş adı. Oluşturulduktan sonra değiştirilemez. En fazla 254 karakter.','ayse.yilmaz',true),
+ firstName:T('Kullanıcının adı.',null,true),
+ lastName:T('Kullanıcının soyadı.',null,true),
+ email:T('Kullanıcının kurumsal e-posta adresi.','ayse.yilmaz@ornek.org.tr',true)
 };
-H['portal-activate']={password:T('Hesabı etkinleştirmek için geçici parola. 16–128 karakter olmalıdır; kontrol karakteri içeremez. Kullanıcıya güvenli bir kanalla iletin. İlk girişte değiştirmesi gerekir.',null,true)};
+H['portal-activate']={password:T('Hesabı etkinleştirmek için geçici parola. En az 16 karakter olmalıdır; kullanıcıya güvenli bir kanalla iletin. İlk girişte değiştirmesi gerekir.',null,true)};
 
 window.AIDEXA_FIELD_HELP=H;
 })();

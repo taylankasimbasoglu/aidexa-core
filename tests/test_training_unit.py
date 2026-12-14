@@ -19,20 +19,6 @@ class Unit(unittest.TestCase):
         self.assertEqual(hours_value('1,5', 'x'), Decimal('1.5'))
         for bad in (0, -1, 1001, True, None, 'a', 1.234, float('nan')):
             with self.assertRaises(Invalid): hours_value(bad, 'x')
-    def test_quarter_hour_increments(self):
-        for n in ('0.25','0,50','0.75','1','1.25','1.50','999.75','1000'):
-            with self.subTest(hours=n):
-                self.assertEqual(hours_value(n,'x'),Decimal(n.replace(',','.')))
-        for n in ('0.01','0.24','0.26','0.30','1.10','1.99','999.99'):
-            with self.subTest(hours=n), self.assertRaisesRegex(Invalid,'15 dakika'):
-                hours_value(n,'x')
-    def test_session_and_participant_precision(self):
-        for payload in (pay(hours='1.10'),pay(participants=[dict(subject='a',attendance='partial',hours='0.30')]),pay(participants=[dict(subject='a',attendance='attended',hours='0.30')])):
-            with self.subTest(payload=payload), self.assertRaisesRegex(Invalid,'15 dakika'):
-                clean(payload,NOW)
-        s=clean(pay(hours='1.25',participants=[dict(subject='a',attendance='attended'),dict(subject='b',attendance='partial',hours='0.25'),dict(subject='c',attendance='absent')]),NOW)
-        self.assertEqual([p['hours'] for p in s['participants']],[Decimal('1.25'),Decimal('0.25'),Decimal(0)])
-        self.assertEqual([record_values(s,p,'EG-2026-0001','Ad')['minutes'] for p in s['participants'][:2]],[75,15])
     def test_clean_ok_and_defaults(self):
         s = clean(pay(), NOW); self.assertEqual(s['participants'][0]['hours'], Decimal(8)); self.assertEqual(s['hours'], Decimal(8))
     def test_clean_rejects(self):

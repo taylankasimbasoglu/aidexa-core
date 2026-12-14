@@ -73,12 +73,11 @@ async function renderEntry(sessionId){
  const started=field(g,'started','Başlangıç tarihi',{type:'date',value:v.started,required:true}),ended=field(g,'ended','Bitiş tarihi',{type:'date',value:v.ended,required:true});
  const hours=field(g,'hours','Süre (saat)',{type:'number',value:v.hours??'',required:true,attrs:{min:'0.25',max:'1000',step:'0.25'}});
  const trainer=field(g,'trainer','Eğitmen / kurum',{value:v.trainer,required:true,attrs:{maxlength:'180'}});
- const vt=field(g,'venueType','Yer türü',{options:[['place','Yer (fiziksel)'],['online','Çevrimiçi']],value:v.venueType||'place',required:true});
+ const vt=field(g,'venueType','Yer türü',{options:[['place','Yer (fiziksel)'],['online','Çevrimiçi']],value:v.venueType||'place'});
  const venue=field(g,'venue','Yer / platform',{value:v.venue,attrs:{maxlength:'200'}});
  const cert=field(g,'certificateGiven','Sertifika verildi',{type:'checkbox',value:!!v.certificateGiven});
  const validity=field(g,'validityMonths','Sertifika geçerlilik süresi (ay)',{type:'number',value:v.validityMonths??'',attrs:{min:'1',max:'600',step:'1'}});
  const desc=field(g,'description','Açıklama',{type:'textarea',value:v.description,attrs:{maxlength:'1000'}});desc.parentElement.classList.add('wide');
- for(const x of [venue,validity])x.setAttribute('data-help-dynamic-required','');
  const sync=()=>{venue.required=vt.value==='place';validity.disabled=!cert.checked;if(!cert.checked)validity.value='';drawParts()};
  vt.onchange=sync;cert.onchange=sync;hours.oninput=drawParts;
  // --- katılımcı ekleme ---

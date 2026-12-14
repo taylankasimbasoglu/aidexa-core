@@ -1,5 +1,4 @@
 import os
-import json
 import secrets
 import time
 import requests
@@ -103,22 +102,12 @@ CATEGORIES = {
 
 PROJECTS = []
 
-# A-39: display grouping is independent of the stable application code.
-# Both portal shells consume the same catalog grouping; do not infer it from MOD-05.01.
-PROJECT_CATEGORIES = {
-    a["slug"]: g["code"].removeprefix("MOD-")
-    for g in json.loads((BASE / "catalog.json").read_text(encoding="utf-8"))
-    for a in g["apps"]
-}
-assert len(PROJECT_CATEGORIES) == 29
-assert all(c in CATEGORIES for c in PROJECT_CATEGORIES.values())
-
 for line in (BASE / "catalog.txt").read_text().splitlines():
     code, slug, route, name = line.split("|")
 
     PROJECTS.append({
         "code": code,
-        "category": PROJECT_CATEGORIES[slug],
+        "category": code[:2],
         "name": name,
         "route": "/" + route,
         "role": "access-" + slug

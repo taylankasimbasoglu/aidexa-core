@@ -83,23 +83,6 @@ class SessionsPostgres(unittest.TestCase):
         # ikinci oturum referansi artar
         r2 = self.ts.put(self.actor, str(uuid4()), self.payload([self.part(self.p_out)])); self.assertEqual(int(r2['ref'][-4:]), int(res['ref'][-4:]) + 1)
 
-    def test_quarter_hour_transfer_and_rejection(self):
-        n=self.count_sessions()
-        for d in (self.payload([self.part(self.p_root)],hours='1.10'),
-                  self.payload([self.part(self.p_root,'partial',hours='0.30')]),
-                  self.payload([self.part(self.p_root,'attended',hours='0.30')])):
-            with self.subTest(d=d), self.assertRaisesRegex(Invalid,'15 dakika'):
-                self.ts.put(self.actor,str(uuid4()),d)
-        self.assertEqual(self.count_sessions(),n)
-        self.assertEqual(self.records(self.p_root),[])
-        r=self.ts.put(self.actor,str(uuid4()),self.payload([self.part(self.p_root),self.part(self.p_child,'partial',hours='0.25'),self.part(self.p_grand,'absent')],hours='1.25'))
-        self.assertEqual((r['created'],r['absent']),(2,1))
-        self.assertEqual(self.records(self.p_root)[0]['minutes'],75)
-        self.assertEqual(self.records(self.p_child)[0]['minutes'],15)
-        self.assertEqual(self.records(self.p_grand),[])
-        detail=self.ts.get(r['id'])
-        self.assertEqual(detail['hours'],1.25)
-        self.assertEqual({x['subject']:x['hours'] for x in detail['participants']},{self.p_root:1.25,self.p_child:0.25,self.p_grand:0.0})
     def test_validation_rules(self):
         base = lambda **kw: self.payload([self.part(self.p_root)], **kw); n = self.count_sessions()
         bad = [base(ended='2026-11-01'), base(ended='2999-01-01', started='2026-11-02'), base(hours=0), base(hours=1001), base(hours='x'), base(trainer='  '), base(venueType='x'), base(venue=''), base(validityMonths=0), base(certificateGiven=False),

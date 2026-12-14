@@ -64,13 +64,9 @@ def main():
         assert p.locator('select[name=training]').input_value()=='t1'
         # --- oturum alanları ---
         p.fill('input[name=started]','2026-11-02');p.fill('input[name=ended]','2026-11-03');p.fill('input[name=hours]','8');p.fill('input[name=trainer]','AFAD Antalya')
-        def badge(name):
-            b=p.locator('[name='+name+']').locator('xpath=ancestor::label').locator('.fh-btn')
-            return p.locator('#'+b.get_attribute('aria-controls')+' .fh-req').inner_text()
-        assert p.locator('input[name=validityMonths]').is_disabled() and badge('validityMonths')=='Bu işlemde kullanılmaz'
-        assert badge('venue')=='Zorunlu'
-        p.check('input[name=certificateGiven]');assert p.locator('input[name=validityMonths]').is_enabled() and badge('validityMonths')=='İsteğe bağlı';p.fill('input[name=validityMonths]','24')
-        p.select_option('select[name=venueType]','online');assert not p.locator('input[name=venue]').evaluate('e=>e.required') and badge('venue')=='İsteğe bağlı'
+        assert p.locator('input[name=validityMonths]').is_disabled()
+        p.check('input[name=certificateGiven]');assert p.locator('input[name=validityMonths]').is_enabled();p.fill('input[name=validityMonths]','24')
+        p.select_option('select[name=venueType]','online');assert not p.locator('input[name=venue]').evaluate('e=>e.required')
         # --- katılımcı: 1) tek tek ---
         pk=ss(p,'personPick');pk.locator('button.ss-trigger').click();pk.locator('input.ss-search').fill('P0034001');pk.locator('li.ss-opt').first.click()
         assert p.locator('tbody tr').count()==1 and 'Eda Şen' in p.locator('tbody').inner_text()
@@ -90,16 +86,7 @@ def main():
         rows=p.locator('tbody tr');rows.nth(0).locator('select').select_option('absent');assert rows.nth(0).locator('input').first.is_disabled()
         rows.nth(1).locator('select').select_option('partial');p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert rows.nth(1).locator('input').first.evaluate('e=>!e.validity.valid')  # kısmen: süre zorunlu, tarayıcı gönderimi durdurur
         assert p.locator('.preview').count()==0
-        duration=rows.nth(1).locator('input').first
-        duration.fill('0.30');assert duration.evaluate('e=>e.validity.stepMismatch')
-        p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert p.locator('.preview').count()==0
-        duration.fill('0.25');assert duration.evaluate('e=>e.validity.valid')
-        duration.fill('3.5')
-        hours=p.locator('input[name=hours]');hours.fill('8.10');assert hours.evaluate('e=>e.validity.stepMismatch')
-        p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();assert p.locator('.preview').count()==0
-        assert p.evaluate("writes.filter(w=>w[0].includes('training-sessions')).length")==0
-        hours.fill('8');assert hours.evaluate('e=>e.validity.valid')
-        rows.nth(2).locator('input').nth(1).fill('SRT-1');rows.nth(2).locator('input').nth(2).fill('90')
+        rows.nth(1).locator('input').first.fill('3.5');rows.nth(2).locator('input').nth(1).fill('SRT-1');rows.nth(2).locator('input').nth(2).fill('90')
         p.get_by_role('button',name='Kaydet ve dosyalara aktar').click();prev=p.locator('.preview').inner_text();assert '2 kişiye aktarılacak, 1 kişi katılmadı' in prev and '1 kişi için sertifika numarası girilmedi' in prev,prev
         assert p.evaluate("writes.filter(w=>w[0].includes('training-sessions')).length")==0  # onay öncesi yazma yok
         p.get_by_role('button',name='Onayla ve dosyalara aktar').click();p.wait_for_function("writes.some(w=>w[0].includes('training-sessions'))")

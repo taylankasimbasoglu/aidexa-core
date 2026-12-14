@@ -632,6 +632,55 @@
     "icon": "shield",
     "apps": [
       {
+        "slug": "occupational-safety",
+        "id": "isg",
+        "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+        "short": "İSG Yönetimi",
+        "description": "İş sağlığı ve güvenliği süreçleri.",
+        "icon": "helmet",
+        "code": "MOD-05.01",
+        "asset": "icon-isg.svg",
+        "features": [
+          "Risk değerlendirme",
+          "İSG kayıtları",
+          "Kontroller"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Risk değerlendirme",
+              "columns": [
+                "Risk no",
+                "İş alanı",
+                "Tehlike",
+                "Öncelik",
+                "Durum"
+              ]
+            },
+            {
+              "title": "İSG kayıtları",
+              "columns": [
+                "Kayıt no",
+                "Kayıt türü",
+                "Tarih",
+                "Sorumlu",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kontroller",
+              "columns": [
+                "Ekipman",
+                "Kontrol tarihi",
+                "Sonraki kontrol",
+                "Sonuç"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      },
+      {
         "slug": "data-protection",
         "id": "kvkk",
         "title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
@@ -1183,55 +1232,6 @@
                 "Gider türü",
                 "Dönem",
                 "Tutar"
-              ]
-            }
-          ],
-          "publication": "unpublished"
-        }
-      },
-      {
-        "slug": "occupational-safety",
-        "id": "isg",
-        "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
-        "short": "İSG Yönetimi",
-        "description": "İş sağlığı ve güvenliği süreçleri.",
-        "icon": "helmet",
-        "code": "MOD-05.01",
-        "asset": "icon-isg.svg",
-        "features": [
-          "Risk değerlendirme",
-          "İSG kayıtları",
-          "Kontroller"
-        ],
-        "workspace": {
-          "sections": [
-            {
-              "title": "Risk değerlendirme",
-              "columns": [
-                "Risk no",
-                "İş alanı",
-                "Tehlike",
-                "Öncelik",
-                "Durum"
-              ]
-            },
-            {
-              "title": "İSG kayıtları",
-              "columns": [
-                "Kayıt no",
-                "Kayıt türü",
-                "Tarih",
-                "Sorumlu",
-                "Durum"
-              ]
-            },
-            {
-              "title": "Kontroller",
-              "columns": [
-                "Ekipman",
-                "Kontrol tarihi",
-                "Sonraki kontrol",
-                "Sonuç"
               ]
             }
           ],

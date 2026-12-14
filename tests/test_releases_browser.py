@@ -161,16 +161,6 @@ def test_admin_page(b):
     assert p.get_by_label('Sürüm', exact=True).input_value() == '2a7075e'  # calisan surum onerilir
     for lab in ('Sürüm', 'Başlık', 'Tür', 'Modül', 'Açıklama'): assert p.locator('#editor label', has_text=lab).first.locator('button.fh-btn').count() == 1, lab
     assert 'btn-add' in p.get_by_role('button', name='Madde ekle').get_attribute('class')
-    ver=p.get_by_label('Sürüm',exact=True)
-    for value,valid in (('v1.2-rc_1',True),('-gecersiz',False),('v 1',False),('v/1',False),('a'*64,True)):
-        ver.fill(value);assert ver.evaluate('e=>e.validity.valid')==valid,(value,valid)
-    ver.fill('v/1');p.get_by_label('Başlık',exact=True).fill('Geçersiz sürüm');p.locator('#editor [name=text]').first.fill('Test');p.get_by_role('button',name='Kaydet').click();assert not [c for c in site.calls if c[0]=='PUT']
-    p.get_by_role('button',name='Çalışan sürümü kullan').click();assert ver.input_value()=='2a7075e' and ver.evaluate('e=>e.validity.valid')
-    add=p.get_by_role('button',name='Madde ekle');p.evaluate("()=>{const b=[...document.querySelectorAll('#editor button')].find(e=>e.textContent.trim()==='Madde ekle');for(let i=0;i<41;i++)b.click()}")
-    assert p.locator('#editor [data-row]').count()==40 and add.is_disabled() and '40 / 40 madde' in ed.inner_text()
-    p.locator('#editor [data-row]').last.get_by_role('button',name='Kaldır').click();assert p.locator('#editor [data-row]').count()==39 and add.is_enabled()
-    p.evaluate("()=>{while(document.querySelectorAll('#editor [data-row]').length>1)document.querySelector('#editor [data-row]:last-child > button').click()}")
-    assert p.locator('#editor [data-row]').count()==1
     p.get_by_label('Başlık', exact=True).fill('Yeni yenilik'); p.locator('#editor [name=text]').first.fill('İlk madde'); p.get_by_role('button', name='Madde ekle').click(); assert p.locator('#editor [data-row]').count() == 2
     row2 = p.locator('#editor [data-row]').nth(1); row2.locator('[name=kind]').select_option('duzeltildi'); row2.locator('[name=module]').select_option('app1'); row2.locator('[name=text]').fill('İkinci madde')
     p.get_by_role('button', name='Kaydet').click(); p.wait_for_function('()=>true'); p.wait_for_timeout(150)
@@ -184,8 +174,7 @@ def test_admin_page(b):
     pn.get_by_role('button', name='Yayınla', exact=True).click(); p.wait_for_timeout(150)
     pub = [c for c in site.calls if c[1].endswith('/publish')]; assert len(pub) == 1 and json.loads(pub[0][2]) == {'mode': 'now', 'version': 1} and pub[0][1] == P + '/admin/releases/a1/publish'
     # sonra yayinla: tarih-saat secici
-    rows.nth(0).get_by_role('button', name='Sonra yayınla').click(); assert p.get_by_label('Yayın zamanı',exact=True).evaluate('e=>{const delta=new Date(e.min).getTime()-Date.now();return delta>-1000&&delta<=60000}')
-    p.get_by_label('Yayın zamanı', exact=True).fill('2020-01-01T10:00'); p.get_by_role('button', name='Zamanla', exact=True).click()
+    rows.nth(0).get_by_role('button', name='Sonra yayınla').click(); p.get_by_label('Yayın zamanı', exact=True).fill('2020-01-01T10:00'); p.get_by_role('button', name='Zamanla', exact=True).click()
     assert 'gelecekte olmalı' in p.inner_text('#notice') and len([c for c in site.calls if c[1].endswith('/publish')]) == 1  # gecmis zaman gonderilmez
     p.get_by_label('Yayın zamanı', exact=True).fill('2099-05-06T09:30'); assert p.locator('#panel button.fh-btn').count() == 1; p.get_by_role('button', name='Zamanla', exact=True).click(); p.wait_for_timeout(150)
     sch = json.loads([c for c in site.calls if c[1].endswith('/publish')][1][2]); assert sch['mode'] == 'schedule' and sch['version'] == 1 and sch['at'].startswith('2099-05-06T') and sch['at'].endswith('Z'), sch

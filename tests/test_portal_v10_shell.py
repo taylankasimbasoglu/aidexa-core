@@ -51,35 +51,6 @@ class ContextAndRoutes(unittest.TestCase):
                 if not a['access_granted']:
                     self.assertNotIn('workspace', a)
 
-    def test_isg_group_move_keeps_app_role_and_route(self):
-        old = 'kurumsal-uyum-kalite-ve-denetim'
-        target = 'idari-isler-ve-kurumsal-varlik-yonetimi'
-        c, mod = self.make({'portal-access', 'access-occupational-safety'})
-        context = c.get('/portal-v127/context').get_json()
-        self.assertEqual(context['catalog_count'], 29)
-        self.assertEqual(context['app_count'], 1)
-        self.assertEqual([g['id'] for g in mod.allowed_catalog({'portal-access', 'access-occupational-safety'})], [target])
-        items = [(g['id'], a) for g in context['catalog'] for a in g['apps'] if a['slug'] == 'occupational-safety']
-        self.assertEqual(len(items), 1)
-        group, app = items[0]
-        self.assertEqual(group, target)
-        self.assertEqual((app['id'], app['code'], app['publication_state']), ('isg', 'MOD-05.01', 'unpublished'))
-        self.assertTrue(app['access_granted'])
-        self.assertEqual(c.get('/isg').status_code, 200)
-        self.assertEqual(c.get('/panel/' + target).status_code, 200)
-        self.assertEqual(c.get('/panel/' + old).status_code, 403)
-        self.assertEqual(c.get('/filo').status_code, 403)
-        for roles in ({'portal-access'}, {'portal-access', 'access-data-protection'}, {'portal-access', 'access-fleet-management'}, {'access-occupational-safety'}):
-            with self.subTest(roles=roles):
-                denied, _ = self.make(roles)
-                self.assertEqual(denied.get('/isg').status_code, 403)
-                if 'portal-access' in roles:
-                    data = denied.get('/portal-v127/context').get_json()
-                    locked = next(a for g in data['catalog'] for a in g['apps'] if a['slug'] == 'occupational-safety')
-                    self.assertFalse(locked['access_granted'])
-                    self.assertNotIn('workspace', locked)
-                    self.assertNotIn('features', locked)
-
     def test_static_files_served_and_vendor_is_allowlisted(self):
         c, _ = self.make({'portal-access'})
         self.assertEqual(c.get('/portal-v127/v10.css').status_code, 200)
@@ -151,33 +122,6 @@ class SourceContract(unittest.TestCase):
     js = (PORTAL / 'portal.js').read_text(encoding='utf-8')
     css = (PORTAL / 'v10.css').read_text(encoding='utf-8')
     dockerfile = (PORTAL / 'Dockerfile').read_text(encoding='utf-8')
-
-    def test_catalog_names_and_group_consistency(self):
-        import ast, json
-        raw = (PORTAL / 'catalog.json').read_bytes()
-        self.assertEqual(raw, (ROOT / 'ui' / 'catalog.json').read_bytes())
-        catalog = json.loads(raw)
-        items = {a['slug']: (g['code'].removeprefix('MOD-'), a) for g in catalog for a in g['apps']}
-        self.assertEqual(len(catalog), 10)
-        self.assertEqual(len(items), 29)
-        self.assertEqual(sum(len(a['workspace']['sections']) for _, a in items.values()), 87)
-        rows = [line.split('|') for line in (PORTAL / 'catalog.txt').read_text(encoding='utf-8').splitlines()]
-        self.assertEqual(len(rows), 29)
-        for code, slug, route, title in rows:
-            category, a = items[slug]
-            self.assertEqual((a['code'], a['id'], a['title']), ('MOD-' + code, route, title))
-            self.assertEqual(category, '07' if slug == 'occupational-safety' else code[:2])
-        # Execute just the real legacy project initialization, not OIDC setup.
-        tree = ast.parse((PORTAL / 'app.py').read_text(encoding='utf-8'))
-        start = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CATEGORIES' for t in n.targets))
-        end = next(i for i, n in enumerate(tree.body) if isinstance(n, ast.FunctionDef) and n.name == 'landing_path')
-        namespace = {'BASE': PORTAL, 'json': json}
-        exec(compile(ast.Module(body=tree.body[start:end], type_ignores=[]), 'portal/app.py:catalog', 'exec'), namespace)
-        self.assertEqual(len(namespace['PROJECTS']), 29)
-        for project in namespace['PROJECTS']:
-            slug = project['role'].removeprefix('access-')
-            group, a = items[slug]
-            self.assertEqual((project['category'], project['code'], project['route'], project['name']), (group, a['code'].removeprefix('MOD-'), '/' + a['id'], a['title']))
 
     def test_no_inline_code_and_strict_self_assets(self):
         self.assertNotRegex(self.html, r'<script(?![^>]*\bsrc=)')

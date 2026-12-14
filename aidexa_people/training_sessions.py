@@ -19,7 +19,6 @@ def hours_value(v,label):
     try: d=Decimal(str(v).strip().replace(',','.'))
     except InvalidOperation: raise Invalid(label+' geçersiz') from None
     if not d.is_finite() or not 0<d<=1000 or d.as_tuple().exponent<-2: raise Invalid(label+' 0’dan büyük, en fazla 1000 saat ve en çok 2 ondalık basamaklı olmalı')
-    if d % Decimal('0.25') != 0: raise Invalid(label+' 0,25 saat (15 dakika) ve katları olmalıdır')
     return d
 
 def add_months(d,n):

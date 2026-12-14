@@ -27,6 +27,8 @@ MOCK = r"""() => {
     } else if(path==='/admin/context') data={csrf:'synthetic-csrf'};
     else if(path==='/admin/people') data={items:people};
     else if(path==='/admin/units') data={items:units};
+    else if(path==='/admin/cities') data={cities:[{code:'antalya',name:'Antalya'}]};
+    else if(path==='/admin/people/p1/family') data={items:[]};
     else if(path==='/admin/unit-types') data={items:types};
     else if(path==='/admin/titles'||path==='/admin/titles?all=1') data={groups:[],items:[]};
     else if(path==='/admin/directory-users') data={items:[{id:'p2',username:'test',firstName:'Yeni',lastName:'Personel'}]};
@@ -127,10 +129,13 @@ def run(browser):
     kind.select_option('review')
     p.locator('form[data-help-form=person] button[type=submit]').click()
     expect(p.locator('#notice')).to_contain_text('Kayıt sunucuda güncellendi')
-    assert p.evaluate('writes.at(-1)')=={'path':'/admin/people/p2','method':'PUT','body':{'registryNo':None,'first':'Yeni','last':'Personel','title':'','titleIds':[],'unitId':None,'start':None,'type':'review','active':True,'version':None},'csrf':'synthetic-csrf'}
+    assert p.evaluate('writes.at(-1)')=={'path':'/admin/people/p2','method':'PUT','body':{'registryNo':None,'first':'Yeni','last':'Personel','title':'','titleIds':[],'unitId':None,'start':None,'type':'review','active':True,'hazardClass':None,'vehicleUse':None,'version':None},'csrf':'synthetic-csrf'}
     expect(field(p,'person','first')).to_have_value('')
     p.get_by_role('button',name='Düzenle',exact=True).click()
     expect(field(p,'person','type')).to_be_disabled()
+    expect(field(p,'person','hazard')).to_have_count(1)
+    expect(field(p,'person','vehicle')).to_have_count(1)
+    expect(field(p,'family-hr','fname')).to_have_count(1)
     p.evaluate('writes.length=0')
     print('PASS review account payload and immutable existing account type')
 
@@ -140,7 +145,9 @@ def run(browser):
     help_text(p,'unit','code','40 karakter')
     help_text(p,'unit','name','200 karakter')
     expect(field(p,'unit','managerTitle')).to_have_attribute('maxlength','100')
-    print('PASS unit limits and help')
+    expect(field(p,'unit','city').locator('option[value=antalya]')).to_have_count(1)
+    expect(field(p,'unit','hazard')).to_have_count(1)
+    print('PASS unit limits, city/hazard fields and help')
 
     tab(p,'types')
     text_limit(p,'unit-type','name',100)

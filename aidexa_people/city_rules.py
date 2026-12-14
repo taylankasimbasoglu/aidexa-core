@@ -59,4 +59,4 @@ def select_city(cities,prefs,detected=None):
     manual=next((x for x in cities if x['name']==prefs.get('cityName')),None)
     auto=prefs.get('cityMode')=='auto'
     match=next((x for x in cities if x['code']==detected),None) if auto else None
-    return (match,'ip') if match else (manual,'manual-fallback' if auto else 'manual')
+    return (match,'unit') if match else (manual,'manual-fallback' if auto else 'manual')

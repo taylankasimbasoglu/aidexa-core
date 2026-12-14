@@ -1,0 +1,50 @@
+/* DS-02: scoped table and A-33 notice preview; preserve original layout and states. */
+:where(table[data-aidx-token-scope="people-table"][data-aidx-preview="people-table"]) th,
+:where(table[data-aidx-token-scope="people-table"][data-aidx-preview="people-table"]) td {
+  padding: var(--aidx-table-cell-padding, 11px 8px);
+  border-bottom: var(--aidx-table-row-border, 1px solid #edf0f3);
+}
+
+:where(table[data-aidx-token-scope="people-table"][data-aidx-preview="people-table"]) th {
+  color: var(--aidx-table-header-color, #65768a);
+  font-size: var(--aidx-table-header-font-size, 12px);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) {
+  background: var(--aidx-notice-bg, #eef1f5);
+  color: var(--aidx-notice-text, #243348);
+  border: var(--aidx-notice-border, 1px solid #cbd4de);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-title {
+  color: var(--aidx-notice-title, #243348);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-sub {
+  color: var(--aidx-notice-muted, #5b6b7f);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-more {
+  color: var(--aidx-notice-more, #5b6b7f);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-link {
+  color: var(--aidx-notice-link, #3c6da8);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-btn {
+  background: var(--aidx-notice-button-bg, #fff);
+  color: var(--aidx-notice-button-text, #34475d);
+  border: var(--aidx-notice-button-border, 1px solid #cbd4de);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-primary {
+  background: var(--aidx-notice-primary-bg, #243348);
+  border-color: var(--aidx-notice-primary-border, #243348);
+  color: var(--aidx-notice-primary-text, #fff);
+}
+
+.un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-primary:hover:not(:disabled) {
+  background: var(--aidx-notice-primary-hover-bg, #1b2635);
+  border-color: var(--aidx-notice-primary-hover-border, #1b2635);
+}

@@ -1,0 +1,1327 @@
+{
+  "schema_version": 1,
+  "factory_manifest_blob": "ef939c0421a40c7a9c5d721b86cae5193484cfac",
+  "scope": "source declaration mapping; component adoption and runtime evidence remain open",
+  "rows": [
+    {
+      "scope": "v10",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": ":root",
+      "property": "--bg",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "surface",
+      "component": "Kart ve form yüzeyi",
+      "selector": ":root",
+      "property": "--card",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": ":root",
+      "property": "--line",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": ":root",
+      "property": "--text",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "text-muted",
+      "component": "İkincil metin",
+      "selector": ":root",
+      "property": "--sub",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": ":root",
+      "property": "--blue",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "accent-subtle",
+      "component": "Vurgu zemini",
+      "selector": ":root",
+      "property": "--light",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "accent-gold",
+      "component": "Altın vurgu",
+      "selector": ":root",
+      "property": "--gold",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-width",
+      "component": "Yan menü",
+      "selector": ":root",
+      "property": "--nav",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "font",
+      "component": "Tipografi",
+      "selector": "body",
+      "property": "font",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-bg",
+      "component": "Yan menü zemini",
+      "selector": ".sidebar",
+      "property": "background",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-collapsed-width",
+      "component": "Daraltılmış yan menü",
+      "selector": ".shell.collapsed",
+      "property": "--nav",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-tablet-width",
+      "component": "Tablet yan menüsü",
+      "selector": ".shell",
+      "property": "--nav",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-mobile-width",
+      "component": "Mobil yan menüsü",
+      "selector": ".shell",
+      "property": "--nav",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "sidebar-mobile-expanded-width",
+      "component": "Açılmış mobil yan menü",
+      "selector": ".shell.mobileExpanded",
+      "property": "--nav",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "menu-active-bg",
+      "component": "Aktif menü",
+      "selector": ".navbutton.active,.appbutton.active",
+      "property": "background",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "menu-active-text",
+      "component": "Aktif menü metni",
+      "selector": ".navbutton.active,.appbutton.active",
+      "property": "color",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "topbar-height",
+      "component": "Üst çubuk",
+      "selector": ".topbar",
+      "property": "height",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "panel-radius",
+      "component": "Panel köşesi",
+      "selector": ".panel",
+      "property": "border-radius",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "panel-shadow",
+      "component": "Panel gölgesi",
+      "selector": ".panel",
+      "property": "box-shadow",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "flyout-radius",
+      "component": "Flyout köşesi",
+      "selector": ".module-flyout",
+      "property": "border-radius",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "v10",
+      "token": "flyout-z-index",
+      "component": "Flyout katmanı",
+      "selector": ".module-flyout",
+      "property": "z-index",
+      "source": "portal/v10.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": ":root",
+      "property": "--bg",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "surface",
+      "component": "Kart ve form yüzeyi",
+      "selector": ":root",
+      "property": "--surface",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "sidebar-bg",
+      "component": "Yan menü zemini",
+      "selector": ":root",
+      "property": "--side",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "sidebar-gradient-end",
+      "component": "Yan menü gradyanı",
+      "selector": ":root",
+      "property": "--side2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": ":root",
+      "property": "--ink",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "text-muted",
+      "component": "İkincil metin",
+      "selector": ":root",
+      "property": "--muted",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": ":root",
+      "property": "--accent",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "accent-secondary",
+      "component": "İkincil vurgu",
+      "selector": ":root",
+      "property": "--accent2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": ":root",
+      "property": "--line",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "panel-shadow",
+      "component": "Panel gölgesi",
+      "selector": ":root",
+      "property": "--shadow",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "panel-radius",
+      "component": "Panel köşesi",
+      "selector": ":root",
+      "property": "--radius",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "card-bg",
+      "component": "Kart zemini",
+      "selector": ":root",
+      "property": "--card",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-blue",
+      "token": "focus",
+      "component": "Klavye odak göstergesi",
+      "selector": ":root",
+      "property": "--focus",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": "[data-theme=slate]",
+      "property": "--bg",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "surface",
+      "component": "Kart ve form yüzeyi",
+      "selector": "[data-theme=slate]",
+      "property": "--surface",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "sidebar-bg",
+      "component": "Yan menü zemini",
+      "selector": "[data-theme=slate]",
+      "property": "--side",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "sidebar-gradient-end",
+      "component": "Yan menü gradyanı",
+      "selector": "[data-theme=slate]",
+      "property": "--side2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": "[data-theme=slate]",
+      "property": "--ink",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "text-muted",
+      "component": "İkincil metin",
+      "selector": "[data-theme=slate]",
+      "property": "--muted",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": "[data-theme=slate]",
+      "property": "--accent",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "accent-secondary",
+      "component": "İkincil vurgu",
+      "selector": "[data-theme=slate]",
+      "property": "--accent2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": "[data-theme=slate]",
+      "property": "--line",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "panel-shadow",
+      "component": "Panel gölgesi",
+      "selector": "[data-theme=slate]",
+      "property": "--shadow",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "panel-radius",
+      "component": "Panel köşesi",
+      "selector": "[data-theme=slate]",
+      "property": "--radius",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "card-bg",
+      "component": "Kart zemini",
+      "selector": "[data-theme=slate]",
+      "property": "--card",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-fluent-gray",
+      "token": "focus",
+      "component": "Klavye odak göstergesi",
+      "selector": ":root",
+      "property": "--focus",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": "[data-theme=night]",
+      "property": "--bg",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "surface",
+      "component": "Kart ve form yüzeyi",
+      "selector": "[data-theme=night]",
+      "property": "--surface",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "sidebar-bg",
+      "component": "Yan menü zemini",
+      "selector": "[data-theme=night]",
+      "property": "--side",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "sidebar-gradient-end",
+      "component": "Yan menü gradyanı",
+      "selector": "[data-theme=night]",
+      "property": "--side2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": "[data-theme=night]",
+      "property": "--ink",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "text-muted",
+      "component": "İkincil metin",
+      "selector": "[data-theme=night]",
+      "property": "--muted",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": "[data-theme=night]",
+      "property": "--accent",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "accent-secondary",
+      "component": "İkincil vurgu",
+      "selector": "[data-theme=night]",
+      "property": "--accent2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": "[data-theme=night]",
+      "property": "--line",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "panel-shadow",
+      "component": "Panel gölgesi",
+      "selector": "[data-theme=night]",
+      "property": "--shadow",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "panel-radius",
+      "component": "Panel köşesi",
+      "selector": ":root",
+      "property": "--radius",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "card-bg",
+      "component": "Kart zemini",
+      "selector": "[data-theme=night]",
+      "property": "--card",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-night",
+      "token": "focus",
+      "component": "Klavye odak göstergesi",
+      "selector": ":root",
+      "property": "--focus",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": "[data-theme=violet]",
+      "property": "--bg",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "surface",
+      "component": "Kart ve form yüzeyi",
+      "selector": "[data-theme=violet]",
+      "property": "--surface",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "sidebar-bg",
+      "component": "Yan menü zemini",
+      "selector": "[data-theme=violet]",
+      "property": "--side",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "sidebar-gradient-end",
+      "component": "Yan menü gradyanı",
+      "selector": "[data-theme=violet]",
+      "property": "--side2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": "[data-theme=violet]",
+      "property": "--ink",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "text-muted",
+      "component": "İkincil metin",
+      "selector": "[data-theme=violet]",
+      "property": "--muted",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": "[data-theme=violet]",
+      "property": "--accent",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "accent-secondary",
+      "component": "İkincil vurgu",
+      "selector": "[data-theme=violet]",
+      "property": "--accent2",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": "[data-theme=violet]",
+      "property": "--line",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "panel-shadow",
+      "component": "Panel gölgesi",
+      "selector": "[data-theme=violet]",
+      "property": "--shadow",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "panel-radius",
+      "component": "Panel köşesi",
+      "selector": ":root",
+      "property": "--radius",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "card-bg",
+      "component": "Kart zemini",
+      "selector": "[data-theme=violet]",
+      "property": "--card",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-violet",
+      "token": "focus",
+      "component": "Klavye odak göstergesi",
+      "selector": ":root",
+      "property": "--focus",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-common",
+      "token": "font",
+      "component": "Tipografi",
+      "selector": ":root",
+      "property": "font-family",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-common",
+      "token": "button-radius",
+      "component": "Buton köşesi",
+      "selector": ".btn",
+      "property": "border-radius",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-common",
+      "token": "button-motion",
+      "component": "Buton animasyonu",
+      "selector": ".btn",
+      "property": "transition",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-common",
+      "token": "button-hover-transform",
+      "component": "Hover hareketi",
+      "selector": ".btn:hover,.tile:hover",
+      "property": "transform",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "portal-common",
+      "token": "button-active-transform",
+      "component": "Tıklama hareketi",
+      "selector": ".btn:active,.tile:active",
+      "property": "transform",
+      "source": "portal/ui.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "button-primary",
+      "component": "Birincil buton",
+      "selector": ":root",
+      "property": "--ui-blue",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "button-primary-hover",
+      "component": "Birincil buton hover",
+      "selector": ":root",
+      "property": "--ui-blue-hover",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "border",
+      "component": "Kenar ve ayırıcı",
+      "selector": ":root",
+      "property": "--ui-line",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": ":root",
+      "property": "--ui-text",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "focus",
+      "component": "Klavye odak göstergesi",
+      "selector": ":root",
+      "property": "--ui-focus",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "icon-width",
+      "component": "SVG ikon",
+      "selector": ".ui-ico",
+      "property": "width",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "icon-height",
+      "component": "SVG ikon",
+      "selector": ".ui-ico",
+      "property": "height",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "icon-stroke-width",
+      "component": "SVG çizgi",
+      "selector": ".ui-ico",
+      "property": "stroke-width",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "button-motion",
+      "component": "Buton animasyonu",
+      "selector": "button.ui-btn,a.ui-btn",
+      "property": "transition",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "button-gap",
+      "component": "Buton iç boşluğu",
+      "selector": "button.ui-btn,a.ui-btn",
+      "property": "gap",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "back-radius",
+      "component": "Geri butonu",
+      "selector": ".ui-back",
+      "property": "border-radius",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "back-padding",
+      "component": "Geri butonu iç boşluğu",
+      "selector": ".ui-back",
+      "property": "padding",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "ui-kit",
+      "token": "button-primary-text",
+      "component": "Birincil buton metni",
+      "selector": "button.ui-btn.btn-add,a.ui-btn.btn-add",
+      "property": "color",
+      "source": "aidexa_people/static/ui-kit.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": ":root",
+      "property": "background",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": ":root",
+      "property": "color",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "font",
+      "component": "Tipografi",
+      "selector": ":root",
+      "property": "font-family",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "brand",
+      "component": "Marka",
+      "selector": ".brand strong",
+      "property": "color",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "accent",
+      "component": "Vurgu",
+      "selector": ".login-icon",
+      "property": "color",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "card-radius",
+      "component": "Kart köşesi",
+      "selector": ".login",
+      "property": "border-radius",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "button-bg",
+      "component": "Buton zemini",
+      "selector": ".primary,button",
+      "property": "background",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "login",
+      "token": "button-radius",
+      "component": "Buton köşesi",
+      "selector": ".primary,button",
+      "property": "border-radius",
+      "source": "portal/portal.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "page-bg",
+      "component": "Sayfa ve çalışma alanı",
+      "selector": ":root",
+      "property": "background",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "text",
+      "component": "Ana metin",
+      "selector": ":root",
+      "property": "color",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "font",
+      "component": "Tipografi",
+      "selector": ":root",
+      "property": "font-family",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "font-size",
+      "component": "Tipografi",
+      "selector": ":root",
+      "property": "font-size",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "card-radius",
+      "component": "Kart köşesi",
+      "selector": ".card",
+      "property": "border-radius",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "card-padding",
+      "component": "Kart iç boşluğu",
+      "selector": ".card",
+      "property": "padding",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "card-shadow",
+      "component": "Kart gölgesi",
+      "selector": ".card",
+      "property": "box-shadow",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-management",
+      "token": "input-radius",
+      "component": "Form alanı köşesi",
+      "selector": "input,select",
+      "property": "border-radius",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "admin-layout",
+      "token": "font-size",
+      "component": "Tipografi",
+      "selector": ".adm",
+      "property": "font-size",
+      "source": "portal/admin.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "admin-layout",
+      "token": "sidebar-padding",
+      "component": "Yan menü iç boşluğu",
+      "selector": ".adm-side",
+      "property": "padding",
+      "source": "portal/admin.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "admin-layout",
+      "token": "topbar-height",
+      "component": "Üst çubuk",
+      "selector": ".adm-top",
+      "property": "height",
+      "source": "portal/admin.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "admin-layout",
+      "token": "content-padding",
+      "component": "İçerik boşluğu",
+      "selector": ".adm-content",
+      "property": "padding",
+      "source": "portal/admin.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "admin-layout",
+      "token": "panel-padding",
+      "component": "Panel iç boşluğu",
+      "selector": ".adm-panel",
+      "property": "padding",
+      "source": "portal/admin.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "not_implemented"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-cell-padding",
+      "component": "Personel tablosu",
+      "selector": "th,td",
+      "property": "padding",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-row-border",
+      "component": "Personel tablosu",
+      "selector": "th,td",
+      "property": "border-bottom",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-header-color",
+      "component": "Personel tablosu",
+      "selector": "th",
+      "property": "color",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "people-table",
+      "token": "table-header-font-size",
+      "component": "Personel tablosu",
+      "selector": "th",
+      "property": "font-size",
+      "source": "aidexa_people/static/management.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box",
+      "property": "border",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-title",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-title",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-muted",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-sub",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-more",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-more",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-link",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-link",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-button-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-btn",
+      "property": "border",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": false,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "border-color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-text",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary",
+      "property": "color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-hover-bg",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary:hover:not(:disabled)",
+      "property": "background",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    },
+    {
+      "scope": "update-notice",
+      "token": "notice-primary-hover-border",
+      "component": "A-33 güncelleme bildirimi",
+      "selector": ".un-box .un-primary:hover:not(:disabled)",
+      "property": "border-color",
+      "source": "aidexa_people/static/update-notice.css",
+      "editable_in_preliminary_validator": true,
+      "runtime_binding": "opt_in_preview_only"
+    }
+  ]
+}

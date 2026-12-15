@@ -1,0 +1,335 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "Lexical HTML/JS markup, selected DOM factory calls (e/el/node/createElement), event properties and state signals. Not exhaustive or runtime verification.",
+  "rows": [
+    {
+      "screen": "aidexa_people/static/support.html",
+      "html_sha": "14340bf74859817e26760af129b84a02b79ab394",
+      "primary_script": "aidexa_people/static/support.js",
+      "js_sha": "0c7e62f781ed713351ef7a768fe059661dd415e4",
+      "html": {
+        "button": 4,
+        "form": 0,
+        "field": 3,
+        "table": 1,
+        "filter": 1,
+        "pagination": 1,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 0,
+        "card": 3
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "back",
+        "status",
+        "category",
+        "search",
+        "refresh",
+        "new",
+        "prev",
+        "next"
+      ],
+      "referenced_ids": [
+        "back",
+        "status",
+        "category",
+        "search",
+        "refresh",
+        "new",
+        "prev",
+        "next"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 2,
+        "form": 1,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 1,
+        "td": 2,
+        "th": 1,
+        "dialog": 0
+      },
+      "event_property_assignments": 10,
+      "state_signals": {
+        "disabled": 4,
+        "hidden": 7,
+        "aria": 0
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/training.html",
+      "html_sha": "f050eb1ebd85883927ba8927c7789a18b5e59898",
+      "primary_script": "aidexa_people/static/training.js",
+      "js_sha": "322db99faa0e6d9c320cf826b8845f387296ce14",
+      "html": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 1,
+        "card": 0
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "back"
+      ],
+      "referenced_ids": [],
+      "unmatched_ids": [
+        "back"
+      ],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 9,
+        "form": 4,
+        "input": 5,
+        "select": 2,
+        "textarea": 1,
+        "table": 2,
+        "tr": 4,
+        "td": 7,
+        "th": 4,
+        "dialog": 0
+      },
+      "event_property_assignments": 19,
+      "state_signals": {
+        "disabled": 18,
+        "hidden": 2,
+        "aria": 7
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "portal/admin.html",
+      "html_sha": "85138a9b0b61c346644870897732168a1e624608",
+      "primary_script": "portal/admin.js",
+      "js_sha": "3cdedf06ea26a0746f0b3a70860fa8691e5da4dd",
+      "html": {
+        "button": 8,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 1,
+        "notice": 1,
+        "navigation": 1,
+        "card": 1
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "reload",
+        "closeDialog"
+      ],
+      "referenced_ids": [
+        "reload",
+        "closeDialog"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 3,
+        "form": 2,
+        "input": 6,
+        "select": 2,
+        "textarea": 0,
+        "table": 1,
+        "tr": 3,
+        "td": 2,
+        "th": 1,
+        "dialog": 0
+      },
+      "event_property_assignments": 10,
+      "state_signals": {
+        "disabled": 9,
+        "hidden": 1,
+        "aria": 4
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "portal/index.html",
+      "html_sha": "85488d76a2b910985a1bea1972746cd90e7ebf45",
+      "primary_script": "portal/portal.js",
+      "js_sha": "a8c5154e3e8844eda4eedab88d40b903433c0bd7",
+      "html": {
+        "button": 14,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 1,
+        "notice": 1,
+        "navigation": 4,
+        "card": 0
+      },
+      "js_literal": {
+        "button": 27,
+        "form": 1,
+        "field": 8,
+        "table": 1,
+        "filter": 1,
+        "pagination": 0,
+        "chart": 2,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 1,
+        "card": 5
+      },
+      "control_ids": [
+        "toggle",
+        "globalSearch",
+        "profileBtn",
+        "menuPersonal",
+        "menuAdmin",
+        "menuLogout",
+        "logoutCancel",
+        "logoutConfirm",
+        "modalSave"
+      ],
+      "referenced_ids": [
+        "toggle",
+        "menuPersonal",
+        "menuAdmin",
+        "menuLogout",
+        "logoutCancel",
+        "logoutConfirm",
+        "modalSave"
+      ],
+      "unmatched_ids": [
+        "globalSearch",
+        "profileBtn"
+      ],
+      "events": 21,
+      "fetch": 2,
+      "dom_factory_signals": {
+        "button": 0,
+        "form": 1,
+        "input": 1,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 8,
+      "state_signals": {
+        "disabled": 2,
+        "hidden": 7,
+        "aria": 29
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "portal/portal.html",
+      "html_sha": "6f12da5da670c98884a8e5d5cfcf0f69fef0b379",
+      "primary_script": null,
+      "js_sha": null,
+      "html": {
+        "button": 1,
+        "form": 1,
+        "field": 1,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [],
+      "referenced_ids": [],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 0,
+      "dom_factory_signals": {
+        "button": 0,
+        "form": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 0,
+      "state_signals": {
+        "disabled": 0,
+        "hidden": 0,
+        "aria": 0
+      },
+      "runtime": "not_verified"
+    }
+  ]
+}

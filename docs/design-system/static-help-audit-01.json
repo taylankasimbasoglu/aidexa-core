@@ -1,0 +1,253 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "lexical nested data-help-form and label controls; no dynamic DOM",
+  "screens": [
+    {
+      "path": "aidexa_people/static/calendar.html",
+      "sha": "e9ca35a8056926259854e2e5fe41ea0f8f95e81e",
+      "rows": [
+        {
+          "group": "calendar-review",
+          "keys": [
+            "year",
+            "Ramazan başlangıç yılı"
+          ],
+          "matched": "year",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "number",
+          "limits": {
+            "min": "2000",
+            "max": "2100",
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "calendar-review",
+          "keys": [
+            "source",
+            "Diyanet kaynak adresi"
+          ],
+          "matched": "source",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "url",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "calendar-review",
+          "keys": [
+            "ramadan",
+            "Ramazan Bayramı ilk günü"
+          ],
+          "matched": "ramadan",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "date",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "calendar-review",
+          "keys": [
+            "sacrifice",
+            "Kurban Bayramı ilk günü"
+          ],
+          "matched": "sacrifice",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "date",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "calendar-review",
+          "keys": [
+            "reviewed",
+            "Kaynakla karşılaştırdım; paketin başlangıç yılındaki manuel dinî bayram kayıtlarının yerine geçeceğini onaylıyorum."
+          ],
+          "matched": "reviewed",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "checkbox",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "calendar-candidates",
+          "keys": [
+            "candidate-year",
+            "Yıl"
+          ],
+          "matched": "candidate-year",
+          "html_required": false,
+          "dict_required": false,
+          "control": "input",
+          "control_type": "number",
+          "limits": {
+            "min": "2000",
+            "max": "2100",
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/city.html",
+      "sha": "02444e6aba70b5b9544bbb70afc3b2b70e530862",
+      "rows": []
+    },
+    {
+      "path": "aidexa_people/static/content.html",
+      "sha": "524b03c4e2fb5f1d5e61ae791bcd41326fb0f51d",
+      "rows": []
+    },
+    {
+      "path": "aidexa_people/static/development.html",
+      "sha": "ba8cc3e9b06386002d245dd6f7d6dc295d9d7140",
+      "rows": [
+        {
+          "group": "development",
+          "keys": [
+            "staff",
+            "Personel"
+          ],
+          "matched": "staff",
+          "html_required": false,
+          "dict_required": true,
+          "control": "select",
+          "control_type": null,
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_difference_review"
+        },
+        {
+          "group": "development",
+          "keys": [
+            "filter",
+            "Bu sayfada ara"
+          ],
+          "matched": "filter",
+          "html_required": false,
+          "dict_required": false,
+          "control": "input",
+          "control_type": "search",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/feedback.html",
+      "sha": "b8d95566b87b44a0201365eabc3cdce33dad1113",
+      "rows": [
+        {
+          "group": "feedback",
+          "keys": [
+            "status",
+            "Durum"
+          ],
+          "matched": "status",
+          "html_required": false,
+          "dict_required": false,
+          "control": "select",
+          "control_type": null,
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "feedback",
+          "keys": [
+            "category",
+            "Kategori"
+          ],
+          "matched": "category",
+          "html_required": false,
+          "dict_required": false,
+          "control": "select",
+          "control_type": null,
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "feedback",
+          "keys": [
+            "search",
+            "Bu sayfada ara"
+          ],
+          "matched": "search",
+          "html_required": false,
+          "dict_required": false,
+          "control": "input",
+          "control_type": "search",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/live-home.html",
+      "sha": "655bb908afaa270e3297466058e7fffbbd39ca6c",
+      "rows": []
+    },
+    {
+      "path": "aidexa_people/static/management.html",
+      "sha": "65ad46ee79df61067f4a6b7198a8a3c099ab1946",
+      "rows": []
+    }
+  ]
+}

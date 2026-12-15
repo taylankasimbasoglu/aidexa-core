@@ -1,0 +1,201 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "lexical nested data-help-form and label controls; no dynamic DOM",
+  "screens": [
+    {
+      "path": "aidexa_people/static/releases.html",
+      "sha": "7de76f1ace98838a9847930ae4369513252855bc",
+      "rows": []
+    },
+    {
+      "path": "aidexa_people/static/retention.html",
+      "sha": "8e06b8eb80b1c0dece07f14bb5f1abe15704e37d",
+      "rows": [
+        {
+          "group": "retention",
+          "keys": [
+            "read",
+            "Okunan bildirimler (gün)"
+          ],
+          "matched": "read",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "number",
+          "limits": {
+            "min": "31",
+            "max": "3650",
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "retention",
+          "keys": [
+            "unread",
+            "Okunmayan bildirimler (gün)"
+          ],
+          "matched": "unread",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "number",
+          "limits": {
+            "min": "31",
+            "max": "3650",
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/self-leave.html",
+      "sha": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "rows": [
+        {
+          "group": "self-leave",
+          "keys": [
+            "start",
+            "Başlangıç tarihi"
+          ],
+          "matched": "start",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "date",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "self-leave",
+          "keys": [
+            "end",
+            "Bitiş tarihi"
+          ],
+          "matched": "end",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "date",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "self-leave",
+          "keys": [
+            "days",
+            "Talep edilen gün"
+          ],
+          "matched": "days",
+          "html_required": true,
+          "dict_required": true,
+          "control": "input",
+          "control_type": "number",
+          "limits": {
+            "min": "0.5",
+            "max": "366",
+            "step": "0.5",
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/support.html",
+      "sha": "14340bf74859817e26760af129b84a02b79ab394",
+      "rows": [
+        {
+          "group": "support",
+          "keys": [
+            "status",
+            "Durum"
+          ],
+          "matched": "status",
+          "html_required": false,
+          "dict_required": false,
+          "control": "select",
+          "control_type": null,
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "support",
+          "keys": [
+            "category",
+            "Kategori"
+          ],
+          "matched": "category",
+          "html_required": false,
+          "dict_required": false,
+          "control": "select",
+          "control_type": null,
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        },
+        {
+          "group": "support",
+          "keys": [
+            "search",
+            "Bu sayfada ara"
+          ],
+          "matched": "search",
+          "html_required": false,
+          "dict_required": false,
+          "control": "input",
+          "control_type": "search",
+          "limits": {
+            "min": null,
+            "max": null,
+            "step": null,
+            "maxlength": null
+          },
+          "classification": "native_flag_match"
+        }
+      ]
+    },
+    {
+      "path": "aidexa_people/static/training.html",
+      "sha": "f050eb1ebd85883927ba8927c7789a18b5e59898",
+      "rows": []
+    },
+    {
+      "path": "portal/admin.html",
+      "sha": "85138a9b0b61c346644870897732168a1e624608",
+      "rows": []
+    },
+    {
+      "path": "portal/index.html",
+      "sha": "85488d76a2b910985a1bea1972746cd90e7ebf45",
+      "rows": []
+    },
+    {
+      "path": "portal/portal.html",
+      "sha": "6f12da5da670c98884a8e5d5cfcf0f69fef0b379",
+      "rows": []
+    }
+  ]
+}

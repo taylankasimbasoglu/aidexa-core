@@ -1,0 +1,1536 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "source_blob": "d62a2079ea86319dbddf415a1b8a674b6821a0c2",
+  "status": "restricted_source_parser_verified_not_browser_or_validation_contract_acceptance",
+  "method": "Parsed all declarations between const active= and window.AIDEXA_FIELD_HELP=H; with restricted token grammar, T constructor representation, aliases, evidence helper, object spread, card loop. No evaluation of fetched code. Does not prove every screen field has help or help agrees with server rules.",
+  "summary": {
+    "groups": 38,
+    "entries": 221,
+    "description_present": 221,
+    "explicit_required": 124,
+    "explicit_optional": 97,
+    "no_explicit_required_flag": 0,
+    "examples": 81,
+    "loop_expansions": 15,
+    "overrides": []
+  },
+  "groups": [
+    {
+      "group": "management",
+      "fields": [
+        {
+          "name": "peopleQuery",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "registryFilter",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "titleQuery",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "typeFilter",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "person",
+      "fields": [
+        {
+          "name": "directoryUser",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "registry",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "first",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "last",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "titles",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "locType",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "location",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "division",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "subdivision",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "start",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "type",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "unit",
+      "fields": [
+        {
+          "name": "code",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "name",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "parent",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "type",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "managerTitle",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "manager",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "functional",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "title-admin",
+      "fields": [
+        {
+          "name": "name",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "group",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "title-merge",
+      "fields": [
+        {
+          "name": "target",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "unit-type",
+      "fields": [
+        {
+          "name": "code",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "name",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "order",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "balance",
+      "fields": [
+        {
+          "name": "carry",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "earned",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "used",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "pending",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "asOf",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "reference",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "leave-decision",
+      "fields": [
+        {
+          "name": "action",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "charged",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "life-news",
+      "fields": [
+        {
+          "name": "subject",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "message",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "category",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "audience",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "starts",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "ends",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "recognition",
+      "fields": [
+        {
+          "name": "subject",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "message",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "content-news",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "body",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "date",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "url",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "image",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "content-price",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "region",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "unit",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "kind",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "amount",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "currency",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "url",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "content-daily",
+      "fields": [
+        {
+          "name": "category",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "text",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "source",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "url",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "date",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "reviewed",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "city",
+      "fields": [
+        {
+          "name": "code",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "name",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "lat",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "lon",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "interval",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "city-photo",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "note",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "attribution",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "file",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "light",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "condition",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "calendar-entry",
+      "fields": [
+        {
+          "name": "kind",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "starts",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "ends",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "source",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "half_day",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "audience_subject",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "audience_unit",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "include_descendants",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "calendar-review",
+      "fields": [
+        {
+          "name": "year",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "source",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "ramadan",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "sacrifice",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "reviewed",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "calendar-candidates",
+      "fields": [
+        {
+          "name": "candidate-year",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "training",
+      "fields": [
+        {
+          "name": "training",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "started",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "ended",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "hours",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "trainer",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "venueType",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "venue",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "certificateGiven",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "validityMonths",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "description",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "personPick",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "unitPick",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "unitSub",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "registryPaste",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "colAttendance",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "colHours",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "colCert",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "colScore",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "filterFrom",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "filterTo",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "filterTraining",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "filterUnit",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "catQuery",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "catGroupFilter",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "training-catalog",
+      "fields": [
+        {
+          "name": "name",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "group",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "target",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "development-learning",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "provider",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "status",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "started",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "completed",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "minutes",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "certificate_ref",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "expires",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "evidence",
+          "description_present": true,
+          "required": false,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "development-skill",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "level",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "target",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "assessed",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "evidence",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "active",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "development",
+      "fields": [
+        {
+          "name": "staff",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "filter",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "support",
+      "fields": [
+        {
+          "name": "status",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "category",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "search",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "support-new",
+      "fields": [
+        {
+          "name": "category",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "priority",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "description",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "support-action",
+      "fields": [
+        {
+          "name": "action",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "message",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "category",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "unitId",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "priority",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "feedback",
+      "fields": [
+        {
+          "name": "status",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "category",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "search",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "feedback-new",
+      "fields": [
+        {
+          "name": "category",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "message",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "anonymous",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "feedback-detail",
+      "fields": [
+        {
+          "name": "status",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "note",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "survey-new",
+      "fields": [
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "startsOn",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "endsOn",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "questions",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "retention",
+      "fields": [
+        {
+          "name": "read",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "unread",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "self-leave",
+      "fields": [
+        {
+          "name": "start",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "end",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "days",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "home-settings",
+      "fields": [
+        {
+          "name": "celebrationDays",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "calendarReminderDays",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "celebrate",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "calendarReminders",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "shareBirthday",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "shareService",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "city",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "tenure",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "badge",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "leave",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "family",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "holidays",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "events",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "announcements",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "colleagues",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "recognition",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "aidPrices",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "development",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "feedback",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "support",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        },
+        {
+          "name": "inspiration",
+          "description_present": true,
+          "required": false,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "home-family",
+      "fields": [
+        {
+          "name": "Ad / açıklama",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "Tür",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "Ay",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "Gün",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "home-news",
+      "fields": [
+        {
+          "name": "category",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "message",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "audience",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "starts",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "ends",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "Metnin paylaşımına onay veriyorum. İlgili diğer kişilerin gerekli izinleri vardır.",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "releases",
+      "fields": [
+        {
+          "name": "appVersion",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "title",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "kind",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "module",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "text",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "publishAt",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    },
+    {
+      "group": "portal-user",
+      "fields": [
+        {
+          "name": "username",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        },
+        {
+          "name": "firstName",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "lastName",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        },
+        {
+          "name": "email",
+          "description_present": true,
+          "required": true,
+          "example_present": true
+        }
+      ]
+    },
+    {
+      "group": "portal-activate",
+      "fields": [
+        {
+          "name": "password",
+          "description_present": true,
+          "required": true,
+          "example_present": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,845 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "summary": {
+    "screens": 15,
+    "source_blob_matches": 29,
+    "primary_js": 14,
+    "static_control_ids": 71,
+    "unmatched_literal_ids": 4,
+    "event_markers": 163,
+    "candidate_test_screens": 15,
+    "inspected_test_files": 5,
+    "test_definitions": 0,
+    "direct_browser_scripts": 5,
+    "synthetic_behavior_scenarios_passed": 9,
+    "synthetic_behavior_scenarios_executed": 9
+  },
+  "counts": {
+    "button": {
+      "html_screens": 12,
+      "js_markup_screens": 1
+    },
+    "form": {
+      "html_screens": 4,
+      "js_markup_screens": 1
+    },
+    "field": {
+      "html_screens": 7,
+      "js_markup_screens": 1
+    },
+    "table": {
+      "html_screens": 5,
+      "js_markup_screens": 1
+    },
+    "filter": {
+      "html_screens": 3,
+      "js_markup_screens": 1
+    },
+    "pagination": {
+      "html_screens": 3,
+      "js_markup_screens": 0
+    },
+    "chart": {
+      "html_screens": 1,
+      "js_markup_screens": 1
+    },
+    "dialog": {
+      "html_screens": 3,
+      "js_markup_screens": 0
+    },
+    "notice": {
+      "html_screens": 14,
+      "js_markup_screens": 0
+    },
+    "navigation": {
+      "html_screens": 8,
+      "js_markup_screens": 1
+    },
+    "card": {
+      "html_screens": 10,
+      "js_markup_screens": 1
+    }
+  },
+  "screen_batches": [
+    {
+      "path": "docs/design-system/screen-audit-01.json",
+      "blob": "31e363274b813e54ec9e239eaee5803b6709a030"
+    },
+    {
+      "path": "docs/design-system/screen-audit-02.json",
+      "blob": "8540e178bbcb8db7d049cb2f029f9fe1da446121"
+    },
+    {
+      "path": "docs/design-system/screen-audit-03.json",
+      "blob": "f259f6dd36e3d9d607259ea30d0b46c33c851671"
+    }
+  ],
+  "screen_test_candidates": [
+    {
+      "screen": "aidexa_people/static/calendar.html",
+      "candidates": [
+        {
+          "path": "tests/test_calendar_inbox_browser.py",
+          "blob": "0f46a982adf531ac15c188b04c4c7864a125c99c",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/city.html",
+      "candidates": [
+        {
+          "path": "tests/test_city_browser.py",
+          "blob": "844a6b326a37fc26bfb7d0df3f053656fb46bd3e",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/content.html",
+      "candidates": [
+        {
+          "path": "tests/test_content_admin_browser.py",
+          "blob": "9e1b56688e418354b003b854cb6126f06dfa5bb5",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_content_browser.py",
+          "blob": "5506a744de0341d7e6a7c8fc3e91ea608db69a6e",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/development.html",
+      "candidates": [
+        {
+          "path": "tests/test_development_browser.py",
+          "blob": "4a05e85edfeb9cb8ca792ce809806de8fb11cf27",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/feedback.html",
+      "candidates": [
+        {
+          "path": "tests/test_feedback_browser.py",
+          "blob": "d9a5e19fe471bcebecec002cea87ef409da38807",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/live-home.html",
+      "candidates": [
+        {
+          "path": "tests/test_live_home_browser.py",
+          "blob": "e04ae2d8095d701c9b4a08e6344cc0146aad9ba4",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_live_home_help_browser.py",
+          "blob": "509c0e1f8eeb2bfa492615841814a117b6292be1",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_live_home_logout_browser.py",
+          "blob": "187af32ab59fee2ea415c3ccc1e8a76735ddb57f",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/management.html",
+      "candidates": [
+        {
+          "path": "tests/test_people_user_picker_browser.py",
+          "blob": "583dafe111b697b3e96040e255e9a3b8e086c5b7",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_person_cascade_titles_browser.py",
+          "blob": "96ba745190f4c5ced2f307bdbc664324dc218a28",
+          "status": "candidate_file_not_test_result"
+        },
+        {
+          "path": "tests/test_unit_types_browser.py",
+          "blob": "cc42f8d03909b509fae1138634e8880260bb4396",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/releases.html",
+      "candidates": [
+        {
+          "path": "tests/test_releases_browser.py",
+          "blob": "9c3503155beb6495137aac2b59127e6e033a5788",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/retention.html",
+      "candidates": [
+        {
+          "path": "tests/test_field_help_coverage_browser.py",
+          "blob": "4ac5bc885e22f49347a715724f5869951fed9067",
+          "status": "existing_field_help_coverage_source_read_not_run"
+        },
+        {
+          "path": "tests/test_retention_leave_state_browser.py",
+          "blob": "de889802522690ad5aa9732870ea5037338482fc",
+          "status": "executed_synthetic_primary_js_only",
+          "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/self-leave.html",
+      "candidates": [
+        {
+          "path": "tests/test_self_leave_ui.py",
+          "blob": "427d7df3100e92e52f374b9388a3ac79b1d87f55",
+          "status": "existing_direct_browser_contract_source_read_not_run"
+        },
+        {
+          "path": "tests/test_retention_leave_state_browser.py",
+          "blob": "de889802522690ad5aa9732870ea5037338482fc",
+          "status": "executed_synthetic_primary_js_only",
+          "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/support.html",
+      "candidates": [
+        {
+          "path": "tests/test_support_browser.py",
+          "blob": "9da04333596fa9b88f200947d998203ea8fb6c04",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "aidexa_people/static/training.html",
+      "candidates": [
+        {
+          "path": "tests/test_training_browser.py",
+          "blob": "2a4c474b48da61a3bab5ce3dbae49718daf781a1",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/admin.html",
+      "candidates": [
+        {
+          "path": "tests/test_portal_admin_ui_browser.py",
+          "blob": "32ea3089400dd9c6fd78fbbf47f782a5a39f2d78",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/index.html",
+      "candidates": [
+        {
+          "path": "tests/test_portal_v10_browser.py",
+          "blob": "a8bb5cb65d9e106b632ad7f992f6e9c96854ff62",
+          "status": "candidate_file_not_test_result"
+        }
+      ]
+    },
+    {
+      "screen": "portal/portal.html",
+      "candidates": [
+        {
+          "path": "tests/test_portal_denied_page.py",
+          "blob": "c219b09d0e980763b5bb6384cad8327c7a370e5f",
+          "status": "existing_server_denied_and_error_contract_source_read_not_run"
+        }
+      ]
+    }
+  ],
+  "inspected_tests": [
+    {
+      "path": "tests/test_ui_standard_browser.py",
+      "sha": "c6c87cf7fa504f96757601783db52c79d216870a",
+      "definitions": [],
+      "asserts": 48,
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
+    },
+    {
+      "path": "tests/test_searchable_select_browser.py",
+      "sha": "896417623a16810c96aca62b69ef4aa593efe7eb",
+      "definitions": [],
+      "asserts": 38,
+      "status": "executed_synthetic_PASS",
+      "entrypoint": "main"
+    },
+    {
+      "path": "tests/test_field_help_coverage_browser.py",
+      "sha": "4ac5bc885e22f49347a715724f5869951fed9067",
+      "definitions": [],
+      "asserts": 5,
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
+    },
+    {
+      "path": "tests/test_portal_v10_browser.py",
+      "sha": "a8bb5cb65d9e106b632ad7f992f6e9c96854ff62",
+      "definitions": [],
+      "asserts": 142,
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
+    },
+    {
+      "path": "tests/test_live_home_browser.py",
+      "sha": "e04ae2d8095d701c9b4a08e6344cc0146aad9ba4",
+      "definitions": [],
+      "asserts": 20,
+      "status": "direct_browser_script_not_run",
+      "entrypoint": "main"
+    }
+  ],
+  "status": "source_only",
+  "literal_id_review": [
+    {
+      "screen": "aidexa_people/static/releases.html",
+      "id": "back",
+      "source_evidence": "native href=/panel/people-v1/me/home-ui",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/training.html",
+      "id": "back",
+      "source_evidence": "native href=/panel/people-v1/admin/ui",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "portal/index.html",
+      "id": "globalSearch",
+      "source_evidence": "data-action=search; searchModal and delegated action handling in portal/portal.js",
+      "status": "source_binding_identified_runtime_not_verified"
+    },
+    {
+      "screen": "portal/index.html",
+      "id": "profileBtn",
+      "source_evidence": "data-profile; profileButtons selected by attribute in portal/portal.js",
+      "status": "source_binding_identified_runtime_not_verified"
+    }
+  ],
+  "behavior_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "test": {
+      "path": "tests/test_retention_leave_state_browser.py",
+      "blob": "de889802522690ad5aa9732870ea5037338482fc",
+      "status": "executed_synthetic_primary_js_only",
+      "scope": "9 scenarios across retention and self-leave; not full CSS/shared helpers/HTTP/DB"
+    },
+    "source_blobs": {
+      "aidexa_people/static/retention.html": "8e06b8eb80b1c0dece07f14bb5f1abe15704e37d",
+      "aidexa_people/static/retention.js": "f945dc293f17cf2eadefacf830d230e5e6705084",
+      "aidexa_people/static/self-leave.html": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "aidexa_people/static/self-leave.js": "a6c6cd79f2e69fa9c474dcb769417bf11fa90f47"
+    },
+    "result": "9/9 PASS in local Chromium/Playwright with mocked fetch and blocked network; original HTML loaded after removing external script/link tags; primary JS injected; no shared helpers, CSS, server/DB or real user data",
+    "portal_login_source": "portal/app.py blob a33dc87a981c88b1f7540a835c6e851435a9da63: /giris redirects to /giris/baslat for anonymous session; authorize_redirect to Keycloak, failure renders error 503. portal.html login branch not evidence of real login display; real OIDC/MFA acceptance remains open."
+  },
+  "shared_component_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "browser": "Chromium 144.0.7559.96",
+    "executed": [
+      {
+        "path": "tests/test_searchable_select_browser.py",
+        "blob": "896417623a16810c96aca62b69ef4aa593efe7eb",
+        "exit_code": 0,
+        "status": "PASS existing test unmodified",
+        "source_blobs": {
+          "aidexa_people/static/searchable-select.js": "202f050b9d19c4b8ec1d4bd72874046545820931",
+          "aidexa_people/static/ui-kit.css": "08366aea8b22c2e5b106a0d59110ddde2547b508"
+        }
+      },
+      {
+        "path": "tests/test_ui_kit_isolated_states_browser.py",
+        "blob": "1470367bed63257023f14f61d93d943911c07424",
+        "exit_code": 0,
+        "status": "PASS 6/6 behavior groups across two viewports",
+        "source_blobs": {
+          "aidexa_people/static/ui-kit.js": "1d802c61d057844c37bc9e29516b8baa96c0deed",
+          "aidexa_people/static/ui-kit.css": "08366aea8b22c2e5b106a0d59110ddde2547b508"
+        },
+        "limitations": "synthetic help dictionary and spacing; no real CSP/server or complete layout. Initial route blocked; initial mobile timed out; revised isolated fixture passed."
+      }
+    ],
+    "unexecuted": [
+      "tests/test_ui_standard_browser.py",
+      "tests/test_field_help_coverage_browser.py",
+      "tests/test_portal_v10_browser.py",
+      "tests/test_live_home_browser.py"
+    ]
+  },
+  "portal_menu_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "source_blob": "a8c5154e3e8844eda4eedab88d40b903433c0bd7",
+    "test": {
+      "path": "tests/test_portal_menu_isolated_browser.py",
+      "blob": "c669da28bb759263c5fc8cf23b9d910db741af44"
+    },
+    "browser": "Chromium 144.0.7559.96",
+    "result": "10/10 behavior groups PASS",
+    "viewports": [
+      1280,
+      390
+    ],
+    "excerpt_verification": {
+      "method": "UTF-16 length and FNV-1a 32-bit transfer check; full source git blob checked when running repository mode",
+      "search": {
+        "length": 944,
+        "fnv": "04116d59"
+      },
+      "keydown": {
+        "length": 220,
+        "fnv": "cf654444"
+      },
+      "menu": {
+        "length": 9601,
+        "fnv": "142b55cc"
+      }
+    },
+    "limitations": "Local excerpt mode executed, not full repository mode. Synthetic geometry/CSS, context/catalog/route/icon/modal/window.open adapter. Direct function calls and dispatched pointer events; not proof of full portal layout, event delegation, access control, actual navigation or logout. Existing full test_portal_v10_browser.py not executed."
+  },
+  "field_help_dictionary_evidence": {
+    "path": "docs/design-system/field-help-dictionary-audit.json",
+    "blob": "e7bdbabb700817bebb50f0f7737c1944fdd11e40",
+    "source_blob": "d62a2079ea86319dbddf415a1b8a674b6821a0c2",
+    "summary": {
+      "groups": 38,
+      "entries": 221,
+      "description_present": 221,
+      "explicit_required": 124,
+      "explicit_optional": 97,
+      "no_explicit_required_flag": 0,
+      "examples": 81,
+      "loop_expansions": 15,
+      "overrides": []
+    },
+    "status": "source_structure_only",
+    "remaining": "Actual rendered field coverage, CSP, server rule consistency and full test_field_help_coverage_browser.py execution"
+  },
+  "help_contract_evidence": {
+    "date": "2026-12-14",
+    "channel": "ChatGPT",
+    "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "static_groups": [
+      {
+        "path": "docs/design-system/static-help-audit-01.json",
+        "blob": "a54aa1217b6c958b0bfda61770375000042bf33c"
+      },
+      {
+        "path": "docs/design-system/static-help-audit-02.json",
+        "blob": "4ac5327a841d3b0d3fa6e52103ef56ef6779e0ca"
+      }
+    ],
+    "static_screens": 15,
+    "static_dictionary_matches": 19,
+    "native_flag_matches": 18,
+    "conditional_review": "development/staff scope selection guarded by load/edit",
+    "remaining_dictionary_entries_not_matched_by_static_scan": 202,
+    "changed_help_file": {
+      "path": "aidexa_people/static/field-help-texts.js",
+      "blob": "29a7252891eb0d8f6192528cbda7889dd3636bbf",
+      "changed_descriptions": 5
+    },
+    "test": {
+      "path": "tests/test_help_validation_contract_browser.py",
+      "blob": "087ed9458d1e174ce29008d54a2f16750766b52a",
+      "status": "PASS 7/7 isolated groups; 10 native number boundaries",
+      "mode": "verified original HTML and UI kit blobs, verified amended dictionary fragment; full dictionary and real backend not run"
+    },
+    "open": [
+      "self-leave UI 0.5 step vs backend two decimal places",
+      "conditional charged help label",
+      "dynamic field and server validation correspondence",
+      "full application/real server acceptance"
+    ]
+  },
+  "claude_live_baseline_20261214": {
+    "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-4d035a9a-e01f-44ab-b394-11a28b12e967",
+    "commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+    "version": "1.4.0",
+    "sha256_files_ok": 21,
+    "failed": 0,
+    "scope": "Claude reported live baseline, not PR36 candidate; redacted visual attachment not supplied",
+    "findings": [
+      "V10 index does not load UI Kit",
+      "KAR-003: admin/personnel sticky top and side bars absent",
+      "KAR-004: full-width form and permission group heading gap"
+    ]
+  },
+  "dynamic_management_20261214": {
+    "scope": "isolated source function simulation and real Chromium fragments with synthetic adapters; not complete application",
+    "source_blobs": {
+      "management": "bd28363b850ba91fd938ec5f280248cfc7875cbc",
+      "field_help": "860ed986e5e576ac6013f46bccfb9638869eb85f",
+      "ui_kit": "2613b2122ba8ac5619dcd90b671a0a7339fb7f05",
+      "management_css": "cef6a8abba53d97156bed23ea5e6cb88a9d5b008"
+    },
+    "source_function_groups_passed": 6,
+    "isolated_browser_cases": [
+      {
+        "group": "leave decision dynamic help, native bounds, payload, static help",
+        "widths": [
+          1280,
+          390
+        ],
+        "status": "pass",
+        "fragment_fingerprint": [
+          957,
+          1348878994
+        ],
+        "ui_help_fragment_fingerprint": [
+          3936,
+          2146756582
+        ]
+      },
+      {
+        "group": "review account hidden/disabled controls, null payload, staff restore, immutable type",
+        "widths": [
+          1280,
+          390
+        ],
+        "status": "pass",
+        "fragment_fingerprint": [
+          1852,
+          2117515580
+        ]
+      }
+    ],
+    "regression_test": {
+      "path": "tests/test_management_dynamic_contract_browser.py",
+      "blob": "e05d8ffb03fff642154b3e1d2774f760e3335f81",
+      "status": "committed_not_executed"
+    },
+    "open": [
+      "full dynamic help coverage",
+      "self leave 0.5 vs server decimal decision",
+      "PR candidate full regression and review"
+    ]
+  },
+  "dynamic_help_contract_20261214": {
+    "previous_candidate": "678c0fbfff7fbcd7ff066ba692416cdbb197ca08",
+    "prior_ci": {
+      "run_id": 49168763583,
+      "commit": "6520912fb307fd3d7c8275b46b67b9a2177b6453",
+      "postgres_reported": 439,
+      "skipped": 55,
+      "portal_smoke": "pass",
+      "browser_scripts_passed_before_failure": 7,
+      "failure": "obsolete ui-kit.js blob assertion in test_help_validation_contract_browser.py",
+      "status": "failure"
+    },
+    "fix_ci": {
+      "run_id": 49169166586,
+      "status_at_record": "in_progress",
+      "status_verified": "success"
+    },
+    "content_local": {
+      "source_blob": "e6b0ebf9a0618b467d31f9de74573463d768765f",
+      "help_fragment_fingerprint": [
+        2180,
+        3044312884
+      ],
+      "ui_help_fragment_fingerprint": [
+        3936,
+        2146756582
+      ],
+      "chromium": "144.0.7559.96",
+      "widths": [
+        1280,
+        390
+      ],
+      "groups_passed": 6,
+      "scope": "exact complete content.js plus verified dictionary and UI Kit help fragments, synthetic markup/API; no full CSP/CSS or real writes"
+    },
+    "candidate_tests": {
+      "management": "tests/test_management_dynamic_contract_browser.py",
+      "content": "tests/test_content_dynamic_contract_browser.py",
+      "conditional_help": "tests/test_field_help_coverage_browser.py",
+      "training": "tests/test_training_browser.py",
+      "status": "CI #135 and #136 success; later candidate regression open"
+    },
+    "new_conditional_groups": [
+      "development completion and evidence",
+      "support message and routing",
+      "training venue and certificate",
+      "city publication title/source/file"
+    ],
+    "open_rules": [
+      "self-leave 0.5 day UI vs backend decimal",
+      "training 0.25 hour UI vs backend two decimals"
+    ],
+    "note": "No new business rule approved; current numeric steps retained. No catalogue/live changes."
+  },
+  "dynamic_help_followup_20261214": {
+    "source_commit": "103602d5298f1d1aeac5a52b0f46c98dee756137",
+    "ci": [
+      {
+        "run": 135,
+        "id": 49169166586,
+        "status": "success",
+        "reported": 439,
+        "skipped": 55,
+        "browser_scripts": 31
+      },
+      {
+        "run": 136,
+        "id": 49169489580,
+        "status": "success",
+        "reported": 439,
+        "skipped": 55,
+        "browser_scripts": 31
+      },
+      {
+        "run": 137,
+        "id": 49169815374,
+        "status": "failure",
+        "reason": "calendar fixture and CSP expression"
+      },
+      {
+        "run": 139,
+        "id": 49170158397,
+        "status": "failure",
+        "reason": "same pre-fix calendar fixture"
+      },
+      {
+        "run": 140,
+        "id": 49170366275,
+        "status": "failure",
+        "postgres": "pass",
+        "reason": "social personal creation test timeout",
+        "diagnosis": "set_content synthetic page does not guarantee crypto.randomUUID; test fixture fallback added; full retest required"
+      },
+      {
+        "run": 142,
+        "id": 49170565175,
+        "status": "in_progress",
+        "postgres": "pass"
+      },
+      {
+        "run": 143,
+        "id": 49171042140,
+        "status": "in_progress"
+      }
+    ],
+    "source_changes": [
+      {
+        "commit": "616752fa",
+        "scope": "calendar and management dates",
+        "source_cases_passed": 13
+      },
+      {
+        "commit": "fe4d7229",
+        "scope": "survey and family day",
+        "source_cases_passed": 21
+      },
+      {
+        "commit": "a6454257",
+        "scope": "social dates and CSP calendar fixture",
+        "source_cases_passed": 8
+      },
+      {
+        "commit": "1b33c101",
+        "scope": "release forms, item cap and schedule",
+        "source_cases_passed": 17
+      },
+      {
+        "commit": "103602d5",
+        "scope": "portal admin user fields, password and live catalog counts",
+        "source_cases_passed": 19
+      }
+    ],
+    "dictionary": {
+      "source_blob": "1f268f0f11ba840b896c2d3189e41a1da24e7bc5",
+      "groups": 38,
+      "entries": 223
+    },
+    "open": [
+      "current candidate full browser regression",
+      "33 catalogue subsection ownership decisions",
+      "leave and training decimal policies",
+      "PR review and acceptance"
+    ],
+    "working_rule": "Önce mevcut kaynak, mevcut kurumsal karar, mevcut veri yapısı ve testler incelenecek; yalnızca doğrulanmış eksiklikler üzerinde değişiklik yapılacak.",
+    "scope": "No changes to live, Keycloak roles, MFA, DB or OPS-07.",
+    "sequential_acceptance_rule": "Aktif işlem yeşile dönmeden bir sonraki işleme geçilmeyecek.",
+    "active_acceptance_order": [
+      "Yaşam Haberleri regresyon kabulü",
+      "Portal Yönetimi tam tarayıcı kabulü",
+      "İzin günü hassasiyet kuralı",
+      "Eğitim saati hassasiyet kuralı"
+    ]
+  },
+  "leave_half_day_acceptance_20261214": {
+    "source_commit": "57634d05e7d935fb6bfcbcad0a348ee201faa537",
+    "approved_rule": {
+      "staff_request": "positive multiples of 0.5 within existing date interval",
+      "hr_charge": "existing two decimal precision",
+      "balance": "unchanged",
+      "schema": "unchanged"
+    },
+    "local_unit": {
+      "test_blob": "c47460ea471e2341b69a65168ca400415380bb95",
+      "passed": 18,
+      "failed": 0,
+      "mode": "verified source fragments and exact test file; mock transaction, not DB",
+      "fragments": {
+        "domain_imports": [
+          312,
+          3078603524
+        ],
+        "shape_version": [
+          303,
+          3669208848
+        ],
+        "day_amount": [
+          609,
+          795364119
+        ],
+        "uuid": [
+          128,
+          2925400608
+        ],
+        "leave_functions": [
+          1863,
+          3331423216
+        ],
+        "create": [
+          855,
+          3442780878
+        ]
+      }
+    },
+    "local_browser": {
+      "chromium": "144.0.7559.96",
+      "html_blob": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "js_blob": "a6c6cd79f2e69fa9c474dcb769417bf11fa90f47",
+      "widths": [
+        1280,
+        390
+      ],
+      "groups_passed": 4,
+      "mode": "exact HTML/JS, external CSS/scripts removed, synthetic fetch; not full app"
+    },
+    "ci": {
+      "last_success": {
+        "run": 146,
+        "id": 49171519115,
+        "commit": "e21d0ba68f62ac2baa4b159a7a652565d07e0b07"
+      },
+      "current_source_runs": 0,
+      "current_source_check_runs": 0,
+      "status": "blocked_pending_new_candidate_ci"
+    },
+    "status": "green",
+    "next_task": "training_precision",
+    "final_ci": {
+      "run": 155,
+      "id": 49349608948,
+      "commit": "d07b8bd97846794300247bc3a7833616b475f27f",
+      "conclusion": "success",
+      "tests_total": 454,
+      "passed": 399,
+      "skipped": 55,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "training_quarter_hour_acceptance_20261214": {
+    "status": "green",
+    "approved_rule": "session and participant hours positive multiples of 0.25, max 1000; absent zero unchanged",
+    "scope": "training_sessions.hours_value only; preserve development minutes, schema and legacy rows; edited legacy sessions must satisfy new rule",
+    "prior_acceptance": 155,
+    "tests": "unit, PostgreSQL transfer/rejection and browser native invalid/no-write extended; pending CI",
+    "next_task": "integrated_regression",
+    "final_ci": {
+      "run": 156,
+      "id": 49351958845,
+      "commit": "bcf1c30fcc529b3459b44eecfdd5e4f5961b30f5",
+      "conclusion": "success",
+      "tests_total": 457,
+      "passed": 402,
+      "skipped": 55,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "integrated_regression_20261214": {
+    "status": "green",
+    "prior_ci": 156,
+    "confirmed_missing_test_dependencies": [
+      "flask_session",
+      "authlib",
+      "cachelib"
+    ],
+    "skipped_count": 55,
+    "skip_groups": {
+      "admin_reverify": 16,
+      "mfa_policy": 8,
+      "portal_logout": 6,
+      "portal_people_mount": 9,
+      "portal_token_refresh": 16
+    },
+    "change": "acceptance/Dockerfile.browser installs existing portal/requirements.txt alongside root requirements, pip check and import preflight; production unchanged",
+    "next_task": "catalog_reconciliation",
+    "final_ci": {
+      "run": 157,
+      "id": 49353912822,
+      "commit": "1e47e6c2f378febacf8f77aff92bdb6b94366c80",
+      "tests_total": 457,
+      "passed": 457,
+      "skipped": 0,
+      "browser_scripts_passed": 32,
+      "portal_image": "success"
+    }
+  },
+  "catalog_decision_packet_20261214": {
+    "status": "yellow",
+    "verified_source_rows": 39,
+    "reported_confirmed_placement": 6,
+    "pending_placement": 33,
+    "proposal_rows": 39,
+    "source_title_mismatches": [
+      {
+        "code": "MOD-02.01",
+        "slug": "project-proposal-studio",
+        "json_title": "Proje ve Öneri Yönetim Platformu",
+        "txt_title": "Proje ve Öneri Stüdyosu"
+      },
+      {
+        "code": "MOD-03.01",
+        "slug": "e-social-review",
+        "json_title": "Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)",
+        "txt_title": "Elektronik Sosyal İnceleme Yönetim Sistemi"
+      },
+      {
+        "code": "MOD-09.01",
+        "slug": "training-competency",
+        "json_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+        "txt_title": "Deniz Feneri Kurumsal Eğitim ve Yetkinlik Akademisi"
+      }
+    ],
+    "source_file": "docs/design-system/open-section-reconciliation.json",
+    "next_task": "not_started"
+  }
+}

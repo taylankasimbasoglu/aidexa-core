@@ -17,11 +17,12 @@ class UnitTypesPostgres(unittest.TestCase):
         for name, title in SEED: self.assertEqual(types[name]['default_manager_title'], title)
         self.assertEqual([t['name'] for t in self.s.list_unit_types() if t['name'] in dict(SEED)][:10], [n for n, _ in SEED])
         units = {u['code']: u for u in self.s.list_units()}; by_id = {u['id']: u for u in units.values()}
-        for code in 'YK SBK RDK 0034 STB OKM DAN IIM KGID BIM KIM PEM UID UFM UPFM AKEM YAD YHM LDM AKM YHD IKM IKY MIFM KGM BTM IDM'.split(): self.assertIn(code, units, code)
+        for code in 'YK SBK RDK 0034 STB KGID BIM KIM PEM UID UFM YAD YHM LDM YHD IKM MIFM IDM'.split(): self.assertIn(code, units, code)
+        for code in 'OKM DAN IIM UPFM AKEM AKM KGM BTM IKY'.split(): self.assertNotIn(code, units, code)  # A-82 (036): prototipte olmayan birimler silindi
         parent = lambda c: by_id[units[c]['parent_id']]['code'] if units[c]['parent_id'] else None
-        self.assertIsNone(parent('YK')); self.assertEqual(parent('0034'), 'YK'); self.assertEqual(parent('IKY'), 'IKM'); self.assertEqual(parent('IKM'), 'YHD'); self.assertEqual(parent('AKEM'), 'UID')
+        self.assertIsNone(parent('YK')); self.assertEqual(parent('0034'), 'YK'); self.assertEqual(parent('IKM'), 'YHD'); self.assertEqual(parent('UFM'), 'UID')
         self.assertEqual((units['0034']['name'], units['0034']['unit_type']['name']), ('Genel Müdürlük', 'Genel Müdürlük'))
-        self.assertEqual((units['SBK']['manager_title'], units['DAN']['manager_title'], units['KGID']['manager_title']), ('Şube Başkanı', 'Danışman', 'Direktör'))
+        self.assertEqual((units['SBK']['manager_title'], units['UID']['manager_title'], units['KGID']['manager_title']), ('Şube Başkanı', 'Uluslararası İlişkiler Direktörü', 'Kaynak Geliştirme Kıdemli Uzmanı'))  # A-80/A-81 (036)
 
     def test_unit_fields_and_validation(self):
         s = self.s; actor = 'test-admin'; t = {x['name']: x for x in s.list_unit_types()}['Müdürlük']

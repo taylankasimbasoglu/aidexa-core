@@ -1,0 +1,78 @@
+"""A-73..A-82 opt-in kabul (036): gercek PostgreSQL, yalniz tek kullanimlik test veritabani; tum migration'lar gerekir.
+Organizasyon yapisi onaylanan prototiple ayni: birimler, ust birimler, yonetici unvanlari, kadro unvanlari ve kardes sirasi."""
+import os, unittest
+from aidexa_people.db import Store
+
+TREE = {  # kod: (ad, ust kod, yonetici unvani)
+    'YK': ('Yönetim Kurulu', None, 'Genel Başkan'),
+    'SBK': ('Ankara Şube Yönetim Kurulu', 'YK', 'Şube Başkanı'),
+    '0006': ('Ankara Şube', 'SBK', 'Şube Müdürü'),
+    'RDK': ('Rehberlik ve Denetim Koordinatörlüğü', 'YK', 'Rehberlik ve Denetim Koordinatörü'),
+    '0034': ('Genel Müdürlük', 'YK', 'Genel Müdür'),
+    'YHD': ('Yönetim Hizmetleri Direktörlüğü', '0034', None),
+    'IKM': ('İnsan Kaynakları Müdürlüğü', 'YHD', 'İnsan Kaynakları ve İdari İşler Müdürü'),
+    'IDM': ('İdari İşler Müdürlüğü', 'YHD', 'İnsan Kaynakları ve İdari İşler Müdürü'),
+    'MIFM': ('Mali İşler ve Finans Müdürlüğü', 'YHD', 'Mali İşler ve Finans Müdürü'),
+    'KGID': ('Kaynak Geliştirme ve İletişim Direktörlüğü', '0034', 'Kaynak Geliştirme Kıdemli Uzmanı'),
+    'BIM': ('Bağışçı İlişkileri Müdürlüğü', 'KGID', 'Bağışçı İlişkileri Müdürü'),
+    'YETIM': ('Yetim Birimi', 'BIM', 'Yetim Birimi Yöneticisi'),
+    'PEM': ('Proje ve Etkinlikler Müdürlüğü', 'KGID', 'Proje ve Etkinlikler Müdürü'),
+    'KBIM': ('Kurumsal Bağışçı İletişim Müdürlüğü', 'KGID', 'Kurumsal Bağışçı İletişim Müdürü'),
+    'YAD': ('Yardım ve Afet Direktörlüğü', '0034', None),
+    'YHM': ('Yardım Hizmetleri Müdürlüğü', 'YAD', 'Yardım Hizmetleri Müdürü'),
+    'LDM': ('Lojistik ve Dağıtım Müdürlüğü', 'YAD', 'Lojistik ve Dağıtım Müdürü'),
+    'ASEVI': ('Esenler Aşevi', 'YAD', 'İşletme Müdürü'),
+    'UID': ('Uluslararası İlişkiler Direktörlüğü', '0034', 'Uluslararası İlişkiler Direktörü'),
+    'UFM': ('Uluslararası Faaliyetler / İlişkiler Müdürlüğü', 'UID', 'Uluslararası Faaliyetler / İlişkiler Müdürü'),
+    'STB': ('Temsilcilikler', '0034', None),
+    '3407': ('Akdeniz Temsilciliği', 'STB', 'Temsilci'),
+    '3441': ('Kocaeli Temsilciliği', 'STB', 'Temsilci'),
+}
+
+
+@unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
+class OrgYapisiPostgres(unittest.TestCase):
+    def setUp(self):
+        self.units = {u['code']: u for u in Store(os.environ['AIDEXA_PEOPLE_TEST_DSN']).list_units()}
+        self.by_id = {u['id']: u for u in self.units.values()}
+
+    def parent(self, code):
+        p = self.units[code]['parent_id']
+        return self.by_id[p]['code'] if p else None
+
+    def test_tree_matches_prototype(self):
+        for code, (name, parent, head) in TREE.items():
+            u = self.units[code]
+            self.assertEqual((u['name'], self.parent(code), u['manager_title_raw']), (name, parent, head), code)
+        for code in 'OKM DAN IIM UPFM AKEM AKM KGM BTM IKY'.split():
+            self.assertNotIn(code, self.units, code)
+        self.assertEqual(sorted(c for c in self.units if self.parent(c) == '0006'),
+                         ['0006-BI', '0006-IK', '0006-LD', '0006-MF', '0006-UI', '0006-UL', '0006-YH', '0006-YT'])
+        self.assertEqual(sorted(c for c in self.units if self.parent(c) == 'STB'), ['3407', '3425', '3427', '3435', '3437', '3441'])
+
+    def test_sibling_order_follows_prototype(self):
+        def kids(code):
+            k = [u for u in self.units.values() if u['parent_id'] == self.units[code]['id'] and u['code'] in TREE]
+            return [u['code'] for u in sorted(k, key=lambda u: u['sort_order'])]
+        self.assertEqual(kids('YK'), ['SBK', '0034', 'RDK'])
+        self.assertEqual(kids('0034'), ['YHD', 'KGID', 'YAD', 'UID', 'STB'])
+        self.assertEqual(kids('YHD'), ['IKM', 'IDM', 'MIFM'])
+        self.assertEqual(kids('YAD'), ['YHM', 'LDM', 'ASEVI'])
+
+    def test_staff_titles(self):
+        names = lambda code: [t['name'] for t in self.units[code]['titles']]
+        self.assertEqual(names('RDK'), ['İç Denetçi'])
+        self.assertEqual(names('IKM'), ['İnsan Kaynakları Yöneticisi'])
+        self.assertEqual(names('IDM')[0], 'İdari İşler Yöneticisi'); self.assertEqual(len(names('IDM')), 9)
+        self.assertEqual(names('YETIM'), ['Yetim İlişkileri Uzmanı', 'Yetim İlişkileri Uzman Yardımcısı'])
+        self.assertEqual(len(names('KIM')), 10); self.assertEqual(len(names('UFM')), 8)
+        self.assertEqual(names('KBIM'), [])  # A-81: yalniz mudur
+        every = {t for u in self.units.values() for t in (x['name'] for x in u['titles'])}
+        for t in every:  # A-74: her Uzman Yardimcisi unvaninin Uzman karsiligi katalogda da kadroda da var
+            if t.endswith(' Uzman Yardımcısı'):
+                base = t[:-len(' Uzman Yardımcısı')]
+                self.assertIn('Grafik Tasarım Uzmanı' if base == 'Grafik' else base + ' Uzmanı', every, t)
+
+
+if __name__ == '__main__':
+    unittest.main()

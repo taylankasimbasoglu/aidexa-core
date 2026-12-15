@@ -148,6 +148,21 @@ class Rule(unittest.TestCase):
         self.assertEqual(self.mp.admin_claims_state(c, '', 's', 2, seen=2), 'deny')
 
 
+class SingleSourceTests(unittest.TestCase):
+    """A-17 guncellemesi (16.12.2026): yonetici ekranlarinin dogrulama suresi tek ayara baglidir; kodda baska
+    (ornegin 5 dk = 300 sn veya 15 dk = 900 sn) sabit bir tazelik/yeniden dogrulama kontrolu kalmamistir."""
+    def test_no_other_hardcoded_freshness_window(self):
+        import re
+        for rel in ('portal/mfa_policy.py', 'portal/admin_backend.py', 'portal/security.py', 'aidexa_people/domain.py', 'aidexa_people/api.py'):
+            code = '\n'.join(l.split('#')[0] for l in (ROOT / rel).read_text(encoding='utf-8').splitlines())
+            self.assertIsNone(re.search(r'(?<![\w.])(300|900)(?![\w.])', code), rel)
+            self.assertIsNone(re.search(r'\b5\s*\*\s*60\b|\b15\s*\*\s*60\b', code), rel)
+
+    def test_admin_js_text_has_no_fixed_minutes(self):
+        js = (PORTAL / 'admin.js').read_text(encoding='utf-8')
+        self.assertNotIn('son 15 dakika', js); self.assertNotIn('son 5 dakika', js)
+
+
 class StoreTests(unittest.TestCase):
     def setUp(self):
         self.mp, self.ab, _ = load_policy()

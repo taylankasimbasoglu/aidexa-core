@@ -420,7 +420,7 @@ Benim Sayfam V8
 
 * **Personel ve Organizasyon** bir modüldür: V10 sol menüsünde MODÜLLER bölümünün **en üstünde** (ilk modül) yer alır. Diğer modüller gibi yandan açılır ve kendi sekmesinde açılır (A-18). Alt ekranları: Personel ve Organizasyon (`/panel/people-v1/admin/ui`), İçerik, Şehir, Takvim, Gelişim, Destek, Geri bildirim, Saklama (`/panel/people-v1/admin/<ad>-ui`). Yalnız yönetici rolü (portal-admin; test.ik ve test.yonetici) olanlara görünür ve personel modülü bağlıyken gösterilir.
 * **YÖNETİM** ayrı bölümdür, menünün **en altında** durur (A-20), yalnız yöneticiye görünür: Kullanıcılar ve Roller / MFA (Yönetici Ayarlar, `/admin`; yönetici servisi açıkken) ve Ortak Tanımlar (A-20).
-* Ekranların kendi güvenlik kuralı korunur: yönetici rolü + MFA (acr) + son 5 dakikada doğrulama. Menü görünürlüğü yetki değildir.
+* Ekranların kendi güvenlik kuralı korunur: yönetici rolü + MFA (acr) + son yönetici işleminden itibaren 2 saat içinde doğrulama (kayan pencere; varsayılan 120 dk, yönetim panelinde "Oturum ve güvenlik" bölümünden 15–480 dk ayarlanır; güncelleme: 16.12.2026). Menü görünürlüğü yetki değildir.
 * Açılma sırası: aidexa-core PR 18 (birleşti) → test yönetim kapısı ve sertifikalar → 2.5 MFA → yönetici servisi.
 
 **Gerekçe:** Personel ve Organizasyon diğer modüllerin kullandığı temel modüldür; sistem yönetimi ise ayrı ve en alttadır.

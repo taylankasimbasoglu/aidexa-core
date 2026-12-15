@@ -1,0 +1,54 @@
+[
+  {
+    "run": "GOV-SYNC-04",
+    "mode": "manual",
+    "started_from_commit": "9831ef50cb591456b0bf1ed80e7928cb3b27f4ff",
+    "at": "2026-12-14T18:33:07Z",
+    "exported_by": "claude-code",
+    "checked_by": "claude-code-denetci-ajan",
+    "documents": 11,
+    "changed": 11,
+    "result": "basarili",
+    "sensitive_scan": {
+      "findings": 1
+    },
+    "note": "Ilk manuel aktarim. Otomatik senkronizasyon, API anahtari ve GitHub Actions kapsam disi."
+  },
+  {
+    "run": "REC-01.04 / GOV-FIX-01..05",
+    "mode": "manual",
+    "started_from_commit": "b0ad571b51d2144145d3b011e0f282d9c9cc248a",
+    "at": "2026-12-15T17:17:02Z",
+    "exported_by": "claude-code",
+    "checked_by": "claude-code-denetci-ajan",
+    "documents": 11,
+    "changed": 3,
+    "changed_ids": [
+      "93a63ed5-bbe5-4496-97d3-4481127beeec",
+      "9708ca19-7cab-43a6-8689-8fefce9ee687",
+      "49325a04-bbb3-4380-adbc-8176c3b41c71"
+    ],
+    "unchanged_verified": 8,
+    "result": "basarili (yerel hazirlik; commit/push kullanici onayina bagli)",
+    "note": "Linear tek yetkili kaynak, GitHub salt okunur kopya. Diger 8 belgenin Linear updatedAt degeri manifestle ayni (2026-12-15 sorgusu). Guncellenen 3 belgede imzali gorsel adresi yok; diger belgelerdeki imzali <linear-image> adresleri sureli oldugu icin acilmaz, metin normallestirilmedi."
+  },
+  {
+    "run": "REC-01.04 / GOV-FIX-07 (degisen 4 belgenin yeniden aktarimi)",
+    "mode": "manual",
+    "started_from_commit": "f130e589145305a6088bec70599784787aeacc93",
+    "at": "2026-12-15T18:28:03Z",
+    "exported_by": "claude-code",
+    "checked_by": "claude-code-denetci-ajan",
+    "documents": 11,
+    "changed": 4,
+    "changed_ids": [
+      "52481b68-c75b-4a97-9a47-22365284eb0b",
+      "93a63ed5-bbe5-4496-97d3-4481127beeec",
+      "0f6f9822-a387-40ae-b85a-6022fd51beb2",
+      "9708ca19-7cab-43a6-8689-8fefce9ee687"
+    ],
+    "unchanged_verified": 7,
+    "result": "basarili (kullanici onayi 15.12.2026 21:22 TRT: kopya yenilensin, PR #40a gonderilsin; ortak belgelere yazma dondurmasi suruyor)",
+    "note": "Diger 7 belgenin Linear updatedAt degeri manifestle ayni. 4 belge icin yazici ve denetci kopyalari bagimsiz alindi ve bayt bayt esit; onceki dogrulanmis 17:2x surumlerine gore farklar yalniz eklemedir. Imzali <linear-image> adresleri sureli oldugu icin acilmaz, metin normallestirilmedi. Yontem: get_document araci bu boyutta belgeyi dosyaya yazmadigi icin JSON content alani kacisli dize olarak birebir yazilip json ile cozuldu (transcribed)."
+  }
+]

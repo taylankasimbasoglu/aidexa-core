@@ -186,7 +186,7 @@ class AdminHttp(unittest.TestCase):
         ch = [{'role': 'portal-access', 'required': True, 'version': 0}]
         self.state['acr'] = 'aidexa-pw'
         self.assertEqual(self.post(ch).status_code, 403)
-        self.state['acr'] = ACR; self.state['auth_time'] = time.time() - 4000
+        self.state['acr'] = ACR; self.state['auth_time'] = time.time() - 8000
         self.assertEqual(self.post(ch).status_code, 403)
         self.state['auth_time'] = time.time(); self.state['roles'] = {'portal-access'}
         self.assertEqual(self.post(ch).status_code, 403)

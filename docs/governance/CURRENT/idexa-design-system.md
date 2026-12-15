@@ -2,8 +2,8 @@
 > **Belge:** IDEXA Design System
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/idexa-design-system-68235b57f426>
 > **Linear kimliği:** `0f6f9822-a387-40ae-b85a-6022fd51beb2`
-> **Sürüm (Linear updatedAt):** `2026-12-14T18:12:26.180Z`
-> **İçerik SHA-256:** `6598254fe3a2138093f06f6e02d26160a319c755b115b21b213f8d493a2b3be2` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-15T17:33:58.413Z`
+> **İçerik SHA-256:** `b1fe53cb1008387595664cbc8a1e039be10df1845bcfbb7cab6e07cf9c184f71` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -212,3 +212,41 @@ Koordinatörlük → kendi renk ailesi → müdürlük / birim / kişi kartları
 ## KAR-006 bağlantısı · 14.12.2026
 
 IDEXA Design System tamamlanmadan sunucuya yazılım aktarılmaz; Personel ve Organizasyon ve diğer tüm modüller IDEXA Design System üzerinden yapılır. Asıl kayıt: [Merkezi Koordinasyon](<https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>) · KAR-006.
+
+## 15.12.2026 — Tasarım ve uygulama yetkisi
+
+[Merkezi Koordinasyon](<https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>) bağlayıcı görev sahipliği standardı uygulanır. ChatGPT teknik tasarım ve bağımsız kabul; Claude onaylı uygulama ve test kanıtı. Onaysız tasarım/kod değişikliği veya görev devri yok. DS kabul edilmeden modül geliştirmeye geçilmez; mevcut DS kararları ve kabul kriterleri korunur.
+
+## KAR-007 · 15.12.2026 — V10 kontrast düzeltmesi: 7:1 kurumsal hedef, mevcut paletten renkler (K1 + K2)
+
+**Kaynak soru:** "V10'daki kontrast hataları için hangi seçenek uygulansın? (Bu seçim PROTECTED-UI/A-14 için yalnız ölçülmüş V10 seçicilerine sınırlı istisna olur.)" → **"B · 7:1 hedef (Önerilen)"** — **Onaylandı**
+
+**Karar:**
+
+1. **K2 — Hedef:** Normal metinde AA 4,5:1 zorunlu alt sınırdır; AIDEXA kurumsal hedefi 7:1'dir. Odak göstergesi ve gerekli metin dışı öğeler en az 3:1. Büyük metin en az 3:1 (hedef 4,5:1).
+2. **K1 — V10 istisnası:** PROTECTED-UI / A-14 koruması sürer; yalnız gerçek DOM'da ölçülmüş V10 kontrast hataları için sınırlı istisna verilir. Yerleşim, boyut, yazı tipi, logo ve diğer renkler değişmez.
+3. **Renkler (yalnız mevcut V10 paletinden):**
+   * İkincil metin (`--sub`), menü başlığı (`.navlabel`), alt bilgi (`footer`), arama kutusu metni (`.searchbox`): **#44546A** (#FFFFFF 7,71 · #F3F5F7 7,06 · #F4F6F9 7,13 · #F8FAFC 7,37).
+   * Klavye kısayol etiketi (`.searchbox kbd`, zemin #EDF1F5): **#34475D** (8,39).
+   * V10 odak göstergesi (#8AB4EC yerine): **#3C6DA8** (#FFFFFF 5,32 · #F3F5F7 4,87).
+4. UI Kit, eğitim, şehir yönetimi ve giriş ekranları yalnız renk benzerliği nedeniyle değiştirilmez; bunlar ayrı gerçek DOM ölçümü ve onay gerektirir (<issue id="ea7ed108-f98f-4e2c-9a26-d79e58f32217" label="EXA-70" href="https://linear.app/taylankasimbasoglu/issue/EXA-70/ds-02-kab-02-izole-kabul-ortami-ve-eksik-br-kanitlari" />). Tarihsel fabrika renk sözlüğü (snapshot) korunur; düzeltme yeni onaylı sürüm olarak eklenir. `ui/workspace.css` referans kaynak olarak dokunulmaz.
+5. Uygulama tek amaçlı PR ile yapılır (<issue id="f28f7a46-d8f5-45df-b1a1-483f3a77e1a3" label="EXA-72" href="https://linear.app/taylankasimbasoglu/issue/EXA-72/ds-02-kab-04-onayli-kontrast-duzeltme-pri-ve-regresyon-kabulu" />); mevcut testler zayıflatılmaz; birleştirme ve dağıtım ayrıca onay gerektirir. KAR-006 geçerlidir.
+
+**Gerekçe:** Gerçek DOM'da AA altı metin ve 3:1 altı odak göstergesi ölçüldü (<issue id="b7cfb304-4ec2-4011-8c71-1ee1342b54c9" label="EXA-59" href="https://linear.app/taylankasimbasoglu/issue/EXA-59/ds-02-merkezi-tasarim-tokenlari-ve-tema-standardi" /> v0.23); mevcut paletten renklerle 7:1 hedefi sağlanır.
+**Reddedilen:**
+
+* A · Değişmesin (BR11 FAIL açık kalır).
+* C · Yalnız AA (#53647B; 7:1 hedefini karşılamaz).
+
+**Şema:**
+
+```
+Ölçülmüş V10 seçicileri  ──►  yeni renk        ──►  oran (zemin)
+--sub, .navlabel, footer,   #44546A              7,06–7,71
+.searchbox metni
+.searchbox kbd             #34475D              8,39 (#EDF1F5)
+odak göstergesi (#8AB4EC)  #3C6DA8              4,87–5,32 (≥3)
+UI Kit / eğitim / şehir / giriş ── DEĞİŞMEZ (ayrı ölçüm + onay)
+```
+
+**Karar kaydı (KAR-001):** Ana sınıf DS (etiket: KOR — PROTECTED-UI istisnası) · Kararın alındığı kanal: Claude sohbeti (ChatGPT önerisi: #44546A / #34475D / #3C6DA8) · Kullanıcı onayı: Claude sohbeti, 15.12.2026 20:33 (seçenekli soru + görsel) · Kaynak referansı: [EXA-59 v0.23 raporu](<https://linear.app/taylankasimbasoglu/issue/EXA-59#comment-db7fc77f-fd23-4b69-92b9-db7347513c0b>), [EXA-71](<https://linear.app/taylankasimbasoglu/issue/EXA-71>) · Kayda geçiren: Claude · Etkilenen: V10 Çalışma Sayfam (portal/v10.css), fabrika token sözlüğü ve köprüler (yeni sürüm) · İlgili görevler: [EXA-71](<https://linear.app/taylankasimbasoglu/issue/EXA-71>), [EXA-72](<https://linear.app/taylankasimbasoglu/issue/EXA-72>)

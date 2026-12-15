@@ -2,8 +2,8 @@
 > **Belge:** Merkezi Koordinasyon
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>
 > **Linear kimliği:** `52481b68-c75b-4a97-9a47-22365284eb0b`
-> **Sürüm (Linear updatedAt):** `2026-12-14T18:12:24.075Z`
-> **İçerik SHA-256:** `19db79ce0d71ba793f8db6acf71880a0aa2a673f456b6146a3d8e1104fb565a3` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-15T17:30:11.435Z`
+> **İçerik SHA-256:** `dcf2c8459a1c461c8a9c5d2a2977b6da50fffe7d51bb20856e42481fd96c3ca3` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -166,3 +166,28 @@ Modül DS bileşenleriyle → PR → kabul → kullanıcı onayı → sunucu
 ```
 
 **Karar kaydı (KAR-001):** Ana sınıf KOR (etiket: DS, ALT) · Kararın alındığı kanal: Claude sohbeti · Kullanıcı onayı: Claude sohbeti, 14.12.2026 21:10 (talimat + seçenekli soru) · Kaynak referansı: <issue id="73e73429-9632-4c4b-80d4-90e06b8e2227" label="EXA-57" href="https://linear.app/taylankasimbasoglu/issue/EXA-57/ds-idexa-design-system-ve-ortak-arayuz-bilesenleri" />, <issue id="018581d0-7d32-4174-89fe-513c28b6deab" label="EXA-23" href="https://linear.app/taylankasimbasoglu/issue/EXA-23/ops-tek-canli-sistem-modeline-gecis-ve-kalici-test-ortaminin" />; doğrulanmış sohbet bağlantısı yok · Kayda geçiren: Claude · Etkilenen: tüm modüller, OPS (<issue id="018581d0-7d32-4174-89fe-513c28b6deab" label="EXA-23" href="https://linear.app/taylankasimbasoglu/issue/EXA-23/ops-tek-canli-sistem-modeline-gecis-ve-kalici-test-ortaminin" /> alt işleri), PCU (<issue id="69059424-e746-4a39-9501-1be4fd02b5f8" label="EXA-22" href="https://linear.app/taylankasimbasoglu/issue/EXA-22/pcu-personel-ve-kurumsal-uyum-alt-modulu" />).
+
+## 15.12.2026 — Bağlayıcı manuel çalışma, görev sahipliği ve ilerleme standardı
+
+Kullanıcı talimatıyla yürürlükte. Çelişen önceki çalışma hükümlerine göre bu bölüm önceliklidir; teknik güvenlik ve mevcut kabul şartları korunur.
+
+1. Nihai karar, görev devri, uygulama izni, merge, release ve canlı yayın makamı kullanıcıdır. Zamanlanmış ChatGPT/Claude çalışma otomasyonları kullanılmaz; yazılımın işlevsel otomasyonları ve CI/CD korunur.
+2. ChatGPT: mimari, teknik tasarım, koordinasyon, planlama ve bağımsız denetim. Claude Code: onaylı uygulama, kod, sunucu, test ve kanıt. Görev bazında sahip, uygulayıcı, denetçi ayrı tanımlanır. Kendi uygulamasını bağımsız kabul edemez. İstisna yalnız açık kullanıcı onayı ve Linear görev devri kaydıyla.
+3. Her manuel oturumda önce Merkezi Koordinasyon, Proje Çalışmaları İş Listesi, Merkezi Karar Yönetimi, Design System, ilgili teknik/modül kararları ve aktif Linear issue okunur. Belge sürümü/updatedAt, main/head SHA, son tamamlanan işlem, aktif sahip, kapsam, bağımlılık, onay, son devir ve sıradaki tek işlem doğrulanır. Eksik/çelişkili/güncel olmayan kaynak, yetkisiz görev veya eksik onay varsa STOP; gerekçe ve doğru sahip bildirilir. Kullanıcının sıradan görev talebi kendiliğinden görev devri sayılmaz.
+4. Linear karar ve görev durumunun tek yetkili kaynağı; GitHub kod/PR/CI otoritesi; docs/governance/CURRENT doğrulanmış salt okunur kopya. manifest ve sync-log güncellik/bütünlük kanıtıdır. Arşiv elle karar değiştirme yeri değildir.
+5. Aynı dosyada eşzamanlı yazma yok. Aktif iş kabul edilmeden sıradaki işe geçilmez. Her oturum sonunda tamamlanan iş, kanıt, kalan engel, onay ve sıradaki tek işlem ilgili issue'da kaydedilir. Kabul edilmiş iş gerekçesiz yeniden açılmaz; yalnız yeni kanıtlanmış kusur, değişen onaylı gereksinim veya güvenlik riski varsa etki analizi ve kullanıcıya bildirimle yeniden açılır. Önceki kod/karar/test kanıtı korunur. Yeni işlev kazandırmayan tekrar düzenleme yok.
+6. Uygulama, bağımsız kabul ve kullanıcı merge/yayın onayı ayrı aşamalardır. Onay ilgili kapsam ve commit SHA'ya bağlıdır. Teknik izin ayrımı, branch protection/ruleset ve olumsuz senaryo testleri <issue id="a81a44ac-82e3-4424-8c15-49aea0f9d2dc" label="EXA-65" href="https://linear.app/taylankasimbasoglu/issue/EXA-65/gov-01-merkezi-karar-yonetimi-gecmis-karar-envanteri-ve-ortak-calisma" /> kapsamında ayrıca doğrulanır; yazılı kural teknik kilit sayılmaz.
+7. REC-01.04 aktif; 81 ana işlem, 14 kapsam dışı. GOV-FIX-01–11 korunur. Ortak yetki ve kabul ayrıntıları: [https://linear.app/taylankasimbasoglu/issue/EXA-65#comment-6fb93746-61e0-406f-bf99-ebe4baf123bc](<https://linear.app/taylankasimbasoglu/issue/EXA-65#comment-6fb93746-61e0-406f-bf99-ebe4baf123bc>) . Bu kayıt kod, sunucu veya merge izni değildir.
+
+## 15.12.2026 — Bağlayıcı bütünsel iş envanteri ve sıra disiplini
+
+Kullanıcı talimatı: proje başlangıcından itibaren talep edilen tüm işler (tamamlanan, başlanmış, devam eden, yarım/askıda, engellenen, onay bekleyen, hiç başlanmamış, iptal/kapsam dışı) merkezi iş indeksinde görünür olmalıdır. Linear issue güncel durumun tek otoritesidir; sohbet, eski belgeler, GitHub PR/commit/CI ve Claude sunucu/devir kayıtları envanter mutabakatında kaynak olarak kullanılır. Kanıtsız tamamlandı işaretleme, mükerrer görev, geçmiş iş silme veya eksik kaydı uydurma yok.
+ChatGPT ve Claude kendi kendilerine yeni iş seçemez veya başlatamaz. Yeni soru bilgi talebi ise yanıtlanabilir; yeni uygulama/tasarım talebi ise önce mevcut iş ve sahiplik kontrol edilir, talep mevcut kayıtla eşleştirilir veya bekleyen iş olarak kaydedilir. Aktif iş kabul edilmeden yeni işe başlanmaz. Öncelik değişikliği ancak kullanıcının açık onayı, mevcut işin güvenli durdurma/devir kaydı ve yeni görevin sahiplik/önkoşul doğrulamasıyla mümkündür. Yeni talep tek başına sıra değişikliği onayı değildir. Her oturum sonunda tamamlanan, aktif, kalan, engel, kanıt ve sıradaki tek iş kaydedilir. Otomasyon yok. Kabul edilmiş işler yalnız kanıtlı kusur, güvenlik riski veya onaylı gereksinim değişikliğiyle gerekçeli yeniden açılır.
+
+## 15.12.2026 — İş kaydı olmadan çalışma başlatma yasağı
+
+Kullanıcı talimatı: Her yeni iş, öneri, düzeltme, denetim veya iş sırası değişikliği önce mevcut merkezi iş listesi ve ilgili Linear issue ile eşleştirilir; yoksa mükerrerlik kontrolü sonrası bekleyen iş olarak kaydedilir. Kayıt kimliği, kapsam, sahip, durum ve gerekli onay belirlenmeden çalışmaya başlanmaz. Kayıt açılması başlama veya sıra değişikliği onayı değildir. Salt bilgi sorusu iş başlatmaz. ChatGPT ve Claude için zorunludur. Linear erişilemezse iş başlatılmaz. Mevcut aktif iş korunur.
+
+## Kullanıcı talimatı — Kalıcı başlangıç protokolü ve ekleme disiplini (15.12.2026)
+
+AIDEXA kapsamında kullanıcı 'ekle' dediğinde ilgili Linear yetkili belgeye ve gerekiyorsa merkezi iş listesine/issue kaydına mükerrerlik kontrolüyle işlenir; yalnız sohbet yanıtı yeterli değildir. Kayıt kanıtı sunulur. Yeni iş kaydı uygulama onayı değildir. ChatGPT için kalıcı bellek başlangıç protokolü hazırlanması ve doğrulanması REC-05 kapsamında bekleyen iştir: her çalışma öncesi güncel dört ortak Linear belge, ilgili karar ve aktif görev/sahip/onay kontrolü; erişim yoksa dur; Linear yetkili kaynak, bellek yalnız başvuru zorunluluğu. Claude için eşdeğer oturum başlangıç talimatı ve teknik kabul ayrı takip edilir.

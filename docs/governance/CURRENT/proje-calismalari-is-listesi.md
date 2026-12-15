@@ -2,8 +2,8 @@
 > **Belge:** Proje Çalışmaları İş Listesi ve Görev Takibi
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/proje-calismalari-is-listesi-ve-gorev-takibi-12a6ed1bc5c0>
 > **Linear kimliği:** `9708ca19-7cab-43a6-8689-8fefce9ee687`
-> **Sürüm (Linear updatedAt):** `2026-12-14T22:41:05.894Z`
-> **İçerik SHA-256:** `367b82d445f036b62187fa6bb5a8e320657cf828b5df6e5981e5b906c0c25a9e` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-15T17:30:14.107Z`
+> **İçerik SHA-256:** `bf6b51f4c945c2240e0685a9592ad2073be76052d58d34a51fa51de875e8409f` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -256,3 +256,19 @@ Bu bölüm, Claude'un yaptığı işlerin ChatGPT ve diğer kanallar tarafından
 ## DS-02 — Erişilebilirlik ve kabul eksiklerinin takibi (15.12.2026)
 
 [EXA-59 — Kabul iş sıralaması ve alt görevler](<https://linear.app/taylankasimbasoglu/issue/EXA-59#comment-f8868da9-4a37-4c71-8bfc-b56907afb1b3>). <issue id="cb97a335-34ff-44bd-bf94-232bb00ca2ba" label="EXA-69" href="https://linear.app/taylankasimbasoglu/issue/EXA-69/ds-02-kab-01-kanit-mutabakati-ve-bootstrap-odak-olcumlerinin" />–<issue id="ae169127-70f9-416e-b4b2-a0aacc75d3e2" label="EXA-73" href="https://linear.app/taylankasimbasoglu/issue/EXA-73/ds-02-kab-05-nihai-uygunluk-kapisi-ve-design-system-ilerleme-raporu" /> alt görevlerinin güncel durumları doğrudan Linear görevlerinden takip edilir; bu bağlantı ikinci bir durum listesi değildir. Onay kapıları ve çalışma sırası ana görev kaydında yer alır.
+
+## 15.12.2026 — REC çalışma düzeni ve görev sahipliği
+
+Bağlayıcı çalışma standardı: [Merkezi Koordinasyon](<https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>). Her iş için sahip, uygulayıcı, bağımsız denetçi, kapsam, bağımlılık, onay, kanıt ve sonraki tek işlem ilgili issue'da tutulur. Yetkisiz/çelişkili görev başlatılmaz. REC ana kapsamı 81 aktif işlem, 14 kapsam dışı (REC-07.01–12, REC-08.05, REC-08.08); 3 tamamlanan, 1 engellenen, 77 bekleyen. Aktif REC-01.04. Ayrıntılı alt kabul kriterleri ve GOV-FIX kayıtları [EXA-65](<https://linear.app/taylankasimbasoglu/issue/EXA-65>). Tam 81 satırın mutabakatı açık iş olarak korunur. Kabul edilmiş iş gerekçesiz yeniden açılmaz; yeni oturum son doğrulanmış devirden başlar.
+
+## 15.12.2026 — Tarihsel bütünsel iş envanteri zorunluluğu
+
+Proje başlangıcından itibaren tüm talepler ve işler, tamamlanmış olanlar dahil, merkezi indeks ve bağlı issue kayıtlarında görünür tutulur. Durumlar: hiç başlanmadı, başlandı/devam ediyor, yarım/askıda, engellendi, onay bekliyor, kabul edildi/tamamlandı, iptal/kapsam dışı. Kaynak ve kanıt, sahip, bağımlılık, son durum, sonraki adım zorunlu. REC-01.04 ve REC-03 kapsamında Linear, geçmiş sohbet/karar belgeleri, GitHub ve Claude kayıtları uzlaştırılır; erişilemeyen kaynak açık engel olarak yazılır. Yeni talepler aktif işi değiştirmez; sıra değişikliği açık kullanıcı onayına bağlıdır. Ayrıntılı bağlayıcı kural: [https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5](<https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>) . REC 81 ana işlem korunur; envanter bulguları mevcut kalemlerin alt kabul kriterleridir.
+
+### Bekleyen öneri — REC-05 / REC-08
+
+Claude mutabakatının merkezi sistem hazırlığı için başlangıç engeli olmaktan çıkarılması, nihai kabul şartı olarak korunması ve iş sırasının buna göre düzenlenmesi. Durum: kullanıcı onayı bekliyor; aktif REC-01.04 değişmedi. Takip <issue id="a81a44ac-82e3-4424-8c15-49aea0f9d2dc" label="EXA-65" href="https://linear.app/taylankasimbasoglu/issue/EXA-65/gov-01-merkezi-karar-yonetimi-gecmis-karar-envanteri-ve-ortak-calisma" />. İş kaydı olmadan çalışma başlatılmaz; ayrıntılı kural Merkezi Koordinasyon belgesindedir.
+
+### REC-05 — Kalıcı ajan başlangıç protokolü (bekleyen alt iş)
+
+ChatGPT bellek başlangıç kuralının oluşturulması ve yeni oturumda Linear kontrol davranışının doğrulanması; Claude eşdeğer başlangıç kuralı ile uyum; kullanıcı 'ekle' talebinin ilgili Linear belgelerine ve iş takibine yansımasının kabul testi. Sahip: ChatGPT tasarım/denetim, Claude kendi başlangıç yapılandırması (ayrı onay). Durum: kayıtlı, uygulama onayı bekliyor. <issue id="a81a44ac-82e3-4424-8c15-49aea0f9d2dc" label="EXA-65" href="https://linear.app/taylankasimbasoglu/issue/EXA-65/gov-01-merkezi-karar-yonetimi-gecmis-karar-envanteri-ve-ortak-calisma" />; aktif REC-01.04 korunur.

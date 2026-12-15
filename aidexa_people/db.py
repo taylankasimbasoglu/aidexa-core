@@ -11,7 +11,7 @@ def uuid(v):
 
 UNIT_SELECT=('SELECT u.id,u.code,u.name,u.parent_id,u.active,u.version,u.unit_type_id,u.manager_title AS manager_title_raw,u.manager_subject,u.functional_unit_id,'
  't.name AS type_name,t.default_manager_title AS type_default_title,t.active AS type_active,'
- 'mp.first_name AS manager_first,mp.last_name AS manager_last,f.code AS functional_code,f.name AS functional_name,u.city_code,u.hazard_class '
+ 'mp.first_name AS manager_first,mp.last_name AS manager_last,f.code AS functional_code,f.name AS functional_name,u.city_code,u.hazard_class,u.sort_order '
  'FROM aidexa_people.units u LEFT JOIN aidexa_people.unit_types t ON t.id=u.unit_type_id LEFT JOIN aidexa_people.person mp ON mp.subject=u.manager_subject LEFT JOIN aidexa_people.units f ON f.id=u.functional_unit_id')
 
 def code_or_none(v):
@@ -28,7 +28,8 @@ def unit_row(r):
      'manager_title_raw':raw,'manager_title':raw or r['type_default_title'],'manager_title_default':r['type_default_title'],
      'manager_subject':r['manager_subject'],'manager_person':{'subject':r['manager_subject'],'name':(r['manager_first']+' '+r['manager_last']).strip()} if r['manager_subject'] and r['manager_first'] is not None else None,
      'functional_unit_id':r['functional_unit_id'],'functional_unit':{'id':r['functional_unit_id'],'code':r['functional_code'],'name':r['functional_name']} if r['functional_unit_id'] else None,
-     'city_code':r['city_code'],'hazard_class':r['hazard_class']}
+     'city_code':r['city_code'],'hazard_class':r['hazard_class'],
+     'sort_order':r.get('sort_order') or 0,'titles':list(r.get('titles') or [])}
 
 class Store:
     def __init__(self,dsn): self.dsn=dsn
@@ -79,6 +80,10 @@ class Store:
     def list_units(self):
         with self.tx() as c:
             rows=c.execute(UNIT_SELECT+' ORDER BY u.name,u.id LIMIT 5000').fetchall()
+            staff={}
+            for t in c.execute('SELECT ut.unit_id,t.id,t.name FROM aidexa_people.unit_titles ut JOIN aidexa_people.titles t ON t.id=ut.title_id ORDER BY ut.sort_order,t.name,t.id LIMIT 20000').fetchall():
+                staff.setdefault(t['unit_id'],[]).append({'id':t['id'],'name':t['name']})
+            rows=[{**r,'titles':staff.get(r['id'],[])} for r in rows]
         from .titles import tr_sort_key
         rows.sort(key=lambda r:(tr_sort_key(r['name']),str(r['id'])))
         return [unit_row(r) for r in rows]

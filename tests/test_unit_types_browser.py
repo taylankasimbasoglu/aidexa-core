@@ -1,4 +1,4 @@
-"""A-25/A-26/A-27 mock HTTP sozlesmesi: birim formu alanlari, tur/yonetici sutunlari ve filtre, organizasyon agaci, Birim turleri ekrani."""
+"""A-25/A-26/A-27 (+A-82 agac duzeni) mock HTTP sozlesmesi: birim formu alanlari, tur/yonetici sutunlari ve filtre, organizasyon agaci, Birim turleri ekrani."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
@@ -44,11 +44,13 @@ def main():
         assert p.get_by_label('Fonksiyonel bağlı birim').input_value()=='u-yk' and p.get_by_label('Birim yöneticisi').input_value()=='kc-1'
         # agac
         p.get_by_role('button',name='Organizasyon ağacı',exact=True).click();p.get_by_role('heading',name='Organizasyon ağacı').wait_for()
-        tree=p.locator('ul.org-top').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and '⇢ Yönetim Kurulu' in t,t
-        assert p.locator('ul.org-top ul.org-children ul.org-children').count()==1  # YK > 0034 > X1 (kutulu ağaç)
-        yk=p.locator('ul.org-top > li.org-li').first;assert yk.locator(':scope > ul > li').count()==1
-        assert yk.locator(':scope > .org-box').get_attribute('class').split()==['org-box','org-root']  # kök kutu
-        assert 'org-c0' in yk.locator(':scope > ul > li > .org-box').first.get_attribute('class').split()  # koordinatörlük rengi alt birimlere geçer
+        tree=p.locator('.org-scroll').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and '⇢ Yönetim Kurulu' in t,t
+        # A-82 prototip duzeni: kok makam kutusu, en buyuk alt agac (0034) ortada, onun alt birimleri ikinci satirda
+        root=p.locator('ul.org-top > li.org-li').first;assert 'org-mk' in root.locator(':scope > .org-box').get_attribute('class').split()
+        assert root.locator(':scope > .org-box').inner_text().startswith('Başkan')  # yonetici gorevi baslik, birim adi alt satir
+        hub=p.locator('li.org-hub');assert hub.count()==1 and 'Ayşe Yönetici' in hub.inner_text() and 'Genel Müdürlük' in hub.inner_text()
+        assert p.locator('ul.org-row2 > li.org-li').count()==1
+        assert 'org-p0' in p.locator('ul.org-row2 > li.org-li > .org-box').first.get_attribute('class').split()  # direktorluk rengi
         # birim turleri
         p.get_by_role('button',name='Birim türleri',exact=True).click();p.get_by_role('heading',name='Birim türleri').first.wait_for()
         tt=p.locator('table').first;assert tt.locator('th').all_inner_texts()==['Sıra','Kod','Tür','Varsayılan yönetici görevi','Kullanım','Durum','İşlem']

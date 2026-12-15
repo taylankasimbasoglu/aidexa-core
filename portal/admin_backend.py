@@ -13,17 +13,17 @@ ROOT=Path(__file__).resolve().parent
 APPS={a['slug']:a for g in CATALOG for a in g['apps']}
 ROLES={'portal-access',*('access-'+s for s in APPS)}
 MFA_ROLES=('portal-access','portal-admin',*sorted(ROLES-{'portal-access'}))
+SESSION_KEYS=('portal_session_idle_minutes','admin_reverify_idle_minutes')
 STATES={'unpublished','in_development','review_ready'}
 class Rejected(Exception): pass
 class Conflict(Rejected): pass
 class UpstreamError(Exception): pass
 
-def authorize(roles, claims, expected_acr, subject, now=None):
+def authorize(roles, claims, expected_acr, subject, now=None, seen=None, max_age=mfa_policy.ADMIN_MFA_MAX_AGE):
     now=time.time() if now is None else now
     if not roles or not {'portal-access','portal-admin'}.issubset(roles):return False
     if not expected_acr or not isinstance(claims,dict):return False
-    t=claims.get('auth_time')
-    return (claims.get('active') is True and claims.get('sub')==subject and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-t<=mfa_policy.ADMIN_MFA_MAX_AGE)
+    return (claims.get('active') is True and claims.get('sub')==subject and claims.get('acr')==expected_acr and mfa_policy.admin_fresh(claims.get('auth_time'),seen,now,max_age))
 
 def uid(value):
     if not isinstance(value,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',value):raise Rejected('Geçersiz kullanıcı kimliği.')
@@ -171,7 +171,7 @@ class Store:
         fd=os.open(self.path,os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600);os.close(fd)
         if self.path.stat().st_mode & 0o077:raise ValueError('Private database required')
         with self.db() as db:
-            db.executescript('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,actor TEXT,action TEXT,target TEXT,outcome TEXT);CREATE TABLE IF NOT EXISTS publication(slug TEXT PRIMARY KEY,state TEXT NOT NULL);CREATE TABLE IF NOT EXISTS mfa_policy(role TEXT PRIMARY KEY,required INTEGER NOT NULL CHECK(required IN (0,1)),updated_by TEXT NOT NULL,updated_at INTEGER NOT NULL,version INTEGER NOT NULL);')
+            db.executescript('CREATE TABLE IF NOT EXISTS audit(id TEXT PRIMARY KEY,ts INTEGER,actor TEXT,action TEXT,target TEXT,outcome TEXT);CREATE TABLE IF NOT EXISTS publication(slug TEXT PRIMARY KEY,state TEXT NOT NULL);CREATE TABLE IF NOT EXISTS mfa_policy(role TEXT PRIMARY KEY,required INTEGER NOT NULL CHECK(required IN (0,1)),updated_by TEXT NOT NULL,updated_at INTEGER NOT NULL,version INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS session_settings(key TEXT PRIMARY KEY,minutes INTEGER NOT NULL CHECK(minutes BETWEEN 15 AND 480),updated_by TEXT NOT NULL,updated_at INTEGER NOT NULL,version INTEGER NOT NULL);')
             db.execute("INSERT OR IGNORE INTO mfa_policy VALUES('portal-admin',1,'system',?,1)",(int(time.time()),))
     @contextmanager
     def db(self):
@@ -229,6 +229,45 @@ class Store:
                 if role not in current and not req:continue
                 db.execute('INSERT INTO mfa_policy VALUES(?,?,?,?,1) ON CONFLICT(role) DO UPDATE SET required=excluded.required,updated_by=excluded.updated_by,updated_at=excluded.updated_at,version=version+1',(role,int(req),actor,now))
 
+    def session_minutes(self,key):
+        """Etkin sure (dk). Kayit yok, gecersiz ya da okuma hatasi: varsayilan 120 (istek asla bu yuzden dusmez)."""
+        if key not in SESSION_KEYS:raise KeyError(key)
+        try:
+            with self.db() as db:row=db.execute('SELECT minutes FROM session_settings WHERE key=?',(key,)).fetchone()
+        except sqlite3.Error:return mfa_policy.DEFAULT_IDLE_MINUTES
+        return row[0] if row and mfa_policy.valid_idle_minutes(row[0]) else mfa_policy.DEFAULT_IDLE_MINUTES
+    def session_settings(self):
+        """Yonetim paneli icin: her ayar {minutes,default,min,max,version}."""
+        with self.db() as db:rows={r[0]:(r[1],r[2]) for r in db.execute('SELECT key,minutes,version FROM session_settings')}
+        out={}
+        for key in SESSION_KEYS:
+            m,v=rows.get(key,(None,0))
+            out[key]={'minutes':m if mfa_policy.valid_idle_minutes(m) else mfa_policy.DEFAULT_IDLE_MINUTES,'default':mfa_policy.DEFAULT_IDLE_MINUTES,'min':mfa_policy.MIN_IDLE_MINUTES,'max':mfa_policy.MAX_IDLE_MINUTES,'version':v}
+        return out
+    @staticmethod
+    def session_changes(changes):
+        """Girdi dogrulamasi; [(anahtar,dakika,surum)] dondurur. Sinir disi / tam sayi olmayan deger reddedilir."""
+        if not isinstance(changes,list) or not 1<=len(changes)<=len(SESSION_KEYS):raise Rejected('Geçersiz oturum süresi değişikliği.')
+        out=[];seen=set()
+        for c in changes:
+            if not isinstance(c,dict) or set(c)-{'key','minutes','version'}:raise Rejected('Geçersiz oturum süresi değişikliği.')
+            key,minutes,ver=c.get('key'),c.get('minutes'),c.get('version')
+            if key not in SESSION_KEYS or key in seen:raise Rejected('Tanımsız veya tekrarlanan ayar.')
+            if type(ver) is not int or ver<0:raise Rejected('Geçersiz oturum süresi değişikliği.')
+            if not mfa_policy.valid_idle_minutes(minutes):raise Rejected('Süre %d ile %d dakika arasında, tam sayı olmalıdır.'%(mfa_policy.MIN_IDLE_MINUTES,mfa_policy.MAX_IDLE_MINUTES))
+            seen.add(key);out.append((key,minutes,ver))
+        return out
+    def set_session_settings(self,actor,changes):
+        """Tek islemde atomik; herhangi bir ayarin surumu uyusmazsa hicbiri uygulanmaz (Conflict -> 409)."""
+        items=self.session_changes(changes);now=int(time.time())
+        with self.db() as db:
+            db.execute('BEGIN IMMEDIATE')
+            current={r[0]:(r[1],r[2]) for r in db.execute('SELECT key,minutes,version FROM session_settings')}
+            for key,minutes,ver in items:
+                if current.get(key,(None,0))[1]!=ver:raise Conflict('Oturum ayarı başka bir yönetici tarafından değiştirilmiş; sayfayı yenileyip tekrar deneyin.')
+            for key,minutes,ver in items:
+                db.execute('INSERT INTO session_settings VALUES(?,?,?,?,1) ON CONFLICT(key) DO UPDATE SET minutes=excluded.minutes,updated_by=excluded.updated_by,updated_at=excluded.updated_at,version=version+1',(key,minutes,actor,now))
+
 class Admin:
     def __init__(self,gateway,store):self.gateway=gateway;self.store=store
     def mutate(self,actor,action,data):
@@ -244,6 +283,13 @@ class Admin:
             try:items=self.store.mfa_changes(data.get('changes'));target='mfa:'+','.join(r+('=on' if q else '=off') for r,q,_ in items)
             except Rejected:target='mfa:invalid'  # reddedilen deneme de denetim kaydina girer; fn ayni hatayi tekrar uretir
             fn=lambda:self.store.set_mfa_policy(actor,data.get('changes'))
+        elif action=='session_settings':
+            # Denetim: kim (actor), ne zaman (ts), eski -> yeni degerler (target). Reddedilen deneme de kaydedilir.
+            try:
+                items=self.store.session_changes(data.get('changes'));old=self.store.session_settings()
+                target='oturum:'+','.join('%s=%d->%d'%(k,old[k]['minutes'],m) for k,m,_ in items)
+            except Rejected:target='oturum:invalid'
+            fn=lambda:self.store.set_session_settings(actor,data.get('changes'))
         elif action=='publication':
             target=data.get('slug');
             if target not in APPS:raise Rejected('Geçersiz uygulama.')
@@ -262,30 +308,39 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
     """
     from flask import session,request,abort,redirect,jsonify,send_from_directory,make_response
     if not expected_acr or not callable(verified_claims):raise ValueError('MFA assurance is required')
+    def window():
+        """Kayan MFA tazelik penceresi: guvenlik katmani (security.mount) sunar; yoksa varsayilan."""
+        ext=app.extensions.get('aidexa_admin_session_v1')
+        return {'seen':ext['seen']() if ext else None,'max_age':ext['max_age']() if ext else mfa_policy.ADMIN_MFA_MAX_AGE}
+    def touch():
+        ext=app.extensions.get('aidexa_admin_session_v1')
+        if ext:ext['touch']()
     def actor():
         sub=session.get('sub')
         if not sub or not session.get('access_token'):abort(401)
         try:roles=verified_roles();claims=verified_claims() if roles and 'portal-admin' in roles else None
         except Exception:abort(503)
-        if not authorize(roles,claims,expected_acr,sub):abort(403)
+        if not authorize(roles,claims,expected_acr,sub,**window()):abort(403)
+        touch()  # yalniz yetki kontrolu gectikten sonra: kayan pencere son basarili yonetici istegiyle uzar
         return sub
     def page():
         sub=session.get('sub')
         if not sub or not session.get('access_token'):abort(401)
         try:roles=verified_roles();claims=verified_claims() if roles and 'portal-admin' in roles else None
         except Exception:abort(503)
-        if not authorize(roles,claims,expected_acr,sub):
+        if not authorize(roles,claims,expected_acr,sub,**window()):
             # A-21: bos Werkzeug 403 yerine Turkce sayfa / MFA yeniden dogrulama yonlendirmesi (yalniz sayfa istegi).
             gate=app.extensions.get('aidexa_admin_gate_v1')
             response=gate(roles,claims,expected_acr,sub,request.path) if gate else None
             if response is None:abort(403)
             return response
+        touch()
         r=make_response(send_from_directory(ROOT,'admin.html'));r.headers['Cache-Control']='no-store';return r
     def api(action):
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)
                 elif action=='sessions':data=service.gateway.sessions(uid(request.args.get('id')),sub)

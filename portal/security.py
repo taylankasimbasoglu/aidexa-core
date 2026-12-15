@@ -141,13 +141,31 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         return set(data['realm_access']['roles']) if data else None
     # Request-scoped verified identity callbacks (introspected token), reused by optional modules.
     app.extensions['aidexa_identity_v1']={'roles':roles,'claims':claims}
+    # Oturum suresi karari (16.12.2026): portal oturumu ve yonetici MFA tazeligi KAYAN penceredir; sureler yonetim
+    # panelinden (admin_backend.Store.session_settings) dakika olarak ayarlanir. Depo yoksa/okunamazsa varsayilan 120 dk.
+    from datetime import timedelta
+    def _minutes(key):
+        if admin_service is None:return mfa_policy.DEFAULT_IDLE_MINUTES
+        try:return admin_service.store.session_minutes(key)
+        except Exception:return mfa_policy.DEFAULT_IDLE_MINUTES
+    def admin_max_age():return _minutes('admin_reverify_idle_minutes')*60
+    def admin_seen():
+        value=session.get('admin_seen')
+        return value if type(value) in (int,float) else None
+    def admin_touch():
+        """Son basarili yonetici istegi zamani. YALNIZ yetki kontrolu gectikten sonra cagrilir; acr kuralini gevsetmez."""
+        session['admin_seen']=time.time()
+    app.extensions['aidexa_admin_session_v1']={'max_age':admin_max_age,'seen':admin_seen,'touch':admin_touch}
+    @app.before_request
+    def apply_session_lifetime():
+        # Her istekte oturum omru ayardan gelir; flask-session depo TTL'ini ve cerez omrunu kaydederken bu degerden alir.
+        app.config['PERMANENT_SESSION_LIFETIME']=timedelta(minutes=_minutes('portal_session_idle_minutes'))
     register(app,roles,publication=admin_service.store.publication if admin_service is not None else None,admin_enabled=admin_service is not None)
     if admin_service is not None:
         if not expected_acr:raise RuntimeError('Explicit MFA assurance required')
         register_admin(app,roles,claims,admin_service,expected_acr,stepup_enabled=bool(mfa_stepup_acr))
     if mfa_stepup_acr:
         # Rol bazli MFA yukseltmesi (A-08). Yalniz AIDEXA_MFA_STEPUP_ENABLED=1 iken kurulur; yoksa giris akisi degismez.
-        import mfa_policy
         def required_roles():
             if admin_service is not None:return admin_service.store.mfa_required_roles()
             return mfa_policy.effective_required(())
@@ -171,7 +189,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         if not roles or 'portal-access' not in roles or 'portal-admin' not in roles:
             return shown(render_template('portal.html',view='denied',**common),403)
         retry='/giris/yeniden-dogrula?next='+quote(path,safe='/')
-        if mfa_policy.admin_claims_state(claims,expected,sub)!='reverify':
+        if mfa_policy.admin_claims_state(claims,expected,sub,seen=admin_seen(),max_age=admin_max_age())!='reverify':
             return shown(render_template('portal.html',view='error',message='Bu sayfaya erişim yetkiniz bulunmuyor.',**common),403)
         done=session.get('reverify_done')
         if type(done) in (int,float) and 0<=_t.time()-done<=120:

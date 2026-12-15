@@ -106,10 +106,13 @@ def tenure(start,now=None):
     badges=[{'years':y,'label':label,'earned':years>=y,'date':occurrence(start.year+y,start.month,start.day).isoformat()} for y,label in LEVELS]
     return dict(values=[years,rem,days,now.hour,now.minute],years=years,badges=badges,nextAnniversary=anniversary.isoformat(),remainingDays=(anniversary-now.date()).days,precision='date_start_midnight')
 
-# A-21: yonetici MFA tazelik penceresi (sn). portal/mfa_policy.ADMIN_MFA_MAX_AGE ile ayni olmali (test dogrular).
-ADMIN_MFA_MAX_AGE=900
+# A-21 (oturum suresi karari 16.12.2026): yonetici MFA tazeligi KAYAN penceredir; kural portal/mfa_policy.py ile ayni
+# olmali (paket bagimsizligi icin kopya; tests/test_admin_reverify.py esitligi dogrular). Pencere (sn) yonetim
+# panelinden ayarlanir; verilmezse varsayilan 120 dk. seen: oturumdaki son basarili yonetici istegi zamani.
+ADMIN_MFA_MAX_AGE=7200
 
-def admin_allowed(roles, claims, expected_acr, sub, now=None):
+def admin_allowed(roles, claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE):
     t=claims.get('auth_time') if isinstance(claims,dict) else None
     now=time.time() if now is None else now
-    return bool(roles and {'portal-access','portal-admin'}<=set(roles) and expected_acr and isinstance(claims,dict) and claims.get('active') is True and claims.get('sub')==sub and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-t<=ADMIN_MFA_MAX_AGE)
+    last=max(t,seen) if type(t) in (int,float) and type(seen) in (int,float) else t
+    return bool(roles and {'portal-access','portal-admin'}<=set(roles) and expected_acr and isinstance(claims,dict) and claims.get('active') is True and claims.get('sub')==sub and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-last<=max_age)

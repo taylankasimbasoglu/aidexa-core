@@ -1,4 +1,4 @@
-"""A-21: yonetici ekranlari MFA tazelik penceresi 900 sn ve sayfa isteklerinde yeniden dogrulama.
+"""A-21: yonetici ekranlari MFA tazelik penceresi (varsayilan 7200 sn = 120 dk, KAYAN) ve sayfa isteklerinde yeniden dogrulama.
 
 Gercek Keycloak yok: Identity._post (introspection) taklit edilir; authorize_redirect gercek authlib ile uretilir
 (sunucu metaverisi onceden doldurulur), token degisimi taklit edilir. Oturum deposu gecici dizindedir.
@@ -72,19 +72,19 @@ class EqualConstants(unittest.TestCase):
             from aidexa_people import domain
         finally:
             sys.path.remove(str(PORTAL)); sys.path.remove(str(ROOT))
-        self.assertEqual(mfa_policy.ADMIN_MFA_MAX_AGE, 900)
+        self.assertEqual(mfa_policy.ADMIN_MFA_MAX_AGE, 7200)
         self.assertEqual(domain.ADMIN_MFA_MAX_AGE, mfa_policy.ADMIN_MFA_MAX_AGE)
 
-    def test_boundary_899_900_901_in_domain(self):
+    def test_boundary_7199_7200_7201_in_domain(self):
         from aidexa_people.domain import admin_allowed
         c = dict(active=True, sub='abc', acr='mfa', auth_time=1000); r = {'portal-admin', 'portal-access'}
-        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 1899))
-        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 1900))
-        self.assertFalse(admin_allowed(r, c, 'mfa', 'abc', 1901))
+        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 8199))
+        self.assertTrue(admin_allowed(r, c, 'mfa', 'abc', 8200))
+        self.assertFalse(admin_allowed(r, c, 'mfa', 'abc', 8201))
         self.assertFalse(admin_allowed(r, dict(c, auth_time=None), 'mfa', 'abc', 1100))
         self.assertFalse(admin_allowed(r, dict(c, acr='x'), 'mfa', 'abc', 1100))
 
-    def test_boundary_899_900_901_in_authorize(self):
+    def test_boundary_7199_7200_7201_in_authorize(self):
         sys.path.insert(0, str(PORTAL))
         try:
             sys.modules.pop('admin_backend', None)
@@ -92,9 +92,9 @@ class EqualConstants(unittest.TestCase):
         finally:
             sys.path.remove(str(PORTAL))
         c = dict(active=True, sub='abc', acr='mfa', auth_time=1000); r = {'portal-admin', 'portal-access'}
-        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 1899))
-        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 1900))
-        self.assertFalse(ab.authorize(r, c, 'mfa', 'abc', 1901))
+        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 8199))
+        self.assertTrue(ab.authorize(r, c, 'mfa', 'abc', 8200))
+        self.assertFalse(ab.authorize(r, c, 'mfa', 'abc', 8201))
         self.assertFalse(ab.authorize(r, dict(c, auth_time=None), 'mfa', 'abc', 1100))
         self.assertFalse(ab.authorize({'portal-access'}, c, 'mfa', 'abc', 1100))
         self.assertFalse(ab.authorize(r, dict(c, sub='x'), 'mfa', 'abc', 1100))
@@ -106,8 +106,8 @@ class EqualConstants(unittest.TestCase):
         finally:
             sys.path.remove(str(PORTAL))
         c = dict(active=True, sub='abc', acr='mfa', auth_time=1000)
-        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 1899), 'ok')
-        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 1901), 'reverify')
+        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 8199), 'ok')
+        self.assertEqual(m.admin_claims_state(c, 'mfa', 'abc', 8201), 'reverify')
         self.assertEqual(m.admin_claims_state(dict(c, acr='pwd'), 'mfa', 'abc', 1100), 'reverify')
         self.assertEqual(m.admin_claims_state({k: v for k, v in c.items() if k != 'auth_time'}, 'mfa', 'abc', 1100), 'reverify')
         self.assertEqual(m.admin_claims_state(dict(c, active=False), 'mfa', 'abc', 1100), 'deny')
@@ -172,6 +172,7 @@ class ReverifyTests(unittest.TestCase):
         with self.c.session_transaction(**KW) as s:
             s['sub'] = sub; s['name'] = 'Test Yonetici'; s['csrf'] = 'c' * 32; s['access_token'] = token
             s.update(extra)
+            s.pop('admin_seen', None)  # seed = yeni giris: kayan pencere sifirlanir
 
     def session(self):
         with self.c.session_transaction(**KW) as s:
@@ -181,19 +182,19 @@ class ReverifyTests(unittest.TestCase):
         self.seed(); self.fake.introspect['at'] = claims(roles, **extra)
 
     # --- sayfa istekleri: pencere ve yonlendirme ---
-    def test_fresh_admin_page_ok_at_899_and_stale_at_901(self):
-        self.login(auth_time=time.time() - 899)
+    def test_fresh_admin_page_ok_at_7199_and_stale_at_7201(self):
+        self.login(auth_time=time.time() - 7199)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
-        self.login(auth_time=time.time() - 901)
+        self.login(auth_time=time.time() - 7201)
         r = self.c.get('/admin', **KW)
         self.assertEqual(r.status_code, 302)
         self.assertEqual(r.headers['Location'], '/giris/yeniden-dogrula?next=/admin')
 
     def test_people_pages_fresh_ok_stale_redirects(self):
         for path in PEOPLE_PAGES:
-            self.login(auth_time=time.time() - 899)
+            self.login(auth_time=time.time() - 7199)
             self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
-            self.login(auth_time=time.time() - 901)
+            self.login(auth_time=time.time() - 7201)
             r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 302, path)
             self.assertEqual(r.headers['Location'], '/giris/yeniden-dogrula?next=' + path)
@@ -223,26 +224,26 @@ class ReverifyTests(unittest.TestCase):
         self.assertIn('Erişim yetkiniz bulunmuyor', r.get_data(as_text=True))
 
     def test_json_api_stays_json_403_no_redirect(self):
-        self.login(auth_time=time.time() - 901)
+        self.login(auth_time=time.time() - 7201)
         r = self.c.get('/portal-admin-v128/api/context', **KW)
         self.assertEqual(r.status_code, 403)
         self.assertNotIn('Location', r.headers)
         r = self.c.get('/panel/people-v1/admin/people', **KW)
         self.assertEqual(r.status_code, 403)
         self.assertNotIn('Location', r.headers)
-        # 899 sn: API de gecer (pencere ayni)
-        self.login(auth_time=time.time() - 899)
+        # 7199 sn: API de gecer (pencere ayni)
+        self.login(auth_time=time.time() - 7199)
         self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 200)
 
     def test_people_static_asset_not_redirected(self):
-        self.login(auth_time=time.time() - 901)
+        self.login(auth_time=time.time() - 7201)
         r = self.c.get('/panel/people-v1/ui/management.js', **KW)
         self.assertEqual(r.status_code, 403)
         self.assertNotIn('Location', r.headers)
 
     # --- yeniden dogrulama rotasi ---
     def test_reverify_builds_authorize_url_with_acr_and_max_age_zero(self):
-        self.login(auth_time=time.time() - 901)
+        self.login(auth_time=time.time() - 7201)
         r = self.c.get('/giris/yeniden-dogrula?next=/admin', **KW)
         self.assertEqual(r.status_code, 302)
         u = urlsplit(r.headers['Location']); q = parse_qs(u.query)
@@ -275,7 +276,7 @@ class ReverifyTests(unittest.TestCase):
 
     # --- callback ---
     def reverify_callback(self, token_sub='u1', new_claims=None, next_path='/admin'):
-        self.login(auth_time=time.time() - 901)
+        self.login(auth_time=time.time() - 7201)
         self.c.get('/giris/yeniden-dogrula?next=' + next_path, **KW)
         self.fake.introspect['new-at'] = new_claims or claims()
         tok = {'access_token': 'new-at', 'userinfo': {'sub': token_sub, 'name': 'T'}}
@@ -296,7 +297,7 @@ class ReverifyTests(unittest.TestCase):
         self.assertEqual(self.c.get('/panel/people-v1/admin/city-ui', **KW).status_code, 200)
 
     def test_still_failing_after_reverify_shows_turkish_page_without_loop(self):
-        r = self.reverify_callback(new_claims=claims(auth_time=time.time() - 5000))  # Keycloak auth_time'i yenilemedi
+        r = self.reverify_callback(new_claims=claims(auth_time=time.time() - 8000))  # Keycloak auth_time'i yenilemedi
         self.assertEqual(r.status_code, 302)  # mfa step-up: yine de karar admin sayfa kapisindadir (acr dogru)
         page = self.c.get(r.headers['Location'], **KW)
         self.assertEqual(page.status_code, 403)

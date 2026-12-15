@@ -7,9 +7,14 @@ portal-admin kilitlidir: yonetici ekranlari her zaman MFA (ACR) ister, bu kural 
 import re
 import time
 
-# A-21: yonetici ekranlari icin MFA tazelik penceresi (auth_time'dan bu yana en cok 15 dk).
-# Ayni deger aidexa_people/domain.py icinde de tanimlidir (paket bagimsizligi icin); test esitligi dogrular.
-ADMIN_MFA_MAX_AGE = 900
+# A-21 (guncel: oturum suresi karari, 16.12.2026): yonetici ekranlari icin MFA tazelik penceresi KAYAN penceredir.
+# Tazelik = beklenen acr VE simdi - max(auth_time, admin_seen) <= pencere. Pencere yonetim panelinden ayarlanir
+# (admin_reverify_idle_minutes); kayit yoksa varsayilan 120 dk. Kural aidexa_people/domain.py icinde de ayni sekilde
+# bulunur (paket bagimsizligi icin); tests/test_admin_reverify.py iki kopyanin ayni davrandigini dogrular.
+DEFAULT_IDLE_MINUTES = 120
+MIN_IDLE_MINUTES = 15
+MAX_IDLE_MINUTES = 480
+ADMIN_MFA_MAX_AGE = DEFAULT_IDLE_MINUTES * 60  # varsayilan pencere (sn)
 
 LOCKED_ON = frozenset({'portal-admin'})
 DEFAULT_REQUIRED = frozenset({'portal-admin'})
@@ -43,6 +48,20 @@ def stepup_decision(roles, token_acr, required_roles, expected_acr, attempt):
     return FAIL if attempt >= 1 else RETRY
 
 
+def valid_idle_minutes(value):
+    """Ayar degeri: bool olmayan tam sayi, MIN..MAX dakika."""
+    return type(value) is int and MIN_IDLE_MINUTES <= value <= MAX_IDLE_MINUTES
+
+
+def admin_fresh(auth_time, seen, now, max_age=ADMIN_MFA_MAX_AGE):
+    """Kayan tazelik: auth_time sayi olmali (yoksa/gecersizse taze degil); seen (son basarili yonetici istegi) varsa
+    ve sayiysa pencere max(auth_time, seen)'den olculur. Gelecekteki zaman (negatif yas) taze sayilmaz."""
+    if type(auth_time) not in (int, float):
+        return False
+    last = max(auth_time, seen) if type(seen) in (int, float) else auth_time
+    return 0 <= now - last <= max_age
+
+
 # A-21: yeniden dogrulamaya izin verilen yonetici SAYFA yollari (API ve dosya istekleri degil).
 _ADMIN_PAGE = re.compile(r'/(admin|panel/people-v1/admin/(ui|[a-z]+-ui))')
 
@@ -59,10 +78,10 @@ def safe_admin_next(value):
     return value if admin_page_path(value) else None
 
 
-def admin_claims_state(claims, expected_acr, sub, now=None):
+def admin_claims_state(claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE):
     """Yonetici talepleri (introspection) durumu: 'ok' | 'reverify' | 'deny'.
 
-    'reverify': token aktif ve dogru kullanici, ama acr beklenen degil veya auth_time yok/eski (> ADMIN_MFA_MAX_AGE).
+    'reverify': token aktif ve dogru kullanici, ama acr beklenen degil veya auth_time yok veya son islemden (admin_seen / auth_time) bu yana max_age asildi.
     'deny': yapilandirma yok, token aktif degil veya kullanici uyusmuyor (yeniden dogrulama cozmez).
     """
     now = time.time() if now is None else now
@@ -70,6 +89,5 @@ def admin_claims_state(claims, expected_acr, sub, now=None):
         return 'deny'
     if not isinstance(sub, str) or not sub or claims.get('sub') != sub:
         return 'deny'
-    t = claims.get('auth_time')
-    fresh = type(t) in (int, float) and 0 <= now - t <= ADMIN_MFA_MAX_AGE
+    fresh = admin_fresh(claims.get('auth_time'), seen, now, max_age)
     return 'ok' if claims.get('acr') == expected_acr and fresh else 'reverify'

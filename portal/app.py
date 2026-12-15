@@ -54,8 +54,9 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_PATH="/",
     SESSION_PERMANENT=True,
-    PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
-    SESSION_REFRESH_EACH_REQUEST=False,
+    # Varsayilan 120 dk KAYAN sure (her istekte uzar); gercek deger yonetim panelinden gelir (security.mount, before_request).
+    PERMANENT_SESSION_LIFETIME=timedelta(minutes=120),
+    SESSION_REFRESH_EACH_REQUEST=True,
     MAX_CONTENT_LENGTH=16384
 )
 

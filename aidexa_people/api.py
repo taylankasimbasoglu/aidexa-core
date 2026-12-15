@@ -3,7 +3,7 @@ import hmac, re
 from datetime import date, datetime
 from uuid import UUID
 from decimal import Decimal
-from .domain import Invalid, Conflict, Missing, Forbidden, subject, admin_allowed
+from .domain import Invalid, Conflict, Missing, Forbidden, subject, admin_allowed, ADMIN_MFA_MAX_AGE
 
 def jsonable(v):
     if isinstance(v,(date,datetime)): return v.isoformat()
@@ -62,6 +62,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         public_origin=_origin()
     prefix='/panel/people-v1'
     home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
+    def admin_window():
+        """Kayan MFA tazelik penceresi: portal guvenlik katmani (security.mount) sunar; yoksa varsayilan 120 dk."""
+        ext=app.extensions.get('aidexa_admin_session_v1')
+        return {'seen':ext['seen']() if ext else None,'max_age':ext['max_age']() if ext else ADMIN_MFA_MAX_AGE}
+    def admin_touch():
+        ext=app.extensions.get('aidexa_admin_session_v1')
+        if ext: ext['touch']()
     def actor(admin=False,page=False,with_roles=False):
         s=session.get('sub')
         if not s or not session.get('access_token'): abort(401)
@@ -70,13 +77,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             claims=verified_claims() if admin and roles and 'portal-admin' in roles else None
         except Exception: abort(503)
         if roles is None: abort(401)
-        if page and (('portal-access' not in roles) or (admin and not admin_allowed(roles,claims,expected_acr,s))):
+        if page and (('portal-access' not in roles) or (admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window()))):
             # A-21: yonetici SAYFA istegi: Turkce 'erisim yok' sayfasi veya MFA yeniden dogrulama yonlendirmesi (API'de degil).
             gate=app.extensions.get('aidexa_admin_gate_v1')
             response=gate(roles,claims,expected_acr,s,request.path) if gate else None
             if response is not None: abort(response)
         if 'portal-access' not in roles: abort(403)
-        if admin and not admin_allowed(roles,claims,expected_acr,s): abort(403)
+        if admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window()): abort(403)
+        if admin: admin_touch()  # yalniz yetki gectikten sonra: kayan pencere uzar
         return (subject(s),set(roles)) if with_roles else subject(s)
     def body(limit=32768):
         if request.headers.get('Origin')!=public_origin or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'): abort(403)

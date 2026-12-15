@@ -2,8 +2,8 @@
 > **Belge:** AIDEXA Core — Altyapı ve Sunucu Kararları — CURRENT
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2>
 > **Linear kimliği:** `49325a04-bbb3-4380-adbc-8176c3b41c71`
-> **Sürüm (Linear updatedAt):** `2026-12-14T17:56:06.197Z`
-> **İçerik SHA-256:** `f2717bf87e7ff7658c4f4965ffef81dc96fab9a5699715b649cda0e3d29420c1` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-14T22:46:35.275Z`
+> **İçerik SHA-256:** `10447c1653fa1ed6db805284a3f7b3af910a0e81b83c0d8bbc27d7a25e18857f` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -1420,6 +1420,88 @@ Panel: [Tür ▼] filtresi · Yeni kullanıcı: Tür seç → Kayıt seç
 * Geliştirme sorumlusu: kesinleşmedi (panel <issue id="ded2f21f-405a-4e8c-8abe-c8c62685d1c4" label="EXA-11" href="https://linear.app/taylankasimbasoglu/issue/EXA-11/rel-10-sistem-yonetimi-arayuzu-ve-bildirimler" />; canlı Keycloak tür grupları Claude, onayla)
 * Etkilenen modüller: Merkezi Yönetim Paneli, kimlik (Keycloak), Personel ve Organizasyon; ileride Gönüllü, Bağış ve Dış Kullanıcı modülleri
 * İlgili Linear görevleri: <issue id="ded2f21f-405a-4e8c-8abe-c8c62685d1c4" label="EXA-11" href="https://linear.app/taylankasimbasoglu/issue/EXA-11/rel-10-sistem-yonetimi-arayuzu-ve-bildirimler" />, <issue id="4be1072b-40b8-44a5-87c6-d8a6ed588941" label="EXA-40" href="https://linear.app/taylankasimbasoglu/issue/EXA-40/sec-01-d05-kimlik-rol-ve-kapsam-politikalari" />
+
+### A-81 · Aday kabulü: canlıya dokunmadan, aynı sunucuda izole ortamda; sentetik realm ve 4 sentetik rol
+
+**15.12.2026 · İzole aday kabulü** *(Claude sohbeti; kaynak sorular: "Canlıya dokunmadan ilerlemek için hangi yolu seçiyorsun?" → "Canlıya dokunmadan izole devam (Önerilen)"; "Sentetik kullanıcıların rolleri nasıl eşlensin?" → "Önerilen eşleme"; "Admin MFA bu turda test edilsin mi?" → "Ertele, açık madde olarak kalsın"; önceki onaylar: ayrı izole kurulum, sentetik realm, roller Personel/Yetkisiz/İSG/Admin, kanıt = ekran görüntüsü + sonuç tablosu, HTTPS için kendinden imzalı sertifika)* — **Onaylandı**
+**Karar:**
+
+1. Aday (CI'dan geçmiş main sürümü) kabulü canlıda yapılmaz. Canlı portal, canlı Keycloak, Nginx, üretim PostgreSQL ve `/opt/aidexa/kaynak` değiştirilmez. Kabul aynı sunucuda, `/opt/aidexa/izole-kabul` altında yapılır.
+2. İzole ortam: ayrı Docker ağı `izole-net` (`--internal`, dışarı erişim yok); `izole-portal.test` ve `izole-sso.test` kendi kapsayıcılarında 443/TLS ile çalışır; host'a port yayını yok. Kaynak, deploy checkout'tan `git archive` ile ayrı kopyaya alınır.
+3. Kimlik: ayrı Keycloak instance'ı (`quay.io/keycloak/keycloak:26.8.2-3`), sentetik realm `aidexa`; canlı realm/client ayarlarına dokunulmaz. Sertifika kendinden imzalı, 14 gün.
+4. Sentetik roller (portal rol yapısına göre): Personel → `portal-access` + `access-cash-aid-tracking`; İSG → `portal-access` + `access-occupational-safety`; Admin → `portal-access` + `portal-admin` + `access-occupational-safety`; Yetkisiz → rol yok (403 beklenir). Kullanıcılar `@izole.invalid`, gerçek kişi verisi yok; parolalar yalnız sunucuda 600 izinli dosyada.
+5. Admin MFA (`acr`/OTP) kabulü ertelendi; ayrı kabul turunda yapılır.
+6. Kanıt: PASS/FAIL tablosu + sentetik ekran görüntüleri (SHA-256 ile), `/opt/aidexa/izole-kabul/handoff-results/`; sonuç <issue id="cd9f76fa-d79e-4568-9960-aabd0fda70f7" label="EXA-58" href="https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri" /> yorumunda.
+
+**Gerekçe:** Canlıya risk olmadan gerçek SSO, rol ve ekran kanıtı alınır; ayrı test makinesi gerekmez.
+**Reddedilen:**
+
+* Kabulün doğrudan canlıda yapılması.
+* Ayrı test sunucusu (VPS).
+* 443 engeli için origin doğrulamasına geliştirme portu kod değişikliği (gereksiz; portsuz https zaten geçerli).
+* Admin MFA'nın bu turda test edilmesi.
+
+**Şema:**
+
+```
+Sunucu (aynı makine)
+ ├─ CANLI: Nginx :443, portal, Keycloak, PostgreSQL   ── dokunulmaz
+ └─ /opt/aidexa/izole-kabul
+     └─ izole-net (internal, dışarı yok, host'a port yok)
+         ├─ izole-sso.test:443    Keycloak, sentetik realm aidexa
+         ├─ izole-portal.test:443 aidexa/portal:test-<sha7>
+         └─ test kapsayıcısı (Chromium) → 4 sentetik kullanıcı → PASS/FAIL + ekran
+```
+
+**Karar kaydı (KAR-001):**
+
+* Ana sınıf: ALT (etiket: KOR — kabul yöntemi, DS — DS-01 kabulü)
+* Kararın alındığı kanal: Claude (IDEXA Design System sohbeti)
+* Kullanıcı onayının verildiği kanal ve tarih: Claude sohbeti, 15.12.2026 00:36–00:56 (seçenekli sorular)
+* Kaynak referansı: <issue id="cd9f76fa-d79e-4568-9960-aabd0fda70f7" label="EXA-58" href="https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri" /> yorumu "İzole aday kabulü — sonuç (15.12.2026)"; doğrulanmış sohbet bağlantısı yok
+* Kayda geçiren kanal: Claude
+* Geliştirme sorumlusu: Claude (komutlar), Taylan (sunucuda çalıştırma)
+* Etkilenen modüller: Portal, kimlik (Keycloak), DS-01 kabulü
+* İlgili Linear görevleri: <issue id="73e73429-9632-4c4b-80d4-90e06b8e2227" label="EXA-57" href="https://linear.app/taylankasimbasoglu/issue/EXA-57/ds-idexa-design-system-ve-ortak-arayuz-bilesenleri" />, <issue id="cd9f76fa-d79e-4568-9960-aabd0fda70f7" label="EXA-58" href="https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri" />
+
+### A-82 · Sunucuda Claude, izole kabul ölçümleri için root olarak çalıştırılır (sınırlı kapsam)
+
+**15.12.2026 · Sunucu Claude yetkisi** *(Claude sohbeti; kaynak soru: "Sunucudaki Claude 'aidexa' kullanıcısında ve docker yetkisi yok. Ölçüm için docker gerekiyor. Nasıl ilerleyelim?" → "Claude'u root olarak çalıştır")* — **Onaylandı**
+**Karar:**
+
+1. Sunucudaki Claude Code (`/home/aidexa/.local/bin/claude`) izole kabul ölçümleri için root kullanıcısıyla, `/opt/aidexa/izole-kabul` klasöründe başlatılır; root için ayrı giriş yapılır.
+2. `aidexa` kullanıcısı docker grubuna eklenmez; kalıcı yetki genişletmesi yapılmaz.
+3. Oturum varsayılan izin modunda çalışır: her komut Taylan'ın onayıyla çalışır; izin atlatma (`--dangerously-skip-permissions`) kullanılmaz.
+4. Kapsam yalnız izole kabul ölçümleridir (örn. <issue id="cb97a335-34ff-44bd-bf94-232bb00ca2ba" label="EXA-69" href="https://linear.app/taylankasimbasoglu/issue/EXA-69/ds-02-kab-01-kanit-mutabakati-ve-bootstrap-odak-olcumlerinin" />). Canlı portal, canlı Keycloak, Nginx, üretim PostgreSQL, `/opt/aidexa/kaynak` ve mevcut kapsayıcılar değiştirilmez; sınırlar `/opt/aidexa/izole-kabul/CLAUDE.md` dosyasında yazılıdır.
+5. Linear kaydını tek kanal (sohbetteki Claude) yazar; sunucudaki Claude sonuç dosyası üretir.
+
+**Gerekçe:** Komut gidip gelmelerini azaltır; yetki kalıcı olarak genişletilmez ve her komut kullanıcı onayına bağlı kalır.
+**Reddedilen:**
+
+* Yetki vermeden mevcut kopyala-yapıştır yöntemiyle devam.
+* `aidexa` kullanıcısını docker grubuna eklemek.
+
+**Çelişki notu:** CLAUDE.md "geniş yetki verme yok" kuralı ile gerilim var; kullanıcı risk açıklamasını görerek bu seçeneği seçti. Kalıcı yetki verilmediği ve her komut onaylı olduğu için sınırlı istisna olarak kaydedildi.
+
+**Şema:**
+
+```
+Taylan (onay) ─► root kabuğu ─► claude (cwd /opt/aidexa/izole-kabul, varsayılan izin modu)
+                                   │
+                                   ├─ izole-net: izole-portal.test / izole-sso.test ── ölçüm
+                                   └─ CANLI servisler / kaynak / Nginx ── DOKUNULMAZ
+Çıktı: exa69-sonuc.md ─► sohbetteki Claude ─► Linear
+```
+
+**Karar kaydı (KAR-001):**
+
+* Ana sınıf: ALT (etiket: KOR)
+* Kararın alındığı kanal: Claude (IDEXA Design System sohbeti)
+* Kullanıcı onayının verildiği kanal ve tarih: Claude sohbeti, 15.12.2026 01:46 (seçenekli soru)
+* Kaynak referansı: <issue id="cb97a335-34ff-44bd-bf94-232bb00ca2ba" label="EXA-69" href="https://linear.app/taylankasimbasoglu/issue/EXA-69/ds-02-kab-01-kanit-mutabakati-ve-bootstrap-odak-olcumlerinin" />; doğrulanmış sohbet bağlantısı yok
+* Kayda geçiren kanal: Claude
+* Etkilenen: sunucu işletimi, izole kabul
+* İlgili Linear görevleri: <issue id="cb97a335-34ff-44bd-bf94-232bb00ca2ba" label="EXA-69" href="https://linear.app/taylankasimbasoglu/issue/EXA-69/ds-02-kab-01-kanit-mutabakati-ve-bootstrap-odak-olcumlerinin" />, <issue id="ea7ed108-f98f-4e2c-9a26-d79e58f32217" label="EXA-70" href="https://linear.app/taylankasimbasoglu/issue/EXA-70/ds-02-kab-02-izole-kabul-ortami-ve-eksik-br-kanitlari" />
 
 ## KAR-001 — 13.12.2026 · Onaylı ortak karar yönetimi
 

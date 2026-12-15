@@ -2,8 +2,8 @@
 > **Belge:** Merkezi Karar Yönetimi — CURRENT
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/merkezi-karar-yonetimi-current-2eb76d0581e4>
 > **Linear kimliği:** `93a63ed5-bbe5-4496-97d3-4481127beeec`
-> **Sürüm (Linear updatedAt):** `2026-12-14T18:12:29.181Z`
-> **İçerik SHA-256:** `490a416f384f3802d507132361c46e694b3ffb49849bb92be60b9139824fe83a` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-14T22:46:38.598Z`
+> **İçerik SHA-256:** `22f712cd078490a600d778dfe9ef398439657958d22193ca7f9a92f2c0a0b039` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -79,6 +79,8 @@ Karar statüsü: CURRENT belgelerinde yalnız onaylı ve yürürlükteki karar b
 | A-80 | 14.12.2026 | **MOD** — Şube Başkanları, Rehberlik ve Denetim Koordinatörü ve Genel Müdür Genel Başkan'a bağlı; diğer herkes Genel Müdür'e; denetim personeli İç Denetçi. Karar kaynağı: Claude; onay: Claude sohbeti 14.12.2026; kayda geçiren: Claude | Onaylandı — Genel Başkan = YK Başkanı; Şube Başkanı = Şube YK Başkanı → Şube Müdürü; 1 İç Denetçi | [Personel ve İK — Tasarım Dokümanı](<https://linear.app/taylankasimbasoglu/document/personel-ve-ik-tasarim-dokumani-0e7642624631>) · A-80 |
 | KAR-005 | 14.12.2026 | **DS** — Organizasyon şemasında her koordinatörlük (direktörlük) farklı renkte; bağlı kartlar aynı renkte; renk açıklaması var. Karar kaynağı: Claude; onay: Claude sohbeti 14.12.2026; kayda geçiren: Claude | Onaylandı | [IDEXA Design System](<https://linear.app/taylankasimbasoglu/document/idexa-design-system-68235b57f426>) · KAR-005 |
 | KAR-006 | 14.12.2026 | **KOR** (etiket: DS, ALT) — IDEXA Design System tamamlanmadan sunucuya yazılım aktarılmaz; DS bitene kadar sunucuda her şey durur (sürüm, migration, işçiler, güvenlik, yedek); Personel ve Organizasyon ve diğer tüm modüller IDEXA Design System üzerinden yapılır. Karar kaynağı: Claude; onay: Claude sohbeti 14.12.2026 21:10; kayda geçiren: Claude | Onaylandı | [Merkezi Koordinasyon](<https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5>) · KAR-006 · [EXA-57](<https://linear.app/taylankasimbasoglu/issue/EXA-57>) · [EXA-23](<https://linear.app/taylankasimbasoglu/issue/EXA-23>) |
+| A-81 | 15.12.2026 | **ALT** (etiket: KOR, DS) — Aday kabulü canlıda yapılmaz; aynı sunucuda `/opt/aidexa/izole-kabul` altında, dışarıya kapalı `izole-net` ağında, ayrı Keycloak instance + sentetik realm ile; host'a port yok, canlı servis/Nginx/kaynak değişmez; sentetik roller Personel / İSG / Admin / Yetkisiz; Admin MFA kabulü ertelendi. Karar kaynağı: Claude; onay: Claude sohbeti 15.12.2026; kayda geçiren: Claude | Onaylandı | [Altyapı ve Sunucu Kararları — CURRENT](<https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2>) · A-81 · [EXA-58](<https://linear.app/taylankasimbasoglu/issue/EXA-58>) |
+| A-82 | 15.12.2026 | **ALT** (etiket: KOR) — Sunucudaki Claude izole kabul ölçümleri için root olarak, `/opt/aidexa/izole-kabul` içinde, varsayılan izin modunda (her komut kullanıcı onayıyla) çalışır; `aidexa` docker grubuna eklenmez; canlı/kaynak/Nginx dokunulmaz; Linear kaydını sohbetteki Claude yazar. Çelişki notu: CLAUDE.md "geniş yetki verme yok" — sınırlı istisna. Karar kaynağı: Claude; onay: Claude sohbeti 15.12.2026; kayda geçiren: Claude | Onaylandı | [Altyapı ve Sunucu Kararları — CURRENT](<https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2>) · A-82 · [EXA-69](<https://linear.app/taylankasimbasoglu/issue/EXA-69>) |
 
 KAR-002 için rol kapsamı, ayrıntılı yayın/önizleme ve veri modeli teknik tasarım ve kabul aşamasında kesinleşir. Mevcut temaların değiştirilmesi veya canlıya yayın yetkisi verilmemiştir. Teknik öneriler kullanıcı kararıyla aynı şey değildir.
 

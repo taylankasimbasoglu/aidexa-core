@@ -2,8 +2,8 @@
 > **Belge:** Proje Çalışmaları İş Listesi ve Görev Takibi
 > **Kaynak:** <https://linear.app/taylankasimbasoglu/document/proje-calismalari-is-listesi-ve-gorev-takibi-12a6ed1bc5c0>
 > **Linear kimliği:** `9708ca19-7cab-43a6-8689-8fefce9ee687`
-> **Sürüm (Linear updatedAt):** `2026-12-13T21:49:10.659Z`
-> **İçerik SHA-256:** `f8dfe6d1e0cd52183748ce03360021d7b90aab3d1aa6c74bef7dd69cb7528059` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
+> **Sürüm (Linear updatedAt):** `2026-12-14T22:41:05.894Z`
+> **İçerik SHA-256:** `367b82d445f036b62187fa6bb5a8e320657cf828b5df6e5981e5b906c0c25a9e` (yalnız bu üst bilgiden sonraki özgün içerik üzerinden)
 > **Yetkili kaynak:** Linear
 
 <!-- AIDEXA-GOVERNANCE-HEADER-END -->
@@ -243,7 +243,16 @@ Bu bölüm, Claude'un yaptığı işlerin ChatGPT ve diğer kanallar tarafından
   * **Açık kalanlar:** 33 alt bölüm.
   * **Sürüm kanıtı:** Canlı konteynerdeki 21 arayüz dosyası `ac056cd` ile bayt bayt aynı (21/21 OK, 0 FAILED). PR 36 tabanı `5d64e0e` ile de arayüz farkı yok.
   * **Bulgular:** V10 `index.html` ortak `ui-kit` kütüphanesini yüklemiyor. Yönetim Paneli ve personel ekranlarında sabit üst çubuk ve sol menü yok; KAR-003 bu ekranlar için açık. Ayrıntı <issue id="cd9f76fa-d79e-4568-9960-aabd0fda70f7" label="EXA-58" href="https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri" /> yorumlarında ve PR 36 yorumunda.
+* 15.12.2026 00:10–01:20 — **DS kapsamında Claude kayıtları (ayrıntı issue yorumlarında):**
+  * PR42 (kabul imajına portal bağımlılıkları; 55 atlanan test kapandı) ve PR41 (ONAY-DS-007, 3 katalog adı) birleşti; main ve test sunucusu `8de1c90`, sunucuda elle değişiklik yok.
+  * [EXA-58](<https://linear.app/taylankasimbasoglu/issue/EXA-58>) DS-01: canlıya dokunmadan izole aday kabulü — duman testi geçti, DB kabulü 448 test OK, sentetik SSO/rol 16/16 PASS. Karar **A-81 (ALT)**: kabul aynı sunucuda izole ortamda, sentetik realm, 4 sentetik rol; Admin MFA kabulü ertelendi. DS-01 nihai kabulü kullanıcıda.
+  * [EXA-59](<https://linear.app/taylankasimbasoglu/issue/EXA-59>) DS-02: v0.23 FARK ve KABUL raporu (yalnız denetim). Test sitesi = main `8de1c90`; baseline `8f1f718` sonrası renk kaynakları değişmedi; BR matrisi: 0 PASS, 10 PARTIAL, 1 FAIL (BR11 kontrast, gerçek DOM), 3 BLOCKED (BR08/10/14), 1 NOT-IMPLEMENTED (BR15). Kullanıcı kararları K1–K4 ve ChatGPT bağımsız denetimi bekleniyor; uygulama yok.
+  * **Not (KAR-001 sıralı kapı):** <issue id="cd9f76fa-d79e-4568-9960-aabd0fda70f7" label="EXA-58" href="https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri" /> kapanmadığı için <issue id="b7cfb304-4ec2-4011-8c71-1ee1342b54c9" label="EXA-59" href="https://linear.app/taylankasimbasoglu/issue/EXA-59/ds-02-merkezi-tasarim-tokenlari-ve-tema-standardi" /> kabulü ilerletilmedi; v0.23 yalnız salt okunur denetimdir. **Not (KAR-006):** izole kabul kapsayıcıları DS-01 kabulü içindir, yazılım aktarımı değildir; kullanıcı yorumu bekleniyor.
 
 **Sıradaki (Claude):** [EXA-67](<https://linear.app/taylankasimbasoglu/issue/EXA-67>) tarayıcı kabulü → [EXA-68](<https://linear.app/taylankasimbasoglu/issue/EXA-68>) arka plan işçileri → güvenlik maddeleri (5.1, 5.2, 5.3, 5.9, 5.11) → otomatik yedek (<issue id="a87d269b-d489-4361-8944-21fc545e03e1" label="EXA-9" href="https://linear.app/taylankasimbasoglu/issue/EXA-9/rel-08-yedekleme-guvenli-migration-ve-geri-donus" />) → <issue id="10dab6aa-ce73-41a2-9bb5-ca5687658c5a" label="EXA-66" href="https://linear.app/taylankasimbasoglu/issue/EXA-66/gen-kullanici-sayfalarina-turkce-kisa-adresler-141" /> → EXA-26/EXA-28 test ortamının kaldırılması.
 
 **ChatGPT için not:** Gerçek personel eklenmesi, Personel ve Organizasyon (3.27 personel kartı 10 bölüm, 3.29 STK İK ekranı) ve İSG (3.30+) geliştirmelerinin canlıya alınmasına bağlıdır (A-34 madde 7); bu geliştirmeler PCU ([EXA-22](<https://linear.app/taylankasimbasoglu/issue/EXA-22>)) kapsamıyla uzlaştırılmalıdır. Canlı yapılandırma (Nginx eki, canlı compose) henüz depoya alınmadı (A-04).
+
+## DS-02 — Erişilebilirlik ve kabul eksiklerinin takibi (15.12.2026)
+
+[EXA-59 — Kabul iş sıralaması ve alt görevler](<https://linear.app/taylankasimbasoglu/issue/EXA-59#comment-f8868da9-4a37-4c71-8bfc-b56907afb1b3>). <issue id="cb97a335-34ff-44bd-bf94-232bb00ca2ba" label="EXA-69" href="https://linear.app/taylankasimbasoglu/issue/EXA-69/ds-02-kab-01-kanit-mutabakati-ve-bootstrap-odak-olcumlerinin" />–<issue id="ae169127-70f9-416e-b4b2-a0aacc75d3e2" label="EXA-73" href="https://linear.app/taylankasimbasoglu/issue/EXA-73/ds-02-kab-05-nihai-uygunluk-kapisi-ve-design-system-ilerleme-raporu" /> alt görevlerinin güncel durumları doğrudan Linear görevlerinden takip edilir; bu bağlantı ikinci bir durum listesi değildir. Onay kapıları ve çalışma sırası ana görev kaydında yer alır.

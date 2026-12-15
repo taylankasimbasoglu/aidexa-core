@@ -44,9 +44,11 @@ def main():
         assert p.get_by_label('Fonksiyonel bağlı birim').input_value()=='u-yk' and p.get_by_label('Birim yöneticisi').input_value()=='kc-1'
         # agac
         p.get_by_role('button',name='Organizasyon ağacı',exact=True).click();p.get_by_role('heading',name='Organizasyon ağacı').wait_for()
-        tree=p.locator('ul.tree').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and '⇢ Yönetim Kurulu' in t,t
-        assert p.locator('ul.tree ul.tree ul.tree').count()==1  # YK > 0034 > X1
-        yk=p.locator('ul.tree > li').first;assert yk.locator(':scope > ul > li').count()==1
+        tree=p.locator('ul.org-top').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and '⇢ Yönetim Kurulu' in t,t
+        assert p.locator('ul.org-top ul.org-children ul.org-children').count()==1  # YK > 0034 > X1 (kutulu ağaç)
+        yk=p.locator('ul.org-top > li.org-li').first;assert yk.locator(':scope > ul > li').count()==1
+        assert yk.locator(':scope > .org-box').get_attribute('class').split()==['org-box','org-root']  # kök kutu
+        assert 'org-c0' in yk.locator(':scope > ul > li > .org-box').first.get_attribute('class').split()  # koordinatörlük rengi alt birimlere geçer
         # birim turleri
         p.get_by_role('button',name='Birim türleri',exact=True).click();p.get_by_role('heading',name='Birim türleri').first.wait_for()
         tt=p.locator('table').first;assert tt.locator('th').all_inner_texts()==['Sıra','Kod','Tür','Varsayılan yönetici görevi','Kullanım','Durum','İşlem']

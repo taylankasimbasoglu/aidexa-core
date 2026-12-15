@@ -19,6 +19,10 @@ HTML = '''<main><section class="card" id="card"><h2>Sentetik personel formu</h2>
 <button id="outside" class="ui-btn btn-add">Dış alan</button><aside id="notice-box" class="un-box"><h3 class="un-title">Güncelleme</h3><button id="notice-btn" class="un-btn un-primary">Kapat</button></aside></main>'''
 SELECTORS = ["html", "#card", "#add", "#add svg", "#edit", "#disabled", "#back", "#help", "#help-pop", "#select", "#select-add", "#input", "#area", "#th", "#td", "#outside", "#notice-box", "#notice-btn"]
 PROPS = ["color", "backgroundColor", "borderTopColor", "borderRadius", "padding", "gap", "fontFamily", "fontSize", "boxShadow", "width", "height", "strokeWidth", "outlineColor", "outlineWidth", "cursor", "opacity", "display", "transitionDuration"]
+# Ayni sayfanin iki cizimi arasinda kenar yumusatma degerleri 1 birim oynayabiliyor (GPU/paralel raster).
+# Bu bayraklar cizimi tek is parcacikli ve yazilimsal yapar; karsilastirma esigi gevsetilmez.
+DETERMINISTIC_RENDER = ["--disable-gpu", "--disable-gpu-rasterization", "--disable-partial-raster", "--num-raster-threads=1",
+                        "--disable-lcd-text", "--font-render-hinting=none", "--force-color-profile=srgb"]
 
 
 def snapshot(page):
@@ -43,7 +47,8 @@ def prepare(page, mode):
 
 def test_preview_bridge():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox"])
+        # Piksel karsilastirmasi bayt bayt kalir; yalniz cizim belirleyici yapilir (kenar yumusatma +/-1 oynamasi).
+        browser = p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None, args=["--no-sandbox", *DETERMINISTIC_RENDER])
         try:
             for width in (1280, 390):
                 page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")

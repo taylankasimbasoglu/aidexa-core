@@ -1,0 +1,1902 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "catalog_blob": "238ba4f9a1ca3ab57bb9f071ae9d6c3d9a783c34",
+  "source_inventory_blob": "2f23cec8d549a106e9d0be4da2e94ec578a95228",
+  "prior_mapping_blob": "7290f3f1d8a7231c81c1ec514a43fe05bae09245",
+  "reference": {
+    "title": "AIDEXA_Guncel_Modul_Envanteri_CURRENT.md",
+    "date": "2026-10-04",
+    "scope": "current reference file, later Linear decisions need reconciliation"
+  },
+  "status": "claude_review_complete_ownership_pending",
+  "source_revalidation": {
+    "tree_entries": 563,
+    "tree_truncated": false,
+    "html_and_svg_blob_matches": 88,
+    "protected_css_test_missing": []
+  },
+  "rows": [
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "Hibe çağrıları",
+      "columns": [
+        "Çağrı adı",
+        "Kaynak kuruluş",
+        "Ülke",
+        "Başvuru son tarihi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Hibe çağrısı işlevi A–E envanterinde yok.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-01",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-grant-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Küresel araştırma",
+        "proposed_authoritative_record": "Çağrı ve kaynak kuruluş kaydı",
+        "proposed_service_relations": "C02/D02/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Araştırma verisi; başvuru/proje kaydı ayrı",
+        "proposed_permission_scope": "Araştırma editörü; okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "Fon fırsatları",
+      "columns": [
+        "Fon adı",
+        "Program",
+        "Finansman türü",
+        "Bütçe aralığı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Fon fırsatı bağımsız araştırma işlevi.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-02",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-grant-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Küresel araştırma",
+        "proposed_authoritative_record": "Fon/program ve kaynak referansı",
+        "proposed_service_relations": "C02/C04/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Fon fırsatı ile bağış/finansal işlem ayrı",
+        "proposed_permission_scope": "Araştırma editörü; okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "module_title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_title": "İş birliği",
+      "columns": [
+        "Kuruluş",
+        "Ülke",
+        "İş birliği alanı",
+        "İletişim durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Kurumsal iş birliği araştırması için yerleşim onayı gerekli.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-03",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-grant-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Küresel araştırma",
+        "proposed_authoritative_record": "Kuruluş ve iş birliği fırsatı",
+        "proposed_service_relations": "C02/D02/D04",
+        "proposed_nonduplication_and_privacy_boundary": "İletişim kişisi asgari veri; iş birliği taahhüdü ayrı",
+        "proposed_permission_scope": "Araştırma editörü; yetkili iş birliği sorumlusu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Eğitim fırsatları",
+      "columns": [
+        "Eğitim adı",
+        "Düzenleyen kuruluş",
+        "Tarih",
+        "Katılım koşulu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; A01 tüketici adayı",
+      "evidence_or_gap": "Dış fırsat taraması kurum içi eğitimle özdeş değildir.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-04",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-training-exercise-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Dış eğitim araştırması",
+        "proposed_authoritative_record": "Dış eğitim çağrısı ve kaynak referansı",
+        "proposed_service_relations": "C02/D02; A01 tüketici",
+        "proposed_nonduplication_and_privacy_boundary": "Fırsat ile gerçekleşmiş personel eğitimi ayrı",
+        "proposed_permission_scope": "Araştırma editörü; eğitim sorumlusu okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Tatbikatlar",
+      "columns": [
+        "Tatbikat adı",
+        "Konum",
+        "Tarih",
+        "Katılım türü",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Dış tatbikat arama işlevi açıkça listelenmemiş.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-05",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-training-exercise-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Dış eğitim araştırması",
+        "proposed_authoritative_record": "Dış tatbikat ilanı",
+        "proposed_service_relations": "C02/D02; afet tüketici",
+        "proposed_nonduplication_and_privacy_boundary": "İlan ile katılım/operasyon kaydı ayrı",
+        "proposed_permission_scope": "Araştırma editörü; tatbikat sorumlusu okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "module_title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_title": "Kapasite geliştirme",
+      "columns": [
+        "Program",
+        "Konu",
+        "Hedef yetkinlik",
+        "Süre",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01 ilişki adayı; sahiplik belirsiz",
+      "evidence_or_gap": "Kapasite geliştirme programı dış araştırmadan ayrıştırılmalı.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-06",
+        "current_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "current_access_gate": "portal-access + access-training-exercise-research",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Dış eğitim araştırması",
+        "proposed_authoritative_record": "Dış kapasite geliştirme fırsatı",
+        "proposed_service_relations": "A01/C02/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Kurumsal gelişim programı ile dış fırsat ayrı",
+        "proposed_permission_scope": "Araştırma editörü; eğitim sorumlusu okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Öneriler",
+      "columns": [
+        "Öneri no",
+        "Başlık",
+        "Kategori",
+        "Değerlendirme durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Öneri yönetimi üst envanterde yok.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-07",
+        "current_group": "Proje ve Kurumsal Gelişim",
+        "current_access_gate": "portal-access + access-project-proposal-studio",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Proje ve öneri yönetimi",
+        "proposed_authoritative_record": "Öneri ve revizyon kaydı",
+        "proposed_service_relations": "D01/D02/D03/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Öneri ile onaylı proje ayrı kimlik",
+        "proposed_permission_scope": "Öneri sahibi; değerlendirici; onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Projeler",
+      "columns": [
+        "Proje no",
+        "Proje adı",
+        "Sorumlu",
+        "Aşama",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Proje yaşam döngüsü üst envanterde yok.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-08",
+        "current_group": "Proje ve Kurumsal Gelişim",
+        "current_access_gate": "portal-access + access-project-proposal-studio",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Proje ve öneri yönetimi",
+        "proposed_authoritative_record": "Proje ve aşama kaydı",
+        "proposed_service_relations": "D01/D02/D03/D04/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Bütçe ve mali hareket A04 kaynağından; bağış A05",
+        "proposed_permission_scope": "Proje sorumlusu; yetkili onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "module_title": "Proje ve Öneri Yönetim Platformu",
+      "section_title": "Şablonlar",
+      "columns": [
+        "Şablon adı",
+        "Tür",
+        "Sürüm",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik tüketim adayı",
+      "evidence_or_gap": "İş şablonları belge servisinden ayrı. EXA-37 teknik kabiliyet; iş sahipliği kanıtı değil.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-09",
+        "current_group": "Proje ve Kurumsal Gelişim",
+        "current_access_gate": "portal-access + access-project-proposal-studio",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Proje ve öneri yönetimi",
+        "proposed_authoritative_record": "İş şablonu ve sürüm referansı",
+        "proposed_service_relations": "D03/EXA-37",
+        "proposed_nonduplication_and_privacy_boundary": "Şablon iş anlamı modülde; dosya sürümü D03",
+        "proposed_permission_scope": "Şablon editörü; yayımlayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Beden ölçüleri",
+      "columns": [
+        "Dosya no",
+        "Fert referansı",
+        "Üst beden",
+        "Alt beden",
+        "Ayakkabı no",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A02",
+      "evidence_or_gap": "İhtiyaç ve Talep Yönetimi; fert ölçüsü sahipliği ayrıca doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-10",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-size-request",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A02 ihtiyaç ve talep",
+        "proposed_authoritative_record": "Fert ölçüsü; A02 hane/fert referansı",
+        "proposed_service_relations": "C03/E01/D05",
+        "proposed_nonduplication_and_privacy_boundary": "Ölçüye amaç/kapsam bazlı erişim; A03 yalnız teslim gereği",
+        "proposed_permission_scope": "Yardım personeli; yetkili teslimat personeli sınırlı",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Talep formları",
+      "columns": [
+        "Talep no",
+        "Dosya no",
+        "Teslimat noktası",
+        "Form durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A02; B02/C03 ilişkisi aday",
+      "evidence_or_gap": "Talep iş kaydı A02; form motoru C03, randevu B02 ayrı. Form/teslimat sözleşmesi açık.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-11",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-size-request",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A02 ihtiyaç ve talep",
+        "proposed_authoritative_record": "Talep ve form yanıtı referansı",
+        "proposed_service_relations": "C03/B02/E01/D02",
+        "proposed_nonduplication_and_privacy_boundary": "C03 form tanımı/yanıtı; A02 talep; B02 randevu tekil",
+        "proposed_permission_scope": "Talep sahibi; yardım personeli; yetkili planlayıcı",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "module_title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_title": "Teslimat noktaları",
+      "columns": [
+        "Nokta adı",
+        "İl",
+        "İlçe",
+        "Kapasite",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03; B02 ilişkisi aday",
+      "evidence_or_gap": "Sevkiyat/Teslimat, mağaza ve randevu noktasının veri sahibi doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-12",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-size-request",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A03 sevkiyat ve teslimat",
+        "proposed_authoritative_record": "Teslimat noktası kimliği ve kapasite",
+        "proposed_service_relations": "B02/C01/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Nokta kaydı tekil; B02 slot ve rezervasyon",
+        "proposed_permission_scope": "Lojistik yöneticisi; randevu planlayıcı",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Hedefler",
+      "columns": [
+        "Hedef no",
+        "Dönem",
+        "Mağaza",
+        "Hedef aile sayısı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03",
+      "evidence_or_gap": "Giyim Mağazası Yönetimi; hedef sahibi aday.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-13",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-performance",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A03 giyim mağazası",
+        "proposed_authoritative_record": "Mağaza/dönem hedefi",
+        "proposed_service_relations": "C04/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Hedef tanımı ile gerçekleşme farklı kayıt",
+        "proposed_permission_scope": "Mağaza sorumlusu; onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Gerçekleşme",
+      "columns": [
+        "Dönem",
+        "Mağaza",
+        "Teslim alan aile",
+        "Gerçekleşme oranı"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A03; C04 tüketimi",
+      "evidence_or_gap": "Teslim gerçekleşmesi lojistik kaynak verisine dayanır.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-14",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-performance",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A03 giyim mağazası",
+        "proposed_authoritative_record": "Teslim gerçekleşmesi / teslimat referansı",
+        "proposed_service_relations": "A02/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Aile ve teslimat mükerrer sayılmaz; iptal ayrıştırılır",
+        "proposed_permission_scope": "Mağaza personeli; rapor okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "module_title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_title": "Performans",
+      "columns": [
+        "Rapor",
+        "Dönem",
+        "Hedef",
+        "Gerçekleşme",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "C04; A03 kaynak",
+      "evidence_or_gap": "EXA-50 ortak KPI sözleşmesi; hedef/gerçekleşme hesabı onayı açık.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-15",
+        "current_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "current_access_gate": "portal-access + access-clothing-performance",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A03 iş sahibi; C04 rapor sunumu",
+        "proposed_authoritative_record": "A03 hedef ve teslim kaynağı; KPI tanımı C04",
+        "proposed_service_relations": "C04/EXA-50",
+        "proposed_nonduplication_and_privacy_boundary": "Hesap formülü ve filtre onayı; manuel ikinci toplam yok",
+        "proposed_permission_scope": "Yetkili rapor okuyucu; KPI yöneticisi",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "Risk değerlendirme",
+      "columns": [
+        "Risk no",
+        "İş alanı",
+        "Tehlike",
+        "Öncelik",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A06; A01 personel ilişkisi",
+      "evidence_or_gap": "Operasyon riski A06 aday; A-48 ayrı İSG tasarım ve İK personel verisi, EXA-49 sahiplik ayrımı.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §2",
+          "A-44"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-16",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-occupational-safety",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A06 İSG",
+        "proposed_authoritative_record": "Risk değerlendirme ve kontrol kaydı",
+        "proposed_service_relations": "A01/EXA-49/D04",
+        "proposed_nonduplication_and_privacy_boundary": "İSG riski kurumsal riskten ayrı; personel kimliği referans",
+        "proposed_permission_scope": "İSG uzmanı; yetkili yönetici",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "İSG kayıtları",
+      "columns": [
+        "Kayıt no",
+        "Kayıt türü",
+        "Tarih",
+        "Sorumlu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01/A06",
+      "evidence_or_gap": "İSG kaydının türüne göre veri sahibi; EXA-54 sağlık ve Filo sınırları; A-48.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §4,5,7,8,11",
+          "A-48 (kanal teyidi açık)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-17",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-occupational-safety",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A06 İSG",
+        "proposed_authoritative_record": "İSG operasyon kaydı; klinik kayıt hekim; A01 uygunluk referansı",
+        "proposed_service_relations": "A01/EXA-22/EXA-54/D05",
+        "proposed_nonduplication_and_privacy_boundary": "Klinik ayrıntı İK ekranına kopyalanmaz",
+        "proposed_permission_scope": "İSG uzmanı; hekim klinik; İK sınırlı uygunluk",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "module_title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_title": "Kontroller",
+      "columns": [
+        "Ekipman",
+        "Kontrol tarihi",
+        "Sonraki kontrol",
+        "Sonuç"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A06",
+      "evidence_or_gap": "Ekipman ve periyodik kontrol; sağlık uygunluğu ile karıştırılmaz.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-39 §9",
+          "A-45",
+          "A-44"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "İSG modülü / İdari İşler",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/isg-modulu-tasarim-dokumani-ecc2d875897d",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-18",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-occupational-safety",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A06 İSG",
+        "proposed_authoritative_record": "Periyodik kontrol ve ekipman referansı",
+        "proposed_service_relations": "A06/EXA-49/D02",
+        "proposed_nonduplication_and_privacy_boundary": "Sağlık gözetimi ile ekipman kontrolü ayrı",
+        "proposed_permission_scope": "Yetkili İSG/teknik sorumlu",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Veri envanteri",
+      "columns": [
+        "Faaliyet",
+        "Veri kategorisi",
+        "İşleme amacı",
+        "Saklama süresi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41",
+      "evidence_or_gap": "Veri envanteri ve saklama kapsamı doğrulandı, kullanıcıya dönük modül yerleşimi yok.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-19",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-data-protection",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurum geneli KVKK; yerleşim açık",
+        "proposed_authoritative_record": "İşleme envanteri ve amaç/hukuki dayanak",
+        "proposed_service_relations": "EXA-41/EXA-52/D05/D04",
+        "proposed_nonduplication_and_privacy_boundary": "A01 personel alt kapsamı; kurum geneli tek envanter",
+        "proposed_permission_scope": "KVKK yetkilisi; sınırlı veri sahibi birim",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Uyum",
+      "columns": [
+        "Kontrol no",
+        "Yükümlülük",
+        "Sorumlu",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41/52",
+      "evidence_or_gap": "Kurum geneli uyum ve personel uyum kapsamı ayrı; A01 sadece personel alt kapsamı.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-20",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-data-protection",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurum geneli KVKK; yerleşim açık",
+        "proposed_authoritative_record": "Uyum yükümlülüğü ve kanıt referansı",
+        "proposed_service_relations": "EXA-41/EXA-52/D03/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Personel uyumu EXA-22; genel kontrol mükerrer değil",
+        "proposed_permission_scope": "Uyum sorumlusu; yetkili denetçi",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "module_title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_title": "Başvurular",
+      "columns": [
+        "Talep no",
+        "Talep türü",
+        "Alınma tarihi",
+        "Yanıt süresi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-41",
+      "evidence_or_gap": "İlgili kişi başvurusu görevde açık, UI sahipliği belirtilmemiş.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-52",
+          "A-43"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-21",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-data-protection",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurum geneli KVKK; yerleşim açık",
+        "proposed_authoritative_record": "İlgili kişi başvurusu ve süre kaydı",
+        "proposed_service_relations": "EXA-41/D01/D02/D05",
+        "proposed_nonduplication_and_privacy_boundary": "Kişi türüne göre yönlendirme; tek başvuru kimliği",
+        "proposed_permission_scope": "KVKK başvuru yetkilisi; görevli birim",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Süreçler",
+      "columns": [
+        "Süreç no",
+        "Süreç adı",
+        "Süreç sahibi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D01 teknik ilişki adayı",
+      "evidence_or_gap": "Kurumsal süreç yönetimi, otomasyon motoruyla özdeş değil.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat/politika)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-22",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-quality-management",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal kalite; yerleşim açık",
+        "proposed_authoritative_record": "Süreç tanımı ve sürümü",
+        "proposed_service_relations": "D01/EXA-43/D04",
+        "proposed_nonduplication_and_privacy_boundary": "İş süreci tanımı ile otomasyon yürütmesi ayrı",
+        "proposed_permission_scope": "Süreç sahibi; kalite onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Dokümanlar",
+      "columns": [
+        "Doküman no",
+        "Adı",
+        "Sürüm",
+        "Onay durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik ilişki adayı",
+      "evidence_or_gap": "Kalite dokümanlarının kullanıcı işlevi; EXA-37 teknik dosya yeteneği.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat/politika)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-23",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-quality-management",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal kalite; yerleşim açık",
+        "proposed_authoritative_record": "Kalite doküman iş metadatası",
+        "proposed_service_relations": "D03/EXA-37/B01",
+        "proposed_nonduplication_and_privacy_boundary": "Dosya/sürüm tek D03; kalite sahibi içerik",
+        "proposed_permission_scope": "Doküman sahibi; kalite onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "module_title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_title": "Denetimler",
+      "columns": [
+        "Denetim no",
+        "Kapsam",
+        "Tarih",
+        "Bulgu durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-49",
+      "evidence_or_gap": "Denetim/bulgu/DÖF kapsamı mevcut görevde var, kalite sistemi yerleşimi yok.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-39",
+          "A-46"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-24",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-quality-management",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal kalite; yerleşim açık",
+        "proposed_authoritative_record": "Denetim kapsamı; bulgu ve DÖF ortak referansı",
+        "proposed_service_relations": "EXA-49/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Ortak denetim/DÖF kaydı; İSG sahipliği ayrı",
+        "proposed_permission_scope": "Denetçi; bulgu sorumlusu; kapanış onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "Geri bildirim",
+      "columns": [
+        "Kayıt no",
+        "Kanal",
+        "Konu",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Kurum geneli kayıt, personel geri bildirim ekranıyla özdeş değil.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-25",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-feedback-satisfaction",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal memnuniyet; yerleşim açık",
+        "proposed_authoritative_record": "Geri bildirim olayı ve başvuru referansı",
+        "proposed_service_relations": "C03/D01/D02",
+        "proposed_nonduplication_and_privacy_boundary": "Yardım alan/veren/personel ayrımı; mevcut personel geri bildirim ayrı kapsam",
+        "proposed_permission_scope": "Geri bildirim sorumlusu; sınırlı görevli",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "Memnuniyet",
+      "columns": [
+        "Anket adı",
+        "Hedef grup",
+        "Dönem",
+        "Yanıt durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; C03 ilişkisi",
+      "evidence_or_gap": "Anket motoru C03, memnuniyet işlevi ayrı sahiplik gerektirir.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-26",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-feedback-satisfaction",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal memnuniyet; yerleşim açık",
+        "proposed_authoritative_record": "Anket tanımı C03; memnuniyet ölçümü ve bağlamı iş sahibi",
+        "proposed_service_relations": "C03/C04/EXA-50",
+        "proposed_nonduplication_and_privacy_boundary": "Kimlikli/anonim ayrımı; payda ve dönem tekil",
+        "proposed_permission_scope": "Anket yöneticisi; rapor okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "module_title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_title": "İyileştirme",
+      "columns": [
+        "Aksiyon no",
+        "Konu",
+        "Sorumlu",
+        "Termin",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; EXA-49 ilişkisi aday",
+      "evidence_or_gap": "İyileştirme takibi DÖF ile ilişkilendirilebilir, iş sahibi henüz kesin değil.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-39 (yalnız İSG)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-27",
+        "current_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "current_access_gate": "portal-access + access-feedback-satisfaction",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal memnuniyet; yerleşim açık",
+        "proposed_authoritative_record": "İyileştirme talebi ve DÖF referansı",
+        "proposed_service_relations": "EXA-49/D01/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Şikayet ve düzeltici faaliyet bağlantılı, iki ayrı DÖF açılmaz",
+        "proposed_permission_scope": "İyileştirme sorumlusu; kapanış onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Dokümanlar",
+      "columns": [
+        "Doküman no",
+        "Başlık",
+        "Tür",
+        "Sürüm",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; D03 teknik ilişki",
+      "evidence_or_gap": "Kullanıcı doküman yönetimi D03 teknik servisinden ayrı. EXA-37.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-28",
+        "current_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "current_access_gate": "portal-access + access-documentation",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal dokümantasyon; A04 arşiv ilişkisi",
+        "proposed_authoritative_record": "Doküman iş metadatası ve D03 dosya kimliği",
+        "proposed_service_relations": "D03/EXA-37/A04",
+        "proposed_nonduplication_and_privacy_boundary": "Resmi arşiv/koçan ile yaşayan doküman ayrımı",
+        "proposed_permission_scope": "Doküman sahibi; yetkili okuyucu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Sürüm",
+      "columns": [
+        "Doküman no",
+        "Sürüm",
+        "Değişiklik tarihi",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "D03 teknik kabiliyet",
+      "evidence_or_gap": "Versiyonlama envanterde açık ve EXA-37 ile destekli; kullanıcı ekranı sahipliği açık.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-43 (yalnız talimat)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-29",
+        "current_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "current_access_gate": "portal-access + access-documentation",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal dokümantasyon; yerleşim açık",
+        "proposed_authoritative_record": "D03 dosya sürümü ve iş sürüm referansı",
+        "proposed_service_relations": "D03/EXA-37/D04",
+        "proposed_nonduplication_and_privacy_boundary": "İçerik sürümleme tek servis; onay durumu iş kaydı",
+        "proposed_permission_scope": "Doküman editörü; sürüm onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "module_title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_title": "Onay",
+      "columns": [
+        "Onay no",
+        "Doküman no",
+        "Onay aşaması",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "B01/D01 ilişki adayı",
+      "evidence_or_gap": "Belge onayı ile talimat tebliği aynı işlem değil; kapsam doğrulanmalı.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [
+          "A-42 §3 (ortak motor)"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-30",
+        "current_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "current_access_gate": "portal-access + access-documentation",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Kurumsal dokümantasyon; yerleşim açık",
+        "proposed_authoritative_record": "Doküman onayı ve süreç referansı",
+        "proposed_service_relations": "D01/EXA-43/B01",
+        "proposed_nonduplication_and_privacy_boundary": "Belge onayı ile talimat tebliği ayrıdır",
+        "proposed_permission_scope": "Belge onaylayan; tebliğ yetkilisi",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Hazırlık",
+      "columns": [
+        "Plan no",
+        "Senaryo",
+        "Ekip",
+        "Son gözden geçirme",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Afet hazırlığı üst envanterde ayrı işlev değil.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-31",
+        "current_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "current_access_gate": "portal-access + access-disaster-emergency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Afet ve acil durum; yerleşim açık",
+        "proposed_authoritative_record": "Hazırlık planı ve tatbikat referansı",
+        "proposed_service_relations": "A06/A01/D03",
+        "proposed_nonduplication_and_privacy_boundary": "Operasyon hazırlığı dış tatbikat ilanından ayrı",
+        "proposed_permission_scope": "Afet hazırlık sorumlusu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Koordinasyon",
+      "columns": [
+        "Olay no",
+        "Olay türü",
+        "Bölge",
+        "Ekip",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi",
+      "evidence_or_gap": "Afet koordinasyonu yerleşimi kararı açık.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-32",
+        "current_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "current_access_gate": "portal-access + access-disaster-emergency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Afet ve acil durum; yerleşim açık",
+        "proposed_authoritative_record": "Olay/koordinasyon kaydı",
+        "proposed_service_relations": "D01/D02/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Yetkili olay komutası ve görev geçmişi; kişi verisi sınırlı",
+        "proposed_permission_scope": "Yetkili koordinatör; ekip sorumlusu",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "module_title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_title": "Kaynak planı",
+      "columns": [
+        "Kaynak no",
+        "Kaynak türü",
+        "Miktar",
+        "Konum",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "Belirlenmedi; A03/A06 tüketim ilişkisi aday",
+      "evidence_or_gap": "Kaynak planı lojistik/idari veriden yararlanabilir, iş sahibi belirlenmedi.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-33",
+        "current_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "current_access_gate": "portal-access + access-disaster-emergency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "Afet ve acil durum; yerleşim açık",
+        "proposed_authoritative_record": "Kaynak ihtiyacı ve tahsis referansı",
+        "proposed_service_relations": "A03/A06/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Stok ve varlık kaynağı tekil; tahsis çift sayılmaz",
+        "proposed_permission_scope": "Afet lojistik sorumlusu; tahsis onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Eğitimler",
+      "columns": [
+        "Eğitim no",
+        "Eğitim adı",
+        "Eğitmen",
+        "Tarih",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01",
+      "evidence_or_gap": "Kurumsal Eğitim Yönetimi açık; daha geniş akademi işlevi doğrulanmalı.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-30",
+          "A-37",
+          "A-41"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-34",
+        "current_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "current_access_gate": "portal-access + access-training-competency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A01 Eğitim ve Yetkinlik",
+        "proposed_authoritative_record": "Eğitim kataloğu ve oturum",
+        "proposed_service_relations": "A01/C01/D03",
+        "proposed_nonduplication_and_privacy_boundary": "Dış eğitim fırsatları ayrı; mevcut training kaynakları korunur",
+        "proposed_permission_scope": "Eğitim yöneticisi; yetkili personel",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Yetkinlik",
+      "columns": [
+        "Yetkinlik kodu",
+        "Görev",
+        "Seviye",
+        "Değerlendirme durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01 aday",
+      "evidence_or_gap": "Yetkinlik akademisi geniş kapsamı A01 üst envanterde açıkça belirtilmemiş.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-30",
+          "A-36"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-35",
+        "current_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "current_access_gate": "portal-access + access-training-competency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A01 Eğitim ve Yetkinlik",
+        "proposed_authoritative_record": "Yetkinlik kataloğu ve personel değerlendirmesi",
+        "proposed_service_relations": "A01/C04",
+        "proposed_nonduplication_and_privacy_boundary": "Katalog ile bireysel değerlendirme ayrı",
+        "proposed_permission_scope": "Yetkinlik yöneticisi; yetkili değerlendirici",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "module_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_title": "Katılım",
+      "columns": [
+        "Oturum no",
+        "Eğitim no",
+        "Katılım tarihi",
+        "Tamamlanma durumu"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A01",
+      "evidence_or_gap": "Kurumsal eğitim katılımı ilişkili; katılım kuralı ayrı.",
+      "approval": "confirmed_by_claude_decision_review",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "confirmed_decision_reported",
+        "decision_refs": [
+          "A-37"
+        ],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "owner": "Eğitim ve Yetkinlik Yönetimi",
+        "decision_document": "https://linear.app/taylankasimbasoglu/document/aidexa-core-altyapi-ve-sunucu-kararlari-current-a7d4fa7dfea2",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-36",
+        "current_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "current_access_gate": "portal-access + access-training-competency",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A01 Eğitim ve Yetkinlik",
+        "proposed_authoritative_record": "Oturum katılımı ve learning_record referansı",
+        "proposed_service_relations": "A01/C04/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Tek oturum/katılımcı kaydı; 15 dk kuralı korunur",
+        "proposed_permission_scope": "Eğitim yöneticisi; personel kendi kaydı",
+        "decision_status": "reported_placement_confirmed_details_proposed",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Faturalar",
+      "columns": [
+        "Fatura no",
+        "Tedarikçi",
+        "Fatura tarihi",
+        "Tutar",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Mali İşler açık; fatura işlevi ayrıca tanımlanmamış.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-37",
+        "current_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "current_access_gate": "portal-access + access-invoice-payment",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A04 Mali İşler",
+        "proposed_authoritative_record": "Fatura ve tedarikçi belge referansı",
+        "proposed_service_relations": "A06/D03/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Fatura kaydı ile dosya/ödeme ayrı; tedarikçi tekil",
+        "proposed_permission_scope": "Mali işler kayıt yetkilisi; onaylayan",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Ödeme planı",
+      "columns": [
+        "Plan no",
+        "Fatura no",
+        "Vade tarihi",
+        "Tutar",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Ödeme planı mali işlevle ilişkili; yetkili karar eksik.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-38",
+        "current_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "current_access_gate": "portal-access + access-invoice-payment",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A04 Mali İşler",
+        "proposed_authoritative_record": "Ödeme planı ve fatura referansı",
+        "proposed_service_relations": "D01/D02/A04",
+        "proposed_nonduplication_and_privacy_boundary": "Plan ile gerçekleşmiş ödeme ayrı; görev ayrılığı",
+        "proposed_permission_scope": "Mali işler planlayıcı; ayrı ödeme onaylayanı",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "module_title": "Fatura Ödeme Takip Sistemi",
+      "section_title": "Takip",
+      "columns": [
+        "Fatura no",
+        "Ödeme tarihi",
+        "Ödeme referansı",
+        "Durum"
+      ],
+      "publication": "unpublished",
+      "owner_candidate": "A04 aday",
+      "evidence_or_gap": "Ödeme takibi iş sahibi aday; ödeme ve yetki sözleşmesi açık.",
+      "approval": "pending",
+      "runtime": "not_verified",
+      "claude_review": {
+        "status": "ownership_decision_open",
+        "decision_refs": [],
+        "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+        "scope": "Claude tarafından bildirilen karar mutabakatı; doğrudan belge erişimi bu oturumda eksik; canlı işlev veya taşıma onayı değildir."
+      },
+      "decision_packet_20261214": {
+        "id": "KM-39",
+        "current_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "current_access_gate": "portal-access + access-invoice-payment",
+        "current_publication": "unpublished",
+        "proposed_business_owner": "A04 Mali İşler",
+        "proposed_authoritative_record": "Ödeme hareketi ve durum geçmişi",
+        "proposed_service_relations": "A04/C04/D04",
+        "proposed_nonduplication_and_privacy_boundary": "Muhasebe/ödeme kanıtı tek kaynak; rapor okuma",
+        "proposed_permission_scope": "Mali işler ödeme yetkilisi; denetçi",
+        "decision_status": "pending_user_or_authoritative_decision",
+        "required_acceptance": "Yetkili karar kaynağı + iş/veri sahibi ve yetki onayı; uygulama yayımlanmadan ayrı API/rol/negatif/iş akışı kabulü",
+        "runtime_change": "none",
+        "approval_required": true
+      }
+    }
+  ],
+  "claude_reconciliation": {
+    "reviewed_rows": 39,
+    "confirmed_rows": 6,
+    "open_ownership_rows": 33,
+    "reviewed_applications": 13,
+    "source": "https://linear.app/taylankasimbasoglu/issue/EXA-58/ds-01-tasarim-kaynak-ve-ekran-envanteri#comment-2084c33b-5b61-495c-8fb5-d19be08c2439",
+    "group_correction": {
+      "code": "MOD-05.01",
+      "from": "Kurumsal Uyum, Kalite ve Denetim",
+      "to": "İdari İşler",
+      "decision": "A-39 / A-10",
+      "status": "confirmed_decision_reported_not_implemented"
+    },
+    "note": "Mevcut katalog ve runtime değiştirilmedi; 33 açık sahiplik kararı korunur."
+  },
+  "decision_packet_20261214": {
+    "status": "proposal_complete_approval_pending",
+    "reference_snapshot": "AIDEXA_Guncel_Modul_Envanteri_CURRENT.md 04.10.2026; latest Linear decisions take precedence",
+    "accepted_source_commit": "1e47e6c2f378febacf8f77aff92bdb6b94366c80",
+    "portal_catalog_blob": "238ba4f9a1ca3ab57bb9f071ae9d6c3d9a783c34",
+    "ui_catalog_blob": "238ba4f9a1ca3ab57bb9f071ae9d6c3d9a783c34",
+    "source_rows_verified": 39,
+    "open_rows": 33,
+    "reported_placement_confirmed": 6,
+    "all_proposals": 39,
+    "source_title_mismatches": [
+      {
+        "code": "MOD-02.01",
+        "slug": "project-proposal-studio",
+        "json_title": "Proje ve Öneri Yönetim Platformu",
+        "txt_title": "Proje ve Öneri Stüdyosu"
+      },
+      {
+        "code": "MOD-03.01",
+        "slug": "e-social-review",
+        "json_title": "Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)",
+        "txt_title": "Elektronik Sosyal İnceleme Yönetim Sistemi"
+      },
+      {
+        "code": "MOD-09.01",
+        "slug": "training-competency",
+        "json_title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+        "txt_title": "Deniz Feneri Kurumsal Eğitim ve Yetkinlik Akademisi"
+      }
+    ],
+    "role_gate_basis": "portal/portal_backend.py portal_context and allowed_catalog; actual role assignment and record-level permission not verified",
+    "authority_limits": "CURRENT full text retrieval returns {}; EXA-22/37/41/43/49/50/52/54 full issue scope read, not approval of proposed locations",
+    "rules": "No new A–E code, group, permission or publication without approval. Preserve existing 14 system counter rule until approved change; legacy 10 groups/29 apps not same metric.",
+    "work_split": "Claude Personel ve Organizasyon functional development; ChatGPT DS catalogue and shared UI; no functional changes",
+    "final_ci": {
+      "run": 157,
+      "id": 49353912822,
+      "commit": "1e47e6c2f378febacf8f77aff92bdb6b94366c80",
+      "tests": 457,
+      "passed": 457,
+      "skipped": 0,
+      "browser_scripts": 32
+    }
+  },
+  "current_candidate_revalidation": {
+    "source_commit": "ffb234bfc10aa84cdec9a669d5fbfa7899f9e300",
+    "source_catalog_blob": "4e3ae5a11d132c0f71c05e9a04c7db9416ca5cd9",
+    "historical_baseline_preserved": true,
+    "source_titles_resolved_by": "ONAY-DS-007 / EXA-58#comment-156d37e6-d44e-45aa-baea-289ebe0be739",
+    "naming_commit": "7e4f0548e44b5332e463092256b19068dff3f11d",
+    "governance_candidate_commit": "b0ad571b51d2144145d3b011e0f282d9c9cc248a",
+    "groups": 10,
+    "apps": 29,
+    "sections": 87,
+    "all_29_catalog_names_codes_slugs_routes_match": true,
+    "all_39_section_rows_codes_titles_columns_match": true,
+    "scope_evidence_verified_ids": [
+      "KM-16",
+      "KM-17",
+      "KM-18",
+      "KM-34",
+      "KM-35",
+      "KM-36"
+    ],
+    "scope_open_count": 33,
+    "data_permission_acceptance_open_count": 39,
+    "runtime_acceptance": "pending",
+    "ci_run": 49379959901,
+    "ci_result_at_record": "in_progress",
+    "rows": [
+      {
+        "id": "KM-01",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-02",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-03",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-04",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-05",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-06",
+        "candidate_group": "Küresel Araştırma ve Kaynak Geliştirme",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-07",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-08",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-09",
+        "candidate_group": "Proje ve Kurumsal Gelişim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-10",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-11",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-12",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-13",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-14",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-15",
+        "candidate_group": "Giyim Yardımı ve Mağaza Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-16",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-17",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-18",
+        "candidate_group": "İdari İşler ve Kurumsal Varlık Yönetimi",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-19",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-20",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-21",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-22",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-23",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-24",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-25",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-26",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-27",
+        "candidate_group": "Kurumsal Uyum, Kalite ve Denetim",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-28",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-29",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-30",
+        "candidate_group": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-31",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-32",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-33",
+        "candidate_group": "Afet, Acil Durum ve Sağlık Operasyonları",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-34",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-35",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-36",
+        "candidate_group": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+        "scope_evidence": "governance_candidate_text_confirmed",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-37",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-38",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      },
+      {
+        "id": "KM-39",
+        "candidate_group": "Mali İşler, Bağış ve Finansal Kontrol",
+        "scope_evidence": "pending",
+        "runtime_acceptance": "pending"
+      }
+    ]
+  }
+}

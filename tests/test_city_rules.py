@@ -20,7 +20,7 @@ class CityRulesTests(unittest.TestCase):
             with self.assertRaises(Invalid):tags(x)
     def test_opt_in_and_fallback(self):
         cities=[{'code':'ankara','name':'Ankara'},{'code':'antalya','name':'Antalya'}]
-        for p,code,expected in [({'cityName':'Antalya'},'ankara',(cities[1],'manual')),({'cityMode':'auto','cityName':'Antalya'},'ankara',(cities[0],'ip')),({'cityMode':'auto','cityName':'Antalya'},'unknown',(cities[1],'manual-fallback')),({'cityMode':'auto'},None,(None,'manual-fallback'))]:self.assertEqual(select_city(cities,p,code),expected)
+        for p,code,expected in [({'cityName':'Antalya'},'ankara',(cities[1],'manual')),({'cityMode':'auto','cityName':'Antalya'},'ankara',(cities[0],'unit')),({'cityMode':'auto','cityName':'Antalya'},'unknown',(cities[1],'manual-fallback')),({'cityMode':'auto'},None,(None,'manual-fallback'))]:self.assertEqual(select_city(cities,p,code),expected)
         self.assertEqual(prefs({'cityMode':'auto'})['cityMode'],'auto')
         with self.assertRaises(Invalid):prefs({'cityMode':'precise'})
     def test_offline_ip(self):

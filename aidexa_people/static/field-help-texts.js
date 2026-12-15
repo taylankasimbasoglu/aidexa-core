@@ -27,6 +27,8 @@ H.person={
  subdivision:T('Seçilen birime bağlı aktif alt birim. Daha alt birim varsa yeni bir adım açılır; boş bırakırsanız personel bir üst seçime bağlanır.',null,false),
  start:T('Personelin kurumda işe başladığı tarih. Gelecekte bir tarih girilemez.','01.09.2020',false),
  type:T('“Personel” normal personel kartıdır. “İnceleme” yalnızca inceleme amaçlı hesaptır; bu hesaba sicil numarası, birim, unvan veya işe giriş tarihi eklenemez.',null,true),
+ hazard:T('Personele özel tehlike sınıfı. “Birimden alınsın” seçilirse bağlı olduğu birimin tehlike sınıfı geçerlidir; kişiye atanan sınıf birimin sınıfını geçersiz kılar. Hiçbiri atanmamışsa uyarı gösterilir. Az tehlikelide periyodik muayene 5 yılda, tehlikelide 3 yılda bir yapılır.','Tehlikeli',false),
+ vehicle:T('Personelin görevi gereği araç kullanıp kullanmayacağı. “Unvandan alınsın” seçilirse unvanlardan biri araç kullanır olarak işaretliyse “Evet” kabul edilir. Araç kullanan personel için renk körlüğü ve görme keskinliği yılda bir kontrol edilir.',null,false),
  active
 };
 H.unit={
@@ -37,12 +39,26 @@ H.unit={
  managerTitle:T('Bu birimin yöneticisinin görev adı. Boş bırakırsanız seçilen türün varsayılan yönetici görevi kullanılır. En fazla 100 karakter.','Müdür',false),
  manager:T('Birimi yöneten personel. Yalnızca personel kartı bulunan aktif personel seçilebilir.',null,false),
  functional:T('Bu birimin işlevsel (fonksiyonel) olarak bağlı olduğu başka bir birim. Organizasyon ağacında “⇢” işaretiyle gösterilir. Kendisi seçilemez.',null,false),
+ city:T('Birimin bulunduğu şehir. Bu birime bağlı personel, Benim Sayfam’daki şehir ve hava durumu görsellerini bu şehirden görür. Boş bırakılırsa kurumsal varsayılan görsel gösterilir.','Antalya',false),
+ hazard:T('Birimin iş sağlığı ve güvenliği tehlike sınıfı. Bu birime bağlı personel için geçerlidir; kişiye ayrıca sınıf atanırsa kişinin sınıfı geçerli olur.','Az tehlikeli',false),
  active
 };
 H['title-admin']={
  name:T('Unvanın adı. En fazla 200 karakter. Aynı ad (büyük/küçük harf ve fazla boşluk farkı yok sayılarak) ikinci kez eklenemez.','Proje Yöneticisi',true),
  group:T('Unvanın listelerde hangi başlık altında görüneceği. Yeni unvan eklerken grup seçmek zorunludur.',null,true),
- active:T('Pasif unvan yeni personele atanamaz; mevcut atamalar korunur. Kullanılan unvan silinemez, yalnızca pasifleştirilebilir veya birleştirilebilir.',null,false)
+ active:T('Pasif unvan yeni personele atanamaz; mevcut atamalar korunur. Kullanılan unvan silinemez, yalnızca pasifleştirilebilir veya birleştirilebilir.',null,false),
+ vehicleUse:T('İşaretliyse bu unvana sahip personelin kartında “Araç kullanacak mı?” varsayılan olarak “Evet” olur. Personel kartında kişiye ayrıca seçim yapılırsa o seçim geçerlidir.',null,false)
+};
+H['family-hr']={
+ fname:T('Aile bireyinin adı veya özel günün açıklaması. En fazla 100 karakter. Bu kayıt personelin Benim Sayfam alanında görünür; personel değiştiremez veya silemez.','Elif (kızı)',true),
+ fkind:T('Özel günün türü. Doğum günleri ve yıl dönümleri her yıl aynı tarihte hatırlatılır.',null,true),
+ fmonth:T('Özel günün ayı (1–12).','4',true),
+ fday:T('Özel günün günü (1–31). Seçilen ayda olmayan gün kabul edilmez.','23',true)
+};
+H['vehicle-notice']={
+ warn:T('Kurum aracı belgelerinin (ehliyet, SRC, psikoteknik) süresi dolmadan kaç gün önce ilk hatırlatmanın yapılacağı. 0–365 arası; varsayılan 30.','30',true),
+ near:T('Süre yaklaşıyor hatırlatmasının kaç gün önce yapılacağı. İlk uyarıdan büyük olamaz; varsayılan 7.','7',true),
+ expire:T('Süre dolumu bildiriminin kaç gün önce yapılacağı. 0 seçilirse süre dolduğu gün bildirilir; “süre yaklaşıyor” değerinden büyük olamaz.','0',true)
 };
 H['title-merge']={target:T('Birleştirilen unvana sahip tüm personel bu hedef unvana taşınır; aynı kişide iki kez görünmez. Birleştirilen unvan pasif olur ve geri alınamaz.',null,true)};
 H['unit-type']={

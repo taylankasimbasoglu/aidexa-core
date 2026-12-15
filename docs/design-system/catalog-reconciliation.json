@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "catalog_blob_sha": "238ba4f9a1ca3ab57bb9f071ae9d6c3d9a783c34",
+  "reference": {
+    "title": "AIDEXA_Guncel_Modul_Envanteri_CURRENT.md",
+    "date": "2026-10-04",
+    "status": "CURRENT/ACTIVE",
+    "scope": "reference snapshot, reconcile newer Linear decisions"
+  },
+  "status": "analysis_only_not_approved",
+  "counts": {
+    "groups": 10,
+    "apps": 29,
+    "sections": 87,
+    "açık": 7,
+    "eşleşme": 16,
+    "kısmi": 6
+  },
+  "rows": [
+    {
+      "legacy_code": "MOD-01.01",
+      "legacy_slug": "grant-research",
+      "title": "Küresel STK Fırsat ve Hibe Araştırma Merkezi",
+      "section_count": 3,
+      "asset": "icon-hibe-arastirma.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Hibe araştırma merkezi üst envanterde açıkça yer almıyor."
+    },
+    {
+      "legacy_code": "MOD-01.02",
+      "legacy_slug": "training-exercise-research",
+      "title": "Küresel STK Eğitim ve Tatbikat Araştırma Merkezi",
+      "section_count": 3,
+      "asset": "icon-egitim-arastirma.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Dış eğitim ve tatbikat araştırması A01 kurumsal eğitim ile aynı işlev değil."
+    },
+    {
+      "legacy_code": "MOD-02.01",
+      "legacy_slug": "project-proposal-studio",
+      "title": "Proje ve Öneri Yönetim Platformu",
+      "section_count": 3,
+      "asset": "icon-proje-studyosu.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Proje ve Öneri Yönetim Platformu üst envanterde açıkça yer almıyor; ayrı proje korunmalı."
+    },
+    {
+      "legacy_code": "MOD-03.01",
+      "legacy_slug": "e-social-review",
+      "title": "Elektronik Sosyal İnceleme Yönetim Sistemi (E-SİYS)",
+      "section_count": 3,
+      "asset": "icon-sosyal-inceleme.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Sosyal İnceleme Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-03.02",
+      "legacy_slug": "household-analysis",
+      "title": "Hane Sosyoekonomik Analiz Sistemi",
+      "section_count": 3,
+      "asset": "icon-hane-analiz.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Aile/hane/dosya ve ihtiyaç analizi."
+    },
+    {
+      "legacy_code": "MOD-03.03",
+      "legacy_slug": "aid-decision-support",
+      "title": "Sosyal Yardım Karar Destek Sistemi",
+      "section_count": 3,
+      "asset": "icon-karar-destek.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Değerlendirme ve Karar Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-03.04",
+      "legacy_slug": "cash-aid-tracking",
+      "title": "Nakdi Yardım Takip Sistemi",
+      "section_count": 3,
+      "asset": "icon-nakdi-yardim.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Yardım Planlama ve Takip."
+    },
+    {
+      "legacy_code": "MOD-03.05",
+      "legacy_slug": "international-student-registration",
+      "title": "Uluslararası Öğrenci Kayıt ve Takip Sistemi",
+      "section_count": 3,
+      "asset": "icon-uluslararasi-ogrenci.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Özel Yardım Programları/Uluslararası Öğrenci."
+    },
+    {
+      "legacy_code": "MOD-03.06",
+      "legacy_slug": "periodic-aid",
+      "title": "Periyodik Yardım Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-periyodik-yardim.svg",
+      "target_candidate": "A02",
+      "classification": "eşleşme",
+      "reason": "Periyodik/Aylık Yardımlar."
+    },
+    {
+      "legacy_code": "MOD-04.01",
+      "legacy_slug": "clothing-size-request",
+      "title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-giyim-yardimi.svg",
+      "target_candidate": "A02/A03/B02",
+      "classification": "kısmi",
+      "reason": "Talep A02, mağaza ve teslimat A03; randevu ilişkisi B02. Beden ölçüsü sahipliği ayrıca belirlenmeli."
+    },
+    {
+      "legacy_code": "MOD-04.02",
+      "legacy_slug": "clothing-performance",
+      "title": "Giyim Yardımı Hedef ve Performans Takip Sistemi",
+      "section_count": 3,
+      "asset": "icon-giyim-performans.svg",
+      "target_candidate": "A03/C04",
+      "classification": "kısmi",
+      "reason": "Mağaza performansı A03, rapor altyapısı C04; ölçüm sözleşmesi belirsiz."
+    },
+    {
+      "legacy_code": "MOD-04.03",
+      "legacy_slug": "store-appointment",
+      "title": "Mağaza Randevu Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-magaza-randevu.svg",
+      "target_candidate": "B02/A03",
+      "classification": "eşleşme",
+      "reason": "Ortak Randevu Yönetimi; mağaza tüketicisi A03."
+    },
+    {
+      "legacy_code": "MOD-05.01",
+      "legacy_slug": "occupational-safety",
+      "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-isg.svg",
+      "target_candidate": "A01/A06",
+      "classification": "kısmi",
+      "reason": "İSG personel/eğitim A01, operasyon A06; ortak İSG işlevleri ve yetki/veri sınırı ayrı tasarım kararı."
+    },
+    {
+      "legacy_code": "MOD-05.02",
+      "legacy_slug": "data-protection",
+      "title": "Kişisel Verilerin Korunması ve Uyum Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-kvkk.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "KVKK kurum geneli işlevi üst envanterde ayrı sistem değil; PCU/SEC görevleriyle kapsam uzlaştırılmalı."
+    },
+    {
+      "legacy_code": "MOD-05.03",
+      "legacy_slug": "quality-management",
+      "title": "Kurumsal Kalite Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-kalite.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Kalite yönetimi ayrı sistem olarak belirtilmiyor; AUD ortak altyapısıyla özdeş kabul edilmez."
+    },
+    {
+      "legacy_code": "MOD-05.04",
+      "legacy_slug": "feedback-satisfaction",
+      "title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-memnuniyet.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Kurum geneli geri bildirim ile mevcut personel feedback ekranı aynı kapsam değil."
+    },
+    {
+      "legacy_code": "MOD-06.01",
+      "legacy_slug": "serial-document-control",
+      "title": "Seri Numaralı Belge ve Koçan Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-belge-kocan.svg",
+      "target_candidate": "A04",
+      "classification": "eşleşme",
+      "reason": "Resmî Makbuz ve Belge Takibi; mevcut BKY proje kapsamı korunur."
+    },
+    {
+      "legacy_code": "MOD-06.02",
+      "legacy_slug": "corporate-archive",
+      "title": "Kurumsal Arşiv Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-arsiv.svg",
+      "target_candidate": "A04",
+      "classification": "eşleşme",
+      "reason": "Arşiv Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-06.03",
+      "legacy_slug": "digital-instruction-notice",
+      "title": "Dijital Talimat ve Tebliğ Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-talimat-teblig.svg",
+      "target_candidate": "B01",
+      "classification": "eşleşme",
+      "reason": "Dijital Talimat ve Onay Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-06.04",
+      "legacy_slug": "documentation",
+      "title": "Kurumsal Dokümantasyon Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-dokumantasyon.svg",
+      "target_candidate": "D03",
+      "classification": "kısmi",
+      "reason": "Belge/versiyonlama kabiliyeti D03; kullanıcıya dönük dokümantasyon işlevi ayrıca doğrulanmalı."
+    },
+    {
+      "legacy_code": "MOD-07.01",
+      "legacy_slug": "facility-management",
+      "title": "Bina ve Tesis Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-tesis.svg",
+      "target_candidate": "A06",
+      "classification": "eşleşme",
+      "reason": "Tesis Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-07.02",
+      "legacy_slug": "fixed-assets",
+      "title": "Demirbaş Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-demirbas.svg",
+      "target_candidate": "A06",
+      "classification": "eşleşme",
+      "reason": "Demirbaş/Varlık Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-07.03",
+      "legacy_slug": "asset-custody",
+      "title": "Kurumsal Zimmet Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-zimmet.svg",
+      "target_candidate": "A06",
+      "classification": "eşleşme",
+      "reason": "Zimmet Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-07.04",
+      "legacy_slug": "fleet-management",
+      "title": "Araç ve Filo Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-filo.svg",
+      "target_candidate": "A06",
+      "classification": "eşleşme",
+      "reason": "Araç ve Filo Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-08.01",
+      "legacy_slug": "disaster-emergency",
+      "title": "Afet ve Acil Durum Yönetim Sistemi",
+      "section_count": 3,
+      "asset": "icon-afet.svg",
+      "target_candidate": "—",
+      "classification": "açık",
+      "reason": "Afet operasyonları üst envanterde açıkça ayrı sistem değil."
+    },
+    {
+      "legacy_code": "MOD-09.01",
+      "legacy_slug": "training-competency",
+      "title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
+      "section_count": 3,
+      "asset": "icon-akademi.svg",
+      "target_candidate": "A01",
+      "classification": "kısmi",
+      "reason": "Kurumsal Eğitim Yönetimi; geniş akademi kapsamı ayrıca doğrulanmalı."
+    },
+    {
+      "legacy_code": "MOD-10.01",
+      "legacy_slug": "restricted-donation",
+      "title": "Şartlı Bağış Takip ve Kontrol Sistemi",
+      "section_count": 3,
+      "asset": "icon-sartli-bagis.svg",
+      "target_candidate": "A05",
+      "classification": "eşleşme",
+      "reason": "Şartlı Bağış Yönetimi."
+    },
+    {
+      "legacy_code": "MOD-10.02",
+      "legacy_slug": "donation-box",
+      "title": "Kumbara Takip Sistemi",
+      "section_count": 3,
+      "asset": "icon-kumbara.svg",
+      "target_candidate": "A05",
+      "classification": "eşleşme",
+      "reason": "Kumbara Takip."
+    },
+    {
+      "legacy_code": "MOD-10.03",
+      "legacy_slug": "invoice-payment",
+      "title": "Fatura Ödeme Takip Sistemi",
+      "section_count": 3,
+      "asset": "icon-fatura.svg",
+      "target_candidate": "A04",
+      "classification": "kısmi",
+      "reason": "Mali İşler kapsamıyla ilişkili; fatura ödeme alt işlevi açıkça belirtilmemiş."
+    }
+  ]
+}

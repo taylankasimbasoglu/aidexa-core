@@ -1,0 +1,341 @@
+{
+  "source_commit": "ac056cd569c75b6c9f71daf2528b782a12e349bb",
+  "method": "Lexical HTML/JS markup, selected DOM factory calls (e/el/node/createElement), event properties and state signals. Not exhaustive or runtime verification.",
+  "rows": [
+    {
+      "screen": "aidexa_people/static/live-home.html",
+      "html_sha": "655bb908afaa270e3297466058e7fffbbd39ca6c",
+      "primary_script": "aidexa_people/static/live-home.js",
+      "js_sha": "de61dd75aab9d79eb70e585b0a82137a90d2bef3",
+      "html": {
+        "button": 45,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 1,
+        "dialog": 3,
+        "notice": 2,
+        "navigation": 1,
+        "card": 16
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "sideToggle",
+        "prev",
+        "next",
+        "celebrationContinue",
+        "close",
+        "closeBottom",
+        "menuProfile",
+        "menuLogout",
+        "logoutCancel",
+        "logoutConfirm"
+      ],
+      "referenced_ids": [
+        "sideToggle",
+        "prev",
+        "next",
+        "celebrationContinue",
+        "close",
+        "closeBottom",
+        "menuProfile",
+        "menuLogout",
+        "logoutCancel",
+        "logoutConfirm"
+      ],
+      "unmatched_ids": [],
+      "events": 5,
+      "fetch": 6,
+      "dom_factory_signals": {
+        "button": 8,
+        "form": 5,
+        "input": 11,
+        "select": 4,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 22,
+      "state_signals": {
+        "disabled": 22,
+        "hidden": 12,
+        "aria": 12
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/management.html",
+      "html_sha": "65ad46ee79df61067f4a6b7198a8a3c099ab1946",
+      "primary_script": "aidexa_people/static/management.js",
+      "js_sha": "11ab2b8dfe1a66acbd45fa25889d89afc3f4fd04",
+      "html": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 1,
+        "card": 0
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [],
+      "referenced_ids": [],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 3,
+        "form": 1,
+        "input": 5,
+        "select": 5,
+        "textarea": 1,
+        "table": 1,
+        "tr": 2,
+        "td": 1,
+        "th": 1,
+        "dialog": 0
+      },
+      "event_property_assignments": 11,
+      "state_signals": {
+        "disabled": 7,
+        "hidden": 0,
+        "aria": 2
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/releases.html",
+      "html_sha": "7de76f1ace98838a9847930ae4369513252855bc",
+      "primary_script": "aidexa_people/static/releases.js",
+      "js_sha": "bf7dbc3228ae9defdcb90f1196b08d3195a028e2",
+      "html": {
+        "button": 2,
+        "form": 0,
+        "field": 0,
+        "table": 1,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 0,
+        "card": 3
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "back",
+        "refresh",
+        "new"
+      ],
+      "referenced_ids": [
+        "refresh",
+        "new"
+      ],
+      "unmatched_ids": [
+        "back"
+      ],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 8,
+        "form": 1,
+        "input": 1,
+        "select": 2,
+        "textarea": 1,
+        "table": 0,
+        "tr": 1,
+        "td": 4,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 10,
+      "state_signals": {
+        "disabled": 1,
+        "hidden": 7,
+        "aria": 0
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/retention.html",
+      "html_sha": "8e06b8eb80b1c0dece07f14bb5f1abe15704e37d",
+      "primary_script": "aidexa_people/static/retention.js",
+      "js_sha": "f945dc293f17cf2eadefacf830d230e5e6705084",
+      "html": {
+        "button": 1,
+        "form": 1,
+        "field": 2,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 2,
+        "navigation": 0,
+        "card": 2
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "preview",
+        "read",
+        "unread",
+        "submit"
+      ],
+      "referenced_ids": [
+        "preview",
+        "read",
+        "unread",
+        "submit"
+      ],
+      "unmatched_ids": [],
+      "events": 0,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 0,
+        "form": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 0,
+        "td": 0,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 1,
+      "state_signals": {
+        "disabled": 3,
+        "hidden": 0,
+        "aria": 0
+      },
+      "runtime": "not_verified"
+    },
+    {
+      "screen": "aidexa_people/static/self-leave.html",
+      "html_sha": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "primary_script": "aidexa_people/static/self-leave.js",
+      "js_sha": "a6c6cd79f2e69fa9c474dcb769417bf11fa90f47",
+      "html": {
+        "button": 2,
+        "form": 1,
+        "field": 3,
+        "table": 1,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 1,
+        "navigation": 0,
+        "card": 2
+      },
+      "js_literal": {
+        "button": 0,
+        "form": 0,
+        "field": 0,
+        "table": 0,
+        "filter": 0,
+        "pagination": 0,
+        "chart": 0,
+        "dialog": 0,
+        "notice": 0,
+        "navigation": 0,
+        "card": 0
+      },
+      "control_ids": [
+        "requestForm",
+        "start",
+        "end",
+        "days",
+        "send",
+        "refresh"
+      ],
+      "referenced_ids": [
+        "requestForm",
+        "start",
+        "end",
+        "days",
+        "send",
+        "refresh"
+      ],
+      "unmatched_ids": [],
+      "events": 2,
+      "fetch": 1,
+      "dom_factory_signals": {
+        "button": 1,
+        "form": 0,
+        "input": 0,
+        "select": 0,
+        "textarea": 0,
+        "table": 0,
+        "tr": 2,
+        "td": 3,
+        "th": 0,
+        "dialog": 0
+      },
+      "event_property_assignments": 2,
+      "state_signals": {
+        "disabled": 1,
+        "hidden": 0,
+        "aria": 0
+      },
+      "runtime": "not_verified"
+    }
+  ]
+}

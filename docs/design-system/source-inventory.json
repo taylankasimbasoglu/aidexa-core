@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "source_commit": "5d64e0e8e5ef1b276ee31c4aaba02e9f7480c7f2",
+  "scope": "Static HTML references and repository tree only; not runtime coverage",
+  "tree_entries": 561,
+  "tree_truncated": false,
+  "counts": {
+    "html_screens": 15,
+    "ui_kit_css_and_js": 13,
+    "searchable_select_script": 11,
+    "portal_svg_files": 73
+  },
+  "screens": [
+    {
+      "path": "aidexa_people/static/calendar.html",
+      "blob_sha": "e9ca35a8056926259854e2e5fe41ea0f8f95e81e",
+      "stylesheets": [
+        "/panel/people-v1/ui/management.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/calendar.js",
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/city.html",
+      "blob_sha": "02444e6aba70b5b9544bbb70afc3b2b70e530862",
+      "stylesheets": [
+        "/panel/people-v1/ui/management.css",
+        "/panel/people-v1/ui/city.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/city.js",
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/content.html",
+      "blob_sha": "524b03c4e2fb5f1d5e61ae791bcd41326fb0f51d",
+      "stylesheets": [
+        "/panel/people-v1/ui/management.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/content.js",
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/development.html",
+      "blob_sha": "ba8cc3e9b06386002d245dd6f7d6dc295d9d7140",
+      "stylesheets": [
+        "/panel/people-v1/self-assets/development.css",
+        "/panel/people-v1/self-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/self-assets/development.js",
+        "/panel/people-v1/self-assets/field-help-texts.js",
+        "/panel/people-v1/self-assets/ui-kit.js",
+        "/panel/people-v1/self-assets/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/feedback.html",
+      "blob_sha": "b8d95566b87b44a0201365eabc3cdce33dad1113",
+      "stylesheets": [
+        "/panel/people-v1/self-assets/development.css",
+        "/panel/people-v1/self-assets/feedback.css",
+        "/panel/people-v1/self-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/self-assets/feedback.js",
+        "/panel/people-v1/self-assets/field-help-texts.js",
+        "/panel/people-v1/self-assets/ui-kit.js",
+        "/panel/people-v1/self-assets/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/live-home.html",
+      "blob_sha": "655bb908afaa270e3297466058e7fffbbd39ca6c",
+      "stylesheets": [
+        "/panel/people-v1/home-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/home-assets/field-help-texts.js",
+        "/panel/people-v1/home-assets/ui-kit.js",
+        "/panel/people-v1/home-assets/update-notice.js",
+        "/panel/people-v1/home-assets/live-home.js"
+      ],
+      "embedded_style": true,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/management.html",
+      "blob_sha": "65ad46ee79df61067f4a6b7198a8a3c099ab1946",
+      "stylesheets": [
+        "/panel/people-v1/ui/management.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/management.js",
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/releases.html",
+      "blob_sha": "7de76f1ace98838a9847930ae4369513252855bc",
+      "stylesheets": [
+        "/panel/people-v1/self-assets/releases.css",
+        "/panel/people-v1/self-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/self-assets/releases.js",
+        "/panel/people-v1/self-assets/field-help-texts.js",
+        "/panel/people-v1/self-assets/ui-kit.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/retention.html",
+      "blob_sha": "8e06b8eb80b1c0dece07f14bb5f1abe15704e37d",
+      "stylesheets": [
+        "/panel/people-v1/ui/management.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/retention.js",
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/self-leave.html",
+      "blob_sha": "8aaaa41e8f77ad0c7a25c4c21d02a7686951f0e5",
+      "stylesheets": [
+        "/panel/people-v1/self-assets/self-leave.css",
+        "/panel/people-v1/self-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/self-assets/self-leave.js",
+        "/panel/people-v1/self-assets/field-help-texts.js",
+        "/panel/people-v1/self-assets/ui-kit.js",
+        "/panel/people-v1/self-assets/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/support.html",
+      "blob_sha": "14340bf74859817e26760af129b84a02b79ab394",
+      "stylesheets": [
+        "/panel/people-v1/self-assets/development.css",
+        "/panel/people-v1/self-assets/support.css",
+        "/panel/people-v1/self-assets/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/self-assets/support.js",
+        "/panel/people-v1/self-assets/field-help-texts.js",
+        "/panel/people-v1/self-assets/ui-kit.js",
+        "/panel/people-v1/self-assets/searchable-select.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "aidexa_people/static/training.html",
+      "blob_sha": "f050eb1ebd85883927ba8927c7789a18b5e59898",
+      "stylesheets": [
+        "/panel/people-v1/ui/training.css",
+        "/panel/people-v1/ui/ui-kit.css"
+      ],
+      "scripts": [
+        "/panel/people-v1/ui/field-help-texts.js",
+        "/panel/people-v1/ui/ui-kit.js",
+        "/panel/people-v1/ui/searchable-select.js",
+        "/panel/people-v1/ui/training.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "portal/admin.html",
+      "blob_sha": "85138a9b0b61c346644870897732168a1e624608",
+      "stylesheets": [
+        "/portal-v127/ui.css",
+        "/portal-admin-v128/admin.css",
+        "/portal-admin-v128/ui-kit.css"
+      ],
+      "scripts": [
+        "/portal-admin-v128/field-help-texts.js",
+        "/portal-admin-v128/ui-kit.js",
+        "/portal-admin-v128/searchable-select.js",
+        "/portal-admin-v128/admin.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "portal/index.html",
+      "blob_sha": "85488d76a2b910985a1bea1972746cd90e7ebf45",
+      "stylesheets": [
+        "/portal-v127/vendor/bootstrap.min.css",
+        "/portal-v127/v10.css"
+      ],
+      "scripts": [
+        "/portal-v127/vendor/bootstrap.bundle.min.js",
+        "/portal-v127/portal.js"
+      ],
+      "embedded_style": false,
+      "embedded_script": false
+    },
+    {
+      "path": "portal/portal.html",
+      "blob_sha": "6f12da5da670c98884a8e5d5cfcf0f69fef0b379",
+      "stylesheets": [
+        "/portal.css"
+      ],
+      "scripts": [],
+      "embedded_style": false,
+      "embedded_script": false
+    }
+  ],
+  "svg_assets": [
+    {
+      "path": "portal/assets/alarm.svg",
+      "blob_sha": "dc11248ccd7afe0532ca44d8bc4fb5d366c3a660"
+    },
+    {
+      "path": "portal/assets/archive.svg",
+      "blob_sha": "21c05bfb6617604714ca16ac8f00e38494fd0e25"
+    },
+    {
+      "path": "portal/assets/badge.svg",
+      "blob_sha": "37178917a692f758b6bd3c511497ae5d293e0471"
+    },
+    {
+      "path": "portal/assets/bank.svg",
+      "blob_sha": "d05335ae79cbe43e13f0a7dac51aba1519f82c9d"
+    },
+    {
+      "path": "portal/assets/book.svg",
+      "blob_sha": "c9198129d9e08496ec324fe797b005215192584a"
+    },
+    {
+      "path": "portal/assets/box.svg",
+      "blob_sha": "792b66eba542bc49730fec110d872e62c1f3dec3"
+    },
+    {
+      "path": "portal/assets/building.svg",
+      "blob_sha": "7235898b0743f3bd4abdf4f0649151911d831eb0"
+    },
+    {
+      "path": "portal/assets/calendar.svg",
+      "blob_sha": "21b78f480328db788b85c5bdb6b093ca1054eb35"
+    },
+    {
+      "path": "portal/assets/cap.svg",
+      "blob_sha": "a64e5b909b4cf79ff3e3825823154ea074ce0b70"
+    },
+    {
+      "path": "portal/assets/car.svg",
+      "blob_sha": "f16e82d4112d8544d9f9da937ed4f7413d0dbf87"
+    },
+    {
+      "path": "portal/assets/chart.svg",
+      "blob_sha": "3b56a9e8e4da23729ae9d3746b364a2b7a4b03d5"
+    },
+    {
+      "path": "portal/assets/chat.svg",
+      "blob_sha": "c3146470fa45275fea3fa151eed03f256cb37188"
+    },
+    {
+      "path": "portal/assets/clipboard.svg",
+      "blob_sha": "4df751691920bfad757bcf05fe33f8bc0550a8a0"
+    },
+    {
+      "path": "portal/assets/coins.svg",
+      "blob_sha": "a14e5d78cce22bcd99e486bee4e69e46cd7b6c3d"
+    },
+    {
+      "path": "portal/assets/desk.svg",
+      "blob_sha": "f04d99cca1f8abb30f65c7307c51e221cbde82fd"
+    },
+    {
+      "path": "portal/assets/doc.svg",
+      "blob_sha": "e264c298d9252da82f9cb7b7c23808b2a6f79725"
+    },
+    {
+      "path": "portal/assets/files.svg",
+      "blob_sha": "f564f3dfab99e92e6c85944fef8ad28a0bc4404a"
+    },
+    {
+      "path": "portal/assets/folder.svg",
+      "blob_sha": "de67d23503306bb5238e77ad78e7554c621aa140"
+    },
+    {
+      "path": "portal/assets/gift.svg",
+      "blob_sha": "c193a70efeb8d2a3932d8d4caee6aa0770aacc59"
+    },
+    {
+      "path": "portal/assets/globe.svg",
+      "blob_sha": "6fa3599d74d31c28e9b6d81ab7334954175c9b9d"
+    },
+    {
+      "path": "portal/assets/heart.svg",
+      "blob_sha": "19f0cb7f423c3412880df0a5f5111a3d2f397fd6"
+    },
+    {
+      "path": "portal/assets/helmet.svg",
+      "blob_sha": "cfbca0c32291d2f49f31dadb37bf8404b11a1ac7"
+    },
+    {
+      "path": "portal/assets/house.svg",
+      "blob_sha": "0102bbd9e73295ac76fa43e47a8947a158f5d383"
+    },
+    {
+      "path": "portal/assets/icon-afet-acil-durum-ve-saglik-operasyonlari.svg",
+      "blob_sha": "dc11248ccd7afe0532ca44d8bc4fb5d366c3a660"
+    },
+    {
+      "path": "portal/assets/icon-afet.svg",
+      "blob_sha": "b13702cc59692141737cfb7ae32165e239fc1fdf"
+    },
+    {
+      "path": "portal/assets/icon-akademi.svg",
+      "blob_sha": "678d11fb2dcf6f21942b8501e26c029f65697d92"
+    },
+    {
+      "path": "portal/assets/icon-arsiv.svg",
+      "blob_sha": "21c05bfb6617604714ca16ac8f00e38494fd0e25"
+    },
+    {
+      "path": "portal/assets/icon-belge-kocan.svg",
+      "blob_sha": "e264c298d9252da82f9cb7b7c23808b2a6f79725"
+    },
+    {
+      "path": "portal/assets/icon-demirbas.svg",
+      "blob_sha": "f04d99cca1f8abb30f65c7307c51e221cbde82fd"
+    },
+    {
+      "path": "portal/assets/icon-dokumantasyon.svg",
+      "blob_sha": "c9198129d9e08496ec324fe797b005215192584a"
+    },
+    {
+      "path": "portal/assets/icon-egitim-arastirma.svg",
+      "blob_sha": "0892688f2baa54a95b43bccae7d0b73ff1118731"
+    },
+    {
+      "path": "portal/assets/icon-egitim-ve-kurumsal-yetkinlik-gelistirme.svg",
+      "blob_sha": "a64e5b909b4cf79ff3e3825823154ea074ce0b70"
+    },
+    {
+      "path": "portal/assets/icon-fatura.svg",
+      "blob_sha": "d0f5d7773a30a5a61f39ade65c839e0be4a8e283"
+    },
+    {
+      "path": "portal/assets/icon-filo.svg",
+      "blob_sha": "f16e82d4112d8544d9f9da937ed4f7413d0dbf87"
+    },
+    {
+      "path": "portal/assets/icon-giyim-performans.svg",
+      "blob_sha": "3b56a9e8e4da23729ae9d3746b364a2b7a4b03d5"
+    },
+    {
+      "path": "portal/assets/icon-giyim-yardimi-ve-magaza-operasyonlari.svg",
+      "blob_sha": "b4901f196de70e593cc304b2e330201954f66b9f"
+    },
+    {
+      "path": "portal/assets/icon-giyim-yardimi.svg",
+      "blob_sha": "04570719e9757930260219e65bbe7fb3afca6b62"
+    },
+    {
+      "path": "portal/assets/icon-hane-analiz.svg",
+      "blob_sha": "0102bbd9e73295ac76fa43e47a8947a158f5d383"
+    },
+    {
+      "path": "portal/assets/icon-hibe-arastirma.svg",
+      "blob_sha": "c4b93f2328e380f451faa904d5cb495728af6c1a"
+    },
+    {
+      "path": "portal/assets/icon-idari-isler-ve-kurumsal-varlik-yonetimi.svg",
+      "blob_sha": "d05335ae79cbe43e13f0a7dac51aba1519f82c9d"
+    },
+    {
+      "path": "portal/assets/icon-isg.svg",
+      "blob_sha": "cfbca0c32291d2f49f31dadb37bf8404b11a1ac7"
+    },
+    {
+      "path": "portal/assets/icon-kalite.svg",
+      "blob_sha": "37178917a692f758b6bd3c511497ae5d293e0471"
+    },
+    {
+      "path": "portal/assets/icon-karar-destek.svg",
+      "blob_sha": "662c6963a232ac9ef9c6296914332f46b249dc84"
+    },
+    {
+      "path": "portal/assets/icon-kumbara.svg",
+      "blob_sha": "9c46823efcffbe185a9ff26099806a2d3564b2df"
+    },
+    {
+      "path": "portal/assets/icon-kuresel-arastirma-ve-kaynak-gelistirme.svg",
+      "blob_sha": "6fa3599d74d31c28e9b6d81ab7334954175c9b9d"
+    },
+    {
+      "path": "portal/assets/icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi.svg",
+      "blob_sha": "f564f3dfab99e92e6c85944fef8ad28a0bc4404a"
+    },
+    {
+      "path": "portal/assets/icon-kurumsal-uyum-kalite-ve-denetim.svg",
+      "blob_sha": "72c3480d61b3ff9cd06c1073d43462511afbf03d"
+    },
+    {
+      "path": "portal/assets/icon-kvkk.svg",
+      "blob_sha": "e833f33013b7b588a612eafbe62ed74e036cf8ae"
+    },
+    {
+      "path": "portal/assets/icon-magaza-randevu.svg",
+      "blob_sha": "2e3c160ed336460d8083c10e529262b9448340b9"
+    },
+    {
+      "path": "portal/assets/icon-mali-isler-bagis-ve-finansal-kontrol.svg",
+      "blob_sha": "a14e5d78cce22bcd99e486bee4e69e46cd7b6c3d"
+    },
+    {
+      "path": "portal/assets/icon-memnuniyet.svg",
+      "blob_sha": "c3146470fa45275fea3fa151eed03f256cb37188"
+    },
+    {
+      "path": "portal/assets/icon-nakdi-yardim.svg",
+      "blob_sha": "2d78d1c534843096fb126044474e10cdefa1a1fc"
+    },
+    {
+      "path": "portal/assets/icon-periyodik-yardim.svg",
+      "blob_sha": "21b78f480328db788b85c5bdb6b093ca1054eb35"
+    },
+    {
+      "path": "portal/assets/icon-proje-studyosu.svg",
+      "blob_sha": "c285e982aa8f4fd25b39347534ef9b4feb8fa4f9"
+    },
+    {
+      "path": "portal/assets/icon-proje-ve-kurumsal-gelisim.svg",
+      "blob_sha": "de67d23503306bb5238e77ad78e7554c621aa140"
+    },
+    {
+      "path": "portal/assets/icon-sartli-bagis.svg",
+      "blob_sha": "c193a70efeb8d2a3932d8d4caee6aa0770aacc59"
+    },
+    {
+      "path": "portal/assets/icon-sosyal-inceleme.svg",
+      "blob_sha": "4df751691920bfad757bcf05fe33f8bc0550a8a0"
+    },
+    {
+      "path": "portal/assets/icon-sosyal-yardim-hizmetleri.svg",
+      "blob_sha": "19f0cb7f423c3412880df0a5f5111a3d2f397fd6"
+    },
+    {
+      "path": "portal/assets/icon-talimat-teblig.svg",
+      "blob_sha": "cfdaea34609dcfa801ce8c95cc5f5fe49238e06e"
+    },
+    {
+      "path": "portal/assets/icon-tesis.svg",
+      "blob_sha": "7235898b0743f3bd4abdf4f0649151911d831eb0"
+    },
+    {
+      "path": "portal/assets/icon-uluslararasi-ogrenci.svg",
+      "blob_sha": "cf5c3674a8b8f73c1affc71e61205cff28cffc58"
+    },
+    {
+      "path": "portal/assets/icon-zimmet.svg",
+      "blob_sha": "06d854feb82fb3d6c63afa0c454b160c0a2ab1a7"
+    },
+    {
+      "path": "portal/assets/id.svg",
+      "blob_sha": "06d854feb82fb3d6c63afa0c454b160c0a2ab1a7"
+    },
+    {
+      "path": "portal/assets/layers.svg",
+      "blob_sha": "e1e58101f32285c37507e9df7099cd54a4e86443"
+    },
+    {
+      "path": "portal/assets/lock.svg",
+      "blob_sha": "e833f33013b7b588a612eafbe62ed74e036cf8ae"
+    },
+    {
+      "path": "portal/assets/measure.svg",
+      "blob_sha": "04570719e9757930260219e65bbe7fb3afca6b62"
+    },
+    {
+      "path": "portal/assets/notify.svg",
+      "blob_sha": "cfdaea34609dcfa801ce8c95cc5f5fe49238e06e"
+    },
+    {
+      "path": "portal/assets/people.svg",
+      "blob_sha": "dfe801665d602b6625324d004034a2572f8740f0"
+    },
+    {
+      "path": "portal/assets/pig.svg",
+      "blob_sha": "9c46823efcffbe185a9ff26099806a2d3564b2df"
+    },
+    {
+      "path": "portal/assets/scale.svg",
+      "blob_sha": "662c6963a232ac9ef9c6296914332f46b249dc84"
+    },
+    {
+      "path": "portal/assets/shield.svg",
+      "blob_sha": "72c3480d61b3ff9cd06c1073d43462511afbf03d"
+    },
+    {
+      "path": "portal/assets/shirt.svg",
+      "blob_sha": "b4901f196de70e593cc304b2e330201954f66b9f"
+    },
+    {
+      "path": "portal/assets/wallet.svg",
+      "blob_sha": "2d78d1c534843096fb126044474e10cdefa1a1fc"
+    }
+  ],
+  "css_files": [
+    "aidexa_people/static/city.css",
+    "aidexa_people/static/development.css",
+    "aidexa_people/static/feedback.css",
+    "aidexa_people/static/management.css",
+    "aidexa_people/static/releases.css",
+    "aidexa_people/static/self-leave.css",
+    "aidexa_people/static/support.css",
+    "aidexa_people/static/training.css",
+    "aidexa_people/static/ui-kit.css",
+    "aidexa_people/static/update-notice.css",
+    "portal/admin.css",
+    "portal/portal.css",
+    "portal/ui.css",
+    "portal/v10.css",
+    "ui/workspace.css"
+  ],
+  "protected_references": [
+    "reference/AIDEXA-Benim-Sayfam-V8.html",
+    "reference/SHA256SUMS.txt",
+    "reference/work-template.html",
+    "ui/AIDEXA-V10-Logo-Birlesik-Prototip.html",
+    "ui/AIDEXA-V10-Logo-Calisma-Sayfam.html",
+    "ui/Benim-Sayfam-V8-original.html",
+    "ui/assets/logo.png",
+    "ui/work-template.html",
+    "ui/workspace.css",
+    "ui/workspace.html"
+  ],
+  "browser_test_files": [
+    "tests/portal_v10_fixture.py",
+    "tests/test_calendar_inbox_browser.py",
+    "tests/test_city_browser.py",
+    "tests/test_content_admin_browser.py",
+    "tests/test_content_browser.py",
+    "tests/test_development_browser.py",
+    "tests/test_feedback_browser.py",
+    "tests/test_field_help_coverage_browser.py",
+    "tests/test_live_home_browser.py",
+    "tests/test_live_home_help_browser.py",
+    "tests/test_live_home_logout_browser.py",
+    "tests/test_people_user_picker_browser.py",
+    "tests/test_person_cascade_titles_browser.py",
+    "tests/test_portal_admin_ui_browser.py",
+    "tests/test_portal_denied_page.py",
+    "tests/test_portal_dockerfile.py",
+    "tests/test_portal_envconfig.py",
+    "tests/test_portal_logout.py",
+    "tests/test_portal_logout_browser.py",
+    "tests/test_portal_no_roles.py",
+    "tests/test_portal_people_mount.py",
+    "tests/test_portal_referrer_policy.py",
+    "tests/test_portal_token_refresh.py",
+    "tests/test_portal_v10_browser.py",
+    "tests/test_portal_v10_shell.py",
+    "tests/test_registry_no_browser.py",
+    "tests/test_releases_browser.py",
+    "tests/test_searchable_select_browser.py",
+    "tests/test_self_leave_ui.py",
+    "tests/test_social_admin_browser.py",
+    "tests/test_social_browser.py",
+    "tests/test_support_browser.py",
+    "tests/test_training_browser.py",
+    "tests/test_ui_standard_browser.py",
+    "tests/test_unit_types_browser.py"
+  ],
+  "limitations": [
+    "Asset reference does not prove initialization, usage or runtime accessibility.",
+    "Inline style detection is lexical and not a CSP audit.",
+    "SVG blob SHA is Git identity, not license, visual uniqueness or SHA-256.",
+    "Catalog taxonomy and all deployed screens require reconciliation with OPS inventory.",
+    "No tests were executed by generating this inventory."
+  ]
+}

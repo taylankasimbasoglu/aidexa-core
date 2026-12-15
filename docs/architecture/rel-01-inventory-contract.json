@@ -1,0 +1,109 @@
+{
+  "contract_version": "0.1",
+  "purpose": "OPS-01 sonucundan REL-01 için redakte edilmiş envanter sözleşmesi; canlı işlem yetkisi değildir",
+  "source_commit": "5d64e0e8e5ef1b276ee31c4aaba02e9f7480c7f2",
+  "evidence_statuses": [
+    "verified",
+    "partial",
+    "not_found",
+    "inaccessible",
+    "not_checked"
+  ],
+  "requirements": [
+    {
+      "key": "source_identity",
+      "fields": [
+        "repository",
+        "full_commit",
+        "branch",
+        "working_tree_clean",
+        "observed_at_utc"
+      ]
+    },
+    {
+      "key": "runtime_identity",
+      "fields": [
+        "environment",
+        "component",
+        "full_commit",
+        "artifact_digest_or_image_id",
+        "observed_at_utc"
+      ]
+    },
+    {
+      "key": "deployment",
+      "fields": [
+        "environment",
+        "timer_installed",
+        "timer_active",
+        "deployment_owner_role",
+        "approved_path_exists"
+      ]
+    },
+    {
+      "key": "isolation",
+      "fields": [
+        "database_isolated",
+        "identity_isolated",
+        "network_isolated",
+        "storage_isolated",
+        "shared_dependencies_reviewed"
+      ]
+    },
+    {
+      "key": "security",
+      "fields": [
+        "mfa_verified",
+        "service_role_restricted",
+        "secret_storage_verified"
+      ]
+    },
+    {
+      "key": "recovery",
+      "fields": [
+        "backup_verified",
+        "restore_verified",
+        "schema_compatibility_verified"
+      ]
+    },
+    {
+      "key": "test_retirement",
+      "fields": [
+        "test_account_count",
+        "test_accounts_classified",
+        "shared_resource_dependencies_reviewed",
+        "retirement_approval_exists"
+      ]
+    },
+    {
+      "key": "acceptance",
+      "fields": [
+        "test_evidence_commit",
+        "test_evidence_artifact",
+        "critical_failed_count",
+        "critical_skipped_count",
+        "health_verified"
+      ]
+    }
+  ],
+  "each_requirement_evidence": [
+    "status",
+    "observed_at_utc",
+    "sanitized_evidence_reference"
+  ],
+  "forbidden": [
+    "credential values",
+    "DSN",
+    "tokens",
+    "SSH keys and paths",
+    "personal and health records",
+    "raw environment or inspect outputs",
+    "test account IDs or names in GitHub"
+  ],
+  "rules": [
+    "Unknown values remain null with not_checked or inaccessible status; no invented defaults.",
+    "A tag or short SHA is not immutable artifact evidence.",
+    "Do not claim a runtime verified from static source only.",
+    "Do not authorize deployment or deletion based on this report."
+  ]
+}

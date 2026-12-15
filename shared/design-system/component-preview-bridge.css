@@ -1,0 +1,49 @@
+/* DS-02: opt-in synthetic preview only. Load after existing CSS and factory tokens. */
+[data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"] {
+  --ui-blue: var(--aidx-button-primary, #3e6fa9);
+  --ui-blue-hover: var(--aidx-button-primary-hover, #345d8f);
+  --ui-line: var(--aidx-border, #cbd4de);
+  --ui-text: var(--aidx-text, #34475d);
+  --ui-focus: var(--aidx-focus, #8ab4ec);
+}
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ui-btn.btn-add,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) a.ui-btn.btn-add,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ui-btn.btn-add:hover:not(:disabled),
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) a.ui-btn.btn-add:hover,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ui-btn.btn-add .ui-ico,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) a.ui-btn.btn-add .ui-ico,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.fh-btn:hover,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.fh-btn[aria-expanded=true],
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ss-addok {
+  color: var(--aidx-button-primary-text, #fff);
+}
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) .ui-ico {
+  width: var(--aidx-icon-width, 16px);
+  height: var(--aidx-icon-height, 16px);
+  stroke-width: var(--aidx-icon-stroke-width, 2);
+}
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ui-btn,
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) a.ui-btn {
+  gap: var(--aidx-button-gap, 7px);
+}
+:where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) .ui-back {
+  border-radius: var(--aidx-back-radius, 8px);
+  padding: var(--aidx-back-padding, 8px 12px);
+}
+:root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"] {
+  background: var(--aidx-page-bg, #f3f5f7);
+  color: var(--aidx-text, #34475d);
+  font-family: var(--aidx-font, system-ui,-apple-system,sans-serif);
+  font-size: var(--aidx-font-size, 14px);
+}
+:where(:root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"]) .card {
+  border-radius: var(--aidx-card-radius, 14px);
+  padding: var(--aidx-card-padding, 20px);
+  box-shadow: var(--aidx-card-shadow, 0 4px 14px #34475d09);
+}
+:where(:root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"]) input,
+:where(:root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"]) select,
+:where(:root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"]) textarea {
+  border-radius: var(--aidx-input-radius, 7px);
+}
+/* Table, notification, motion, state rules and JS remain in their original sources. */

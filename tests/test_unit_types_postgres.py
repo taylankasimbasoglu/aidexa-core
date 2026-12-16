@@ -18,7 +18,7 @@ class UnitTypesPostgres(unittest.TestCase):
         self.assertEqual([t['name'] for t in self.s.list_unit_types() if t['name'] in dict(SEED)][:10], [n for n, _ in SEED])
         units = {u['code']: u for u in self.s.list_units()}; by_id = {u['id']: u for u in units.values()}
         for code in 'YK SBK RDK 0034 STB KGID BIM KIM PEM UID UFM YAD YHM LDM YHD IKM MIFM IDM'.split(): self.assertIn(code, units, code)
-        for code in 'OKM DAN IIM UPFM AKEM AKM KGM BTM IKY'.split(): self.assertNotIn(code, units, code)  # A-82 (036): prototipte olmayan birimler silindi
+        for code in 'OKM DAN IIM UPFM AKEM IKY'.split(): self.assertNotIn(code, units, code)  # A-82 (036): silinen 6 birim; AKM, KGM, BTM 038 ile geri eklendi
         parent = lambda c: by_id[units[c]['parent_id']]['code'] if units[c]['parent_id'] else None
         self.assertIsNone(parent('YK')); self.assertEqual(parent('0034'), 'YK'); self.assertEqual(parent('IKM'), 'YHD'); self.assertEqual(parent('UFM'), 'UID')
         self.assertEqual((units['0034']['name'], units['0034']['unit_type']['name']), ('Genel Müdürlük', 'Genel Müdürlük'))

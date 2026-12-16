@@ -1,4 +1,4 @@
-"""A-73..A-82 opt-in kabul (036): gercek PostgreSQL, yalniz tek kullanimlik test veritabani; tum migration'lar gerekir.
+"""A-73..A-82 opt-in kabul (036, 037): gercek PostgreSQL, yalniz tek kullanimlik test veritabani; tum migration'lar gerekir.
 Organizasyon yapisi onaylanan prototiple ayni: birimler, ust birimler, yonetici unvanlari, kadro unvanlari ve kardes sirasi."""
 import os, unittest
 from aidexa_people.db import Store
@@ -21,7 +21,7 @@ TREE = {  # kod: (ad, ust kod, yonetici unvani)
     'YAD': ('Yardım ve Afet Direktörlüğü', '0034', None),
     'YHM': ('Yardım Hizmetleri Müdürlüğü', 'YAD', 'Yardım Hizmetleri Müdürü'),
     'LDM': ('Lojistik ve Dağıtım Müdürlüğü', 'YAD', 'Lojistik ve Dağıtım Müdürü'),
-    'ASEVI': ('Esenler Aşevi', 'YAD', 'İşletme Müdürü'),
+    'GIYIM': ('Esenler Giyim Mağazası', 'YAD', 'Mağaza Sorumlusu'),
     'UID': ('Uluslararası İlişkiler Direktörlüğü', '0034', 'Uluslararası İlişkiler Direktörü'),
     'UFM': ('Uluslararası Faaliyetler / İlişkiler Müdürlüğü', 'UID', 'Uluslararası Faaliyetler / İlişkiler Müdürü'),
     'STB': ('Temsilcilikler', '0034', None),
@@ -57,7 +57,7 @@ class OrgYapisiPostgres(unittest.TestCase):
         self.assertEqual(kids('YK'), ['SBK', '0034', 'RDK'])
         self.assertEqual(kids('0034'), ['YHD', 'KGID', 'YAD', 'UID', 'STB'])
         self.assertEqual(kids('YHD'), ['IKM', 'IDM', 'MIFM'])
-        self.assertEqual(kids('YAD'), ['YHM', 'LDM', 'ASEVI'])
+        self.assertEqual(kids('YAD'), ['YHM', 'LDM', 'GIYIM'])
 
     def test_staff_titles(self):
         names = lambda code: [t['name'] for t in self.units[code]['titles']]
@@ -72,6 +72,19 @@ class OrgYapisiPostgres(unittest.TestCase):
             if t.endswith(' Uzman Yardımcısı'):
                 base = t[:-len(' Uzman Yardımcısı')]
                 self.assertIn('Grafik Tasarım Uzmanı' if base == 'Grafik' else base + ' Uzmanı', every, t)
+
+    def test_a75_giyim_magazasi_and_037_idempotent(self):
+        self.assertNotIn('ASEVI', self.units)
+        self.assertEqual(self.units['GIYIM']['titles'], [])  # unvan birim basi (manager_title); kadro unvani yok
+        import psycopg
+        sql = open(os.path.join(os.path.dirname(__file__), '..', 'migrations', '037_esenler_giyim_magazasi.sql'), encoding='utf-8').read()
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_TEST_DSN']) as c:
+            before = c.execute("SELECT id,version FROM aidexa_people.units WHERE code='GIYIM'").fetchall()
+            c.execute(sql)  # ikinci uygulama: hata yok, cift kayit yok, satir degismez
+            after = c.execute("SELECT id,version FROM aidexa_people.units WHERE code='GIYIM'").fetchall()
+            n = c.execute("SELECT count(*) FROM aidexa_people.units WHERE code IN ('ASEVI','GIYIM')").fetchone()[0]
+            c.rollback()
+        self.assertEqual(before, after); self.assertEqual(len(after), 1); self.assertEqual(n, 1)
 
 
 if __name__ == '__main__':

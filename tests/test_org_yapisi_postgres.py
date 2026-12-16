@@ -99,7 +99,8 @@ class OrgYapisiPostgres(unittest.TestCase):
             self.assertEqual(self.units[code]['city_code'], 'istanbul', code)
         sql = open(os.path.join(os.path.dirname(__file__), '..', 'migrations', '038_a82_uc_mudurluk.sql'), encoding='utf-8').read()
         q = "SELECT code,id,version,sort_order FROM aidexa_people.units WHERE code IN ('AKM','KGM','BTM') ORDER BY code"
-        with psycopg.connect(os.environ['AIDEXA_PEOPLE_TEST_DSN']) as c:
+        # 038 unit_titles'a yazar; calisma rolunun bu tabloda yalniz SELECT yetkisi var -> migration (owner) DSN'i kullanilir.
+        with psycopg.connect(os.environ.get('AIDEXA_PEOPLE_MIGRATION_DSN') or os.environ['AIDEXA_PEOPLE_TEST_DSN']) as c:
             before = c.execute(q).fetchall(); rev = c.execute('SELECT revision FROM aidexa_people.org_revision WHERE id=1').fetchone()
             nt = c.execute("SELECT count(*) FROM aidexa_people.unit_titles ut JOIN aidexa_people.units u ON u.id=ut.unit_id WHERE u.code IN ('AKM','KGM','BTM')").fetchone()
             c.execute(sql)  # ikinci uygulama: hata yok, cift kayit yok, satir/surum/revizyon degismez

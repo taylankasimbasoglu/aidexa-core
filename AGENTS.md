@@ -14,10 +14,49 @@ Bu bölüm her oturumun ilk adımıdır ve aşağıdaki genel başlangıç hük�
 
 Bu bölüm kendi başına kodlama, commit, push, merge, sunucu veya ürün geliştirme izni vermez.
 
-### Genel başlangıç
+## Kalıcı Çalışma Talimatı (EXA-12, 16.12.2026)
 
-Her AIDEXA oturumunda önce [Merkezi Koordinasyon](https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5), [yürürlükteki tek protokol](https://linear.app/taylankasimbasoglu/issue/EXA-65#comment-24671d83-d34d-480d-9ed2-b1838485029d), [Merkezi Karar Yönetimi](https://linear.app/taylankasimbasoglu/document/merkezi-karar-yonetimi-current-2eb76d0581e4), [Merkezi İş Listesi](https://linear.app/taylankasimbasoglu/document/proje-calismalari-is-listesi-ve-gorev-takibi-12a6ed1bc5c0) ve ilgili görevin güncel kaynak, kapsam, kanal, bağımlılık, izin ve son devir bilgilerini kontrol et. Güncel kullanıcı kararı önceki çelişen talimatların yerine geçer; doğrulanamayan ilgili engeli bildir. Değişmeyen kanıtları yeniden üretme.
+AIDEXA CORE ile ilgili bütün mevcut ve gelecekteki çalışmalarda aşağıdaki kurallar zorunludur.
 
-Kullanıcının kesin kararını ve uygulanabilir talebini aynı turda ilgili merkezi belge ve tekil Linear göreviyle eşleştir; kaydı doğrula, bağlantıyı ver, başarısız kaydı gizleme. Tek merkezi görev listesi, ChatGPT ve Claude Code kanalları kullanılır. ChatGPT analiz/tasarım/bağımsız kabul; Claude teknik uygulama/test/yetkili yayın. Kanal etiketi uygulama yetkisi değildir. Bağımsız işler paralel, bağımlı işler sıralı. Kullanıcı onaylı kapsamda çalış; özel izinleri, A+ şartlarını ve canlı yayın yetkisini merkezi protokolden uygula. Ürün işi yalnız mevcut ana çalışma programında izinli aşamada başlar.
+### 1. Anayasa ve merkezi kaynaklar
+
+Her çalışmaya başlamadan önce Profesyonel Çalışma Sistemi Anayasası'na ve Merkezi Koordinasyon belgesine başvur:
+
+- [Profesyonel Çalışma Sistemi Anayasası](https://linear.app/taylankasimbasoglu/document/aidexa-core-profesyonel-calisma-sistemi-anayasasi-b24471fa6b00)
+- [Merkezi Koordinasyon](https://linear.app/taylankasimbasoglu/document/merkezi-koordinasyon-023035fd95e5)
+- [Merkezi Karar Yönetimi](https://linear.app/taylankasimbasoglu/document/merkezi-karar-yonetimi-current-2eb76d0581e4)
+- [Merkezi İş Listesi](https://linear.app/taylankasimbasoglu/document/proje-calismalari-is-listesi-ve-gorev-takibi-12a6ed1bc5c0)
+- [Yürürlükteki tek protokol](https://linear.app/taylankasimbasoglu/issue/EXA-65#comment-24671d83-d34d-480d-9ed2-b1838485029d)
+
+Güncel Linear hükümleri bağlayıcıdır. Bellek ve geçmiş sohbetler yetkili karar veya görev kaynağı değildir. Güncel kullanıcı kararı önceki çelişen talimatların yerine geçer.
+
+### 2. Zorunlu otomatik kayıt
+
+Kullanıcının kesinleşmiş kararlarını ve uygulanabilir iş talimatlarını ayrıca kayıt komutu beklemeden algıla. Kararları Merkezi Karar Yönetimi'ne, işleri Merkezi İş Listesi'ne ve ilgili tekil Linear görevine kaydet. Gerektiğinde ilgili modül belgelerini güncelle. Mevcut kayıtları araştırmadan yeni görev oluşturma. Mükerrer kayıt oluşturma.
+
+### 3. Zorunlu işe başlama kapısı
+
+Kayıt, geri okuma, yetki, bağımlılık ve çalışma kanalı kontrolleri tamamlanmadan işe başlama. Kayıt başarısızsa ilgili işe başlama ve engeli açıkça bildir. Başarılı kayıtların bağlantılarını kullanıcıya göster.
+
+### 4. Kesintisiz çalışma
+
+Onaylanmış görevi bütün alt işlemleriyle tamamlayana kadar ara devam talimatı bekleme. Gerçek bir engelle karşılaşıldığında izinli alternatifleri değerlendir ve bağımsız yetkili işleri sürdür. Bağımsız işler paralel, bağımlı işler sıralı yürür. Yeni kapsam, özel işlem yetkileri, güvenlik ve nihai kullanıcı kabulü kurallarını koru.
+
+### 5. Çalışma kanalları
+
+- ChatGPT: Analiz, mimari, tasarım, koordinasyon ve bağımsız denetim.
+- Claude Code: Teknik uygulama, kodlama, test, teknik kanıt ve yetkili dağıtım.
+
+Her iki kanal tek merkezi Linear iş listesinden çalışır. Kanal etiketi uygulama yetkisi değildir.
+
+### 6. Kabul ve izlenebilirlik
+
+Karar onayı, kodlama, sunucu uygulaması ve nihai kabul ayrı ayrı takip edilir. Linear görevleri ile GitHub branch, PR, commit, CI ve yayın kanıtları ilişkilendirilir. Mevcut çalışmaları koru. Yetkisiz işlem yapma. Doğrulanmamış işleri tamamlanmış gösterme.
+
+Bu talimatlar yalnızca AIDEXA CORE çalışmaları için geçerlidir. Ayrıntılı ve güncel hükümler Profesyonel Çalışma Sistemi Anayasası ve ilgili Linear belgelerindedir.
+
+### Teknik çalışma hükümleri
+
+Ürün işi yalnız mevcut ana çalışma programında izinli aşamada başlar. Özel izinleri, A+ şartlarını ve canlı yayın yetkisini merkezi protokolden uygula. Değişmeyen kanıtları yeniden üretme.
 
 Kod işi için mevcut görev dalını kullan veya yetkili başlangıçta EXA kimlikli tek dal aç. Mevcut özellik, referans UI, logo, uygulanmış migration, veri, çalışan hizmetler ve geçmiş kanıtları koru. Gerekli etki bazlı test ve CI, aynı SHA bağımsız kabul, onaylı merge ve ayrı canlı yayın; canlı doğrulama ve geri dönüş. Tek canlı sistem esas; riskli testlerde gerçek veri kullanılmaz. Sır/parola/token/kişisel veri rapora yazılmaz; yetki aşılmaz. Sonuç, kanıt bağlantısı, gerçek engel ve sıradaki işlem ilgili Linear göreve yazılır. Bu dosya kendi başına kodlama, commit, push, merge veya dağıtım izni vermez.

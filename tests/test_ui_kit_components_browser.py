@@ -22,6 +22,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const U=window.AidexaUI,bar=document.getElementById('bar');
  for(const k of ['save','delete','cancel','approve','reject','export','refresh','filter'])bar.append(U.button(k,{onClick:async()=>{log.push(k);if(k==='save')await gate('save')}}));
  bar.append(U.button('delete',{label:'Kalıcı sil',allowed:false}));
+ bar.append(U.button('delete',{label:'Unvanı sil',confirm:{item:'Unvan'},onClick:()=>log.push('delete-title')}));
  bar.append(U.button('approve',{label:'Yetkisiz onay',allowed:false,deniedMode:'disable',onClick:()=>log.push('denied-approve')}));
  bar.append(U.button('refresh',{label:'Hatalı yenile',onClick:()=>{throw new Error('Sunucu yanıt vermedi.')}}));
  document.addEventListener('aidexa-ui-error',e=>log.push('error:'+e.detail.message));
@@ -53,8 +54,8 @@ def main():
         assert p.locator('#submit').get_attribute('class') is None   # "Kaydet" metni tek basina dugmeyi donusturmez (yalniz data-ui ile)
         # ---- eylem dugmeleri: Turkce metin, ikon, varyant renkleri ----
         bar=p.locator('#bar');names=bar.locator('button:visible').all_inner_texts()
-        assert [n.strip() for n in names]==['Kaydet','Sil','Vazgeç','Onayla','Reddet','Dışa aktar','Yenile','Filtrele','Yetkisiz onay','Hatalı yenile'],names
-        assert bar.locator('button:visible svg.ui-ico[aria-hidden=true]').count()==10
+        assert [n.strip() for n in names]==['Kaydet','Sil','Vazgeç','Onayla','Reddet','Dışa aktar','Yenile','Filtrele','Unvanı sil','Yetkisiz onay','Hatalı yenile'],names
+        assert bar.locator('button:visible svg.ui-ico[aria-hidden=true]').count()==11
         assert 'btn-secondary' in p.locator('#marked').get_attribute('class') and p.locator('#marked svg.ui-ico').count()==1
         save=bar.get_by_role('button',name='Kaydet',exact=True);delete=bar.get_by_role('button',name='Sil',exact=True)
         assert css('#bar [data-ui=save]','backgroundColor')=='rgb(62, 111, 169)' and css('#bar [data-ui=save]','color')=='rgb(255, 255, 255)'
@@ -68,8 +69,9 @@ def main():
         assert p.evaluate("log.filter(x=>x==='save').length")==1 and not save.is_disabled()
         # ---- onay penceresi: sil; Vazgec odakta, Esc iptal, odak geri doner ----
         delete.click();dlg=p.locator('dialog.ui-dialog');dlg.wait_for()
-        assert p.evaluate("document.querySelector('dialog.ui-dialog').open") and dlg.get_by_role('heading').inner_text()=='Silme onayı'
-        assert dlg.locator('.ui-dialog-body').inner_text()=='Bu kayıt silinsin mi? Bu işlem geri alınamaz.'
+        assert p.evaluate("document.querySelector('dialog.ui-dialog').open") and dlg.get_by_role('heading').inner_text()=='Kayıt silinsin mi?'
+        assert dlg.locator('.ui-dialog-body').inner_text()=='Bu işlem geri alınamaz.'   # KAR-021: soru başlık + "Bu işlem geri alınamaz."
+        assert [x.strip() for x in dlg.locator('button').all_inner_texts()]==['Vazgeç','Sil'] and dlg.get_by_role('button',name='Tamam').count()==0
         assert p.evaluate("document.activeElement.textContent.trim()")=='Vazgeç'
         assert dlg.get_attribute('aria-labelledby') and dlg.get_attribute('aria-describedby')
         p.keyboard.press('Escape');assert dlg.count()==0 and 'delete' not in p.evaluate('log')
@@ -78,8 +80,11 @@ def main():
         p.keyboard.press('Enter');dlg.wait_for();p.keyboard.press('Tab');assert p.evaluate("document.activeElement.textContent.trim()")=='Sil'
         p.keyboard.press('Enter');p.wait_for_function("log.includes('delete')");assert dlg.count()==0
         # Vazgec dugmesi iptal eder; reddet de onay ister
-        bar.get_by_role('button',name='Reddet',exact=True).click();dlg.wait_for();assert dlg.get_by_role('heading').inner_text()=='Reddetme onayı'
+        bar.get_by_role('button',name='Reddet',exact=True).click();dlg.wait_for();assert dlg.get_by_role('heading').inner_text()=='Kayıt reddedilsin mi?' and dlg.get_attribute('aria-describedby') is None
         dlg.get_by_role('button',name='Vazgeç').click();assert dlg.count()==0 and 'reject' not in p.evaluate('log')
+        # oge adli silme basligi: "[Oge] silinsin mi?"
+        bar.get_by_role('button',name='Unvanı sil').click();dlg.wait_for();assert dlg.get_by_role('heading').inner_text()=='Unvan silinsin mi?'
+        assert [x.strip() for x in dlg.locator('button').all_inner_texts()]==['Vazgeç','Unvanı sil'];dlg.get_by_role('button',name='Unvanı sil').click();p.wait_for_function("log.includes('delete-title')")
         # onay gerektirmeyen eylemler dogrudan calisir
         for n in ['Vazgeç','Onayla','Dışa aktar','Yenile','Filtrele']:bar.get_by_role('button',name=n,exact=True).click()
         p.wait_for_function("['cancel','approve','export','refresh','filter'].every(k=>log.includes(k))")
@@ -109,7 +114,7 @@ def main():
         p.evaluate("AidexaUI.state(document.getElementById('st'),'empty',{region:document.getElementById('region')})")
         assert st.inner_text()=='Kayıt bulunamadı.' and p.locator('#region').get_attribute('aria-busy') is None and st.get_attribute('data-ui-state')=='empty'
         p.evaluate("AidexaUI.state(document.getElementById('st'),'error',{onRetry:()=>log.push('retry')})")
-        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı.') and css('#st','color')=='rgb(155, 67, 85)'
+        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') and css('#st','color')=='rgb(155, 67, 85)'
         st.get_by_role('button',name='Tekrar dene').click();p.wait_for_function("log.includes('retry')")
         p.evaluate("AidexaUI.state(document.getElementById('st'),'clear')");assert st.inner_text()=='' and st.get_attribute('data-ui-state') is None
         # ---- sayfalama ----

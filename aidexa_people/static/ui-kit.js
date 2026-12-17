@@ -135,18 +135,22 @@ function pageHeader(){
 
 /* ---------- DS-03 (EXA-60): ortak eylemler, çift gönderim koruması, onay, durum, sayfalama, KPI ----------
    Yalnız açıkça çağrılan veya data-ui="save|delete|cancel|approve|reject|export|refresh|filter" ile işaretlenen öğeler etkilenir.
-   İstemci tarafı yetki kontrolü yalnız arayüz kolaylığıdır; asıl yetki her zaman sunucudadır. */
+   İstemci tarafı yetki kontrolü yalnız arayüz kolaylığıdır; asıl yetki her zaman sunucudadır.
+   Metinler KAR-021 Türkçe arayüz metin standardına uyar. pending:true / PENDING listesindeki metinler için kullanıcı kararı bekleniyor
+   (geçici varsayılan; karar çıkınca yalnız bu tablolar güncellenir). */
 const ACTIONS={
  save:{label:'Kaydet',icon:'save',variant:'primary'},
- delete:{label:'Sil',icon:'trash',variant:'danger',confirm:{title:'Silme onayı',message:'Bu kayıt silinsin mi? Bu işlem geri alınamaz.',confirmText:'Sil'}},
+ delete:{label:'Sil',icon:'trash',variant:'danger',confirm:{title:'Kayıt silinsin mi?',titleFor:item=>item+' silinsin mi?',message:'Bu işlem geri alınamaz.',confirmText:'Sil'}},
  cancel:{label:'Vazgeç',icon:'close',variant:'secondary'},
- approve:{label:'Onayla',icon:'check',variant:'primary'},
- reject:{label:'Reddet',icon:'ban',variant:'danger',confirm:{title:'Reddetme onayı',message:'Bu kayıt reddedilsin mi?',confirmText:'Reddet'}},
- export:{label:'Dışa aktar',icon:'download',variant:'secondary'},
- refresh:{label:'Yenile',icon:'refresh',variant:'secondary'},
- filter:{label:'Filtrele',icon:'filter',variant:'secondary'}
+ approve:{label:'Onayla',icon:'check',variant:'primary',pending:true},
+ reject:{label:'Reddet',icon:'ban',variant:'danger',pending:true,confirm:{title:'Kayıt reddedilsin mi?',titleFor:item=>item+' reddedilsin mi?',message:'',confirmText:'Reddet'}},
+ export:{label:'Dışa aktar',icon:'download',variant:'secondary',pending:true},
+ refresh:{label:'Yenile',icon:'refresh',variant:'secondary',pending:true},
+ filter:{label:'Filtrele',icon:'filter',variant:'secondary',pending:true}
 };
-const TEXT={loading:'Yükleniyor…',empty:'Kayıt bulunamadı.',error:'İşlem tamamlanamadı.',retry:'Tekrar dene',busy:'İşleniyor…',denied:'Bu işlem için yetkiniz yok.',prev:'Önceki',next:'Sonraki',page:'Sayfa',pager:'Sayfalama',confirmTitle:'Onay',confirm:'Onayla',cancel:'Vazgeç'};
+const TEXT={loading:'Yükleniyor…',empty:'Kayıt bulunamadı.',error:'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.',retry:'Tekrar dene',busy:'İşleniyor…',denied:'Bu işlem için yetkiniz yok.',prev:'Önceki',next:'Sonraki',page:'Sayfa',pager:'Sayfalama',confirmTitle:'Onay',confirm:'Onayla',cancel:'Vazgeç'};
+// KAR-021 "karar bekliyor": bu TEXT anahtarlarının nihai cümleleri henüz onaylanmadı (mevcut ekran metinleriyle aynı geçici değerler).
+const PENDING=['loading','empty','error','retry','busy','denied','confirmTitle','confirm'];
 const running=new WeakSet();
 function isDenied(el){return !!el&&el.dataset&&el.dataset.uiDenied==='true'}
 /* Yetki: allowed=false ise öğe varsayılan olarak gizlenir; mode:'disable' ile görünür ama devre dışı kalır ve nedeni okunur. */
@@ -189,7 +193,7 @@ function dialog({title=TEXT.confirmTitle,body='',actions=[]}={}){
  return new Promise(resolve=>{
   const back=document.activeElement,d=document.createElement('dialog');d.className='ui-dialog';
   const id='ui-dlg-'+(++seq),h=document.createElement('h2');h.id=id+'-t';h.textContent=title;d.setAttribute('aria-labelledby',h.id);
-  const msg=document.createElement('div');msg.className='ui-dialog-body';msg.id=id+'-b';if(body instanceof Node)msg.append(body);else msg.textContent=String(body);d.setAttribute('aria-describedby',msg.id);
+  const msg=document.createElement('div');msg.className='ui-dialog-body';msg.id=id+'-b';if(body instanceof Node)msg.append(body);else msg.textContent=String(body??'');if(msg.textContent.trim()||msg.children.length)d.setAttribute('aria-describedby',msg.id);else msg.hidden=true;
   const bar=document.createElement('div');bar.className='ui-dialog-actions';
   let done=false;
   const finish=v=>{if(done)return;done=true;if(d.open)d.close();d.remove();if(back&&back.isConnected&&typeof back.focus==='function')back.focus();resolve(v)};
@@ -218,7 +222,7 @@ function button(kind,{label=null,onClick=null,onError=null,confirm=undefined,all
  const ask=confirm===undefined?a.confirm:confirm;
  if(onClick)b.addEventListener('click',ev=>{
   guard(b,async()=>{
-   if(ask){const c=typeof ask==='object'?ask:{};if(!await confirmAction({title:c.title||a.confirm?.title||TEXT.confirmTitle,message:c.message||a.confirm?.message||'',confirmText:c.confirmText||label||a.label,danger:a.variant==='danger'}))return false}
+   if(ask){const c=typeof ask==='object'?ask:{};if(!await confirmAction({title:c.title||(c.item&&a.confirm?.titleFor?a.confirm.titleFor(c.item):a.confirm?.title)||TEXT.confirmTitle,message:c.message||a.confirm?.message||'',confirmText:c.confirmText||label||a.label,danger:a.variant==='danger'}))return false}
    return onClick(ev);
   },{busyText}).catch(e=>report(b,e,onError)).finally(()=>{if(b.isConnected&&!b.disabled&&(!document.activeElement||document.activeElement===document.body))b.focus()});
  });
@@ -270,6 +274,6 @@ function start(){
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,button,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi};
+window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -27,6 +27,13 @@ A-31 Ekle/Düzenle ve A-29 geri düğmesi/ekmek kırıntısı kurallarındaki sa
 | `kpi({label, value, hint, cls})` | Gösterge kartı; varsayılan sınıf `metric ui-kpi` (Benim İzinlerim görünümü). |
 | `TEXT` | Türkçe varsayılan metinler. |
 
+## Türkçe metinler (KAR-021)
+- Uygulanan: siz hitabı; düğmelerde kısa emir kipi; cümle biçimi büyük harf; kaydetmeden çıkma "Vazgeç".
+- Geri alınamaz işlem onayı: başlık "[Öğe] silinsin mi?" (`confirm:{item:'Unvan'}` → "Unvan silinsin mi?"; öğe verilmezse "Kayıt silinsin mi?"), açıklama "Bu işlem geri alınamaz.", düğmeler "Vazgeç" ve "Sil". "Tamam" düğmesi yok.
+- Varsayılan hata metni "Ne oldu + ne yapılmalı" kalıbında: "İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin." Hata `role=alert`, diğer durumlar `role=status` (polite). Dekoratif ikonlar `aria-hidden`.
+- Karar bekliyor (geçici metin; `ACTIONS[k].pending` ve `AidexaUI.PENDING` ile işaretli): Onayla, Reddet, Dışa aktar, Yenile, Filtrele düğmeleri; reddetme onay başlığı; yükleniyor, boş liste, devre dışı (yetki), tekrar dene, işleniyor metinleri; genel onay başlığı ve düğmesi; ağ/yetki/doğrulama/sunucu hata cümleleri. Bu maddeler kapanmadan ilgili bileşen tamamlanmış sayılmaz.
+- Zorunlu alan "*" işareti ve "Yalnız * işaretli alanlar zorunludur." notu bu dilimde yok (form alanı bileşeniyle birlikte gelecek).
+
 ## Test
 - `tests/test_ui_kit_components_browser.py`: gerçek dosyalar, CSP altında; eylemler, çift gönderim, onay penceresi (klavye), yetki, form, durumlar, sayfalama, KPI, fabrika değişkenleri ve A-31 korunumu.
 - Mevcut tüm tarayıcı testleri yerelde PASS. Modül ekranlarında eski ve yeni ui-kit ile tam sayfa ekran görüntüsü karşılaştırması: belirleyici sayfalarda fark yok.

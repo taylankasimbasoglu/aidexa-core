@@ -1,0 +1,71 @@
+{
+ "schema": 1,
+ "title": "AIDEXA CORE merkezi simge sözlüğü (EXA-61 / DS-04 / KAR-014)",
+ "outputs": {
+  "dictionary": "shared/design-system/icons/dist/icon-dictionary.json",
+  "sprite": "shared/design-system/icons/dist/aidexa-icons.svg",
+  "catalog": "shared/design-system/icons/dist/icon-catalog.json",
+  "runtime": "portal/portal.js"
+ },
+ "sets": {
+  "ui": {
+   "description": "V10 çalışma sayfası çizgi simgeleri; ortak icon() bileşeninin sözlüğü.",
+   "dir": "shared/design-system/icons/src/ui",
+   "aliases": "shared/design-system/icons/src/ui/aliases.json",
+   "fallback": "file",
+   "frame": {
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "1.65",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   }
+  },
+  "art": {
+   "description": "Özgün renkli modül/uygulama çizimleri; dosyalar ve eski yollar değiştirilmeden yalnız okunur.",
+   "dir": "portal/assets",
+   "readonly": true,
+   "legacy_url_prefix": "/portal-v127/assets/",
+   "same_drawing": [
+    ["alarm", "icon-afet-acil-durum-ve-saglik-operasyonlari"],
+    ["archive", "icon-arsiv"],
+    ["badge", "icon-kalite"],
+    ["bank", "icon-idari-isler-ve-kurumsal-varlik-yonetimi"],
+    ["book", "icon-dokumantasyon"],
+    ["building", "icon-tesis"],
+    ["calendar", "icon-periyodik-yardim"],
+    ["cap", "icon-egitim-ve-kurumsal-yetkinlik-gelistirme"],
+    ["car", "icon-filo"],
+    ["chart", "icon-giyim-performans"],
+    ["chat", "icon-memnuniyet"],
+    ["clipboard", "icon-sosyal-inceleme"],
+    ["coins", "icon-mali-isler-bagis-ve-finansal-kontrol"],
+    ["desk", "icon-demirbas"],
+    ["doc", "icon-belge-kocan"],
+    ["files", "icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi"],
+    ["folder", "icon-proje-ve-kurumsal-gelisim"],
+    ["gift", "icon-sartli-bagis"],
+    ["globe", "icon-kuresel-arastirma-ve-kaynak-gelistirme"],
+    ["heart", "icon-sosyal-yardim-hizmetleri"],
+    ["helmet", "icon-isg"],
+    ["house", "icon-hane-analiz"],
+    ["id", "icon-zimmet"],
+    ["lock", "icon-kvkk"],
+    ["measure", "icon-giyim-yardimi"],
+    ["notify", "icon-talimat-teblig"],
+    ["pig", "icon-kumbara"],
+    ["scale", "icon-karar-destek"],
+    ["shield", "icon-kurumsal-uyum-kalite-ve-denetim"],
+    ["shirt", "icon-giyim-yardimi-ve-magaza-operasyonlari"],
+    ["wallet", "icon-nakdi-yardim"]
+   ]
+  }
+ },
+ "catalog_source": "portal/catalog.json",
+ "usage_sources": ["portal/portal.js", "portal/index.html", "portal/admin.html"],
+ "default_fallbacks": {
+  "_note": "EXA-61 yorum 0f1b769f: V10 sözlüğünde çizimi olmayan 16 katalog anahtarı (20 kayıt) bugün varsayılan 'file' çizimiyle görünür. Görünüm değişikliği kullanıcı onayına bağlı olduğundan varsayılan korunur; özel çizim eklenince anahtar buradan çıkarılmalıdır.",
+  "keys": ["alarm", "badge", "bank", "cap", "chat", "coins", "desk", "doc", "files", "helmet", "house", "id", "measure", "notify", "pig", "scale"]
+ }
+}

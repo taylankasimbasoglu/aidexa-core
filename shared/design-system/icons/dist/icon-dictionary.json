@@ -1,0 +1,1251 @@
+{
+ "version": "ds04-d86ba2d2fc4b",
+ "generator": "shared/design-system/icons/build_icons.py",
+ "fallback": "ui/file",
+ "counts": {
+  "ui": 43,
+  "ui_aliases": 19,
+  "art": 73,
+  "art_unique": 42
+ },
+ "entries": [
+  {
+   "id": "ui/alert",
+   "set": "ui",
+   "key": "alert",
+   "symbol": "aidx-ui-alert",
+   "source": "shared/design-system/icons/src/ui/alert.svg",
+   "sha256": "6284bbff05380bc5df1e91c5e0099b253d9cc249c46c6a11a72ad9e4e397cf7f"
+  },
+  {
+   "id": "ui/archive",
+   "set": "ui",
+   "key": "archive",
+   "symbol": "aidx-ui-archive",
+   "source": "shared/design-system/icons/src/ui/archive.svg",
+   "sha256": "d6f03f3a0b702e42620198ac5ae4bee50cadad36679fd49edf3e8aee583f4a11"
+  },
+  {
+   "id": "ui/award",
+   "set": "ui",
+   "key": "award",
+   "symbol": "aidx-ui-award",
+   "source": "shared/design-system/icons/src/ui/award.svg",
+   "sha256": "5030aa2a4a0c2f823aa24e36de53c80635252bd9939195f445836868992ee6b9"
+  },
+  {
+   "id": "ui/bell",
+   "set": "ui",
+   "key": "bell",
+   "symbol": "aidx-ui-bell",
+   "source": "shared/design-system/icons/src/ui/bell.svg",
+   "sha256": "18181ca581da254a03032194431fbf59578ef3a6b1576f311ae18805a2e65027"
+  },
+  {
+   "id": "ui/book",
+   "set": "ui",
+   "key": "book",
+   "symbol": "aidx-ui-book",
+   "source": "shared/design-system/icons/src/ui/book.svg",
+   "sha256": "b61902bc3a957935d24fb6f127ad74ec5d80a86f3a9c4e689d04e6e2cec95c54"
+  },
+  {
+   "id": "ui/briefcase",
+   "set": "ui",
+   "key": "briefcase",
+   "symbol": "aidx-ui-briefcase",
+   "source": "shared/design-system/icons/src/ui/briefcase.svg",
+   "sha256": "4768e14ac476fed7da54dbe3acd06aa5c545e50fd5abd410754cf2903843319c"
+  },
+  {
+   "id": "ui/building",
+   "set": "ui",
+   "key": "building",
+   "symbol": "aidx-ui-building",
+   "source": "shared/design-system/icons/src/ui/building.svg",
+   "sha256": "5d3b78bd0e6183f51479ab96971da958a6168fde37fddd5b1c8181036fb75174"
+  },
+  {
+   "id": "ui/calendar",
+   "set": "ui",
+   "key": "calendar",
+   "symbol": "aidx-ui-calendar",
+   "source": "shared/design-system/icons/src/ui/calendar.svg",
+   "sha256": "e787fe289752249d78ee84a2603764796dfb192263b848c9b861163e5a55115e"
+  },
+  {
+   "id": "ui/chart",
+   "set": "ui",
+   "key": "chart",
+   "symbol": "aidx-ui-chart",
+   "source": "shared/design-system/icons/src/ui/chart.svg",
+   "sha256": "bcc34d5acfd3ee7938e5baa83f8d2ddffc61e290d5639e586b64d6c6ee42d691"
+  },
+  {
+   "id": "ui/check",
+   "set": "ui",
+   "key": "check",
+   "symbol": "aidx-ui-check",
+   "source": "shared/design-system/icons/src/ui/check.svg",
+   "sha256": "b8b4ed6a718235bc0953a52e9f5895035ac42cba2f1a748ac5dd271073cc8153"
+  },
+  {
+   "id": "ui/chevron-down",
+   "set": "ui",
+   "key": "chevron-down",
+   "symbol": "aidx-ui-chevron-down",
+   "source": "shared/design-system/icons/src/ui/chevron-down.svg",
+   "sha256": "24cbd306a6cb0e6bf3e2aab9ec7f53bab78561b33a07b2ff2836cbad0df7fced"
+  },
+  {
+   "id": "ui/chevron-left",
+   "set": "ui",
+   "key": "chevron-left",
+   "symbol": "aidx-ui-chevron-left",
+   "source": "shared/design-system/icons/src/ui/chevron-left.svg",
+   "sha256": "8a42c65b07e7542a37354d97cd82a295cdad18f5969e50273704b2518400127f"
+  },
+  {
+   "id": "ui/chevron-right",
+   "set": "ui",
+   "key": "chevron-right",
+   "symbol": "aidx-ui-chevron-right",
+   "source": "shared/design-system/icons/src/ui/chevron-right.svg",
+   "sha256": "5a07d7bef365327cf5b959300af8bb82aef3691a679e5cd44d062ac6ca8a29e7"
+  },
+  {
+   "id": "ui/clock",
+   "set": "ui",
+   "key": "clock",
+   "symbol": "aidx-ui-clock",
+   "source": "shared/design-system/icons/src/ui/clock.svg",
+   "sha256": "a1fd76e9db674ed370f5910bed26fece096afdd61d39ed544df410d47bde6c4b"
+  },
+  {
+   "id": "ui/download",
+   "set": "ui",
+   "key": "download",
+   "symbol": "aidx-ui-download",
+   "source": "shared/design-system/icons/src/ui/download.svg",
+   "sha256": "597cff909194d9c244265903527f4a170eb07cf5787c71bb9570d1245cc7250f"
+  },
+  {
+   "id": "ui/edit",
+   "set": "ui",
+   "key": "edit",
+   "symbol": "aidx-ui-edit",
+   "source": "shared/design-system/icons/src/ui/edit.svg",
+   "sha256": "b0d9bf367126f570d08ab81c58d160c594c13df45f046739e62f706d2dffac83"
+  },
+  {
+   "id": "ui/file",
+   "set": "ui",
+   "key": "file",
+   "symbol": "aidx-ui-file",
+   "source": "shared/design-system/icons/src/ui/file.svg",
+   "sha256": "a97a2cc8cc5c2f16b073a3ffdcb2c091779bb547e368c4935f64b7850a7955fb"
+  },
+  {
+   "id": "ui/filter",
+   "set": "ui",
+   "key": "filter",
+   "symbol": "aidx-ui-filter",
+   "source": "shared/design-system/icons/src/ui/filter.svg",
+   "sha256": "ee680e4589d5307aed916b3776f39f913619b09d4fdcfeaff41d4910aa7fd10f"
+  },
+  {
+   "id": "ui/folder",
+   "set": "ui",
+   "key": "folder",
+   "symbol": "aidx-ui-folder",
+   "source": "shared/design-system/icons/src/ui/folder.svg",
+   "sha256": "a6f57c50cbb08ce72bc07852b4dfe4c98aca80cd16bddc80f32701fd667a294e"
+  },
+  {
+   "id": "ui/globe",
+   "set": "ui",
+   "key": "globe",
+   "symbol": "aidx-ui-globe",
+   "source": "shared/design-system/icons/src/ui/globe.svg",
+   "sha256": "2fc99bf4e1a1704df868a974cf2024a21eb389d99ec95a82124638d956c2593d"
+  },
+  {
+   "id": "ui/heart",
+   "set": "ui",
+   "key": "heart",
+   "symbol": "aidx-ui-heart",
+   "source": "shared/design-system/icons/src/ui/heart.svg",
+   "sha256": "c044ae3f719dbfa60c2d620849c16adb866f70decba0aa6359920f7cf4cddd12"
+  },
+  {
+   "id": "ui/help",
+   "set": "ui",
+   "key": "help",
+   "symbol": "aidx-ui-help",
+   "source": "shared/design-system/icons/src/ui/help.svg",
+   "sha256": "2ec11cdb20e97112748463e9f3aef9bb7688c1879159b4c5fef13ed1159bc5e1"
+  },
+  {
+   "id": "ui/home",
+   "set": "ui",
+   "key": "home",
+   "symbol": "aidx-ui-home",
+   "source": "shared/design-system/icons/src/ui/home.svg",
+   "sha256": "dc7b7fa4a1e1bd0e1a1f769ad341346c7804e60a716f4d7d8d55b523f16cc38e"
+  },
+  {
+   "id": "ui/layers",
+   "set": "ui",
+   "key": "layers",
+   "symbol": "aidx-ui-layers",
+   "source": "shared/design-system/icons/src/ui/layers.svg",
+   "sha256": "c884ceeabcc11cdb5ac52edeecccf04e2c310565392a125b02ce3574140a7a96"
+  },
+  {
+   "id": "ui/mail",
+   "set": "ui",
+   "key": "mail",
+   "symbol": "aidx-ui-mail",
+   "source": "shared/design-system/icons/src/ui/mail.svg",
+   "sha256": "3435b5a3bc0ae4e2e25fc133170066e9799b4aae28ba738320e1f00d49974dd6"
+  },
+  {
+   "id": "ui/menuFold",
+   "set": "ui",
+   "key": "menuFold",
+   "symbol": "aidx-ui-menuFold",
+   "source": "shared/design-system/icons/src/ui/menuFold.svg",
+   "sha256": "407f1eeaa94c6aed2d799064e3adf80479fba41c5c7ef298a187576642b003d2"
+  },
+  {
+   "id": "ui/menuUnfold",
+   "set": "ui",
+   "key": "menuUnfold",
+   "symbol": "aidx-ui-menuUnfold",
+   "source": "shared/design-system/icons/src/ui/menuUnfold.svg",
+   "sha256": "2e81c5cfdcbe66664cbb32d38583de09ffe7f99e071695a1b41586b1a01ebf15"
+  },
+  {
+   "id": "ui/plus",
+   "set": "ui",
+   "key": "plus",
+   "symbol": "aidx-ui-plus",
+   "source": "shared/design-system/icons/src/ui/plus.svg",
+   "sha256": "f704789a5a5e2bc973b9ffcc2b8a2e807fbcfc0c098addea87b7bb81b87e439b"
+  },
+  {
+   "id": "ui/refresh",
+   "set": "ui",
+   "key": "refresh",
+   "symbol": "aidx-ui-refresh",
+   "source": "shared/design-system/icons/src/ui/refresh.svg",
+   "sha256": "846e8cc0fdf4f6067590a3a166252b567e87e48d0f96886db915578fe8e8417c"
+  },
+  {
+   "id": "ui/search",
+   "set": "ui",
+   "key": "search",
+   "symbol": "aidx-ui-search",
+   "source": "shared/design-system/icons/src/ui/search.svg",
+   "sha256": "ef2bae94fee0612b9f6e3b4cf200eb6a1aef8d9f2e8c00b8795d3286bbb3f78b"
+  },
+  {
+   "id": "ui/settings",
+   "set": "ui",
+   "key": "settings",
+   "symbol": "aidx-ui-settings",
+   "source": "shared/design-system/icons/src/ui/settings.svg",
+   "sha256": "e323c1de10de1854908254c873899c76d8caeeb464434b9e5c002fff45a5465f"
+  },
+  {
+   "id": "ui/shield",
+   "set": "ui",
+   "key": "shield",
+   "symbol": "aidx-ui-shield",
+   "source": "shared/design-system/icons/src/ui/shield.svg",
+   "sha256": "70203f61af5930d51d06299899a3e6142277fd140d15c7fabde227bc43ce1fa5"
+  },
+  {
+   "id": "ui/shirt",
+   "set": "ui",
+   "key": "shirt",
+   "symbol": "aidx-ui-shirt",
+   "source": "shared/design-system/icons/src/ui/shirt.svg",
+   "sha256": "1da3760e6d736a0f806939d6c549d0f3b63e199302d0d2394afd6017a334dc58"
+  },
+  {
+   "id": "ui/sort",
+   "set": "ui",
+   "key": "sort",
+   "symbol": "aidx-ui-sort",
+   "source": "shared/design-system/icons/src/ui/sort.svg",
+   "sha256": "2c9f1edea3b701050014defa6e33126a107c9b4cba63256ae80b6b4142cb14f4"
+  },
+  {
+   "id": "ui/sparkles",
+   "set": "ui",
+   "key": "sparkles",
+   "symbol": "aidx-ui-sparkles",
+   "source": "shared/design-system/icons/src/ui/sparkles.svg",
+   "sha256": "fe50f718519ea78e5220805bff4eb0567e6dfa78cd75a60f30e18199584a1f93"
+  },
+  {
+   "id": "ui/star",
+   "set": "ui",
+   "key": "star",
+   "symbol": "aidx-ui-star",
+   "source": "shared/design-system/icons/src/ui/star.svg",
+   "sha256": "998f935ce5f38d8e1f1dfef8c37f6eef21b83f49a4aef460e2fb7ce56b4c5673"
+  },
+  {
+   "id": "ui/table",
+   "set": "ui",
+   "key": "table",
+   "symbol": "aidx-ui-table",
+   "source": "shared/design-system/icons/src/ui/table.svg",
+   "sha256": "6b96cfc749eef21c078bf8e24eb38f7dc1457b2d195eb42a233488198fb63507"
+  },
+  {
+   "id": "ui/tasks",
+   "set": "ui",
+   "key": "tasks",
+   "symbol": "aidx-ui-tasks",
+   "source": "shared/design-system/icons/src/ui/tasks.svg",
+   "sha256": "7dfade717e6ba433880b5f154326bc5f4651de3f765d6a21e46f2924f598934d"
+  },
+  {
+   "id": "ui/trash",
+   "set": "ui",
+   "key": "trash",
+   "symbol": "aidx-ui-trash",
+   "source": "shared/design-system/icons/src/ui/trash.svg",
+   "sha256": "4f48c60416940f9847ae7fd986332e7d34116cfaaf0dd2d95d36cf63e8abe60b"
+  },
+  {
+   "id": "ui/trend",
+   "set": "ui",
+   "key": "trend",
+   "symbol": "aidx-ui-trend",
+   "source": "shared/design-system/icons/src/ui/trend.svg",
+   "sha256": "11596ec62454b6547c011874823d923f4c92c15cf182f915021d5db1a5fb3a37"
+  },
+  {
+   "id": "ui/truck",
+   "set": "ui",
+   "key": "truck",
+   "symbol": "aidx-ui-truck",
+   "source": "shared/design-system/icons/src/ui/truck.svg",
+   "sha256": "9de71082c9ae75abb62a515cb04dd525fdcbe2024b176cd9b04007dce649f187"
+  },
+  {
+   "id": "ui/users",
+   "set": "ui",
+   "key": "users",
+   "symbol": "aidx-ui-users",
+   "source": "shared/design-system/icons/src/ui/users.svg",
+   "sha256": "0b650e538001be4fcdb2741e1513971a1819a2129580999ac6b020747eaccf76"
+  },
+  {
+   "id": "ui/wallet",
+   "set": "ui",
+   "key": "wallet",
+   "symbol": "aidx-ui-wallet",
+   "source": "shared/design-system/icons/src/ui/wallet.svg",
+   "sha256": "8e0bdfd10a4911158b70cf8ce14f195f9b01d7d27cc2a4d02f05604cc38c4f4b"
+  },
+  {
+   "id": "ui/activity",
+   "set": "ui",
+   "key": "activity",
+   "alias_of": "trend",
+   "symbol": "aidx-ui-trend"
+  },
+  {
+   "id": "ui/box",
+   "set": "ui",
+   "key": "box",
+   "alias_of": "archive",
+   "symbol": "aidx-ui-archive"
+  },
+  {
+   "id": "ui/car",
+   "set": "ui",
+   "key": "car",
+   "alias_of": "truck",
+   "symbol": "aidx-ui-truck"
+  },
+  {
+   "id": "ui/checklist",
+   "set": "ui",
+   "key": "checklist",
+   "alias_of": "tasks",
+   "symbol": "aidx-ui-tasks"
+  },
+  {
+   "id": "ui/clipboard",
+   "set": "ui",
+   "key": "clipboard",
+   "alias_of": "tasks",
+   "symbol": "aidx-ui-tasks"
+  },
+  {
+   "id": "ui/document",
+   "set": "ui",
+   "key": "document",
+   "alias_of": "file",
+   "symbol": "aidx-ui-file"
+  },
+  {
+   "id": "ui/finance",
+   "set": "ui",
+   "key": "finance",
+   "alias_of": "wallet",
+   "symbol": "aidx-ui-wallet"
+  },
+  {
+   "id": "ui/gift",
+   "set": "ui",
+   "key": "gift",
+   "alias_of": "heart",
+   "symbol": "aidx-ui-heart"
+  },
+  {
+   "id": "ui/graduation",
+   "set": "ui",
+   "key": "graduation",
+   "alias_of": "book",
+   "symbol": "aidx-ui-book"
+  },
+  {
+   "id": "ui/handshake",
+   "set": "ui",
+   "key": "handshake",
+   "alias_of": "heart",
+   "symbol": "aidx-ui-heart"
+  },
+  {
+   "id": "ui/heartpulse",
+   "set": "ui",
+   "key": "heartpulse",
+   "alias_of": "heart",
+   "symbol": "aidx-ui-heart"
+  },
+  {
+   "id": "ui/lock",
+   "set": "ui",
+   "key": "lock",
+   "alias_of": "shield",
+   "symbol": "aidx-ui-shield"
+  },
+  {
+   "id": "ui/message",
+   "set": "ui",
+   "key": "message",
+   "alias_of": "mail",
+   "symbol": "aidx-ui-mail"
+  },
+  {
+   "id": "ui/money",
+   "set": "ui",
+   "key": "money",
+   "alias_of": "wallet",
+   "symbol": "aidx-ui-wallet"
+  },
+  {
+   "id": "ui/package",
+   "set": "ui",
+   "key": "package",
+   "alias_of": "archive",
+   "symbol": "aidx-ui-archive"
+  },
+  {
+   "id": "ui/person",
+   "set": "ui",
+   "key": "person",
+   "alias_of": "users",
+   "symbol": "aidx-ui-users"
+  },
+  {
+   "id": "ui/siren",
+   "set": "ui",
+   "key": "siren",
+   "alias_of": "alert",
+   "symbol": "aidx-ui-alert"
+  },
+  {
+   "id": "ui/target",
+   "set": "ui",
+   "key": "target",
+   "alias_of": "chart",
+   "symbol": "aidx-ui-chart"
+  },
+  {
+   "id": "ui/warehouse",
+   "set": "ui",
+   "key": "warehouse",
+   "alias_of": "building",
+   "symbol": "aidx-ui-building"
+  },
+  {
+   "id": "art/alarm",
+   "set": "art",
+   "key": "alarm",
+   "symbol": "aidx-art-alarm",
+   "source": "portal/assets/alarm.svg",
+   "legacy_url": "/portal-v127/assets/alarm.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "2699f9d39468c4040fc0d99d26ac04950352489739b1bdd751c109da688048d2"
+  },
+  {
+   "id": "art/archive",
+   "set": "art",
+   "key": "archive",
+   "symbol": "aidx-art-archive",
+   "source": "portal/assets/archive.svg",
+   "legacy_url": "/portal-v127/assets/archive.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "c1f8261812adad96c80430da01d8e538594c887fdf6df01e496d2bf3aae4cb7c"
+  },
+  {
+   "id": "art/badge",
+   "set": "art",
+   "key": "badge",
+   "symbol": "aidx-art-badge",
+   "source": "portal/assets/badge.svg",
+   "legacy_url": "/portal-v127/assets/badge.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "74bed9dc359cdbc02615418b284cbf0b83772398f0d250602f3ddd7bafee8bda"
+  },
+  {
+   "id": "art/bank",
+   "set": "art",
+   "key": "bank",
+   "symbol": "aidx-art-bank",
+   "source": "portal/assets/bank.svg",
+   "legacy_url": "/portal-v127/assets/bank.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "214e66d9ee4e4ce4a4f8da81d845a0ec4a6b171ee36f6749d2d677c0e6400d1b"
+  },
+  {
+   "id": "art/book",
+   "set": "art",
+   "key": "book",
+   "symbol": "aidx-art-book",
+   "source": "portal/assets/book.svg",
+   "legacy_url": "/portal-v127/assets/book.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "0b03aa3285b07e9fa179b5c41c73005723d79ef7242b43106f96cf87bc09f951"
+  },
+  {
+   "id": "art/box",
+   "set": "art",
+   "key": "box",
+   "symbol": "aidx-art-box",
+   "source": "portal/assets/box.svg",
+   "legacy_url": "/portal-v127/assets/box.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "e209449bc0ee1addb6af23d6734dc9c3e426ffc4236ce82910de5b8e4b774b7b"
+  },
+  {
+   "id": "art/building",
+   "set": "art",
+   "key": "building",
+   "symbol": "aidx-art-building",
+   "source": "portal/assets/building.svg",
+   "legacy_url": "/portal-v127/assets/building.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "c22152006d2a1d34bad0546df29fbf04efa8a12206a2e9f43389871f238d9bae"
+  },
+  {
+   "id": "art/calendar",
+   "set": "art",
+   "key": "calendar",
+   "symbol": "aidx-art-calendar",
+   "source": "portal/assets/calendar.svg",
+   "legacy_url": "/portal-v127/assets/calendar.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "28c151e311ca8eb944f057e0e346ead36b8eacd83cdfdb15f7ce624ba8325dbd"
+  },
+  {
+   "id": "art/cap",
+   "set": "art",
+   "key": "cap",
+   "symbol": "aidx-art-cap",
+   "source": "portal/assets/cap.svg",
+   "legacy_url": "/portal-v127/assets/cap.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "b9d9f910530e793c76a2bc4d7993bd3c373da3380bb2e46bedfccd049171e42c"
+  },
+  {
+   "id": "art/car",
+   "set": "art",
+   "key": "car",
+   "symbol": "aidx-art-car",
+   "source": "portal/assets/car.svg",
+   "legacy_url": "/portal-v127/assets/car.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "75ab4bc0f91ee037e09daf638796d657a0a212e7515873d87cf52c129cd9a98c"
+  },
+  {
+   "id": "art/chart",
+   "set": "art",
+   "key": "chart",
+   "symbol": "aidx-art-chart",
+   "source": "portal/assets/chart.svg",
+   "legacy_url": "/portal-v127/assets/chart.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "06e3afec3d870670f1e68bed6179d3b21970fe6eb76b2581975cebef1f1183cc"
+  },
+  {
+   "id": "art/chat",
+   "set": "art",
+   "key": "chat",
+   "symbol": "aidx-art-chat",
+   "source": "portal/assets/chat.svg",
+   "legacy_url": "/portal-v127/assets/chat.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "6949eef1774feee19fa06d98c4ade90d1989c1272fd732751ce1cbfebf26e5f5"
+  },
+  {
+   "id": "art/clipboard",
+   "set": "art",
+   "key": "clipboard",
+   "symbol": "aidx-art-clipboard",
+   "source": "portal/assets/clipboard.svg",
+   "legacy_url": "/portal-v127/assets/clipboard.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "766bbf660162966a022d4f94efa97a9f091cef4b27ecca5e4a82993394d37bf9"
+  },
+  {
+   "id": "art/coins",
+   "set": "art",
+   "key": "coins",
+   "symbol": "aidx-art-coins",
+   "source": "portal/assets/coins.svg",
+   "legacy_url": "/portal-v127/assets/coins.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "b89e636974ec05881d25e664f6681f6c27d0bfd6e6f6fb0dbbbab0253343097d"
+  },
+  {
+   "id": "art/desk",
+   "set": "art",
+   "key": "desk",
+   "symbol": "aidx-art-desk",
+   "source": "portal/assets/desk.svg",
+   "legacy_url": "/portal-v127/assets/desk.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "d1b0cb5bf5af98429f75df7541b938e4771993ea34e934ee814ea6bb444fc786"
+  },
+  {
+   "id": "art/doc",
+   "set": "art",
+   "key": "doc",
+   "symbol": "aidx-art-doc",
+   "source": "portal/assets/doc.svg",
+   "legacy_url": "/portal-v127/assets/doc.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "2906064b749a81926d922a9dbab776bb0dd2ab64d7b280d8bb8df207ce187d2f"
+  },
+  {
+   "id": "art/files",
+   "set": "art",
+   "key": "files",
+   "symbol": "aidx-art-files",
+   "source": "portal/assets/files.svg",
+   "legacy_url": "/portal-v127/assets/files.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "fcd462196c310ccfda1be9a45154f940c52feb5840addfe4905659df8f5212c4"
+  },
+  {
+   "id": "art/folder",
+   "set": "art",
+   "key": "folder",
+   "symbol": "aidx-art-folder",
+   "source": "portal/assets/folder.svg",
+   "legacy_url": "/portal-v127/assets/folder.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "cd7d0cdcd132ef6868b9e6a355444dd2b7b4be2e0e64a82e53f140d5cb1e6e33"
+  },
+  {
+   "id": "art/gift",
+   "set": "art",
+   "key": "gift",
+   "symbol": "aidx-art-gift",
+   "source": "portal/assets/gift.svg",
+   "legacy_url": "/portal-v127/assets/gift.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "809fa3b4ad5c1a08558507de593f617fdb91d7b35a5136b25c9922986c1faa03"
+  },
+  {
+   "id": "art/globe",
+   "set": "art",
+   "key": "globe",
+   "symbol": "aidx-art-globe",
+   "source": "portal/assets/globe.svg",
+   "legacy_url": "/portal-v127/assets/globe.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "8c39b93c1adcc9218c73fc1535eda241027c07b46ded8d2f0a43b536f4550940"
+  },
+  {
+   "id": "art/heart",
+   "set": "art",
+   "key": "heart",
+   "symbol": "aidx-art-heart",
+   "source": "portal/assets/heart.svg",
+   "legacy_url": "/portal-v127/assets/heart.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "f6c44de82e83b81657c29514f387438374f11096b7b1e1c9bb8f4c7dac05f116"
+  },
+  {
+   "id": "art/helmet",
+   "set": "art",
+   "key": "helmet",
+   "symbol": "aidx-art-helmet",
+   "source": "portal/assets/helmet.svg",
+   "legacy_url": "/portal-v127/assets/helmet.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "954583959d2361788714a1855c4d63f06338c4cec572d904296c6b58a66b288a"
+  },
+  {
+   "id": "art/house",
+   "set": "art",
+   "key": "house",
+   "symbol": "aidx-art-house",
+   "source": "portal/assets/house.svg",
+   "legacy_url": "/portal-v127/assets/house.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "85f93c8ba3fe7d316b43ee97965764538e04b68cd3fa37dd2abd0d133bcb6d12"
+  },
+  {
+   "id": "art/icon-afet",
+   "set": "art",
+   "key": "icon-afet",
+   "symbol": "aidx-art-icon-afet",
+   "source": "portal/assets/icon-afet.svg",
+   "legacy_url": "/portal-v127/assets/icon-afet.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "860cd967bc01ef89b8164148a83fac3b656fa94cd26bf28e6591af42c2d167a7"
+  },
+  {
+   "id": "art/icon-afet-acil-durum-ve-saglik-operasyonlari",
+   "set": "art",
+   "key": "icon-afet-acil-durum-ve-saglik-operasyonlari",
+   "symbol": "aidx-art-alarm",
+   "source": "portal/assets/icon-afet-acil-durum-ve-saglik-operasyonlari.svg",
+   "legacy_url": "/portal-v127/assets/icon-afet-acil-durum-ve-saglik-operasyonlari.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "2699f9d39468c4040fc0d99d26ac04950352489739b1bdd751c109da688048d2",
+   "same_drawing_as": "alarm"
+  },
+  {
+   "id": "art/icon-akademi",
+   "set": "art",
+   "key": "icon-akademi",
+   "symbol": "aidx-art-icon-akademi",
+   "source": "portal/assets/icon-akademi.svg",
+   "legacy_url": "/portal-v127/assets/icon-akademi.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "a98580cf8580f295e7d65688bca5f318f20c79f2571d47cdb0c7d660c3a1d4f0"
+  },
+  {
+   "id": "art/icon-arsiv",
+   "set": "art",
+   "key": "icon-arsiv",
+   "symbol": "aidx-art-archive",
+   "source": "portal/assets/icon-arsiv.svg",
+   "legacy_url": "/portal-v127/assets/icon-arsiv.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "c1f8261812adad96c80430da01d8e538594c887fdf6df01e496d2bf3aae4cb7c",
+   "same_drawing_as": "archive"
+  },
+  {
+   "id": "art/icon-belge-kocan",
+   "set": "art",
+   "key": "icon-belge-kocan",
+   "symbol": "aidx-art-doc",
+   "source": "portal/assets/icon-belge-kocan.svg",
+   "legacy_url": "/portal-v127/assets/icon-belge-kocan.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "2906064b749a81926d922a9dbab776bb0dd2ab64d7b280d8bb8df207ce187d2f",
+   "same_drawing_as": "doc"
+  },
+  {
+   "id": "art/icon-demirbas",
+   "set": "art",
+   "key": "icon-demirbas",
+   "symbol": "aidx-art-desk",
+   "source": "portal/assets/icon-demirbas.svg",
+   "legacy_url": "/portal-v127/assets/icon-demirbas.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "d1b0cb5bf5af98429f75df7541b938e4771993ea34e934ee814ea6bb444fc786",
+   "same_drawing_as": "desk"
+  },
+  {
+   "id": "art/icon-dokumantasyon",
+   "set": "art",
+   "key": "icon-dokumantasyon",
+   "symbol": "aidx-art-book",
+   "source": "portal/assets/icon-dokumantasyon.svg",
+   "legacy_url": "/portal-v127/assets/icon-dokumantasyon.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "0b03aa3285b07e9fa179b5c41c73005723d79ef7242b43106f96cf87bc09f951",
+   "same_drawing_as": "book"
+  },
+  {
+   "id": "art/icon-egitim-arastirma",
+   "set": "art",
+   "key": "icon-egitim-arastirma",
+   "symbol": "aidx-art-icon-egitim-arastirma",
+   "source": "portal/assets/icon-egitim-arastirma.svg",
+   "legacy_url": "/portal-v127/assets/icon-egitim-arastirma.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "08d1c5ffadecef36b2d581d96bc9f6dec175b04970bd63a8af6d08e3bd3a696b"
+  },
+  {
+   "id": "art/icon-egitim-ve-kurumsal-yetkinlik-gelistirme",
+   "set": "art",
+   "key": "icon-egitim-ve-kurumsal-yetkinlik-gelistirme",
+   "symbol": "aidx-art-cap",
+   "source": "portal/assets/icon-egitim-ve-kurumsal-yetkinlik-gelistirme.svg",
+   "legacy_url": "/portal-v127/assets/icon-egitim-ve-kurumsal-yetkinlik-gelistirme.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "b9d9f910530e793c76a2bc4d7993bd3c373da3380bb2e46bedfccd049171e42c",
+   "same_drawing_as": "cap"
+  },
+  {
+   "id": "art/icon-fatura",
+   "set": "art",
+   "key": "icon-fatura",
+   "symbol": "aidx-art-icon-fatura",
+   "source": "portal/assets/icon-fatura.svg",
+   "legacy_url": "/portal-v127/assets/icon-fatura.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "c1a5e5c6509de71240ca2bbb5b8a337a64c041e82067050a43858ae13bcf077c"
+  },
+  {
+   "id": "art/icon-filo",
+   "set": "art",
+   "key": "icon-filo",
+   "symbol": "aidx-art-car",
+   "source": "portal/assets/icon-filo.svg",
+   "legacy_url": "/portal-v127/assets/icon-filo.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "75ab4bc0f91ee037e09daf638796d657a0a212e7515873d87cf52c129cd9a98c",
+   "same_drawing_as": "car"
+  },
+  {
+   "id": "art/icon-giyim-performans",
+   "set": "art",
+   "key": "icon-giyim-performans",
+   "symbol": "aidx-art-chart",
+   "source": "portal/assets/icon-giyim-performans.svg",
+   "legacy_url": "/portal-v127/assets/icon-giyim-performans.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "06e3afec3d870670f1e68bed6179d3b21970fe6eb76b2581975cebef1f1183cc",
+   "same_drawing_as": "chart"
+  },
+  {
+   "id": "art/icon-giyim-yardimi",
+   "set": "art",
+   "key": "icon-giyim-yardimi",
+   "symbol": "aidx-art-measure",
+   "source": "portal/assets/icon-giyim-yardimi.svg",
+   "legacy_url": "/portal-v127/assets/icon-giyim-yardimi.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "3d36bc62cdc079ace7fa0c764299d7a1446c63685e1ae5ab4124ac2b80b5112f",
+   "same_drawing_as": "measure"
+  },
+  {
+   "id": "art/icon-giyim-yardimi-ve-magaza-operasyonlari",
+   "set": "art",
+   "key": "icon-giyim-yardimi-ve-magaza-operasyonlari",
+   "symbol": "aidx-art-shirt",
+   "source": "portal/assets/icon-giyim-yardimi-ve-magaza-operasyonlari.svg",
+   "legacy_url": "/portal-v127/assets/icon-giyim-yardimi-ve-magaza-operasyonlari.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "9576a66d24ecebf265651249e8cea9b2c16f5e179ca853bd6270328989f05f47",
+   "same_drawing_as": "shirt"
+  },
+  {
+   "id": "art/icon-hane-analiz",
+   "set": "art",
+   "key": "icon-hane-analiz",
+   "symbol": "aidx-art-house",
+   "source": "portal/assets/icon-hane-analiz.svg",
+   "legacy_url": "/portal-v127/assets/icon-hane-analiz.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "85f93c8ba3fe7d316b43ee97965764538e04b68cd3fa37dd2abd0d133bcb6d12",
+   "same_drawing_as": "house"
+  },
+  {
+   "id": "art/icon-hibe-arastirma",
+   "set": "art",
+   "key": "icon-hibe-arastirma",
+   "symbol": "aidx-art-icon-hibe-arastirma",
+   "source": "portal/assets/icon-hibe-arastirma.svg",
+   "legacy_url": "/portal-v127/assets/icon-hibe-arastirma.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "9345985e1f7d328172f019ed52f2e87a6c0529a96d39512950c23e40b9ebfcfc"
+  },
+  {
+   "id": "art/icon-idari-isler-ve-kurumsal-varlik-yonetimi",
+   "set": "art",
+   "key": "icon-idari-isler-ve-kurumsal-varlik-yonetimi",
+   "symbol": "aidx-art-bank",
+   "source": "portal/assets/icon-idari-isler-ve-kurumsal-varlik-yonetimi.svg",
+   "legacy_url": "/portal-v127/assets/icon-idari-isler-ve-kurumsal-varlik-yonetimi.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "214e66d9ee4e4ce4a4f8da81d845a0ec4a6b171ee36f6749d2d677c0e6400d1b",
+   "same_drawing_as": "bank"
+  },
+  {
+   "id": "art/icon-isg",
+   "set": "art",
+   "key": "icon-isg",
+   "symbol": "aidx-art-helmet",
+   "source": "portal/assets/icon-isg.svg",
+   "legacy_url": "/portal-v127/assets/icon-isg.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "954583959d2361788714a1855c4d63f06338c4cec572d904296c6b58a66b288a",
+   "same_drawing_as": "helmet"
+  },
+  {
+   "id": "art/icon-kalite",
+   "set": "art",
+   "key": "icon-kalite",
+   "symbol": "aidx-art-badge",
+   "source": "portal/assets/icon-kalite.svg",
+   "legacy_url": "/portal-v127/assets/icon-kalite.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "74bed9dc359cdbc02615418b284cbf0b83772398f0d250602f3ddd7bafee8bda",
+   "same_drawing_as": "badge"
+  },
+  {
+   "id": "art/icon-karar-destek",
+   "set": "art",
+   "key": "icon-karar-destek",
+   "symbol": "aidx-art-scale",
+   "source": "portal/assets/icon-karar-destek.svg",
+   "legacy_url": "/portal-v127/assets/icon-karar-destek.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "65e3f26bd36d4dca8579b6c0d3973d6f1ff3905fe67db92db95454a0fcdc8182",
+   "same_drawing_as": "scale"
+  },
+  {
+   "id": "art/icon-kumbara",
+   "set": "art",
+   "key": "icon-kumbara",
+   "symbol": "aidx-art-pig",
+   "source": "portal/assets/icon-kumbara.svg",
+   "legacy_url": "/portal-v127/assets/icon-kumbara.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "1e6998f9ca4df9fd08dbfb2fba847d13a93b9a16e13dd961cfccca58659b0700",
+   "same_drawing_as": "pig"
+  },
+  {
+   "id": "art/icon-kuresel-arastirma-ve-kaynak-gelistirme",
+   "set": "art",
+   "key": "icon-kuresel-arastirma-ve-kaynak-gelistirme",
+   "symbol": "aidx-art-globe",
+   "source": "portal/assets/icon-kuresel-arastirma-ve-kaynak-gelistirme.svg",
+   "legacy_url": "/portal-v127/assets/icon-kuresel-arastirma-ve-kaynak-gelistirme.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "8c39b93c1adcc9218c73fc1535eda241027c07b46ded8d2f0a43b536f4550940",
+   "same_drawing_as": "globe"
+  },
+  {
+   "id": "art/icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi",
+   "set": "art",
+   "key": "icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi",
+   "symbol": "aidx-art-files",
+   "source": "portal/assets/icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi.svg",
+   "legacy_url": "/portal-v127/assets/icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "fcd462196c310ccfda1be9a45154f940c52feb5840addfe4905659df8f5212c4",
+   "same_drawing_as": "files"
+  },
+  {
+   "id": "art/icon-kurumsal-uyum-kalite-ve-denetim",
+   "set": "art",
+   "key": "icon-kurumsal-uyum-kalite-ve-denetim",
+   "symbol": "aidx-art-shield",
+   "source": "portal/assets/icon-kurumsal-uyum-kalite-ve-denetim.svg",
+   "legacy_url": "/portal-v127/assets/icon-kurumsal-uyum-kalite-ve-denetim.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "8fab808b25440c476c18f4892c9b3c87e2db047a738177d01934637390cb89d6",
+   "same_drawing_as": "shield"
+  },
+  {
+   "id": "art/icon-kvkk",
+   "set": "art",
+   "key": "icon-kvkk",
+   "symbol": "aidx-art-lock",
+   "source": "portal/assets/icon-kvkk.svg",
+   "legacy_url": "/portal-v127/assets/icon-kvkk.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "7384aa1723a793f1e0542ed2348494476e8176e10f7d9db7035a2374b8309e82",
+   "same_drawing_as": "lock"
+  },
+  {
+   "id": "art/icon-magaza-randevu",
+   "set": "art",
+   "key": "icon-magaza-randevu",
+   "symbol": "aidx-art-icon-magaza-randevu",
+   "source": "portal/assets/icon-magaza-randevu.svg",
+   "legacy_url": "/portal-v127/assets/icon-magaza-randevu.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "fc7baa82f23903dd5eef22602b8eb755fbf6b15f3c236ee580aa8f8aa90f887f"
+  },
+  {
+   "id": "art/icon-mali-isler-bagis-ve-finansal-kontrol",
+   "set": "art",
+   "key": "icon-mali-isler-bagis-ve-finansal-kontrol",
+   "symbol": "aidx-art-coins",
+   "source": "portal/assets/icon-mali-isler-bagis-ve-finansal-kontrol.svg",
+   "legacy_url": "/portal-v127/assets/icon-mali-isler-bagis-ve-finansal-kontrol.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "b89e636974ec05881d25e664f6681f6c27d0bfd6e6f6fb0dbbbab0253343097d",
+   "same_drawing_as": "coins"
+  },
+  {
+   "id": "art/icon-memnuniyet",
+   "set": "art",
+   "key": "icon-memnuniyet",
+   "symbol": "aidx-art-chat",
+   "source": "portal/assets/icon-memnuniyet.svg",
+   "legacy_url": "/portal-v127/assets/icon-memnuniyet.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "6949eef1774feee19fa06d98c4ade90d1989c1272fd732751ce1cbfebf26e5f5",
+   "same_drawing_as": "chat"
+  },
+  {
+   "id": "art/icon-nakdi-yardim",
+   "set": "art",
+   "key": "icon-nakdi-yardim",
+   "symbol": "aidx-art-wallet",
+   "source": "portal/assets/icon-nakdi-yardim.svg",
+   "legacy_url": "/portal-v127/assets/icon-nakdi-yardim.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "ac91c71ca142e6751800f68c10552bb6c192348d84b87888c2022f047cd9f9d8",
+   "same_drawing_as": "wallet"
+  },
+  {
+   "id": "art/icon-periyodik-yardim",
+   "set": "art",
+   "key": "icon-periyodik-yardim",
+   "symbol": "aidx-art-calendar",
+   "source": "portal/assets/icon-periyodik-yardim.svg",
+   "legacy_url": "/portal-v127/assets/icon-periyodik-yardim.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "28c151e311ca8eb944f057e0e346ead36b8eacd83cdfdb15f7ce624ba8325dbd",
+   "same_drawing_as": "calendar"
+  },
+  {
+   "id": "art/icon-proje-studyosu",
+   "set": "art",
+   "key": "icon-proje-studyosu",
+   "symbol": "aidx-art-icon-proje-studyosu",
+   "source": "portal/assets/icon-proje-studyosu.svg",
+   "legacy_url": "/portal-v127/assets/icon-proje-studyosu.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "2af412272027d087c757d5aefb7c92634be1408e86ce73c703ebe30a0893770a"
+  },
+  {
+   "id": "art/icon-proje-ve-kurumsal-gelisim",
+   "set": "art",
+   "key": "icon-proje-ve-kurumsal-gelisim",
+   "symbol": "aidx-art-folder",
+   "source": "portal/assets/icon-proje-ve-kurumsal-gelisim.svg",
+   "legacy_url": "/portal-v127/assets/icon-proje-ve-kurumsal-gelisim.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "cd7d0cdcd132ef6868b9e6a355444dd2b7b4be2e0e64a82e53f140d5cb1e6e33",
+   "same_drawing_as": "folder"
+  },
+  {
+   "id": "art/icon-sartli-bagis",
+   "set": "art",
+   "key": "icon-sartli-bagis",
+   "symbol": "aidx-art-gift",
+   "source": "portal/assets/icon-sartli-bagis.svg",
+   "legacy_url": "/portal-v127/assets/icon-sartli-bagis.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "809fa3b4ad5c1a08558507de593f617fdb91d7b35a5136b25c9922986c1faa03",
+   "same_drawing_as": "gift"
+  },
+  {
+   "id": "art/icon-sosyal-inceleme",
+   "set": "art",
+   "key": "icon-sosyal-inceleme",
+   "symbol": "aidx-art-clipboard",
+   "source": "portal/assets/icon-sosyal-inceleme.svg",
+   "legacy_url": "/portal-v127/assets/icon-sosyal-inceleme.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "766bbf660162966a022d4f94efa97a9f091cef4b27ecca5e4a82993394d37bf9",
+   "same_drawing_as": "clipboard"
+  },
+  {
+   "id": "art/icon-sosyal-yardim-hizmetleri",
+   "set": "art",
+   "key": "icon-sosyal-yardim-hizmetleri",
+   "symbol": "aidx-art-heart",
+   "source": "portal/assets/icon-sosyal-yardim-hizmetleri.svg",
+   "legacy_url": "/portal-v127/assets/icon-sosyal-yardim-hizmetleri.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "f6c44de82e83b81657c29514f387438374f11096b7b1e1c9bb8f4c7dac05f116",
+   "same_drawing_as": "heart"
+  },
+  {
+   "id": "art/icon-talimat-teblig",
+   "set": "art",
+   "key": "icon-talimat-teblig",
+   "symbol": "aidx-art-notify",
+   "source": "portal/assets/icon-talimat-teblig.svg",
+   "legacy_url": "/portal-v127/assets/icon-talimat-teblig.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "a474297c97bab089c262b5aa268db20201d811654ad4ab0451c4600bfd8c88c1",
+   "same_drawing_as": "notify"
+  },
+  {
+   "id": "art/icon-tesis",
+   "set": "art",
+   "key": "icon-tesis",
+   "symbol": "aidx-art-building",
+   "source": "portal/assets/icon-tesis.svg",
+   "legacy_url": "/portal-v127/assets/icon-tesis.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "c22152006d2a1d34bad0546df29fbf04efa8a12206a2e9f43389871f238d9bae",
+   "same_drawing_as": "building"
+  },
+  {
+   "id": "art/icon-uluslararasi-ogrenci",
+   "set": "art",
+   "key": "icon-uluslararasi-ogrenci",
+   "symbol": "aidx-art-icon-uluslararasi-ogrenci",
+   "source": "portal/assets/icon-uluslararasi-ogrenci.svg",
+   "legacy_url": "/portal-v127/assets/icon-uluslararasi-ogrenci.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "0f00978f79cc72932bbc1e02b6cc56f45ebf688b9dd1d24addfbe500341eaef0"
+  },
+  {
+   "id": "art/icon-zimmet",
+   "set": "art",
+   "key": "icon-zimmet",
+   "symbol": "aidx-art-id",
+   "source": "portal/assets/icon-zimmet.svg",
+   "legacy_url": "/portal-v127/assets/icon-zimmet.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "91249da36f3e8105692979e0397063ef9d26caee2d44b9ea5ad19d5744b573ca",
+   "same_drawing_as": "id"
+  },
+  {
+   "id": "art/id",
+   "set": "art",
+   "key": "id",
+   "symbol": "aidx-art-id",
+   "source": "portal/assets/id.svg",
+   "legacy_url": "/portal-v127/assets/id.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "91249da36f3e8105692979e0397063ef9d26caee2d44b9ea5ad19d5744b573ca"
+  },
+  {
+   "id": "art/layers",
+   "set": "art",
+   "key": "layers",
+   "symbol": "aidx-art-layers",
+   "source": "portal/assets/layers.svg",
+   "legacy_url": "/portal-v127/assets/layers.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "aa58118dbb1251ebe392a78891b4ee4ff464c0eefec0a9418b276278ff36e1b8"
+  },
+  {
+   "id": "art/lock",
+   "set": "art",
+   "key": "lock",
+   "symbol": "aidx-art-lock",
+   "source": "portal/assets/lock.svg",
+   "legacy_url": "/portal-v127/assets/lock.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "7384aa1723a793f1e0542ed2348494476e8176e10f7d9db7035a2374b8309e82"
+  },
+  {
+   "id": "art/measure",
+   "set": "art",
+   "key": "measure",
+   "symbol": "aidx-art-measure",
+   "source": "portal/assets/measure.svg",
+   "legacy_url": "/portal-v127/assets/measure.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "3d36bc62cdc079ace7fa0c764299d7a1446c63685e1ae5ab4124ac2b80b5112f"
+  },
+  {
+   "id": "art/notify",
+   "set": "art",
+   "key": "notify",
+   "symbol": "aidx-art-notify",
+   "source": "portal/assets/notify.svg",
+   "legacy_url": "/portal-v127/assets/notify.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "a474297c97bab089c262b5aa268db20201d811654ad4ab0451c4600bfd8c88c1"
+  },
+  {
+   "id": "art/people",
+   "set": "art",
+   "key": "people",
+   "symbol": "aidx-art-people",
+   "source": "portal/assets/people.svg",
+   "legacy_url": "/portal-v127/assets/people.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "e71d84ab15c9b02c8e82b194bc9096608f7f3bf0343d34ea9bdb35a86c06e357"
+  },
+  {
+   "id": "art/pig",
+   "set": "art",
+   "key": "pig",
+   "symbol": "aidx-art-pig",
+   "source": "portal/assets/pig.svg",
+   "legacy_url": "/portal-v127/assets/pig.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "1e6998f9ca4df9fd08dbfb2fba847d13a93b9a16e13dd961cfccca58659b0700"
+  },
+  {
+   "id": "art/scale",
+   "set": "art",
+   "key": "scale",
+   "symbol": "aidx-art-scale",
+   "source": "portal/assets/scale.svg",
+   "legacy_url": "/portal-v127/assets/scale.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "65e3f26bd36d4dca8579b6c0d3973d6f1ff3905fe67db92db95454a0fcdc8182"
+  },
+  {
+   "id": "art/shield",
+   "set": "art",
+   "key": "shield",
+   "symbol": "aidx-art-shield",
+   "source": "portal/assets/shield.svg",
+   "legacy_url": "/portal-v127/assets/shield.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "8fab808b25440c476c18f4892c9b3c87e2db047a738177d01934637390cb89d6"
+  },
+  {
+   "id": "art/shirt",
+   "set": "art",
+   "key": "shirt",
+   "symbol": "aidx-art-shirt",
+   "source": "portal/assets/shirt.svg",
+   "legacy_url": "/portal-v127/assets/shirt.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "9576a66d24ecebf265651249e8cea9b2c16f5e179ca853bd6270328989f05f47"
+  },
+  {
+   "id": "art/wallet",
+   "set": "art",
+   "key": "wallet",
+   "symbol": "aidx-art-wallet",
+   "source": "portal/assets/wallet.svg",
+   "legacy_url": "/portal-v127/assets/wallet.svg",
+   "viewBox": "0 0 96 100",
+   "sha256": "ac91c71ca142e6751800f68c10552bb6c192348d84b87888c2022f047cd9f9d8"
+  }
+ ]
+}

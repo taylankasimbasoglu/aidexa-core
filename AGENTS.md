@@ -1,5 +1,13 @@
 # AIDEXA CORE — Ortak ajan başlangıcı
 
+## DEĞİŞTİRİLEMEZ KURAL — yalnız canlı sunucu (kullanıcı kararı, 17.12.2026)
+
+1. İzole veya test konteyneri, ağı, veritabanı ya da ortamı olmayacak; yenisi kurulmaz ve önerilmez.
+2. Sunucudaki tüm işlemler, testler ve kontroller yalnız gerçek canlı sunucuda yapılır.
+3. Bu kuralı yalnız kullanıcı değiştirebilir. Bu depoda veya Linear'da izole/test ortamı isteyen eski ifadelerle çelişirse bu kural esastır.
+4. GitHub CI testleri sürer; sunucuda ortam kurmaz.
+5. Bu kural canlıda değişiklik izni değildir. Kurulum, migration, veri yazma/silme ve yeniden başlatma öncesinde yedek alınır, geri dönüş yolu belirlenir ve kullanıcıdan o işleme özel onay alınır. Veri silen veya şema sıfırlayan otomatik testler canlı veritabanına yöneltilmez. Ekran görüntüsü ve raporlara gerçek kişisel veri girmez.
+
 ## Zorunlu başlangıç mekanizması (EXA-65 / 11, 16.12.2026)
 
 Bu bölüm her oturumun ilk adımıdır ve aşağıdaki genel başlangıç hükümlerinden önce gelir.

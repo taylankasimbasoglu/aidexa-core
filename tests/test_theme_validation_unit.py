@@ -120,6 +120,7 @@ class Behaviour(unittest.TestCase):
     def test_menu_widths(self):
         self.assertEqual(tv.validate_menu({})['values'], {'expanded': 248, 'expanded_max_1150': 220, 'collapsed_desktop': 72, 'compact_max_760': 64, 'mobile_expanded_max_760': 218})
         self.assertTrue(tv.validate_menu({'collapsed_desktop': 64, 'compact_max_760': 72})['ok'])  # masaustu ve mobil bagimsiz
+        for ov in ({}, {'gap': 1}): self.assertEqual(tv.validate_menu(ov)['warnings'], [])  # rapor bicimi tum alanlarda ayni
         for ov, code in (({'expanded': 248.0}, 'INVALID_NUMBER'), ({'expanded': True}, 'INVALID_NUMBER'), ({'expanded': '248'}, 'INVALID_NUMBER'), ({'gap': 1}, 'FIELD_NOT_EDITABLE'),
                          ({'expanded': 39}, 'OUT_OF_RANGE'), ({'expanded': 401}, 'OUT_OF_RANGE'), ({'collapsed_desktop': 230}, 'INCONSISTENT_WIDTHS'),
                          ({'expanded_max_1150': 250}, 'INCONSISTENT_WIDTHS'), ({'compact_max_760': 218}, 'INCONSISTENT_WIDTHS'), ([], 'INVALID_OVERRIDES')):
@@ -146,6 +147,12 @@ class ThemeServicePure(unittest.TestCase):
                                 ('typography', 'web', {'base_size_px': 11}), ('typography', 'web', {'base_size_px': 18}), ('typography', 'web', {'role_ratios': {'kpi': 3}}),
                                 ('typography', 'web', {'role_scale': 1.2})):  # KAR-020: sinir disi deger kaydedilmez
             with self.assertRaises(Invalid, msg=ov): self.t.clean_overrides(area, scope, ov)
+
+    def test_every_area_report_has_ok_errors_warnings(self):
+        for area, scope, ov in (('color', 'v10', {}), ('color', 'nope', {}), ('typography', 'web', {}), ('typography', 'web', {'x': 1}), ('menu', 'web', {}), ('menu', 'web', {'x': 1})):
+            try: area_scope = self.t.area_scope(area, scope)
+            except Invalid: area_scope = (area, scope)
+            r = self.t.check(*area_scope, ov); self.assertTrue({'ok', 'errors', 'warnings'} <= set(r), (area, r))
 
     def test_preview_never_publishes(self):
         r = self.t.preview({'area': 'color', 'scope': 'ui-kit', 'overrides': {'button-primary': '#ffffff'}})

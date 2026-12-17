@@ -208,7 +208,7 @@ def validate_typography_profile(overrides):
 def validate_menu(overrides):
     """KAR-018 K4 menu genislikleri: yalniz bilinen alanlar, tamsayi px, MENU_MIN_PX..MENU_MAX_PX.
     Iliskiler: daraltilmis < acik (masaustu, <=1150 acik <= genis acik); mobil daraltilmis < mobil acik."""
-    fail = lambda code: {'ok': False, 'eligibleForPublish': False, 'errors': [{'code': code}], 'values': None}
+    fail = lambda code: {'ok': False, 'eligibleForPublish': False, 'errors': [{'code': code}], 'warnings': [], 'values': None}
     if not isinstance(overrides, dict): return fail('INVALID_OVERRIDES')
     values = dict(MENU_FACTORY)
     for key in own_keys(overrides):
@@ -219,7 +219,7 @@ def validate_menu(overrides):
     if any(not MENU_MIN_PX <= v <= MENU_MAX_PX for v in values.values()): return fail('OUT_OF_RANGE')
     if not (values['collapsed_desktop'] < values['expanded_max_1150'] <= values['expanded']) or not values['compact_max_760'] < values['mobile_expanded_max_760']:
         return fail('INCONSISTENT_WIDTHS')
-    return {'ok': True, 'eligibleForPublish': False, 'errors': [], 'values': values}
+    return {'ok': True, 'eligibleForPublish': False, 'errors': [], 'warnings': [], 'values': values}
 
 
 def editable_color_fields(rules):

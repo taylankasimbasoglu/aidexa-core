@@ -225,7 +225,7 @@ class Theme:
             r = self._lock_rev(c, ident, d['version'])
             if r['status'] not in ('draft', 'validated'): raise Conflict('Bu durumdaki sürüm yeniden doğrulanamaz')
             rep = self.check(r['area'], r['scope'], r['overrides'])
-            stored = {k: rep[k] for k in ('ok', 'errors', 'warnings')}
+            stored = {'ok': rep['ok'], 'errors': rep['errors'], 'warnings': rep.get('warnings', [])}
             if rep['ok']:
                 c.execute("UPDATE aidexa_people.theme_revision SET status='validated',validation=%s,content_sha256=%s,validated_by=%s,validated_at=clock_timestamp(),"
                           'version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s', (_jsonb(stored), content_hash(r['area'], r['scope'], r['overrides']), actor, actor, ident))

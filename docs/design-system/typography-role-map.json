@@ -3,7 +3,7 @@
  "karar": "KAR-020",
  "gorev": "EXA-59",
  "kaynak_commit": "8de1c90847e303240e845f590c42d57d563cd874",
- "dogrulama_commit": "c3d3568264cc94417cf37b951b90c4bdf843d2cf",
+ "dogrulama_commit": "2037cce4ee868e7b2bef863d09926942356b8c7e",
  "kaynak_veri": {
   "v0.4_baglar": [
    "99c2a191",
@@ -10083,7 +10083,7 @@
    "no": 293,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 23,
+   "satir": 26,
    "sutun": 35,
    "kaynak_8de1c90": {
     "satir": 23,
@@ -10113,7 +10113,7 @@
    "no": 294,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 38,
+   "satir": 41,
    "sutun": 162,
    "kaynak_8de1c90": {
     "satir": 38,
@@ -10147,7 +10147,7 @@
    "no": 295,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 40,
+   "satir": 43,
    "sutun": 249,
    "kaynak_8de1c90": {
     "satir": 40,
@@ -10181,7 +10181,7 @@
    "no": 296,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 45,
+   "satir": 48,
    "sutun": 48,
    "kaynak_8de1c90": {
     "satir": 45,
@@ -10215,7 +10215,7 @@
    "no": 297,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 63,
+   "satir": 66,
    "sutun": 155,
    "kaynak_8de1c90": {
     "satir": 63,
@@ -10249,7 +10249,7 @@
    "no": 298,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 64,
+   "satir": 67,
    "sutun": 118,
    "kaynak_8de1c90": {
     "satir": 64,
@@ -10283,7 +10283,7 @@
    "no": 299,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 70,
+   "satir": 73,
    "sutun": 41,
    "kaynak_8de1c90": {
     "satir": 70,
@@ -10319,7 +10319,7 @@
    "no": 300,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 71,
+   "satir": 74,
    "sutun": 69,
    "kaynak_8de1c90": {
     "satir": 71,
@@ -10349,7 +10349,7 @@
    "no": 301,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 78,
+   "satir": 81,
    "sutun": 51,
    "kaynak_8de1c90": {
     "satir": 78,
@@ -10379,7 +10379,7 @@
    "no": 302,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 81,
+   "satir": 84,
    "sutun": 35,
    "kaynak_8de1c90": {
     "satir": 81,
@@ -14704,6 +14704,24 @@
    "baglam": "default",
    "ham_deger": "12px",
    "not": "8de1c90 sonrasında eklendi; 377 kapsamı dışında, ayrı karar"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 111,
+   "sutun": 25,
+   "secici": ".ui-dialog h2",
+   "baglam": "default",
+   "ham_deger": "17px",
+   "not": "PR #54 (DS-03, f76d5b7) ile eklendi; ortak onay penceresi başlığı; 377 kapsamı dışında, ayrı karar"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 129,
+   "sutun": 56,
+   "secici": ":where(.ui-kpi) :where(strong)",
+   "baglam": "default",
+   "ham_deger": "28px",
+   "not": "PR #54 (DS-03, f76d5b7) ile eklendi; ortak KPI değeri (KPI rolü 24px'ten büyük); 377 kapsamı dışında, ayrı karar"
   }
  ],
  "counts": {
@@ -14764,6 +14782,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 9
+  "main_yeni_kullanim": 11
  }
 }

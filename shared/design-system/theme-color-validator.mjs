@@ -349,6 +349,8 @@ const RULES = {
   }
 };
 
+const CONTRAST_MINIMUM=4.5,CONTRAST_TARGET=7;
+
 function plainRecord(v){if(v===null||typeof v!=="object"||Array.isArray(v))return false;const p=Object.getPrototypeOf(v);return p===Object.prototype||p===null}
 
 function opaqueHex(v,short=false){if(typeof v!=="string")return null;if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();if(short&&/^#[0-9a-f]{3}$/i.test(v))return "#"+[...v.slice(1)].map(x=>x.repeat(2)).join("").toLowerCase();return null}
@@ -358,7 +360,7 @@ function luminance(v){const h=opaqueHex(v,true);if(!h)throw new TypeError("INVAL
 function contrastRatio(fg,bg){const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}
 
 function validateCandidate(factory,scope,overrides){
-  const fail=(code)=>({ok:false,eligibleForPublish:false,errors:[{code}],colors:null,checks:[]});
+  const fail=(code)=>({ok:false,eligibleForPublish:false,errors:[{code}],warnings:[],colors:null,checks:[]});
   if(typeof scope!=="string"||!Object.hasOwn(RULES,scope))return fail("UNKNOWN_SCOPE");
   if(!plainRecord(overrides))return fail("INVALID_OVERRIDES");
   const rules=RULES[scope],keys=Reflect.ownKeys(overrides);
@@ -381,12 +383,34 @@ function validateCandidate(factory,scope,overrides){
   const resolve=(key)=>key.startsWith("#")?key:colors[key];
   const checks=rules.pairs.map(([foreground,background])=>{
     const ratio=contrastRatio(resolve(foreground),resolve(background));
-    return {foreground,background,ratio:Number(ratio.toFixed(4)),pass:ratio>=4.5};
+    return {foreground,background,ratio:Number(ratio.toFixed(4)),pass:ratio>=CONTRAST_MINIMUM,meetsTarget:ratio>=CONTRAST_TARGET};
   });
   const errors=checks.filter(c=>!c.pass).map(c=>({code:"LOW_CONTRAST",foreground:c.foreground,background:c.background}));
-  return {ok:errors.length===0,eligibleForPublish:false,errors,colors:{...colors},checks};
+  // KAR-018 K2: 4,5 ile 7 arasi yayini engellemez, ayri uyari olarak gosterilir.
+  const warnings=checks.filter(c=>c.pass&&!c.meetsTarget).map(c=>({code:"BELOW_TARGET",foreground:c.foreground,background:c.background,ratio:c.ratio}));
+  return {ok:errors.length===0,eligibleForPublish:false,errors,warnings,colors:{...colors},checks};
+}
+
+// KAR-018 K3: rol bazli tipografi adayi; gecerli aday da yayin yetkisi vermez.
+const TYPOGRAPHY_FIELDS=["font_family","base_size_px","line_height","role_scale"];
+function validateTypography(policy,overrides){
+  const fail=(code)=>({ok:false,eligibleForPublish:false,errors:[{code}],values:null});
+  const factory=policy?.typography?.factory,min=policy?.typography?.publish_blocks?.body_min_px;
+  if(!plainRecord(factory)||!Number.isFinite(min))return fail("INVALID_POLICY");
+  if(!plainRecord(overrides))return fail("INVALID_OVERRIDES");
+  const values={font_family:factory.font_family,base_size_px:factory.base_size_px,line_height:factory.line_height,role_scale:1};
+  for(const key of Reflect.ownKeys(overrides)){
+    if(typeof key!=="string"||!TYPOGRAPHY_FIELDS.includes(key))return fail("FIELD_NOT_EDITABLE");
+    const d=Object.getOwnPropertyDescriptor(overrides,key);
+    if(!d||!Object.hasOwn(d,"value"))return fail("INVALID_OVERRIDE");
+    values[key]=d.value;
+  }
+  if(typeof values.font_family!=="string"||!/^[A-Za-z0-9 ',-]{1,120}$/.test(values.font_family))return fail("INVALID_FONT_FAMILY");
+  for(const key of ["base_size_px","line_height","role_scale"])if(typeof values[key]!=="number"||!Number.isFinite(values[key])||values[key]<=0)return fail("INVALID_NUMBER");
+  const errors=values.base_size_px<min?[{code:"BELOW_MIN_FONT_SIZE",minimum:min}]:[];
+  return {ok:errors.length===0,eligibleForPublish:false,errors,values};
 }
 
 function editableColorFields(){return Object.fromEntries(Object.entries(RULES).map(([scope,r])=>[scope,[...r.editable]]))}
 
-export { validateCandidate, contrastRatio, editableColorFields };
+export { validateCandidate, validateTypography, contrastRatio, editableColorFields, CONTRAST_MINIMUM, CONTRAST_TARGET };

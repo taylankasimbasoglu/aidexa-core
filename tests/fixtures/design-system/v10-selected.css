@@ -8,4 +8,4 @@ body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 'Segoe UI',A
 .module-flyout,.groupbutton,.navbutton,.fly-row,.sideToggle{transition:none!important;animation:none!important}
 .module-flyout{position:fixed;z-index:1050;background:#fff;border:1px solid #e0e5eb;border-radius:10px;box-shadow:0 12px 32px #23354b26,0 2px 6px #23354b10;overflow:auto;padding:0 6px 6px;overscroll-behavior:contain;scrollbar-width:thin}
 @media(max-width:1150px){.shell{--nav:220px}.shell.collapsed{--nav:72px}}
-@media(max-width:760px){.shell{--nav:64px}.shell:not(.collapsed){--nav:64px}.shell.mobileExpanded{--nav:218px}.shell.mobileExpanded.collapsed{--nav:218px}}
+@media(max-width:760px){.shell{--nav:64px}.shell:not(.collapsed){--nav:64px}.shell.mobileExpanded{--nav:218px}.shell.mobileExpanded.collapsed{--nav:218px}.shell.collapsed:not(.mobileExpanded){--nav:64px}}

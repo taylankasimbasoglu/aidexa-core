@@ -44,7 +44,7 @@ def run(selected=False):
                     assert snapshot(page,names)==before,(scope,width,'factory parity')
                     if file=='v10':
                         shell=page.locator('.shell')
-                        for cls,nav in [('shell',248 if width>1150 else 220 if width>760 else 64),('shell collapsed',72)]+([('shell mobileExpanded',218),('shell mobileExpanded collapsed',218)] if width<=760 else []):
+                        for cls,nav in [('shell',248 if width>1150 else 220 if width>760 else 64),('shell collapsed',72 if width>760 else 64)]+([('shell mobileExpanded',218),('shell mobileExpanded collapsed',218)] if width<=760 else []):
                             shell.evaluate('(e,c)=>e.className=c',cls)
                             assert shell.evaluate("e=>getComputedStyle(e).getPropertyValue('--nav').trim()") == f'{nav}px'
                         assert page.locator('.module-flyout').evaluate('e=>getComputedStyle(e).zIndex')=='1050'

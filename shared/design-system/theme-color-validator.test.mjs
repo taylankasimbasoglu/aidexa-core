@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { validateCandidate, contrastRatio, editableColorFields } from './theme-color-validator.mjs';
+import { validateCandidate, validateTypography, contrastRatio, editableColorFields } from './theme-color-validator.mjs';
 const factory=JSON.parse(readFileSync(new URL('./factory-tokens.json', import.meta.url),'utf8'));
 function testExpanded(factory,validate,ratio,editable){
  const results=[];function test(name,fn){try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}}
@@ -29,6 +29,19 @@ function testExpanded(factory,validate,ratio,editable){
  return results;
 }
 const results=testExpanded(factory,validateCandidate,contrastRatio,editableColorFields);
+// KAR-018 K2/K3
+const policy=JSON.parse(readFileSync(new URL('./typography-menu-policy.json', import.meta.url),'utf8'));
+for(const [name,fn] of [
+ ["below target warns, not blocks",()=>{const r=validateCandidate(factory,"ui-kit",{"button-primary":"#315f97","button-primary-hover":"#315f97"});return r.ok&&r.warnings.some(w=>w.code==="BELOW_TARGET")&&!r.eligibleForPublish}],
+ ["fail result has empty warnings",()=>Array.isArray(validateCandidate(factory,"nope",{}).warnings)],
+ ["typography factory valid",()=>{const r=validateTypography(policy,{});return r.ok&&r.values.base_size_px===13&&r.values.line_height===1.45&&!r.eligibleForPublish}],
+ ["typography 11px blocks",()=>validateTypography(policy,{base_size_px:11}).errors[0].code==="BELOW_MIN_FONT_SIZE"],
+ ["typography 12px allowed",()=>validateTypography(policy,{base_size_px:12}).ok],
+ ["typography css injection",()=>validateTypography(policy,{font_family:"x;}body{color:red"}).errors[0].code==="INVALID_FONT_FAMILY"],
+ ["typography unknown field",()=>validateTypography(policy,{letter_spacing:1}).errors[0].code==="FIELD_NOT_EDITABLE"],
+ ["typography string number",()=>validateTypography(policy,{base_size_px:"14"}).errors[0].code==="INVALID_NUMBER"],
+ ["typography prototype",()=>validateTypography(policy,JSON.parse('{"__proto__":1}')).errors[0].code==="FIELD_NOT_EDITABLE"],
+]){try{results.push({name,pass:!!fn()})}catch(e){results.push({name,pass:false,error:String(e)})}}
 for(const t of results) console.log((t.pass?'PASS ':'FAIL ')+t.name+(t.error?' — '+t.error:''));
 console.log(`${results.filter(t=>t.pass).length}/${results.length} passed`);
 if(results.some(t=>!t.pass)) process.exitCode=1;

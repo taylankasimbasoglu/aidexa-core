@@ -1,16 +1,19 @@
 /* AIDEXA ortak arayüz standardı (A-28 alan yardımı, A-29 geri düğmesi + ekmek kırıntısı, A-31 düğme standardı).
    CSP uyumlu: yalnız harici dosya, satır içi stil yok. V10 mavisi #3e6fa9. */
-:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#8ab4ec}
+:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#8ab4ec;
+ /* DS-03 (EXA-60): ortak bileşenlerin merkezi değişkenleri. Değerler mevcut fabrika görünümünden alınmıştır (görünür değişiklik yok). */
+ --ui-on-blue:#fff;--ui-surface:#fff;--ui-surface-hover:#f0f5fc;--ui-line-strong:#7a9ac2;--ui-muted:#66778a;--ui-subtle-text:#4a5d73;
+ --ui-danger:#9b4355;--ui-danger-line:#e3b9c2;--ui-danger-bg:#fbf1f3;--ui-danger-text:#8a3347;--ui-shadow:0 8px 24px #34475d2e;--ui-backdrop:#2433484d}
 .ui-ico{width:16px;height:16px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- A-31: Ekle / Düzenle düğmeleri ---- */
 button.ui-btn,a.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;overflow-wrap:normal;word-break:keep-all;line-height:1.2;font-weight:600;cursor:pointer;text-decoration:none;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 button.ui-btn:disabled{cursor:not-allowed}
-button.ui-btn.btn-add,a.ui-btn.btn-add{background:var(--ui-blue);border:1px solid var(--ui-blue);color:#fff}
-button.ui-btn.btn-add:hover:not(:disabled),a.ui-btn.btn-add:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:#fff}
-button.ui-btn.btn-add .ui-ico,a.ui-btn.btn-add .ui-ico{color:#fff}
-button.ui-btn.btn-edit,a.ui-btn.btn-edit{background:#fff;border:1px solid var(--ui-line);color:var(--ui-text)}
-button.ui-btn.btn-edit:hover:not(:disabled),a.ui-btn.btn-edit:hover{background:#f0f5fc;border-color:#7a9ac2;color:var(--ui-text)}
+button.ui-btn.btn-add,a.ui-btn.btn-add{background:var(--ui-blue);border:1px solid var(--ui-blue);color:var(--ui-on-blue)}
+button.ui-btn.btn-add:hover:not(:disabled),a.ui-btn.btn-add:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:var(--ui-on-blue)}
+button.ui-btn.btn-add .ui-ico,a.ui-btn.btn-add .ui-ico{color:var(--ui-on-blue)}
+button.ui-btn.btn-edit,a.ui-btn.btn-edit{background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text)}
+button.ui-btn.btn-edit:hover:not(:disabled),a.ui-btn.btn-edit:hover{background:var(--ui-surface-hover);border-color:var(--ui-line-strong);color:var(--ui-text)}
 button.ui-btn.btn-edit .ui-ico,a.ui-btn.btn-edit .ui-ico{color:var(--ui-blue)}
 button.ui-btn:focus-visible,a.ui-btn:focus-visible,.ui-back:focus-visible,.ui-crumb a:focus-visible,button.fh-btn:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
 /* işlem sütunları: düğme metni asla bölünmez */
@@ -20,7 +23,7 @@ td.col-actions button{white-space:nowrap}
 
 /* ---- A-29: geri düğmesi ve ekmek kırıntısı ---- */
 .ui-headcol{display:grid;gap:6px;min-width:0}
-.ui-crumb{display:block;font-size:12px;color:#66778a;letter-spacing:0;margin:0}
+.ui-crumb{display:block;font-size:12px;color:var(--ui-muted);letter-spacing:0;margin:0}
 .ui-crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .ui-crumb li{display:inline-flex;align-items:center;gap:8px}
 .ui-crumb li+li::before{content:"›";color:#8a97a8}
@@ -29,8 +32,8 @@ td.col-actions button{white-space:nowrap}
 .ui-crumb [aria-current=page]{color:var(--ui-text);font-weight:600}
 .ui-titlerow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .ui-titlerow h1{margin:0}
-.ui-back{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:#fff;border:1px solid var(--ui-line);border-radius:8px;padding:8px 12px;color:var(--ui-text);font-weight:600;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
-.ui-back:hover{background:#f0f5fc;border-color:#7a9ac2}
+.ui-back{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:8px;padding:8px 12px;color:var(--ui-text);font-weight:600;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
+.ui-back:hover{background:var(--ui-surface-hover);border-color:var(--ui-line-strong)}
 .ui-back .ui-ico{color:var(--ui-blue)}
 
 /* ---- A-28: alan yardımı ("?") ---- */
@@ -85,3 +88,47 @@ ul.ss-list{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
 button.ss-addok{background:var(--ui-blue);border:1px solid var(--ui-blue);color:#fff;border-radius:8px;padding:7px 14px;cursor:pointer}
 button.ss-addcancel{background:#fff;border:1px solid var(--ui-line);color:var(--ui-text);border-radius:8px;padding:7px 14px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){button.ss-trigger{transition:none}}
+
+/* ---- DS-03 (EXA-60): ortak eylem düğmeleri, onay penceresi, durum, sayfalama, KPI ----
+   Yalnız açıkça katılan öğelere uygulanır (data-ui="save|delete|..." veya AidexaUI fabrikaları); mevcut ekranlar değişmez.
+   Renkler yukarıdaki merkezi --ui-* değişkenlerinden okunur. Boyut/yerleşim varsayılanları :where() ile sıfır özgüllüktedir;
+   modülün kendi .card/.metric/.pager/button kuralları her zaman önceliklidir. */
+button.ui-btn.btn-primary,a.ui-btn.btn-primary{background:var(--ui-blue);border:1px solid var(--ui-blue);color:var(--ui-on-blue)}
+button.ui-btn.btn-primary:hover:not(:disabled),a.ui-btn.btn-primary:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:var(--ui-on-blue)}
+button.ui-btn.btn-primary .ui-ico,a.ui-btn.btn-primary .ui-ico{color:var(--ui-on-blue)}
+button.ui-btn.btn-secondary,a.ui-btn.btn-secondary{background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text)}
+button.ui-btn.btn-secondary:hover:not(:disabled),a.ui-btn.btn-secondary:hover{background:var(--ui-surface-hover);border-color:var(--ui-line-strong);color:var(--ui-text)}
+button.ui-btn.btn-secondary .ui-ico,a.ui-btn.btn-secondary .ui-ico{color:var(--ui-blue)}
+button.ui-btn.btn-danger,a.ui-btn.btn-danger{background:var(--ui-surface);border:1px solid var(--ui-danger-line);color:var(--ui-danger)}
+button.ui-btn.btn-danger:hover:not(:disabled),a.ui-btn.btn-danger:hover{background:var(--ui-danger-bg);border-color:var(--ui-danger);color:var(--ui-danger-text)}
+button.ui-btn.btn-danger .ui-ico,a.ui-btn.btn-danger .ui-ico{color:currentColor}
+button.ui-btn[aria-busy=true]{cursor:progress}
+button.ui-btn:focus-visible,a.ui-btn:focus-visible,.ui-dialog button:focus-visible,.ui-pager button:focus-visible,.ui-state button:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+
+/* onay / genel pencere (<dialog>, modal) */
+dialog.ui-dialog{box-sizing:border-box;width:min(440px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:20px;border:1px solid var(--ui-line);border-radius:12px;background:var(--ui-surface);color:var(--ui-text);box-shadow:var(--ui-shadow)}
+dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
+.ui-dialog h2{font-size:17px;margin:0 0 10px;line-height:1.3}
+.ui-dialog .ui-dialog-body{margin:0 0 18px;line-height:1.45;overflow-wrap:anywhere}
+.ui-dialog .ui-dialog-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.ui-dialog .ui-dialog-actions button{padding:8px 14px;border-radius:8px;font:inherit;line-height:1.2}
+
+/* yükleniyor / boş / hata durumu */
+.ui-state[data-ui-state=error]{color:var(--ui-danger)}
+.ui-state[data-ui-state=loading],.ui-state[data-ui-state=empty]{color:var(--ui-muted)}
+.ui-state button{margin-left:8px}
+:where(.ui-state){margin:8px 0}
+[aria-busy=true]:where(.ui-busy-region){opacity:.6}
+
+/* sayfalama: modülün .pager kuralı varsa o geçerlidir */
+:where(.ui-pager){display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* KPI (gösterge kartı): modülün .metric kuralı varsa o geçerlidir */
+:where(.ui-kpis){display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+:where(.ui-kpi){background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;padding:20px;color:var(--ui-text)}
+:where(.ui-kpi) :where(strong){display:block;font-size:28px;margin-top:8px}
+:where(.ui-kpi) :where(small){display:block;color:var(--ui-muted);margin-top:4px}
+
+[data-ui-denied=true]{cursor:not-allowed}
+[hidden][data-ui-denied-hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){dialog.ui-dialog{transition:none}}

@@ -211,7 +211,7 @@ function dialog({title=TEXT.confirmTitle,body='',actions=[]}={}){
 }
 /* Onay: true/false döner. Tehlikeli eylemlerde varsayılan odak Vazgeç düğmesindedir. */
 async function confirmAction({title=TEXT.confirmTitle,message='',confirmText=TEXT.confirm,cancelText=TEXT.cancel,danger=false}={}){
- if(typeof HTMLDialogElement==='undefined')return window.confirm(message);
+ if(typeof HTMLDialogElement==='undefined')return window.confirm([title,message].filter(Boolean).join('\n'));
  const v=await dialog({title,body:message,actions:[{kind:'cancel',label:cancelText,value:false,focus:danger},{kind:danger?'delete':'approve',label:confirmText,value:true,focus:!danger}]});
  return v===true;
 }

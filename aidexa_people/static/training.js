@@ -105,7 +105,7 @@ async function renderEntry(sessionId){
  tools.append(t1,t2,t3);
  // --- katılımcı listesi ---
  const bar=el('div',null,{class:'row'});const cnt=el('p',null,{class:'muted',role:'status'});
- bar.append(btn('Tümü Katıldı',()=>bulk('attended')),btn('Tümü Katılmadı',()=>bulk('absent')),btn('Listeyi temizle',()=>{if(!S.participants.length||!confirm('Katılımcı listesi temizlensin mi?'))return;S.participants=[];drawParts()}),cnt);
+ bar.append(btn('Tümü Katıldı',()=>bulk('attended')),btn('Tümü Katılmadı',()=>bulk('absent')),btn('Listeyi temizle',async()=>{if(!S.participants.length||!await AidexaUI.confirm({title:'Katılımcı listesi temizlensin mi?',confirmText:'Temizle',danger:true}))return;S.participants=[];drawParts()}),cnt);
  f.append(bar);
  const holder=el('div');f.append(holder);
  const previewBox=el('div');f.append(previewBox);

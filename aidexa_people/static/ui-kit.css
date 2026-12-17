@@ -139,7 +139,7 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
    Boyut/yerleşim :where() ile sıfır özgüllükte (modülün table/th/td/label/input kuralları önceliklidir); renkler --ui-* değişkenlerinden. */
 :root{
  /* renk (mevcut fabrika görünümü, management.css) */
- --ui-row-line:#edf0f3;--ui-field-bg:#fbfcfd;--ui-field-text:#25384d;
+ --ui-row-line:#edf0f3;--ui-field-bg:#fbfcfd;--ui-field-text:#25384d;--ui-focus-strong:#3c6da8;--ui-field-line-strong:#66778a;
  /* tipografi: fontSizeBase200/300/400/500/600/700, lineHeightBase200/300/400/500/600/700 */
  --ui-font-size-200:12px;--ui-line-height-200:16px;--ui-font-size-300:14px;--ui-line-height-300:20px;--ui-font-size-400:16px;--ui-line-height-400:22px;
  --ui-font-size-500:20px;--ui-line-height-500:28px;--ui-font-size-600:24px;--ui-line-height-600:32px;--ui-font-size-700:28px;--ui-line-height-700:36px;
@@ -175,16 +175,16 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 .ui-table[aria-busy=true] button.ui-sort{cursor:progress}
 :where(.ui-table .ui-table-state .ui-state){margin:0}
 :where(.ui-table td.col-actions .actions){display:flex;gap:var(--ui-space-s-nudge);align-items:center}
-.ui-table:focus-visible,.ui-table button.ui-sort:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-table:focus-visible,.ui-table button.ui-sort:focus-visible{outline:3px solid var(--ui-focus-strong);outline-offset:2px}
 
 /* Form alanı: Fluent Field (orta): etiket üstte 14/20 400, denetimle 4px aralık; denetim 32px, köşe 4px; ipucu/hata Caption1 12/16 */
 :where(.ui-field){display:grid;gap:var(--ui-space-xs);margin:0 0 var(--ui-space-l);min-width:0;font-size:var(--ui-font-size-300);line-height:var(--ui-line-height-300)}
 :where(.ui-field>label){margin:0;font-weight:var(--ui-weight-regular);color:var(--ui-text)}
 :where(.ui-label-head){display:inline-flex;align-items:center;gap:var(--ui-space-xs);flex-wrap:wrap}
 .ui-req{color:var(--ui-danger)}
-:where(.ui-field) :where(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-height:var(--ui-control-m);background:var(--ui-field-bg);border:1px solid var(--ui-line);border-radius:var(--ui-radius-m);padding:0 var(--ui-space-m-nudge);color:var(--ui-field-text);font:inherit}
+:where(.ui-field) :where(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-height:var(--ui-control-m);background:var(--ui-field-bg);border:1px solid var(--ui-line);border-bottom-color:var(--ui-field-line-strong);border-radius:var(--ui-radius-m);padding:0 var(--ui-space-m-nudge);color:var(--ui-field-text);font:inherit}
 :where(.ui-field textarea){min-height:calc(var(--ui-control-m) * 2);padding:var(--ui-space-s-nudge) var(--ui-space-m-nudge);resize:vertical}
-.ui-field button.ss-trigger{min-height:var(--ui-control-m);padding:0 var(--ui-space-m-nudge);border-radius:var(--ui-radius-m)}
+.ui-field button.ss-trigger{min-height:var(--ui-control-m);padding:0 var(--ui-space-m-nudge);border-radius:var(--ui-radius-m);border-bottom-color:var(--ui-field-line-strong)}.ui-field button.ss-trigger:focus-visible{outline-color:var(--ui-focus-strong)}
 :where(.ui-field-check){display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-s)}
 :where(.ui-field-check>input){margin:0;width:auto}
 :where(.ui-field-check>.ui-hint,.ui-field-check>.ui-field-error){flex-basis:100%}
@@ -193,6 +193,6 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 .ui-field-error{color:var(--ui-danger)}
 .ui-field-error[hidden],.ui-hint[hidden]{display:none}
 .ui-field :is(input,select,textarea)[aria-invalid=true],.ui-field .ss-trigger[aria-invalid=true]{border-color:var(--ui-danger)}
-.ui-field :is(input,select,textarea):focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-field :is(input,select,textarea):focus-visible{outline:3px solid var(--ui-focus-strong);outline-offset:2px}
 .ui-required-note{color:var(--ui-subtle-text)}
 :where(.ui-required-note){margin:0 0 var(--ui-space-s)}

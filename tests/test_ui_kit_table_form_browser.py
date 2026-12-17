@@ -141,7 +141,7 @@ def main():
         assert t2.get_attribute('role')=='region' and t2.get_attribute('aria-labelledby')==cap2.get_attribute('id')
         assert p.get_by_role('region',name='Geniş tablo').count()==1 and css('#t2box .ui-table','overflowX')=='auto'
         tb.locator('tbody tr:last-child button').focus();p.keyboard.press('Tab');assert ev("document.activeElement===document.querySelector('#t2box .ui-table')")   # klavyeyle sekme sirasinda
-        assert css('#t2box .ui-table','outlineStyle')=='solid' and css('#t2box .ui-table','outlineWidth')=='3px' and css('#t2box .ui-table','outlineColor')=='rgb(138, 180, 236)'
+        assert css('#t2box .ui-table','outlineStyle')=='solid' and css('#t2box .ui-table','outlineWidth')=='3px' and css('#t2box .ui-table','outlineColor')=='rgb(60, 109, 168)'
         p.keyboard.press('ArrowRight');p.keyboard.press('ArrowRight');p.wait_for_timeout(400);assert ev("document.querySelector('#t2box .ui-table').scrollLeft")>0
         # sarmal genisleyince tasma biter ve sekme sirasindan cikar
         ev("document.getElementById('t2box').className=''");until("!document.querySelector('#t2box .ui-table').hasAttribute('tabindex')")
@@ -195,6 +195,8 @@ def main():
         assert nw.evaluate("w=>w.querySelector('input').getBoundingClientRect().top-w.querySelector('label').getBoundingClientRect().bottom")==4
         for sel in ('input[name=name]','input[name=start]','input[name=count]','select[name=unit]'):assert css('#ff '+sel,'height')=='32px' and css('#ff '+sel,'borderTopLeftRadius')=='4px',sel
         assert css('#ff .ss-trigger','height')=='32px' and css('#ff .ss-trigger','borderTopLeftRadius')=='4px'
+        # Fluent erisilebilir alt kenar (colorNeutralStrokeAccessible karsiligi, 3:1 ustu)
+        for sel in ('input[name=name]','select[name=unit]','.ss-trigger'):assert css('#ff '+sel,'borderBottomColor')=='rgb(102, 119, 138)' and css('#ff '+sel,'borderTopColor')=='rgb(203, 212, 222)',sel
         assert [css('#ff .ui-hint',k) for k in ('fontSize','lineHeight')]==['12px','16px'] and [css('#ff .ui-required-note',k) for k in ('fontSize','lineHeight')]==['12px','16px']
         hint=nw.locator('.ui-hint');assert hint.inner_text()=='Kimlik kartındaki gibi yazın.' and name.get_attribute('aria-describedby')==hint.get_attribute('id')
         assert css('#ff .ui-hint','color')=='rgb(74, 93, 115)' and css('#ff .ui-req','color')=='rgb(155, 67, 85)'
@@ -257,7 +259,7 @@ def main():
         cw=f.locator('.ui-field-check');assert cw.locator(':scope>input+label').count()==1
         cw.locator('label').click();assert not cb.is_checked();cw.locator('label').click();assert cb.is_checked()
         # ---- odak halkasi ----
-        name.focus();assert css('#ff input[name=name]','outlineWidth')=='3px' and css('#ff input[name=name]','outlineColor')=='rgb(138, 180, 236)'
+        name.focus();assert css('#ff input[name=name]','outlineWidth')=='3px' and css('#ff input[name=name]','outlineColor')=='rgb(60, 109, 168)'
         # ---- hatali kullanim ----
         assert ev("(()=>{try{AidexaUI.field({label:'Renk',type:'color'});return false}catch(e){return e.message}})()")=='Desteklenmeyen alan türü: color'
         assert ev("(()=>{try{AidexaUI.field({});return false}catch(e){return e.message}})()")=='Alan etiketi zorunludur.'
@@ -265,7 +267,8 @@ def main():
         white=(255,255,255)
         pairs={'ipucu':(css('#ff .ui-hint','color'),white,4.5),'zorunlu isareti':(css('#ff .ui-req','color'),white,4.5),'not':(css('#ff .ui-required-note','color'),white,4.5),
                'alan metni':(css('#ff input[name=name]','color'),css('#ff input[name=name]','backgroundColor'),4.5),'tablo basligi':(css('#t1 thead th','color'),css('#t1 .ui-table','backgroundColor'),4.5),
-               'tablo hucresi':(css('#t1 tbody td','color'),css('#t1 .ui-table','backgroundColor'),4.5),'siralama simgesi':(css('#t1 .ui-sort-ico','color'),white,3)}
+               'tablo hucresi':(css('#t1 tbody td','color'),css('#t1 .ui-table','backgroundColor'),4.5),'siralama simgesi':(css('#t1 .ui-sort-ico','color'),white,3),
+               'alan alt siniri':(css('#ff input[name=name]','borderBottomColor'),css('#ff input[name=name]','backgroundColor'),3),'odak halkasi':(css('#ff input[name=name]','outlineColor'),white,3)}
         ev("AidexaUI.fieldError(document.querySelector('#ff [name=name]'),'Örnek hata')")
         pairs['hata metni']=(css('#ff .ui-field-error:not([hidden])','color'),white,4.5);pairs['hatali alan siniri']=(css('#ff input[name=name]','borderTopColor'),css('#ff input[name=name]','backgroundColor'),3)
         for k,(fg,bg,need) in pairs.items():

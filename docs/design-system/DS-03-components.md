@@ -105,10 +105,13 @@ Uygulanan yerler:
 | `*` ve hata metni `#9b4355` / `#fff` | 6,31:1 | 4,5 ✓ |
 | Hatalı alan sınırı `#9b4355` / `#fbfcfd` | 6,14:1 | 3 ✓ |
 | Sıralama simgesi ve üzerine gelme `#3e6fa9` / `#fff` | 5,18:1 | 3 (simge) / 4,5 ✓ |
-| Odak halkası `#8ab4ec` / `#fff` | 2,14:1 | 3 ✗ (mevcut `--ui-focus`; karar bekliyor) |
-| Normal alan sınırı `#cbd4de` / `#fbfcfd` | 1,46:1 | 3 ✗ (mevcut fabrika görünümü; karar bekliyor) |
+| Odak halkası `--ui-focus-strong #3c6da8` / `#fff` (yalnız tablo ve form alanı) | 5,32:1 | 3 ✓ |
+| Alan alt sınırı `--ui-field-line-strong #66778a` / `#fbfcfd` | 4,47:1 | 3 ✓ |
+| Alan üst/yan sınırları `#cbd4de` / `#fbfcfd` | 1,46:1 | süs (Fluent `colorNeutralStroke1` gibi; erişilebilir sınır alt kenardır) |
 
-Son iki satır mevcut değişkenlerdir; değerleri değiştirmek mevcut ekranlarda görünür değişiklik olur. Öneri: `--ui-focus` için modüllerin kendi odak rengi `#3c6da8` (5,32:1), alan sınırı için `--ui-line-strong` yerine 3:1'i geçen bir ton. Kullanıcı kararıyla tek satırda değişir.
+Kontrast kararları (17.12.2026, CC-1):
+- Odak rengi KAR-024'e göre açık temada `#3c6da8`dır. Tablo ve form alanı bunu yeni `--ui-focus-strong` değişkeniyle kullanır. Mevcut ekranların `--ui-focus #8ab4ec` değeri (2,14:1) bu PR'da değişmez; modül ekranları ortak bileşene taşındıkça KAR-026'ya göre ekran görüntüsü kanıtıyla değişir. Gece temasında odak `#8ab4ec` olur (KAR-024; tema bağlantısı DS-07 ile).
+- Alan sınırı KAR-026'ya göre Fluent 2 Input deseniyle çözülür: üst ve yan kenar açık çizgi, alt kenar erişilebilir koyu çizgi (`colorNeutralStrokeAccessible` karşılığı `--ui-field-line-strong #66778a`; mevcut `--ui-muted` değeri, yeni renk eklenmedi).
 
 ### Türkçe metinler (KAR-021)
 - Uygulanan (kararlı): `TEXT.requiredNote` "Yalnız * işaretli alanlar zorunludur."
@@ -124,6 +127,6 @@ Son iki satır mevcut değişkenlerdir; değerleri değiştirmek mevcut ekranlar
 - Modüllerin kendi düğme, onay (`window.confirm`), sayfalama, durum, tablo ve form kodlarının ortak bileşene taşınması (modül modül, ekran görüntüsü eşitliğiyle).
 - Kart/KPI yeniden biçimlendirme (karar bekliyor; Fluent ölçü değişkenleri hazır) ve grafik bileşeni (palet kodlaması bekleniyor).
 - İlk dilim bileşenlerinin (düğme, onay penceresi, sayfalama, KPI) Fluent ölçülerine geçirilmesi (32px düğme, 4px/8px köşe; bu PR'da değişmedi).
-- Odak halkası ve alan sınırı kontrastı (yukarıdaki iki ✗ satırı) için karar.
+- Mevcut ekranlardaki `--ui-focus #8ab4ec` (2,14:1) ve alan sınırları: modül taşımasıyla `--ui-focus-strong` ve Fluent alt kenarına geçer (KAR-024/026).
 - KAR-021 bekleyen metinler (`PENDING`) kapanınca yalnız `TEXT`/`ACTIONS` tabloları güncellenir.
 - `--ui-*` değişkenlerinin `--aidx-*` tokenlarına bağlanması (CC-1 token dosyaları ve KAR-018 kararıyla birlikte).

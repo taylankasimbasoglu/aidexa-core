@@ -17,6 +17,7 @@ def page(b,hash=''):
     p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK)
     if hash:p.evaluate("h=>{history.replaceState(null,'',h)}",hash)
+    p.add_script_tag(content=(s/'ui-kit.js').read_text())  # management.html ui-kit.js'i yükler (ortak onay penceresi)
     p.add_script_tag(content=(s/'management.js').read_text());return p,errors
 def main():
     with sync_playwright() as w:
@@ -56,7 +57,13 @@ def main():
         tt=p.locator('table').first;assert tt.locator('th').all_inner_texts()==['Sıra','Kod','Tür','Varsayılan yönetici görevi','Kullanım','Durum','İşlem']
         assert tt.locator('tbody tr').count()==3
         eski=tt.locator('tbody tr').nth(2);assert eski.get_by_role('button',name='Sil').count()==1 and tt.locator('tbody tr').nth(0).get_by_role('button',name='Sil').count()==0
-        p.once('dialog',lambda d:d.accept());eski.get_by_role('button',name='Sil').click();p.wait_for_function("writes.length===2")
+        # KAR-021: ortak onay penceresi (yerel confirm() değil); Vazgeç yazmaz, Sil yazar
+        native=[];p.on('dialog',lambda d:(native.append(d.message),d.dismiss()));dlg=p.locator('dialog.ui-dialog')
+        eski.get_by_role('button',name='Sil').click();dlg.wait_for()
+        assert dlg.get_by_role('heading').inner_text()=='Birim türü silinsin mi?' and 'Bu işlem geri alınamaz.' in dlg.inner_text()
+        assert [x.inner_text() for x in dlg.get_by_role('button').all()]==['Vazgeç','Sil']
+        dlg.get_by_role('button',name='Vazgeç').click();p.wait_for_timeout(200);assert p.evaluate('writes.length')==1
+        eski.get_by_role('button',name='Sil').click();dlg.wait_for();dlg.get_by_role('button',name='Sil').click();p.wait_for_function("writes.length===2");assert native==[],native
         path,method,data,csrf=p.evaluate('writes[1]');assert method=='DELETE' and path.endswith('/admin/unit-types/t-eski') and data=={'version':2},(path,method,data)
         p.locator('table').first.get_by_role('button',name='Düzenle').nth(1).click()
         assert p.get_by_label('Tür kodu').get_attribute('readonly') is not None and p.get_by_label('Tür kodu').input_value()=='MUDURLUK'

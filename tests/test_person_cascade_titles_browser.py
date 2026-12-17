@@ -115,7 +115,12 @@ def main():
         tgt=p.locator('select[name=target]');tgt.select_option('t1');p.get_by_role('button',name='Birleştir',exact=True).last.click();p.wait_for_function('writes.length===1')
         path,method,data=p.evaluate('writes[0]');assert path.endswith('/admin/titles/t3/merge') and method=='POST' and data=={'targetId':'t1','version':1},data
         # silme (kullanilmayan)
-        p.evaluate('writes.length=0');p.once('dialog',lambda d:d.accept());row('Çalışma Uzmanı').get_by_role('button',name='Sil').click();p.wait_for_function('writes.length===1')
+        # KAR-021: ortak onay penceresi; Vazgeç yazmaz, Sil yazar
+        p.evaluate('writes.length=0');dlg=p.locator('dialog.ui-dialog');row('Çalışma Uzmanı').get_by_role('button',name='Sil').click();dlg.wait_for()
+        assert dlg.get_by_role('heading').inner_text()=='Unvan silinsin mi?' and 'Bu işlem geri alınamaz.' in dlg.inner_text()
+        assert [x.inner_text() for x in dlg.get_by_role('button').all()]==['Vazgeç','Sil']
+        dlg.get_by_role('button',name='Vazgeç').click();p.wait_for_timeout(200);assert p.evaluate('writes.length')==0
+        row('Çalışma Uzmanı').get_by_role('button',name='Sil').click();dlg.wait_for();dlg.get_by_role('button',name='Sil').click();p.wait_for_function('writes.length===1')
         path,method,data=p.evaluate('writes[0]');assert path.endswith('/admin/titles/t4') and method=='DELETE' and data=={'version':1}
         # yeni unvan: ayni ad mevcutsa uyari, kayit acilmaz
         p.evaluate("window.nextAdd={created:false,id:'t1',name:'Müdür',groupId:'g1'};writes.length=0");p.get_by_role('button',name='Yeni unvan',exact=True).click();p.locator('input[name=name]').fill('MÜDÜR');p.locator('select[name=group]').select_option('g1');p.get_by_role('button',name='Kaydet',exact=True).click()

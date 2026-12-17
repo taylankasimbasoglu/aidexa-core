@@ -8,6 +8,8 @@ COPY --chmod=644 portal/app.py portal/portal_backend.py portal/security.py porta
 COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
+# DS-07 (EXA-64): sunucu tema dogrulamasi tek kaynaktan okur (izinli alanlar/kontrast ciftleri ve fabrika degerleri); yalniz okuma.
+COPY --chmod=644 shared/design-system/theme-color-validator.mjs shared/design-system/factory-tokens.json /app/shared/design-system/
 # A-33: calisan surum (Yenilikler guncelleme bildirimi). Derleme argumani verilirse o (orn. commit sha7); verilmezse
 # derlenen dosyalardan turetilen 'yapi-<7 hane>' parmak izi yazilir. Calisma aninda AIDEXA_APP_VERSION ortam degiskeni oncelikli.
 ARG AIDEXA_VERSION=

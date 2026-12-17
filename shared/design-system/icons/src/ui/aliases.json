@@ -1,0 +1,21 @@
+{
+ "activity": "trend",
+ "box": "archive",
+ "car": "truck",
+ "checklist": "tasks",
+ "clipboard": "tasks",
+ "document": "file",
+ "finance": "wallet",
+ "gift": "heart",
+ "graduation": "book",
+ "handshake": "heart",
+ "heartpulse": "heart",
+ "lock": "shield",
+ "message": "mail",
+ "money": "wallet",
+ "package": "archive",
+ "person": "users",
+ "siren": "alert",
+ "target": "chart",
+ "warehouse": "building"
+}

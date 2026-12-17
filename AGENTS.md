@@ -8,6 +8,13 @@
 4. GitHub CI testleri sürer; sunucuda ortam kurmaz.
 5. Bu kural canlıda değişiklik izni değildir. Kurulum, migration, veri yazma/silme ve yeniden başlatma öncesinde yedek alınır, geri dönüş yolu belirlenir ve kullanıcıdan o işleme özel onay alınır. Veri silen veya şema sıfırlayan otomatik testler canlı veritabanına yöneltilmez. Ekran görüntüsü ve raporlara gerçek kişisel veri girmez.
 
+## Çalışma kanalı — yalnız Claude (kullanıcı kararı, 17.12.2026)
+
+1. AIDEXA CORE çalışmaları yalnız Claude ile yürür. ChatGPT'ye iş, denetim veya kayıt devredilmez.
+2. Bu depoda ve Linear'da ChatGPT'ye verilen analiz, tasarım, koordinasyon ve bağımsız kabul görevleri Claude'a geçer. Çelişen eski ifadelerde bu bölüm esastır.
+3. Bağımsız kabulü, işi yapmamış ayrı bir Claude denetçisi aynı SHA üzerinde verir. Denetçi işi yapanın sonucunu kanıt saymaz, kaynağı kendisi kontrol eder.
+4. Nihai kabul, merge ve canlı yayın kararı kullanıcıdadır.
+
 ## Zorunlu başlangıç mekanizması (EXA-65 / 11, 16.12.2026)
 
 Bu bölüm her oturumun ilk adımıdır ve aşağıdaki genel başlangıç hükümlerinden önce gelir.

@@ -1,0 +1,48 @@
+{
+ "schema_version": 1,
+ "decision": "KAR-018",
+ "source_commit": "5f2144d25b3c2769659f58b175a3a23d30990821",
+ "status": "approved_policy_admin_ui_is_ds07_exa64",
+ "typography": {
+  "management": "settings-role-based",
+  "revision_model": ["draft", "validated", "approved", "published"],
+  "rollback": true,
+  "first_release_visible_change": false,
+  "factory": {
+   "font_family": "'Segoe UI',Arial,sans-serif",
+   "base_size_px": 13,
+   "line_height": 1.45
+  },
+  "editable_fields": ["font_family", "base_size_px", "line_height", "role_scale"],
+  "publish_blocks": {
+   "body_min_px": 12,
+   "contrast_rule": "module-color-roles.json#contrast_policy"
+  },
+  "bindings": {
+   "total": 627,
+   "edit_candidate": 445,
+   "geometry_review_measure_only": 50,
+   "preserved": {
+    "fluid": 46,
+    "inherit": 19,
+    "behavior": 7,
+    "shorthand": 5,
+    "reference_locked": 55
+   }
+  },
+  "platform_order": ["web", "desktop"],
+  "acceptance": "TY-A01..TY-A12"
+ },
+ "menu": {
+  "desktop_and_mobile_independent": true,
+  "desktop_collapse_preference_applies_to_mobile": false,
+  "factory_px": {
+   "expanded": 248,
+   "expanded_max_1150": 220,
+   "collapsed_desktop": 72,
+   "compact_max_760": 64,
+   "mobile_expanded_max_760": 218
+  },
+  "editable_from_settings": true
+ }
+}

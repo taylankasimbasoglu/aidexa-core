@@ -31,3 +31,5 @@ a.navbutton{text-decoration:none}
 
 /* A-33: Yenilikler okunmamis noktasi (bellcount ile ayni renk) */
 .navbutton.hasdot{position:relative}.navdot{width:8px;height:8px;border-radius:50%;background:#9b5465;flex:none}.navdot[hidden]{display:none}.collapsed .navdot{position:absolute;top:8px;right:8px}.mobileExpanded.collapsed .navdot{position:static}
+/* KAR-018 K4: masaustu daraltma tercihi mobile tasinmaz; <=760px daraltilmis menu 64px */
+@media(max-width:760px){.shell.collapsed:not(.mobileExpanded){--nav:64px}}

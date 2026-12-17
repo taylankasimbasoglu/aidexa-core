@@ -132,3 +132,67 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 [data-ui-denied=true]{cursor:not-allowed}
 [hidden][data-ui-denied-hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){dialog.ui-dialog{transition:none}}
+
+/* ---- DS-03 (EXA-60) ikinci dilim: tablo (AidexaUI.table) ve form alanı (AidexaUI.field) ----
+   Yalnız .ui-table / .ui-field / .ui-required-note içinde geçerlidir; mevcut tablo ve etiketler etkilenmez.
+   Ölçüler KAR-026: Fluent 2 (Fluent UI React v9) tokenları; her değişkenin yanında Fluent adı yazılıdır. Renkler değişmez (KAR-018/023/024).
+   Boyut/yerleşim :where() ile sıfır özgüllükte (modülün table/th/td/label/input kuralları önceliklidir); renkler --ui-* değişkenlerinden. */
+:root{
+ /* renk (mevcut fabrika görünümü, management.css) */
+ --ui-row-line:#edf0f3;--ui-field-bg:#fbfcfd;--ui-field-text:#25384d;
+ /* tipografi: fontSizeBase200/300/400/500/600/700, lineHeightBase200/300/400/500/600/700 */
+ --ui-font-size-200:12px;--ui-line-height-200:16px;--ui-font-size-300:14px;--ui-line-height-300:20px;--ui-font-size-400:16px;--ui-line-height-400:22px;
+ --ui-font-size-500:20px;--ui-line-height-500:28px;--ui-font-size-600:24px;--ui-line-height-600:32px;--ui-font-size-700:28px;--ui-line-height-700:36px;
+ /* fontWeightRegular / fontWeightSemibold */
+ --ui-weight-regular:400;--ui-weight-semibold:600;
+ /* aralık: spacingHorizontalXXS/XS/SNudge/S/MNudge/M/L/XL/XXL/XXXL */
+ --ui-space-xxs:2px;--ui-space-xs:4px;--ui-space-s-nudge:6px;--ui-space-s:8px;--ui-space-m-nudge:10px;--ui-space-m:12px;--ui-space-l:16px;--ui-space-xl:20px;--ui-space-xxl:24px;--ui-space-xxxl:32px;
+ /* köşe: borderRadiusSmall/Medium/Large/XLarge */
+ --ui-radius-s:2px;--ui-radius-m:4px;--ui-radius-l:6px;--ui-radius-xl:8px;
+ /* denetim yüksekliği: Button/Input size small/medium/large */
+ --ui-control-s:24px;--ui-control-m:32px;--ui-control-l:40px;
+ /* gölge: shadow2/4/8/16/28/64 (Fluent açık tema) */
+ --ui-shadow-2:0 0 2px #0000001f,0 1px 2px #00000024;--ui-shadow-4:0 0 2px #0000001f,0 2px 4px #00000024;--ui-shadow-8:0 0 2px #0000001f,0 4px 8px #00000024;
+ --ui-shadow-16:0 0 2px #0000001f,0 8px 16px #00000024;--ui-shadow-28:0 0 8px #0000001f,0 14px 28px #00000024;--ui-shadow-64:0 0 8px #0000001f,0 32px 64px #00000024;
+ /* DataGrid orta satır yüksekliği */
+ --ui-row-height:44px}
+.ui-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+/* Tablo: Fluent DataGrid (orta): satır 44px, hücre 0 8px, 1px alt çizgi; gövde ve başlık 14/20, başlık 600 */
+:where(.ui-table){overflow-x:auto;max-width:100%;background:var(--ui-surface);color:var(--ui-text)}
+:where(.ui-table table){width:100%;border-collapse:collapse;font-size:var(--ui-font-size-300);line-height:var(--ui-line-height-300)}
+:where(.ui-table caption){caption-side:top;text-align:left;font-weight:var(--ui-weight-semibold);padding:0 0 var(--ui-space-s)}
+:where(.ui-table th,.ui-table td){height:var(--ui-row-height);box-sizing:border-box;padding:0 var(--ui-space-s);border-bottom:1px solid var(--ui-row-line);text-align:left;vertical-align:middle}
+:where(.ui-table th){font-weight:var(--ui-weight-semibold);color:var(--ui-muted)}
+.ui-table :is(th,td).ui-num{text-align:right;font-variant-numeric:tabular-nums}
+.ui-table :is(th,td).ui-center{text-align:center}
+.ui-table th.ui-num button.ui-sort{flex-direction:row-reverse}
+.ui-table button.ui-sort{display:inline-flex;align-items:center;gap:var(--ui-space-xs);margin:0;padding:0;border:0;border-radius:var(--ui-radius-s);background:none;box-shadow:none;color:inherit;font:inherit;font-weight:inherit;text-align:inherit;cursor:pointer;min-height:0;width:auto}
+.ui-table button.ui-sort:hover{background:none;color:var(--ui-blue);text-decoration:underline;text-underline-offset:2px}
+.ui-sort-ico{display:inline-block;width:1em;text-align:center;color:var(--ui-blue)}
+.ui-sort-ico::after{content:"\2195"}
+th[aria-sort=ascending] .ui-sort-ico::after{content:"\2191"}
+th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
+.ui-table[aria-busy=true] button.ui-sort{cursor:progress}
+:where(.ui-table .ui-table-state .ui-state){margin:0}
+:where(.ui-table td.col-actions .actions){display:flex;gap:var(--ui-space-s-nudge);align-items:center}
+.ui-table:focus-visible,.ui-table button.ui-sort:focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+
+/* Form alanı: Fluent Field (orta): etiket üstte 14/20 400, denetimle 4px aralık; denetim 32px, köşe 4px; ipucu/hata Caption1 12/16 */
+:where(.ui-field){display:grid;gap:var(--ui-space-xs);margin:0 0 var(--ui-space-l);min-width:0;font-size:var(--ui-font-size-300);line-height:var(--ui-line-height-300)}
+:where(.ui-field>label){margin:0;font-weight:var(--ui-weight-regular);color:var(--ui-text)}
+:where(.ui-label-head){display:inline-flex;align-items:center;gap:var(--ui-space-xs);flex-wrap:wrap}
+.ui-req{color:var(--ui-danger)}
+:where(.ui-field) :where(input:not([type=checkbox]),select,textarea){box-sizing:border-box;width:100%;min-height:var(--ui-control-m);background:var(--ui-field-bg);border:1px solid var(--ui-line);border-radius:var(--ui-radius-m);padding:0 var(--ui-space-m-nudge);color:var(--ui-field-text);font:inherit}
+:where(.ui-field textarea){min-height:calc(var(--ui-control-m) * 2);padding:var(--ui-space-s-nudge) var(--ui-space-m-nudge);resize:vertical}
+.ui-field button.ss-trigger{min-height:var(--ui-control-m);padding:0 var(--ui-space-m-nudge);border-radius:var(--ui-radius-m)}
+:where(.ui-field-check){display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-s)}
+:where(.ui-field-check>input){margin:0;width:auto}
+:where(.ui-field-check>.ui-hint,.ui-field-check>.ui-field-error){flex-basis:100%}
+.ui-hint{color:var(--ui-subtle-text)}
+:where(.ui-hint,.ui-field-error,.ui-required-note){margin:0;font-size:var(--ui-font-size-200);line-height:var(--ui-line-height-200);font-weight:var(--ui-weight-regular)}
+.ui-field-error{color:var(--ui-danger)}
+.ui-field-error[hidden],.ui-hint[hidden]{display:none}
+.ui-field :is(input,select,textarea)[aria-invalid=true],.ui-field .ss-trigger[aria-invalid=true]{border-color:var(--ui-danger)}
+.ui-field :is(input,select,textarea):focus-visible{outline:3px solid var(--ui-focus);outline-offset:2px}
+.ui-required-note{color:var(--ui-subtle-text)}
+:where(.ui-required-note){margin:0 0 var(--ui-space-s)}

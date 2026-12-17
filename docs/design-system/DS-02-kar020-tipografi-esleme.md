@@ -10,7 +10,7 @@ Bu belge yalnız veri ve öneridir. Kaynak CSS/HTML/JS değişmedi. Satır eşle
 - Tür: px 310 (25 farklı), em 15 (11), clamp 49 (47), sıfır 3. Sabit aralık 8–34px. 12px: 75 kullanım (64 aktif, 11 referans).
 - 377 satırın tamamı TY v0.4 bağ kimliğine (dosya + seçici + özellik + tekrar) ve TY v0.5 bağ sınıfına birebir bağlandı; ham değer farkı yok.
 - Bağ sınıfı: edit-candidate 269, fluid-preserve 46, geometry-review 32, reference-locked 30.
-- Güncel `main`: 377 kullanımın 377'i aynı değerde. `ui-kit.css` dosyasındaki 10 kullanım PR #54 (DS-03) ile 3 satır aşağı kaydı; konumları güncellendi, sütun ve değer aynı. `8de1c90` sonrası **11 yeni kullanım** var: `management.css` 9 (organizasyon ağacı, PR #33/#45) ve `ui-kit.css` 2 (PR #54: onay penceresi başlığı 17px, KPI değeri 28px). Bunlar 377 kapsamının dışında, ayrı listede (bkz. 7).
+- Güncel `main`: 377 kullanımın 377'i aynı değerde. `ui-kit.css` dosyasındaki 10 kullanım PR #54 (DS-03) ile 3 satır aşağı kaydı; konumları güncellendi, sütun ve değer aynı. `8de1c90` sonrası **11 yeni kullanım** var: `management.css` 9 (organizasyon ağacı, PR #33/#45) ve `ui-kit.css` 2 (PR #54: onay penceresi başlığı 17px, KPI değeri 28px). Bunlar 377 kapsamının dışında, ayrı listede (bkz. 7). DS-03 ikinci dilim (tablo ve form alanı, KAR-026 Fluent 2 ölçüleri) `ui-kit.css` içine 3 kullanım daha ekledi (dosya sonunda, mevcut konumlar kaymadı); ayrı listedeki toplam 14.
 - Sütun 1 tabanlı karakter sırasıdır (bayt değil) ve değerin ilk karakterini gösterir.
 
 ## 2. Rol ve oran tablosu
@@ -249,6 +249,9 @@ Rol boyutu = temel × oran ≤ 32px. Alan boyutu = rol boyutu × sapma oranı; b
 | `aidexa_people/static/management.css:45:35` | `.org-meta` | `12px` |
 | `aidexa_people/static/ui-kit.css:111:25` | `.ui-dialog h2` | `17px` |
 | `aidexa_people/static/ui-kit.css:129:56` | `:where(.ui-kpi) :where(strong)` | `28px` |
+| `aidexa_people/static/ui-kit.css:162:71` | `:where(.ui-table table)` | `var(--ui-font-size-300)` (14px) |
+| `aidexa_people/static/ui-kit.css:181:106` | `:where(.ui-field)` | `var(--ui-font-size-300)` (14px) |
+| `aidexa_people/static/ui-kit.css:192:71` | `:where(.ui-hint,.ui-field-error,.ui-required-note)` | `var(--ui-font-size-200)` (12px) |
 
 `11.5px` (`.org-pt small`) ve `11px` (`.org-av`) 12px altıdır; KAR-020'deki 126'ya dahil değildir. Ayrı karar gerekir.
 

@@ -87,15 +87,20 @@ function addHelp(label){
  const id='fh-pop-'+(++seq),txt=document.createElement('span');txt.id='fh-txt-'+seq;txt.className='fh-text';txt.append(textNode);head.append(txt);
  // Etiket adı yalnızca alan adıdır; "?" düğmesi erişilebilir adı kirletmez.
  if(!control.hasAttribute('aria-labelledby'))control.setAttribute('aria-labelledby',txt.id);
+ // Modal <dialog> içinde açılan formlarda açılır pencere de dialog içinde olmalı (üst katman).
+ const {btn,pop}=helpButton(head,control,info,required,name,id,label.closest('dialog')||document.body);
+ registry.set(btn,pop);
+}
+/* "?" düğmesi + açılır pencere (A-28). addHelp ve DS-03 field() ortak kullanır. */
+function helpButton(head,control,info,required,name,id,host){
  const btn=document.createElement('button');
  btn.type='button';btn.className='fh-btn';btn.textContent='?';btn.setAttribute('aria-label',name+' hakkında yardım');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id);
  const pop=buildPopover(info,required,id);
- // Modal <dialog> içinde açılan formlarda açılır pencere de dialog içinde olmalı (üst katman).
- (btn.closest('dialog')||label.closest('dialog')||document.body).append(pop);
+ host.append(pop);
  head.append(btn);
  control.setAttribute('aria-describedby',[control.getAttribute('aria-describedby'),id].filter(Boolean).join(' '));
- registry.set(btn,pop);
  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(open&&open.btn===btn)closeHelp();else openHelp(btn,pop)});
+ return {btn,pop};
 }
 function sweepHelp(){for(const [btn,pop] of registry)if(!btn.isConnected){if(open&&open.btn===btn)open=null;pop.remove();registry.delete(btn)}}
 document.addEventListener('click',e=>{if(open&&!open.pop.contains(e.target)&&e.target!==open.btn)closeHelp()},true);
@@ -148,9 +153,10 @@ const ACTIONS={
  refresh:{label:'Yenile',icon:'refresh',variant:'secondary',pending:true},
  filter:{label:'Filtrele',icon:'filter',variant:'secondary',pending:true}
 };
-const TEXT={loading:'Yükleniyor…',empty:'Kayıt bulunamadı.',error:'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.',retry:'Tekrar dene',busy:'İşleniyor…',denied:'Bu işlem için yetkiniz yok.',prev:'Önceki',next:'Sonraki',page:'Sayfa',pager:'Sayfalama',confirmTitle:'Onay',confirm:'Onayla',cancel:'Vazgeç'};
+const TEXT={loading:'Yükleniyor…',empty:'Kayıt bulunamadı.',error:'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.',retry:'Tekrar dene',busy:'İşleniyor…',denied:'Bu işlem için yetkiniz yok.',prev:'Önceki',next:'Sonraki',page:'Sayfa',pager:'Sayfalama',confirmTitle:'Onay',confirm:'Onayla',cancel:'Vazgeç',
+ requiredNote:'Yalnız * işaretli alanlar zorunludur.',required:'Bu alan zorunludur.'};
 // KAR-021 "karar bekliyor": bu TEXT anahtarlarının nihai cümleleri henüz onaylanmadı (mevcut ekran metinleriyle aynı geçici değerler).
-const PENDING=['loading','empty','error','retry','busy','denied','confirmTitle','confirm'];
+const PENDING=['loading','empty','error','retry','busy','denied','confirmTitle','confirm','required'];
 const running=new WeakSet();
 function isDenied(el){return !!el&&el.dataset&&el.dataset.uiDenied==='true'}
 /* Yetki: allowed=false ise öğe varsayılan olarak gizlenir; mode:'disable' ile görünür ama devre dışı kalır ve nedeni okunur. */
@@ -179,11 +185,23 @@ async function guard(el,fn,{busyText=null,busyTarget=null,lock=[]}={}){
 function report(el,e,onError){if(onError)return onError(e);el.dispatchEvent(new CustomEvent('aidexa-ui-error',{bubbles:true,detail:e}))}
 /* Form: gönderim tarayıcı doğrulamasından sonra tek kez çalışır; hata varsa onError'a, yoksa formun durum alanına yazılır. */
 function bindForm(form,handler,{onError=null,busyText=null}={}){
+ // DS-03 form alanları (.ui-field): tarayıcı balonu yerine alanın yanında hata; ilk geçersiz alan odak alır. Diğer denetimler değişmez.
+ form.addEventListener('invalid',ev=>{
+  const c=ev.target,w=fieldOf(c);if(!w||w.control!==c)return;
+  ev.preventDefault();fieldError(w,c.validity.valueMissing?TEXT.required:c.validationMessage,{source:'client'});
+  const first=[...form.elements].find(x=>x.willValidate&&!x.validity.valid);if(first===c)focusControl(c);
+ },true);
  form.addEventListener('submit',ev=>{
   ev.preventDefault();
   const sub=ev.submitter&&form.contains(ev.submitter)?ev.submitter:form.querySelector('button[type=submit],button:not([type]),input[type=submit]');
   const box=form.querySelector(':scope>.ui-state[data-ui-form-error]');if(box&&!running.has(form))state(box,'clear');
-  guard(form,()=>handler(new FormData(form),ev),{busyText,busyTarget:sub&&sub.tagName==='BUTTON'?sub:null}).catch(e=>{if(onError)onError(e);else state(errorBox(form),'error',{text:e&&e.message||TEXT.error})});
+  if(!running.has(form))clearFieldErrors(form);
+  // Sunucu alan hataları: handler {fields:{ad:ileti}} taşıyan hata fırlatırsa alanlara yazılır ve ilk hatalı alan odak alır.
+  guard(form,()=>handler(new FormData(form),ev),{busyText,busyTarget:sub&&sub.tagName==='BUTTON'?sub:null}).catch(e=>{
+   const f=e&&e.fields&&typeof e.fields==='object'?e.fields:null;
+   if(f)fieldErrors(form,f);
+   if(onError)onError(e);else if(!f||e.message)state(errorBox(form),'error',{text:e&&e.message||TEXT.error});
+  });
  });
  return form;
 }
@@ -262,6 +280,188 @@ function kpi({label,value,hint=null,cls='metric'}={}){
  return d;
 }
 
+/* ---------- DS-03 (EXA-60) ikinci dilim: tablo ve form alanı ----------
+   Yalnız AidexaUI.table / AidexaUI.field ile oluşturulan öğeler etkilenir (sınıflar ui-table, ui-field). Mevcut tablolar ve etiketler değişmez. */
+const collator=typeof Intl!=='undefined'?new Intl.Collator('tr',{numeric:true,sensitivity:'base'}):null;
+function cmp(a,b){
+ const na=a==null||a==='',nb=b==null||b==='';if(na||nb)return na&&nb?0:na?1:-1;   // boş değerler her yönde sonda
+ if(typeof a==='number'&&typeof b==='number')return a-b;
+ return collator?collator.compare(String(a),String(b)):String(a).localeCompare(String(b));
+}
+function cellContent(td,v){if(v instanceof Node)td.append(v);else if(Array.isArray(v))td.append(...v.map(x=>x instanceof Node?x:document.createTextNode(String(x??''))));else td.textContent=v==null?'':String(v)}
+/* Tablo: gerçek <table>, <caption>, <th scope=col>; yatay kaydırmalı sarmal taşınca klavyeyle odaklanır ve başlıkla adlandırılır.
+   columns: [{key,label,align:'start'|'center'|'end',numeric,actions,format(value,row),sortable,sortValue(row)}]
+   sort: {key,dir:'asc'|'desc'}; onSort({key,dir}) verilirse sıralama ona devredilir (sunucu tarafı; dizi dönerse yeni satırlar, false dönerse değişmez),
+   verilmezse istemcide sıralanır. Boş/yükleniyor/hata durumu AidexaUI.state ile tablo gövdesinde tek satırda gösterilir. */
+function table({caption,captionHidden=false,columns=[],rows=[],empty=null,sort=null,onSort=null,rowKey=null,cls=''}={}){
+ if(!caption)throw new Error('Tablo başlığı (caption) zorunludur.');
+ const id='ui-tbl-'+(++seq),wrap=document.createElement('div');wrap.className=(cls?cls+' ':'')+'ui-table';
+ const t=document.createElement('table'),cap=document.createElement('caption'),thead=document.createElement('thead'),tbody=document.createElement('tbody'),hr=document.createElement('tr');
+ cap.id=id+'-c';cap.textContent=caption;if(captionHidden)cap.className='ui-sr-only';
+ const st={rows:[...rows],sort:sort&&sort.key?{key:sort.key,dir:sort.dir==='desc'?'desc':'asc'}:null,view:null},ths=new Map(),sortBtns=[];
+ const alignCls=c=>c.numeric||c.align==='end'?'ui-num':c.align==='center'?'ui-center':'';
+ for(const c of columns){
+  const th=document.createElement('th');th.scope='col';th.dataset.key=c.key;
+  const cl=[c.actions?'col-actions':'',alignCls(c)].filter(Boolean).join(' ');if(cl)th.className=cl;
+  if(c.sortable&&!c.actions){
+   const b=document.createElement('button');b.type='button';b.className='ui-sort';b.dataset.ui='sort';
+   const ico=document.createElement('span');ico.className='ui-sort-ico';ico.setAttribute('aria-hidden','true');
+   b.append(document.createTextNode(c.label??''),ico);b.addEventListener('click',()=>sortBy(c.key,b));th.append(b);sortBtns.push(b);
+  }else th.textContent=c.label??'';
+  ths.set(c.key,th);hr.append(th);
+ }
+ thead.append(hr);t.append(cap,thead,tbody);wrap.append(t);
+ const drawSort=()=>{for(const [k,th] of ths){if(st.sort&&st.sort.key===k)th.setAttribute('aria-sort',st.sort.dir==='desc'?'descending':'ascending');else th.removeAttribute('aria-sort')}};
+ const sorted=()=>{
+  if(!st.sort||onSort)return st.rows;
+  const c=columns.find(x=>x.key===st.sort.key);if(!c)return st.rows;
+  const val=r=>c.sortValue?c.sortValue(r):r[c.key],m=st.sort.dir==='desc'?-1:1;
+  return st.rows.map((r,i)=>[r,i]).sort((x,y)=>{const a=val(x[0]),b=val(y[0]);const na=a==null||a==='',nb=b==null||b==='';if(na||nb)return na&&nb?x[1]-y[1]:na?1:-1;return m*cmp(a,b)||x[1]-y[1]}).map(x=>x[0]);
+ };
+ const stateRow=(kind,opts={})=>{
+  const tr=document.createElement('tr'),td=document.createElement('td'),p=document.createElement('p');tr.className='ui-table-state';td.colSpan=Math.max(1,columns.length);td.append(p);tr.append(td);tbody.replaceChildren(tr);
+  state(p,kind,{...opts,region:wrap});st.view=kind;
+ };
+ const render=()=>{
+  wrap.removeAttribute('aria-busy');
+  const list=sorted();if(!list.length){stateRow('empty',{text:empty});fit();return}
+  const out=[];
+  for(const r of list){
+   const tr=document.createElement('tr');
+   if(rowKey!=null){const k=typeof rowKey==='function'?rowKey(r):r[rowKey];if(k!=null)tr.dataset.key=String(k)}
+   for(const c of columns){
+    const td=document.createElement('td'),cl=[c.actions?'col-actions':'',alignCls(c)].filter(Boolean).join(' ');if(cl)td.className=cl;
+    const v=c.format?c.format(r[c.key],r):r[c.key];
+    if(c.actions){const box=document.createElement('div');box.className='actions';cellContent(box,v);td.append(box)}else cellContent(td,v);
+    tr.append(td);
+   }
+   out.push(tr);
+  }
+  tbody.replaceChildren(...out);st.view='rows';fit();
+ };
+ // Taşma varsa sarmal odaklanabilir bölge olur (klavyeyle yatay kaydırma); taşma yoksa sekme sırasına girmez.
+ const fit=()=>{
+  const over=wrap.isConnected&&wrap.scrollWidth>wrap.clientWidth+1;
+  if(over){wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-labelledby',cap.id)}
+  else{wrap.removeAttribute('tabindex');wrap.removeAttribute('role');wrap.removeAttribute('aria-labelledby')}
+ };
+ if(typeof ResizeObserver==='function'){const ro=new ResizeObserver(fit);ro.observe(wrap);ro.observe(t)}
+ async function sortBy(key,btn){
+  const dir=st.sort&&st.sort.key===key&&st.sort.dir==='asc'?'desc':'asc';
+  try{await guard(wrap,async()=>{
+   if(onSort){const r=await onSort({key,dir});if(r===false)return;st.sort={key,dir};if(Array.isArray(r))st.rows=[...r]}
+   else st.sort={key,dir};
+   drawSort();render();
+  },{lock:sortBtns})}catch(e){report(wrap,e,null)}
+  if(btn.isConnected&&(!document.activeElement||document.activeElement===document.body))btn.focus();
+ }
+ wrap.table=t;
+ wrap.update=({rows:r,sort:s,caption:c}={})=>{if(r)st.rows=[...r];if(s!==undefined)st.sort=s&&s.key?{key:s.key,dir:s.dir==='desc'?'desc':'asc'}:null;if(c)cap.textContent=c;drawSort();render();return wrap};
+ wrap.state=(kind,opts={})=>{if(kind==='clear'||!kind)render();else stateRow(kind,kind==='empty'?{text:empty,...opts}:opts);return wrap};
+ wrap.getState=()=>({rows:[...st.rows],sort:st.sort?{...st.sort}:null,view:st.view});
+ drawSort();render();
+ return wrap;
+}
+
+/* Form alanı: etiket for/id ile bağlı; zorunluysa required + görünür "*" (aria-hidden); ipucu ve hata aria-describedby ile bağlı.
+   help ({t,e,r} ya da metin) veya helpKey ('form.alan', A-28 sözlüğü) verilirse etikete "?" yardım düğmesi eklenir.
+   type: text|number|date|email|search|textarea|select|checkbox. select için options [{value,label,disabled}|[value,label]|metin], searchable:true → AidexaSelect. */
+const FIELD_TYPES=['text','number','date','email','search','textarea','select','checkbox'];
+function helpInfo(help,helpKey){
+ if(help)return typeof help==='string'?{t:help}:help;
+ if(!helpKey)return null;
+ const i=helpKey.indexOf('.'),form=i>0?helpKey.slice(0,i):(document.body.dataset.helpForm||''),key=i>0?helpKey.slice(i+1):helpKey;
+ const set=helpTexts()[form];return set&&set[key]||null;
+}
+function describe(control,ids){
+ const cur=(control.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean),mine=new Set(Object.values(ids.all));
+ const keep=cur.filter(x=>!mine.has(x)),add=ids.on();
+ const v=[...add,...keep];if(v.length)control.setAttribute('aria-describedby',v.join(' '));else control.removeAttribute('aria-describedby');
+}
+function field({label,name=null,type='text',required=false,help=null,helpKey=null,hint=null,error=null,options=[],value=null,checked=false,placeholder=null,searchable=false,id=null,attrs={}}={}){
+ if(!label)throw new Error('Alan etiketi zorunludur.');
+ if(!FIELD_TYPES.includes(type))throw new Error('Desteklenmeyen alan türü: '+type);
+ const cid=id||'ui-f-'+(++seq),wrap=document.createElement('div');wrap.className='ui-field'+(type==='checkbox'?' ui-field-check':'');wrap.dataset.uiField=type;
+ let control;
+ if(type==='textarea'){control=document.createElement('textarea');if(value!=null)control.value=String(value)}
+ else if(type==='select'){
+  control=document.createElement('select');
+  if(placeholder!=null){const o=document.createElement('option');o.value='';o.textContent=placeholder;control.append(o)}
+  for(const x of options||[]){const o=document.createElement('option');const [v,l,d]=Array.isArray(x)?x:typeof x==='object'&&x?[x.value,x.label??x.value,x.disabled]:[x,x];o.value=String(v??'');o.textContent=String(l??'');if(d)o.disabled=true;control.append(o)}
+  if(value!=null)control.value=String(value);
+  if(searchable)control.dataset.searchable='';
+ }else{control=document.createElement('input');control.type=type;if(type==='checkbox')control.checked=!!checked;if(value!=null)control.value=String(value)}
+ control.id=cid;control.dataset.uiControl='';if(name)control.name=name;if(required)control.required=true;
+ if(placeholder!=null&&type!=='select'&&type!=='checkbox')control.placeholder=placeholder;
+ for(const [k,v] of Object.entries(attrs||{})){if(v===false||v==null)continue;control.setAttribute(k,v===true?'':String(v))}
+ const lab=document.createElement('label');lab.htmlFor=cid;
+ // Etiket içeriği tek kapta: modüllerin label{display:grid} kuralında "*" ayrı satıra düşmez.
+ const head=document.createElement('span');head.className='ui-label-head';
+ const txt=document.createElement('span');txt.className='ui-label-text';txt.id=cid+'-l';txt.textContent=label;head.append(txt);
+ if(required){const r=document.createElement('span');r.className='ui-req';r.setAttribute('aria-hidden','true');r.textContent='*';head.append(r)}
+ lab.append(head);
+ const hintEl=document.createElement('p');hintEl.className='ui-hint';hintEl.id=cid+'-h';
+ const errEl=document.createElement('p');errEl.className='ui-field-error';errEl.id=cid+'-e';errEl.hidden=true;
+ const ids={all:{h:hintEl.id,e:errEl.id},on:()=>[hint?hintEl.id:null,errEl.hidden?null:errEl.id].filter(Boolean)};
+ if(type==='checkbox')wrap.append(control,lab);else wrap.append(lab,control);
+ if(hint){hintEl.textContent=hint;wrap.append(hintEl)}
+ wrap.append(errEl);
+ describe(control,ids);
+ const info=helpInfo(help,helpKey);
+ if(info){
+  head.classList.add('fh-head');txt.classList.add('fh-text');lab.dataset.fh='1';
+  // "?" düğmesi erişilebilir adı kirletmez (A-28 ile aynı): ad yalnız etiket metnidir.
+  control.setAttribute('aria-labelledby',txt.id);
+  const r=typeof info.r==='boolean'?info.r:!!required;
+  const h=helpButton(head,control,info,r,label,'fh-pop-'+(++seq),wrap);
+  wrap.helpButton=h.btn;
+ }
+ wrap.control=control;wrap._ids=ids;
+ // Kullanıcı düzeltince hata kalkar (istemci hatası yalnız alan geçerli olduğunda, sunucu hatası ilk değişiklikte).
+ const recheck=()=>{if(errEl.hidden)return;if(wrap.dataset.uiInvalid==='server'||control.validity.valid)fieldError(wrap,null)};
+ control.addEventListener('input',recheck);control.addEventListener('change',recheck);
+ if(type==='select'&&searchable){
+  control.setAttribute('aria-label',label);   // AidexaSelect görünür düğmesini etiket metniyle adlandırır
+  if(window.AidexaSelect)window.AidexaSelect.enhance(control);
+ }
+ if(error)fieldError(wrap,error);
+ return wrap;
+}
+function fieldOf(el){if(!el)return null;const w=el.classList&&el.classList.contains('ui-field')?el:el.closest&&el.closest('.ui-field');return w&&w.control?w:null}
+// AidexaSelect ile geliştirilmiş select: görünür düğme hata ve açıklama bilgisini taşır.
+function syncSelect(w){
+ const c=w.control;if(c.tagName!=='SELECT')return;const tr=c.closest('.ss')?.querySelector(':scope>.ss-trigger');if(!tr)return;
+ const d=c.getAttribute('aria-describedby');if(d)tr.setAttribute('aria-describedby',d);else tr.removeAttribute('aria-describedby');
+ if(c.getAttribute('aria-invalid')==='true')tr.setAttribute('aria-invalid','true');else tr.removeAttribute('aria-invalid');
+}
+/* Alan hatası: message verilirse gösterir (aria-invalid=true, aria-describedby'a eklenir); boşsa temizler. */
+function fieldError(el,message,{source='server'}={}){
+ const w=fieldOf(el);if(!w)return null;const c=w.control,err=w.querySelector(':scope>.ui-field-error');
+ if(message){err.textContent=String(message);err.hidden=false;c.setAttribute('aria-invalid','true');w.dataset.uiInvalid=source}
+ else{err.textContent='';err.hidden=true;c.removeAttribute('aria-invalid');delete w.dataset.uiInvalid}
+ describe(c,w._ids);syncSelect(w);return w;
+}
+function clearFieldError(el){return fieldError(el,null)}
+function focusControl(c){c.focus();if(c.closest('.ss')){const tr=c.closest('.ss').querySelector(':scope>.ss-trigger');if(tr&&document.activeElement!==tr)tr.focus()}}
+/* Birden çok alan hatası (ör. sunucu doğrulaması): {alanAdı: ileti}. İlk hatalı alan (belge sırasıyla) odak alır. */
+function fieldErrors(form,map,{focus=true}={}){
+ let first=null;
+ for(const [n,msg] of Object.entries(map||{})){
+  const el=form.elements.namedItem(n);const c=el&&el instanceof RadioNodeList?el[0]:el;const w=fieldOf(c);
+  if(!w||!msg)continue;fieldError(w,msg);
+  if(!first||(first.compareDocumentPosition(w.control)&Node.DOCUMENT_POSITION_PRECEDING))first=w.control;
+ }
+ if(focus&&first)focusControl(first);
+ return first;
+}
+function clearFieldErrors(form){for(const w of form.querySelectorAll('.ui-field[data-ui-invalid]'))fieldError(w,null)}
+/* "Yalnız * işaretli alanlar zorunludur." notunu formun başına bir kez ekler. */
+function requiredNote(form,{text=TEXT.requiredNote}={}){
+ let p=form.querySelector(':scope>.ui-required-note');
+ if(!p){p=document.createElement('p');p.className='ui-required-note';form.prepend(p)}
+ p.textContent=text;return p;
+}
+
 /* ---------- ortak tarama ---------- */
 function enhance(root=document){
  if(document.body.dataset.uiButtons!=='off')for(const b of root.querySelectorAll('button,a'))decorateButton(b);
@@ -274,6 +474,6 @@ function start(){
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi};
+window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

@@ -84,10 +84,34 @@ class ThemeEndpoints(unittest.TestCase):
                 r = call(); self.assertEqual(r.status_code, 200); self.assertIn('no-store', r.headers['Cache-Control'])
             self.assertEqual(m['create'].call_args.args[0], SUB); self.assertEqual(m['create'].call_args.args[1]['name'], 'X')
             self.assertEqual(m['update'].call_args.args[1:], (i, {'version': 1, 'name': 'Y'}))
-            self.assertEqual(m['publish'].call_args.args, (SUB, i, {'version': 3, 'activeVersion': 0}))
+            self.assertEqual(m['publish'].call_args.args, (SUB, i, {'version': 3, 'activeVersion': 0})); self.assertIs(m['publish'].call_args.kwargs['approver'], False)
             self.assertEqual(m['rollback'].call_args.args, (SUB, 'color', 'v10', {'activeVersion': 1, 'to': 'factory'}))
             self.assertEqual(m['preview'].call_args.args, ({'area': 'color', 'scope': 'v10', 'overrides': {}},))
         self.run_patched(body)
+
+    def test_approver_role_is_passed_to_service_kar020(self):
+        def body(m):
+            i = str(uuid4())
+            for roles, want in ((('portal-access', 'portal-admin'), False), (('portal-access', 'portal-admin', 'portal-theme-approver'), True)):
+                c = make(roles=roles)
+                c.post(P + '/admin/theme/revisions/' + i + '/approve', json={'version': 2}, headers=H)
+                c.post(P + '/admin/theme/revisions/' + i + '/publish', json={'version': 3, 'activeVersion': 0}, headers=H)
+                c.post(P + '/admin/theme/revisions/' + i + '/withdraw', json={'version': 4}, headers=H)
+                c.post(P + '/admin/theme/active/color/v10/rollback', json={'activeVersion': 1, 'to': 'factory'}, headers=H)
+                for name in ('approve', 'publish', 'withdraw', 'rollback'): self.assertIs(m[name].call_args.kwargs['approver'], want, (name, roles))
+                # create/update/validate onay yetkisi bayragi almaz
+                c.post(P + '/admin/theme/revisions', json={'area': 'color', 'scope': 'v10', 'name': 'X'}, headers=H); self.assertEqual(m['create'].call_args.kwargs, {})
+            # onay yetkilisi rolu tek basina yetmez: portal-admin + taze MFA da gerekir
+            for kw in (dict(roles=('portal-access', 'portal-theme-approver')), dict(roles=('portal-access', 'portal-admin', 'portal-theme-approver'), auth_age=100000)):
+                c = make(**kw); n = m['approve'].call_count
+                self.assertEqual(c.post(P + '/admin/theme/revisions/' + i + '/approve', json={'version': 2}, headers=H).status_code, 403); self.assertEqual(m['approve'].call_count, n)
+        self.run_patched(body)
+
+    def test_forbidden_from_service_is_403(self):
+        from aidexa_people.domain import Forbidden
+        c = make(); i = str(uuid4())
+        with mock.patch(T + 'approve', side_effect=Forbidden('dort goz')):
+            self.assertEqual(c.post(P + '/admin/theme/revisions/' + i + '/approve', json={'version': 2}, headers=H).status_code, 403)
 
     def test_personal_selection_only_own_subject(self):
         def body(m):

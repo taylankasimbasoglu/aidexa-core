@@ -100,6 +100,23 @@ class Behaviour(unittest.TestCase):
         self.assertEqual(tv.validate_typography(P, {'font_family': 'Arial;} body{x'})['errors'][0]['code'], 'INVALID_FONT_FAMILY')
         self.assertEqual(tv.validate_typography({'typography': {}}, {})['errors'][0]['code'], 'INVALID_POLICY')
 
+    def test_typography_profile_kar020(self):
+        r = tv.validate_typography_profile({})
+        self.assertTrue(r['ok']); self.assertFalse(r['eligibleForPublish'])
+        self.assertEqual(r['values']['role_sizes_px'], {k: float(v) for k, v in tv.TYPOGRAPHY_ROLES_FACTORY_PX.items()})  # fabrika birebir korunur
+        self.assertEqual(len(r['values']['role_ratios']), 10); self.assertEqual(r['values']['role_ratios']['table'], 12 / 13)
+        self.assertEqual([(w['code'], w['role']) for w in r['warnings']], [('BELOW_12_EXCEPTION', 'small'), ('BELOW_12_EXCEPTION', 'label')])  # engellemez
+        self.assertTrue(tv.validate_typography_profile({'base_size_px': 17})['ok'])  # sayfa basligi 31,38px
+        e = tv.validate_typography_profile({'base_size_px': 18})['errors']; self.assertEqual({(x['code'], x['role']) for x in e}, {('ROLE_ABOVE_MAX', 'page_title'), ('ROLE_ABOVE_MAX', 'kpi')})
+        self.assertEqual(tv.validate_typography_profile({'base_size_px': 11.5})['errors'][0]['code'], 'BELOW_MIN_FONT_SIZE')
+        self.assertEqual(tv.validate_typography_profile({'role_ratios': {'body': 0.9}})['errors'][0], {'code': 'BELOW_MIN_FONT_SIZE', 'role': 'body', 'size': 11.7, 'minimum': 12})
+        self.assertEqual(tv.validate_typography_profile({'role_ratios': {'small': 0.5}})['errors'][0]['code'], 'ROLE_BELOW_FLOOR')
+        self.assertEqual(tv.validate_typography_profile({'role_ratios': {'table': 11 / 13}})['warnings'][-1], {'code': 'BELOW_12_EXCEPTION', 'role': 'table', 'size': 11.0})
+        for ov, code in (({'role_ratios': {'footer': 1}}, 'ROLE_NOT_EDITABLE'), ({'role_ratios': {'kpi': True}}, 'INVALID_NUMBER'), ({'role_ratios': {'kpi': 0}}, 'INVALID_NUMBER'),
+                         ({'role_ratios': []}, 'INVALID_OVERRIDES'), ({'role_scale': 1}, 'FIELD_NOT_EDITABLE'), ({'font_family': 'x;}'}, 'INVALID_FONT_FAMILY'),
+                         ({'line_height': '1.4'}, 'INVALID_NUMBER'), ({'base_size_px': float('nan')}, 'INVALID_NUMBER'), (None, 'INVALID_OVERRIDES')):
+            self.assertEqual(tv.validate_typography_profile(ov)['errors'][0]['code'], code, ov)
+
     def test_menu_widths(self):
         self.assertEqual(tv.validate_menu({})['values'], {'expanded': 248, 'expanded_max_1150': 220, 'collapsed_desktop': 72, 'compact_max_760': 64, 'mobile_expanded_max_760': 218})
         self.assertTrue(tv.validate_menu({'collapsed_desktop': 64, 'compact_max_760': 72})['ok'])  # masaustu ve mobil bagimsiz
@@ -123,9 +140,11 @@ class ThemeServicePure(unittest.TestCase):
     def test_clean_overrides_rejects_types_but_keeps_draft_contrast(self):
         self.assertEqual(self.t.clean_overrides('color', 'ui-kit', {'text': '#ABCDEF'}), {'text': '#abcdef'})
         self.assertEqual(self.t.clean_overrides('color', 'ui-kit', {'button-primary': '#ffffff'}), {'button-primary': '#ffffff'})  # dusuk kontrast taslakta kalabilir
-        self.assertEqual(self.t.clean_overrides('typography', 'web', {'base_size_px': 11}), {'base_size_px': 11})
+        self.assertEqual(self.t.clean_overrides('typography', 'web', {'base_size_px': 14, 'role_ratios': {'kpi': 2}}), {'base_size_px': 14, 'role_ratios': {'kpi': 2}})
         for area, scope, ov in (('color', 'ui-kit', {'text': 'red'}), ('color', 'ui-kit', {'x': '#ffffff'}), ('color', 'ui-kit', []), ('typography', 'web', {'font_family': 'a;b'}),
-                                ('typography', 'web', {'x': 1}), ('menu', 'web', {'expanded': 10}), ('menu', 'web', {'expanded': '248'})):
+                                ('typography', 'web', {'x': 1}), ('menu', 'web', {'expanded': 10}), ('menu', 'web', {'expanded': '248'}),
+                                ('typography', 'web', {'base_size_px': 11}), ('typography', 'web', {'base_size_px': 18}), ('typography', 'web', {'role_ratios': {'kpi': 3}}),
+                                ('typography', 'web', {'role_scale': 1.2})):  # KAR-020: sinir disi deger kaydedilmez
             with self.assertRaises(Invalid, msg=ov): self.t.clean_overrides(area, scope, ov)
 
     def test_preview_never_publishes(self):
@@ -135,7 +154,8 @@ class ThemeServicePure(unittest.TestCase):
 
     def test_catalog(self):
         c = self.t.catalog(); self.assertEqual(sum(len(v) for v in c['editable']['color'].values()), 73); self.assertEqual(c['personalAreas'], ['color'])
-        self.assertEqual(c['limits']['contrastMinimum'], 4.5); self.assertEqual(c['limits']['bodyMinPx'], 12); self.assertEqual(c['factory']['menu']['collapsed_desktop'], 72)
+        self.assertEqual(c['limits']['contrastMinimum'], 4.5); self.assertEqual(c['limits']['bodyMinPx'], 12); self.assertEqual(c['limits']['roleMaxPx'], 32); self.assertEqual(len(c['editable']['typographyRoles']), 10); self.assertEqual(c['approverRole'], 'portal-theme-approver')
+        self.assertEqual(c['factory']['menu']['collapsed_desktop'], 72)
 
     def test_content_hash_stable(self):
         from aidexa_people.theme import content_hash

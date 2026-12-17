@@ -20,6 +20,13 @@ TYPOGRAPHY_POLICY = {'typography': {'factory': {'font_family': "'Segoe UI',Arial
                                     'publish_blocks': {'body_min_px': 12}}}
 TYPOGRAPHY_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_scale')
 FONT_FAMILY_RE = re.compile(r"[A-Za-z0-9 ',-]{1,120}")
+# KAR-020 tipografi profili: rol boyutu = temel x oran; fabrika orani = fabrika px / 13 (V10 govde).
+TYPOGRAPHY_ROLES_FACTORY_PX = {'body': 13, 'small': 11, 'label': 11, 'button': 13, 'table': 12, 'card_title': 16, 'section_title': 18, 'page_title': 24, 'kpi': 24, 'menu': 13}
+TYPOGRAPHY_BASE_PX = 13
+TYPOGRAPHY_PROFILE_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_ratios')
+BODY_MIN_PX = 12      # yayin engeli (KAR-018 K3 / KAR-020)
+ROLE_MAX_PX = 32      # KAR-020 / K-T3 ust sinir
+ROLE_FLOOR_PX = 8     # teknik alt sinir (mevcut en kucuk sabit kullanim 8px); kullanici karari bekliyor
 # KAR-018 K4 fabrika degerleri (px). Masaustu ve mobil bagimsiz.
 MENU_FACTORY = {'expanded': 248, 'expanded_max_1150': 220, 'collapsed_desktop': 72, 'compact_max_760': 64, 'mobile_expanded_max_760': 218}
 MENU_MIN_PX = 40
@@ -158,6 +165,44 @@ def validate_typography(policy, overrides):
         if not _number(values[key]) or values[key] <= 0: return fail('INVALID_NUMBER')
     errors = [{'code': 'BELOW_MIN_FONT_SIZE', 'minimum': minimum}] if values['base_size_px'] < minimum else []
     return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'values': values}
+
+
+def factory_role_ratios():
+    return {r: px / TYPOGRAPHY_BASE_PX for r, px in TYPOGRAPHY_ROLES_FACTORY_PX.items()}
+
+
+def validate_typography_profile(overrides):
+    """KAR-020 tipografi profili (sunucunun kullandigi kural). Alanlar: font_family, base_size_px, line_height ve 10 rol icin
+    role_ratios (kismi override). Rol boyutu = temel x oran (4 haneye yuvarlanir).
+    Hatalar: govde < 12px (BELOW_MIN_FONT_SIZE), herhangi bir rol > 32px (ROLE_ABOVE_MAX), rol < 8px (ROLE_BELOW_FLOOR).
+    Govde disi rolde 12px alti: kayitli istisna uyarisi (BELOW_12_EXCEPTION), engellemez.
+    Not: JS validateTypography (KAR-018) yalniz tek role_scale bilir; validate_typography onun birebir karsiligidir."""
+    fail = lambda code: {'ok': False, 'eligibleForPublish': False, 'errors': [{'code': code}], 'warnings': [], 'values': None}
+    if not isinstance(overrides, dict): return fail('INVALID_OVERRIDES')
+    f = TYPOGRAPHY_POLICY['typography']['factory']
+    values = {'font_family': f['font_family'], 'base_size_px': f['base_size_px'], 'line_height': f['line_height'], 'role_ratios': factory_role_ratios()}
+    for key in own_keys(overrides):
+        if key not in TYPOGRAPHY_PROFILE_FIELDS: return fail('FIELD_NOT_EDITABLE')
+        if key == 'role_ratios':
+            ratios = overrides[key]
+            if not isinstance(ratios, dict): return fail('INVALID_OVERRIDES')
+            for role in own_keys(ratios):
+                if role not in TYPOGRAPHY_ROLES_FACTORY_PX: return fail('ROLE_NOT_EDITABLE')
+                if not _number(ratios[role]) or ratios[role] <= 0: return fail('INVALID_NUMBER')
+                values['role_ratios'][role] = ratios[role]
+        else:
+            values[key] = overrides[key]
+    if not isinstance(values['font_family'], str) or not FONT_FAMILY_RE.fullmatch(values['font_family']): return fail('INVALID_FONT_FAMILY')
+    for key in ('base_size_px', 'line_height'):
+        if not _number(values[key]) or values[key] <= 0: return fail('INVALID_NUMBER')
+    sizes = {r: to_fixed4(values['base_size_px'] * values['role_ratios'][r]) for r in TYPOGRAPHY_ROLES_FACTORY_PX}
+    errors, warnings = [], []
+    if sizes['body'] < BODY_MIN_PX: errors.append({'code': 'BELOW_MIN_FONT_SIZE', 'role': 'body', 'size': sizes['body'], 'minimum': BODY_MIN_PX})
+    for r, px in sizes.items():
+        if px > ROLE_MAX_PX: errors.append({'code': 'ROLE_ABOVE_MAX', 'role': r, 'size': px, 'maximum': ROLE_MAX_PX})
+        elif px < ROLE_FLOOR_PX: errors.append({'code': 'ROLE_BELOW_FLOOR', 'role': r, 'size': px, 'minimum': ROLE_FLOOR_PX})
+        elif r != 'body' and px < BODY_MIN_PX: warnings.append({'code': 'BELOW_12_EXCEPTION', 'role': r, 'size': px})
+    return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'warnings': warnings, 'values': {**values, 'role_sizes_px': sizes}}
 
 
 def validate_menu(overrides):

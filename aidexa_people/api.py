@@ -35,7 +35,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     titles=Titles(store)
     from .releases import Releases
     releases=Releases(store,catalog,running_version)
-    from .theme import Theme
+    from .theme import Theme, THEME_APPROVER_ROLE
     from .theme_validation import ThemeRulesUnavailable
     theme=Theme(store)
     from .catalog import Catalog
@@ -206,10 +206,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def theme_create(): return theme.create(actor(True),body())
     def theme_update(ident): return theme.update(actor(True),ident,body())
     def theme_validate(ident): return theme.validate(actor(True),ident,body())
-    def theme_approve(ident): return theme.approve(actor(True),ident,body())
-    def theme_publish(ident): return theme.publish(actor(True),ident,body())
-    def theme_withdraw(ident): return theme.withdraw(actor(True),ident,body())
-    def theme_rollback(area,scope): return theme.rollback(actor(True),area,scope,body())
+    # KAR-020 dort goz: onay/yayin/geri alma/yayindan kaldirma icin ek onay yetkilisi rolu; yazar kontrolu serviste.
+    def approver():
+        a,r=actor(True,with_roles=True); return a,THEME_APPROVER_ROLE in r
+    def theme_approve(ident): a,ok=approver();return theme.approve(a,ident,body(),approver=ok)
+    def theme_publish(ident): a,ok=approver();return theme.publish(a,ident,body(),approver=ok)
+    def theme_withdraw(ident): a,ok=approver();return theme.withdraw(a,ident,body(),approver=ok)
+    def theme_rollback(area,scope): a,ok=approver();return theme.rollback(a,area,scope,body(),approver=ok)
     # KAR-019 kisisel secim: subject yalniz dogrulanmis oturumdan; baska kullanicinin secimine erisen uc yok.
     def theme_me(): return theme.me(actor())
     def theme_choose(): return theme.choose(actor(),body())

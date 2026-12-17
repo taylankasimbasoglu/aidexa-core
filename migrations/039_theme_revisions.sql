@@ -4,6 +4,7 @@
 -- Durum: draft -> validated -> approved -> published; yayindan kaldirilan surum 'withdrawn'. Yayinlanmis surumun icerigi degismez.
 -- Aktif (kurum geneli) surum theme_active isaretcisindedir; NULL = guvenli fabrika varsayilani. Kisisel secim (KAR-019) yalniz
 -- yayinda olan surumu gosterebilir; surum yayindan kalkarsa okuma aninda kurum varsayilanina dusulur.
+-- Dort goz (KAR-020): authors = surumu olusturan ve guncelleyen herkes; onaylayan ve yayinlayan bunlardan biri olamaz (CHECK).
 -- Bu migration hicbir aktif tema veya gorunur deger degistirmez (tablolar bos baslar). Idempotent.
 CREATE TABLE IF NOT EXISTS aidexa_people.theme_revision (
  id uuid PRIMARY KEY,
@@ -16,6 +17,7 @@ CREATE TABLE IF NOT EXISTS aidexa_people.theme_revision (
  validation jsonb CHECK(validation IS NULL OR jsonb_typeof(validation)='object'),
  content_sha256 char(64) CHECK(content_sha256 IS NULL OR content_sha256 ~ '^[0-9a-f]{64}$'),
  version bigint NOT NULL DEFAULT 1 CHECK(version>0),
+ authors varchar(128)[] NOT NULL CHECK(cardinality(authors) BETWEEN 1 AND 100 AND array_position(authors,NULL) IS NULL),
  created_by varchar(128) NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  updated_by varchar(128) NOT NULL, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  validated_by varchar(128), validated_at timestamptz,
@@ -27,7 +29,10 @@ CREATE TABLE IF NOT EXISTS aidexa_people.theme_revision (
   (status='validated' AND validated_at IS NOT NULL AND approved_at IS NULL AND published_at IS NULL AND content_sha256 IS NOT NULL) OR
   (status='approved' AND validated_at IS NOT NULL AND approved_at IS NOT NULL AND published_at IS NULL AND content_sha256 IS NOT NULL) OR
   (status='published' AND published_at IS NOT NULL AND approved_at IS NOT NULL AND content_sha256 IS NOT NULL AND withdrawn_at IS NULL) OR
-  (status='withdrawn' AND published_at IS NOT NULL AND withdrawn_at IS NOT NULL))
+  (status='withdrawn' AND published_at IS NOT NULL AND withdrawn_at IS NOT NULL)),
+ CONSTRAINT theme_revision_four_eyes CHECK(
+  (approved_at IS NULL OR (approved_by IS NOT NULL AND NOT approved_by = ANY(authors))) AND
+  (published_at IS NULL OR (published_by IS NOT NULL AND NOT published_by = ANY(authors))))
 );
 CREATE INDEX IF NOT EXISTS theme_revision_area_scope_idx ON aidexa_people.theme_revision(area,scope,status,updated_at DESC);
 
@@ -36,7 +41,8 @@ CREATE OR REPLACE FUNCTION aidexa_people.theme_revision_guard() RETURNS trigger 
 BEGIN
  IF TG_OP='DELETE' THEN RAISE EXCEPTION 'theme_revision rows are never deleted'; END IF;
  IF OLD.published_at IS NOT NULL AND (NEW.overrides IS DISTINCT FROM OLD.overrides OR NEW.area IS DISTINCT FROM OLD.area OR NEW.scope IS DISTINCT FROM OLD.scope
-    OR NEW.content_sha256 IS DISTINCT FROM OLD.content_sha256 OR NEW.published_at IS DISTINCT FROM OLD.published_at) THEN
+    OR NEW.content_sha256 IS DISTINCT FROM OLD.content_sha256 OR NEW.published_at IS DISTINCT FROM OLD.published_at
+    OR NEW.authors IS DISTINCT FROM OLD.authors OR NEW.approved_by IS DISTINCT FROM OLD.approved_by OR NEW.published_by IS DISTINCT FROM OLD.published_by) THEN
   RAISE EXCEPTION 'published theme revision is immutable';
  END IF;
  RETURN NEW;

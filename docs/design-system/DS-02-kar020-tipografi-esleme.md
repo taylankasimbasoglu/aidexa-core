@@ -1,6 +1,6 @@
 # DS-02 · KAR-020 tipografi rol eşlemesi (CC-1 çıktıları)
 
-Görev: EXA-59 · Karar: KAR-020 (EXA-57) · Kaynak: `8de1c90` · Doğrulama: güncel `main` (`c3d3568`) · Veri: `typography-role-map.json`
+Görev: EXA-59 · Karar: KAR-020 (EXA-57) · Kaynak: `8de1c90` · Doğrulama: güncel `main` (`2037cce`, ilk doğrulama `c3d3568`) · Veri: `typography-role-map.json`
 
 Bu belge yalnız veri ve öneridir. Kaynak CSS/HTML/JS değişmedi. Satır eşlemesi ve aşağıdaki öneriler kullanıcı onayına sunulur.
 
@@ -10,7 +10,7 @@ Bu belge yalnız veri ve öneridir. Kaynak CSS/HTML/JS değişmedi. Satır eşle
 - Tür: px 310 (25 farklı), em 15 (11), clamp 49 (47), sıfır 3. Sabit aralık 8–34px. 12px: 75 kullanım (64 aktif, 11 referans).
 - 377 satırın tamamı TY v0.4 bağ kimliğine (dosya + seçici + özellik + tekrar) ve TY v0.5 bağ sınıfına birebir bağlandı; ham değer farkı yok.
 - Bağ sınıfı: edit-candidate 269, fluid-preserve 46, geometry-review 32, reference-locked 30.
-- Güncel `main`: 377 kullanımın 377'i aynı satır/sütunda ve aynı değerde; kayma yok. `management.css` dosyasına `8de1c90` sonrası **9 yeni kullanım** eklenmiş (organizasyon ağacı, PR #33/#45). Bunlar 377 kapsamının dışında, ayrı listede (bkz. 7).
+- Güncel `main`: 377 kullanımın 377'i aynı değerde. `ui-kit.css` dosyasındaki 10 kullanım PR #54 (DS-03) ile 3 satır aşağı kaydı; konumları güncellendi, sütun ve değer aynı. `8de1c90` sonrası **11 yeni kullanım** var: `management.css` 9 (organizasyon ağacı, PR #33/#45) ve `ui-kit.css` 2 (PR #54: onay penceresi başlığı 17px, KPI değeri 28px). Bunlar 377 kapsamının dışında, ayrı listede (bkz. 7).
 - Sütun 1 tabanlı karakter sırasıdır (bayt değil) ve değerin ilk karakterini gösterir.
 
 ## 2. Rol ve oran tablosu
@@ -75,8 +75,8 @@ Aynı aday çifti ve gerekçeyi paylaşan satırlar gruplandı. Her satır JSON'
 | 3 | `aidexa_people/static/live-home.html:2:1503` | `.demo` | `10px` | etiket / kucuk | Rozet, baş harf veya grup etiketi. |
 | 4 | `aidexa_people/static/live-home.html:2:1928` | `.avatar` | `12px` | etiket / kucuk | 〃 |
 | 129 | `portal/v10.css:1:4338` | `.demo` | `11px` | etiket / kucuk | 〃 |
-| 297 | `aidexa_people/static/ui-kit.css:63:155` | `.ss-chip` | `13px` | etiket / kucuk | 〃 |
-| 299 | `aidexa_people/static/ui-kit.css:70:41` | `.ss-group` | `11px` | etiket / kucuk | 〃 |
+| 297 | `aidexa_people/static/ui-kit.css:66:155` | `.ss-chip` | `13px` | etiket / kucuk | 〃 |
+| 299 | `aidexa_people/static/ui-kit.css:73:41` | `.ss-group` | `11px` | etiket / kucuk | 〃 |
 | 358 | `ui/workspace.css:1:4044` | `.demo` | `11px` | etiket / kucuk | 〃 |
 | 7 | `aidexa_people/static/live-home.html:2:2462` | `.intro h2` | `clamp(23px,2.35vw,35px)` | sayfa_basligi / bolum_basligi | Sayfanın ana karşılama/üst çubuk başlığı; seçici h2 ama işlevi sayfa başlığı olabilir. |
 | 62 | `aidexa_people/static/live-home.html:2:13079` | `.intro h2` @(max-width:1100px) | `27px` | sayfa_basligi / bolum_basligi | 〃 |
@@ -247,6 +247,8 @@ Rol boyutu = temel × oran ≤ 32px. Alan boyutu = rol boyutu × sapma oranı; b
 | `aidexa_people/static/management.css:42:165` | `.org-av` | `11px` |
 | `aidexa_people/static/management.css:44:53` | `.org-subname` | `12px` |
 | `aidexa_people/static/management.css:45:35` | `.org-meta` | `12px` |
+| `aidexa_people/static/ui-kit.css:111:25` | `.ui-dialog h2` | `17px` |
+| `aidexa_people/static/ui-kit.css:129:56` | `:where(.ui-kpi) :where(strong)` | `28px` |
 
 `11.5px` (`.org-pt small`) ve `11px` (`.org-av`) 12px altıdır; KAR-020'deki 126'ya dahil değildir. Ayrı karar gerekir.
 

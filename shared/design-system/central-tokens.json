@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "task": "EXA-59",
+  "phase": "Faz 1.2 - merkezi token kaynağı",
+  "scope_note": "Yalnız K-1 - K-5 karar değerleri. Mevcut sayfalara bağlanmaz; canlıya dokunmaz.",
+  "decisions": {
+    "K-1": {
+      "title": "Gövde metni",
+      "tokens": {
+        "body-font-size": "14px",
+        "body-line-height": "20px"
+      }
+    },
+    "K-2": {
+      "title": "Köşe yarıçapı",
+      "tokens": {
+        "radius-default": "8px"
+      }
+    },
+    "K-3": {
+      "title": "Odak halkası kalınlığı",
+      "tokens": {
+        "focus-ring-width": "3px"
+      }
+    },
+    "K-4": {
+      "title": "Üst çubuk yüksekliği",
+      "tokens": {
+        "topbar-height": "58px"
+      }
+    },
+    "K-5": {
+      "title": "Geçici bildirim süresi",
+      "tokens": {
+        "notification-duration": "8s"
+      }
+    }
+  }
+}

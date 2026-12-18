@@ -46,7 +46,7 @@ def make_handler(ctx, posts, people_me=None, extra=None):
             if people_me is None:
                 return route.fulfill(status=404, body='')
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(people_me))
-        if path in ('/panel', '/panel/') or (path.startswith('/panel/') and not path.startswith('/panel/people-v1/')) or path[1:] in {a['id'] for g in CATALOG for a in g['apps']}:
+        if path in ('/panel', '/panel/', '/bildirim') or path[1:] in {g['id'] for g in CATALOG} | {a['id'] for g in CATALOG for a in g['apps']}:
             return route.fulfill(status=200, content_type='text/html', body=(PORTAL / 'index.html').read_text(encoding='utf-8'))
         static = {'/portal-v127/portal.js': ('text/javascript', PORTAL / 'portal.js'), '/portal-v127/v10.css': ('text/css', PORTAL / 'v10.css'),
                   '/portal-v127/vendor/bootstrap.min.css': ('text/css', PORTAL / 'vendor/bootstrap.min.css'),
@@ -55,7 +55,7 @@ def make_handler(ctx, posts, people_me=None, extra=None):
         if path in static:
             ct, f = static[path]
             return route.fulfill(status=200, content_type=ct, body=f.read_bytes())
-        if path == '/panel/people-v1/me/home-ui':
+        if path == '/benim-sayfam':
             return route.fulfill(status=200, content_type='text/html', body=(STATIC / 'live-home.html').read_text(encoding='utf-8'))
         if extra and path in extra:
             return extra[path](route)

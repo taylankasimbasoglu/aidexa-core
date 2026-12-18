@@ -17,10 +17,16 @@ const ICONS={
  ban:'<circle cx="12" cy="12" r="8"/><path d="m6.5 6.5 11 11"/>',
  download:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',
  refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8m0-4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16m0 4v-4h-4"/>',
- filter:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>'
+ filter:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+ // K-7 (18.12.2026): ikonsuz düğmeler için eklenen çizimler (chevron ve saat merkezi KAR-014 sözlüğüyle aynı).
+ send:'<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
+ eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ chevronLeft:'<path d="m15 5-7 7 7 7"/>',
+ chevronRight:'<path d="m9 5 7 7-7 7"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'
 };
 function icon(name){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ui-ico');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=ICONS[name]||'';return s}
-const DEFAULT_MODULE_NAME='Personel ve Organizasyon',DEFAULT_MODULE_URL='/panel/people-v1/admin/ui',HOME_URL='/panel';
+const DEFAULT_MODULE_NAME='Personel ve Organizasyon',DEFAULT_MODULE_URL='/personel',HOME_URL='/panel';
 // A-33: Personel modülü dışındaki yönetim ekranları (örn. Yenilikler) üst adımı body[data-crumb-module/-url] ile belirler (yalnız aynı kaynak yolu).
 const SAFE_URL=/^\/[A-Za-z0-9._~\/-]*$/;
 let MODULE_NAME=DEFAULT_MODULE_NAME,MODULE_URL=DEFAULT_MODULE_URL;
@@ -35,7 +41,7 @@ function kindOf(b){
 }
 function decorateButton(b){
  const a=ACTIONS[b.dataset.ui];
- if(a){b.classList.add('ui-btn','btn-'+a.variant);if(!b.querySelector(':scope>.ui-ico'))b.prepend(icon(a.icon));return}
+ if(a){b.classList.add('ui-btn','btn-'+a.variant);if(!b.querySelector(':scope>.ui-ico')){if(a.iconEnd)b.append(icon(a.icon));else b.prepend(icon(a.icon))}return}
  const k=kindOf(b);if(!k)return;
  b.classList.add('ui-btn',k==='add'?'btn-add':'btn-edit');
  const n=[...b.childNodes].find(x=>x.nodeType===3&&x.data.trim());
@@ -112,7 +118,7 @@ window.addEventListener('scroll',()=>{if(open)positionPopover(open.pop,open.btn)
 function crumbLink(text,href){const a=document.createElement('a');a.href=href;a.textContent=text;return a}
 function pageHeader(){
  const b=document.body;if(b.dataset.uiHeader)return;
- const adminPage=location.pathname.includes('/admin/');
+ const adminPage=/^\/(personel|yenilikler\/yonetim)(\/|$)/.test(location.pathname);
  const sub=b.dataset.crumb||(adminPage?b.dataset.crumbAdmin:'');
  const main=b.hasAttribute('data-crumb-main');
  if(b.dataset.crumbModule&&SAFE_URL.test(b.dataset.crumbModuleUrl||'')&&!(b.dataset.crumbModuleUrl||'').startsWith('//')){MODULE_NAME=b.dataset.crumbModule;MODULE_URL=b.dataset.crumbModuleUrl}
@@ -151,7 +157,13 @@ const ACTIONS={
  reject:{label:'Reddet',icon:'ban',variant:'danger',pending:true,confirm:{title:'Kayıt reddedilsin mi?',titleFor:item=>item+' reddedilsin mi?',message:'',confirmText:'Reddet'}},
  export:{label:'Dışa aktar',icon:'download',variant:'secondary',pending:true},
  refresh:{label:'Yenile',icon:'refresh',variant:'secondary',pending:true},
- filter:{label:'Filtrele',icon:'filter',variant:'secondary',pending:true}
+ filter:{label:'Filtrele',icon:'filter',variant:'secondary',pending:true},
+ // K-7 (18.12.2026): yalnız ikon + görünüm türü; düğme metni sayfadaki mevcut metindir.
+ send:{label:'Gönder',icon:'send',variant:'primary'},
+ view:{label:'Ayrıntı',icon:'eye',variant:'secondary'},
+ prev:{label:'Önceki',icon:'chevronLeft',variant:'secondary'},
+ next:{label:'Sonraki',icon:'chevronRight',variant:'secondary',iconEnd:true},
+ schedule:{label:'Sonra yayınla',icon:'clock',variant:'secondary'}
 };
 const TEXT={loading:'Yükleniyor…',empty:'Kayıt bulunamadı.',error:'İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.',retry:'Tekrar dene',busy:'İşleniyor…',denied:'Bu işlem için yetkiniz yok.',prev:'Önceki',next:'Sonraki',page:'Sayfa',pager:'Sayfalama',confirmTitle:'Onay',confirm:'Onayla',cancel:'Vazgeç',
  requiredNote:'Yalnız * işaretli alanlar zorunludur.',required:'Bu alan zorunludur.'};

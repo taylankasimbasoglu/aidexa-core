@@ -29,8 +29,9 @@ B = 'https://www.aidexacore.org.tr'
 with c.session_transaction(base_url=B) as s:
     s['sub'] = 'u1'; s['access_token'] = 't'; s['csrf'] = 'c' * 32
 r = c.get('/giris',base_url=B)
-people = c.get('/panel/people-v1/me/home-ui',base_url=B)
-print(json.dumps({'mounted': bool(app.extensions.get('aidexa_people_v1')), 'landing': r.headers.get('Location'), 'people_status': people.status_code}))
+people = c.get('/benim-sayfam',base_url=B)
+old = c.get('/panel/people-v1/me/home-ui',base_url=B)
+print(json.dumps({'mounted': bool(app.extensions.get('aidexa_people_v1')), 'landing': r.headers.get('Location'), 'people_status': people.status_code, 'old': [old.status_code, old.headers.get('Location')]}))
 '''
 
 
@@ -59,7 +60,8 @@ class WsgiMountTests(unittest.TestCase):
         dsn = 'postgresql://runtime:SECRETPW@127.0.0.1:1/none'
         r, out = probe({'AIDEXA_PEOPLE_DSN': dsn, 'AIDEXA_ADMIN_ACR': 'aidexa-mfa'})
         self.assertTrue(r['mounted'])
-        self.assertEqual(r['landing'], '/panel/people-v1/me/home-ui')
+        self.assertEqual(r['landing'], '/benim-sayfam')
+        self.assertEqual(r['old'], [301, '/benim-sayfam'])
         self.assertNotIn('SECRETPW', out.stdout + out.stderr)
 
     def test_dsn_without_acr_fails_closed(self):

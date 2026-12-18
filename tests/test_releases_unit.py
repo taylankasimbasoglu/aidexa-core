@@ -208,7 +208,7 @@ class Endpoints(unittest.TestCase):
     def admin_calls(self, c, i):
         return [lambda: c.get(self.P + '/admin/releases'), lambda: c.put(self.P + '/admin/releases/' + i, json={}, headers=H),
                 lambda: c.post(self.P + '/admin/releases/' + i + '/publish', json={'mode': 'now', 'version': 1}, headers=H),
-                lambda: c.delete(self.P + '/admin/releases/' + i, json={'version': 1}, headers=H), lambda: c.get(self.P + '/admin/releases-ui')]
+                lambda: c.delete(self.P + '/admin/releases/' + i, json={'version': 1}, headers=H), lambda: c.get('/yenilikler/yonetim')]
 
     def test_admin_guard_non_admin_and_stale_mfa(self):
         from unittest import mock
@@ -244,11 +244,11 @@ class Endpoints(unittest.TestCase):
         self.assertEqual(c.get(self.P + '/me/releases/status').status_code, 401)
 
     def test_pages_served_with_csp_and_admin_page_guarded(self):
-        c = make(); r = c.get(self.P + '/me/releases-ui'); self.assertEqual(r.status_code, 200); self.assertIn("script-src 'self'", r.headers['Content-Security-Policy']); self.assertIn('Yenilikler'.encode(), r.data)
+        c = make(); r = c.get('/yenilikler'); self.assertEqual(r.status_code, 200); self.assertIn("script-src 'self'", r.headers['Content-Security-Policy']); self.assertIn('Yenilikler'.encode(), r.data)
         for a in ('releases.js', 'releases.css', 'update-notice.js', 'update-notice.css'):
             self.assertEqual(c.get(self.P + '/self-assets/' + a).status_code, 200, a); self.assertEqual(c.get(self.P + '/home-assets/' + a if a.startswith('update') else self.P + '/ui/' + a).status_code, 200, a)
-        self.assertEqual(c.get(self.P + '/admin/releases-ui').status_code, 200)
-        self.assertEqual(make(roles=('portal-access',)).get(self.P + '/admin/releases-ui').status_code in (302, 403), True)
+        self.assertEqual(c.get('/yenilikler/yonetim').status_code, 200)
+        self.assertEqual(make(roles=('portal-access',)).get('/yenilikler/yonetim').status_code in (302, 403), True)
 
     def test_publish_validation_errors_map_to_400_409(self):
         from unittest import mock

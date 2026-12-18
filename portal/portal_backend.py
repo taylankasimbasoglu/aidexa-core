@@ -5,6 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
+import page_paths
 ROOT=Path(__file__).resolve().parent
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
@@ -129,21 +130,12 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
         return protected(send_from_directory(ROOT,'index.html'))
-    def personel_page():
-        # A-17: sanal modul 'personel' (V10 modul sekmesi kabugu). Yetki: portal-access + portal-admin ve personel modulu bagli.
-        # Personel yonetim sayfalarinin kendi guvenligi degismez; bu yalniz kabuk sayfasinin gorunurluk kapisidir.
-        from werkzeug.exceptions import Forbidden, ServiceUnavailable
-        try:roles=access()
-        except Forbidden:return html_status(403,portal_denied=True)
-        except ServiceUnavailable:return html_status(503)
-        status=route_status(roles)
-        if status==302:return redirect('/giris')
-        if status!=200:return html_status(status)
-        if 'portal-admin' not in roles:return html_status(403)
-        if not app.extensions.get('aidexa_people_v1'):return html_status(404)
-        return protected(send_from_directory(ROOT,'index.html'))
-    def page(group=None):
-        if group==PERSONEL_GROUP:return personel_page()
+    def page():return route_page()
+    def group_page(group):return route_page(group=group)
+    def old_group(group):
+        # A-69: /panel/<modul> -> /<modul>. Bilinmeyen modulde eski davranis (giris / Turkce 404) korunur.
+        if group==PERSONEL_GROUP and app.extensions.get('aidexa_people_v1'):return page_paths.moved(page_paths.ADMIN_HOME)
+        if any(g['id']==group for g in CATALOG):return page_paths.moved('/'+group)
         return route_page(group=group)
     def app_page(app_id):return route_page(app_id=app_id)
     def context():
@@ -174,7 +166,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | {'/'+a['id'] for g in CATALOG for a in g['apps']}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | {'/'+a['id'] for g in CATALOG for a in g['apps']} | {'/'+g['id'] for g in CATALOG} | {page_paths.NOTICES}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
@@ -182,7 +174,9 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         for a in g['apps']:
             route='/'+a['id']
             app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
-    app.add_url_rule('/panel/<group>','portal_v127_group',page)
+        app.add_url_rule('/'+g['id'],'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
+    app.add_url_rule('/panel/<group>','portal_v127_group',old_group)
+    app.add_url_rule(page_paths.NOTICES,'portal_v127_notices',page)
     app.add_url_rule('/portal-v127/context','portal_v127_context',context)
     app.add_url_rule('/portal-v127/weather','portal_v127_weather',current_weather)
     app.add_url_rule('/portal-v127/assets/<path:filename>','portal_v127_asset',asset)

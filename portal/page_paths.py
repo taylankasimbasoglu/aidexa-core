@@ -1,0 +1,48 @@
+"""A-69: kullanicinin adres cubugunda gordugu kisa Turkce sayfa adresleri (tek kaynak).
+
+Veri (API) ve dosya adresleri /panel/people-v1/... olarak kalir. /panel yalniz Calisma Sayfam ana sayfasidir.
+Nginx canlida yalniz tanimli adresleri gecirir: buraya adres eklenince Nginx eki de guncellenmelidir.
+"""
+PEOPLE_API = '/panel/people-v1'
+HOME = '/benim-sayfam'
+CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
+NOTICES = '/bildirim'              # Calisma Sayfam, bildirim penceresi acik
+ADMIN_HOME = '/personel'
+
+# eski adres (PEOPLE_API altinda) -> yeni adres
+SELF_PAGES = {
+    '/me/home-ui': HOME,
+    '/me/leave-ui': '/benim-sayfam/izinlerim',
+    '/me/development-ui': '/benim-sayfam/gelisimim',
+    '/me/support-ui': '/benim-sayfam/destek',
+    '/me/feedback-ui': '/benim-sayfam/geri-bildirim',
+    '/me/releases-ui': '/yenilikler',
+}
+ADMIN_PAGES = {
+    '/admin/ui': ADMIN_HOME,
+    '/admin/training-ui': '/personel/egitim',
+    '/admin/development-ui': '/personel/gelisim',
+    '/admin/support-ui': '/personel/destek',
+    '/admin/feedback-ui': '/personel/geri-bildirim',
+    '/admin/content-ui': '/personel/icerik',
+    '/admin/city-ui': '/personel/sehir',
+    '/admin/calendar-ui': '/personel/takvim',
+    '/admin/retention-ui': '/personel/saklama',
+    '/admin/releases-ui': '/yenilikler/yonetim',
+}
+PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
+PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}
+
+
+def people_path(path):
+    """Personel modulunun sayfa, dosya ve API yollari (kendi CSP'sini belirleyebilir)."""
+    return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS
+
+
+def moved(target):
+    """Eski adresten kalici (301) yonlendirme; sorgu korunur. no-store: tarayici saklamasin, geri donus mumkun kalsin."""
+    from flask import redirect, request
+    query = request.query_string.decode('latin-1')
+    response = redirect(target + ('?' + query if query else ''), 301)
+    response.headers['Cache-Control'] = 'no-store'
+    return response

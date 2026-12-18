@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
 CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
-PAGES={P+'/admin/ui':'management.html',P+'/admin/content-ui':'content.html',P+'/admin/city-ui':'city.html',P+'/admin/calendar-ui':'calendar.html',P+'/admin/support-ui':'support.html',P+'/admin/feedback-ui':'feedback.html',P+'/admin/development-ui':'development.html',P+'/admin/retention-ui':'retention.html',P+'/me/support-ui':'support.html',P+'/me/feedback-ui':'feedback.html',P+'/me/leave-ui':'self-leave.html'}
+PAGES={'/personel':'management.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html','/benim-sayfam/izinlerim':'self-leave.html'}
 MOCK='''()=>{window.writes=[];if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
 const U=[{id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:null,active:true,version:2,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null},
  {id:'u-ant',code:'3407',name:'Antalya Temsilciliği',parent_id:'u-gm',active:true,version:1,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null}];
@@ -46,21 +46,21 @@ def check(p,sel,expect_min):
 def main():
     with sync_playwright() as w:
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);errors=[]
-        p=open_page(b,P+'/admin/content-ui',errors);p.get_by_role('button',name='Yeni kayıt',exact=True).click()
+        p=open_page(b,'/personel/icerik',errors);p.get_by_role('button',name='Yeni kayıt',exact=True).click()
         for tab,n in (('Dernek haberleri',6),('Yardım bedelleri',8),('Bugünün mesajı',7)):
             p.get_by_role('button',name=tab,exact=True).click();p.get_by_role('button',name='Yeni kayıt',exact=True).click();check(p,'#editor',n)
         p.context.close()
-        p=open_page(b,P+'/admin/city-ui',errors);p.locator('#cities button').first.click();p.locator('.cityfields').wait_for();check(p,'.cityfields',6);p.context.close()
-        p=open_page(b,P+'/admin/retention-ui',errors);p.locator('button.fh-btn').first.wait_for();check(p,'#preview',2);p.context.close()
-        p=open_page(b,P+'/me/support-ui',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#new').click();check(p,'#editor',4)
+        p=open_page(b,'/personel/sehir',errors);p.locator('#cities button').first.click();p.locator('.cityfields').wait_for();check(p,'.cityfields',6);p.context.close()
+        p=open_page(b,'/personel/saklama',errors);p.locator('button.fh-btn').first.wait_for();check(p,'#preview',2);p.context.close()
+        p=open_page(b,'/benim-sayfam/destek',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#new').click();check(p,'#editor',4)
         assert 'btn-add' in p.locator('#new').get_attribute('class') and p.locator('#new').inner_text().strip()=='Yeni talep';p.context.close()
-        p=open_page(b,P+'/admin/support-ui',errors);p.locator('#workspace').wait_for(state='visible');check(p,'.toolbar',3);p.context.close()
-        p=open_page(b,P+'/admin/feedback-ui',errors);p.locator('#workspace').wait_for(state='visible');check(p,'.toolbar',3);p.context.close()
-        p=open_page(b,P+'/me/feedback-ui',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',4);p.context.close()
-        p=open_page(b,P+'/admin/feedback-ui',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#surveyTab').click();p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',4);p.context.close()
-        p=open_page(b,P+'/admin/development-ui',errors);p.locator('#new').wait_for(state='visible');p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',9)
+        p=open_page(b,'/personel/destek',errors);p.locator('#workspace').wait_for(state='visible');check(p,'.toolbar',3);p.context.close()
+        p=open_page(b,'/personel/geri-bildirim',errors);p.locator('#workspace').wait_for(state='visible');check(p,'.toolbar',3);p.context.close()
+        p=open_page(b,'/benim-sayfam/geri-bildirim',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',4);p.context.close()
+        p=open_page(b,'/personel/geri-bildirim',errors);p.locator('#workspace').wait_for(state='visible');p.locator('#surveyTab').click();p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',4);p.context.close()
+        p=open_page(b,'/personel/gelisim',errors);p.locator('#new').wait_for(state='visible');p.locator('#new').click();p.locator('#editor form').wait_for();check(p,'#editor',9)
         assert 'btn-add' in p.locator('#new').get_attribute('class');p.locator('#skill').click();p.locator('#new').click();check(p,'#editor',5);p.context.close()
-        p=open_page(b,P+'/me/leave-ui',errors);p.locator('#requestForm').wait_for();check(p,'#requestForm',3);p.context.close()
+        p=open_page(b,'/benim-sayfam/izinlerim',errors);p.locator('#requestForm').wait_for();check(p,'#requestForm',3);p.context.close()
         errors[:]=[e for e in errors if 'status of 404' not in e]
         assert not errors,errors;b.close()
     print('PASS: içerik, şehir, saklama, destek ve geri bildirim formlarında tüm etiketli alanlarda "?" yardımı var')

@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MISSING = [m for m in ('flask', 'psycopg') if importlib.util.find_spec(m) is None]
-HOME = '/panel/people-v1/me/home-ui'
+HOME = '/benim-sayfam'
 
 
 @unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))

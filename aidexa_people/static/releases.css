@@ -1,4 +1,4 @@
-:root{font-family:system-ui,-apple-system,sans-serif;color:#34475d;background:#f3f5f7;font-size:14px}*{box-sizing:border-box}body{margin:0;background:#f3f5f7}
+:root{font-family:system-ui,-apple-system,sans-serif;color:#34475d;background:#f3f5f7;font-size:14px;line-height:20px}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;--ui-blue:#315f97;--ui-blue-hover:#29507f}
 header{background:#fff;border-bottom:1px solid #dce2e8;padding:20px clamp(20px,5vw,70px);display:flex;align-items:center;justify-content:space-between;gap:16px}header small{font-size:11px;letter-spacing:1.5px;color:#526781}h1{font-size:25px;margin:4px 0}h2{font-size:18px;margin:0 0 10px}
 main{max-width:1100px;margin:auto;padding:24px;display:grid;gap:16px}#staff,#adminView{display:grid;gap:16px}#notes{display:grid;gap:16px}
 button,a,input,select,textarea{font:inherit}button,#back{border:1px solid #cbd4de;border-radius:8px;padding:9px 14px;color:#34475d;background:#fff;text-decoration:none;cursor:pointer}button:disabled{opacity:.5;cursor:wait}button.primary{background:#315f97;border-color:#315f97;color:#fff}
@@ -6,10 +6,12 @@ button,a,input,select,textarea{font:inherit}button,#back{border:1px solid #cbd4d
 .meta{color:#526781;font-size:13px;margin:0 0 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.badge-new{background:#9b5465;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:700}
 ul.items{list-style:none;margin:0;padding:0;display:grid;gap:8px}ul.items li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
 .kind{font-size:11px;font-weight:700;border-radius:10px;padding:1px 8px;background:#e7eff9;color:#285b95}.kind.guncellendi{background:#f3ecdd;color:#8a5d13}.kind.duzeltildi{background:#e6f2ea;color:#2c6a43}.mod{font-size:11px;color:#526781;border:1px solid #dfe5ec;border-radius:10px;padding:0 7px}
-table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:top}th{font-size:12px;color:#65768a}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;border-bottom:1px solid #edf0f3;text-align:left;vertical-align:top}th{font-size:12px;color:#617285}.scroll{overflow:auto}
 .state{font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;background:#eef1f5}.state[data-s=published]{background:#e6f2ea;color:#2c6a43}.state[data-s=scheduled]{background:#f3ecdd;color:#8a5d13}
 .actions{display:flex;flex-wrap:wrap;gap:6px}
-label{display:grid;gap:6px;margin:10px 0;font-size:13px;font-weight:600}input,select,textarea{width:100%;background:#f7f9fc;border:1px solid #cbd4de;border-radius:7px;padding:9px;color:#243348}textarea{min-height:60px;resize:vertical}
+label{display:grid;gap:6px;margin:10px 0;font-size:13px;font-weight:600}input,select,textarea{width:100%;background:#f7f9fc;border:1px solid #526781;border-radius:7px;padding:9px;color:#243348}textarea{min-height:60px;resize:vertical}
 .row{display:grid;grid-template-columns:160px 240px minmax(200px,1fr) auto;gap:10px;align-items:end;border:1px solid #edf0f3;border-radius:10px;padding:8px 12px;margin:8px 0}.row label{margin:0}@media(max-width:800px){.row{grid-template-columns:1fr}}
 .formactions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#notice{margin:0;min-height:1em;color:#7d3446}.inline{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.inline label{margin:0}
 [hidden]{display:none!important}
+/* K-7 (18.12.2026, EXA-70/EXA-71): tüm düğmeler 8px (yuvarlak simge düğmeleri dahil); birincil düğme #315f97, üzerinde #29507f, basılı #23446d. */
+body button.fh-btn,body button.ss-chip-x{border-radius:8px}button.primary:hover:not(:disabled){background:#29507f;border-color:#29507f}body button.ui-btn.btn-primary:active:not(:disabled),body button.ui-btn.btn-add:active:not(:disabled),button.primary:active:not(:disabled){background:#23446d;border-color:#23446d}

@@ -25,10 +25,10 @@ ENV = {
 }
 KW = {'base_url': ORIGIN}
 ADMIN_ROLES = ['portal-access', 'portal-admin']
-PEOPLE_PAGES = ['/panel/people-v1/admin/ui', '/panel/people-v1/admin/content-ui', '/panel/people-v1/admin/city-ui',
-                '/panel/people-v1/admin/retention-ui', '/panel/people-v1/admin/calendar-ui',
-                '/panel/people-v1/admin/development-ui', '/panel/people-v1/admin/support-ui',
-                '/panel/people-v1/admin/feedback-ui']
+PEOPLE_PAGES = ['/personel', '/personel/icerik', '/personel/sehir',
+                '/personel/saklama', '/personel/takvim',
+                '/personel/gelisim', '/personel/destek',
+                '/personel/geri-bildirim']
 STALE_MSG = 'iki adımlı doğrulama tamamlanamadı'
 
 
@@ -113,10 +113,10 @@ class EqualConstants(unittest.TestCase):
         self.assertEqual(m.admin_claims_state(dict(c, active=False), 'mfa', 'abc', 1100), 'deny')
         self.assertEqual(m.admin_claims_state(dict(c, sub='o'), 'mfa', 'abc', 1100), 'deny')
         self.assertEqual(m.admin_claims_state(c, '', 'abc', 1100), 'deny')
-        for good in ['/admin', '/panel/people-v1/admin/ui', '/panel/people-v1/admin/city-ui']:
+        for good in ['/admin', '/personel', '/personel/sehir']:
             self.assertEqual(m.safe_admin_next(good), good)
         for bad in ['//evil', 'https://x', '/panel', '/panel/people-v1/admin/people', '/admin?x=1', '/admin/', '/admin#a',
-                    '/panel/people-v1/admin/../me/leave-ui', '\\evil', 'admin', '', None, '/panel/people-v1/ui/management.html']:
+                    '/panel/people-v1/admin/../me/leave-ui', '/panel/people-v1/admin/ui', '/personel/', '/personel/yok', '/benim-sayfam', '/yenilikler', '\\evil', 'admin', '', None, '/panel/people-v1/ui/management.html']:
             self.assertIsNone(m.safe_admin_next(bad), bad)
 
 
@@ -208,7 +208,7 @@ class ReverifyTests(unittest.TestCase):
 
     def test_non_admin_gets_turkish_denied_never_reverify(self):
         for roles in (['portal-access'], []):
-            for path in ['/admin', '/panel/people-v1/admin/ui']:
+            for path in ['/admin', '/personel']:
                 self.login(roles)
                 r = self.c.get(path, **KW)
                 self.assertEqual(r.status_code, 403, (roles, path))
@@ -219,7 +219,7 @@ class ReverifyTests(unittest.TestCase):
 
     def test_admin_without_portal_access_gets_denied_page(self):
         self.login(['portal-admin'])
-        r = self.c.get('/panel/people-v1/admin/ui', **KW)
+        r = self.c.get('/personel', **KW)
         self.assertEqual(r.status_code, 403)
         self.assertIn('Erişim yetkiniz bulunmuyor', r.get_data(as_text=True))
 
@@ -292,9 +292,9 @@ class ReverifyTests(unittest.TestCase):
         self.assertEqual(s['access_token'], 'new-at'); self.assertNotIn('reverify', s)
 
     def test_callback_after_reverify_people_page(self):
-        r = self.reverify_callback(next_path='/panel/people-v1/admin/city-ui')
-        self.assertEqual(r.headers['Location'], '/panel/people-v1/admin/city-ui')
-        self.assertEqual(self.c.get('/panel/people-v1/admin/city-ui', **KW).status_code, 200)
+        r = self.reverify_callback(next_path='/personel/sehir')
+        self.assertEqual(r.headers['Location'], '/personel/sehir')
+        self.assertEqual(self.c.get('/personel/sehir', **KW).status_code, 200)
 
     def test_still_failing_after_reverify_shows_turkish_page_without_loop(self):
         r = self.reverify_callback(new_claims=claims(auth_time=time.time() - 8000))  # Keycloak auth_time'i yenilemedi

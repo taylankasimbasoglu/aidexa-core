@@ -14,8 +14,10 @@ from flask import (
 
 import envconfig
 import mfa_policy
+import page_paths
 from flask_session import Session
 from cachelib.file import FileSystemCache
+from authlib.integrations.base_client import MismatchingStateError
 from authlib.integrations.flask_client import OAuth
 
 BASE = Path(__file__).parent
@@ -136,7 +138,7 @@ def security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
 
-    if not (request.path.startswith("/panel/people-v1/") and response.headers.get("Content-Security-Policy")):
+    if not (page_paths.people_path(request.path) and response.headers.get("Content-Security-Policy")):
         response.headers["Content-Security-Policy"] = APP_CSP
 
     return response
@@ -321,6 +323,20 @@ def callback():
             return redirect(reverify_next)
 
         return redirect(landing_path())
+
+    except MismatchingStateError:
+        # Acik kalmis eski giris sekmesi: Keycloak sayfasi baska sekmedeki girisi gorup kendiliginden buraya doner,
+        # ama state'i bu oturumda yoktur. Donus reddedilir (token alinmaz); mevcut oturum ya da baska sekmede
+        # suren MFA adimi SILINMEZ. Panel, oturumun yetkisini kendisi yeniden dogrular.
+        app.logger.warning("Giris donusu reddedildi: state bu oturumda yok (mevcut oturum korundu)")
+
+        if session.get("sub") and session.get("access_token"):
+            return redirect(landing_path())
+
+        return page(
+            "error",
+            message="Bu giriş sayfasının süresi dolmuş. Başka bir sekmede giriş yapıyorsanız oradan devam edin."
+        ), 400
 
     except Exception:
 

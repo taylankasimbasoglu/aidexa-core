@@ -26,7 +26,7 @@ ENV = {
 KW = {'base_url': ORIGIN}
 ADMIN_ROLES = ['portal-access', 'portal-admin']
 CSRF = 'c' * 32
-PEOPLE_PAGES = ['/panel/people-v1/admin/ui', '/panel/people-v1/admin/city-ui']
+PEOPLE_PAGES = ['/personel', '/personel/sehir']
 MIN = 60
 
 
@@ -414,7 +414,7 @@ class HttpTests(unittest.TestCase):
             self.login(seen=now, **extra)
             self.assertEqual(self.c.get('/admin', **KW).status_code, 302, extra)
             self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 403, extra)
-            self.assertEqual(self.c.get('/panel/people-v1/admin/ui', **KW).status_code, 302, extra)
+            self.assertEqual(self.c.get('/personel', **KW).status_code, 302, extra)
             self.assertEqual(self.session()['admin_seen'], now)  # basarisiz kontrol seen'i degistirmez
 
     def test_non_admin_never_touches_seen_or_gets_access(self):
@@ -435,7 +435,7 @@ class HttpTests(unittest.TestCase):
 
     def test_people_and_portal_requests_extend_each_other(self):
         self.login(auth_time=time.time() - 7000)
-        self.assertEqual(self.c.get('/panel/people-v1/admin/ui', **KW).status_code, 200)
+        self.assertEqual(self.c.get('/personel', **KW).status_code, 200)
         self.fake.introspect['at'] = claims(auth_time=time.time() - 7500)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
 
@@ -445,11 +445,11 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.api_post([{'key': 'admin_reverify_idle_minutes', 'minutes': 15, 'version': 0}]).status_code, 200)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 14 * MIN
-        self.assertEqual(self.c.get('/panel/people-v1/admin/ui', **KW).status_code, 200)
+        self.assertEqual(self.c.get('/personel', **KW).status_code, 200)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 16 * MIN
         self.fake.introspect['at'] = claims(auth_time=time.time() - 5 * 3600)
-        self.assertEqual(self.c.get('/panel/people-v1/admin/ui', **KW).status_code, 302)
+        self.assertEqual(self.c.get('/personel', **KW).status_code, 302)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 302)
 
     def test_new_login_resets_admin_seen(self):

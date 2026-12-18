@@ -29,7 +29,7 @@ class TrainingEndpoints(unittest.TestCase):
             out += [lambda b=b: c.get(b), lambda b=b: c.post(b, json={'name': 'X', 'groupId': str(uuid4())}, headers=H), lambda b=b: c.put(b + '/' + i, json={'version': 1}, headers=H),
                     lambda b=b: c.post(b + '/' + i + '/merge', json={'targetId': str(uuid4()), 'version': 1}, headers=H), lambda b=b: c.delete(b + '/' + i, json={'version': 1}, headers=H)]
         out += [lambda: c.get(P + 'training-sessions'), lambda: c.get(P + 'training-sessions/' + i), lambda: c.put(P + 'training-sessions/' + i, json={}, headers=H), lambda: c.get(P + 'training-report'),
-                lambda: c.get(P + 'training-lookup/unit?unit_id=' + i), lambda: c.post(P + 'training-lookup/registry', json={'registryNos': 'P3407001'}, headers=H), lambda: c.get(P + 'training-ui')]
+                lambda: c.get(P + 'training-lookup/unit?unit_id=' + i), lambda: c.post(P + 'training-lookup/registry', json={'registryNos': 'P3407001'}, headers=H), lambda: c.get('/personel/egitim')]
         return out
 
     def patches(self):
@@ -77,7 +77,7 @@ class TrainingEndpoints(unittest.TestCase):
             self.assertEqual(c.get(P + 'training-sessions?page=2').status_code, 200); self.assertEqual(lst.call_args.args[1], 2)
 
     def test_ui_page_served_with_csp(self):
-        c = make(); r = c.get(P + 'training-ui'); self.assertEqual(r.status_code, 200); self.assertIn(b'training.js', r.data); self.assertIn("script-src 'self'", r.headers['Content-Security-Policy'])
+        c = make(); r = c.get('/personel/egitim'); self.assertEqual(r.status_code, 200); self.assertIn(b'training.js', r.data); self.assertIn("script-src 'self'", r.headers['Content-Security-Policy'])
         for a in ('training.js', 'training.css'): self.assertEqual(c.get('/panel/people-v1/ui/' + a).status_code, 200, a)
 
 

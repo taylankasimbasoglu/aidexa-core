@@ -2,8 +2,7 @@
 Without the DSN nothing is imported or registered and the portal behaves as before.
 The DSN is never logged, printed or placed in an exception message."""
 import os
-
-LANDING='/panel/people-v1/me/home-ui'
+from page_paths import HOME as LANDING
 
 
 def make_subject_exists(directory):

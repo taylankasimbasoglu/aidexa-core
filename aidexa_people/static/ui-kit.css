@@ -199,3 +199,7 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 /* 18.12.2026 (EXA-60 / EXA-93): tüm düğmeler 8px köşe (K-2); ana buton basılı #23446D. Dosya sonunda tutulur: satır konumları değişmesin (KAR-020 harita testi). */
 button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
 button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}
+/* DS-03 kart (EXA-60): V10 panel standardı — 8px köşe, 1px kenarlık, hafif gölge (IDEXA Design System §6 "Kart/panel"). Yalnız açıkça kullanılır. */
+.ui-card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);box-shadow:0 2px 6px #293f541f;min-width:0;margin-bottom:14px}
+.ui-card-head{padding:11px 13px;border-bottom:1px solid #edf0f3;display:flex;align-items:center;justify-content:space-between;gap:9px;font-weight:650}
+.ui-card-body{padding:14px}

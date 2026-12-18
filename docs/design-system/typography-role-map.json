@@ -14749,6 +14749,15 @@
    "baglam": "default",
    "ham_deger": "var(--ui-font-size-200)",
    "not": "DS-03 ikinci dilim (EXA-60, KAR-026 Fluent 2) ile eklendi; ipucu, hata ve zorunlu alan notu 12px (fontSizeBase200, Caption1); yalnız AidexaUI.field / requiredNote ile oluşturulan öğede geçerli; 377 kapsamı dışında"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 204,
+   "sutun": 145,
+   "secici": ".ui-card-head",
+   "baglam": "default",
+   "ham_deger": "var(--ui-font-size-400)",
+   "not": "DS-03 kart başlığı Subtitle2 16/22 (KAR-026, K-10); yeni kart bileşeni (EXA-60); 377 kapsamı dışında"
   }
  ],
  "counts": {
@@ -14809,6 +14818,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 14
+  "main_yeni_kullanim": 15
  }
 }

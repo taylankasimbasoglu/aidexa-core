@@ -125,7 +125,7 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 
 /* KPI (gösterge kartı): modülün .metric kuralı varsa o geçerlidir */
 :where(.ui-kpis){display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
-:where(.ui-kpi){background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:10px;padding:20px;color:var(--ui-text)}
+:where(.ui-kpi){background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);padding:20px;color:var(--ui-text)}
 :where(.ui-kpi) :where(strong){display:block;font-size:28px;margin-top:8px}
 :where(.ui-kpi) :where(small){display:block;color:var(--ui-muted);margin-top:4px}
 

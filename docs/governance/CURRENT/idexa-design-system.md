@@ -224,7 +224,7 @@ IDEXA Design System tamamlanmadan sunucuya yazılım aktarılmaz; Personel ve Or
 **Karar:**
 
 1. **K2 — Hedef:** Normal metinde AA 4,5:1 zorunlu alt sınırdır; AIDEXA kurumsal hedefi 7:1'dir. Odak göstergesi ve gerekli metin dışı öğeler en az 3:1. Büyük metin en az 3:1 (hedef 4,5:1).
-2. **K1 — V10 istisnası:** PROTECTED-UI / A-14 koruması sürer; yalnız gerçek DOM'da ölçülmüş V10 kontrast hataları için sınırlı istisna verilir. Yerleşim, boyut, yazı tipi, logo ve diğer renkler değişmez.
+2. **K1 — A-14 istisnası:** PROTECTED-UI / A-14 kapsamındaki tüm renklere uygulanır (kullanıcı kararı, 18.12.2026). Yerleşim, boyut, yazı tipi ve logo değişmez.
 3. **Renkler (yalnız mevcut V10 paletinden):**
    * İkincil metin (`--sub`), menü başlığı (`.navlabel`), alt bilgi (`footer`), arama kutusu metni (`.searchbox`): **#44546A** (#FFFFFF 7,71 · #F3F5F7 7,06 · #F4F6F9 7,13 · #F8FAFC 7,37).
    * Klavye kısayol etiketi (`.searchbox kbd`, zemin #EDF1F5): **#34475D** (8,39).

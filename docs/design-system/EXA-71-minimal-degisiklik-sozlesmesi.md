@@ -145,15 +145,17 @@ Bu bölüm yalnız tanımdır. Hiçbir test bu belge kapsamında çalıştırıl
 
 Her kalem için karar gerekip gerekmediği belirtilmiştir. Bu bölüm, kullanıcı karar verene kadar uygulamayı bloke eder.
 
-1. **K-1 gövde metni (KARAR GEREKLİ):** `central-tokens.json` gövde metnini `14px / 20px` olarak tanımlar. KAR-018 fabrika değeri ve IDEXA DS bölüm 3 ise `13px / 1.45` kullanır. Hangisi geçerli?
-2. **K-4 üst çubuk kapsamı (KARAR GEREKLİ):** V10 `58px`, yönetim ekranı ve V8 `70px`. Değer yalnız V10 için mi geçerli, yoksa tüm bağlamlar için mi?
-3. **K-5 bildirim süresi (KARAR GEREKLİ):** `8s` değeri hangi bildirim türüne uygulanır? Repoda karşılık bulunamadı.
-4. **K-2 varsayılan yarıçap (KARAR GEREKLİ):** V10 panel `8px`, portal temalarında `15px` ve `17px`. Varsayılan hangi bağlam için geçerli?
-5. **Odak rengi (KARAR GEREKLİ):** Kaynak notu, `#3C6DA8` varsayılan ve `#8AB4EC` seçilebilir olabilir diyor. KAR-007 metninde ise `#8AB4EC` yerine `#3C6DA8` yazar ve seçilebilirlik yer almaz. Seçilebilir bir seçenek kalacak mı?
+1. **K-1 gövde metni (KARAR ALINDI, 18.12.2026):** Kaynakta `14px / 20px`, ekranlarda `13px / 1.45` kalır. Kullanıcı seçimi: "Kaynakta 14/20, ekranlarda 13/1.45 kalsın (Önerilen)". Kayıt: EXA-71 yorumu 5d094510. Sözleşme değeri: merkezi token 14/20, uygulanan ekran değeri 13/1.45 (değişmez).
+2. **K-4 üst çubuk (KARAR ALINDI, CANLI ONAY BEKLİYOR):** Kullanıcı kararı "Tüm ekranlar 58px olsun". Kaynak token `58px` olarak kalır. Canlı V8 "Benim Sayfam" ve yönetim ekranlarındaki `70px` değeri A-14 kuralı ("onaylı arayüzler aynen") nedeniyle değişmez. Canlıya uygulama ayrı canlı onay, yedek ve geri dönüş planı gerektirir. Kayıt: EXA-71 yorumu a86eac36. Çelişki: Var, onay bekliyor.
+3. **K-5 bildirim süresi (KARAR ALINDI, 18.12.2026):** `8s` yalnız tasarım sistemi kararıdır. Canlı ekranlarda değişiklik yapılmaz. Kayıt: EXA-71 yorumu c03f33c2.
+4. **K-2 varsayılan yarıçap (KARAR ALINDI, 18.12.2026):** Tasarım sistemi varsayılanı `8px`. Portal temaları (`15px`, `17px`) kendi değerini korur. Mevcut temalar değişmez. Kayıt: EXA-71 yorumu c03f33c2.
+5. **Odak rengi (KARAR ALINDI, 18.12.2026):** `#8AB4EC` seçilebilir seçenek olarak KAR-007 metnine eklenir. Varsayılan `#3C6DA8` kalır. Kontrast ölçümü sonrası doğrulanır. Kayıt: EXA-71 yorumu c03f33c2.
 6. **K1 kapsamı (KARAR GEREKLİ):** PR #63 ile K1 "tüm PROTECTED-UI renkleri" olarak genişledi. Bölüm A ise yalnız V10 seçicilerini içerir. V8 ve diğer korunan renkler için renk değişikliği yapılacak mı?
 7. **K-6 ila K-9 kaynağı (KAYNAK DOĞRULAMA GEREKLİ):** Bu ID'ler repoda ve `docs/governance/CURRENT/` altındaki kayıtlarda bulunamadı. Brif, K-7 için `#3C6DA8` varsayılan ve K-8 için `#44546A` yalnız DS rolü bilgisini veriyor. Bu bilgilerin kaynağı kullanıcı tarafından doğrulanmalıdır. Bu belge bu ID'leri karar kaydı olarak kullanmaz.
 8. **DOM ölçümü ve kabul (ÖLÇÜM BEKLİYOR):** V10 seçicilerinin canlı DOM ölçümü, UI Kit, eğitim, şehir ve giriş ekranlarının ayrı ölçümü ve onayı bekliyor (EXA-70, EXA-72).
 9. **KAR-018 modül satırları (ÖLÇÜM BEKLİYOR, bu sözleşme dışı):** `module-color-roles.json` içinde 8 `measure-required` satırı ve 15 kayıtlı kontrast istisnası var. Bu satırlar bu sözleşmenin kapsamı dışındadır ve ayrı bir karar gerektirir.
+
+10. **Kontrast düzeltme önerisi (ÖNERİ, UYGULANMADI):** Altı başarısız çift için tonu koruyan öneriler EXA-59 yorumunda kayıtlı: portal-blue zemin `#0079d2` (4,50), portal-fluent zemin `#0077d7` (4,55), portal-night zemin `#007bc5` (4,53), portal-violet zemin `#8659ea` (4,53), giriş butonu başlangıç rengi `#098665` (4,56, gradyanın açık ucu ayrıca kontrol edilir), tablo başlığı metni `#617285` (4,52). Bu değerler marka görünümünü değiştirir; uygulama ayrı onay ister. Ek bulgu: fabrika kümesinde beş çift daha başarısız (v10 text-muted 4,23; portal accent metinleri 3,09–4,14), karar bekliyor.
 
 ---
 

@@ -3,10 +3,7 @@
 :root{--ui-blue:#315f97;--ui-blue-hover:#29507f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#3c6da8;
  /* DS-03 (EXA-60): ortak bileşenlerin merkezi değişkenleri. Değerler mevcut fabrika görünümünden alınmıştır (görünür değişiklik yok). */
  --ui-on-blue:#fff;--ui-surface:#fff;--ui-surface-hover:#f0f5fc;--ui-line-strong:#7a9ac2;--ui-muted:#66778a;--ui-subtle-text:#4a5d73;
- --ui-danger:#9b4355;--ui-danger-line:#e3b9c2;--ui-danger-bg:#fbf1f3;--ui-danger-text:#8a3347;--ui-shadow:0 8px 24px #34475d2e;--ui-backdrop:#2433484d;
- /* 18.12.2026: basılı ana buton #23446D; düğme köşesi 8px (K-2). */
- --ui-blue-pressed:#23446d;--ui-radius-control:8px}
-button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
+ --ui-danger:#9b4355;--ui-danger-line:#e3b9c2;--ui-danger-bg:#fbf1f3;--ui-danger-text:#8a3347;--ui-shadow:0 8px 24px #34475d2e;--ui-backdrop:#2433484d;--ui-blue-pressed:#23446d;--ui-radius-control:8px}
 .ui-ico{width:16px;height:16px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- A-31: Ekle / Düzenle düğmeleri ---- */
@@ -97,8 +94,6 @@ button.ss-addcancel{background:#fff;border:1px solid var(--ui-line);color:var(--
    Renkler yukarıdaki merkezi --ui-* değişkenlerinden okunur. Boyut/yerleşim varsayılanları :where() ile sıfır özgüllüktedir;
    modülün kendi .card/.metric/.pager/button kuralları her zaman önceliklidir. */
 button.ui-btn.btn-primary,a.ui-btn.btn-primary{background:var(--ui-blue);border:1px solid var(--ui-blue);color:var(--ui-on-blue)}
-button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}
-button.ui-btn.btn-primary,button.ui-btn.btn-secondary,button.ui-btn.btn-danger,a.ui-btn.btn-primary,a.ui-btn.btn-secondary,a.ui-btn.btn-danger{border-radius:var(--ui-radius-control)}
 button.ui-btn.btn-primary:hover:not(:disabled),a.ui-btn.btn-primary:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:var(--ui-on-blue)}
 button.ui-btn.btn-primary .ui-ico,a.ui-btn.btn-primary .ui-ico{color:var(--ui-on-blue)}
 button.ui-btn.btn-secondary,a.ui-btn.btn-secondary{background:var(--ui-surface);border:1px solid var(--ui-line);color:var(--ui-text)}
@@ -201,3 +196,6 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 .ui-field :is(input,select,textarea):focus-visible{outline:3px solid var(--ui-focus-strong);outline-offset:2px}
 .ui-required-note{color:var(--ui-subtle-text)}
 :where(.ui-required-note){margin:0 0 var(--ui-space-s)}
+/* 18.12.2026 (EXA-60 / EXA-93): tüm düğmeler 8px köşe (K-2); ana buton basılı #23446D. Dosya sonunda tutulur: satır konumları değişmesin (KAR-020 harita testi). */
+button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
+button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}

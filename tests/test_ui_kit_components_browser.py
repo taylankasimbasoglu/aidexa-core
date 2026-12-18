@@ -44,9 +44,9 @@ def main():
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler);p.goto('https://portal.test'+P+'/admin/ds03');p.wait_for_function('window.pg');p.wait_for_timeout(300)  # .15s gecis animasyonu biter
         css=lambda sel,prop:p.locator(sel).first.evaluate('(e,k)=>getComputedStyle(e)[k]',prop)
-        # ---- merkezi degiskenler: fabrika degerleri (gorunur degisiklik yok) ----
-        v=p.evaluate("['--ui-blue','--ui-blue-hover','--ui-line','--ui-text','--ui-focus','--ui-on-blue','--ui-surface','--ui-surface-hover','--ui-line-strong','--ui-muted','--ui-danger','--ui-danger-line','--ui-danger-bg'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim())")
-        assert v==['#3e6fa9','#345d8f','#cbd4de','#34475d','#8ab4ec','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3'],v
+        # ---- merkezi degiskenler: 18.12.2026 kararlari (ana buton #315f97, hover #29507f, odak #3c6da8) ----
+        v=p.evaluate("['--ui-blue','--ui-blue-hover','--ui-line','--ui-text','--ui-focus','--ui-on-blue','--ui-surface','--ui-surface-hover','--ui-line-strong','--ui-muted','--ui-danger','--ui-danger-line','--ui-danger-bg','--ui-blue-pressed','--ui-radius-control'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim())")
+        assert v==['#315f97','#29507f','#cbd4de','#34475d','#3c6da8','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3','#23446d','8px'],v
         # ---- mevcut A-31 davranisi korunur; data-ui olmayan dugme etkilenmez ----
         assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(62, 111, 169)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
         assert 'btn-edit' in p.locator('#legacyEdit').get_attribute('class') and css('#legacyEdit','backgroundColor')=='rgb(255, 255, 255)' and css('#legacyEdit','borderTopColor')=='rgb(203, 212, 222)'

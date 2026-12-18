@@ -1,11 +1,12 @@
 /* AIDEXA ortak arayüz standardı (A-28 alan yardımı, A-29 geri düğmesi + ekmek kırıntısı, A-31 düğme standardı).
-   CSP uyumlu: yalnız harici dosya, satır içi stil yok. V10 mavisi #3e6fa9. */
-:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#8ab4ec;
+   CSP uyumlu: yalnız harici dosya, satır içi stil yok. Ana buton mavisi #315f97 (18.12.2026 kararı, EXA-60 / EXA-93). */
+:root{--ui-blue:#315f97;--ui-blue-hover:#29507f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#3c6da8;
  /* DS-03 (EXA-60): ortak bileşenlerin merkezi değişkenleri. Değerler mevcut fabrika görünümünden alınmıştır (görünür değişiklik yok). */
  --ui-on-blue:#fff;--ui-surface:#fff;--ui-surface-hover:#f0f5fc;--ui-line-strong:#7a9ac2;--ui-muted:#66778a;--ui-subtle-text:#4a5d73;
  --ui-danger:#9b4355;--ui-danger-line:#e3b9c2;--ui-danger-bg:#fbf1f3;--ui-danger-text:#8a3347;--ui-shadow:0 8px 24px #34475d2e;--ui-backdrop:#2433484d;
- /* 18.12.2026 kararları (EXA-60 görevi): ana buton #315F97, köşe 8px (K-2), odak #3C6DA8 (yeni bileşenler). */
- --ui-primary:#315f97;--ui-radius-control:8px;--ui-focus-new:#3c6da8}
+ /* 18.12.2026: basılı ana buton #23446D; düğme köşesi 8px (K-2). */
+ --ui-blue-pressed:#23446d;--ui-radius-control:8px}
+button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
 .ui-ico{width:16px;height:16px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* ---- A-31: Ekle / Düzenle düğmeleri ---- */
@@ -95,7 +96,8 @@ button.ss-addcancel{background:#fff;border:1px solid var(--ui-line);color:var(--
    Yalnız açıkça katılan öğelere uygulanır (data-ui="save|delete|..." veya AidexaUI fabrikaları); mevcut ekranlar değişmez.
    Renkler yukarıdaki merkezi --ui-* değişkenlerinden okunur. Boyut/yerleşim varsayılanları :where() ile sıfır özgüllüktedir;
    modülün kendi .card/.metric/.pager/button kuralları her zaman önceliklidir. */
-button.ui-btn.btn-primary,a.ui-btn.btn-primary{background:var(--ui-primary);border:1px solid var(--ui-primary);color:var(--ui-on-blue)}
+button.ui-btn.btn-primary,a.ui-btn.btn-primary{background:var(--ui-blue);border:1px solid var(--ui-blue);color:var(--ui-on-blue)}
+button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}
 button.ui-btn.btn-primary,button.ui-btn.btn-secondary,button.ui-btn.btn-danger,a.ui-btn.btn-primary,a.ui-btn.btn-secondary,a.ui-btn.btn-danger{border-radius:var(--ui-radius-control)}
 button.ui-btn.btn-primary:hover:not(:disabled),a.ui-btn.btn-primary:hover{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover);color:var(--ui-on-blue)}
 button.ui-btn.btn-primary .ui-ico,a.ui-btn.btn-primary .ui-ico{color:var(--ui-on-blue)}

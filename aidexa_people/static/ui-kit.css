@@ -38,7 +38,7 @@ td.col-actions button{white-space:nowrap}
 
 /* ---- A-28: alan yardımı ("?") ---- */
 .fh-head{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-button.fh-btn{width:20px;height:20px;min-width:20px;padding:0;margin:0;border:1px solid #7a9ac2;border-radius:50%;background:#fff;color:var(--ui-blue);font-size:12px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+button.fh-btn{width:20px;height:20px;min-width:20px;padding:0;margin:0;border:1px solid #7a9ac2;border-radius:var(--ui-radius-control);background:#fff;color:var(--ui-blue);font-size:12px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
 button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
 .fh-pop{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:10px 12px;background:#fff;color:var(--ui-text);border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 8px 24px #34475d2e;font-size:13px;font-weight:400;line-height:1.45;letter-spacing:0;text-align:left}
 .fh-pop[hidden]{display:none}
@@ -124,7 +124,7 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 :where(.ui-pager){display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 
 /* KPI (gösterge kartı): modülün .metric kuralı varsa o geçerlidir */
-:where(.ui-kpis){display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:16px 0}
+:where(.ui-kpis){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
 :where(.ui-kpi){background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);padding:20px;color:var(--ui-text)}
 :where(.ui-kpi) :where(strong){display:block;font-size:28px;margin-top:8px}
 :where(.ui-kpi) :where(small){display:block;color:var(--ui-muted);margin-top:4px}
@@ -200,6 +200,8 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
 button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}
 /* DS-03 kart (EXA-60): V10 panel standardı — 8px köşe, 1px kenarlık, hafif gölge (IDEXA Design System §6 "Kart/panel"). Yalnız açıkça kullanılır. */
-.ui-card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);box-shadow:0 2px 6px #293f541f;min-width:0;margin-bottom:14px}
-.ui-card-head{padding:11px 13px;border-bottom:1px solid #edf0f3;display:flex;align-items:center;justify-content:space-between;gap:9px;font-weight:650}
+.ui-card{width:260px;max-width:100%;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);box-shadow:0 2px 6px #293f541f;min-width:0;margin-bottom:14px}
+.ui-card-head{padding:11px 13px;border-bottom:1px solid #edf0f3;display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:16px;line-height:22px;font-weight:600}
 .ui-card-body{padding:14px}
+@media (max-width:390px){.ui-card{width:100%}}
+@media (max-width:760px){:where(.ui-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}}

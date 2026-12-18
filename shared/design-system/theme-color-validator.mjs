@@ -351,6 +351,25 @@ const RULES = {
 
 const CONTRAST_MINIMUM=4.5,CONTRAST_TARGET=7;
 
+// EXA-59 / K-7: odak gostergesi (focus ring) non-text kontrast >= 3:1; odak rengi metin olarak
+// kullanilan yerde 4,5:1. Varsayilan davranis YAYIN ENGELLEMEZ (yalniz focusChecks bilgisi); yayin engeli kurali icin
+// kullanici karari beklenir. Opsiyonel 4. parametre: {focus:"report"} veya {focus:"enforce"}.
+const FOCUS_NON_TEXT_MINIMUM=3;
+// K-7 referans degerleri (kullanici karari): varsayilan ve secilebilir odak rengi.
+const K7_FOCUS={default:"#3c6da8",selectable:"#8ab4ec"};
+// backgrounds: token adi ya da #RRGGBB sabiti. textOn: odak renginin METIN olarak kullanildigi zeminler (su an kullanim yok).
+const FOCUS_RULES={
+  "ui-kit":{key:"focus",backgrounds:["#ffffff","#f0f5fc"],textOn:[]},
+  "portal-blue":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
+  "portal-fluent-gray":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
+  "portal-night":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
+  "portal-violet":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]}
+};
+function focusContrastChecks(focus,backgrounds,asText=false){
+  const required=asText?CONTRAST_MINIMUM:FOCUS_NON_TEXT_MINIMUM;
+  return backgrounds.map(background=>{const ratio=contrastRatio(focus,background);return {foreground:focus,background,usage:asText?"text":"non-text",required,ratio:Number(ratio.toFixed(4)),pass:ratio>=required}});
+}
+
 function plainRecord(v){if(v===null||typeof v!=="object"||Array.isArray(v))return false;const p=Object.getPrototypeOf(v);return p===Object.prototype||p===null}
 
 function opaqueHex(v,short=false){if(typeof v!=="string")return null;if(/^#[0-9a-f]{6}$/i.test(v))return v.toLowerCase();if(short&&/^#[0-9a-f]{3}$/i.test(v))return "#"+[...v.slice(1)].map(x=>x.repeat(2)).join("").toLowerCase();return null}
@@ -359,7 +378,7 @@ function luminance(v){const h=opaqueHex(v,true);if(!h)throw new TypeError("INVAL
 
 function contrastRatio(fg,bg){const a=luminance(fg),b=luminance(bg);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}
 
-function validateCandidate(factory,scope,overrides){
+function validateCandidate(factory,scope,overrides,options){
   const fail=(code)=>({ok:false,eligibleForPublish:false,errors:[{code}],warnings:[],colors:null,checks:[]});
   if(typeof scope!=="string"||!Object.hasOwn(RULES,scope))return fail("UNKNOWN_SCOPE");
   if(!plainRecord(overrides))return fail("INVALID_OVERRIDES");
@@ -386,9 +405,20 @@ function validateCandidate(factory,scope,overrides){
     return {foreground,background,ratio:Number(ratio.toFixed(4)),pass:ratio>=CONTRAST_MINIMUM,meetsTarget:ratio>=CONTRAST_TARGET};
   });
   const errors=checks.filter(c=>!c.pass).map(c=>({code:"LOW_CONTRAST",foreground:c.foreground,background:c.background}));
+  // Odak denetimi yalniz options.focus="report" (yalniz focusChecks) veya "enforce" (LOW_FOCUS_CONTRAST hata) ile calisir.
+  // Varsayilanda sonuc sekli degismez (Python sunucu dogrulayicisi ile esdeger kalir; yayin engeli kurali kullanici karari bekler).
+  const focusMode=plainRecord(options)&&(options.focus==="report"||options.focus==="enforce")?options.focus:null;
+  const focusChecks=[];const fr=FOCUS_RULES[scope];
+  if(focusMode&&fr&&Object.hasOwn(colors,fr.key)){
+    const f=colors[fr.key];
+    focusChecks.push(...focusContrastChecks(f,fr.backgrounds.map(resolve)),...focusContrastChecks(f,fr.textOn.map(resolve),true));
+    if(focusMode==="enforce")errors.push(...focusChecks.filter(c=>!c.pass).map(c=>({code:"LOW_FOCUS_CONTRAST",foreground:c.foreground,background:c.background,usage:c.usage,required:c.required,ratio:c.ratio})));
+  }
   // KAR-018 K2: 4,5 ile 7 arasi yayini engellemez, ayri uyari olarak gosterilir.
   const warnings=checks.filter(c=>c.pass&&!c.meetsTarget).map(c=>({code:"BELOW_TARGET",foreground:c.foreground,background:c.background,ratio:c.ratio}));
-  return {ok:errors.length===0,eligibleForPublish:false,errors,warnings,colors:{...colors},checks};
+  const result={ok:errors.length===0,eligibleForPublish:false,errors,warnings,colors:{...colors},checks};
+  if(focusMode)result.focusChecks=focusChecks;
+  return result;
 }
 
 // KAR-018 K3: rol bazli tipografi adayi; gecerli aday da yayin yetkisi vermez.
@@ -413,4 +443,4 @@ function validateTypography(policy,overrides){
 
 function editableColorFields(){return Object.fromEntries(Object.entries(RULES).map(([scope,r])=>[scope,[...r.editable]]))}
 
-export { validateCandidate, validateTypography, contrastRatio, editableColorFields, CONTRAST_MINIMUM, CONTRAST_TARGET };
+export { validateCandidate, validateTypography, contrastRatio, editableColorFields, focusContrastChecks, CONTRAST_MINIMUM, CONTRAST_TARGET, FOCUS_NON_TEXT_MINIMUM, K7_FOCUS };

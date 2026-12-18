@@ -57,10 +57,10 @@ def main():
         p.wait_for_function("document.getElementById('navUnread').textContent==='3'")
         assert p.inner_text('.taskrow .count') == '3'
         # Benim Sayfam ogesi (personel modulu bagli) ve V8'e donus.
-        assert p.locator('#nav [data-go="/panel/people-v1/me/home-ui"]').count() == 1
+        assert p.locator('#nav [data-go="/benim-sayfam"]').count() == 1
         assert p.inner_text('#topName') == 'Sentetik Kullanıcı'
-        p.click('#nav [data-go="/panel/people-v1/me/home-ui"]')
-        p.wait_for_url(fx.BASE + '/panel/people-v1/me/home-ui')
+        p.click('#nav [data-go="/benim-sayfam"]')
+        p.wait_for_url(fx.BASE + '/benim-sayfam')
         # A-15: gecis dugmesi kaldirildi; V10'a donus sol menudeki Calisma Sayfam ile.
         assert 'goWork' not in p.content() and 'Çalışma Alanına Geçiş Yapınız' not in p.content()
         assert p.locator('[data-page=work]').count() == 1
@@ -70,7 +70,7 @@ def main():
         # 2) Personel modulu bagli degilse Benim Sayfam ogesi yok.
         ctx_off = fx.make_context(grants, personal=False)
         p, errors, _ = run(b, ctx_off, '/panel')
-        assert p.locator('#nav [data-go="/panel/people-v1/me/home-ui"]').count() == 0
+        assert p.locator('#nav [data-go="/benim-sayfam"]').count() == 0
         assert 'Benim Sayfam' not in p.inner_text('#nav')
         assert p.inner_text('.taskrow .count') == 'Bağlı değil'
         p.click('#profileBtn')
@@ -175,7 +175,7 @@ def main():
         assert not p.locator('#moduleFlyout').is_visible()
         p.hover(f'[data-group="{g0}"]')
         p.click('#moduleFlyout .fly-title')
-        assert p.evaluate('window.__opens')[-1] == ['/panel/' + g0, 'aidexa-mod-' + g0]
+        assert p.evaluate('window.__opens')[-1] == ['/' + g0, 'aidexa-mod-' + g0]
         p.hover(f'[data-group="{g1}"]')
         p.click('#moduleFlyout .fly-app >> nth=0')
         assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g1 and len(p.evaluate('window.__opens')) == 3
@@ -211,7 +211,7 @@ def main():
         assert ys('#nav [data-action="Bildirimler"]')['y'] < mod.locator('#nav .modapp').first.bounding_box()['y']
         main.bring_to_front(); main.hover(f'[data-group="{g0}"]')
         main.click('#moduleFlyout .fly-title')
-        mod.wait_for_url(fx.BASE + '/panel/' + g0)
+        mod.wait_for_url(fx.BASE + '/' + g0)
         assert len(bc.pages) == 2, len(bc.pages)
         # Modul sekmesinden Ana Sayfa: Calisma Sayfam sekmesi yeniden kullanilir.
         # A-18 inceltme: Ana Sayfa acik ana sekmeye GECER; yeni sekme acilmaz, ana sekme yeniden yuklenmez (isaret degiskeni korunur).
@@ -225,7 +225,7 @@ def main():
         v8 = {'/panel/people-v1/home-assets/live-home.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(fx.STATIC / 'live-home.js').read_text(encoding='utf-8')),
               '/panel/people-v1/home-assets/live-sync.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(fx.STATIC / 'live-sync.js').read_text(encoding='utf-8'))}
         bc.unroute(fx.BASE + '/**'); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None, extra=v8))
-        mod.goto(fx.BASE + '/panel/people-v1/me/home-ui'); mod.wait_for_selector('[data-page=work]')
+        mod.goto(fx.BASE + '/benim-sayfam'); mod.wait_for_selector('[data-page=work]')
         assert mod.evaluate('window.name') == 'aidexa-mod-' + g0
         mod.click('[data-page=work]')
         main.wait_for_timeout(500)
@@ -246,8 +246,7 @@ def main():
         bc.close()
 
         # 3c) A-17 (yenilendi) / A-20: Personel ve Organizasyon bir MODULDUR (MODULLER'in ilk ogesi, yalniz yonetici); Ayarlar ve YONETIM menunun altinda.
-        PA = '/panel/people-v1/admin'
-        PEOPLE_URLS = [PA + u for u in ('/ui', '/content-ui', '/city-ui', '/calendar-ui', '/development-ui', '/support-ui', '/feedback-ui', '/retention-ui')]
+        PEOPLE_URLS = ['/personel' + u for u in ('', '/icerik', '/sehir', '/takvim', '/gelisim', '/destek', '/geri-bildirim', '/saklama')]
         # (kw, personel modulu gorunur mu, Kullanicilar ve Roller gorunur mu)
         for kw, expect_people, expect_users in (
                 (dict(admin=True), True, True), (dict(admin=True, personal=False), False, True),
@@ -258,7 +257,7 @@ def main():
             assert labels == ['MODÜLLER'], (kw, labels)
             groups = pa.eval_on_selector_all('#nav [data-group]', 'bs=>bs.map(b=>b.dataset.group)')
             assert groups == (['personel'] if expect_people else []) + [g['id'] for g in permitted_groups], (kw, groups)
-            assert pa.locator('#nav [data-go^="/panel/people-v1/admin"]').count() == 0, kw  # personel ekranlari ana menude dogrudan yok; flyout'ta
+            assert pa.locator('#nav [data-go^="/personel"]').count() == 0, kw  # personel ekranlari ana menude dogrudan yok; flyout'ta
             # Alt katman: Ayarlar her zaman; YONETIM yalniz yonetici servisi acikken (Kullanicilar ve Roller), aksi halde bolum gizli.
             bottom = pa.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())')
             # A-33: YONETIM > Yenilikler personel modulu bagliyken portal-admin icin (expect_people) gorunur.
@@ -283,7 +282,7 @@ def main():
                 assert pa.locator('#nav [data-group="personel"]').bounding_box()['y'] < pa.locator('#nav [data-group]').nth(1).bounding_box()['y']
                 pa.hover('[data-group="personel"]')
                 assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'Personel ve Organizasyon'
-                assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/panel/personel'
+                assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/personel'
                 urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
                 assert urls == PEOPLE_URLS, urls
                 titles = pa.eval_on_selector_all('#moduleFlyout [data-fly-url] span', 'bs=>bs.map(b=>b.textContent)')
@@ -302,33 +301,32 @@ def main():
                 assert pa.evaluate('window.__opens') == [[PEOPLE_URLS[1], 'aidexa-mod-personel']], pa.evaluate('window.__opens')
                 pa.hover('[data-group="personel"]')
                 pa.click('#moduleFlyout .fly-title')
-                assert pa.evaluate('window.__opens')[-1] == ['/panel/personel', 'aidexa-mod-personel']
+                assert pa.evaluate('window.__opens')[-1] == ['/personel', 'aidexa-mod-personel']
             else:
                 assert pa.locator('#nav [data-group="personel"]').count() == 0 and 'Personel ve Organizasyon' not in pa.inner_text('#nav'), kw
             assert not errs, errs
             pa.close()
 
-        # 3e) A-17/A-20: /panel/personel modul sekmesi kabugu; iskelet ve ayni sekmede gezinme.
-        pe, errs, _ = run(b, fx.make_context(grants, admin=True), '/panel/personel')
-        assert pe.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())')[:5] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler', 'Yenilikler', 'Personel ve Organizasyon']
-        assert pe.eval_on_selector_all('#nav .modapp', 'bs=>bs.map(b=>b.dataset.go)') == PEOPLE_URLS
-        assert pe.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())') == ['Ayarlar', 'YÖNETİM', 'Kullanıcılar ve Roller', 'Yenilikler']
-        assert pe.locator('#nav [data-group]').count() == 0 and 'MODÜLLER' not in pe.inner_text('#nav')
-        assert pe.eval_on_selector_all('.apptile', 'bs=>bs.map(b=>b.getAttribute("href"))') == PEOPLE_URLS
-        assert pe.inner_text('#crumbTitle') == 'Personel ve Organizasyon' and 'Ortak Tanımlar' not in pe.inner_text('body')
-        assert pe.locator('#navBottom [data-action="settings"]').bounding_box()['y'] > pe.locator('#nav .modapp').last.bounding_box()['y']
-        pe.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
-        pe.reload(); pe.wait_for_selector('#nav .navbutton')
-        pe.route(fx.BASE + PEOPLE_URLS[2], lambda r: r.fulfill(status=200, content_type='text/html', body='<p>personel ekrani</p>'))
-        pe.click('#nav .modapp >> nth=2')  # modul sekmesinde ayni sekmede gezinir (yeni pencere acilmaz)
-        pe.wait_for_url(fx.BASE + PEOPLE_URLS[2])
-        assert not errs, errs
-        pe.close()
-        # Yonetici olmayan veya personel modulu bagli olmayan icin sanal modul adresi bos kalir (sunucu 403/404 verir; istemci menude gostermez).
-        pn, errs, _ = run(b, fx.make_context(grants, admin=False, is_admin=False), '/panel/personel')
-        assert pn.locator('#nav [data-go^="/panel/people-v1/admin"]').count() == 0 and 'Personel ve Organizasyon' not in pn.inner_text('#nav')
-        assert 'Bu çalışma alanı kullanılamıyor.' in pn.inner_text('#content')
+        # 3e) A-69: /personel gercek yonetim sayfasidir (kabuk sayfasi kaldirildi; tests/test_short_paths.py). Yonetici olmayana menude gorunmez.
+        pn, errs, _ = run(b, fx.make_context(grants, admin=False, is_admin=False), '/panel')
+        assert pn.locator('#nav [data-go^="/personel"]').count() == 0 and 'Personel ve Organizasyon' not in pn.inner_text('#nav')
         pn.close()
+
+        # 3f) A-69: Bildirimler penceresi acikken adres /bildirim; kapaninca /panel. Dogrudan /bildirim pencereyi acar.
+        pb, errs, _ = run(b, ctx, '/panel')
+        path = lambda: pb.evaluate('location.pathname')
+        pb.click('#nav [data-action="Bildirimler"]'); pb.wait_for_selector('#detailModal.show')
+        assert path() == '/bildirim' and pb.inner_text('#modalTitle') == 'Bildirimler', path()
+        pb.wait_for_timeout(400); pb.keyboard.press('Escape'); pb.wait_for_function("location.pathname==='/panel'")
+        pb.goto(fx.BASE + '/bildirim'); pb.wait_for_selector('#detailModal.show')
+        assert path() == '/bildirim' and pb.inner_text('#modalTitle') == 'Bildirimler' and pb.evaluate('window.name') == 'aidexa-calisma'
+        pb.wait_for_timeout(400); pb.keyboard.press('Escape'); pb.wait_for_function("location.pathname==='/panel'")
+        # Modul sekmesinde bildirim penceresi acilir, adres degismez.
+        pb.goto(fx.BASE + '/' + g0); pb.wait_for_selector('#nav .navbutton')
+        pb.click('#nav [data-action="Bildirimler"]'); pb.wait_for_selector('#detailModal.show')
+        assert path() == '/' + g0, path()
+        assert not errs, errs
+        pb.close()
 
         p, errors, _ = run(b, ctx, '/panel')
         # Arama yalniz yetkili icerikte.
@@ -370,7 +368,7 @@ def main():
         p.close()
 
         # 5) Grup sayfasi.
-        p, errors, _ = run(b, ctx, '/panel/' + fx.CATALOG[2]['id'])
+        p, errors, _ = run(b, ctx, '/' + fx.CATALOG[2]['id'])
         assert p.locator('.apptile').count() == len(fx.CATALOG[2]['apps'])
         assert not errors, errors
         p.close()

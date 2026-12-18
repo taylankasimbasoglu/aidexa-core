@@ -148,6 +148,49 @@ class TokenRefreshTests(unittest.TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertNotIn('refresh_token', self.session())
 
+    # --- eski giris sekmesi (state bu oturumda yok); authlib'in gercek state denetimi calisir, taklit edilmez ---
+    def stale_callback(self):
+        with mock.patch.object(self.mod.oauth.keycloak, 'fetch_access_token') as fetch:
+            r = self.c.get('/giris/dogrula?code=eski-kod&state=eski-state', **KW)
+        fetch.assert_not_called()
+        return r
+
+    def test_stale_tab_callback_keeps_valid_session(self):
+        self.seed(); before = self.session()
+        r = self.stale_callback()
+        self.assertEqual((r.status_code, r.headers['Location']), (302, self.mod.landing_path()))
+        self.assertEqual(self.session(), before)
+        self.fake.introspect['old-at'] = claims()
+        self.assertEqual(self.c.get('/panel', **KW).status_code, 200)
+
+    def test_stale_tab_callback_does_not_revive_ended_session(self):
+        self.seed(refresh=None); self.stale_callback()
+        self.assertEqual(self.c.get('/panel', **KW).headers['Location'], '/giris')
+        self.assertNotIn('access_token', self.session())
+
+    def test_stale_tab_callback_keeps_pending_mfa_login(self):
+        pending = {'data': {'nonce': 'n', 'code_verifier': 'v'}, 'exp': time.time() + 600}
+        with self.c.session_transaction(**KW) as s:
+            s['mfa_attempt'] = 1; s['_state_keycloak_suren'] = pending
+        r = self.stale_callback()
+        self.assertEqual(r.status_code, 400)
+        s = self.session()
+        self.assertEqual((s['mfa_attempt'], s['_state_keycloak_suren']), (1, pending))
+        self.assertNotIn('sub', s)
+
+    def test_stale_tab_callback_without_session_is_rejected(self):
+        self.assertEqual(self.stale_callback().status_code, 400)
+        self.assertNotIn('sub', self.session())
+
+    def test_matching_state_but_failed_exchange_still_clears_session(self):
+        self.seed()
+        with self.c.session_transaction(**KW) as s:
+            s['_state_keycloak_st'] = {'data': {'nonce': 'n'}, 'exp': time.time() + 600}
+        with mock.patch.object(self.mod.oauth.keycloak, 'fetch_access_token', side_effect=RuntimeError('x')):
+            r = self.c.get('/giris/dogrula?code=c&state=st', **KW)
+        self.assertEqual(r.status_code, 400)
+        self.assertNotIn('sub', self.session())
+
     # --- basarili yenileme ---
     def test_valid_access_token_does_not_refresh(self):
         self.seed(); self.fake.introspect['old-at'] = claims()
@@ -156,7 +199,7 @@ class TokenRefreshTests(unittest.TestCase):
 
     def test_expired_access_valid_refresh_panel_succeeds_and_session_updated(self):
         self.seed(); self.new_tokens(); self.fake.introspect['new-at'] = claims()
-        for path in ('/panel', '/panel/' + self.group_id(), '/hibe-arastirma'):
+        for path in ('/panel', '/' + self.group_id(), '/hibe-arastirma'):
             self.seed(); r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 200, path)
             s = self.session()
@@ -188,7 +231,7 @@ class TokenRefreshTests(unittest.TestCase):
     # --- basarisiz yenileme ---
     def test_invalid_grant_clears_session_and_redirects_to_login_without_loop(self):
         self.seed()
-        for path in ('/panel', '/panel/' + self.group_id()):
+        for path in ('/panel', '/' + self.group_id()):
             self.seed(); r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 302, path)
             self.assertTrue(r.headers['Location'].endswith('/giris'))

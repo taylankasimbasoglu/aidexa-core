@@ -36,11 +36,11 @@ def open_page(b,errors):
     ctx=b.new_context(viewport={'width':1440,'height':1000},accept_downloads=True);p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     def handler(route):
         u=urlparse(route.request.url).path
-        if u==P+'/admin/training-ui':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'training.html').read_text())
+        if u=='/personel/egitim':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'training.html').read_text())
         name=u.rsplit('/',1)[-1]
         if u.startswith(P+'/ui/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
         route.fulfill(status=404,body='')
-    p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test'+P+'/admin/training-ui');p.locator('#tabs button').first.wait_for();return p
+    p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test'+'/personel/egitim');p.locator('#tabs button').first.wait_for();return p
 def ss(p,name):return p.locator('.ss:has(select[name=%s])'%name)
 def main():
     with sync_playwright() as w:

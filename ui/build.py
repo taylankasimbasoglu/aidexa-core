@@ -9,7 +9,11 @@ v=src.read_text();s=(p/'workspace.html').read_text()
 logo_uri='data:image/png;base64,'+base64.b64encode((p/'assets/logo.png').read_bytes()).decode()
 s=s.replace('<span class="brandmark" data-icon="layers"></span>',f'<span class="brandmark"><img alt="AIDEXA CORE" src="{logo_uri}"></span>')
 v,n=re.subn(r'(<header class="top"><div class="brand"><img src=")[^"]+(" )?',lambda m:m[1]+logo_uri+(m[2] or ''),v,count=1);assert n==1
-for key,file in [('__BOOTSTRAP_CSS__','vendor/bootstrap.min.css'),('__CSS__','workspace.css'),('__BOOTSTRAP_JS__','vendor/bootstrap.bundle.min.js'),('__CATALOG__','catalog.json'),('__JS__','workspace.js')]:s=s.replace(key,(p/file).read_text())
+for key,file in [('__BOOTSTRAP_CSS__','vendor/bootstrap.min.css'),('__CSS__','workspace.css'),('__BOOTSTRAP_JS__','vendor/bootstrap.bundle.min.js'),('__CATALOG__','catalog.json'),('__JS__','workspace.js')]:
+    text=(p/file).read_text()
+    # EXA-61 / KAR-014 (19.12.2026): merkezi simge modülü, workspace.js'ten önce ayrı bir script etiketinde gömülür
+    if key=='__JS__': text=(p.parent/'shared/design-system/icons/dist/aidx-icons.js').read_text(encoding='utf-8')+'</script><script>'+text
+    s=s.replace(key,text)
 (p/'work-template.html').write_text(s)
 standalone=s.replace('__AIDEXA_MODEL__','{"name":"Örnek Personel"}')
 (out/'AIDEXA-V10-Logo-Calisma-Sayfam.html').write_text(standalone)

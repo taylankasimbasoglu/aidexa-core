@@ -479,7 +479,7 @@ def build(root: Path):
     new_js = js[:b] + region + js[e + len(REGION_END):]
 
     # bağımsız çalışma zamanı modülü (portal.js yüklemeyen sayfalar için; aynı sözlük ve icon())
-    frame_js = ''.join(f' {a}="{v}"' for a, v in frame.items())
+    frame_js = ''.join(f' {a}="{v}"' for a, v in frame.items() if a != 'viewBox')  # viewBox ayrıca yazılır
     module_js = (f'/* AIDX-ICONS module · sürüm {ver} · kaynak shared/design-system/icons · build_icons.py üretir, elle düzenlemeyin */\n'
                  f"(()=>{{'use strict';\n"
                  f"const ICON_VERSION='{ver}';\n"

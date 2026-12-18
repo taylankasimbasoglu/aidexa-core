@@ -94,8 +94,8 @@ class GeneratedOutputs(unittest.TestCase):
         sym_ids = {s.get('id') for s in symbols}
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
-        self.assertEqual(d['counts'], {'ui': 43, 'ui_aliases': 19, 'art': 73, 'art_unique': 42})
-        self.assertEqual(len(symbols), 43 + 42)
+        self.assertEqual(d['counts'], {'ui': 46, 'ui_aliases': 19, 'art': 73, 'art_unique': 42})
+        self.assertEqual(len(symbols), 46 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
         sprite = (ROOT / OUT['sprite']).read_text(encoding='utf-8')
@@ -115,7 +115,11 @@ class V10Unchanged(unittest.TestCase):
     def test_every_baseline_and_catalog_key_resolves_to_same_markup(self):
         paths, aliases, _ = runtime_region(self.js)
         old_p, old_a = BASELINE['paths'], BASELINE['aliases']
-        self.assertEqual(paths, old_p)
+        # EXA-61 kararı (19.12.2026): yalnız 3 yeni simge eklenir; temel 43 anahtarın çizimi birebir aynı kalmalı.
+        self.assertEqual(set(paths) - set(old_p), {'save', 'org-chevron', 'org-toggle'})
+        self.assertEqual(set(old_p) - set(paths), set())
+        for k in old_p:
+            self.assertEqual(paths[k], old_p[k], k)
         # Tek fark: kendine işaret eden 'search' takma adı (etkisiz) kaldırıldı.
         self.assertEqual({k: v for k, v in old_a.items() if k != v}, aliases)
         catalog = json.loads((ROOT / 'portal/catalog.json').read_text(encoding='utf-8'))

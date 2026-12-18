@@ -7,6 +7,7 @@ Yalnız sentetik route/fixture (portal_v10_fixture); gerçek HTTP/Keycloak/Postg
 3) Sprite'taki her ui sembolü satır içi icon() ile, her art sembolü özgün dosyayla piksel olarak aynı çizilir.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -19,7 +20,10 @@ BASE = json.loads((ROOT / 'tests/fixtures/ds04_v10_icon_baseline.json').read_tex
 CAT = json.loads((ROOT / 'shared/design-system/icons/dist/icon-catalog.json').read_text(encoding='utf-8'))
 DICT = json.loads((ROOT / 'shared/design-system/icons/dist/icon-dictionary.json').read_text(encoding='utf-8'))
 SPRITE = (ROOT / 'shared/design-system/icons/dist/aidexa-icons.svg').read_text(encoding='utf-8')
-P, A = BASE['paths'], BASE['aliases']
+# Çalışma zamanı sözlüğü (temel 43 + 3 yeni simge); temel anahtarların birebir aynılığı test_ds04_icons.py'de doğrulanır.
+_JS = (ROOT / 'portal/portal.js').read_text(encoding='utf-8')
+P = dict(re.findall(r"'([^']+)':'([^']*)'", re.search(r'const paths=\{(.*?)\};\n', _JS).group(1)))
+A = BASE['aliases']
 old = lambda k: P.get(k) or P.get(A.get(k)) or P['file']
 FALLBACK = {r['id'] for r in CAT['default_fallbacks']}
 FILE = P['file']

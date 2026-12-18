@@ -478,12 +478,24 @@ def build(root: Path):
         raise IconError([('hatali-kaynak', f'{manifest["outputs"]["runtime"]}: AIDX-ICONS bölge işaretleri yok')])
     new_js = js[:b] + region + js[e + len(REGION_END):]
 
+    # bağımsız çalışma zamanı modülü (portal.js yüklemeyen sayfalar için; aynı sözlük ve icon())
+    frame_js = ''.join(f' {a}="{v}"' for a, v in frame.items())
+    module_js = (f'/* AIDX-ICONS module · sürüm {ver} · kaynak shared/design-system/icons · build_icons.py üretir, elle düzenlemeyin */\n'
+                 f"(()=>{{'use strict';\n"
+                 f"const ICON_VERSION='{ver}';\n"
+                 f'const paths={js_object(paths)};\n'
+                 f'const aliases={js_object(dict(sorted(aliases.items())))};\n'
+                 f'function icon(k){{return `<svg viewBox="{frame["viewBox"]}"{frame_js} aria-hidden="true">${{paths[k]||paths[aliases[k]]||paths.file}}</svg>`}}\n'
+                 f'window.AIDX_ICONS={{version:ICON_VERSION,icon}};\n}})();\n')
+
     dump = lambda o: json.dumps(o, ensure_ascii=False, indent=1) + '\n'
     return ver, {
         manifest['outputs']['dictionary']: dump(dictionary),
         manifest['outputs']['sprite']: sprite,
         manifest['outputs']['catalog']: dump(catalog),
         manifest['outputs']['runtime']: new_js,
+        manifest['outputs']['runtime_module']: module_js,
+        manifest['outputs']['people_runtime']: module_js,
     }
 
 

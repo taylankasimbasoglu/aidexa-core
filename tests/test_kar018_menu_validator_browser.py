@@ -48,7 +48,7 @@ def run():
             result = page.evaluate('''async ([src,factory,policy])=>{
               const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
               const m=await import(url);const f=JSON.parse(factory),p=JSON.parse(policy);
-              const kit=m.validateCandidate(f,'ui-kit',{"button-primary":"#315f97","button-primary-hover":"#315f97"});
+              const kit=m.validateCandidate(f,'ui-kit',{"button-primary":"#315f97","button-primary-hover":"#315f97","focus":"#3c6da8"});
               const low=m.validateCandidate(f,'ui-kit',{"button-primary":"#ffffff"});
               const t0=m.validateTypography(p,{});
               const t11=m.validateTypography(p,{base_size_px:11});

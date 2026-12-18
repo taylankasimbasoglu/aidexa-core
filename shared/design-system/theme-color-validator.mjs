@@ -351,19 +351,20 @@ const RULES = {
 
 const CONTRAST_MINIMUM=4.5,CONTRAST_TARGET=7;
 
-// EXA-59 / K-7: odak gostergesi (focus ring) non-text kontrast >= 3:1; odak rengi metin olarak
-// kullanilan yerde 4,5:1. Varsayilan davranis YAYIN ENGELLEMEZ (yalniz focusChecks bilgisi); yayin engeli kurali icin
-// kullanici karari beklenir. Opsiyonel 4. parametre: {focus:"report"} veya {focus:"enforce"}.
+// EXA-59 / K-7 + 18.12.2026 23:44 karari: odak gostergesi (focus ring) non-text kontrast >= 3:1; odak rengi metin olarak
+// kullanilan yerde 4,5:1. Tema adayi odak 3:1 esigini saglamazsa YAYINLANAMAZ: varsayilan davranis "enforce"dur
+// (LOW_FOCUS_CONTRAST hata uretir, ok=false). Opsiyonel 4. parametre {focus:"report"} yalniz focusChecks bilgisi verir (engellemez).
 const FOCUS_NON_TEXT_MINIMUM=3;
 // K-7 referans degerleri (kullanici karari): varsayilan ve secilebilir odak rengi.
 const K7_FOCUS={default:"#3c6da8",selectable:"#8ab4ec"};
 // backgrounds: token adi ya da #RRGGBB sabiti. textOn: odak renginin METIN olarak kullanildigi zeminler (su an kullanim yok).
-const FOCUS_RULES={
-  "ui-kit":{key:"focus",backgrounds:["#ffffff","#f0f5fc"],textOn:[]},
-  "portal-blue":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
-  "portal-fluent-gray":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
-  "portal-night":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]},
-  "portal-violet":{key:"focus",backgrounds:["page-bg","surface"],textOn:[]}
+// JSON bicimlidir: Python sunucu dogrulayicisi (aidexa_people/theme_validation.py) bu nesneyi RULES gibi ayristirir.
+const FOCUS_RULES = {
+  "ui-kit": {"key": "focus", "backgrounds": ["#ffffff", "#f0f5fc"], "textOn": []},
+  "portal-blue": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
+  "portal-fluent-gray": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
+  "portal-night": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
+  "portal-violet": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []}
 };
 function focusContrastChecks(focus,backgrounds,asText=false){
   const required=asText?CONTRAST_MINIMUM:FOCUS_NON_TEXT_MINIMUM;
@@ -405,9 +406,9 @@ function validateCandidate(factory,scope,overrides,options){
     return {foreground,background,ratio:Number(ratio.toFixed(4)),pass:ratio>=CONTRAST_MINIMUM,meetsTarget:ratio>=CONTRAST_TARGET};
   });
   const errors=checks.filter(c=>!c.pass).map(c=>({code:"LOW_CONTRAST",foreground:c.foreground,background:c.background}));
-  // Odak denetimi yalniz options.focus="report" (yalniz focusChecks) veya "enforce" (LOW_FOCUS_CONTRAST hata) ile calisir.
-  // Varsayilanda sonuc sekli degismez (Python sunucu dogrulayicisi ile esdeger kalir; yayin engeli kurali kullanici karari bekler).
-  const focusMode=plainRecord(options)&&(options.focus==="report"||options.focus==="enforce")?options.focus:null;
+  // Odak denetimi her zaman calisir. Varsayilan "enforce": LOW_FOCUS_CONTRAST hata uretir (yayin engeli). Yalniz acikca
+  // options.focus="report" verilirse sadece focusChecks doner. Gecersiz/sahte secenek varsayilana (enforce) duser.
+  const focusMode=plainRecord(options)&&options.focus==="report"?"report":"enforce";
   const focusChecks=[];const fr=FOCUS_RULES[scope];
   if(focusMode&&fr&&Object.hasOwn(colors,fr.key)){
     const f=colors[fr.key];

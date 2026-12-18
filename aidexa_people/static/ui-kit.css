@@ -132,3 +132,5 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 [data-ui-denied=true]{cursor:not-allowed}
 [hidden][data-ui-denied-hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){dialog.ui-dialog{transition:none}}
+/* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir; metin >= 4,5:1 (kendi zemini ve beyaz uzerinde). */
+:root{--aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;--aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;--aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;--aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1}

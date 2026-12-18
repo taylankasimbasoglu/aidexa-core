@@ -34,12 +34,16 @@ const policy=JSON.parse(readFileSync(new URL('./typography-menu-policy.json', im
 for(const [name,fn] of [
  ["below target warns, not blocks",()=>{const r=validateCandidate(factory,"ui-kit",{"button-primary":"#315f97","button-primary-hover":"#315f97"});return r.ok&&r.warnings.some(w=>w.code==="BELOW_TARGET")&&!r.eligibleForPublish}],
  ["fail result has empty warnings",()=>Array.isArray(validateCandidate(factory,"nope",{}).warnings)],
- ["typography factory valid",()=>{const r=validateTypography(policy,{});return r.ok&&r.values.base_size_px===13&&r.values.line_height===1.45&&!r.eligibleForPublish}],
+ ["typography factory valid",()=>{const r=validateTypography(policy,{});return r.ok&&r.values.base_size_px===14&&r.values.line_height===1.4286&&!r.eligibleForPublish}],
  ["typography 11px blocks",()=>validateTypography(policy,{base_size_px:11}).errors[0].code==="BELOW_MIN_FONT_SIZE"],
  ["typography 12px allowed",()=>validateTypography(policy,{base_size_px:12}).ok],
  ["typography css injection",()=>validateTypography(policy,{font_family:"x;}body{color:red"}).errors[0].code==="INVALID_FONT_FAMILY"],
  ["typography unknown field",()=>validateTypography(policy,{letter_spacing:1}).errors[0].code==="FIELD_NOT_EDITABLE"],
  ["typography string number",()=>validateTypography(policy,{base_size_px:"14"}).errors[0].code==="INVALID_NUMBER"],
+ ["portal-night accent-text factory #4596ea passes AA on page-bg and surface",()=>{const r=validateCandidate(factory,"portal-night",{});return r.ok&&r.colors["accent-text"]==="#4596ea"&&["page-bg","surface"].every(bg=>r.checks.some(c=>c.foreground==="accent-text"&&c.background===bg&&c.pass))}],
+ ["portal-night accent-text low contrast blocks",()=>validateCandidate(factory,"portal-night",{"accent-text":"#1876d9"}).errors.some(e=>e.code==="LOW_CONTRAST"&&e.foreground==="accent-text")],
+ ["ui-kit focus factory #3c6da8 is at least 3:1 on white and #f3f5f7",()=>factory.scopes["ui-kit"].focus.value==="#3c6da8"&&contrastRatio("#3c6da8","#ffffff")>=3&&contrastRatio("#3c6da8","#f3f5f7")>=3],
+ ["typography factory 14px / 20px",()=>policy.typography.factory.base_size_px===14&&policy.typography.factory.line_height_px===20],
  ["typography prototype",()=>validateTypography(policy,JSON.parse('{"__proto__":1}')).errors[0].code==="FIELD_NOT_EDITABLE"],
 ]){try{results.push({name,pass:!!fn()})}catch(e){results.push({name,pass:false,error:String(e)})}}
 for(const t of results) console.log((t.pass?'PASS ':'FAIL ')+t.name+(t.error?' — '+t.error:''));

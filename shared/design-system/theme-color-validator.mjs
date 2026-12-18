@@ -195,6 +195,7 @@ const RULES = {
       "text-muted",
       "accent",
       "accent-secondary",
+      "accent-text",
       "border",
       "focus"
     ],
@@ -230,6 +231,14 @@ const RULES = {
       [
         "#ffffff",
         "accent-secondary"
+      ],
+      [
+        "accent-text",
+        "page-bg"
+      ],
+      [
+        "accent-text",
+        "surface"
       ]
     ]
   },

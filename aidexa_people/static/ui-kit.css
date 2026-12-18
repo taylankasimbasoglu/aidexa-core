@@ -200,8 +200,12 @@ th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
 button.ui-btn,a.ui-btn{border-radius:var(--ui-radius-control)}
 button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{background:var(--ui-blue-pressed);border-color:var(--ui-blue-pressed)}
 /* DS-03 kart (EXA-60): V10 panel standardı — 8px köşe, 1px kenarlık, hafif gölge (IDEXA Design System §6 "Kart/panel"). Yalnız açıkça kullanılır. */
-.ui-card{width:260px;max-width:100%;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);box-shadow:0 2px 6px #293f541f;min-width:0;margin-bottom:14px}
+.ui-card{width:260px;max-width:100%;background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);box-shadow:var(--ui-shadow-4);min-width:0;margin-bottom:14px}
 .ui-card-head{padding:11px 13px;border-bottom:1px solid #edf0f3;display:flex;align-items:center;justify-content:space-between;gap:9px;font-size:var(--ui-font-size-400);line-height:var(--ui-line-height-400);font-weight:600}
 .ui-card-body{padding:14px}
 @media (max-width:390px){.ui-card{width:100%}}
 @media (max-width:760px){:where(.ui-kpis){grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* DS-03 kart gölgesi: shadow4, üzerine gelince shadow8 (KAR-026, 19.12.2026 kararı) */
+.ui-card:hover{box-shadow:var(--ui-shadow-8)}
+/* Grafik paleti (KAR-023, Okabe-Ito, slot sırası 1-8). Koyu tema (night) aynı değerleri ve sırayı kullanır. */
+:root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}

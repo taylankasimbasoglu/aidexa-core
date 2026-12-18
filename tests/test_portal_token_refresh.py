@@ -156,7 +156,7 @@ class TokenRefreshTests(unittest.TestCase):
 
     def test_expired_access_valid_refresh_panel_succeeds_and_session_updated(self):
         self.seed(); self.new_tokens(); self.fake.introspect['new-at'] = claims()
-        for path in ('/panel', '/panel/' + self.group_id(), '/hibe-arastirma'):
+        for path in ('/panel', '/' + self.group_id(), '/hibe-arastirma'):
             self.seed(); r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 200, path)
             s = self.session()
@@ -188,7 +188,7 @@ class TokenRefreshTests(unittest.TestCase):
     # --- basarisiz yenileme ---
     def test_invalid_grant_clears_session_and_redirects_to_login_without_loop(self):
         self.seed()
-        for path in ('/panel', '/panel/' + self.group_id()):
+        for path in ('/panel', '/' + self.group_id()):
             self.seed(); r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 302, path)
             self.assertTrue(r.headers['Location'].endswith('/giris'))

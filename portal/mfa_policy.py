@@ -4,8 +4,9 @@ Varsayilan: yalniz yonetici rolu (portal-admin) MFA ister; diger tum roller kapa
 portal-admin kilitlidir: yonetici ekranlari her zaman MFA (ACR) ister, bu kural politikadan bagimsizdir.
 """
 
-import re
 import time
+
+from page_paths import PEOPLE_ADMIN_PATHS
 
 # A-21 (guncel: oturum suresi karari, 16.12.2026): yonetici ekranlari icin MFA tazelik penceresi KAYAN penceredir.
 # Tazelik = beklenen acr VE simdi - max(auth_time, admin_seen) <= pencere. Pencere yonetim panelinden ayarlanir
@@ -63,12 +64,12 @@ def admin_fresh(auth_time, seen, now, max_age=ADMIN_MFA_MAX_AGE):
 
 
 # A-21: yeniden dogrulamaya izin verilen yonetici SAYFA yollari (API ve dosya istekleri degil).
-_ADMIN_PAGE = re.compile(r'/(admin|panel/people-v1/admin/(ui|[a-z]+-ui))')
+_ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin'}
 
 
 def admin_page_path(path):
     """True yalniz izin listesindeki yonetici sayfa yolu icin (sorgu/parca/ek dizin yok)."""
-    return isinstance(path, str) and len(path) <= 128 and _ADMIN_PAGE.fullmatch(path) is not None
+    return isinstance(path, str) and path in _ADMIN_PAGES
 
 
 def safe_admin_next(value):

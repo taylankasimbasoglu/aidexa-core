@@ -72,7 +72,7 @@ def portal_checks(b):
         assert not page.locator('#moduleFlyout').is_visible()
     sizes = {}
     for g in fx.CATALOG:
-        page.goto(fx.BASE + '/panel/' + g['id'])
+        page.goto(fx.BASE + '/' + g['id'])
         page.wait_for_selector('.apptile')
         for a in g['apps']:
             expect_a = file_c if a['id'] in FALLBACK else old_c(a['icon'])

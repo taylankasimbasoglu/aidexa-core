@@ -23,7 +23,7 @@ def main():
         if path == '/cikis':
             posts.append((req.method, req.post_data))
             return route.fulfill(status=200, content_type='text/html', body='<p>cikis</p>')
-        if path == '/panel/people-v1/me/home-ui':
+        if path in ('/benim-sayfam', '/benim-sayfam/kartim'):
             return route.fulfill(status=200, content_type='text/html', body=(static / 'live-home.html').read_text(encoding='utf-8'))
         if path in ('/panel/people-v1/home-assets/live-home.js', '/panel/people-v1/home-assets/live-sync.js'):
             return route.fulfill(status=200, content_type='text/javascript', body=(static / path.rsplit('/', 1)[1]).read_text(encoding='utf-8'))
@@ -40,7 +40,7 @@ def main():
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.route(BASE + '/**', handle)
-        p.goto(BASE + '/panel/people-v1/me/home-ui')
+        p.goto(BASE + '/benim-sayfam')
         p.wait_for_function("document.getElementById('profileName').textContent==='Sentetik Test'")
         page_url = p.url
         is_open = lambda sel: p.evaluate("s=>document.querySelector(s).open", sel)
@@ -65,7 +65,15 @@ def main():
         assert is_open('#drawer') is True
         assert p.inner_text('#dialogTitle') == 'Personel kartım'
         assert 'Ad: Sentetik' in p.inner_text('#dialogBody')
-        p.click('#close')
+        # A-69: kart penceresi acikken adres /benim-sayfam/kartim; kapaninca /benim-sayfam. Dogrudan adres pencereyi acar.
+        at = lambda path: p.wait_for_function('x=>location.pathname===x', arg=path)
+        at('/benim-sayfam/kartim')
+        p.click('#close'); at('/benim-sayfam')
+        p.goto(BASE + '/benim-sayfam/kartim')
+        p.wait_for_function("document.querySelector('#drawer').open&&document.getElementById('dialogTitle').textContent==='Personel kartım'")
+        assert p.evaluate('location.pathname') == '/benim-sayfam/kartim'
+        p.keyboard.press('Escape'); at('/benim-sayfam')
+        assert is_open('#drawer') is False
 
         # 4) Soldaki profil karti da ayni menuyu acar.
         p.click('.navProfile')

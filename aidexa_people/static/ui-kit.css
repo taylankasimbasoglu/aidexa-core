@@ -1,6 +1,6 @@
 /* AIDEXA ortak arayüz standardı (A-28 alan yardımı, A-29 geri düğmesi + ekmek kırıntısı, A-31 düğme standardı).
    CSP uyumlu: yalnız harici dosya, satır içi stil yok. V10 mavisi #3e6fa9. */
-:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#8ab4ec;
+:root{--ui-blue:#3e6fa9;--ui-blue-hover:#345d8f;--ui-line:#cbd4de;--ui-text:#34475d;--ui-focus:#3c6da8;
  /* DS-03 (EXA-60): ortak bileşenlerin merkezi değişkenleri. Değerler mevcut fabrika görünümünden alınmıştır (görünür değişiklik yok). */
  --ui-on-blue:#fff;--ui-surface:#fff;--ui-surface-hover:#f0f5fc;--ui-line-strong:#7a9ac2;--ui-muted:#66778a;--ui-subtle-text:#4a5d73;
  --ui-danger:#9b4355;--ui-danger-line:#e3b9c2;--ui-danger-bg:#fbf1f3;--ui-danger-text:#8a3347;--ui-shadow:0 8px 24px #34475d2e;--ui-backdrop:#2433484d}

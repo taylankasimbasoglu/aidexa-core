@@ -9,7 +9,7 @@
   --aidx-accent-subtle: #e7eff9;
   --aidx-accent-gold: #b77b25;
   --aidx-sidebar-width: 248px;
-  --aidx-font: 13px/1.45 'Segoe UI',Arial,sans-serif;
+  --aidx-font: 14px/20px 'Segoe UI',Arial,sans-serif;
   --aidx-sidebar-bg: #fff;
   --aidx-sidebar-collapsed-width: 72px;
   --aidx-sidebar-tablet-width: 220px;
@@ -65,6 +65,7 @@
   --aidx-text-muted: #b3c5da;
   --aidx-accent: #1876d9;
   --aidx-accent-secondary: #007bc5;
+  --aidx-accent-text: #4596ea;
   --aidx-border: #355774;
   --aidx-panel-shadow: 0 7px 16px #0005;
   --aidx-panel-radius: 15px;
@@ -101,7 +102,7 @@
   --aidx-button-primary-hover: #345d8f;
   --aidx-border: #cbd4de;
   --aidx-text: #34475d;
-  --aidx-focus: #8ab4ec;
+  --aidx-focus: #3c6da8;
   --aidx-icon-width: 16px;
   --aidx-icon-height: 16px;
   --aidx-icon-stroke-width: 2;
@@ -140,7 +141,7 @@
 [data-aidx-token-scope="admin-layout"] {
   --aidx-font-size: 14px;
   --aidx-sidebar-padding: 18px 12px;
-  --aidx-topbar-height: 70px;
+  --aidx-topbar-height: 58px;
   --aidx-content-padding: 20px 26px;
   --aidx-panel-padding: 20px;
 }

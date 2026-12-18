@@ -42,7 +42,7 @@
         "occurrence": 1
       },
       "text-muted": {
-        "value": "#68768a",
+        "value": "#647184",
         "source": "portal/v10.css",
         "selector": ":root",
         "property": "--sub",
@@ -212,14 +212,14 @@
         "occurrence": 1
       },
       "accent": {
-        "value": "#086bdf",
+        "value": "#0865d3",
         "source": "portal/ui.css",
         "selector": ":root",
         "property": "--accent",
         "occurrence": 1
       },
       "accent-secondary": {
-        "value": "#139bff",
+        "value": "#0079d2",
         "source": "portal/ui.css",
         "selector": ":root",
         "property": "--accent2",
@@ -305,14 +305,14 @@
         "occurrence": 2
       },
       "accent": {
-        "value": "#006ee8",
+        "value": "#0063d1",
         "source": "portal/ui.css",
         "selector": "[data-theme=slate]",
         "property": "--accent",
         "occurrence": 2
       },
       "accent-secondary": {
-        "value": "#1597ff",
+        "value": "#0077d7",
         "source": "portal/ui.css",
         "selector": "[data-theme=slate]",
         "property": "--accent2",
@@ -405,7 +405,7 @@
         "occurrence": 1
       },
       "accent-secondary": {
-        "value": "#41b8ff",
+        "value": "#007bc5",
         "source": "portal/ui.css",
         "selector": "[data-theme=night]",
         "property": "--accent2",
@@ -498,7 +498,7 @@
         "occurrence": 1
       },
       "accent-secondary": {
-        "value": "#9770ed",
+        "value": "#8659ea",
         "source": "portal/ui.css",
         "selector": "[data-theme=violet]",
         "property": "--accent2",
@@ -714,7 +714,7 @@
         "occurrence": 1
       },
       "button-bg": {
-        "value": "linear-gradient(145deg,#0cb387,#087c65)",
+        "value": "linear-gradient(145deg,#098665,#087c65)",
         "source": "portal/portal.css",
         "selector": ".primary,button",
         "property": "background",
@@ -839,7 +839,7 @@
         "occurrence": 1
       },
       "table-header-color": {
-        "value": "#65768a",
+        "value": "#617285",
         "source": "aidexa_people/static/management.css",
         "selector": "th",
         "property": "color",

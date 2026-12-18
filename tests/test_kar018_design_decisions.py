@@ -43,9 +43,11 @@ class ColorRoleMapTest(unittest.TestCase):
         self.assertEqual(len(roles), 160)
         self.assertEqual(len({r['key'] for r in roles}), 156)
         states = [r['state'] for r in roles]
-        self.assertEqual(states.count('applied'), 39)
-        self.assertEqual(states.count('measure-required'), 8)
-        self.assertEqual(states.count('kept'), 113)
+        # K-7 (18.12.2026): 8 ölçüm bekleyen sınır satırı ve Yenilikler tablo başlığı uygulandı.
+        self.assertEqual(states.count('applied'), 48)
+        self.assertEqual(states.count('measure-required'), 0)
+        self.assertEqual(states.count('kept'), 112)
+        self.assertEqual((ROLES['counts']['applied'], ROLES['counts']['measure_required'], ROLES['counts']['kept']), (48, 0, 112))
         self.assertEqual(ROLES['counts']['admin_editable_fields'], 73)
 
     def test_every_role_matches_source(self):
@@ -63,12 +65,16 @@ class ColorRoleMapTest(unittest.TestCase):
                 else:
                     self.assertEqual(role['factory_value'], role['source_value'])
 
-    def test_borders_wait_for_measurement(self):
-        borders = [r for r in ROLES['roles'] if r['state'] == 'measure-required']
+    def test_measured_borders_applied(self):
+        # K-7 (18.12.2026): canlı ölçüm sonrası 8 sınır satırı #526781 olarak uygulandı.
+        borders = [r for r in ROLES['roles'] if r['candidate_value'] == '#526781']
+        self.assertEqual(len(borders), 8)
         self.assertEqual(sorted({r['source_no'] for r in borders}), [21, 72, 83, 94, 115, 121])
         for role in borders:
-            self.assertEqual(role['candidate_value'], '#526781')
-            self.assertGreaterEqual(ratio(role['candidate_value'], '#ffffff'), 3)
+            self.assertEqual(role['state'], 'applied')
+            self.assertEqual(role['factory_value'], '#526781')
+            self.assertTrue(role['key'].endswith('.border'))
+            self.assertGreaterEqual(ratio(role['factory_value'], '#ffffff'), 3)
 
     def test_primary_and_focus_values(self):
         by_no = {}

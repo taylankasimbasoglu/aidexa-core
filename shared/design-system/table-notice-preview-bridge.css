@@ -6,7 +6,7 @@
 }
 
 :where(table[data-aidx-token-scope="people-table"][data-aidx-preview="people-table"]) th {
-  color: var(--aidx-table-header-color, #65768a);
+  color: var(--aidx-table-header-color, #617285);
   font-size: var(--aidx-table-header-font-size, 12px);
 }
 

@@ -4,7 +4,7 @@
   --card: var(--aidx-surface, #fff);
   --line: var(--aidx-border, #dfe5ec);
   --text: var(--aidx-text, #243348);
-  --sub: var(--aidx-text-muted, #68768a);
+  --sub: var(--aidx-text-muted, #647184);
   --blue: var(--aidx-accent, #3c6da8);
   --light: var(--aidx-accent-subtle, #e7eff9);
   --nav: var(--aidx-sidebar-width, 248px);
@@ -24,8 +24,8 @@
   --side2: var(--aidx-sidebar-gradient-end, #12365e);
   --ink: var(--aidx-text, #102038);
   --muted: var(--aidx-text-muted, #526781);
-  --accent: var(--aidx-accent, #086bdf);
-  --accent2: var(--aidx-accent-secondary, #139bff);
+  --accent: var(--aidx-accent, #0865d3);
+  --accent2: var(--aidx-accent-secondary, #0079d2);
   --line: var(--aidx-border, #bcd1e6);
   --shadow: var(--aidx-panel-shadow, 0 7px 13px #183f7425,0 1px 2px #183f7420);
   --radius: var(--aidx-panel-radius, 15px);
@@ -40,8 +40,8 @@
   --side2: var(--aidx-sidebar-gradient-end, #354557);
   --ink: var(--aidx-text, #111827);
   --muted: var(--aidx-text-muted, #4c5663);
-  --accent: var(--aidx-accent, #006ee8);
-  --accent2: var(--aidx-accent-secondary, #1597ff);
+  --accent: var(--aidx-accent, #0063d1);
+  --accent2: var(--aidx-accent-secondary, #0077d7);
   --line: var(--aidx-border, #d0d9e3);
   --shadow: var(--aidx-panel-shadow, 0 5px 8px #263e5b29,0 1px 2px #263e5b19);
   --radius: var(--aidx-panel-radius, 17px);
@@ -57,7 +57,7 @@
   --ink: var(--aidx-text, #f0f6ff);
   --muted: var(--aidx-text-muted, #b3c5da);
   --accent: var(--aidx-accent, #1876d9);
-  --accent2: var(--aidx-accent-secondary, #41b8ff);
+  --accent2: var(--aidx-accent-secondary, #007bc5);
   --line: var(--aidx-border, #355774);
   --shadow: var(--aidx-panel-shadow, 0 7px 16px #0005);
   --radius: var(--aidx-panel-radius, 15px);
@@ -73,7 +73,7 @@
   --ink: var(--aidx-text, #211c3c);
   --muted: var(--aidx-text-muted, #625c78);
   --accent: var(--aidx-accent, #6743c5);
-  --accent2: var(--aidx-accent-secondary, #9770ed);
+  --accent2: var(--aidx-accent-secondary, #8659ea);
   --line: var(--aidx-border, #d4caee);
   --shadow: var(--aidx-panel-shadow, 0 7px 15px #34256c22);
   --radius: var(--aidx-panel-radius, 15px);

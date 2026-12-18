@@ -1,4 +1,4 @@
-:root{--bg:#f3f5f7;--card:#fff;--line:#dfe5ec;--text:#243348;--sub:#68768a;--blue:#3c6da8;--light:#e7eff9;--nav:248px;--gold:#b77b25}
+:root{--bg:#f3f5f7;--card:#fff;--line:#dfe5ec;--text:#243348;--sub:#647184;--blue:#3c6da8;--light:#e7eff9;--nav:248px;--gold:#b77b25}
 body{margin:0;background:var(--bg);color:var(--text);font:13px/1.45 'Segoe UI',Arial,sans-serif}
 .shell{display:grid;grid-template-columns:var(--nav) minmax(0,1fr);min-height:100vh}
 .shell.collapsed{--nav:72px}

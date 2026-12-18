@@ -46,7 +46,7 @@ def main():
         css=lambda sel,prop:p.locator(sel).first.evaluate('(e,k)=>getComputedStyle(e)[k]',prop)
         # ---- merkezi degiskenler: fabrika degerleri (gorunur degisiklik yok) ----
         v=p.evaluate("['--ui-blue','--ui-blue-hover','--ui-line','--ui-text','--ui-focus','--ui-on-blue','--ui-surface','--ui-surface-hover','--ui-line-strong','--ui-muted','--ui-danger','--ui-danger-line','--ui-danger-bg'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim())")
-        assert v==['#3e6fa9','#345d8f','#cbd4de','#34475d','#8ab4ec','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3'],v
+        assert v==['#3e6fa9','#345d8f','#cbd4de','#34475d','#3c6da8','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3'],v
         # ---- mevcut A-31 davranisi korunur; data-ui olmayan dugme etkilenmez ----
         assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(62, 111, 169)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
         assert 'btn-edit' in p.locator('#legacyEdit').get_attribute('class') and css('#legacyEdit','backgroundColor')=='rgb(255, 255, 255)' and css('#legacyEdit','borderTopColor')=='rgb(203, 212, 222)'

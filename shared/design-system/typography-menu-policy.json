@@ -7,11 +7,13 @@
   "management": "settings-role-based",
   "revision_model": ["draft", "validated", "approved", "published"],
   "rollback": true,
-  "first_release_visible_change": false,
+  "first_release_visible_change": true,
+  "decision_note": "18.12.2026 kullanıcı kararı: V10 gövde 14/20; önceki 13px/1,45 ve 'ilk yayında görünür değişiklik yok' hükmü bu kararla değişti",
   "factory": {
    "font_family": "'Segoe UI',Arial,sans-serif",
-   "base_size_px": 13,
-   "line_height": 1.45
+   "base_size_px": 14,
+   "line_height": 1.4286,
+   "line_height_px": 20
   },
   "editable_fields": ["font_family", "base_size_px", "line_height", "role_scale"],
   "publish_blocks": {

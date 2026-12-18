@@ -15,14 +15,15 @@ DS_DIR = Path(__file__).resolve().parent.parent / 'shared' / 'design-system'
 CONTRAST_MINIMUM = 4.5
 CONTRAST_TARGET = 7
 
-# KAR-018 K3 fabrika degeri (typography-menu-policy.json ile ayni; ilk yayinda gorunur degisiklik yok).
-TYPOGRAPHY_POLICY = {'typography': {'factory': {'font_family': "'Segoe UI',Arial,sans-serif", 'base_size_px': 13, 'line_height': 1.45},
+# KAR-018 K3 fabrika degeri (typography-menu-policy.json ile ayni). 18.12.2026 kullanici karari: V10 govde 14px/20px (line_height = 20/14 orani);
+# onceki 13px/1,45 ve 'ilk yayinda gorunur degisiklik yok' hukmu bu kararla degisti.
+TYPOGRAPHY_POLICY = {'typography': {'factory': {'font_family': "'Segoe UI',Arial,sans-serif", 'base_size_px': 14, 'line_height': 1.4286, 'line_height_px': 20},
                                     'publish_blocks': {'body_min_px': 12}}}
 TYPOGRAPHY_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_scale')
 FONT_FAMILY_RE = re.compile(r"[A-Za-z0-9 ',-]{1,120}")
-# KAR-020 tipografi profili: rol boyutu = temel x oran; fabrika orani = fabrika px / 13 (V10 govde).
-TYPOGRAPHY_ROLES_FACTORY_PX = {'body': 13, 'small': 11, 'label': 11, 'button': 13, 'table': 12, 'card_title': 16, 'section_title': 18, 'page_title': 24, 'kpi': 24, 'menu': 13}
-TYPOGRAPHY_BASE_PX = 13
+# KAR-020 tipografi profili: rol boyutu = temel x oran; fabrika orani = fabrika px / 14 (V10 govde, 18.12.2026 karari); diger rollerin fabrika px degeri degismez.
+TYPOGRAPHY_ROLES_FACTORY_PX = {'body': 14, 'small': 11, 'label': 11, 'button': 13, 'table': 12, 'card_title': 16, 'section_title': 18, 'page_title': 24, 'kpi': 24, 'menu': 13}
+TYPOGRAPHY_BASE_PX = 14
 TYPOGRAPHY_PROFILE_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_ratios')
 BODY_MIN_PX = 12      # yayin engeli (KAR-018 K3 / KAR-020)
 ROLE_MAX_PX = 32      # KAR-020 / K-T3 ust sinir

@@ -132,7 +132,7 @@ class ThemePostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.t.publish(self.approver, i, dict(version=2, activeVersion=before[1]), approver=True)
         self.assertEqual((self.active('color', 'people-table'), self.av('color', 'people-table')), before)
         self.assertEqual(self.audits(i)[-1][1], 'theme.validate_failed')
-        for ov in ({'base_size_px': 11}, {'base_size_px': 18}, {'role_ratios': {'body': 0.9}}, {'role_scale': 1.1}):  # KAR-020: sinir disi kaydedilmez
+        for ov in ({'base_size_px': 11}, {'base_size_px': 19}, {'role_ratios': {'body': 0.8}}, {'role_scale': 1.1}):  # KAR-020: sinir disi kaydedilmez
             with self.assertRaises(Invalid): self.t.create(self.admin, dict(area='typography', scope='web', name='Sinir', overrides=ov))
 
     def test_concurrent_publish_with_same_active_version_conflicts(self):
@@ -169,7 +169,7 @@ class ThemePostgres(unittest.TestCase):
         org = self.published('color', scope, dark('#000000'), 'Secilebilir')   # yayinda kalir, aktif degil
         alt = self.published('color', scope, dark('#111111'), 'Kurum varsayilani')  # aktif kurum varsayilani
         draft = self.t.create(self.admin, dict(area='color', scope=scope, name='Taslak'))['id']
-        other_scope = self.published('color', 'portal-night', {'text': '#000000', 'page-bg': '#ffffff', 'surface': '#ffffff', 'text-muted': '#333333', 'sidebar-bg': '#000000', 'sidebar-gradient-end': '#000000', 'accent': '#000000', 'accent-secondary': '#000000'})
+        other_scope = self.published('color', 'portal-night', {'text': '#000000', 'page-bg': '#ffffff', 'surface': '#ffffff', 'text-muted': '#333333', 'sidebar-bg': '#000000', 'sidebar-gradient-end': '#000000', 'accent': '#000000', 'accent-secondary': '#000000', 'accent-text': '#000000'})
         for bad in (draft, other_scope, uuid4()):
             with self.assertRaises(Invalid): self.t.choose(u1, dict(area='color', scope=scope, revisionId=str(bad)))
         with self.assertRaises(Invalid): self.t.choose(u1, dict(area='typography', scope='web', revisionId=None))

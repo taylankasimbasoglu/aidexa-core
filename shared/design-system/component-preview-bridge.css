@@ -4,7 +4,7 @@
   --ui-blue-hover: var(--aidx-button-primary-hover, #345d8f);
   --ui-line: var(--aidx-border, #cbd4de);
   --ui-text: var(--aidx-text, #34475d);
-  --ui-focus: var(--aidx-focus, #8ab4ec);
+  --ui-focus: var(--aidx-focus, #3c6da8);
 }
 :where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) button.ui-btn.btn-add,
 :where([data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"]) a.ui-btn.btn-add,

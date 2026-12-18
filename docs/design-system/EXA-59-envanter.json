@@ -1,0 +1,3511 @@
+{
+ "gorev": "EXA-59",
+ "asama": "DS-02 kalan 1-4",
+ "uyari": "Öneriler karar değildir. Mevcut renk/görünüm değerleri değiştirilmedi.",
+ "kaynak_commit": "42b6704",
+ "tablo1_token_envanteri": [
+  {
+   "baglam": "v10",
+   "anahtar": "sidebar-width",
+   "deger": "248px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ":root",
+   "ozellik": "--nav",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "font",
+   "deger": "13px/1.45 'Segoe UI',Arial,sans-serif",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": "body",
+   "ozellik": "font",
+   "oneri_sinif": "karar gerekli",
+   "not_": "13px/1.45 gövde yazısı; K-1 (14px/20px) ile farklı. Tipografi KAR-018/K3 (validateTypography) ile ilişkili."
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "sidebar-collapsed-width",
+   "deger": "72px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".shell.collapsed",
+   "ozellik": "--nav",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "sidebar-tablet-width",
+   "deger": "220px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".shell",
+   "ozellik": "--nav",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "sidebar-mobile-width",
+   "deger": "64px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".shell",
+   "ozellik": "--nav",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "sidebar-mobile-expanded-width",
+   "deger": "218px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".shell.mobileExpanded",
+   "ozellik": "--nav",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "topbar-height",
+   "deger": "58px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".topbar",
+   "ozellik": "height",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-4 topbar-height 58px ile uyumlu."
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "panel-radius",
+   "deger": "8px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".panel",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 radius-default 8px ile uyumlu."
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "panel-shadow",
+   "deger": "0 2px 6px #293f541f",
+   "tur": "gölge",
+   "renkler": [
+    "#293f54 (alfa 0x1f)"
+   ],
+   "kaynak": "portal/v10.css",
+   "selector": ".panel",
+   "ozellik": "box-shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "flyout-radius",
+   "deger": "10px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".module-flyout",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "v10",
+   "anahtar": "flyout-z-index",
+   "deger": "1050",
+   "tur": "z-index",
+   "renkler": [],
+   "kaynak": "portal/v10.css",
+   "selector": ".module-flyout",
+   "ozellik": "z-index",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "portal-blue",
+   "anahtar": "panel-shadow",
+   "deger": "0 7px 13px #183f7425,0 1px 2px #183f7420",
+   "tur": "gölge",
+   "renkler": [
+    "#183f74 (alfa 0x25)",
+    "#183f74 (alfa 0x20)"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "--shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "portal-blue",
+   "anahtar": "panel-radius",
+   "deger": "15px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "--radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "portal-blue",
+   "anahtar": "card-bg",
+   "deger": "linear-gradient(145deg,#fff,#e7f2ff)",
+   "tur": "degrade",
+   "renkler": [
+    "#ffffff",
+    "#e7f2ff"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "--card",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Degrade durak renkleri opak; durak sayısı/açı sabit kalır."
+  },
+  {
+   "baglam": "portal-fluent-gray",
+   "anahtar": "panel-shadow",
+   "deger": "0 5px 8px #263e5b29,0 1px 2px #263e5b19",
+   "tur": "gölge",
+   "renkler": [
+    "#263e5b (alfa 0x29)",
+    "#263e5b (alfa 0x19)"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=slate]",
+   "ozellik": "--shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "portal-fluent-gray",
+   "anahtar": "panel-radius",
+   "deger": "17px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=slate]",
+   "ozellik": "--radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "portal-fluent-gray",
+   "anahtar": "card-bg",
+   "deger": "linear-gradient(145deg,#fbfdff 8%,#e6ecf3 100%)",
+   "tur": "degrade",
+   "renkler": [
+    "#fbfdff",
+    "#e6ecf3"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=slate]",
+   "ozellik": "--card",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Degrade durak renkleri opak; durak sayısı/açı sabit kalır."
+  },
+  {
+   "baglam": "portal-night",
+   "anahtar": "panel-shadow",
+   "deger": "0 7px 16px #0005",
+   "tur": "gölge",
+   "renkler": [
+    "#000000 (alfa 0x55)"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=night]",
+   "ozellik": "--shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "portal-night",
+   "anahtar": "panel-radius",
+   "deger": "15px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "--radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "portal-night",
+   "anahtar": "card-bg",
+   "deger": "linear-gradient(145deg,#233d59,#11283f)",
+   "tur": "degrade",
+   "renkler": [
+    "#233d59",
+    "#11283f"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=night]",
+   "ozellik": "--card",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Degrade durak renkleri opak; durak sayısı/açı sabit kalır."
+  },
+  {
+   "baglam": "portal-violet",
+   "anahtar": "panel-shadow",
+   "deger": "0 7px 15px #34256c22",
+   "tur": "gölge",
+   "renkler": [
+    "#34256c (alfa 0x22)"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=violet]",
+   "ozellik": "--shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "portal-violet",
+   "anahtar": "panel-radius",
+   "deger": "15px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "--radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "portal-violet",
+   "anahtar": "card-bg",
+   "deger": "linear-gradient(145deg,#fff,#eeebfa)",
+   "tur": "degrade",
+   "renkler": [
+    "#ffffff",
+    "#eeebfa"
+   ],
+   "kaynak": "portal/ui.css",
+   "selector": "[data-theme=violet]",
+   "ozellik": "--card",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Degrade durak renkleri opak; durak sayısı/açı sabit kalır."
+  },
+  {
+   "baglam": "portal-common",
+   "anahtar": "font",
+   "deger": "'Segoe UI',Arial,sans-serif",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ":root",
+   "ozellik": "font-family",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Yazı ailesi; KAR-018/K3 font_family alanı (validateTypography) ile ilişkili, renk tokenı değil."
+  },
+  {
+   "baglam": "portal-common",
+   "anahtar": "button-radius",
+   "deger": "10px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ".btn",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "portal-common",
+   "anahtar": "button-motion",
+   "deger": "transform .16s,box-shadow .16s",
+   "tur": "motion",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ".btn",
+   "ozellik": "transition",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "portal-common",
+   "anahtar": "button-hover-transform",
+   "deger": "translateY(-2px)",
+   "tur": "motion",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ".btn:hover,.tile:hover",
+   "ozellik": "transform",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "portal-common",
+   "anahtar": "button-active-transform",
+   "deger": "translateY(1px)",
+   "tur": "motion",
+   "renkler": [],
+   "kaynak": "portal/ui.css",
+   "selector": ".btn:active,.tile:active",
+   "ozellik": "transform",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "icon-width",
+   "deger": "16px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": ".ui-ico",
+   "ozellik": "width",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "icon-height",
+   "deger": "16px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": ".ui-ico",
+   "ozellik": "height",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "icon-stroke-width",
+   "deger": "2",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": ".ui-ico",
+   "ozellik": "stroke-width",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "button-motion",
+   "deger": "background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease",
+   "tur": "motion",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": "button.ui-btn,a.ui-btn",
+   "ozellik": "transition",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "button-gap",
+   "deger": "7px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": "button.ui-btn,a.ui-btn",
+   "ozellik": "gap",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "back-radius",
+   "deger": "8px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": ".ui-back",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 radius-default 8px ile uyumlu."
+  },
+  {
+   "baglam": "ui-kit",
+   "anahtar": "back-padding",
+   "deger": "8px 12px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/ui-kit.css",
+   "selector": ".ui-back",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "login",
+   "anahtar": "page-bg",
+   "deger": "#edf4f1",
+   "tur": "renk (giriş/marka, kilitli kapsam)",
+   "renkler": [
+    "#edf4f1"
+   ],
+   "kaynak": "portal/portal.css",
+   "selector": ":root",
+   "ozellik": "background",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Giriş/marka kapsamı validator RULES içinde kilitli (UNKNOWN_SCOPE); düzenlenebilirlik marka kararı ister."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "text",
+   "deger": "#183b35",
+   "tur": "renk (giriş/marka, kilitli kapsam)",
+   "renkler": [
+    "#183b35"
+   ],
+   "kaynak": "portal/portal.css",
+   "selector": ":root",
+   "ozellik": "color",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Giriş/marka kapsamı validator RULES içinde kilitli (UNKNOWN_SCOPE); düzenlenebilirlik marka kararı ister."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "font",
+   "deger": "system-ui, sans-serif",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "portal/portal.css",
+   "selector": ":root",
+   "ozellik": "font-family",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Yazı ailesi; KAR-018/K3 font_family alanı (validateTypography) ile ilişkili, renk tokenı değil."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "brand",
+   "deger": "#087c65",
+   "tur": "renk (giriş/marka, kilitli kapsam)",
+   "renkler": [
+    "#087c65"
+   ],
+   "kaynak": "portal/portal.css",
+   "selector": ".brand strong",
+   "ozellik": "color",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Giriş/marka kapsamı validator RULES içinde kilitli (UNKNOWN_SCOPE); düzenlenebilirlik marka kararı ister."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "accent",
+   "deger": "#0cb387",
+   "tur": "renk (giriş/marka, kilitli kapsam)",
+   "renkler": [
+    "#0cb387"
+   ],
+   "kaynak": "portal/portal.css",
+   "selector": ".login-icon",
+   "ozellik": "color",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Giriş/marka kapsamı validator RULES içinde kilitli (UNKNOWN_SCOPE); düzenlenebilirlik marka kararı ister."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "card-radius",
+   "deger": "28px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/portal.css",
+   "selector": ".login",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "button-bg",
+   "deger": "linear-gradient(145deg,#0cb387,#087c65)",
+   "tur": "degrade",
+   "renkler": [
+    "#0cb387",
+    "#087c65"
+   ],
+   "kaynak": "portal/portal.css",
+   "selector": ".primary,button",
+   "ozellik": "background",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Giriş butonu degradesi (marka kilitli). Kabul edilmiş öneri: başlangıç #0cb387→#098665 (uygulanmadı). Beyaz metin: başlangıç 2,69:1 (eşik altı)."
+  },
+  {
+   "baglam": "login",
+   "anahtar": "button-radius",
+   "deger": "12px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "portal/portal.css",
+   "selector": ".primary,button",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "font",
+   "deger": "system-ui,-apple-system,sans-serif",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": ":root",
+   "ozellik": "font-family",
+   "oneri_sinif": "karar gerekli",
+   "not_": "Yazı ailesi; KAR-018/K3 font_family alanı (validateTypography) ile ilişkili, renk tokenı değil."
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "font-size",
+   "deger": "14px",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": ":root",
+   "ozellik": "font-size",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-1 body-font-size 14px ile uyumlu."
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "card-radius",
+   "deger": "14px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": ".card",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "card-padding",
+   "deger": "20px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": ".card",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "card-shadow",
+   "deger": "0 4px 14px #34475d09",
+   "tur": "gölge",
+   "renkler": [
+    "#34475d (alfa 0x09)"
+   ],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": ".card",
+   "ozellik": "box-shadow",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Gölge rengi alfa içerir; doğrulayıcı alfayı reddeder (opak renk + sabit alfa ayrı kural gerekir). Ofset/yayılım sabit."
+  },
+  {
+   "baglam": "people-management",
+   "anahtar": "input-radius",
+   "deger": "7px",
+   "tur": "köşe",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": "input,select",
+   "ozellik": "border-radius",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-2 (8px) ile farklı; merkezi tokena eşleme kararı ayrı."
+  },
+  {
+   "baglam": "admin-layout",
+   "anahtar": "font-size",
+   "deger": "14px",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "portal/admin.css",
+   "selector": ".adm",
+   "ozellik": "font-size",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "K-1 body-font-size 14px ile uyumlu."
+  },
+  {
+   "baglam": "admin-layout",
+   "anahtar": "sidebar-padding",
+   "deger": "18px 12px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "portal/admin.css",
+   "selector": ".adm-side",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "admin-layout",
+   "anahtar": "topbar-height",
+   "deger": "70px",
+   "tur": "diğer",
+   "renkler": [],
+   "kaynak": "portal/admin.css",
+   "selector": ".adm-top",
+   "ozellik": "height",
+   "oneri_sinif": "karar gerekli",
+   "not_": "K-4 (58px) ile çelişir: admin düzeni 70px."
+  },
+  {
+   "baglam": "admin-layout",
+   "anahtar": "content-padding",
+   "deger": "20px 26px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "portal/admin.css",
+   "selector": ".adm-content",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "admin-layout",
+   "anahtar": "panel-padding",
+   "deger": "20px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "portal/admin.css",
+   "selector": ".adm-panel",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "people-table",
+   "anahtar": "table-cell-padding",
+   "deger": "11px 8px",
+   "tur": "boşluk",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": "th,td",
+   "ozellik": "padding",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": ""
+  },
+  {
+   "baglam": "people-table",
+   "anahtar": "table-row-border",
+   "deger": "1px solid #edf0f3",
+   "tur": "diğer",
+   "renkler": [
+    "#edf0f3"
+   ],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": "th,td",
+   "ozellik": "border-bottom",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Kenarlık kalınlığı/stili sabit; yalnız renk bileşeni."
+  },
+  {
+   "baglam": "people-table",
+   "anahtar": "table-header-font-size",
+   "deger": "12px",
+   "tur": "yazı",
+   "renkler": [],
+   "kaynak": "aidexa_people/static/management.css",
+   "selector": "th",
+   "ozellik": "font-size",
+   "oneri_sinif": "sabit (ölçü)",
+   "not_": "12px; K-1 gövde 14px altında (başlık yazısı)."
+  },
+  {
+   "baglam": "update-notice",
+   "anahtar": "notice-border",
+   "deger": "1px solid #cbd4de",
+   "tur": "diğer",
+   "renkler": [
+    "#cbd4de"
+   ],
+   "kaynak": "aidexa_people/static/update-notice.css",
+   "selector": ".un-box",
+   "ozellik": "border",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Kenarlık kalınlığı/stili sabit; yalnız renk bileşeni."
+  },
+  {
+   "baglam": "update-notice",
+   "anahtar": "notice-button-border",
+   "deger": "1px solid #cbd4de",
+   "tur": "diğer",
+   "renkler": [
+    "#cbd4de"
+   ],
+   "kaynak": "aidexa_people/static/update-notice.css",
+   "selector": ".un-box .un-btn",
+   "ozellik": "border",
+   "oneri_sinif": "renk bileşeni düzenlenebilir olabilir",
+   "not_": "Kenarlık kalınlığı/stili sabit; yalnız renk bileşeni."
+  }
+ ],
+ "tablo1_ozet": {
+  "toplam": 59,
+  "sinif": {
+   "karar gerekli": 10,
+   "renk bileşeni düzenlenebilir olabilir": 13,
+   "sabit (ölçü)": 36
+  },
+  "tur": {
+   "boşluk": 7,
+   "degrade": 5,
+   "diğer": 13,
+   "gölge": 6,
+   "köşe": 12,
+   "motion": 4,
+   "renk (giriş/marka, kilitli kapsam)": 4,
+   "yazı": 7,
+   "z-index": 1
+  }
+ },
+ "tablo2_giris_marka": {
+  "renkler": [
+   {
+    "token": "login/page-bg",
+    "deger": "#edf4f1",
+    "kullanim": [
+     {
+      "yer": "portal/portal.css:4:15",
+      "selector": ":root",
+      "ozellik": "background",
+      "anlam": "Giriş ve tüm portal.html görünümlerinin sayfa zemini"
+     }
+    ],
+    "kontrast": [
+     {
+      "cift": "#183b35 metin / #edf4f1",
+      "oran": 10.96
+     },
+     {
+      "cift": "#087c65 marka / #edf4f1",
+      "oran": 4.61
+     }
+    ],
+    "not_": "Zemin; tek başına eşik yok."
+   },
+   {
+    "token": "login/text",
+    "deger": "#183b35",
+    "kullanim": [
+     {
+      "yer": "portal/portal.css:3:10",
+      "selector": ":root",
+      "ozellik": "color",
+      "anlam": "Giriş ve portal.html varsayılan metin rengi"
+     }
+    ],
+    "kontrast": [
+     {
+      "cift": "#183b35 / #edf4f1",
+      "oran": 10.96
+     },
+     {
+      "cift": "#183b35 / #ffffff",
+      "oran": 12.24
+     }
+    ],
+    "not_": "Geçer (4,5 ve 7 üstü)."
+   },
+   {
+    "token": "login/brand",
+    "deger": "#087c65",
+    "kullanim": [
+     {
+      "yer": "portal/portal.css:26:9",
+      "selector": ".brand strong",
+      "ozellik": "color",
+      "anlam": "Başlık \"AIDEXA\" yazısı (beyaz üst çubuk)"
+     },
+     {
+      "yer": "portal/portal.css:29:25",
+      "selector": ".logo",
+      "ozellik": "color",
+      "anlam": "Logo kutusu rengi; logo <img> PNG olduğundan görsel etkisi yok"
+     },
+     {
+      "yer": "portal/portal.css:48:9",
+      "selector": ".eyebrow",
+      "ozellik": "color",
+      "anlam": "Giriş kartı üst etiketi \"MERKEZİ ERİŞİM SİSTEMİ\""
+     },
+     {
+      "yer": "portal/portal.css:59:45",
+      "selector": ".primary,button",
+      "ozellik": "background (degrade bitişi)",
+      "anlam": "Giriş ve tüm düğmelerin degrade bitişi"
+     },
+     {
+      "yer": "portal/portal.css:82:53",
+      "selector": ".counter strong",
+      "ozellik": "color",
+      "anlam": "Sayaç değeri"
+     },
+     {
+      "yer": "portal/portal.css:112:45 ; 113:42",
+      "selector": ".icon",
+      "ozellik": "background bitişi ; box-shadow (#087c6533)",
+      "anlam": "Kategori ikon kutusu"
+     },
+     {
+      "yer": "portal/portal.css:117:39",
+      "selector": ".category-count",
+      "ozellik": "color",
+      "anlam": "Kategori sayısı yazısı"
+     }
+    ],
+    "kontrast": [
+     {
+      "cift": "beyaz metin / #087c65 (düğme)",
+      "oran": 5.15
+     },
+     {
+      "cift": "#087c65 / #ffffff (başlık, sayaç)",
+      "oran": 5.15
+     },
+     {
+      "cift": "#087c65 / #f5fbf8 (eyebrow, kart sonu)",
+      "oran": 4.91
+     },
+     {
+      "cift": "#087c65 / #e7f6ef (kategori sayısı, kart sonu)",
+      "oran": 4.61
+     },
+     {
+      "cift": "#087c65 / #edf4f1",
+      "oran": 4.61
+     }
+    ],
+    "not_": "Tüm metin kullanımları 4,5:1 üstü; 7:1 hedefi altında."
+   },
+   {
+    "token": "login/accent",
+    "deger": "#0cb387",
+    "kullanim": [
+     {
+      "yer": "portal/portal.css:46:31",
+      "selector": ".login-icon",
+      "ozellik": "color (SVG stroke)",
+      "anlam": "Giriş kartı kalkan simgesi"
+     },
+     {
+      "yer": "portal/portal.css:59:37",
+      "selector": ".primary,button",
+      "ozellik": "background (degrade başlangıcı)",
+      "anlam": "Giriş (\"Güvenli Giriş Yap\") ve tüm düğmelerin degrade başlangıcı; beyaz metin (portal.css:60)"
+     },
+     {
+      "yer": "portal/portal.css:149:21",
+      "selector": "a/button/summary :focus-visible",
+      "ozellik": "outline 3px",
+      "anlam": "Odak halkası"
+     }
+    ],
+    "kontrast": [
+     {
+      "cift": "beyaz metin / #0cb387 (düğme başlangıcı)",
+      "oran": 2.69,
+      "sonuc": "4,5 altında"
+     },
+     {
+      "cift": "#0cb387 simge / #f5fbf8 kart",
+      "oran": 2.56,
+      "sonuc": "non-text 3 altında"
+     },
+     {
+      "cift": "#0cb387 odak halkası / #edf4f1 zemin",
+      "oran": 2.41,
+      "sonuc": "non-text 3 altında"
+     },
+     {
+      "cift": "#0cb387 odak halkası / #ffffff",
+      "oran": 2.69,
+      "sonuc": "non-text 3 altında"
+     }
+    ],
+    "not_": "Kabul edilmiş öneri (UYGULANMADI, yalnız not): giriş butonu başlangıcı #0cb387 -> #098665; beyaz metin oranı 4.56:1 (4,5 üstü). Odak halkası #0cb387 de 3:1 altında; K-7 odak rengiyle ilişkisi karar bekler."
+   }
+  ],
+  "ek_renkler": [
+   {
+    "deger": "linear-gradient(145deg,#0cb387,#087c65)",
+    "yer": "portal/portal.css:59",
+    "selector": ".primary,button",
+    "anlam": "login/button-bg: giriş butonu ve portal.css kapsamındaki tüm <button> (ör. \"Çıkış Yap\")",
+    "kontrast": "beyaz metin: başlangıç 2.69:1 (düşük), bitiş 5.15:1; degrade üzerinde en kötü nokta başlangıçtır"
+   },
+   {
+    "deger": "#35d7a9 (+ #087c65)",
+    "yer": "portal/portal.css:112:37",
+    "selector": ".icon",
+    "anlam": "Kategori ikon kutusu degrade başlangıcı (beyaz ikon)",
+    "kontrast": "beyaz / #35d7a9 = 1.83:1 (non-text 3 altında); factory'de token yok"
+   },
+   {
+    "deger": "#076a56",
+    "yer": "portal/portal.css:113:22",
+    "selector": ".icon",
+    "anlam": "İkon kutusu alt gölgesi",
+    "kontrast": "gölge; eşik yok; factory'de token yok"
+   },
+   {
+    "deger": "#657c74",
+    "yer": "portal/portal.css:55,68",
+    "selector": "p ; .login small",
+    "anlam": "Giriş kartı açıklama ve küçük metin",
+    "kontrast": "#657c74 / #ffffff = 4.48:1 (4,5 altında, kenarda); ek bulgu"
+   },
+   {
+    "deger": "#647e76",
+    "yer": "portal/portal.css:28",
+    "selector": ".brand small",
+    "anlam": "Başlık alt yazısı \"Kurumsal Uygulama Platformu\"",
+    "kontrast": "#647e76 / #ffffff = 4.39:1 (4,5 altında); ek bulgu"
+   }
+  ],
+  "logo_ve_tema": [
+   {
+    "dosya": "portal/aidexa-logo.png",
+    "kullanim": "portal/portal.html:16 başlıkta <img class=\"logo\">",
+    "not_": "256x256 raster; baskın renkler lacivert/siyah/mavi tonları (ör. yaklaşık #081838, #183858, #284868). Yeşil içermez; yeşil giriş paleti (#0cb387/#087c65) logodan türemiş değildir. SVG fill yok."
+   },
+   {
+    "dosya": "portal/favicon.png, apple-touch-icon.png, favicon.ico",
+    "kullanim": "portal/portal.html:7-9",
+    "not_": "Aynı lacivert palet. Logo PROTECTED-UI.md korumasındadır; değiştirilmez."
+   },
+   {
+    "dosya": "portal/assets/*.svg (simge seti)",
+    "kullanim": "Kategori simgeleri",
+    "not_": "Hex fill taranmadı bulgusu: SVG dosyalarında #RRGGBB sabit renk bulunmadı (currentColor kullanımı)."
+   },
+   {
+    "dosya": "Keycloak giriş teması",
+    "kullanim": "-",
+    "not_": "Repoda yok: deploy/keycloak/ altında yalnız aidexa-test-mfa.md var; tema/ftl/css dosyası bulunmadı. Sunucudaki Keycloak teması bu envantere dahil değildir (kontrol edilemedi)."
+   }
+  ]
+ },
+ "tablo3a_validator_literalleri": [
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:39",
+   "deger": "#364459",
+   "baglam": "v10 çifti #364459 / sidebar-bg",
+   "anlam": "Sol menü düğmesi yazısı (portal/v10.css:1 .appbutton color:#364459)",
+   "token": "Yok (v10 scope'ta menü yazı tokenı yok; yalnız menu-active-text var)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:72",
+   "deger": "#ffffff",
+   "baglam": "ui-kit çifti text / #ffffff",
+   "anlam": "ui-kit yüzey zemini (--ui-surface #fff, ui-kit.css:5)",
+   "token": "Kısmen: kodda --ui-surface; ui-kit scope factory'de yüzey tokenı yok (v10/surface #fff değer olarak eşleşir)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:76",
+   "deger": "#f0f5fc",
+   "baglam": "ui-kit çifti text / #f0f5fc",
+   "anlam": "ui-kit üzerine gelince yüzey (--ui-surface-hover, ui-kit.css:5)",
+   "token": "Kısmen: kodda --ui-surface-hover; factory'de yok"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:123",
+   "deger": "#f2f7ff",
+   "baglam": "portal-blue çifti #f2f7ff / sidebar-bg",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:127",
+   "deger": "#f2f7ff",
+   "baglam": "portal-blue çifti #f2f7ff / sidebar-gradient-end",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:171",
+   "deger": "#f2f7ff",
+   "baglam": "portal-fluent-gray çifti #f2f7ff / sidebar-bg",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:175",
+   "deger": "#f2f7ff",
+   "baglam": "portal-fluent-gray çifti #f2f7ff / sidebar-gradient-end",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:219",
+   "deger": "#f2f7ff",
+   "baglam": "portal-night çifti #f2f7ff / sidebar-bg",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:223",
+   "deger": "#f2f7ff",
+   "baglam": "portal-night çifti #f2f7ff / sidebar-gradient-end",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:267",
+   "deger": "#f2f7ff",
+   "baglam": "portal-violet çifti #f2f7ff / sidebar-bg",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:271",
+   "deger": "#f2f7ff",
+   "baglam": "portal-violet çifti #f2f7ff / sidebar-gradient-end",
+   "anlam": "Portal kenar çubuğu yazı rengi (portal/ui.css:5 .sidebar color:#f2f7ff)",
+   "token": "Yok (kenar çubuğu yazı tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:131",
+   "deger": "#ffffff",
+   "baglam": "portal-blue çifti #ffffff / accent",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:135",
+   "deger": "#ffffff",
+   "baglam": "portal-blue çifti #ffffff / accent-secondary",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:179",
+   "deger": "#ffffff",
+   "baglam": "portal-fluent-gray çifti #ffffff / accent",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:183",
+   "deger": "#ffffff",
+   "baglam": "portal-fluent-gray çifti #ffffff / accent-secondary",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:227",
+   "deger": "#ffffff",
+   "baglam": "portal-night çifti #ffffff / accent",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:231",
+   "deger": "#ffffff",
+   "baglam": "portal-night çifti #ffffff / accent-secondary",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:275",
+   "deger": "#ffffff",
+   "baglam": "portal-violet çifti #ffffff / accent",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:279",
+   "deger": "#ffffff",
+   "baglam": "portal-violet çifti #ffffff / accent-secondary",
+   "anlam": "Vurgu zemini üstündeki beyaz yazı (portal/ui.css:5 .nav.active color:white)",
+   "token": "Yok (\"accent üstü yazı\" tokenı yok)"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:291",
+   "deger": "#ffffff",
+   "baglam": "people-table çifti table-header-color / #ffffff",
+   "anlam": "Tablo zemini beyaz",
+   "token": "Evet (değer eşleşmesi): v10/surface #fff"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:295",
+   "deger": "#f3f5f7",
+   "baglam": "people-table çifti table-header-color / #f3f5f7",
+   "anlam": "Sayfa zemini",
+   "token": "Evet: people-management/page-bg ve v10/page-bg #f3f5f7"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:359",
+   "deger": "#3c6da8 ; #8ab4ec",
+   "baglam": "K7_FOCUS (bu PR ile eklendi)",
+   "anlam": "K-7 referans odak renkleri (varsayılan / seçilebilir)",
+   "token": "Kısmen: #3c6da8 = v10/accent ve update-notice/notice-link; #8ab4ec = ui-kit/focus"
+  },
+  {
+   "satir": "shared/design-system/theme-color-validator.mjs:362",
+   "deger": "#ffffff ; #f0f5fc",
+   "baglam": "FOCUS_RULES ui-kit zeminleri (bu PR ile eklendi)",
+   "anlam": "ui-kit sayfa/üstüne gelme zemini; mevcut çiftlerle aynı literaller",
+   "token": "Kısmen (yukarıdaki 72/76 ile aynı)"
+  }
+ ],
+ "tablo3b_kod_durum_renkleri": [
+  {
+   "dosya": "aidexa_people/static/development.css",
+   "satir": 1,
+   "sutun": 1479,
+   "deger": "#315f97",
+   "ozellik": "color",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/feedback.css",
+   "satir": 1,
+   "sutun": 536,
+   "deger": "#f3f5f7",
+   "ozellik": "background",
+   "selector": "#editor .notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/page-bg, people-management/page-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/feedback.css",
+   "satir": 1,
+   "sutun": 566,
+   "deger": "#466c9d",
+   "ozellik": "border-left",
+   "selector": "#editor .notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --blue; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/feedback.css",
+   "satir": 1,
+   "sutun": 747,
+   "deger": "#eaf0f7",
+   "ozellik": "background",
+   "selector": ".tag",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/feedback.css",
+   "satir": 1,
+   "sutun": 761,
+   "deger": "#315b8b",
+   "ozellik": "color",
+   "selector": ".tag",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 1530,
+   "deger": "#687486",
+   "ozellik": "color",
+   "selector": ".demo",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 1575,
+   "deger": "#d9dfe6",
+   "ozellik": "border",
+   "selector": ".demo",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 3480,
+   "deger": "#96723d",
+   "ozellik": "color",
+   "selector": ".gold",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 3499,
+   "deger": "#f2eadb",
+   "ozellik": "background",
+   "selector": ".gold",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 3519,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".rose",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 3559,
+   "deger": "#536c84",
+   "ozellik": "color",
+   "selector": ".slate",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 3578,
+   "deger": "#e8edf2",
+   "ozellik": "background",
+   "selector": ".slate",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 4987,
+   "deger": "#a88a50",
+   "ozellik": "color",
+   "selector": ".weatherIcon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 6248,
+   "deger": "#eadaba",
+   "ozellik": "background",
+   "selector": ".medal",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 6275,
+   "deger": "#be9a59",
+   "ozellik": "border",
+   "selector": ".medal",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 6341,
+   "deger": "#8d6933",
+   "ozellik": "color",
+   "selector": ".medal",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 6677,
+   "deger": "#ad854c",
+   "ozellik": "background",
+   "selector": ".progress i",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 7885,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".rowitem .number",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 8089,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".rowicon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 8694,
+   "deger": "#e4cbd5",
+   "ozellik": "border",
+   "selector": ".celebration",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 8759,
+   "deger": "#783f51",
+   "ozellik": "color",
+   "selector": ".celebration",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 12012,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".danger",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 2,
+   "sutun": 12429,
+   "deger": "#34475d",
+   "ozellik": "background",
+   "selector": "#toast",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): ui-kit/text, people-management/text, update-notice/notice-button-text"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 957,
+   "deger": "#b4844d",
+   "ozellik": "background",
+   "selector": ".navDot",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 1201,
+   "deger": "#b4844d",
+   "ozellik": "background",
+   "selector": ".navCount",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2163,
+   "deger": "#e8c784",
+   "ozellik": "color",
+   "selector": ".tenure .cardTitle h3",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2500,
+   "deger": "#e8c784",
+   "ozellik": "color",
+   "selector": ".tenure .tile",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2698,
+   "deger": "#dfe4e8",
+   "ozellik": "border",
+   "selector": ".badgeChoice",
+   "kategori": "rozet/sayaç",
+   "anlam": "Hizmet rozeti seçimi kartı (kazanılmış=altın)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2833,
+   "deger": "#faf7f0",
+   "ozellik": "background",
+   "selector": ".badgeChoice.earned",
+   "kategori": "rozet/sayaç",
+   "anlam": "Hizmet rozeti seçimi kartı (kazanılmış=altın)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2854,
+   "deger": "#e4d6b8",
+   "ozellik": "border-color",
+   "selector": ".badgeChoice.earned",
+   "kategori": "rozet/sayaç",
+   "anlam": "Hizmet rozeti seçimi kartı (kazanılmış=altın)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 2982,
+   "deger": "#697687",
+   "ozellik": "color",
+   "selector": ".badgeChoice small,.badgeChoice span",
+   "kategori": "rozet/sayaç",
+   "anlam": "Hizmet rozeti seçimi kartı (kazanılmış=altın)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 3390,
+   "deger": "#a95d72",
+   "ozellik": "color",
+   "selector": ".wedding .familyDays",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 3487,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".familyLine .rowicon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --rose; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4165,
+   "deger": "#e9eff6",
+   "ozellik": "background",
+   "selector": ".requestStatus",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4282,
+   "deger": "#466c9d",
+   "ozellik": "border-left",
+   "selector": ".requestRow.unread",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --blue; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4630,
+   "deger": "#f4ead6",
+   "ozellik": "background",
+   "selector": ".specialIcon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4644,
+   "deger": "#ad854c",
+   "ozellik": "color",
+   "selector": ".specialIcon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --gold; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4818,
+   "deger": "#ad854c",
+   "ozellik": "color",
+   "selector": ".specialDialog .eyebrow",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --gold; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 4953,
+   "deger": "#f1f3f6",
+   "ozellik": "background",
+   "selector": ".specialMessage",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 5112,
+   "deger": "#e4d2b0",
+   "ozellik": "border",
+   "selector": ".celebration",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 6,
+   "sutun": 5126,
+   "deger": "#74592d",
+   "ozellik": "color",
+   "selector": ".celebration",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 12,
+   "sutun": 3130,
+   "deger": "#9b5465",
+   "ozellik": "color",
+   "selector": ".familyLine .rowicon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --rose; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 12,
+   "sutun": 3178,
+   "deger": "#f8e3e8",
+   "ozellik": "background",
+   "selector": ".familyLine.wedding .rowicon",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 12,
+   "sutun": 3207,
+   "deger": "#9b5465",
+   "ozellik": "background",
+   "selector": ".navCount",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --rose; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 14,
+   "sutun": 1533,
+   "deger": "#e8edf3",
+   "ozellik": "background",
+   "selector": ".aidCategory,.aidState",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 14,
+   "sutun": 1547,
+   "deger": "#536a85",
+   "ozellik": "color",
+   "selector": ".aidCategory,.aidState",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 14,
+   "sutun": 1600,
+   "deger": "#f4e8dc",
+   "ozellik": "background",
+   "selector": ".aidState.stale",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 14,
+   "sutun": 1614,
+   "deger": "#865a32",
+   "ozellik": "color",
+   "selector": ".aidState.stale",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 16,
+   "sutun": 861,
+   "deger": "#ad854c",
+   "ozellik": "border-left",
+   "selector": ".dailyCard",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --gold; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 16,
+   "sutun": 1111,
+   "deger": "#80613d",
+   "ozellik": "color",
+   "selector": ".dailyKind",
+   "kategori": "dekoratif",
+   "anlam": "Canlı ana sayfa vurgu / kutlama / hizmet yılı rengi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 505,
+   "deger": "#64748b",
+   "ozellik": "color",
+   "selector": ".livePending",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 23,
+   "deger": "#8d98a5",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 35,
+   "deger": "#b77f55",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 47,
+   "deger": "#8d9ba9",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 59,
+   "deger": "#b99a50",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 72,
+   "deger": "#268c96",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 85,
+   "deger": "#4678b1",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 7,
+   "sutun": 98,
+   "deger": "#9274b0",
+   "ozellik": "",
+   "selector": "const medalColors=",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 8,
+   "sutun": 321,
+   "deger": "#f7f7f7",
+   "ozellik": "",
+   "selector": "",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 28,
+   "sutun": 450,
+   "deger": "#466c9d",
+   "ozellik": "",
+   "selector": "",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --blue; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.js",
+   "satir": 28,
+   "sutun": 533,
+   "deger": "#e1e6ec",
+   "ozellik": "",
+   "selector": "",
+   "kategori": "dekoratif",
+   "anlam": "Hizmet yılı rozet şeridi rengi (medalColors)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 1,
+   "sutun": 1962,
+   "deger": "#36577c",
+   "ozellik": "color",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 1,
+   "sutun": 1990,
+   "deger": "#9b4355",
+   "ozellik": "color",
+   "selector": "#notice.error",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 4,
+   "sutun": 92,
+   "deger": "#9b4355",
+   "ozellik": "color",
+   "selector": ".error",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 37,
+   "sutun": 111,
+   "deger": "#ffffff",
+   "ozellik": "background",
+   "selector": ".org-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 37,
+   "sutun": 133,
+   "deger": "#dfe5ec",
+   "ozellik": "border",
+   "selector": ".org-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/border"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 37,
+   "sutun": 147,
+   "deger": "#34475d",
+   "ozellik": "color",
+   "selector": ".org-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): ui-kit/text, people-management/text, update-notice/notice-button-text"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 38,
+   "sutun": 29,
+   "deger": "#243348",
+   "ozellik": "background",
+   "selector": ".org-chip.org-hd",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 38,
+   "sutun": 50,
+   "deger": "#243348",
+   "ozellik": "border-color",
+   "selector": ".org-chip.org-hd",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 38,
+   "sutun": 64,
+   "deger": "#ffffff",
+   "ozellik": "color",
+   "selector": ".org-chip.org-hd",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 48,
+   "sutun": 20,
+   "deger": "#e6e8fb",
+   "ozellik": "background",
+   "selector": ".org-p0",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 48,
+   "sutun": 41,
+   "deger": "#b9bdf0",
+   "ozellik": "border-color",
+   "selector": ".org-p0",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 48,
+   "sutun": 77,
+   "deger": "#f4f5fe",
+   "ozellik": "background",
+   "selector": ".org-card.org-p0",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 49,
+   "sutun": 20,
+   "deger": "#fde4ea",
+   "ozellik": "background",
+   "selector": ".org-p1",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 49,
+   "sutun": 41,
+   "deger": "#f2b5c5",
+   "ozellik": "border-color",
+   "selector": ".org-p1",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 49,
+   "sutun": 77,
+   "deger": "#fff5f8",
+   "ozellik": "background",
+   "selector": ".org-card.org-p1",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 50,
+   "sutun": 20,
+   "deger": "#ddf5ef",
+   "ozellik": "background",
+   "selector": ".org-p2",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 50,
+   "sutun": 41,
+   "deger": "#9fdcca",
+   "ozellik": "border-color",
+   "selector": ".org-p2",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 50,
+   "sutun": 77,
+   "deger": "#f2fbf8",
+   "ozellik": "background",
+   "selector": ".org-card.org-p2",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 51,
+   "sutun": 20,
+   "deger": "#e3f0fb",
+   "ozellik": "background",
+   "selector": ".org-p3",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 51,
+   "sutun": 41,
+   "deger": "#a9cdee",
+   "ozellik": "border-color",
+   "selector": ".org-p3",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 51,
+   "sutun": 77,
+   "deger": "#f3f8fd",
+   "ozellik": "background",
+   "selector": ".org-card.org-p3",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 52,
+   "sutun": 20,
+   "deger": "#fcefd8",
+   "ozellik": "background",
+   "selector": ".org-p4",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 52,
+   "sutun": 41,
+   "deger": "#efcf95",
+   "ozellik": "border-color",
+   "selector": ".org-p4",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 52,
+   "sutun": 77,
+   "deger": "#fffaf0",
+   "ozellik": "background",
+   "selector": ".org-card.org-p4",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 53,
+   "sutun": 20,
+   "deger": "#e4f3dd",
+   "ozellik": "background",
+   "selector": ".org-p5",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 53,
+   "sutun": 41,
+   "deger": "#a9d39a",
+   "ozellik": "border-color",
+   "selector": ".org-p5",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/management.css",
+   "satir": 53,
+   "sutun": 77,
+   "deger": "#f5fbf2",
+   "ozellik": "background",
+   "selector": ".org-card.org-p5",
+   "kategori": "kategori paleti",
+   "anlam": "Organizasyon kartı birim paleti (P0-P5); durum rengi değil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 6,
+   "sutun": 129,
+   "deger": "#9b5465",
+   "ozellik": "background",
+   "selector": ".badge-new",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --rose; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 6,
+   "sutun": 143,
+   "deger": "#ffffff",
+   "ozellik": "color",
+   "selector": ".badge-new",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 8,
+   "sutun": 135,
+   "deger": "#f3ecdd",
+   "ozellik": "background",
+   "selector": ".kind.guncellendi",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 8,
+   "sutun": 149,
+   "deger": "#8a5d13",
+   "ozellik": "color",
+   "selector": ".kind.guncellendi",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 8,
+   "sutun": 185,
+   "deger": "#e6f2ea",
+   "ozellik": "background",
+   "selector": ".kind.duzeltildi",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 8,
+   "sutun": 199,
+   "deger": "#2c6a43",
+   "ozellik": "color",
+   "selector": ".kind.duzeltildi",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 10,
+   "sutun": 129,
+   "deger": "#e6f2ea",
+   "ozellik": "background",
+   "selector": ".state[data-s=published]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 10,
+   "sutun": 143,
+   "deger": "#2c6a43",
+   "ozellik": "color",
+   "selector": ".state[data-s=published]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 10,
+   "sutun": 187,
+   "deger": "#f3ecdd",
+   "ozellik": "background",
+   "selector": ".state[data-s=scheduled]",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 10,
+   "sutun": 201,
+   "deger": "#8a5d13",
+   "ozellik": "color",
+   "selector": ".state[data-s=scheduled]",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/releases.css",
+   "satir": 14,
+   "sutun": 104,
+   "deger": "#7d3446",
+   "ozellik": "color",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/self-leave.css",
+   "satir": 1,
+   "sutun": 1291,
+   "deger": "#52647b",
+   "ozellik": "color",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/self-leave.css",
+   "satir": 1,
+   "sutun": 1319,
+   "deger": "#a22c42",
+   "ozellik": "color",
+   "selector": "#notice.error",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 423,
+   "deger": "#e9eff7",
+   "ozellik": "background",
+   "selector": ".support-tag",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 437,
+   "deger": "#315b8b",
+   "ozellik": "color",
+   "selector": ".support-tag",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 499,
+   "deger": "#972f35",
+   "ozellik": "color",
+   "selector": ".support-tag[data-state=urgent]",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 518,
+   "deger": "#fbe9e9",
+   "ozellik": "background",
+   "selector": ".support-tag[data-state=urgent]",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 598,
+   "deger": "#24623c",
+   "ozellik": "color",
+   "selector": ".support-tag[data-state=resolved],.support-tag[data-state=closed]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 617,
+   "deger": "#e5f3e9",
+   "ozellik": "background",
+   "selector": ".support-tag[data-state=resolved],.support-tag[data-state=closed]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 664,
+   "deger": "#8a5918",
+   "ozellik": "color",
+   "selector": ".support-tag[data-state=waiting]",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/support.css",
+   "satir": 1,
+   "sutun": 683,
+   "deger": "#fff2d9",
+   "ozellik": "background",
+   "selector": ".support-tag[data-state=waiting]",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/training.css",
+   "satir": 3,
+   "sutun": 107,
+   "deger": "#9b4355",
+   "ozellik": "color",
+   "selector": "button.danger",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/training.css",
+   "satir": 3,
+   "sutun": 128,
+   "deger": "#e3b9c2",
+   "ozellik": "border-color",
+   "selector": "button.danger",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger-line; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/training.css",
+   "satir": 14,
+   "sutun": 67,
+   "deger": "#36577c",
+   "ozellik": "color",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/training.css",
+   "satir": 14,
+   "sutun": 102,
+   "deger": "#9b4355",
+   "ozellik": "color",
+   "selector": "#notice.error,.error",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/training.css",
+   "satir": 14,
+   "sutun": 120,
+   "deger": "#2d6a4f",
+   "ozellik": "color",
+   "selector": ".ok",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 48,
+   "sutun": 142,
+   "deger": "#4a5d73",
+   "ozellik": "color",
+   "selector": ".fh-pop .fh-req",
+   "kategori": "bilgi",
+   "anlam": "İsteğe bağlı alan etiketi (nötr)",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:5 --ui-subtle-text; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 48,
+   "sutun": 161,
+   "deger": "#f3f5f7",
+   "ozellik": "background",
+   "selector": ".fh-pop .fh-req",
+   "kategori": "bilgi",
+   "anlam": "İsteğe bağlı alan etiketi (nötr)",
+   "token": "Evet (değer eşleşmesi): v10/page-bg, people-management/page-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 49,
+   "sutun": 43,
+   "deger": "#8a3347",
+   "ozellik": "color",
+   "selector": ".fh-pop .fh-req[data-required=true]",
+   "kategori": "hata",
+   "anlam": "Zorunlu alan etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger-text; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 49,
+   "sutun": 64,
+   "deger": "#e3b9c2",
+   "ozellik": "border-color",
+   "selector": ".fh-pop .fh-req[data-required=true]",
+   "kategori": "hata",
+   "anlam": "Zorunlu alan etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger-line; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 49,
+   "sutun": 83,
+   "deger": "#fbf1f3",
+   "ozellik": "background",
+   "selector": ".fh-pop .fh-req[data-required=true]",
+   "kategori": "hata",
+   "anlam": "Zorunlu alan etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger-bg; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 59,
+   "sutun": 43,
+   "deger": "#9b4355",
+   "ozellik": "border-color",
+   "selector": "button.ss-trigger.ss-invalid",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 66,
+   "sutun": 68,
+   "deger": "#e7eff9",
+   "ozellik": "background",
+   "selector": ".ss-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Evet (değer eşleşmesi): v10/accent-subtle"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 66,
+   "sutun": 93,
+   "deger": "#b9cde6",
+   "ozellik": "border",
+   "selector": ".ss-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 66,
+   "sutun": 182,
+   "deger": "#25384d",
+   "ozellik": "color",
+   "selector": ".ss-chip",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 67,
+   "sutun": 129,
+   "deger": "#4a5d73",
+   "ozellik": "color",
+   "selector": "button.ss-chip-x",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:5 --ui-subtle-text; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 68,
+   "sutun": 35,
+   "deger": "#c9dbf1",
+   "ozellik": "background",
+   "selector": "button.ss-chip-x:hover",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 68,
+   "sutun": 49,
+   "deger": "#25384d",
+   "ozellik": "color",
+   "selector": "button.ss-chip-x:hover",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 80,
+   "sutun": 21,
+   "deger": "#fff0b3",
+   "ozellik": "background",
+   "selector": ".ss-mark",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 81,
+   "sutun": 33,
+   "deger": "#66778a",
+   "ozellik": "color",
+   "selector": ".ss-status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:5 --ui-muted; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 85,
+   "sutun": 28,
+   "deger": "#9b4355",
+   "ozellik": "color",
+   "selector": ".ss-addpanel .ss-err",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 2,
+   "sutun": 129,
+   "deger": "#eef1f5",
+   "ozellik": "background",
+   "selector": ".un-box",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): update-notice/notice-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 2,
+   "sutun": 143,
+   "deger": "#243348",
+   "ozellik": "color",
+   "selector": ".un-box",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 2,
+   "sutun": 168,
+   "deger": "#cbd4de",
+   "ozellik": "border",
+   "selector": ".un-box",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): ui-kit/border, update-notice/notice-border, update-notice/notice-button-border"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 3,
+   "sutun": 71,
+   "deger": "#243348",
+   "ozellik": "color",
+   "selector": ".un-box .un-title",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 4,
+   "sutun": 38,
+   "deger": "#5b6b7f",
+   "ozellik": "color",
+   "selector": ".un-box .un-sub",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): update-notice/notice-muted, update-notice/notice-more"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 7,
+   "sutun": 95,
+   "deger": "#e7eff9",
+   "ozellik": "background",
+   "selector": ".un-box .un-kind",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/accent-subtle"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 7,
+   "sutun": 109,
+   "deger": "#285b95",
+   "ozellik": "color",
+   "selector": ".un-box .un-kind",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/menu-active-text"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 8,
+   "sutun": 36,
+   "deger": "#f3ecdd",
+   "ozellik": "background",
+   "selector": ".un-box .un-guncellendi",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 8,
+   "sutun": 50,
+   "deger": "#8a5d13",
+   "ozellik": "color",
+   "selector": ".un-box .un-guncellendi",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 9,
+   "sutun": 35,
+   "deger": "#e6f2ea",
+   "ozellik": "background",
+   "selector": ".un-box .un-duzeltildi",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 9,
+   "sutun": 49,
+   "deger": "#2c6a43",
+   "ozellik": "color",
+   "selector": ".un-box .un-duzeltildi",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 10,
+   "sutun": 39,
+   "deger": "#5b6b7f",
+   "ozellik": "color",
+   "selector": ".un-box .un-more",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): update-notice/notice-muted, update-notice/notice-more"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 11,
+   "sutun": 59,
+   "deger": "#fbf1f3",
+   "ozellik": "background",
+   "selector": ".un-box .un-warn",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:6 --ui-danger-bg; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 11,
+   "sutun": 84,
+   "deger": "#e6c4cc",
+   "ozellik": "border",
+   "selector": ".un-box .un-warn",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 11,
+   "sutun": 116,
+   "deger": "#7d3446",
+   "ozellik": "color",
+   "selector": ".un-box .un-warn",
+   "kategori": "hata",
+   "anlam": "Hata / tehlike / acil",
+   "token": "Yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 13,
+   "sutun": 63,
+   "deger": "#3c6da8",
+   "ozellik": "color",
+   "selector": ".un-box .un-link",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/accent, update-notice/notice-link"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 14,
+   "sutun": 80,
+   "deger": "#3c6da8",
+   "ozellik": "outline",
+   "selector": ".un-box .un-link:focus-visible,.un-box .un-btn:focus-visible",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/accent, update-notice/notice-link"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 16,
+   "sutun": 34,
+   "deger": "#cbd4de",
+   "ozellik": "border",
+   "selector": ".un-box .un-btn",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): ui-kit/border, update-notice/notice-border, update-notice/notice-button-border"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 16,
+   "sutun": 132,
+   "deger": "#ffffff",
+   "ozellik": "background",
+   "selector": ".un-box .un-btn",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 16,
+   "sutun": 143,
+   "deger": "#34475d",
+   "ozellik": "color",
+   "selector": ".un-box .un-btn",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): ui-kit/text, people-management/text, update-notice/notice-button-text"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 17,
+   "sutun": 49,
+   "deger": "#f0f5fc",
+   "ozellik": "background",
+   "selector": ".un-box .un-btn:hover:not(:disabled)",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:5 --ui-surface-hover; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 17,
+   "sutun": 70,
+   "deger": "#7a9ac2",
+   "ozellik": "border-color",
+   "selector": ".un-box .un-btn:hover:not(:disabled)",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/ui-kit.css:5 --ui-line-strong; factory'de yok"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 18,
+   "sutun": 32,
+   "deger": "#243348",
+   "ozellik": "background",
+   "selector": ".un-box .un-primary",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 18,
+   "sutun": 53,
+   "deger": "#243348",
+   "ozellik": "border-color",
+   "selector": ".un-box .un-primary",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/text, update-notice/notice-text, update-notice/notice-title"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 18,
+   "sutun": 67,
+   "deger": "#ffffff",
+   "ozellik": "color",
+   "selector": ".un-box .un-primary",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 19,
+   "sutun": 53,
+   "deger": "#1b2635",
+   "ozellik": "background",
+   "selector": ".un-box .un-primary:hover:not(:disabled)",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): update-notice/notice-primary-hover-bg, update-notice/notice-primary-hover-border"
+  },
+  {
+   "dosya": "aidexa_people/static/update-notice.css",
+   "satir": 19,
+   "sutun": 74,
+   "deger": "#1b2635",
+   "ozellik": "border-color",
+   "selector": ".un-box .un-primary:hover:not(:disabled)",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): update-notice/notice-primary-hover-bg, update-notice/notice-primary-hover-border"
+  },
+  {
+   "dosya": "portal/admin.css",
+   "satir": 1,
+   "sutun": 2072,
+   "deger": "#ffffff",
+   "ozellik": "background",
+   "selector": ".adm-message",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  },
+  {
+   "dosya": "portal/admin.css",
+   "satir": 2,
+   "sutun": 425,
+   "deger": "#b26a00",
+   "ozellik": "border-left",
+   "selector": ".adm-warn",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/portal.css",
+   "satir": 136,
+   "sutun": 9,
+   "deger": "#806324",
+   "ozellik": "color",
+   "selector": ".status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/portal.css",
+   "satir": 137,
+   "sutun": 14,
+   "deger": "#fff5dd",
+   "ozellik": "background",
+   "selector": ".status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/ui.css",
+   "satir": 121,
+   "sutun": 39,
+   "deger": "#64748b",
+   "ozellik": "color",
+   "selector": ".locked-app .status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 4258,
+   "deger": "#845c20",
+   "ozellik": "color",
+   "selector": ".demo",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 4277,
+   "deger": "#fff5e1",
+   "ozellik": "background",
+   "selector": ".demo",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 4302,
+   "deger": "#f1dfbd",
+   "ozellik": "border",
+   "selector": ".demo",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 5987,
+   "deger": "#f9edd9",
+   "ozellik": "background",
+   "selector": ".count",
+   "kategori": "rozet/sayaç",
+   "anlam": "Sayaç rozeti (amber)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 6001,
+   "deger": "#93621f",
+   "ozellik": "color",
+   "selector": ".count",
+   "kategori": "rozet/sayaç",
+   "anlam": "Sayaç rozeti (amber)",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 7984,
+   "deger": "#e4eefb",
+   "ozellik": "background",
+   "selector": ".status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 7998,
+   "deger": "#2b5f9d",
+   "ozellik": "color",
+   "selector": ".status",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8061,
+   "deger": "#e7f2eb",
+   "ozellik": "background",
+   "selector": ".status.done",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8075,
+   "deger": "#326b4c",
+   "ozellik": "color",
+   "selector": ".status.done",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8110,
+   "deger": "#fff0da",
+   "ozellik": "background",
+   "selector": ".status.pending",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8124,
+   "deger": "#915d19",
+   "ozellik": "color",
+   "selector": ".status.pending",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8158,
+   "deger": "#eceef1",
+   "ozellik": "background",
+   "selector": ".status.closed",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 8172,
+   "deger": "#667082",
+   "ozellik": "color",
+   "selector": ".status.closed",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 1,
+   "sutun": 9083,
+   "deger": "#34475d",
+   "ozellik": "background",
+   "selector": "#notice",
+   "kategori": "bildirim",
+   "anlam": "Bildirim / toast yüzeyi",
+   "token": "Evet (değer eşleşmesi): ui-kit/text, people-management/text, update-notice/notice-button-text"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 60,
+   "deger": "#845c20",
+   "ozellik": "color",
+   "selector": ".statuspill",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 79,
+   "deger": "#fff5e1",
+   "ozellik": "background",
+   "selector": ".statuspill",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 104,
+   "deger": "#f1dfbd",
+   "ozellik": "border",
+   "selector": ".statuspill",
+   "kategori": "uyarı",
+   "anlam": "Uyarı / bekleyen / planlanan / güncellendi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 225,
+   "deger": "#2b5f9d",
+   "ozellik": "color",
+   "selector": ".statuspill[data-state=in_development]",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 244,
+   "deger": "#e4eefb",
+   "ozellik": "background",
+   "selector": ".statuspill[data-state=in_development]",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 265,
+   "deger": "#c8dbf1",
+   "ozellik": "border-color",
+   "selector": ".statuspill[data-state=in_development]",
+   "kategori": "bilgi",
+   "anlam": "Bilgi / nötr durum rozeti veya etiketi",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 316,
+   "deger": "#326b4c",
+   "ozellik": "color",
+   "selector": ".statuspill[data-state=review_ready]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 335,
+   "deger": "#e7f2eb",
+   "ozellik": "background",
+   "selector": ".statuspill[data-state=review_ready]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 356,
+   "deger": "#c6e0d2",
+   "ozellik": "border-color",
+   "selector": ".statuspill[data-state=review_ready]",
+   "kategori": "başarı",
+   "anlam": "Başarı / tamamlandı / yayında",
+   "token": "Yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 801,
+   "deger": "#9b5465",
+   "ozellik": "background",
+   "selector": ".bellcount",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Kısmen: kodda CSS değişkeni aidexa_people/static/live-home.html:2 --rose; factory'de yok"
+  },
+  {
+   "dosya": "portal/v10.css",
+   "satir": 12,
+   "sutun": 815,
+   "deger": "#ffffff",
+   "ozellik": "color",
+   "selector": ".bellcount",
+   "kategori": "rozet/sayaç",
+   "anlam": "Bildirim sayacı / yeni rozeti",
+   "token": "Evet (değer eşleşmesi): v10/surface, v10/sidebar-bg, portal-blue/card-bg"
+  }
+ ],
+ "tablo3b_ozet": {
+  "toplam": 186,
+  "farkli_renk": 123,
+  "kategori": {
+   "başarı": 14,
+   "bildirim": 30,
+   "bilgi": 38,
+   "dekoratif": 35,
+   "hata": 17,
+   "kategori paleti": 18,
+   "rozet/sayaç": 13,
+   "uyarı": 21
+  },
+  "token_durumu": {
+   "Evet": 32,
+   "Kısmen": 27,
+   "Yok": 127
+  }
+ },
+ "tablo4_odak": {
+  "fabrika": [
+   {
+    "baglam": "ui-kit",
+    "odak": "#8ab4ec",
+    "zemin": "#ffffff",
+    "oran": 2.1384,
+    "esik": 3,
+    "gecer": false,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "ui-kit",
+    "odak": "#8ab4ec",
+    "zemin": "#f0f5fc",
+    "oran": 1.9522,
+    "esik": 3,
+    "gecer": false,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-blue",
+    "odak": "#087bff",
+    "zemin": "#dcebf9",
+    "oran": 3.2708,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-blue",
+    "odak": "#087bff",
+    "zemin": "#f2f8ff",
+    "oran": 3.7156,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "odak": "#087bff",
+    "zemin": "#e0e6ec",
+    "oran": 3.1583,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "odak": "#087bff",
+    "zemin": "#f7f9fc",
+    "oran": 3.7656,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-night",
+    "odak": "#087bff",
+    "zemin": "#07182a",
+    "oran": 4.5072,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-night",
+    "odak": "#087bff",
+    "zemin": "#152d47",
+    "oran": 3.5292,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-violet",
+    "odak": "#087bff",
+    "zemin": "#eae7f5",
+    "oran": 3.2619,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   },
+   {
+    "baglam": "portal-violet",
+    "odak": "#087bff",
+    "zemin": "#faf8ff",
+    "oran": 3.7704,
+    "esik": 3,
+    "gecer": true,
+    "kullanim": "non-text"
+   }
+  ],
+  "k7": [
+   {
+    "baglam": "ui-kit",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#ffffff",
+    "oran": 5.3232,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "ui-kit",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#f0f5fc",
+    "oran": 4.8597,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "ui-kit",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#ffffff",
+    "oran": 2.1384,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "ui-kit",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#f0f5fc",
+    "oran": 1.9522,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-blue",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#dcebf9",
+    "oran": 4.3839,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-blue",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#f2f8ff",
+    "oran": 4.9801,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-blue",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#dcebf9",
+    "oran": 1.7611,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-blue",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#f2f8ff",
+    "oran": 2.0006,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#e0e6ec",
+    "oran": 4.233,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#f7f9fc",
+    "oran": 5.0471,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#e0e6ec",
+    "oran": 1.7005,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-fluent-gray",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#f7f9fc",
+    "oran": 2.0275,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-night",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#07182a",
+    "oran": 3.3628,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-night",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#152d47",
+    "oran": 2.6331,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-night",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#07182a",
+    "oran": 8.3712,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-night",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#152d47",
+    "oran": 6.5547,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-violet",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#eae7f5",
+    "oran": 4.3719,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-violet",
+    "k7": "default",
+    "odak": "#3c6da8",
+    "zemin": "#faf8ff",
+    "oran": 5.0534,
+    "esik": 3,
+    "gecer": true
+   },
+   {
+    "baglam": "portal-violet",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#eae7f5",
+    "oran": 1.7563,
+    "esik": 3,
+    "gecer": false
+   },
+   {
+    "baglam": "portal-violet",
+    "k7": "selectable",
+    "odak": "#8ab4ec",
+    "zemin": "#faf8ff",
+    "oran": 2.03,
+    "esik": 3,
+    "gecer": false
+   }
+  ]
+ }
+}

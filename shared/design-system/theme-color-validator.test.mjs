@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { validateCandidate, validateTypography, contrastRatio, editableColorFields } from './theme-color-validator.mjs';
+import { validateCandidate, validateTypography, contrastRatio, editableColorFields, focusContrastChecks, FOCUS_NON_TEXT_MINIMUM, K7_FOCUS } from './theme-color-validator.mjs';
 const factory=JSON.parse(readFileSync(new URL('./factory-tokens.json', import.meta.url),'utf8'));
 function testExpanded(factory,validate,ratio,editable){
  const results=[];function test(name,fn){try{if(!fn())throw Error("assertion failed");results.push({name,pass:true})}catch(e){results.push({name,pass:false,error:String(e)})}}
@@ -38,6 +38,19 @@ for(const [name,fn] of [
  ["typography 11px blocks",()=>validateTypography(policy,{base_size_px:11}).errors[0].code==="BELOW_MIN_FONT_SIZE"],
  ["typography 12px allowed",()=>validateTypography(policy,{base_size_px:12}).ok],
  ["typography css injection",()=>validateTypography(policy,{font_family:"x;}body{color:red"}).errors[0].code==="INVALID_FONT_FAMILY"],
+ // EXA-59 / K-7: odak non-text kontrast >= 3:1 (metin kullaniminda 4,5:1)
+ ["focus min is 3",()=>FOCUS_NON_TEXT_MINIMUM===3],
+ ["focus K7 default passes 3:1 on ui-kit light backgrounds",()=>focusContrastChecks(K7_FOCUS.default,["#ffffff","#f0f5fc"]).every(c=>c.pass&&c.required===3)],
+ ["focus K7 selectable measured below 3:1 on white (finding)",()=>{const c=focusContrastChecks(K7_FOCUS.selectable,["#ffffff"])[0];return !c.pass&&c.ratio<3&&c.ratio>2}],
+ ["focus text usage needs 4.5:1",()=>{const a=focusContrastChecks("#087bff",["#ffffff"],true)[0];return a.required===4.5&&!a.pass&&a.usage==="text"}],
+ ["focus default mode leaves result shape unchanged (parity)",()=>{const r=validateCandidate(factory,"ui-kit",{"focus":"#8ab4ec"});return r.ok&&!("focusChecks" in r)&&r.errors.length===0&&!r.warnings.some(w=>/FOCUS/.test(w.code))&&!r.eligibleForPublish}],
+ ["focus report mode lists checks, does not block",()=>{const r=validateCandidate(factory,"ui-kit",{"focus":"#8ab4ec"},{focus:"report"});return r.ok&&r.focusChecks.length===2&&r.focusChecks.every(c=>!c.pass)&&r.errors.length===0&&!r.eligibleForPublish}],
+ ["focus enforce mode blocks low focus",()=>{const r=validateCandidate(factory,"ui-kit",{"focus":"#8ab4ec"},{focus:"enforce"});return !r.ok&&r.errors.some(e=>e.code==="LOW_FOCUS_CONTRAST")&&!r.eligibleForPublish}],
+ ["focus enforce mode passes K7 default",()=>{const r=validateCandidate(factory,"ui-kit",{"focus":K7_FOCUS.default},{focus:"enforce"});return r.ok&&r.focusChecks.every(c=>c.pass)}],
+ ["focus portal factories pass 3:1",()=>["portal-blue","portal-fluent-gray","portal-night","portal-violet"].every(s=>{const r=validateCandidate(factory,s,{},{focus:"enforce"});return !r.errors.some(e=>e.code==="LOW_FOCUS_CONTRAST")&&r.focusChecks.length===2&&r.focusChecks.every(c=>c.pass)})],
+ ["focus portal low candidate blocked in enforce mode",()=>!validateCandidate(factory,"portal-blue",{"focus":"#cfe3f7"},{focus:"enforce"}).ok],
+ ["focus scope without focus token has no focus checks",()=>validateCandidate(factory,"v10",{},{focus:"report"}).focusChecks.length===0],
+ ["focus options cannot be spoofed by non-record",()=>validateCandidate(factory,"ui-kit",{"focus":"#8ab4ec"},[["focus","enforce"]]).ok],
  ["typography unknown field",()=>validateTypography(policy,{letter_spacing:1}).errors[0].code==="FIELD_NOT_EDITABLE"],
  ["typography string number",()=>validateTypography(policy,{base_size_px:"14"}).errors[0].code==="INVALID_NUMBER"],
  ["typography prototype",()=>validateTypography(policy,JSON.parse('{"__proto__":1}')).errors[0].code==="FIELD_NOT_EDITABLE"],

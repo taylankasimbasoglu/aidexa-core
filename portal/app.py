@@ -13,6 +13,7 @@ from flask import (
 )
 
 import envconfig
+import aidx_icons
 import mfa_policy
 import page_paths
 from flask_session import Session
@@ -40,6 +41,7 @@ app = Flask(
     static_folder=None,
     template_folder=str(BASE)
 )
+app.jinja_env.globals['aidx_icon'] = aidx_icons.icon_markup  # EXA-61 / DS-04: merkezi simge sözlüğü
 
 app.config.update(
     SECRET_KEY=os.environ["PORTAL_SECRET_KEY"],

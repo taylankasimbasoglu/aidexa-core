@@ -378,16 +378,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
-    app.add_url_rule(prefix+'/admin/ui','people_admin_ui',admin_ui)
-    app.add_url_rule(prefix+'/admin/content-ui','people_content_ui',lambda:admin_ui('content.html'))
-    app.add_url_rule(prefix+'/admin/city-ui','people_city_ui',lambda:admin_ui('city.html'))
-    app.add_url_rule(prefix+'/admin/retention-ui','people_retention_ui',lambda:admin_ui('retention.html'))
-    app.add_url_rule(prefix+'/admin/calendar-ui','people_calendar_ui',lambda:admin_ui('calendar.html'))
-    app.add_url_rule(prefix+'/admin/development-ui','people_development_ui',lambda:admin_ui('development.html'))
-    app.add_url_rule(prefix+'/admin/training-ui','people_admin_training_ui',lambda:admin_ui('training.html'))
-    app.add_url_rule(prefix+'/admin/support-ui','people_admin_support_ui',lambda:admin_ui('support.html'))
-    app.add_url_rule(prefix+'/admin/releases-ui','people_admin_releases_ui',lambda:admin_ui('releases.html'))
-    app.add_url_rule(prefix+'/admin/feedback-ui','people_admin_feedback_ui',lambda:admin_ui('feedback.html'))
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
     def self_ui(asset='self-leave.html'):
         actor()
@@ -395,11 +385,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
-    app.add_url_rule(prefix+'/me/leave-ui','people_self_leave_ui',self_ui)
-    app.add_url_rule(prefix+'/me/development-ui','people_self_development_ui',lambda:self_ui('development.html'))
-    app.add_url_rule(prefix+'/me/support-ui','people_self_support_ui',lambda:self_ui('support.html'))
-    app.add_url_rule(prefix+'/me/releases-ui','people_self_releases_ui',lambda:self_ui('releases.html'))
-    app.add_url_rule(prefix+'/me/feedback-ui','people_self_feedback_ui',lambda:self_ui('feedback.html'))
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
@@ -418,6 +403,28 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']=home_csp
         return response
-    app.add_url_rule(prefix+'/me/home-ui','people_home_ui',home_ui)
     app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)
+    # A-69: kisa Turkce sayfa adresleri (portal/page_paths.py). Eski '-ui' adresleri 301 ile yenisine gider.
+    try: from page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved
+    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved  # depo kokunden calistirma (testler)
+    def page_view(render):
+        from functools import wraps
+        from werkzeug.exceptions import HTTPException
+        from flask import redirect
+        @wraps(render)
+        def call():
+            try: return render()
+            except HTTPException as e:
+                # Adres cubugundan acilan sayfada oturum yoksa bos 401 yerine giris ekrani (home_ui ile ayni kural).
+                if e.code==401: session.clear(); return redirect('/giris')
+                raise
+        return call
+    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html'}
+    for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
+        for old,new in pages.items():
+            html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
+            render=home_ui if old=='/me/home-ui' else view
+            app.add_url_rule(new,'people_page_'+html[:-5].replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html:render(html)))
+            app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))
+    app.add_url_rule(CARD,'people_page_card',home_ui)
     app.extensions['aidexa_people_v1']=True

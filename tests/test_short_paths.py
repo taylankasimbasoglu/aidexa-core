@@ -1,0 +1,88 @@
+"""A-69 / EXA-66: kisa Turkce sayfa adresleri, 301 yonlendirmeler ve guvenlik kapsamasi. Canli DB/Keycloak kullanilmaz."""
+import importlib.util, json, os, re, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'; STATIC = ROOT / 'aidexa_people' / 'static'
+MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests', 'psycopg') if importlib.util.find_spec(m) is None]
+P = '/panel/people-v1'
+# Onayli tablo (18.12.2026); kaynaktan turetilmez, bilerek elle yazilidir.
+MOVED = {P + '/me/home-ui': '/benim-sayfam', P + '/me/leave-ui': '/benim-sayfam/izinlerim', P + '/me/development-ui': '/benim-sayfam/gelisimim',
+         P + '/me/support-ui': '/benim-sayfam/destek', P + '/me/feedback-ui': '/benim-sayfam/geri-bildirim', P + '/me/releases-ui': '/yenilikler',
+         P + '/admin/ui': '/personel', P + '/admin/training-ui': '/personel/egitim', P + '/admin/development-ui': '/personel/gelisim',
+         P + '/admin/support-ui': '/personel/destek', P + '/admin/feedback-ui': '/personel/geri-bildirim', P + '/admin/content-ui': '/personel/icerik',
+         P + '/admin/city-ui': '/personel/sehir', P + '/admin/calendar-ui': '/personel/takvim', P + '/admin/retention-ui': '/personel/saklama',
+         P + '/admin/releases-ui': '/yenilikler/yonetim'}
+
+PROBE = r'''
+import sys, tempfile, json
+import cachelib.file as cf
+_orig = cf.FileSystemCache
+cf.FileSystemCache = lambda cache_dir, **kw: _orig(tempfile.mkdtemp(), **kw)
+sys.path[:0] = [sys.argv[1], sys.argv[2]]
+import wsgi_secure, portal_backend
+app = wsgi_secure.app
+B = 'https://www.aidexacore.org.tr'
+out = {'groups': [g['id'] for g in portal_backend.CATALOG], 'r': {}}
+for path in json.loads(sys.argv[3]) + ['/' + g for g in out['groups']]:
+    r = app.test_client().get(path, base_url=B)
+    out['r'][path] = [r.status_code, r.headers.get('Location'), r.headers.get('Cache-Control'), r.headers.get('X-Content-Type-Options'), r.headers.get('Content-Security-Policy')]
+print(json.dumps(out))
+'''
+
+
+def probe(paths):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
+    env.update({'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa', 'OIDC_CLIENT_ID': 'aidexa-portal', 'OIDC_CLIENT_SECRET': 'test-secret-not-real',
+                'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula', 'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/',
+                'PORTAL_SECRET_KEY': 'k' * 40, 'AIDEXA_PEOPLE_DSN': 'postgresql://u:p@127.0.0.1:1/none', 'AIDEXA_ADMIN_ACR': 'aidexa-mfa'})
+    r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(paths)], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
+    if r.returncode: raise AssertionError(r.stderr[-1500:])
+    return json.loads(r.stdout.strip().splitlines()[-1])
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class FullPortalTests(unittest.TestCase):
+    """Gercek wsgi_secure uygulamasi: oturumsuz istekler."""
+    @classmethod
+    def setUpClass(cls):
+        cls.out = probe(list(MOVED) + sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim', '/personel/yok', '/benim-sayfam/yok', P + '/me'])
+
+    def test_old_addresses_redirect_permanently_without_store(self):
+        for old, new in MOVED.items():
+            code, loc, cache = self.out['r'][old][:3]
+            self.assertEqual((code, loc), (301, new), old)
+            self.assertIn('no-store', cache, old)
+
+    def test_new_pages_require_login_and_carry_security_headers(self):
+        for path in sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim'] + ['/' + g for g in self.out['groups']]:
+            code, loc, cache, nosniff, csp = self.out['r'][path]
+            self.assertEqual((code, loc), (302, '/giris'), path)
+            self.assertIn('no-store', cache, path); self.assertEqual(nosniff, 'nosniff', path); self.assertTrue(csp, path)
+
+    def test_unknown_subpages_are_404_and_api_is_unchanged(self):
+        self.assertEqual(self.out['r']['/personel/yok'][0], 404); self.assertEqual(self.out['r']['/benim-sayfam/yok'][0], 404)
+        self.assertEqual(self.out['r'][P + '/me'][0], 401)
+
+
+class SourceTests(unittest.TestCase):
+    def test_client_code_has_no_old_page_addresses(self):
+        old = re.compile(r'/(?:me|admin)/(?:[a-z]+-)?ui\b|/panel/(?!people-v1)')
+        for f in [PORTAL / 'portal.js', *STATIC.glob('*.js'), *STATIC.glob('*.html')]:
+            self.assertEqual(old.findall(f.read_text(encoding='utf-8')), [], f.name)
+
+    def test_nginx_addition_covers_every_new_page(self):
+        # Nginx yalniz tanimli adresleri gecirir: eksik satir canlida 404 demektir.
+        conf = (ROOT / 'deploy/nginx/aidexa-portal-kisa-adresler.conf').read_text(encoding='utf-8')
+        groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))}
+        got = re.findall(r'^location = (\S+) \{$', conf, re.M)
+        self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel'}))
+
+    def test_names_do_not_collide_with_modules_or_apps(self):
+        catalog = json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))
+        ids = [g['id'] for g in catalog] + [a['id'] for g in catalog for a in g['apps']]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertFalse(set(ids) & {'panel', 'giris', 'cikis', 'admin', 'auth', 'bildirim', 'personel', 'yenilikler', 'benim-sayfam'})
+
+
+if __name__ == '__main__':
+    unittest.main()

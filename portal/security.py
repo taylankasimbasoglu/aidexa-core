@@ -6,6 +6,7 @@ import requests
 
 import envconfig
 import mfa_policy
+import page_paths
 ISSUER_EXPECTED=envconfig.oidc_issuer()
 CLIENT_EXPECTED=envconfig.oidc_client_id()
 PUBLIC_ORIGIN=envconfig.public_origin()
@@ -93,7 +94,7 @@ def mutation_allowed(origin,expected,supplied,fetch_site=None):
 
 
 def is_protected(path,app_paths):
-    return path=='/panel' or path.startswith('/panel/') or path in ('/admin','/cikis') or path.startswith(('/portal-v127/','/portal-admin-v128/')) or path in app_paths
+    return path=='/panel' or path.startswith('/panel/') or path in ('/admin','/cikis') or path.startswith(('/portal-v127/','/portal-admin-v128/')) or path in page_paths.PEOPLE_PATHS or path in app_paths
 
 def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=None):
     """Call once AFTER original app is imported. Keep its OIDC login and logout handlers.
@@ -113,7 +114,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
     if not isinstance(app.session_interface, ServerSideSessionInterface):
         raise RuntimeError('Server-side session interface required')
     identity=Identity(existing.ISSUER,existing.CLIENT,existing.SECRET)
-    app_paths={'/'+a['id'] for group in CATALOG for a in group['apps']}
+    app_paths={'/'+a['id'] for group in CATALOG for a in group['apps']}|{'/'+group['id'] for group in CATALOG}|{page_paths.NOTICES}
     def verified_with_refresh():
         """A-13: access token suresi dolduysa (introspection active=false) oturumdaki refresh token ile sessizce yenile.
         Yeni token ayni check_claims kontrollerinden (ayni sub dahil) gecmeden oturuma yazilmaz.
@@ -207,7 +208,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
     def secure_response(response):
         if is_protected(request.path,app_paths):
             for k,v in headers(request.path).items():
-                if k=='Content-Security-Policy' and request.path.startswith('/panel/people-v1/') and response.headers.get(k):continue  # personnel module sets its own per-page CSP
+                if k=='Content-Security-Policy' and page_paths.people_path(request.path) and response.headers.get(k):continue  # personnel module sets its own per-page CSP
                 response.headers[k]=v
         return response
     app.extensions['aidexa_security_v129']=True

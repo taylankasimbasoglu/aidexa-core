@@ -1,8 +1,8 @@
 'use strict';
-/* A-33: Yenilikler. Personel görünümü (/me/releases-ui) ve yönetici ekranı (/admin/releases-ui) aynı dosyadır.
+/* A-33: Yenilikler. Personel görünümü (/yenilikler) ve yönetici ekranı (/yenilikler/yonetim) aynı dosyadır.
    Yayınlamak yalnız duyurur; hiçbir kurulum/güncelleme tetiklemez. */
 (()=>{
-const $=id=>document.getElementById(id),root='/panel/people-v1',admin=location.pathname.endsWith('/admin/releases-ui');
+const $=id=>document.getElementById(id),root='/panel/people-v1',admin=location.pathname==='/yenilikler/yonetim';
 let csrf='',notes=[],meta={running:'',modules:[],kinds:[]},editing=null,busy=false;
 const STATE={draft:'Taslak',scheduled:'Zamanlandı',published:'Yayında'};
 function e(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x}

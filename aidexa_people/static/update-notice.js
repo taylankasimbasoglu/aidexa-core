@@ -3,7 +3,7 @@
    Hafif uç noktayı ~5 dakikada bir yoklar (dış servis yok). Yayınlamak yalnız duyurur; bu kutu hiçbir güncellemeyi kendisi kurmaz. */
 (()=>{
 if(window.AidexaUpdateNotice)return;
-const BASE='/panel/people-v1',POLL_MS=300000,SNOOZE_MS=3600000,RELEASES_URL=BASE+'/me/releases-ui';
+const BASE='/panel/people-v1',POLL_MS=300000,SNOOZE_MS=3600000,RELEASES_URL='/yenilikler';
 const mem={};
 const store={
  get(k){try{return localStorage.getItem(k)}catch(e){return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null}},

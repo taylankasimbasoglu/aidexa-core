@@ -31,11 +31,11 @@ def open_page(b,errors):
     ctx=b.new_context(viewport={'width':1440,'height':1000});p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     def handler(route):
         u=urlparse(route.request.url).path
-        if u==P+'/admin/ui':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'management.html').read_text())
+        if u=='/personel':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'management.html').read_text())
         name=u.rsplit('/',1)[-1]
         if u.startswith(P+'/ui/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
         route.fulfill(status=404,body='')
-    p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test'+P+'/admin/ui');return p
+    p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test'+'/personel');return p
 def steps(p):return p.locator('.cascade label').evaluate_all("ls=>ls.map(l=>l.querySelector('.fh-text')?l.querySelector('.fh-text').textContent.trim():l.firstChild.textContent.trim())")
 def opts(p,name):return p.locator('select[name=%s] option'%name).all_inner_texts()
 def unit(p):return p.locator('input[name=unit]').input_value()

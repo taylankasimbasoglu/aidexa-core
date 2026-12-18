@@ -14,6 +14,7 @@ from flask import (
 
 import envconfig
 import mfa_policy
+import page_paths
 from flask_session import Session
 from cachelib.file import FileSystemCache
 from authlib.integrations.base_client import MismatchingStateError
@@ -137,7 +138,7 @@ def security_headers(response):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "same-origin"
 
-    if not (request.path.startswith("/panel/people-v1/") and response.headers.get("Content-Security-Policy")):
+    if not (page_paths.people_path(request.path) and response.headers.get("Content-Security-Policy")):
         response.headers["Content-Security-Policy"] = APP_CSP
 
     return response

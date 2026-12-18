@@ -28,7 +28,7 @@ class Site:
         pages = {'/shell': ('<!doctype html><meta charset=utf-8><body><form id="f"><label>Ad<input id="name" value="Eski"></label><label>Not<textarea id="memo"></textarea></label><label>Tür<select id="kind"><option>A</option><option>B</option></select></label></form><input type="search" id="q"><div id="late"></div></body>', {})}
         if path in pages: return route.fulfill(status=200, content_type='text/html', body=pages[path][0])
         name = path.rsplit('/', 1)[-1]
-        if path in (P + '/me/releases-ui', P + '/admin/releases-ui'): return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': CSP}, body=(S / 'releases.html').read_text())
+        if path in ('/yenilikler', '/yenilikler/yonetim'): return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': CSP}, body=(S / 'releases.html').read_text())
         if path.startswith(P) and (S / name).is_file() and ('assets' in path or '/ui/' in path):
             return route.fulfill(status=200, content_type='text/css' if name.endswith('.css') else 'text/javascript', headers={'Content-Security-Policy': CSP}, body=(S / name).read_text())
         if path.endswith('/context'): return j({'csrf': 'csrf-test-token-123456'})
@@ -60,7 +60,7 @@ def test_notice_box(b):
     p.evaluate('()=>AidexaUpdateNotice.check()'); box = p.locator('.un-box'); box.wait_for()
     assert box.get_attribute('role') == 'status' and 'Yeni güncelleme yayınlandı' in box.inner_text(), box.inner_text()
     assert box.locator('li').count() == 3 and '+ 2 madde daha' in box.inner_text()
-    assert box.locator('a', has_text='Tümünü gör').get_attribute('href') == P + '/me/releases-ui'
+    assert box.locator('a', has_text='Tümünü gör').get_attribute('href') == '/yenilikler'
     names = [x.inner_text() for x in box.locator('button').all() if x.is_visible()]; assert names == ['Sonra', 'Şimdi yenile'], names
     pos = box.bounding_box(); assert pos['x'] + pos['width'] > 1440 - 40 and pos['y'] + pos['height'] > 900 - 40, pos  # sag alt
     assert p.evaluate('ev') == [1]; assert p.evaluate('document.querySelectorAll(".un-box").length') == 1
@@ -135,7 +135,7 @@ def test_polling_and_no_update_cases(b):
 
 
 def test_staff_page(b):
-    site = Site(); p, errors = new_page(b, site); p.goto(BASE + P + '/me/releases-ui'); p.wait_for_selector('#notes article')
+    site = Site(); p, errors = new_page(b, site); p.goto(BASE + '/yenilikler'); p.wait_for_selector('#notes article')
     cards = p.locator('#notes article'); assert cards.count() == 2
     assert cards.nth(0).locator('h2').inner_text() == 'Okunmamış not' and cards.nth(0).locator('.badge-new').count() == 1 and cards.nth(1).locator('.badge-new').count() == 0
     assert 'Sürüm 2a7075e' in cards.nth(0).inner_text() and cards.nth(0).locator('li .kind').all_inner_texts() == ['Yeni', 'Düzeltildi'] and cards.nth(0).locator('.mod').all_inner_texts() == ['Giyim Yardımı']
@@ -146,7 +146,7 @@ def test_staff_page(b):
 
 
 def test_admin_page(b):
-    site = Site(); p, errors = new_page(b, site); p.goto(BASE + P + '/admin/releases-ui'); p.wait_for_selector('#rows tr')
+    site = Site(); p, errors = new_page(b, site); p.goto(BASE + '/yenilikler/yonetim'); p.wait_for_selector('#rows tr')
     assert p.locator('nav.ui-crumb li').all_inner_texts() == ['AIDEXA Core', 'Yönetim', 'Yenilikler'], p.locator('nav.ui-crumb li').all_inner_texts()
     assert p.locator('nav.ui-crumb li a').nth(1).get_attribute('href') == '/admin' and p.locator('a.ui-back').get_attribute('href') == '/admin'
     rows = p.locator('#rows tr'); assert rows.count() == 3
@@ -197,14 +197,14 @@ def test_v10_menu_and_dot(b):
         personal = kw.get('personal', True)
         top = p.locator('#nav #navReleases'); assert top.count() == (1 if personal else 0), kw
         if personal:
-            assert top.get_attribute('data-go') == P + '/me/releases-ui' and 'Yenilikler' in top.inner_text()
+            assert top.get_attribute('data-go') == '/yenilikler' and 'Yenilikler' in top.inner_text()
             idx = p.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())'); assert idx.index('Yenilikler') == idx.index('Bildirimler') + 1, idx
             p.wait_for_selector('#navReleasesDot:not([hidden])', timeout=5000); assert p.locator('.un-box').count() == 1  # nokta ve bildirim kutusu
             p.get_by_role('button', name='Sonra').click()
             p.click('#toggle'); assert p.locator('#navReleasesDot').is_visible()  # daraltilmis menude de nokta gorunur
             p.click('#toggle')
-        adm = p.locator('#navBottom [data-go$="/admin/releases-ui"]'); assert adm.count() == (1 if admin_item else 0), kw
-        if admin_item: assert adm.get_attribute('data-go') == P + '/admin/releases-ui' and p.locator('#navBottom .navlabel').inner_text() == 'YÖNETİM'
+        adm = p.locator('#navBottom [data-go="/yenilikler/yonetim"]'); assert adm.count() == (1 if admin_item else 0), kw
+        if admin_item: assert adm.get_attribute('data-go') == '/yenilikler/yonetim' and p.locator('#navBottom .navlabel').inner_text() == 'YÖNETİM'
         assert errors == [], (kw, errors); p.close()
 
 
@@ -214,7 +214,7 @@ def test_v8_menu_and_dot(b):
     assert 'update-notice.js' in html and 'navReleasesDot' in html
     items = p.evaluate("h=>{const d=new DOMParser().parseFromString(h,'text/html');return [...d.querySelectorAll('#mainNav nav .navItem')].map(b=>[b.getAttribute('aria-label'),b.dataset.open||b.dataset.page])}", html)
     assert items == [['Benim Sayfam', 'personal'], ['Çalışma Sayfam', 'work'], ['Bildirimler', 'notifications'], ['Yenilikler', 'releases']], items
-    assert "location.assign('/panel/people-v1/me/releases-ui')" in js and "aidexa:release-status" in js
+    assert "location.assign('/yenilikler')" in js and "aidexa:release-status" in js
     p.goto(BASE + '/shell'); p.set_content(html)
     p.evaluate("()=>{window.dispatchEvent(new CustomEvent('aidexa:release-status',{detail:{unread:0}}))}")
     p.add_script_tag(content="window.addEventListener('aidexa:release-status',ev=>{const d=document.getElementById('navReleasesDot');if(d)d.hidden=!(Number(ev.detail?.unread)>0)});")

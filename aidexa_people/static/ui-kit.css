@@ -209,5 +209,5 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 .ui-card:hover{box-shadow:var(--ui-shadow-8)}
 /* Grafik paleti (KAR-023, Okabe-Ito, slot sırası 1-8). Koyu tema (night) aynı değerleri ve sırayı kullanır. */
 :root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}
-/* Koyu tema (night): yalnız yuva 1 ve 8 değişir; diğerleri açık temayla aynıdır (karar 795be769, 19.12.2026) */
-:root[data-theme="night"]{--ui-chart-1:#008bda;--ui-chart-8:#7187a4}
+/* Koyu tema (night): yalnız yuva 1, 6 ve 8 değişir; diğerleri açık temayla aynıdır (karar 795be769, 19.12.2026) */
+:root[data-theme="night"]{--ui-chart-1:#008bda;--ui-chart-6:#da6000;--ui-chart-8:#7187a4}

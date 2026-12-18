@@ -31,3 +31,39 @@ cp -a "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf
 rm /etc/nginx/snippets/aidexa-portal-kisa-adresler.conf
 nginx -t && systemctl reload nginx
 ```
+
+---
+
+# A-69 eki: alt menü adresleri (hazırlık; uygulama ayrı onay ister)
+
+`aidexa-portal-alt-menu.conf` 87 alt menü adresini 29 blokla ekler (uygulama başına bir blok). Mevcut hiçbir blok değişmez; listede olmayan alt adresler 404 kalır. Bu ek olmadan alt menü adresleri canlıda 404 verir.
+
+Canlıda değişen tek satır (`/etc/nginx/sites-enabled/aidexa-canli.conf`):
+
+```diff
+     include snippets/aidexa-portal-kisa-adresler.conf;
++    include snippets/aidexa-portal-alt-menu.conf;
+```
+
+Sıra: önce Nginx, sonra portal. Ters sırada menüden açılan alt ekranlar yenilenince 404 olur.
+
+```sh
+set -e
+# 1) Yedek
+Y=/opt/aidexa/yedek/nginx-alt-menu-$(date -u +%Y%m%dT%H%M%SZ); install -d -m 700 "$Y"
+cp -a /etc/nginx/sites-enabled/aidexa-canli.conf "$Y/"; echo "$Y"
+# 2) Uygulama
+install -m 644 deploy/nginx/aidexa-portal-alt-menu.conf /etc/nginx/snippets/
+sed -i '\#^ *include snippets/aidexa-portal-kisa-adresler.conf;#a\    include snippets/aidexa-portal-alt-menu.conf;' /etc/nginx/sites-enabled/aidexa-canli.conf
+diff "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf || true   # yalnız bir satır eklenmeli
+# 3) Denetim; hata verirse reload yapılmaz, geri dönüş uygulanır
+nginx -t && systemctl reload nginx
+```
+
+Geri dönüş (`$Y`: 1. adımın yazdırdığı yol). Portal güncellendiyse önce portal eski imaja alınır:
+
+```sh
+cp -a "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf
+rm /etc/nginx/snippets/aidexa-portal-alt-menu.conf
+nginx -t && systemctl reload nginx
+```

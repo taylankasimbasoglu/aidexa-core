@@ -1,8 +1,8 @@
 {
-"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px).",
+"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi.",
 "validator_blob": "e4c09b26a68b4d4d959d568659c148eefe505943",
 "source_commit": "c4197a4",
-"factory_blob": "ef939c0421a40c7a9c5d721b86cae5193484cfac",
+"factory_blob": "3c5787abfb9a20df847c86efa55869318ffabcdc",
 "vectors": [
 {
 "kind": "color",
@@ -71,21 +71,21 @@
 "scope": "v10",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "text-muted",
-"background": "page-bg"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184
+"ratio": 4.9562
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "text-muted",
+"background": "page-bg",
+"ratio": 4.5349
 },
 {
 "code": "BELOW_TARGET",
@@ -111,7 +111,7 @@
 "surface": "#ffffff",
 "border": "#dfe5ec",
 "text": "#243348",
-"text-muted": "#68768a",
+"text-muted": "#647184",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
@@ -137,15 +137,15 @@
 {
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184,
+"ratio": 4.9562,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 4.2259,
-"pass": false,
+"ratio": 4.5349,
+"pass": true,
 "meetsTarget": false
 },
 {
@@ -311,39 +311,39 @@
 "scope": "people-table",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "table-header-color",
-"background": "#f3f5f7"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
 "foreground": "table-header-color",
 "background": "#ffffff",
-"ratio": 4.6546
+"ratio": 4.9367
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "table-header-color",
+"background": "#f3f5f7",
+"ratio": 4.517
 }
 ],
 "colors": {
-"table-header-color": "#65768a"
+"table-header-color": "#617285"
 },
 "checks": [
 {
 "foreground": "table-header-color",
 "background": "#ffffff",
-"ratio": 4.6546,
+"ratio": 4.9367,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "table-header-color",
 "background": "#f3f5f7",
-"ratio": 4.2589,
-"pass": false,
+"ratio": 4.517,
+"pass": true,
 "meetsTarget": false
 }
 ]
@@ -354,15 +354,9 @@
 "scope": "portal-blue",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "#ffffff",
-"background": "accent-secondary"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
@@ -380,7 +374,13 @@
 "code": "BELOW_TARGET",
 "foreground": "#ffffff",
 "background": "accent",
-"ratio": 5.0252
+"ratio": 5.5083
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "#ffffff",
+"background": "accent-secondary",
+"ratio": 4.5011
 }
 ],
 "colors": {
@@ -390,8 +390,8 @@
 "sidebar-gradient-end": "#12365e",
 "text": "#102038",
 "text-muted": "#526781",
-"accent": "#086bdf",
-"accent-secondary": "#139bff",
+"accent": "#0865d3",
+"accent-secondary": "#0079d2",
 "border": "#bcd1e6",
 "focus": "#087bff"
 },
@@ -441,15 +441,15 @@
 {
 "foreground": "#ffffff",
 "background": "accent",
-"ratio": 5.0252,
+"ratio": 5.5083,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "#ffffff",
 "background": "accent-secondary",
-"ratio": 2.9329,
-"pass": false,
+"ratio": 4.5011,
+"pass": true,
 "meetsTarget": false
 }
 ]
@@ -460,15 +460,9 @@
 "scope": "portal-fluent-gray",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "#ffffff",
-"background": "accent-secondary"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
@@ -480,7 +474,13 @@
 "code": "BELOW_TARGET",
 "foreground": "#ffffff",
 "background": "accent",
-"ratio": 4.7775
+"ratio": 5.6674
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "#ffffff",
+"background": "accent-secondary",
+"ratio": 4.5455
 }
 ],
 "colors": {
@@ -490,8 +490,8 @@
 "sidebar-gradient-end": "#354557",
 "text": "#111827",
 "text-muted": "#4c5663",
-"accent": "#006ee8",
-"accent-secondary": "#1597ff",
+"accent": "#0063d1",
+"accent-secondary": "#0077d7",
 "border": "#d0d9e3",
 "focus": "#087bff"
 },
@@ -541,15 +541,15 @@
 {
 "foreground": "#ffffff",
 "background": "accent",
-"ratio": 4.7775,
+"ratio": 5.6674,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "#ffffff",
 "background": "accent-secondary",
-"ratio": 3.0424,
-"pass": false,
+"ratio": 4.5455,
+"pass": true,
 "meetsTarget": false
 }
 ]
@@ -560,21 +560,21 @@
 "scope": "portal-night",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "#ffffff",
-"background": "accent-secondary"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
 "foreground": "#ffffff",
 "background": "accent",
 "ratio": 4.5335
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "#ffffff",
+"background": "accent-secondary",
+"ratio": 4.5264
 }
 ],
 "colors": {
@@ -585,7 +585,7 @@
 "text": "#f0f6ff",
 "text-muted": "#b3c5da",
 "accent": "#1876d9",
-"accent-secondary": "#41b8ff",
+"accent-secondary": "#007bc5",
 "border": "#355774",
 "focus": "#087bff"
 },
@@ -642,8 +642,8 @@
 {
 "foreground": "#ffffff",
 "background": "accent-secondary",
-"ratio": 2.2047,
-"pass": false,
+"ratio": 4.5264,
+"pass": true,
 "meetsTarget": false
 }
 ]
@@ -654,15 +654,9 @@
 "scope": "portal-violet",
 "overrides": {},
 "expected": {
-"ok": false,
+"ok": true,
 "eligibleForPublish": false,
-"errors": [
-{
-"code": "LOW_CONTRAST",
-"foreground": "#ffffff",
-"background": "accent-secondary"
-}
-],
+"errors": [],
 "warnings": [
 {
 "code": "BELOW_TARGET",
@@ -681,6 +675,12 @@
 "foreground": "#ffffff",
 "background": "accent",
 "ratio": 6.5917
+},
+{
+"code": "BELOW_TARGET",
+"foreground": "#ffffff",
+"background": "accent-secondary",
+"ratio": 4.5349
 }
 ],
 "colors": {
@@ -691,7 +691,7 @@
 "text": "#211c3c",
 "text-muted": "#625c78",
 "accent": "#6743c5",
-"accent-secondary": "#9770ed",
+"accent-secondary": "#8659ea",
 "border": "#d4caee",
 "focus": "#087bff"
 },
@@ -748,8 +748,8 @@
 {
 "foreground": "#ffffff",
 "background": "accent-secondary",
-"ratio": 3.5858,
-"pass": false,
+"ratio": 4.5349,
+"pass": true,
 "meetsTarget": false
 }
 ]
@@ -1974,13 +1974,13 @@
 "code": "BELOW_TARGET",
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184
+"ratio": 4.9562
 },
 {
 "code": "BELOW_TARGET",
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 4.6184
+"ratio": 4.9562
 },
 {
 "code": "BELOW_TARGET",
@@ -2006,7 +2006,7 @@
 "surface": "#ffffff",
 "border": "#dfe5ec",
 "text": "#767676",
-"text-muted": "#68768a",
+"text-muted": "#647184",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
@@ -2032,14 +2032,14 @@
 {
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184,
+"ratio": 4.9562,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 4.6184,
+"ratio": 4.9562,
 "pass": true,
 "meetsTarget": false
 },
@@ -2102,13 +2102,13 @@
 "code": "BELOW_TARGET",
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184
+"ratio": 4.9562
 },
 {
 "code": "BELOW_TARGET",
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 4.6184
+"ratio": 4.9562
 },
 {
 "code": "BELOW_TARGET",
@@ -2134,7 +2134,7 @@
 "surface": "#ffffff",
 "border": "#dfe5ec",
 "text": "#777777",
-"text-muted": "#68768a",
+"text-muted": "#647184",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
@@ -2160,14 +2160,14 @@
 {
 "foreground": "text-muted",
 "background": "surface",
-"ratio": 4.6184,
+"ratio": 4.9562,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 4.6184,
+"ratio": 4.9562,
 "pass": true,
 "meetsTarget": false
 },

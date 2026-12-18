@@ -55,13 +55,13 @@ function drawRows(){
   for(const v of [n.app_version,n.title]){const c=e('td',v);tr.append(c)}
   tr.append(td,e('td',String(n.items.length)));
   const ac=e('td','','col-actions'),box=e('div','','actions');
-  const add=(label,fn,cls)=>{const b=e('button',label);b.type='button';if(cls)b.className=cls;b.onclick=fn;box.append(b);return b};
+  const add=(label,fn,ui)=>{const b=e('button',label);b.type='button';if(ui)b.dataset.ui=ui;b.onclick=fn;box.append(b);return b};
   add('Düzenle',()=>openEditor(n));
   if(n.effective_status!=='published'){
-   add('Şimdi yayınla',()=>askPublishNow(n));
-   add('Sonra yayınla',()=>askSchedule(n));
-   if(n.status==='scheduled')add('Zamanlamayı iptal et',()=>run(()=>req(root+'/admin/releases/'+n.id+'/publish','POST',{mode:'draft',version:n.version}),'Zamanlama iptal edildi; not taslak.'));
-   if(n.status==='draft')add('Sil',()=>askDelete(n));
+   add('Şimdi yayınla',()=>askPublishNow(n),'send');
+   add('Sonra yayınla',()=>askSchedule(n),'schedule');
+   if(n.status==='scheduled')add('Zamanlamayı iptal et',()=>run(()=>req(root+'/admin/releases/'+n.id+'/publish','POST',{mode:'draft',version:n.version}),'Zamanlama iptal edildi; not taslak.'),'cancel');
+   if(n.status==='draft')add('Sil',()=>askDelete(n),'delete');
   }
   ac.append(box);tr.append(ac);body.append(tr);
  }
@@ -86,7 +86,7 @@ function itemRow(it){
  for(const o of meta.modules){let g=o.group?seen.get(o.group):null;if(o.group&&!g){g=e('optgroup');g.label=o.group;seen.set(o.group,g);mod.append(g)}(g||mod).append(new Option(o.title,o.key))}
  mod.value=it.module||'genel';
  const txt=e('textarea');txt.name='text';txt.maxLength=500;txt.required=true;txt.value=it.text||'';
- const rm=e('button','Kaldır');rm.type='button';rm.onclick=()=>{if(document.querySelectorAll('#editor [data-row]').length>1)row.remove();else notice('En az bir madde gerekli.')};
+ const rm=e('button','Kaldır');rm.dataset.ui='delete';rm.type='button';rm.onclick=()=>{if(document.querySelectorAll('#editor [data-row]').length>1)row.remove();else notice('En az bir madde gerekli.')};
  row.append(labelled('Tür',kind),labelled('Modül',mod),labelled('Açıklama',txt),rm);return row;
 }
 function openEditor(n){
@@ -96,14 +96,14 @@ function openEditor(n){
  f.append(e('h2',n?'Notu düzenle':'Yeni not'));
  const form=e('form');
  const ver=input('appVersion','text',n?n.app_version:meta.running,true);ver.maxLength=64;
- const useRun=e('button','Çalışan sürümü kullan');useRun.type='button';useRun.disabled=!meta.running;useRun.onclick=()=>{ver.value=meta.running};
+ const useRun=e('button','Çalışan sürümü kullan');useRun.dataset.ui='refresh';useRun.type='button';useRun.disabled=!meta.running;useRun.onclick=()=>{ver.value=meta.running};
  const line=e('div','','inline');line.append(labelled('Sürüm',ver),useRun);
  const title=input('title','text',n?n.title:'',true);title.maxLength=200;
  const list=e('div');list.id='itemList';
  for(const it of (n?n.items:[{}]))list.append(itemRow(it));
  const addb=e('button','Madde ekle');addb.type='button';addb.dataset.ui='add';addb.onclick=()=>list.append(itemRow({}));
- const save=e('button','Kaydet');save.type='submit';save.className='primary';
- const cancel=e('button','Vazgeç');cancel.type='button';cancel.onclick=closePanels;
+ const save=e('button','Kaydet');save.dataset.ui='save';save.type='submit';save.className='primary';
+ const cancel=e('button','Vazgeç');cancel.dataset.ui='cancel';cancel.type='button';cancel.onclick=closePanels;
  const acts=e('div','','formactions');acts.append(save,cancel);
  form.append(line,labelled('Başlık',title),e('h3','Maddeler'),list,addb,acts);
  form.onsubmit=ev=>{ev.preventDefault();
@@ -112,11 +112,11 @@ function openEditor(n){
  };
  f.append(form);ver.focus();
 }
-function confirmPanel(title,text,okLabel,fn,extra){
+function confirmPanel(title,text,okLabel,fn,extra,ui='send'){
  closePanels();const p=$('panel');p.hidden=false;p.append(e('h2',title),e('p',text));
  if(extra)p.append(extra);
- const ok=e('button',okLabel);ok.type='button';ok.className='primary';ok.onclick=()=>fn(ok);
- const no=e('button','Vazgeç');no.type='button';no.onclick=closePanels;
+ const ok=e('button',okLabel);ok.dataset.ui=ui;ok.type='button';ok.className='primary';ok.onclick=()=>fn(ok);
+ const no=e('button','Vazgeç');no.dataset.ui='cancel';no.type='button';no.onclick=closePanels;
  const a=e('div','','formactions');a.append(ok,no);p.append(a);ok.focus();
 }
 function askPublishNow(n){
@@ -130,10 +130,10 @@ function askSchedule(n){
   if(!at.value){notice('Yayın zamanı seçin.');return}
   const t=new Date(at.value);if(Number.isNaN(t.getTime())||t.getTime()<=Date.now()){notice('Yayın zamanı gelecekte olmalı.');return}
   run(()=>req(root+'/admin/releases/'+n.id+'/publish','POST',{mode:'schedule',at:t.toISOString(),version:n.version}),'Yayın zamanlandı.');
- },l);
+ },l,'schedule');
 }
 function askDelete(n){
- confirmPanel('Taslağı sil','“'+n.title+'” taslağı kalıcı olarak silinecek.','Sil',()=>run(()=>req(root+'/admin/releases/'+n.id,'DELETE',{version:n.version}),'Taslak silindi.'));
+ confirmPanel('Taslağı sil','“'+n.title+'” taslağı kalıcı olarak silinecek.','Sil',()=>run(()=>req(root+'/admin/releases/'+n.id,'DELETE',{version:n.version}),'Taslak silindi.'),null,'delete');
 }
 async function startAdmin(){
  $('adminView').hidden=false;$('pageTitle').textContent='Yenilikler yönetimi';$('scope').textContent='Sürüm notlarını hazırlayın, yayınlayın veya zamanlayın.';

@@ -48,7 +48,7 @@ def main():
         v=p.evaluate("['--ui-blue','--ui-blue-hover','--ui-line','--ui-text','--ui-focus','--ui-on-blue','--ui-surface','--ui-surface-hover','--ui-line-strong','--ui-muted','--ui-danger','--ui-danger-line','--ui-danger-bg','--ui-blue-pressed','--ui-radius-control'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim())")
         assert v==['#315f97','#29507f','#cbd4de','#34475d','#3c6da8','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3','#23446d','8px'],v
         # ---- mevcut A-31 davranisi korunur; data-ui olmayan dugme etkilenmez ----
-        assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(62, 111, 169)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
+        assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(49, 95, 151)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
         assert 'btn-edit' in p.locator('#legacyEdit').get_attribute('class') and css('#legacyEdit','backgroundColor')=='rgb(255, 255, 255)' and css('#legacyEdit','borderTopColor')=='rgb(203, 212, 222)'
         assert p.locator('#plain').get_attribute('class') is None and p.locator('#plain svg').count()==0
         assert p.locator('#submit').get_attribute('class') is None   # "Kaydet" metni tek basina dugmeyi donusturmez (yalniz data-ui ile)
@@ -58,9 +58,9 @@ def main():
         assert bar.locator('button:visible svg.ui-ico[aria-hidden=true]').count()==11
         assert 'btn-secondary' in p.locator('#marked').get_attribute('class') and p.locator('#marked svg.ui-ico').count()==1
         save=bar.get_by_role('button',name='Kaydet',exact=True);delete=bar.get_by_role('button',name='Sil',exact=True)
-        assert css('#bar [data-ui=save]','backgroundColor')=='rgb(62, 111, 169)' and css('#bar [data-ui=save]','color')=='rgb(255, 255, 255)'
+        assert css('#bar [data-ui=save]','backgroundColor')=='rgb(49, 95, 151)' and css('#bar [data-ui=save]','color')=='rgb(255, 255, 255)'
         assert css('#bar [data-ui=delete]','color')=='rgb(155, 67, 85)' and css('#bar [data-ui=delete]','borderTopColor')=='rgb(227, 185, 194)'
-        assert css('#bar [data-ui=cancel]','backgroundColor')=='rgb(255, 255, 255)' and css('#bar [data-ui=cancel] svg','color')=='rgb(62, 111, 169)'
+        assert css('#bar [data-ui=cancel]','backgroundColor')=='rgb(255, 255, 255)' and css('#bar [data-ui=cancel] svg','color')=='rgb(49, 95, 151)'
         # ---- cift gonderim korumasi ----
         save.click();p.wait_for_function("log.includes('save')")
         assert save.get_attribute('aria-busy')=='true' and save.is_disabled()

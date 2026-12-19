@@ -586,14 +586,14 @@
     },
     "ui-kit": {
       "button-primary": {
-        "value": "#3e6fa9",
+        "value": "#315f97",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
         "property": "--ui-blue",
         "occurrence": 1
       },
       "button-primary-hover": {
-        "value": "#345d8f",
+        "value": "#29507f",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
         "property": "--ui-blue-hover",

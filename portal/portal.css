@@ -25,7 +25,7 @@ header {
   letter-spacing:4px;
   color:#087c65;
 }
-.brand small {display:block;color:#647e76}
+.brand small {display:block;color:#637c74}
 .logo {width:48px;color:#087c65}
 main {
   width:min(1440px,92%);
@@ -52,7 +52,7 @@ main {
   margin-top:20px;
 }
 h1 {font-size:clamp(26px,4vw,38px);margin:15px 0}
-p {color:#657c74;line-height:1.7}
+p {color:#5e736c;line-height:1.7}
 .primary,button {
   border:0;
   border-radius:12px;
@@ -65,7 +65,7 @@ p {color:#657c74;line-height:1.7}
   cursor:pointer;
 }
 .primary {display:block;margin:26px 0}
-.login small {color:#657c74}
+.login small {color:#5e736c}
 .intro {
   display:flex;
   justify-content:space-between;
@@ -133,8 +133,8 @@ h2 {font-size:18px;line-height:1.5}
 .status {
   display:inline-block;
   margin-top:14px;
-  color:#806324;
-  background:#fff5dd;
+  color:var(--aidx-warning-text,#8a5d13);
+  background:var(--aidx-warning-bg,#f3ecdd);
   padding:6px 10px;
   border-radius:7px;
   font-size:11px;
@@ -146,7 +146,7 @@ footer {
   font-size:12px;
 }
 a:focus-visible,button:focus-visible,summary:focus-visible {
-  outline:3px solid #0cb387;
+  outline:3px solid #0b9f78;
   outline-offset:5px;
 }
 @media(max-width:600px) {
@@ -156,3 +156,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible {
 }
 
 .brand .logo {width:64px;height:64px;object-fit:contain;flex-shrink:0;}
+/* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir. */
+:root {
+  --aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;
+  --aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;
+  --aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;
+  --aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1;
+}

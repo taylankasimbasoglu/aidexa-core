@@ -586,14 +586,14 @@
     },
     "ui-kit": {
       "button-primary": {
-        "value": "#3e6fa9",
+        "value": "#315f97",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
         "property": "--ui-blue",
         "occurrence": 1
       },
       "button-primary-hover": {
-        "value": "#345d8f",
+        "value": "#29507f",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
         "property": "--ui-blue-hover",
@@ -732,6 +732,27 @@
         "source": "portal/portal.css",
         "selector": ".primary,button",
         "property": "border-radius",
+        "occurrence": 1
+      },
+      "brand-subtext": {
+        "value": "#637c74",
+        "source": "portal/portal.css",
+        "selector": ".brand small",
+        "property": "color",
+        "occurrence": 1
+      },
+      "text-muted": {
+        "value": "#5e736c",
+        "source": "portal/portal.css",
+        "selector": "p, .login small",
+        "property": "color",
+        "occurrence": 1
+      },
+      "focus": {
+        "value": "#0b9f78",
+        "source": "portal/portal.css",
+        "selector": "a:focus-visible,button:focus-visible,summary:focus-visible",
+        "property": "outline",
         "occurrence": 1
       }
     },
@@ -964,6 +985,92 @@
         "source": "aidexa_people/static/update-notice.css",
         "selector": ".un-box .un-primary:hover:not(:disabled)",
         "property": "border-color",
+        "occurrence": 1
+      }
+    },
+    "status": {
+      "success-text": {
+        "value": "#2c6a43",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-success-text",
+        "occurrence": 1
+      },
+      "success-bg": {
+        "value": "#e6f2ea",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-success-bg",
+        "occurrence": 1
+      },
+      "success-border": {
+        "value": "#c6e0d2",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-success-border",
+        "occurrence": 1
+      },
+      "warning-text": {
+        "value": "#8a5d13",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-warning-text",
+        "occurrence": 1
+      },
+      "warning-bg": {
+        "value": "#f3ecdd",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-warning-bg",
+        "occurrence": 1
+      },
+      "warning-border": {
+        "value": "#f1dfbd",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-warning-border",
+        "occurrence": 1
+      },
+      "error-text": {
+        "value": "#9b4355",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-error-text",
+        "occurrence": 1
+      },
+      "error-bg": {
+        "value": "#fbf1f3",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-error-bg",
+        "occurrence": 1
+      },
+      "error-border": {
+        "value": "#e3b9c2",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-error-border",
+        "occurrence": 1
+      },
+      "info-text": {
+        "value": "#315b8b",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-info-text",
+        "occurrence": 1
+      },
+      "info-bg": {
+        "value": "#e9eff7",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-info-bg",
+        "occurrence": 1
+      },
+      "info-border": {
+        "value": "#c8dbf1",
+        "source": "aidexa_people/static/ui-kit.css",
+        "selector": ":root",
+        "property": "--aidx-info-border",
         "occurrence": 1
       }
     }

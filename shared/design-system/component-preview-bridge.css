@@ -1,7 +1,7 @@
 /* DS-02: opt-in synthetic preview only. Load after existing CSS and factory tokens. */
 [data-aidx-token-scope="ui-kit"][data-aidx-preview="ui-kit"] {
-  --ui-blue: var(--aidx-button-primary, #3e6fa9);
-  --ui-blue-hover: var(--aidx-button-primary-hover, #345d8f);
+  --ui-blue: var(--aidx-button-primary, #315f97);
+  --ui-blue-hover: var(--aidx-button-primary-hover, #29507f);
   --ui-line: var(--aidx-border, #cbd4de);
   --ui-text: var(--aidx-text, #34475d);
   --ui-focus: var(--aidx-focus, #3c6da8);

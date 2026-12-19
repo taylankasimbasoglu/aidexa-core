@@ -1,0 +1,49 @@
+"""A-69 eki: modul alt menu adresleri gercek tarayicida (gercek portal.js; HTTP/Keycloak/DB sentetik)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portal_v10_fixture as fx  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+
+APPS = [a for g in fx.CATALOG for a in g['apps']]
+
+
+def main():
+    ctx = fx.make_context([a['slug'] for a in APPS])
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
+        bc = b.new_context(viewport={'width': 1440, 'height': 900}); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
+        p = bc.new_page(); errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+
+        def shows(app, i, path):
+            p.wait_for_function('u=>location.pathname===u', arg=path)
+            p.wait_for_function('t=>document.querySelector(".tab.active")?.textContent===t', arg=app['workspace']['sections'][i]['title'])
+            assert p.url == fx.BASE + path, p.url
+            assert p.locator('#nav .subnav .active').inner_text() == app['workspace']['sections'][i]['title']
+
+        for app in APPS:
+            secs = app['workspace']['sections']; url = lambda i: '/%s/%s' % (app['id'], secs[i]['path'])
+            last = len(secs) - 1
+            p.goto(fx.BASE + url(last)); shows(app, last, url(last))                    # dogrudan acilis
+            p.reload(); shows(app, last, url(last))                                      # yenileme
+            p.locator('.tab').nth(0).click(); shows(app, 0, url(0))                      # sekme
+            p.locator('#nav .subnav .appbutton').nth(1).click(); shows(app, 1, url(1))   # sol menu
+            p.go_back(); shows(app, 0, url(0)); p.go_back(); shows(app, last, url(last))  # geri
+            p.go_forward(); shows(app, 0, url(0))                                        # ileri
+            p.goto('about:blank'); p.goto(fx.BASE + '/%s#s%d' % (app['id'], last)); shows(app, last, url(last))  # eski yer imi
+            p.goto('about:blank'); p.goto(fx.BASE + '/' + app['id']); shows(app, 0, '/' + app['id'])  # kok adres ayni kalir
+
+        app = APPS[0]; first = '/%s/%s' % (app['id'], app['workspace']['sections'][0]['path'])
+        p.goto('about:blank'); p.goto(fx.BASE + '/' + app['id'] + '#s99'); shows(app, 0, first)   # gecersiz eski numara ilk alt menuye gider
+        p.evaluate("location.hash='#s1'"); shows(app, 1, '/%s/%s' % (app['id'], app['workspace']['sections'][1]['path']))
+        # Geri tusu acik pencereyi kapatir, alt ekran degisir.
+        p.click('[data-action="columns"]'); p.wait_for_selector('#detailModal.show'); p.wait_for_timeout(500)
+        p.go_back(); p.wait_for_selector('#detailModal', state='hidden')
+        assert not errors, errors
+        b.close()
+    print('alt menu adresleri:', len(APPS), 'uygulama tamam')
+
+
+if __name__ == '__main__':
+    main()

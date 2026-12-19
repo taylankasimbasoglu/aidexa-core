@@ -74,11 +74,11 @@ def main():
         # ---- A-31: dugmeler ----
         add=p.get_by_role('button',name='Yeni birim',exact=True);assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
         st=add.evaluate("e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.color,c.whiteSpace,c.transitionDuration]}")
-        assert st[0]=='rgb(62, 111, 169)' and st[1]=='rgb(62, 111, 169)' and st[2]=='rgb(255, 255, 255)' and st[3]=='nowrap' and st[4].startswith('0.15s'),st
-        add.hover();p.wait_for_timeout(250);assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(52, 93, 143)'
+        assert st[0]=='rgb(49, 95, 151)' and st[1]=='rgb(49, 95, 151)' and st[2]=='rgb(255, 255, 255)' and st[3]=='nowrap' and st[4].startswith('0.15s'),st
+        add.hover();p.wait_for_timeout(250);assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(41, 80, 127)'
         ed=p.locator('table').first.get_by_role('button',name='Düzenle').first;assert 'btn-edit' in ed.get_attribute('class') and ed.locator('svg.ui-ico').count()==1
         st=ed.evaluate("e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.color,c.whiteSpace,getComputedStyle(e.querySelector('svg')).color]}")
-        assert st==['rgb(255, 255, 255)','rgb(203, 212, 222)','rgb(52, 71, 93)','nowrap','rgb(62, 111, 169)'],st
+        assert st==['rgb(255, 255, 255)','rgb(203, 212, 222)','rgb(52, 71, 93)','nowrap','rgb(49, 95, 151)'],st
         ed.hover();p.wait_for_timeout(250);assert ed.evaluate("e=>[getComputedStyle(e).backgroundColor,getComputedStyle(e).borderTopColor]")==['rgb(240, 245, 252)','rgb(122, 154, 194)']
         # metin sarilmaz: tek satir yuksekligi, sutun dar ekranda da yeterince genis
         for width in (1440,700):

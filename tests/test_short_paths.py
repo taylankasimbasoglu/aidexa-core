@@ -39,13 +39,23 @@ def probe(paths):
     if r.returncode: raise AssertionError(r.stderr[-1500:])
     return json.loads(r.stdout.strip().splitlines()[-1])
 
+CATALOG = json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))
+APPS = [a for g in CATALOG for a in g['apps']]
+SECTIONS = ['/%s/%s' % (a['id'], s['path']) for a in APPS for s in a['workspace']['sections']]
+
+
+def short(title):
+    """A-69 eki kurali: kucuk harf, Turkce karaktersiz, kelimeler tireli."""
+    text = title.replace('İ', 'i').replace('I', 'ı').lower().translate(str.maketrans('çğıöşüâîû', 'cgiosuaiu'))
+    return re.sub(r'[^a-z0-9]+', '-', text).strip('-')
+
 
 @unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
 class FullPortalTests(unittest.TestCase):
     """Gercek wsgi_secure uygulamasi: oturumsuz istekler."""
     @classmethod
     def setUpClass(cls):
-        cls.out = probe(list(MOVED) + sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim', '/personel/yok', '/benim-sayfam/yok', P + '/me'])
+        cls.out = probe(list(MOVED) + sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim', '/personel/yok', '/benim-sayfam/yok', P + '/me'] + SECTIONS + ['/isg/yok', '/isg/risk-degerlendirme/yok', '/proje-studyosu/%C3%96neriler'])
 
     def test_old_addresses_redirect_permanently_without_store(self):
         for old, new in MOVED.items():
@@ -54,7 +64,7 @@ class FullPortalTests(unittest.TestCase):
             self.assertIn('no-store', cache, old)
 
     def test_new_pages_require_login_and_carry_security_headers(self):
-        for path in sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim'] + ['/' + g for g in self.out['groups']]:
+        for path in sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim'] + ['/' + g for g in self.out['groups']] + SECTIONS:
             code, loc, cache, nosniff, csp = self.out['r'][path]
             self.assertEqual((code, loc), (302, '/giris'), path)
             self.assertIn('no-store', cache, path); self.assertEqual(nosniff, 'nosniff', path); self.assertTrue(csp, path)
@@ -62,6 +72,8 @@ class FullPortalTests(unittest.TestCase):
     def test_unknown_subpages_are_404_and_api_is_unchanged(self):
         self.assertEqual(self.out['r']['/personel/yok'][0], 404); self.assertEqual(self.out['r']['/benim-sayfam/yok'][0], 404)
         self.assertEqual(self.out['r'][P + '/me'][0], 401)
+        for path in ('/isg/yok', '/isg/risk-degerlendirme/yok', '/proje-studyosu/%C3%96neriler'):
+            self.assertEqual(self.out['r'][path][0], 404, path)
 
 
 class SourceTests(unittest.TestCase):
@@ -76,6 +88,29 @@ class SourceTests(unittest.TestCase):
         groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))}
         got = re.findall(r'^location = (\S+) \{$', conf, re.M)
         self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel'}))
+
+    def test_section_paths_follow_the_approved_rule(self):
+        self.assertEqual(len(SECTIONS), 87); self.assertEqual(len(set(SECTIONS)), 87)
+        for a in APPS:
+            for s in a['workspace']['sections']:
+                self.assertEqual(s['path'], short(s['title']), a['id']); self.assertRegex(s['path'], r'^[a-z0-9]+(-[a-z0-9]+)*$')
+        # Kullanicinin karar metnindeki ornekler.
+        self.assertLessEqual({'/proje-studyosu/oneriler', '/proje-studyosu/projeler', '/proje-studyosu/sablonlar'}, set(SECTIONS))
+
+    def test_nginx_section_addition_matches_catalog(self):
+        conf = (ROOT / 'deploy/nginx/aidexa-portal-alt-menu.conf').read_text(encoding='utf-8')
+        rules = re.findall(r'^location ~ (\S+) \{$', conf, re.M)
+        self.assertEqual(len(rules), len(APPS)); self.assertEqual(conf.count('location '), len(APPS))
+        for path in SECTIONS: self.assertEqual(sum(bool(re.search(r, path)) for r in rules), 1, path)
+        for path in ('/isg', '/isg/', '/isg/yok', '/isg/kontroller/x', '/x/isg/kontroller', '/panel/people-v1/me'):
+            self.assertFalse(any(re.search(r, path) for r in rules), path)
+        listed = sum(len(re.search(r'\(\?:(.*)\)', r).group(1).split('|')) for r in rules)
+        self.assertEqual(listed, len(SECTIONS))
+
+    def test_address_table_lists_every_section(self):
+        table = (ROOT / 'docs/design-system/alt-menu-adresleri.md').read_text(encoding='utf-8')
+        want = ['| %s | %s | `/%s#s%d` | `/%s/%s` |' % (a['short'], s['title'], a['id'], i, a['id'], s['path']) for a in APPS for i, s in enumerate(a['workspace']['sections'])]
+        self.assertEqual([l for l in table.splitlines() if '#s' in l and l.startswith('| ')], want)
 
     def test_names_do_not_collide_with_modules_or_apps(self):
         catalog = json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))

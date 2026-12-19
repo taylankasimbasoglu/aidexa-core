@@ -9,7 +9,7 @@ function card(title){const d=el('article',null,{class:'card'});d.append(el('h2',
 function field(f,key,label,value='',type='text',options){const l=el('label',label);let i=el(options?'select':'input',null,{name:key,...(options?{}:{type})});if(options)for(const [v,t] of options)i.append(el('option',t,{value:v}));if(type==='checkbox')i.checked=!!value;else i.value=value??'';l.append(i);f.append(l);return i}
 const val=(f,k)=>f.elements.namedItem(k).value;const check=(f,k)=>f.elements.namedItem(k).checked;
 function form(parent,fn){const f=el('form',null);parent.append(f);f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button[type=submit]');b.disabled=true;try{await fn(f);tell('Kayıt sunucuda güncellendi.');await load()}catch(e){tell(e.message,true)}finally{b.disabled=false}};return f}
-const SAVE_ICON='<svg viewBox="0 0 24 24" class="ui-ico" aria-hidden="true" focusable="false"><path d="M5 3h11l3 3v15H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 3v6h8V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+const SAVE_ICON=window.AIDX_ICONS.icon('save').replace('<svg ','<svg class="ui-ico" ');
 function save(f,label='Kaydet'){const b=el('button',null,{type:'submit',class:'primary'});b.innerHTML=SAVE_ICON;b.append(document.createTextNode(label));f.append(b)}
 // A-56: tehlike sınıfı ve araç kullanımı
 const HAZARD={az_tehlikeli:'Az tehlikeli',tehlikeli:'Tehlikeli'};
@@ -105,8 +105,8 @@ function unitEditor(u=null){view.lastElementChild?.remove();const c=card(u?'Biri
  field(f,'hazard','Tehlike sınıfı',u?.hazard_class||'','text',[['','Atanmadı'],['az_tehlikeli','Az tehlikeli'],['tehlikeli','Tehlikeli']]);
  field(f,'active','Aktif',u?.active??true,'checkbox');save(f)}
 function typeEditor(t=null){view.lastElementChild?.remove();const c=card(t?'Birim türünü düzenle':'Yeni birim türü');c.append(el('p','Tür kodu oluşturulduktan sonra değiştirilemez. Pasif türler yeni birimlere atanamaz; mevcut atamalar korunur.',{class:'muted'}));const f=form(c,f=>api('/admin/unit-types/'+(t?.id||crypto.randomUUID()),'PUT',{code:val(f,'code'),name:val(f,'name'),defaultManagerTitle:val(f,'title'),sortOrder:Number(val(f,'order')),active:check(f,'active'),version:t?.version??null}));f.dataset.helpForm='unit-type';const code=field(f,'code','Tür kodu',t?.code);code.required=true;code.maxLength=40;code.pattern='[A-Z0-9_]+';code.readOnly=!!t;field(f,'name','Tür adı',t?.name).required=true;field(f,'title','Varsayılan yönetici görevi',t?.default_manager_title).required=true;const o=field(f,'order','Sıra',t?.sort_order??((unitTypes.at(-1)?.sort_order??0)+10),'number');o.min='0';o.max='9999';o.required=true;field(f,'active','Aktif',t?.active??true,'checkbox');save(f)}
-const ORG_CHEVRON='<svg viewBox="0 0 24 24" class="org-chev" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const ORG_TOGGLE='<svg viewBox="0 0 24 24" class="ui-ico" aria-hidden="true" focusable="false"><path d="M7 15l5 5 5-5M7 9l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ORG_CHEVRON=window.AIDX_ICONS.icon('org-chevron').replace('<svg ','<svg class="org-chev" ');
+const ORG_TOGGLE=window.AIDX_ICONS.icon('org-toggle').replace('<svg ','<svg class="ui-ico" ');
 const orgKids=u=>units.filter(x=>(x.parent_id||null)===u.id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||a.code.localeCompare(b.code,'tr',{numeric:true}));
 const orgSize=u=>orgKids(u).reduce((n,k)=>n+1+orgSize(k),0);
 const orgInitials=n=>{const w=String(n).trim().split(/\s+/);return ((w[0]||'')[0]||'').toLocaleUpperCase('tr')+(w.length>1?(w[w.length-1][0]||'').toLocaleUpperCase('tr'):'')};

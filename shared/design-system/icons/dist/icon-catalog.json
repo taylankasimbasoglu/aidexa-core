@@ -1,9 +1,9 @@
 {
- "version": "ds04-d86ba2d2fc4b",
+ "version": "ds04-260c26fb5ce5",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 43,
+  "ui": 46,
   "ui_aliases": 19,
   "art": 73,
   "art_unique": 42,
@@ -534,7 +534,10 @@
   "award",
   "briefcase",
   "edit",
+  "org-chevron",
+  "org-toggle",
   "refresh",
+  "save",
   "sort"
  ],
  "dynamic_call_sites": [
@@ -1055,6 +1058,24 @@
    ]
   },
   {
+   "id": "ui/org-chevron",
+   "set": "ui",
+   "key": "org-chevron",
+   "symbol": "aidx-ui-org-chevron",
+   "source": "shared/design-system/icons/src/ui/org-chevron.svg",
+   "sha256": "788572bdf972ffdee2347370b939c6728a4c79cab7b0d1c8b623ad0bf8586c04",
+   "usages": []
+  },
+  {
+   "id": "ui/org-toggle",
+   "set": "ui",
+   "key": "org-toggle",
+   "symbol": "aidx-ui-org-toggle",
+   "source": "shared/design-system/icons/src/ui/org-toggle.svg",
+   "sha256": "37a92360192b3c5f7d05045d5d97a97bf41be861049fee50231a0485335b8f3a",
+   "usages": []
+  },
+  {
    "id": "ui/plus",
    "set": "ui",
    "key": "plus",
@@ -1075,6 +1096,15 @@
    "symbol": "aidx-ui-refresh",
    "source": "shared/design-system/icons/src/ui/refresh.svg",
    "sha256": "846e8cc0fdf4f6067590a3a166252b567e87e48d0f96886db915578fe8e8417c",
+   "usages": []
+  },
+  {
+   "id": "ui/save",
+   "set": "ui",
+   "key": "save",
+   "symbol": "aidx-ui-save",
+   "source": "shared/design-system/icons/src/ui/save.svg",
+   "sha256": "708208a3138ecc4952e5d755c83738f434e24e2aaabdb46f7d777dccf6d12ad0",
    "usages": []
   },
   {

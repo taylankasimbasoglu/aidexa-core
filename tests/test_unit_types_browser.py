@@ -18,6 +18,7 @@ def page(b,hash=''):
     p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK)
     if hash:p.evaluate("h=>{history.replaceState(null,'',h)}",hash)
     p.add_script_tag(content=(s/'ui-kit.js').read_text())  # management.html ui-kit.js'i yükler (ortak onay penceresi)
+    p.add_script_tag(content=(s/'aidx-icons.js').read_text())  # management.html aidx-icons.js'i yükler (EXA-61 merkezi simge modülü)
     p.add_script_tag(content=(s/'management.js').read_text());return p,errors
 def main():
     with sync_playwright() as w:

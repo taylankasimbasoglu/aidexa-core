@@ -5,7 +5,9 @@
   "dictionary": "shared/design-system/icons/dist/icon-dictionary.json",
   "sprite": "shared/design-system/icons/dist/aidexa-icons.svg",
   "catalog": "shared/design-system/icons/dist/icon-catalog.json",
-  "runtime": "portal/portal.js"
+  "runtime": "portal/portal.js",
+  "runtime_module": "shared/design-system/icons/dist/aidx-icons.js",
+  "people_runtime": "aidexa_people/static/aidx-icons.js"
  },
  "sets": {
   "ui": {

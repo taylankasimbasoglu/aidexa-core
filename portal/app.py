@@ -13,6 +13,7 @@ from flask import (
 )
 
 import envconfig
+import aidx_icons
 import mfa_policy
 import page_paths
 from flask_session import Session
@@ -40,6 +41,7 @@ app = Flask(
     static_folder=None,
     template_folder=str(BASE)
 )
+app.jinja_env.globals['aidx_icon'] = aidx_icons.icon_markup  # EXA-61 / DS-04: merkezi simge sözlüğü
 
 app.config.update(
     SECRET_KEY=os.environ["PORTAL_SECRET_KEY"],
@@ -82,25 +84,25 @@ oauth.register(
 
 CATEGORIES = {
     "01": ("Küresel Araştırma ve Kaynak Geliştirme",
-           "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M2 12h20 M12 2c-6 6-6 14 0 20 M12 2c6 6 6 14 0 20"),
+           "globe"),
     "02": ("Proje ve Kurumsal Gelişim",
-           "M3 6h6l2 3h10v12H3z M7 13h10 M7 17h6"),
+           "folder"),
     "03": ("Sosyal Yardım Hizmetleri",
-           "M12 21L3 12C-2 4 8 1 12 7c4-6 14-3 9 5z"),
+           "heart"),
     "04": ("Giyim Yardımı ve Mağaza Operasyonları",
-           "M8 3l4 3 4-3 6 5-3 5-3-2v10H8V11l-3 2-3-5z"),
+           "shirt"),
     "05": ("Kurumsal Uyum, Kalite ve Denetim",
-           "M12 2l9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6z M8 12l3 3 5-6"),
+           "shield"),
     "06": ("Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
-           "M5 2h9l5 5v15H5z M14 2v6h5 M8 12h8 M8 16h8"),
+           "file"),
     "07": ("İdari İşler ve Kurumsal Varlık Yönetimi",
-           "M3 22V8l9-6 9 6v14z M9 22v-7h6v7 M7 10h2 M15 10h2"),
+           "building"),
     "08": ("Afet, Acil Durum ve Sağlık Operasyonları",
-           "M5 18v-6a7 7 0 0 1 14 0v6 M3 18h18v4H3z M12 2v2 M3 5l2 2 M21 5l-2 2"),
+           "alert"),
     "09": ("Eğitim ve Kurumsal Yetkinlik Geliştirme",
-           "M2 8l10-5 10 5-10 5z M6 10v7l6 4 6-4v-7 M22 8v9"),
+           "book"),
     "10": ("Mali İşler, Bağış ve Finansal Kontrol",
-           "M3 5h18v16H3z M3 10h18 M16 13h5v5h-5z")
+           "wallet")
 }
 
 PROJECTS = []

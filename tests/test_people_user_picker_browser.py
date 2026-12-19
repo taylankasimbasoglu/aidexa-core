@@ -14,7 +14,7 @@ else if(path.endsWith('/admin/directory-users')){
 return {ok,status,json:async()=>structuredClone(j)}}}'''
 def page(b,mode):
     p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-    p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK,mode);p.add_script_tag(content=(s/'management.js').read_text())
+    p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK,mode);p.add_script_tag(content=(s/'aidx-icons.js').read_text());p.add_script_tag(content=(s/'management.js').read_text())
     p.get_by_role('button',name='Yeni personel',exact=True).click();return p,errors
 def main():
     with sync_playwright() as w:

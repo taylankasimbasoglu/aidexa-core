@@ -1,5 +1,5 @@
 {
-"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi.",
+"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi. K-7 ve 19.12.2026 (EXA-70 canlı ölçüm, DS-03 PR #61): ui-kit ana buton #315f97 fabrika değeri; renk vektörlerinin expected değerleri Node 22 ile yeniden üretildi (girdiler değişmedi).",
 "validator_blob": "e4c09b26a68b4d4d959d568659c148eefe505943",
 "source_commit": "c4197a4",
 "factory_blob": "3c5787abfb9a20df847c86efa55869318ffabcdc",
@@ -17,18 +17,12 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -38,16 +32,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -886,17 +880,10 @@
 "ok": true,
 "eligibleForPublish": false,
 "errors": [],
-"warnings": [
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
-}
-],
+"warnings": [],
 "colors": {
 "button-primary": "#112233",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -913,9 +900,9 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -1122,17 +1109,10 @@
 "background": "button-primary"
 }
 ],
-"warnings": [
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
-}
-],
+"warnings": [],
 "colors": {
 "button-primary": "#ffffff",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -1149,9 +1129,9 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -2576,7 +2556,7 @@
 ],
 "warnings": [],
 "colors": {
-"button-primary": "#3e6fa9",
+"button-primary": "#315f97",
 "button-primary-hover": "#d55e20",
 "border": "#cbd4de",
 "text": "#34475d",
@@ -2587,7 +2567,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 2.827,
+"ratio": 3.5633,
 "pass": false,
 "meetsTarget": false
 },
@@ -2753,13 +2733,7 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 },
 {
 "code": "BELOW_TARGET",
@@ -2769,8 +2743,8 @@
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#cb4546",
 "focus": "#3c6da8",
@@ -2780,16 +2754,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -2861,7 +2835,7 @@
 ],
 "warnings": [],
 "colors": {
-"button-primary": "#3e6fa9",
+"button-primary": "#315f97",
 "button-primary-hover": "#9d319c",
 "border": "#cbd4de",
 "text": "#ba7896",
@@ -2872,7 +2846,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 2.4356,
+"ratio": 3.07,
 "pass": false,
 "meetsTarget": false
 },
@@ -3176,7 +3150,7 @@
 "warnings": [],
 "colors": {
 "button-primary": "#3d7f5c",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -3193,7 +3167,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 2.9524,
+"ratio": 3.6015,
 "pass": false,
 "meetsTarget": false
 },
@@ -3260,18 +3234,12 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#16b156",
 "text": "#fc3d06",
 "focus": "#f234ab",
@@ -3281,16 +3249,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -3495,17 +3463,10 @@
 "background": "#f0f5fc"
 }
 ],
-"warnings": [
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
-}
-],
+"warnings": [],
 "colors": {
 "button-primary": "#0cffdb",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#a2294c",
 "text": "#82df3b",
 "focus": "#980ada",
@@ -3522,9 +3483,9 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -3849,18 +3810,12 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#034a4c",
 "focus": "#47b9d7",
@@ -3870,16 +3825,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -4389,17 +4344,11 @@
 "foreground": "button-primary-text",
 "background": "button-primary",
 "ratio": 5.6676
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
 }
 ],
 "colors": {
 "button-primary": "#6a693f",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#69880b",
 "text": "#43cb4b",
 "focus": "#3c6da8",
@@ -4416,9 +4365,9 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -4607,7 +4556,7 @@
 ],
 "colors": {
 "button-primary": "#4a6832",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#c444f9",
 "text": "#923fb6",
 "focus": "#3c6da8",
@@ -4624,7 +4573,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 1.3104,
+"ratio": 1.0743,
 "pass": false,
 "meetsTarget": false
 },
@@ -4815,7 +4764,7 @@
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
+"button-primary": "#315f97",
 "button-primary-hover": "#e83862",
 "border": "#b864c1",
 "text": "#a03a56",
@@ -4826,7 +4775,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 2.5277,
+"ratio": 2.0054,
 "pass": false,
 "meetsTarget": false
 },
@@ -4995,11 +4944,11 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
+"button-primary": "#315f97",
 "button-primary-hover": "#1a5301",
 "border": "#cbd4de",
 "text": "#34475d",
@@ -5010,7 +4959,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
@@ -5752,7 +5701,7 @@
 "warnings": [],
 "colors": {
 "button-primary": "#041710",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#181db8",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -5769,7 +5718,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 1.4146,
+"ratio": 1.7256,
 "pass": false,
 "meetsTarget": false
 },
@@ -5982,8 +5931,8 @@
 ],
 "warnings": [],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#e2298e",
 "focus": "#3c6da8",
@@ -5993,14 +5942,14 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 1.1055,
+"ratio": 1.1402,
 "pass": false,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 1.179,
+"ratio": 1.4382,
 "pass": false,
 "meetsTarget": false
 },
@@ -6066,7 +6015,7 @@
 "warnings": [],
 "colors": {
 "button-primary": "#369901",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#08f1e8",
 "text": "#34475d",
 "focus": "#df5a5d",
@@ -6083,7 +6032,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 1.4516,
+"ratio": 1.19,
 "pass": false,
 "meetsTarget": false
 },
@@ -6139,17 +6088,10 @@
 "background": "button-primary"
 }
 ],
-"warnings": [
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
-}
-],
+"warnings": [],
 "colors": {
 "button-primary": "#7998e0",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#8d3901",
 "focus": "#3c6da8",
@@ -6166,9 +6108,9 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -6576,7 +6518,7 @@
 "warnings": [],
 "colors": {
 "button-primary": "#2b6616",
-"button-primary-hover": "#345d8f",
+"button-primary-hover": "#29507f",
 "border": "#7af808",
 "text": "#8d9bac",
 "focus": "#1d5d82",
@@ -6593,7 +6535,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 1.0066,
+"ratio": 1.2119,
 "pass": false,
 "meetsTarget": false
 },
@@ -6647,11 +6589,11 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
+"button-primary": "#315f97",
 "button-primary-hover": "#185b91",
 "border": "#cbd4de",
 "text": "#34475d",
@@ -6662,7 +6604,7 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
@@ -7156,18 +7098,12 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#3c6da8",
@@ -7177,16 +7113,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",
@@ -7255,18 +7191,12 @@
 "code": "BELOW_TARGET",
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832
-},
-{
-"code": "BELOW_TARGET",
-"foreground": "button-primary-text",
-"background": "button-primary-hover",
-"ratio": 6.7559
+"ratio": 6.5332
 }
 ],
 "colors": {
-"button-primary": "#3e6fa9",
-"button-primary-hover": "#345d8f",
+"button-primary": "#315f97",
+"button-primary-hover": "#29507f",
 "border": "#cbd4de",
 "text": "#34475d",
 "focus": "#8ab4ec",
@@ -7276,16 +7206,16 @@
 {
 "foreground": "button-primary-text",
 "background": "button-primary",
-"ratio": 5.1832,
+"ratio": 6.5332,
 "pass": true,
 "meetsTarget": false
 },
 {
 "foreground": "button-primary-text",
 "background": "button-primary-hover",
-"ratio": 6.7559,
+"ratio": 8.2411,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "text",

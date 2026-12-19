@@ -20,7 +20,7 @@ def main():
         p.goto('https://portal.test/admin')
         add=p.get_by_role('button',name='Yeni kullanıcı',exact=True);add.wait_for()
         assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
-        assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(62, 111, 169)'
+        assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(49, 95, 151)'
         ed=p.get_by_role('button',name='Düzenle',exact=True);assert 'btn-edit' in ed.get_attribute('class') and ed.locator('svg.ui-ico').count()==1
         add.click();dlg=p.locator('#admDialog');assert dlg.evaluate('d=>d.open')
         h=p.locator('#admDialog button.fh-btn[aria-label="Kullanıcı adı hakkında yardım"]');h.wait_for();h.click()

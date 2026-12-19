@@ -14722,6 +14722,42 @@
    "baglam": "default",
    "ham_deger": "28px",
    "not": "PR #54 (DS-03, f76d5b7) ile eklendi; ortak KPI değeri (KPI rolü 24px'ten büyük); 377 kapsamı dışında, ayrı karar"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 162,
+   "sutun": 71,
+   "secici": ":where(.ui-table table)",
+   "baglam": "default",
+   "ham_deger": "var(--ui-font-size-300)",
+   "not": "DS-03 ikinci dilim (EXA-60, KAR-026 Fluent 2) ile eklendi; ortak tablo gövdesi ve başlığı 14px (fontSizeBase300); yalnız AidexaUI.table ile oluşturulan öğede geçerli; 377 kapsamı dışında"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 181,
+   "sutun": 106,
+   "secici": ":where(.ui-field)",
+   "baglam": "default",
+   "ham_deger": "var(--ui-font-size-300)",
+   "not": "DS-03 ikinci dilim (EXA-60, KAR-026 Fluent 2) ile eklendi; ortak form alanı etiketi ve denetimi 14px (fontSizeBase300); yalnız AidexaUI.field ile oluşturulan öğede geçerli; 377 kapsamı dışında"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 192,
+   "sutun": 71,
+   "secici": ":where(.ui-hint,.ui-field-error,.ui-required-note)",
+   "baglam": "default",
+   "ham_deger": "var(--ui-font-size-200)",
+   "not": "DS-03 ikinci dilim (EXA-60, KAR-026 Fluent 2) ile eklendi; ipucu, hata ve zorunlu alan notu 12px (fontSizeBase200, Caption1); yalnız AidexaUI.field / requiredNote ile oluşturulan öğede geçerli; 377 kapsamı dışında"
+  },
+  {
+   "dosya": "aidexa_people/static/ui-kit.css",
+   "satir": 204,
+   "sutun": 145,
+   "secici": ".ui-card-head",
+   "baglam": "default",
+   "ham_deger": "var(--ui-font-size-400)",
+   "not": "DS-03 kart başlığı Subtitle2 16/22 (KAR-026, K-10); yeni kart bileşeni (EXA-60); 377 kapsamı dışında"
   }
  ],
  "counts": {
@@ -14782,6 +14818,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 11
+  "main_yeni_kullanim": 15
  }
 }

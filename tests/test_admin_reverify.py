@@ -322,6 +322,51 @@ class ReverifyTests(unittest.TestCase):
         self.assertEqual(r.status_code, 302)
         self.assertNotEqual(r.headers['Location'], '/admin')
 
+    # --- /admin dogrudan yazilinca: giris, sonra yeniden /admin ---
+    def login_from(self, start, token_claims):
+        c = self.c = self.mod.app.test_client()
+        r = c.get(start, **KW)
+        if r.headers.get('Location', '').startswith('/giris/baslat'):
+            r = c.get(r.headers['Location'], **KW)
+        self.assertEqual(urlsplit(r.headers['Location']).path, '/realms/aidexa-test/protocol/openid-connect/auth')
+        self.fake.introspect['ln-at'] = token_claims
+        tok = {'access_token': 'ln-at', 'userinfo': {'sub': 'u1', 'name': 'T'}}
+        with mock.patch.object(self.mod.oauth.keycloak, 'authorize_access_token', return_value=tok):
+            return c.get('/giris/dogrula?code=c&state=s', **KW)
+
+    def test_anonymous_admin_goes_to_login_and_returns_to_admin(self):
+        r = self.mod.app.test_client().get('/admin', **KW)
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/baslat?next=/admin'))
+        r = self.login_from('/admin', claims())
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/admin'))
+        self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
+        self.assertNotIn('login_next', self.session())
+
+    def test_expired_token_on_admin_goes_to_login(self):
+        self.seed(); self.fake.introspect['at'] = {'active': False}
+        r = self.c.get('/admin', **KW)
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/baslat?next=/admin'))
+
+    def test_mfa_retry_keeps_admin_target(self):
+        r = self.login_from('/admin', claims(acr='pwd'))
+        self.assertEqual(r.headers['Location'], '/giris/baslat?mfa=1&next=/admin')
+        self.assertEqual(self.c.get(r.headers['Location'], **KW).status_code, 302)
+        self.assertEqual(self.session()['login_next'], '/admin')
+
+    def test_non_admin_login_from_admin_is_denied(self):
+        r = self.login_from('/admin', claims(['portal-access']))
+        self.assertEqual(r.headers['Location'], '/admin')
+        self.assertEqual(self.c.get('/admin', **KW).status_code, 403)
+
+    def test_login_next_rejects_unlisted_targets(self):
+        for bad in ['//evil', 'https://x', '/admin%3Fa=1', '/panel/people-v1/admin/people']:
+            r = self.login_from('/giris/baslat?next=' + bad, claims())
+            self.assertTrue(r.headers['Location'].endswith('/panel'), bad)
+
+    def test_admin_api_without_session_stays_401(self):
+        r = self.mod.app.test_client().get('/portal-admin-v128/api/context', **KW)
+        self.assertEqual(r.status_code, 401); self.assertNotIn('Location', r.headers)
+
     def test_normal_login_callback_unchanged(self):
         tok = {'access_token': 'at2', 'userinfo': {'sub': 'u1'}}
         self.fake.introspect['at2'] = claims(['portal-access'], acr='pwd')

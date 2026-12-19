@@ -235,6 +235,19 @@ class ReverifyTests(unittest.TestCase):
         self.login(auth_time=time.time() - 7199)
         self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 200)
 
+    def test_admin_menu_links_follow_enabled_modules(self):
+        self.login()
+        ext = self.mod.app.extensions
+        def hrefs():
+            return [x['href'] for x in self.c.get('/portal-admin-v128/api/context', **KW).get_json()['links']]
+        with mock.patch.dict(ext):
+            ext.pop('aidexa_people_theme', None)
+            self.assertEqual(hrefs(), ['/yenilikler/yonetim'])
+            ext['aidexa_people_theme'] = True
+            self.assertEqual(hrefs(), ['/tasarim-yonetimi', '/yenilikler/yonetim'])
+            ext.pop('aidexa_people_theme'); ext.pop('aidexa_people_v1')
+            self.assertEqual(hrefs(), [])
+
     def test_people_static_asset_not_redirected(self):
         self.login(auth_time=time.time() - 7201)
         r = self.c.get('/panel/people-v1/ui/management.js', **KW)

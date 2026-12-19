@@ -336,11 +336,17 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
             return response
         touch()
         r=make_response(send_from_directory(ROOT,'admin.html'));r.headers['Cache-Control']='no-store';return r
+    def links():
+        """Yonetim menusundeki diger yonetici sayfalari; yalniz ilgili modul (ve tema anahtari) acikken gosterilir."""
+        out=[]
+        if app.extensions.get('aidexa_people_theme'):out.append({'title':'Tasarım Yönetimi','href':'/tasarim-yonetimi','icon':'◐'})
+        if app.extensions.get('aidexa_people_v1'):out.append({'title':'Yenilikler','href':'/yenilikler/yonetim','icon':'✦'})
+        return out
     def api(action):
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)
                 elif action=='sessions':data=service.gateway.sessions(uid(request.args.get('id')),sub)

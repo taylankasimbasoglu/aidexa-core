@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];portal=root/'portal';static=root/'aidexa_people/static'
-CTX="{csrf:'csrf-test-token-0123456789abcdef',name:'Yönetici',users:[{id:'1',username:'ayse',firstName:'Ayşe',lastName:'Yılmaz',email:'a@ornek.test',enabled:true}],apps:[{slug:'x',title:'Uygulama',group:'G',state:'unpublished'}],roles:[],mfa:{stepup_enabled:true,roles:{}}}"
+CTX="{csrf:'csrf-test-token-0123456789abcdef',links:[{title:'Tasarım Yönetimi',href:'/tasarim-yonetimi',icon:'◐'},{title:'Yenilikler',href:'/yenilikler/yonetim',icon:'✦'}],name:'Yönetici',users:[{id:'1',username:'ayse',firstName:'Ayşe',lastName:'Yılmaz',email:'a@ornek.test',enabled:true}],apps:[{slug:'x',title:'Uygulama',group:'G',state:'unpublished'}],roles:[],mfa:{stepup_enabled:true,roles:{}}}"
 def main():
     with sync_playwright() as w:
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);errors=[]
@@ -21,6 +21,8 @@ def main():
         add=p.get_by_role('button',name='Yeni kullanıcı',exact=True);add.wait_for()
         assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
         assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(49, 95, 151)'
+        assert p.locator('#adminNav a.nav').evaluate_all("x=>x.map(a=>[a.getAttribute('href'),a.textContent])")==[['/tasarim-yonetimi','◐ Tasarım Yönetimi'],['/yenilikler/yonetim','✦ Yenilikler']]
+        p.locator('#reload').click();p.wait_for_function("document.querySelectorAll('#adminNav a.nav').length===2")  # Yenile menuyu cogaltmaz
         ed=p.get_by_role('button',name='Düzenle',exact=True);assert 'btn-edit' in ed.get_attribute('class') and ed.locator('svg.ui-ico').count()==1
         add.click();dlg=p.locator('#admDialog');assert dlg.evaluate('d=>d.open')
         h=p.locator('#admDialog button.fh-btn[aria-label="Kullanıcı adı hakkında yardım"]');h.wait_for();h.click()

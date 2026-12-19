@@ -70,9 +70,45 @@ class JsEquivalence(unittest.TestCase):
 class Behaviour(unittest.TestCase):
     def setUp(self): self.rules = tv.load_rules(); self.factory = tv.load_factory()
 
+    # ---- EXA-59 karar 1 (18.12.2026 23:44): odak 3:1 yayin engeli, varsayilan enforce ----
+    def test_focus_enforced_by_default(self):
+        r = tv.validate_candidate(self.factory, 'ui-kit', {'focus': '#8ab4ec'}, self.rules)
+        self.assertFalse(r['ok']); self.assertFalse(r['eligibleForPublish'])
+        self.assertEqual([e['code'] for e in r['errors']], ['LOW_FOCUS_CONTRAST'] * 2); self.assertEqual(len(r['focusChecks']), 2)
+        ok = tv.validate_candidate(self.factory, 'ui-kit', {'focus': '#3c6da8'}, self.rules)
+        self.assertTrue(ok['ok']); self.assertTrue(all(c['pass'] for c in ok['focusChecks']))
+
+    def test_focus_report_mode_does_not_block_and_junk_option_enforces(self):
+        r = tv.validate_candidate(self.factory, 'ui-kit', {'focus': '#8ab4ec'}, self.rules, focus='report')
+        self.assertTrue(r['ok']); self.assertEqual(r['errors'], []); self.assertTrue(all(not c['pass'] for c in r['focusChecks']))
+        self.assertFalse(tv.validate_candidate(self.factory, 'ui-kit', {'focus': '#8ab4ec'}, self.rules, focus='x')['ok'])
+
+    def test_focus_scope_without_focus_token_and_portal_factories(self):
+        self.assertEqual(tv.validate_candidate(self.factory, 'v10', {}, self.rules)['focusChecks'], [])
+        for scope in ('portal-blue', 'portal-fluent-gray', 'portal-night', 'portal-violet'):
+            r = tv.validate_candidate(self.factory, scope, {}, self.rules); self.assertTrue(r['ok'], scope); self.assertEqual(len(r['focusChecks']), 2)
+        self.assertFalse(tv.validate_candidate(self.factory, 'portal-blue', {'focus': '#cfe3f7'}, self.rules)['ok'])
+
+    def test_focus_failure_blocks_publish_but_draft_tolerated(self):
+        from aidexa_people.theme import Theme, DRAFT_TOLERATED
+        from aidexa_people.domain import Conflict
+        self.assertIn('LOW_FOCUS_CONTRAST', DRAFT_TOLERATED)
+        t = Theme(None)
+        self.assertEqual(t.clean_overrides('color', 'ui-kit', {'focus': '#8ab4ec'}), {'focus': '#8ab4ec'})  # taslakta kalabilir
+        with self.assertRaises(Conflict): t._require_publishable({'area': 'color', 'scope': 'ui-kit', 'overrides': {'focus': '#8ab4ec'}, 'content_sha256': ''})
+        self.assertFalse(t.preview({'area': 'color', 'scope': 'ui-kit', 'overrides': {'focus': '#8ab4ec'}})['publishable'])
+        self.assertTrue(t.preview({'area': 'color', 'scope': 'ui-kit', 'overrides': {'focus': '#3c6da8'}})['publishable'])
+
+    def test_focus_rules_parsed_from_single_source_and_fail_closed(self):
+        src = (ROOT / 'shared/design-system/theme-color-validator.mjs').read_text(encoding='utf-8')
+        fr = tv.parse_focus_rules(src, self.rules)
+        self.assertEqual(set(fr), {'ui-kit', 'portal-blue', 'portal-fluent-gray', 'portal-night', 'portal-violet'})
+        for bad in ('', src.replace('const FOCUS_RULES = {', 'const FOCUS_RULES = {{'), src.replace('"key": "focus"', '"key": "nope"')):
+            with self.assertRaises(tv.ThemeRulesUnavailable): tv.parse_focus_rules(bad, self.rules)
+
     def test_contrast_thresholds(self):
         self.assertEqual(tv.contrast_ratio('#000', '#fff'), 21); self.assertEqual(tv.contrast_ratio('#abcdef', '#abcdef'), 1)
-        r = tv.validate_candidate(self.factory, 'ui-kit', {'button-primary': '#315f97', 'button-primary-hover': '#315f97'}, self.rules)
+        r = tv.validate_candidate(self.factory, 'ui-kit', {'button-primary': '#315f97', 'button-primary-hover': '#315f97', 'focus': '#3c6da8'}, self.rules)
         self.assertTrue(r['ok']); self.assertEqual({w['code'] for w in r['warnings']}, {'BELOW_TARGET'}); self.assertFalse(r['eligibleForPublish'])  # 6,53: uyari, engel degil
         r = tv.validate_candidate(self.factory, 'v10', {'text': '#777777', 'page-bg': '#ffffff', 'surface': '#ffffff'}, self.rules)  # 4,48 < 4,5
         self.assertFalse(r['ok']); self.assertIn({'code': 'LOW_CONTRAST', 'foreground': 'text', 'background': 'page-bg'}, r['errors'])

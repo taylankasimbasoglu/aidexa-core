@@ -2,7 +2,7 @@
   "schema_version": 1,
   "task": "EXA-59",
   "phase": "Faz 1.2 - merkezi token kaynağı",
-  "scope_note": "Yalnız K-1 - K-5 karar değerleri. Mevcut sayfalara bağlanmaz; canlıya dokunmaz.",
+  "scope_note": "K-1 - K-5 karar değerleri ve K-8 durum tokenları. K-1 - K-5 mevcut sayfalara bağlanmaz; K-8 portal.css ve ui-kit.css :root içinde tanımlıdır, durum seçicileri ona bağlıdır. Canlıya dokunmaz.",
   "decisions": {
     "K-1": {
       "title": "Gövde metni",
@@ -33,6 +33,24 @@
       "title": "Geçici bildirim süresi",
       "tokens": {
         "notification-duration": "8s"
+      }
+    },
+    "K-8": {
+      "title": "Merkezi durum tokenları (başarı, uyarı, hata, bilgi)",
+      "note": "EXA-59, kullanıcı kararı 18.12.2026 23:44 (karar 3). Her durum için metin/zemin/kenar. Metin >= 4,5:1 kendi zemini ve beyaz üzerinde. Değerler en yaygın mevcut tonlardan alındı. Bağlı dosyalar: portal/portal.css, aidexa_people/static/ui-kit.css (tanım) ve durum seçicileri.",
+      "tokens": {
+        "success-text": "#2c6a43",
+        "success-bg": "#e6f2ea",
+        "success-border": "#c6e0d2",
+        "warning-text": "#8a5d13",
+        "warning-bg": "#f3ecdd",
+        "warning-border": "#f1dfbd",
+        "error-text": "#9b4355",
+        "error-bg": "#fbf1f3",
+        "error-border": "#e3b9c2",
+        "info-text": "#315b8b",
+        "info-bg": "#e9eff7",
+        "info-border": "#c8dbf1"
       }
     }
   }

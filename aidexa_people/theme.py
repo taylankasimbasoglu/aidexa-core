@@ -29,7 +29,7 @@ SINGLE_SCOPE = 'web'
 EDITABLE = ('draft', 'validated', 'approved')
 # Taslakta tutulabilen (yayini engelleyen ama tip hatasi olmayan) dogrulama sonuclari.
 # Tipografi ve menude sinir disi deger hic kaydedilmez (KAR-020).
-DRAFT_TOLERATED = {'LOW_CONTRAST'}
+DRAFT_TOLERATED = {'LOW_CONTRAST', 'LOW_FOCUS_CONTRAST'}
 REV_COLS = ('id,area,scope,name,base_revision_id,overrides,status,validation,content_sha256,version,authors,created_by,created_at,updated_by,updated_at,'
             'validated_by,validated_at,approved_by,approved_at,published_by,published_at,withdrawn_by,withdrawn_at')
 AUDIT_LIMIT = 200
@@ -59,6 +59,10 @@ class Theme:
         if self._rules is None: self._rules = tv.load_rules()
         return self._rules
 
+    def focus_rules(self):
+        if getattr(self, '_focus_rules', None) is None: self._focus_rules = tv.load_focus_rules()
+        return self._focus_rules
+
     def factory(self):
         if self._factory is None: self._factory = tv.load_factory()
         return self._factory
@@ -75,7 +79,7 @@ class Theme:
 
     def check(self, area, scope, overrides):
         """Saf dogrulama raporu (kaydetmez, aktif temayi degistirmez)."""
-        if area == 'color': return tv.validate_candidate(self.factory(), scope, overrides, self.rules())
+        if area == 'color': return tv.validate_candidate(self.factory(), scope, overrides, self.rules(), focus_rules=self.focus_rules())
         if area == 'typography': return tv.validate_typography_profile(overrides)
         return tv.validate_menu(overrides)
 

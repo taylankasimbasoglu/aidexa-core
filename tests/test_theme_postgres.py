@@ -52,12 +52,12 @@ class ThemePostgres(unittest.TestCase):
 
     def test_draft_validate_approve_publish_and_active_changes_only_on_publish(self):
         scope = 'ui-kit'; before = (self.active('color', scope), self.av('color', scope))
-        i = self.t.create(self.admin, dict(area='color', scope=scope, name='Kurum mavi', overrides={'button-primary': '#315F97', 'button-primary-hover': '#315f97'}))['id']
-        r = self.rev(i); self.assertEqual((r['status'], r['version'], r['overrides']), ('draft', 1, {'button-primary': '#315f97', 'button-primary-hover': '#315f97'}))
+        i = self.t.create(self.admin, dict(area='color', scope=scope, name='Kurum mavi', overrides={'button-primary': '#315F97', 'button-primary-hover': '#315f97', 'focus': '#3C6DA8'}))['id']  # EXA-59 karar 1: odak 3:1 yayin engeli; K-7 varsayilan odak
+        r = self.rev(i); self.assertEqual((r['status'], r['version'], r['overrides']), ('draft', 1, {'button-primary': '#315f97', 'button-primary-hover': '#315f97', 'focus': '#3c6da8'}))
         with self.assertRaises(Conflict): self.t.update(self.admin, i, dict(version=2, name='x'))
         self.t.update(self.admin, i, dict(version=1, name='Kurum mavi 2'))
         v = self.t.validate(self.admin, i, dict(version=2)); self.assertEqual(v['status'], 'validated'); self.assertTrue(any(w['code'] == 'BELOW_TARGET' for w in v['report']['warnings']))
-        self.t.update(self.admin, i, dict(version=3, overrides={'button-primary': '#315f97', 'button-primary-hover': '#2b5384'}))
+        self.t.update(self.admin, i, dict(version=3, overrides={'button-primary': '#315f97', 'button-primary-hover': '#2b5384', 'focus': '#3c6da8'}))
         r = self.rev(i); self.assertEqual((r['status'], r['validation'], r['validated_at']), ('draft', None, None))  # icerik degisti: dogrulama gecersiz
         with self.assertRaises(Conflict): self.t.approve(self.approver, i, dict(version=4), approver=True)
         self.t.validate(self.admin, i, dict(version=4)); self.t.approve(self.approver, i, dict(version=5), approver=True)

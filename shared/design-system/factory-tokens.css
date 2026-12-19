@@ -119,6 +119,9 @@
   --aidx-font: system-ui, sans-serif;
   --aidx-brand: #087c65;
   --aidx-accent: #0cb387;
+  --aidx-brand-subtext: #637c74;
+  --aidx-text-muted: #5e736c;
+  --aidx-focus: #0b9f78;
   --aidx-card-radius: 28px;
   --aidx-button-bg: linear-gradient(145deg,#098665,#087c65);
   --aidx-button-radius: 12px;
@@ -166,4 +169,19 @@
   --aidx-notice-primary-text: #fff;
   --aidx-notice-primary-hover-bg: #1b2635;
   --aidx-notice-primary-hover-border: #1b2635;
+}
+
+[data-aidx-token-scope="status"] {
+  --aidx-success-text: #2c6a43;
+  --aidx-success-bg: #e6f2ea;
+  --aidx-success-border: #c6e0d2;
+  --aidx-warning-text: #8a5d13;
+  --aidx-warning-bg: #f3ecdd;
+  --aidx-warning-border: #f1dfbd;
+  --aidx-error-text: #9b4355;
+  --aidx-error-bg: #fbf1f3;
+  --aidx-error-border: #e3b9c2;
+  --aidx-info-text: #315b8b;
+  --aidx-info-bg: #e9eff7;
+  --aidx-info-border: #c8dbf1;
 }

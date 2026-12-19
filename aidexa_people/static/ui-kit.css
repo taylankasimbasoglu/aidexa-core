@@ -114,7 +114,7 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 .ui-dialog .ui-dialog-actions button{padding:8px 14px;border-radius:8px;font:inherit;line-height:1.2}
 
 /* yükleniyor / boş / hata durumu */
-.ui-state[data-ui-state=error]{color:var(--ui-danger)}
+.ui-state[data-ui-state=error]{color:var(--aidx-error-text,#9b4355)}
 .ui-state[data-ui-state=loading],.ui-state[data-ui-state=empty]{color:var(--ui-muted)}
 .ui-state button{margin-left:8px}
 :where(.ui-state){margin:8px 0}

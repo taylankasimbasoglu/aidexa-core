@@ -147,6 +147,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         data['is_admin']='portal-admin' in roles
         # A-14: Benim Sayfam menu ogesi yalniz personel modulu (aidexa_people) bagliyken gosterilir.
         data['personal_available']=bool(app.extensions.get('aidexa_people_v1'))
+        # DS-07 / EXA-64: Tasarim Yonetimi menu ogesi yalniz tema anahtari aciksa gorunur (kullanici karari ce5263b9).
+        data['theme_available']=bool(app.extensions.get('aidexa_people_theme'))
         return protected(jsonify(data))
     def current_weather():
         if access() is None:abort(401)

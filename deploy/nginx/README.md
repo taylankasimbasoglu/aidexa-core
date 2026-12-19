@@ -67,3 +67,9 @@ cp -a "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf
 rm /etc/nginx/snippets/aidexa-portal-alt-menu.conf
 nginx -t && systemctl reload nginx
 ```
+
+---
+
+# EXA-64 / KAR-002 eki: Tasarım Yönetimi adresi (hazırlık; uygulama ayrı onaylı kurulum)
+
+`aidexa-portal-tasarim-yonetimi.conf` tek adres ekler: `/tasarim-yonetimi`. Kurulum sırası ve geri dönüş, yukarıdaki kısa adres ekiyle aynıdır; dosya adı farklıdır ve `sites-enabled/aidexa-canli.conf` içine ayrı bir `include` satırı ister. Eski `/panel/people-v1/ui/theme-admin.html` adresi Flask tarafından kalıcı yönlendirmeyle `/tasarim-yonetimi` adresine gider; Nginx'te ek gerekmez.

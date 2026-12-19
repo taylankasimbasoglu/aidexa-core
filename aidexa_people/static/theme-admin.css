@@ -1,21 +1,20 @@
-/* DS-07 / EXA-64: tema paneli. Buton stili ui-kit.css'te; ana buton #315F97, odak 3px #3C6DA8. */
+/* DS-07 / EXA-64: tema paneli. Butonlar ui-kit siniflari (ui-btn, btn-primary, btn-secondary) ile gelir. */
 body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;margin:0;padding:24px;background:#f0f5fc;color:#1f2a3a}
 #tp-root{max-width:920px;margin:0 auto}
 .tp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .tp-status{margin:0;display:flex;gap:6px;align-items:center}
 .tp-good{color:#1d6b3a}.tp-bad{color:#9b1c1c}
-.tp-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;margin-right:6px}
-.tp-primary{background:#315f97;color:#fff}
-.btn,.tp-primary{border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit}
-.btn:hover,.tp-primary:hover{filter:brightness(1.08)}
-.btn:active,.tp-primary:active{filter:brightness(.92)}
-.btn:focus-visible,.tp-primary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.btn:disabled,.tp-primary:disabled{opacity:.5;cursor:not-allowed}
+.ui-btn:active:not(:disabled){filter:brightness(.92)}
+.ui-btn:hover:not(:disabled){filter:brightness(1.04)}
+.ui-btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.ui-btn:disabled{opacity:.5;cursor:not-allowed}
 .tp-group{background:#fff;border-radius:8px;padding:12px 16px;margin:12px 0}
 .tp-group h3{margin:0 0 8px}
 .tp-reserved{opacity:.7}
-.tp-field{display:grid;grid-template-columns:200px 56px 120px;gap:8px;align-items:center;margin:6px 0}
+.tp-field{display:grid;grid-template-columns:240px 56px 120px;gap:8px;align-items:center;margin:6px 0}
+.tp-field label{display:flex;flex-direction:column}
+.tp-tech{font-family:ui-monospace,Consolas,monospace;font-size:11px}
 .tp-hex{font-family:ui-monospace,Consolas,monospace;padding:6px 8px;border:1px solid #c9d4e5;border-radius:8px}
 .tp-report{list-style:none;padding:0}
-.tp-report li{display:flex;align-items:center;margin:4px 0}
+.tp-report li{display:flex;align-items:center;gap:6px;margin:4px 0}
 .muted{color:#5b6b82}

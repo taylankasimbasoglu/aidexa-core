@@ -29,6 +29,7 @@ ADMIN_PAGES = {
     '/admin/calendar-ui': '/personel/takvim',
     '/admin/retention-ui': '/personel/saklama',
     '/admin/releases-ui': '/yenilikler/yonetim',
+    '/admin/theme-ui': '/tasarim-yonetimi',
 }
 PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
 PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}

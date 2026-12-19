@@ -1,32 +1,37 @@
 """DS-07 / EXA-64: yonetici kontrollu merkezi tema surumleri (sunucu temeli).
 
-Model (KAR-018): taslak -> dogrulandi -> onaylandi -> yayinda; geri alma ve fabrika varsayilanina donus.
+Model (KAR-018, e77e398a): taslak -> dogrulandi -> yayinda; geri alma ve fabrika varsayilanina donus.
+- Tek rol: portal-admin + taze MFA hazirlar, dogrular ve onaysiz dogrudan yayinlar. Onay adimi ve dort goz yoktur.
+  Her yayin ve geri alma denetim kaydina yazilir (kim/ne zaman/eski-yeni/surum/kapsam).
 - Fabrika temalari degismez; her surum fabrika (veya baska bir surumun kopyasi) uzerine yalniz tipli override seti tasir.
-- Taslak olusturma/guncelleme, dogrulama, onay ve onizleme aktif temayi DEGISTIRMEZ. Yalniz acik 'yayinla' ve 'geri al'
+- Taslak olusturma/guncelleme, dogrulama ve onizleme aktif temayi DEGISTIRMEZ. Yalniz acik 'yayinla' ve 'geri al'
   islemleri kurum geneli aktif isaretcisini (theme_active) tek islemde (atomik) degistirir.
 - Es zamanlilik: surum satirinda 'version', aktif isaretcide 'version' (activeVersion) beklenen degerle karsilastirilir.
-- Icerik degisirse dogrulama ve onay gecersizlesir (durum taslaga doner). Yayin aninda dogrulama yeniden calisir.
+- Icerik degisirse dogrulama gecersizlesir (durum taslaga doner). Yayin aninda dogrulama yeniden calisir.
 - Kisisel secim (KAR-019): kullanici yalniz yayindaki renk surumlerinden secer; secim gecersiz/yayindan kalkmissa kurum
   varsayilanina, o da yoksa fabrika varsayilanina dusulur. Oncelik: kisisel > kurum > fabrika. Modul/temsilcilik istisnasi yok.
-- Dort goz (KAR-020): onay, yayin, geri alma ve yayindan kaldirma yalniz onay yetkilisi rolune (THEME_APPROVER_ROLE) sahip
-  kullanicilarca yapilir; surumu olusturan/guncelleyen (authors) kendi surumunu onaylayamaz ve yayinlayamaz. Sunucuda zorunlu,
-  veritabaninda CHECK ile de korunur; reddedilen girisimler ayri islemle denetim kaydina yazilir.
+- Anahtar: AIDEXA_THEME_ENABLED=1 degilse tema uclari kayitli degildir (404) ve tema tablolarina hic erisilmez.
 - Tipografi (KAR-020): font_family, base_size_px, line_height ve 10 rol orani; sinir disi deger kaydedilmez.
 - Her yazma theme_audit'e kim/ne zaman/eski-yeni/surum/kapsam olarak yazilir."""
 import hashlib
 import json
+import os
 from uuid import uuid4
-from .domain import Invalid, Conflict, Missing, Forbidden, text, shape, version
+from .domain import Invalid, Conflict, Missing, text, shape, version
 from .db import uuid
 from . import theme_validation as tv
 
 LOCK = 8216039
-# Keycloak realm rolu; platform sahibi verir (bu kod rol olusturmaz). Onay/yayin icin portal-admin + taze MFA'ya EK olarak gerekir.
-THEME_APPROVER_ROLE = 'portal-theme-approver'
+ENABLE_ENV = 'AIDEXA_THEME_ENABLED'
 AREAS = ('color', 'typography', 'menu')
 PERSONAL_AREAS = ('color',)
 SINGLE_SCOPE = 'web'
-EDITABLE = ('draft', 'validated', 'approved')
+EDITABLE = ('draft', 'validated')
+
+
+def theme_enabled(environ=None):
+    """Yalniz tam '1' degeri tema uclarini acar; bos, '0', 'true' vb. kapali sayilir (varsayilan kapali)."""
+    return (os.environ if environ is None else environ).get(ENABLE_ENV) == '1'
 # Taslakta tutulabilen (yayini engelleyen ama tip hatasi olmayan) dogrulama sonuclari.
 # Tipografi ve menude sinir disi deger hic kaydedilmez (KAR-020).
 DRAFT_TOLERATED = {'LOW_CONTRAST', 'LOW_FOCUS_CONTRAST'}
@@ -38,11 +43,6 @@ AUDIT_LIMIT = 200
 def content_hash(area, scope, overrides):
     raw = json.dumps({'area': area, 'scope': scope, 'overrides': overrides}, sort_keys=True, separators=(',', ':'), ensure_ascii=True)
     return hashlib.sha256(raw.encode('ascii')).hexdigest()
-
-
-class _Denied(Exception):
-    def __init__(self, action, area, scope, rev, reason):
-        super().__init__(reason); self.action = action; self.area = area; self.scope = scope; self.rev = rev; self.reason = reason
 
 
 def _jsonb(v):
@@ -106,7 +106,6 @@ class Theme:
                 'editable': {'color': tv.editable_color_fields(rules), 'typography': {SINGLE_SCOPE: list(tv.TYPOGRAPHY_PROFILE_FIELDS)}, 'typographyRoles': list(tv.TYPOGRAPHY_ROLES_FACTORY_PX), 'menu': {SINGLE_SCOPE: list(tv.MENU_FACTORY)}},
                 'factory': {'typography': {**tv.TYPOGRAPHY_POLICY['typography']['factory'], 'role_ratios': tv.factory_role_ratios(), 'role_sizes_px': dict(tv.TYPOGRAPHY_ROLES_FACTORY_PX)}, 'menu': dict(tv.MENU_FACTORY),
                             'color': {s: {k: tv.opaque_hex((self.factory()['scopes'].get(s) or {}).get(k, {}).get('value'), True) for k in r['editable']} for s, r in rules.items()}},
-                'approverRole': THEME_APPROVER_ROLE,
                 'limits': {'contrastMinimum': tv.CONTRAST_MINIMUM, 'contrastTarget': tv.CONTRAST_TARGET, 'bodyMinPx': tv.BODY_MIN_PX, 'roleMaxPx': tv.ROLE_MAX_PX, 'roleFloorPx': tv.ROLE_FLOOR_PX,
                            'menuMinPx': tv.MENU_MIN_PX, 'menuMaxPx': tv.MENU_MAX_PX}}
 
@@ -139,20 +138,6 @@ class Theme:
         if not rep['ok']: raise Conflict('Doğrulama geçmiyor; yayın engellendi')
         if content_hash(r['area'], r['scope'], r['overrides']) != r['content_sha256']: raise Conflict('İçerik doğrulanan içerikle aynı değil')
         return rep
-
-    @staticmethod
-    def _four_eyes(action, actor, r, approver):
-        """KAR-020: onay yetkilisi rolu zorunlu; surumun yazari (olusturan/guncelleyen) onaylayamaz/yayinlayamaz."""
-        if not approver: raise _Denied(action, r['area'], r['scope'], r['id'], 'approver_role_required')
-        if actor in (r['authors'] or ()): raise _Denied(action, r['area'], r['scope'], r['id'], 'author_cannot_approve')
-
-    def _guarded(self, actor, fn):
-        """Islemi calistirir; dort goz reddi olursa ana islem geri alinir, ret ayri islemle denetime yazilir."""
-        try: return fn()
-        except _Denied as e:
-            with self.store.tx() as c:
-                self.audit(c, actor, e.action + '_denied', e.area, e.scope, e.rev, None, None, {'reason': e.reason})
-            raise Forbidden('Bu işlem için ayrı onay yetkilisi gerekir; sürümü hazırlayan veya güncelleyen kişi onaylayamaz ve yayınlayamaz.') from None
 
     @staticmethod
     def _public(r):
@@ -241,33 +226,15 @@ class Theme:
             self.audit(c, actor, 'theme.validate' if rep['ok'] else 'theme.validate_failed', r['area'], r['scope'], ident, r['version'] + 1, {'status': r['status']}, {'status': status, 'report': stored})
             return {'id': ident, 'version': r['version'] + 1, 'status': status, 'report': rep}
 
-    def approve(self, actor, ident, d, approver=False):
-        shape(d, ('version',)); ident = uuid(ident)
-        return self._guarded(actor, lambda: self._approve(actor, ident, d, approver))
-
-    def _approve(self, actor, ident, d, approver):
-        with self.store.tx() as c:
-            c.execute('SELECT pg_advisory_xact_lock(%s)', (LOCK,))
-            r = self._lock_rev(c, ident, d['version'])
-            self._four_eyes('theme.approve', actor, r, approver)
-            if r['status'] != 'validated': raise Conflict('Yalnız doğrulanmış sürüm onaylanabilir')
-            self._require_publishable(r)
-            c.execute("UPDATE aidexa_people.theme_revision SET status='approved',approved_by=%s,approved_at=clock_timestamp(),version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s", (actor, actor, ident))
-            self.audit(c, actor, 'theme.approve', r['area'], r['scope'], ident, r['version'] + 1, {'status': 'validated'}, {'status': 'approved', 'authors': list(r['authors'])})
-            return {'id': ident, 'version': r['version'] + 1, 'status': 'approved'}
-
-    # ---------------- yonetici: yayin ve geri alma (atomik) ----------------
-    def publish(self, actor, ident, d, approver=False):
-        """Onayli surumu yayinlar ve kurum geneli aktif surum yapar (tek islem). Dogrulama yeniden calisir. Dort goz zorunlu."""
+    # ---------------- yonetici: yayin ve geri alma (atomik, tek rol) ----------------
+    def publish(self, actor, ident, d):
+        """Dogrulanmis surumu yayinlar ve kurum geneli aktif surum yapar (tek islem). Onay adimi yoktur (e77e398a).
+        Dogrulama yeniden calisir; kontrast veya sinir hatasi varsa yayin reddedilir."""
         shape(d, ('version', 'activeVersion')); ident = uuid(ident)
-        return self._guarded(actor, lambda: self._publish(actor, ident, d, approver))
-
-    def _publish(self, actor, ident, d, approver):
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (LOCK,))
             r = self._lock_rev(c, ident, d['version'])
-            self._four_eyes('theme.publish', actor, r, approver)
-            if r['status'] != 'approved': raise Conflict('Yalnız onaylanmış sürüm yayınlanabilir')
+            if r['status'] != 'validated': raise Conflict('Yalnız doğrulanmış sürüm yayınlanabilir')
             cur = self._active(c, r['area'], r['scope'], lock=True)
             self._expect_active(cur, d['activeVersion'])
             self._require_publishable(r)
@@ -277,17 +244,13 @@ class Theme:
             self.audit(c, actor, 'theme.publish', r['area'], r['scope'], ident, r['version'] + 1, {'activeRevision': str(old) if old else 'factory'}, {'activeRevision': str(ident), 'overrides': r['overrides']})
             return {'id': ident, 'version': r['version'] + 1, 'status': 'published', 'activeVersion': av}
 
-    def rollback(self, actor, area, scope, d, approver=False):
+    def rollback(self, actor, area, scope, d):
         """Kurum geneli aktif surumu daha once yayinlanmis bir surume ya da fabrika varsayilanina ('factory') dondurur.
         Birakilan surum yayindan kaldirilir (withdrawn; kisisel secimler kurum varsayilanina duser). Geri yuklenen surum yeniden dogrulanir."""
         shape(d, ('activeVersion', 'to'))
         area, scope = self.area_scope(area, scope)
         to = d['to']
         target = None if to == 'factory' else uuid(to)
-        return self._guarded(actor, lambda: self._rollback(actor, area, scope, d, target, approver))
-
-    def _rollback(self, actor, area, scope, d, target, approver):
-        if not approver: raise _Denied('theme.rollback', area, scope, target, 'approver_role_required')
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (LOCK,))
             cur = self._active(c, area, scope, lock=True)
@@ -298,8 +261,7 @@ class Theme:
                 t = c.execute('SELECT ' + REV_COLS + ' FROM aidexa_people.theme_revision WHERE id=%s FOR UPDATE', (target,)).fetchone()
                 if not t: raise Missing('Tema sürümü bulunamadı')
                 if (t['area'], t['scope']) != (area, scope) or t['published_at'] is None: raise Invalid('Yalnız aynı kapsamda daha önce yayınlanmış sürüm geri yüklenebilir')
-                self._four_eyes('theme.rollback', actor, t, approver)  # geri yukleme de bir yayindir
-                self._require_publishable(t)
+                self._require_publishable(t)  # geri yukleme de bir yayindir: yeniden dogrulanir
                 if t['status'] == 'withdrawn':
                     c.execute("UPDATE aidexa_people.theme_revision SET status='published',withdrawn_by=NULL,withdrawn_at=NULL,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s", (actor, target))
             if old is not None:
@@ -309,16 +271,12 @@ class Theme:
                        {'activeRevision': str(old) if old else 'factory'}, {'activeRevision': str(target) if target else 'factory', 'withdrawn': str(old) if old else None})
             return {'area': area, 'scope': scope, 'activeRevision': target, 'activeVersion': av}
 
-    def withdraw(self, actor, ident, d, approver=False):
+    def withdraw(self, actor, ident, d):
         """Aktif olmayan yayindaki surumu yayindan kaldirir (kisisel secim listesinden cikar). Aktif surum icin geri alma kullanilir."""
         shape(d, ('version',)); ident = uuid(ident)
-        return self._guarded(actor, lambda: self._withdraw(actor, ident, d, approver))
-
-    def _withdraw(self, actor, ident, d, approver):
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (LOCK,))
             r = self._lock_rev(c, ident, d['version'])
-            if not approver: raise _Denied('theme.withdraw', r['area'], r['scope'], ident, 'approver_role_required')
             if r['status'] != 'published': raise Conflict('Yalnız yayındaki sürüm yayından kaldırılabilir')
             cur = self._active(c, r['area'], r['scope'], lock=True)
             if cur and cur['revision_id'] == ident: raise Conflict('Aktif sürüm yayından kaldırılamaz; önce geri alın')

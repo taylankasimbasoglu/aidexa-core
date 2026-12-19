@@ -197,7 +197,7 @@ class ThemeServicePure(unittest.TestCase):
 
     def test_catalog(self):
         c = self.t.catalog(); self.assertEqual(sum(len(v) for v in c['editable']['color'].values()), 74); self.assertEqual(c['personalAreas'], ['color'])
-        self.assertEqual(c['limits']['contrastMinimum'], 4.5); self.assertEqual(c['limits']['bodyMinPx'], 12); self.assertEqual(c['limits']['roleMaxPx'], 32); self.assertEqual(len(c['editable']['typographyRoles']), 10); self.assertEqual(c['approverRole'], 'portal-theme-approver')
+        self.assertEqual(c['limits']['contrastMinimum'], 4.5); self.assertEqual(c['limits']['bodyMinPx'], 12); self.assertEqual(c['limits']['roleMaxPx'], 32); self.assertEqual(len(c['editable']['typographyRoles']), 10); self.assertNotIn('approverRole', c)
         self.assertEqual(c['factory']['menu']['collapsed_desktop'], 72)
 
     def test_content_hash_stable(self):

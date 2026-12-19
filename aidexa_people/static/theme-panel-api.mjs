@@ -38,3 +38,7 @@ export const updateRevision = (id, version, name, overrides, csrf) => call(`/adm
 export const validateRevision = (id, version, csrf) => call(`/admin/theme/revisions/${id}/validate`, { method: 'POST', csrf, body: { version } });
 export const publishRevision = (id, version, activeVersion, csrf) => call(`/admin/theme/revisions/${id}/publish`, { method: 'POST', csrf, body: { version, activeVersion } });
 export const rollbackActive = (scope, activeVersion, to, csrf) => call(`/admin/theme/active/color/${encodeURIComponent(scope)}/rollback`, { method: 'POST', csrf, body: { activeVersion, to } });
+
+// KAR-019: kisisel tema secimi. Yalniz yayindaki renk temalarindan secilir; secim yoksa kurum temasi gecerli olur.
+export const loadMyTheme = () => call('/me/theme');
+export const selectTheme = (area, scope, revisionId, csrf) => call('/me/theme/selection', { method: 'PUT', csrf, body: { area, scope, revisionId } });

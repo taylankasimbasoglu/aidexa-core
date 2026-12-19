@@ -373,8 +373,7 @@ class HttpTests(unittest.TestCase):
         # Sunucu tarafi oturum yok (suresi dolmus / silinmis): yonetici sayfasi yine giris ister (mevcut davranis)
         anon = self.mod.app.test_client()
         r = anon.get('/admin', **KW)
-        self.assertIn(r.status_code, (302, 401, 403))
-        self.assertNotEqual(r.status_code, 200)
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/baslat?next=/admin'))
 
     # --- 3) yonetici tekrar dogrulama: kayan pencere ---
     def test_admin_page_sliding_119_valid_121_reverify(self):

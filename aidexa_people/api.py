@@ -35,7 +35,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     titles=Titles(store)
     from .releases import Releases
     releases=Releases(store,catalog,running_version)
-    from .theme import Theme, THEME_APPROVER_ROLE
+    from .theme import Theme, theme_enabled
     from .theme_validation import ThemeRulesUnavailable
     theme=Theme(store)
     from .catalog import Catalog
@@ -198,7 +198,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def rel_delete(ident): return releases.delete(actor(True),ident,body())
     for method,path,fn in [('GET','/me/releases/status',rel_status),('GET','/me/releases',rel_list),('POST','/me/releases/read',rel_read),('GET','/admin/releases',rel_admin_list),('PUT','/admin/releases/<ident>',rel_put),('POST','/admin/releases/<ident>/publish',rel_publish),('DELETE','/admin/releases/<ident>',rel_delete)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
-    # DS-07 / EXA-64: tema surumleri. Yonetici uclari portal-admin + taze MFA; yazmalar Origin + CSRF. Taslak/onizleme aktif temayi degistirmez.
+    # DS-07 / EXA-64: tema surumleri. AIDEXA_THEME_ENABLED=1 degilse uclar hic kaydedilmez (404) ve tema tablolarina erisilmez.
+    # Yonetici uclari portal-admin + taze MFA; yazmalar Origin + CSRF. Tek rol: onay adimi yok (e77e398a); taslak/onizleme aktif temayi degistirmez.
     def theme_admin_list(): actor(True);return theme.admin_list(request.args.get('area') or None)
     def theme_admin_audit(): actor(True);return theme.audit_list(request.args.get('area') or None,request.args.get('scope') or None)
     def theme_admin_get(ident): actor(True);return theme.admin_get(ident)
@@ -206,22 +207,22 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def theme_create(): return theme.create(actor(True),body())
     def theme_update(ident): return theme.update(actor(True),ident,body())
     def theme_validate(ident): return theme.validate(actor(True),ident,body())
-    # KAR-020 dort goz: onay/yayin/geri alma/yayindan kaldirma icin ek onay yetkilisi rolu; yazar kontrolu serviste.
-    def approver():
-        a,r=actor(True,with_roles=True); return a,THEME_APPROVER_ROLE in r
-    def theme_approve(ident): a,ok=approver();return theme.approve(a,ident,body(),approver=ok)
-    def theme_publish(ident): a,ok=approver();return theme.publish(a,ident,body(),approver=ok)
-    def theme_withdraw(ident): a,ok=approver();return theme.withdraw(a,ident,body(),approver=ok)
-    def theme_rollback(area,scope): a,ok=approver();return theme.rollback(a,area,scope,body(),approver=ok)
+    def theme_publish(ident): return theme.publish(actor(True),ident,body())
+    def theme_withdraw(ident): return theme.withdraw(actor(True),ident,body())
+    def theme_rollback(area,scope): return theme.rollback(actor(True),area,scope,body())
     # KAR-019 kisisel secim: subject yalniz dogrulanmis oturumdan; baska kullanicinin secimine erisen uc yok.
     def theme_me(): return theme.me(actor())
     def theme_choose(): return theme.choose(actor(),body())
-    for method,path,fn in [('GET','/admin/theme',theme_admin_list),('GET','/admin/theme/audit',theme_admin_audit),('GET','/admin/theme/revisions/<ident>',theme_admin_get),
-                           ('POST','/admin/theme/preview',theme_preview),('POST','/admin/theme/revisions',theme_create),('PUT','/admin/theme/revisions/<ident>',theme_update),
-                           ('POST','/admin/theme/revisions/<ident>/validate',theme_validate),('POST','/admin/theme/revisions/<ident>/approve',theme_approve),
-                           ('POST','/admin/theme/revisions/<ident>/publish',theme_publish),('POST','/admin/theme/revisions/<ident>/withdraw',theme_withdraw),
-                           ('POST','/admin/theme/active/<area>/<scope>/rollback',theme_rollback),('GET','/me/theme',theme_me),('PUT','/me/theme/selection',theme_choose)]:
-        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def theme_approve_removed(ident): return jsonify(error='Bu uç kaldırıldı: tema tek adımda yayınlanır (onay yok)'),410
+    if theme_enabled():
+        app.extensions['aidexa_people_theme']=True  # portal menusu (Tasarim Yonetimi) yalniz bu bayrak aciksa gosterilir
+        for method,path,fn in [('GET','/admin/theme',theme_admin_list),('GET','/admin/theme/audit',theme_admin_audit),('GET','/admin/theme/revisions/<ident>',theme_admin_get),
+                               ('POST','/admin/theme/preview',theme_preview),('POST','/admin/theme/revisions',theme_create),('PUT','/admin/theme/revisions/<ident>',theme_update),
+                               ('POST','/admin/theme/revisions/<ident>/validate',theme_validate),('POST','/admin/theme/revisions/<ident>/publish',theme_publish),
+                               ('POST','/admin/theme/revisions/<ident>/withdraw',theme_withdraw),('POST','/admin/theme/active/<area>/<scope>/rollback',theme_rollback),
+                               ('GET','/me/theme',theme_me),('PUT','/me/theme/selection',theme_choose)]:
+            app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+        app.add_url_rule(prefix+'/admin/theme/revisions/<ident>/approve','people_v1_theme_approve_removed',theme_approve_removed,methods=['POST'])
     def social_mine(): return {'items':social.submissions(actor())}
     def social_submit(ident):
         a=actor();return social.create(a,a,ident,body(),True)
@@ -374,7 +375,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
+        if asset not in ('management.html','management.js','management.css','aidx-icons.js','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -419,7 +420,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html'}
+    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html','/admin/theme-ui':'theme-admin.html'}
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
@@ -427,4 +428,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             app.add_url_rule(new,'people_page_'+html[:-5].replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))
     app.add_url_rule(CARD,'people_page_card',home_ui)
+    # Tema paneli eski adresi (/panel/people-v1/ui/theme-admin.html) kisa adrese yonlenir; statik kural <asset> kuralindan once eslesir.
+    app.add_url_rule(prefix+'/ui/theme-admin.html','people_theme_admin_moved',lambda: moved(ADMIN_PAGES['/admin/theme-ui']))
     app.extensions['aidexa_people_v1']=True

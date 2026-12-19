@@ -324,10 +324,13 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
         touch()  # yalniz yetki kontrolu gectikten sonra: kayan pencere son basarili yonetici istegiyle uzar
         return sub
     def page():
+        # Oturum yok ya da bitmis: bos 401/403 yerine giris; giris bitince yeniden /admin acilir.
+        login='/giris/baslat?next=/admin'
         sub=session.get('sub')
-        if not sub or not session.get('access_token'):abort(401)
+        if not sub or not session.get('access_token'):return redirect(login)
         try:roles=verified_roles();claims=verified_claims() if roles and 'portal-admin' in roles else None
         except Exception:abort(503)
+        if roles is None:return redirect(login)
         if not authorize(roles,claims,expected_acr,sub,**window()):
             # A-21: bos Werkzeug 403 yerine Turkce sayfa / MFA yeniden dogrulama yonlendirmesi (yalniz sayfa istegi).
             gate=app.extensions.get('aidexa_admin_gate_v1')
@@ -336,11 +339,17 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
             return response
         touch()
         r=make_response(send_from_directory(ROOT,'admin.html'));r.headers['Cache-Control']='no-store';return r
+    def links():
+        """Yonetim menusundeki diger yonetici sayfalari; yalniz ilgili modul (ve tema anahtari) acikken gosterilir."""
+        out=[]
+        if app.extensions.get('aidexa_people_theme'):out.append({'title':'Tasarım Yönetimi','href':'/tasarim-yonetimi','icon':'◐'})
+        if app.extensions.get('aidexa_people_v1'):out.append({'title':'Yenilikler','href':'/yenilikler/yonetim','icon':'✦'})
+        return out
     def api(action):
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)
                 elif action=='sessions':data=service.gateway.sessions(uid(request.args.get('id')),sub)

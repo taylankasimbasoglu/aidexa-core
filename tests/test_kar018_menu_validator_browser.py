@@ -41,14 +41,14 @@ def run():
                     want = expected(width, cls)
                     assert nav == f'{want}px' and side == want, (width, cls, nav, side)
                     count += 1
-            # K3: ilk yayında görünür tipografi değişikliği yok.
+            # K3 (18.12.2026 kullanıcı kararı): V10 gövde 14px / 20px; önceki 13px/1,45 ve 'ilk yayında görünür değişiklik yok' hükmü değişti.
             font = page.locator('body').evaluate('e=>{const c=getComputedStyle(e);return [c.fontSize,c.lineHeight]}')
-            assert font == ['13px', '18.85px'], font
+            assert font == ['14px', '20px'], font
             # K2/K3: doğrulayıcı modülü tarayıcıda.
             result = page.evaluate('''async ([src,factory,policy])=>{
               const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
               const m=await import(url);const f=JSON.parse(factory),p=JSON.parse(policy);
-              const kit=m.validateCandidate(f,'ui-kit',{"button-primary":"#315f97","button-primary-hover":"#315f97"});
+              const kit=m.validateCandidate(f,'ui-kit',{"button-primary":"#315f97","button-primary-hover":"#315f97","focus":"#3c6da8"});
               const low=m.validateCandidate(f,'ui-kit',{"button-primary":"#ffffff"});
               const t0=m.validateTypography(p,{});
               const t11=m.validateTypography(p,{base_size_px:11});
@@ -64,7 +64,7 @@ def run():
             }''', [VALIDATOR, FACTORY, POLICY])
             assert result['kitOk'] and 'BELOW_TARGET' in result['kitWarn'] and result['kitPublish'] is False, result
             assert not result['lowOk'] and result['lowErr'] == 'LOW_CONTRAST', result
-            assert result['t0'] == [True, 13, 1.45, False], result
+            assert result['t0'] == [True, 14, 1.4286, False], result
             assert result['t11'] == [False, 'BELOW_MIN_FONT_SIZE'] and result['t12'], result
             assert result['bad'] == 'INVALID_FONT_FAMILY' and result['nope'] == 'FIELD_NOT_EDITABLE' and result['nan'] == 'INVALID_NUMBER', result
             assert (result['min'], result['target']) == (4.5, 7), result

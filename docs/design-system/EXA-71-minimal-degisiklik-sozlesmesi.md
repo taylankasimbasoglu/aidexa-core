@@ -109,12 +109,12 @@ Yalnız kararla desteklenen satırlar yer alır. "Eski değer" sütunu repodaki 
 
 | Alan | Kaynak | Neden |
 | -- | -- | -- |
-| UI Kit ve ortak bileşenler | `aidexa_people/static/ui-kit.css`, `ui-kit.js` | KAR-007 madde 4. Odak `#8ab4ec` burada kalır |
+| UI Kit ve ortak bileşenler | `aidexa_people/static/ui-kit.css`, `ui-kit.js` | KAR-007 madde 4. Odak `#8ab4ec` burada kalır. **18.12.2026 23:42 kararıyla değişti:** `--ui-focus` `#3c6da8` (bölüm 8) |
 | Eğitim | `aidexa_people/static/training.css` | KAR-007 madde 4. Ayrı ölçüm ve onay gerekir |
 | Şehir yönetimi | `aidexa_people/static/city.css` | KAR-007 madde 4. Ayrı ölçüm ve onay gerekir |
 | Giriş ekranı | `portal/portal.css` (login kapsamı) | KAR-007 madde 4. Ayrı ölçüm ve onay gerekir |
 | Logo | `ui/assets/logo.png` ve SHA-256 değeri | PROTECTED-UI |
-| Yerleşim, boyut, yazı tipi | V10 menü genişlikleri (248/72/220/64/218 px), gövde `13px / 1.45` (K-1 kararı: ekranlarda değişmez), panel ve buton boyutları | KAR-007 madde 1 (K1); bölüm 7, madde 1 |
+| Yerleşim, boyut, yazı tipi | V10 menü genişlikleri (248/72/220/64/218 px), gövde `13px / 1.45` (K-1 kararı: ekranlarda değişmez; **18.12.2026 23:42 kararıyla değişti:** V10 gövde `14px / 20px`, bölüm 8), panel ve buton boyutları | KAR-007 madde 1 (K1); bölüm 7, madde 1 |
 | Referans kaynak | `ui/workspace.css` | KAR-007 madde 4 |
 | Tarihsel fabrika sözlüğü | `shared/design-system/factory-tokens.json`, `module-color-roles.json` | Snapshot olarak korunur. Düzeltme yeni onaylı sürüm olarak eklenir (KAR-007 madde 4) |
 | Mevcut testler | `tests/test_ui_standard_browser.py` ve diğerleri | Zayıflatılmaz, silinmez, skip eklenmez |
@@ -180,3 +180,20 @@ Her kalem için karar gerekip gerekmediği belirtilmiştir. Bu bölüm, kullanı
 | PROTECTED-UI | `PROTECTED-UI.md` | Korunan öğeler (bölüm 2) |
 
 **Bu belge karar kaydı değildir.** Karar kaydı için Linear'daki Merkezi Karar Yönetimi ve ilgili modül belgesi kullanılır. Bu taslak Linear'a yazılmamıştır.
+
+---
+
+## 8. 18.12.2026 23:42 kullanıcı kararları (PR: `ds/odak-v10-yazi-portal-night`)
+
+Bu bölüm yukarıdaki önceki hükümlerin (bölüm 5 ve bölüm 7 madde 1, 2, 5) yerine geçer. Çelişen eski satırlar tarihsel kayıttır.
+
+| # | Karar | Eski | Yeni |
+| -- | -- | -- | -- |
+| 1 | Açık zeminde tek odak kuralı | `#8ab4ec` odak, Bootstrap gölge odağı (`0.25rem rgba(13,110,253,.25)`), V8 `live-home` `#8ba6c8` ve 2px `#b3cbe4` ikinci kural, `management.css` gölge odağı, `ui.css` 2px `#3273bd` | `3px solid #3C6DA8` (outline). `#8AB4EC` yalnız koyu zeminde kalabilir |
+| 2 | V10 gövde | `13px / 1,45` ve "ilk yayında görünür değişiklik yok" | `14px / 20px` (satır yüksekliği 20px). Diğer rol boyutları değişmez |
+| 3 | portal-night vurgu metni | Vurgu metni `--accent` (`#1876d9`) | Ayrı değişken `--portal-accent-text` = `#4596EA`; düğme zemini `--accent` `#1876d9` kalır |
+| 4 | K-4 üst çubuk | Yönetim `.adm-top` `70px` | `58px` (iki satırlı başlıkta yalnız üst satır 58px; dar ekranda `min-height: 58px`) |
+
+**Kontrast (WCAG):** `#3C6DA8` odak: `#FFFFFF` 5,32 · `#F3F5F7` 4,87 · `#F2F8FF` 4,98. `#4596EA` metin: `#07182A` 5,80 · `#152D47` 4,54 · `#11283F` 4,86 · kart gradyanının açık ucu `#233D59` 3,61 (4,5 altında, açık risk).
+
+**Korunanlar:** `ui/*` ve `reference/*` baseline HTML dosyaları ve `ui/vendor/bootstrap.min.css` değişmedi (PROTECTED-UI). Bootstrap gölge odağı `portal/v10.css` içindeki geçersiz kılma bloğuyla kaldırıldı. Giriş ekranı odağı (`portal/portal.css`, `#0cb387`) ve portal temalarının `--focus` değerleri bu PR kapsamı dışıdır.

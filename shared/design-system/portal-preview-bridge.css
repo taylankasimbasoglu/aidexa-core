@@ -58,6 +58,7 @@
   --muted: var(--aidx-text-muted, #b3c5da);
   --accent: var(--aidx-accent, #1876d9);
   --accent2: var(--aidx-accent-secondary, #007bc5);
+  --portal-accent-text: var(--aidx-accent-text, #4596ea);
   --line: var(--aidx-border, #355774);
   --shadow: var(--aidx-panel-shadow, 0 7px 16px #0005);
   --radius: var(--aidx-panel-radius, 15px);

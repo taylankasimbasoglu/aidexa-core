@@ -29,9 +29,22 @@ ADMIN_PAGES = {
     '/admin/calendar-ui': '/personel/takvim',
     '/admin/retention-ui': '/personel/saklama',
     '/admin/releases-ui': '/yenilikler/yonetim',
+    '/admin/theme-ui': '/tasarim-yonetimi',
 }
 PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
 PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}
+
+
+def section_path(app, section):
+    """Alt menu adresi: /<uygulama>/<alt-menu>. Kisa ad catalog.json'daki section.path alanidir."""
+    return '/' + app['id'] + '/' + section['path']
+
+
+def catalog_paths(catalog):
+    """Katalogdan gelen butun sayfa adresleri: ana moduller, uygulamalar ve alt menuleri."""
+    apps = [a for g in catalog for a in g['apps']]
+    return {'/' + g['id'] for g in catalog} | {'/' + a['id'] for a in apps} | {
+        section_path(a, s) for a in apps for s in a['workspace']['sections']}
 
 
 def people_path(path):

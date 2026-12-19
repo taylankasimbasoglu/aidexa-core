@@ -118,10 +118,14 @@ class ContrastPolicyTest(unittest.TestCase):
 class TypographyMenuPolicyTest(unittest.TestCase):
     def test_typography_factory_matches_v10(self):
         typo = POLICY['typography']
-        self.assertFalse(typo['first_release_visible_change'])
+        # 18.12.2026 kullanıcı kararı: V10 gövde 14/20; önceki 13px/1,45 ve 'ilk yayında görünür değişiklik yok' hükmü bu kararla değişti.
+        self.assertTrue(typo['first_release_visible_change'])
+        self.assertIn('18.12.2026 kullanıcı kararı: V10 gövde 14/20', typo['decision_note'])
         font = FACTORY['scopes']['v10']['font']['value']
         f = typo['factory']
-        self.assertEqual(font, f"{f['base_size_px']}px/{f['line_height']} {f['font_family']}")
+        self.assertEqual(font, f"{f['base_size_px']}px/{f['line_height_px']}px {f['font_family']}")
+        self.assertEqual((f['base_size_px'], f['line_height_px']), (14, 20))
+        self.assertAlmostEqual(f['line_height'], 20 / 14, places=4)
         self.assertIn('font:' + font, (ROOT / 'portal/v10.css').read_text(encoding='utf-8'))
         self.assertEqual(typo['publish_blocks']['body_min_px'], 12)
         b = typo['bindings']

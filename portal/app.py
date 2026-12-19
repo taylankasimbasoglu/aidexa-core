@@ -171,8 +171,13 @@ def start_login():
 
     stepup = app.extensions.get("aidexa_mfa_stepup_v1")
     mfa_retry = bool(stepup) and request.args.get("mfa") == "1"
+    login_next = mfa_policy.safe_admin_next(request.args.get("next"))
 
     session.clear()
+
+    if login_next:
+        # Oturumsuz acilan yonetici sayfasi: giris bitince oraya donulur (yalniz izin listesindeki yollar).
+        session["login_next"] = login_next
 
     extra = {}
     if mfa_retry:
@@ -259,6 +264,7 @@ def callback():
     mfa_attempt = session.get("mfa_attempt", 0)
     reverify = session.get("reverify")
     reverify_next = None
+    login_next = mfa_policy.safe_admin_next(session.get("login_next"))
     if isinstance(reverify, dict):
         reverify_next = mfa_policy.safe_admin_next(reverify.get("next"))
         # Yeniden dogrulamada MFA yukseltmesi bir kez daha 'retry' dongusune girmez.
@@ -303,7 +309,7 @@ def callback():
             outcome = stepup["decide"](mfa_attempt)
             if outcome == "retry":
                 session.clear()
-                return redirect("/giris/baslat?mfa=1")
+                return redirect("/giris/baslat?mfa=1" + ("&next=" + login_next if login_next else ""))
             if outcome == "unavailable":
                 session.clear()
                 return page(
@@ -324,7 +330,8 @@ def callback():
             session["reverify_done"] = time.time()
             return redirect(reverify_next)
 
-        return redirect(landing_path())
+        # Yetki burada verilmez: yonetici sayfasi rol ve MFA kontrolunu her istekte kendisi yapar.
+        return redirect(login_next or landing_path())
 
     except MismatchingStateError:
         # Acik kalmis eski giris sekmesi: Keycloak sayfasi baska sekmedeki girisi gorup kendiliginden buraya doner,

@@ -22,6 +22,7 @@
           "sections": [
             {
               "title": "Hibe çağrıları",
+              "path": "hibe-cagrilari",
               "columns": [
                 "Çağrı adı",
                 "Kaynak kuruluş",
@@ -32,6 +33,7 @@
             },
             {
               "title": "Fon fırsatları",
+              "path": "fon-firsatlari",
               "columns": [
                 "Fon adı",
                 "Program",
@@ -42,6 +44,7 @@
             },
             {
               "title": "İş birliği",
+              "path": "is-birligi",
               "columns": [
                 "Kuruluş",
                 "Ülke",
@@ -71,6 +74,7 @@
           "sections": [
             {
               "title": "Eğitim fırsatları",
+              "path": "egitim-firsatlari",
               "columns": [
                 "Eğitim adı",
                 "Düzenleyen kuruluş",
@@ -81,6 +85,7 @@
             },
             {
               "title": "Tatbikatlar",
+              "path": "tatbikatlar",
               "columns": [
                 "Tatbikat adı",
                 "Konum",
@@ -91,6 +96,7 @@
             },
             {
               "title": "Kapasite geliştirme",
+              "path": "kapasite-gelistirme",
               "columns": [
                 "Program",
                 "Konu",
@@ -132,6 +138,7 @@
           "sections": [
             {
               "title": "Öneriler",
+              "path": "oneriler",
               "columns": [
                 "Öneri no",
                 "Başlık",
@@ -141,6 +148,7 @@
             },
             {
               "title": "Projeler",
+              "path": "projeler",
               "columns": [
                 "Proje no",
                 "Proje adı",
@@ -151,6 +159,7 @@
             },
             {
               "title": "Şablonlar",
+              "path": "sablonlar",
               "columns": [
                 "Şablon adı",
                 "Tür",
@@ -191,6 +200,7 @@
           "sections": [
             {
               "title": "Başvurular",
+              "path": "basvurular",
               "columns": [
                 "Dosya no",
                 "Başvuru tarihi",
@@ -201,6 +211,7 @@
             },
             {
               "title": "Sosyal inceleme",
+              "path": "sosyal-inceleme",
               "columns": [
                 "İnceleme no",
                 "Dosya no",
@@ -210,6 +221,7 @@
             },
             {
               "title": "Değerlendirme",
+              "path": "degerlendirme",
               "columns": [
                 "Dosya no",
                 "İnceleme tarihi",
@@ -239,6 +251,7 @@
           "sections": [
             {
               "title": "Hane bilgileri",
+              "path": "hane-bilgileri",
               "columns": [
                 "Hane no",
                 "İl",
@@ -248,6 +261,7 @@
             },
             {
               "title": "Sosyoekonomik analiz",
+              "path": "sosyoekonomik-analiz",
               "columns": [
                 "Hane no",
                 "Gelir dönemi",
@@ -257,6 +271,7 @@
             },
             {
               "title": "İhtiyaçlar",
+              "path": "ihtiyaclar",
               "columns": [
                 "Hane no",
                 "İhtiyaç kategorisi",
@@ -286,6 +301,7 @@
           "sections": [
             {
               "title": "Uygunluk",
+              "path": "uygunluk",
               "columns": [
                 "Dosya no",
                 "Yardım türü",
@@ -295,6 +311,7 @@
             },
             {
               "title": "Karar süreçleri",
+              "path": "karar-surecleri",
               "columns": [
                 "Karar no",
                 "Dosya no",
@@ -304,6 +321,7 @@
             },
             {
               "title": "Değerlendirme",
+              "path": "degerlendirme",
               "columns": [
                 "Dosya no",
                 "Değerlendirme kriteri",
@@ -333,6 +351,7 @@
           "sections": [
             {
               "title": "Ödeme planı",
+              "path": "odeme-plani",
               "columns": [
                 "Plan no",
                 "Dosya no",
@@ -343,6 +362,7 @@
             },
             {
               "title": "Takip",
+              "path": "takip",
               "columns": [
                 "Ödeme no",
                 "Plan no",
@@ -352,6 +372,7 @@
             },
             {
               "title": "Raporlama",
+              "path": "raporlama",
               "columns": [
                 "Rapor adı",
                 "Dönem",
@@ -381,6 +402,7 @@
           "sections": [
             {
               "title": "Başvuru",
+              "path": "basvuru",
               "columns": [
                 "Başvuru no",
                 "Üniversite",
@@ -391,6 +413,7 @@
             },
             {
               "title": "Öğrenci kayıtları",
+              "path": "ogrenci-kayitlari",
               "columns": [
                 "Öğrenci dosya no",
                 "Üniversite",
@@ -400,6 +423,7 @@
             },
             {
               "title": "Takip",
+              "path": "takip",
               "columns": [
                 "Dosya no",
                 "Akademik dönem",
@@ -429,6 +453,7 @@
           "sections": [
             {
               "title": "Yardım planı",
+              "path": "yardim-plani",
               "columns": [
                 "Plan no",
                 "Dosya no",
@@ -439,6 +464,7 @@
             },
             {
               "title": "Periyot",
+              "path": "periyot",
               "columns": [
                 "Plan no",
                 "Sıklık",
@@ -448,6 +474,7 @@
             },
             {
               "title": "Teslimat takibi",
+              "path": "teslimat-takibi",
               "columns": [
                 "Teslimat no",
                 "Dosya no",
@@ -488,6 +515,7 @@
           "sections": [
             {
               "title": "Beden ölçüleri",
+              "path": "beden-olculeri",
               "columns": [
                 "Dosya no",
                 "Fert referansı",
@@ -499,6 +527,7 @@
             },
             {
               "title": "Talep formları",
+              "path": "talep-formlari",
               "columns": [
                 "Talep no",
                 "Dosya no",
@@ -508,6 +537,7 @@
             },
             {
               "title": "Teslimat noktaları",
+              "path": "teslimat-noktalari",
               "columns": [
                 "Nokta adı",
                 "İl",
@@ -538,6 +568,7 @@
           "sections": [
             {
               "title": "Hedefler",
+              "path": "hedefler",
               "columns": [
                 "Hedef no",
                 "Dönem",
@@ -548,6 +579,7 @@
             },
             {
               "title": "Gerçekleşme",
+              "path": "gerceklesme",
               "columns": [
                 "Dönem",
                 "Mağaza",
@@ -557,6 +589,7 @@
             },
             {
               "title": "Performans",
+              "path": "performans",
               "columns": [
                 "Rapor",
                 "Dönem",
@@ -587,6 +620,7 @@
           "sections": [
             {
               "title": "Randevu takvimi",
+              "path": "randevu-takvimi",
               "columns": [
                 "Randevu no",
                 "Dosya no",
@@ -598,6 +632,7 @@
             },
             {
               "title": "Saat planı",
+              "path": "saat-plani",
               "columns": [
                 "Mağaza",
                 "Tarih",
@@ -608,6 +643,7 @@
             },
             {
               "title": "Mağaza",
+              "path": "magaza",
               "columns": [
                 "Mağaza adı",
                 "İl",
@@ -649,6 +685,7 @@
           "sections": [
             {
               "title": "Risk değerlendirme",
+              "path": "risk-degerlendirme",
               "columns": [
                 "Risk no",
                 "İş alanı",
@@ -659,6 +696,7 @@
             },
             {
               "title": "İSG kayıtları",
+              "path": "isg-kayitlari",
               "columns": [
                 "Kayıt no",
                 "Kayıt türü",
@@ -669,6 +707,7 @@
             },
             {
               "title": "Kontroller",
+              "path": "kontroller",
               "columns": [
                 "Ekipman",
                 "Kontrol tarihi",
@@ -698,6 +737,7 @@
           "sections": [
             {
               "title": "Veri envanteri",
+              "path": "veri-envanteri",
               "columns": [
                 "Faaliyet",
                 "Veri kategorisi",
@@ -708,6 +748,7 @@
             },
             {
               "title": "Uyum",
+              "path": "uyum",
               "columns": [
                 "Kontrol no",
                 "Yükümlülük",
@@ -717,6 +758,7 @@
             },
             {
               "title": "Başvurular",
+              "path": "basvurular",
               "columns": [
                 "Talep no",
                 "Talep türü",
@@ -747,6 +789,7 @@
           "sections": [
             {
               "title": "Süreçler",
+              "path": "surecler",
               "columns": [
                 "Süreç no",
                 "Süreç adı",
@@ -756,6 +799,7 @@
             },
             {
               "title": "Dokümanlar",
+              "path": "dokumanlar",
               "columns": [
                 "Doküman no",
                 "Adı",
@@ -765,6 +809,7 @@
             },
             {
               "title": "Denetimler",
+              "path": "denetimler",
               "columns": [
                 "Denetim no",
                 "Kapsam",
@@ -794,6 +839,7 @@
           "sections": [
             {
               "title": "Geri bildirim",
+              "path": "geri-bildirim",
               "columns": [
                 "Kayıt no",
                 "Kanal",
@@ -804,6 +850,7 @@
             },
             {
               "title": "Memnuniyet",
+              "path": "memnuniyet",
               "columns": [
                 "Anket adı",
                 "Hedef grup",
@@ -813,6 +860,7 @@
             },
             {
               "title": "İyileştirme",
+              "path": "iyilestirme",
               "columns": [
                 "Aksiyon no",
                 "Konu",
@@ -854,6 +902,7 @@
           "sections": [
             {
               "title": "Seri numarası",
+              "path": "seri-numarasi",
               "columns": [
                 "Belge türü",
                 "Seri",
@@ -864,6 +913,7 @@
             },
             {
               "title": "Koçan",
+              "path": "kocan",
               "columns": [
                 "Koçan no",
                 "Belge türü",
@@ -874,6 +924,7 @@
             },
             {
               "title": "Zimmet",
+              "path": "zimmet",
               "columns": [
                 "Zimmet no",
                 "Koçan no",
@@ -903,6 +954,7 @@
           "sections": [
             {
               "title": "Arşiv kayıtları",
+              "path": "arsiv-kayitlari",
               "columns": [
                 "Kayıt no",
                 "Belge adı",
@@ -913,6 +965,7 @@
             },
             {
               "title": "Sınıflandırma",
+              "path": "siniflandirma",
               "columns": [
                 "Sınıf kodu",
                 "Sınıf adı",
@@ -922,6 +975,7 @@
             },
             {
               "title": "Arama",
+              "path": "arama",
               "columns": [
                 "Belge no",
                 "Belge adı",
@@ -951,6 +1005,7 @@
           "sections": [
             {
               "title": "Talimat",
+              "path": "talimat",
               "columns": [
                 "Talimat no",
                 "Başlık",
@@ -961,6 +1016,7 @@
             },
             {
               "title": "Tebliğ",
+              "path": "teblig",
               "columns": [
                 "Tebliğ no",
                 "Talimat no",
@@ -971,6 +1027,7 @@
             },
             {
               "title": "Takip",
+              "path": "takip",
               "columns": [
                 "Talimat no",
                 "Birim",
@@ -1000,6 +1057,7 @@
           "sections": [
             {
               "title": "Dokümanlar",
+              "path": "dokumanlar",
               "columns": [
                 "Doküman no",
                 "Başlık",
@@ -1010,6 +1068,7 @@
             },
             {
               "title": "Sürüm",
+              "path": "surum",
               "columns": [
                 "Doküman no",
                 "Sürüm",
@@ -1019,6 +1078,7 @@
             },
             {
               "title": "Onay",
+              "path": "onay",
               "columns": [
                 "Onay no",
                 "Doküman no",
@@ -1060,6 +1120,7 @@
           "sections": [
             {
               "title": "Tesis kayıtları",
+              "path": "tesis-kayitlari",
               "columns": [
                 "Tesis no",
                 "Tesis adı",
@@ -1070,6 +1131,7 @@
             },
             {
               "title": "Bakım",
+              "path": "bakim",
               "columns": [
                 "Bakım no",
                 "Tesis no",
@@ -1080,6 +1142,7 @@
             },
             {
               "title": "Alan yönetimi",
+              "path": "alan-yonetimi",
               "columns": [
                 "Alan no",
                 "Tesis",
@@ -1109,6 +1172,7 @@
           "sections": [
             {
               "title": "Envanter",
+              "path": "envanter",
               "columns": [
                 "Demirbaş no",
                 "Varlık adı",
@@ -1119,6 +1183,7 @@
             },
             {
               "title": "Konum",
+              "path": "konum",
               "columns": [
                 "Demirbaş no",
                 "Birim",
@@ -1128,6 +1193,7 @@
             },
             {
               "title": "Durum",
+              "path": "durum",
               "columns": [
                 "Demirbaş no",
                 "Kondisyon",
@@ -1157,6 +1223,7 @@
           "sections": [
             {
               "title": "Zimmet",
+              "path": "zimmet",
               "columns": [
                 "Zimmet no",
                 "Varlık no",
@@ -1167,6 +1234,7 @@
             },
             {
               "title": "Devir",
+              "path": "devir",
               "columns": [
                 "Devir no",
                 "Varlık no",
@@ -1177,6 +1245,7 @@
             },
             {
               "title": "İade",
+              "path": "iade",
               "columns": [
                 "İade no",
                 "Zimmet no",
@@ -1206,6 +1275,7 @@
           "sections": [
             {
               "title": "Araç kayıtları",
+              "path": "arac-kayitlari",
               "columns": [
                 "Araç no",
                 "Plaka",
@@ -1216,6 +1286,7 @@
             },
             {
               "title": "Bakım",
+              "path": "bakim",
               "columns": [
                 "Bakım no",
                 "Araç no",
@@ -1226,6 +1297,7 @@
             },
             {
               "title": "Gider",
+              "path": "gider",
               "columns": [
                 "Gider no",
                 "Araç no",
@@ -1267,6 +1339,7 @@
           "sections": [
             {
               "title": "Hazırlık",
+              "path": "hazirlik",
               "columns": [
                 "Plan no",
                 "Senaryo",
@@ -1277,6 +1350,7 @@
             },
             {
               "title": "Koordinasyon",
+              "path": "koordinasyon",
               "columns": [
                 "Olay no",
                 "Olay türü",
@@ -1287,6 +1361,7 @@
             },
             {
               "title": "Kaynak planı",
+              "path": "kaynak-plani",
               "columns": [
                 "Kaynak no",
                 "Kaynak türü",
@@ -1328,6 +1403,7 @@
           "sections": [
             {
               "title": "Eğitimler",
+              "path": "egitimler",
               "columns": [
                 "Eğitim no",
                 "Eğitim adı",
@@ -1338,6 +1414,7 @@
             },
             {
               "title": "Yetkinlik",
+              "path": "yetkinlik",
               "columns": [
                 "Yetkinlik kodu",
                 "Görev",
@@ -1347,6 +1424,7 @@
             },
             {
               "title": "Katılım",
+              "path": "katilim",
               "columns": [
                 "Oturum no",
                 "Eğitim no",
@@ -1387,6 +1465,7 @@
           "sections": [
             {
               "title": "Bağış amacı",
+              "path": "bagis-amaci",
               "columns": [
                 "Bağış no",
                 "Amaç",
@@ -1397,6 +1476,7 @@
             },
             {
               "title": "Tahsis",
+              "path": "tahsis",
               "columns": [
                 "Tahsis no",
                 "Bağış no",
@@ -1407,6 +1487,7 @@
             },
             {
               "title": "Kontrol",
+              "path": "kontrol",
               "columns": [
                 "Kontrol no",
                 "Bağış no",
@@ -1436,6 +1517,7 @@
           "sections": [
             {
               "title": "Kumbara kayıtları",
+              "path": "kumbara-kayitlari",
               "columns": [
                 "Kumbara no",
                 "Konum",
@@ -1445,6 +1527,7 @@
             },
             {
               "title": "Tahsilat",
+              "path": "tahsilat",
               "columns": [
                 "Tahsilat no",
                 "Kumbara no",
@@ -1455,6 +1538,7 @@
             },
             {
               "title": "Takip",
+              "path": "takip",
               "columns": [
                 "Kumbara no",
                 "Son ziyaret",
@@ -1484,6 +1568,7 @@
           "sections": [
             {
               "title": "Faturalar",
+              "path": "faturalar",
               "columns": [
                 "Fatura no",
                 "Tedarikçi",
@@ -1494,6 +1579,7 @@
             },
             {
               "title": "Ödeme planı",
+              "path": "odeme-plani",
               "columns": [
                 "Plan no",
                 "Fatura no",
@@ -1504,6 +1590,7 @@
             },
             {
               "title": "Takip",
+              "path": "takip",
               "columns": [
                 "Fatura no",
                 "Ödeme tarihi",

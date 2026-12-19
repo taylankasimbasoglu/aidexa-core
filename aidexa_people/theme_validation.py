@@ -14,15 +14,17 @@ from pathlib import Path
 DS_DIR = Path(__file__).resolve().parent.parent / 'shared' / 'design-system'
 CONTRAST_MINIMUM = 4.5
 CONTRAST_TARGET = 7
+FOCUS_NON_TEXT_MINIMUM = 3   # EXA-59 / K-7: odak gostergesi non-text 3:1 (metin olarak kullanilirsa 4,5:1)
 
-# KAR-018 K3 fabrika degeri (typography-menu-policy.json ile ayni; ilk yayinda gorunur degisiklik yok).
-TYPOGRAPHY_POLICY = {'typography': {'factory': {'font_family': "'Segoe UI',Arial,sans-serif", 'base_size_px': 13, 'line_height': 1.45},
+# KAR-018 K3 fabrika degeri (typography-menu-policy.json ile ayni). 18.12.2026 kullanici karari: V10 govde 14px/20px (line_height = 20/14 orani);
+# onceki 13px/1,45 ve 'ilk yayinda gorunur degisiklik yok' hukmu bu kararla degisti.
+TYPOGRAPHY_POLICY = {'typography': {'factory': {'font_family': "'Segoe UI',Arial,sans-serif", 'base_size_px': 14, 'line_height': 1.4286, 'line_height_px': 20},
                                     'publish_blocks': {'body_min_px': 12}}}
 TYPOGRAPHY_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_scale')
 FONT_FAMILY_RE = re.compile(r"[A-Za-z0-9 ',-]{1,120}")
-# KAR-020 tipografi profili: rol boyutu = temel x oran; fabrika orani = fabrika px / 13 (V10 govde).
-TYPOGRAPHY_ROLES_FACTORY_PX = {'body': 13, 'small': 11, 'label': 11, 'button': 13, 'table': 12, 'card_title': 16, 'section_title': 18, 'page_title': 24, 'kpi': 24, 'menu': 13}
-TYPOGRAPHY_BASE_PX = 13
+# KAR-020 tipografi profili: rol boyutu = temel x oran; fabrika orani = fabrika px / 14 (V10 govde, 18.12.2026 karari); diger rollerin fabrika px degeri degismez.
+TYPOGRAPHY_ROLES_FACTORY_PX = {'body': 14, 'small': 11, 'label': 11, 'button': 13, 'table': 12, 'card_title': 16, 'section_title': 18, 'page_title': 24, 'kpi': 24, 'menu': 13}
+TYPOGRAPHY_BASE_PX = 14
 TYPOGRAPHY_PROFILE_FIELDS = ('font_family', 'base_size_px', 'line_height', 'role_ratios')
 BODY_MIN_PX = 12      # yayin engeli (KAR-018 K3 / KAR-020)
 ROLE_MAX_PX = 32      # KAR-020 / K-T3 ust sinir
@@ -38,6 +40,7 @@ class ThemeRulesUnavailable(RuntimeError):
 
 
 _RULES_RE = re.compile(r'^const RULES = (\{.*?\n\});\s*$', re.S | re.M)
+_FOCUS_RULES_RE = re.compile(r'^const FOCUS_RULES = (\{.*?\n\});\s*$', re.S | re.M)
 _HEX6 = re.compile(r'#[0-9a-fA-F]{6}')
 _HEX3 = re.compile(r'#[0-9a-fA-F]{3}')
 
@@ -55,6 +58,28 @@ def parse_rules(source):
         if not isinstance(ed, list) or not ed or any(not isinstance(k, str) or not k or k.startswith('#') for k in ed) or len(set(ed)) != len(ed): raise ThemeRulesUnavailable('Renk kurali alanlari')
         if not isinstance(pairs, list) or any(not isinstance(p, list) or len(p) != 2 or any(not isinstance(x, str) or not (x in ed or opaque_hex(x, True)) for x in p) for p in pairs): raise ThemeRulesUnavailable('Renk kurali ciftleri')
     return rules
+
+
+def parse_focus_rules(source, rules):
+    """theme-color-validator.mjs icindeki FOCUS_RULES (JSON bicimli) -> {scope:{key,backgrounds,textOn}}. Bicim bozuksa fail closed."""
+    m = _FOCUS_RULES_RE.search(source if isinstance(source, str) else '')
+    if not m: raise ThemeRulesUnavailable('Odak kurallari bulunamadi')
+    try: fr = json.loads(m.group(1))
+    except ValueError: raise ThemeRulesUnavailable('Odak kurallari okunamadi') from None
+    if not isinstance(fr, dict) or not fr: raise ThemeRulesUnavailable('Odak kurallari bos')
+    for scope, r in fr.items():
+        if scope not in rules or not isinstance(r, dict) or set(r) != {'key', 'backgrounds', 'textOn'} or r['key'] not in rules[scope]['editable']: raise ThemeRulesUnavailable('Odak kurali bicimi')
+        for name in ('backgrounds', 'textOn'):
+            if not isinstance(r[name], list) or any(not isinstance(x, str) or not (x in rules[scope]['editable'] or opaque_hex(x, True)) for x in r[name]): raise ThemeRulesUnavailable('Odak kurali zeminleri')
+        if not r['backgrounds']: raise ThemeRulesUnavailable('Odak kurali zeminleri')
+    return fr
+
+
+def load_focus_rules(path=None):
+    p = Path(path or DS_DIR / 'theme-color-validator.mjs')
+    try: src = p.read_text(encoding='utf-8')
+    except (OSError, UnicodeDecodeError): raise ThemeRulesUnavailable('Renk kurallari dosyasi okunamadi') from None
+    return parse_focus_rules(src, parse_rules(src))
 
 
 def load_rules(path=None):
@@ -111,8 +136,18 @@ def _fail(code):
     return {'ok': False, 'eligibleForPublish': False, 'errors': [{'code': code}], 'warnings': [], 'colors': None, 'checks': []}
 
 
-def validate_candidate(factory, scope, overrides, rules):
-    """JS validateCandidate (KAR-018 surumu, BELOW_TARGET uyarili) birebir karsiligi."""
+def _focus_checks(focus, backgrounds, as_text=False):
+    required = CONTRAST_MINIMUM if as_text else FOCUS_NON_TEXT_MINIMUM
+    out = []
+    for bg in backgrounds:
+        ratio = contrast_ratio(focus, bg)
+        out.append({'foreground': focus, 'background': bg, 'usage': 'text' if as_text else 'non-text', 'required': required, 'ratio': to_fixed4(ratio), 'pass': ratio >= required})
+    return out
+
+
+def validate_candidate(factory, scope, overrides, rules, focus='enforce', focus_rules=None):
+    """JS validateCandidate (KAR-018 + EXA-59 odak denetimi) birebir karsiligi. Odak denetimi her zaman calisir: varsayilan
+    'enforce' (LOW_FOCUS_CONTRAST hata, ok=False -> yayin engeli); yalniz focus='report' ise engellemez. Baska deger enforce sayilir."""
     if not isinstance(scope, str) or scope not in rules: return _fail('UNKNOWN_SCOPE')
     if not isinstance(overrides, dict): return _fail('INVALID_OVERRIDES')
     r = rules[scope]; keys = own_keys(overrides)
@@ -137,7 +172,14 @@ def validate_candidate(factory, scope, overrides, rules):
         checks.append({'foreground': fg, 'background': bg, 'ratio': to_fixed4(ratio), 'pass': ratio >= CONTRAST_MINIMUM, 'meetsTarget': ratio >= CONTRAST_TARGET})
     errors = [{'code': 'LOW_CONTRAST', 'foreground': c['foreground'], 'background': c['background']} for c in checks if not c['pass']]
     warnings = [{'code': 'BELOW_TARGET', 'foreground': c['foreground'], 'background': c['background'], 'ratio': c['ratio']} for c in checks if c['pass'] and not c['meetsTarget']]
-    return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'warnings': warnings, 'colors': dict(colors), 'checks': checks}
+    focus_checks = []
+    fr = (focus_rules if focus_rules is not None else load_focus_rules()).get(scope)
+    if fr and fr['key'] in colors:
+        f = colors[fr['key']]
+        focus_checks = _focus_checks(f, [resolve(b) for b in fr['backgrounds']]) + _focus_checks(f, [resolve(b) for b in fr['textOn']], True)
+        if focus != 'report':
+            errors += [{'code': 'LOW_FOCUS_CONTRAST', 'foreground': c['foreground'], 'background': c['background'], 'usage': c['usage'], 'required': c['required'], 'ratio': c['ratio']} for c in focus_checks if not c['pass']]
+    return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'warnings': warnings, 'colors': dict(colors), 'checks': checks, 'focusChecks': focus_checks}
 
 
 def _number(v):

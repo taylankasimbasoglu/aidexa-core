@@ -9,7 +9,7 @@
   --aidx-accent-subtle: #e7eff9;
   --aidx-accent-gold: #b77b25;
   --aidx-sidebar-width: 248px;
-  --aidx-font: 13px/1.45 'Segoe UI',Arial,sans-serif;
+  --aidx-font: 14px/20px 'Segoe UI',Arial,sans-serif;
   --aidx-sidebar-bg: #fff;
   --aidx-sidebar-collapsed-width: 72px;
   --aidx-sidebar-tablet-width: 220px;
@@ -65,6 +65,7 @@
   --aidx-text-muted: #b3c5da;
   --aidx-accent: #1876d9;
   --aidx-accent-secondary: #007bc5;
+  --aidx-accent-text: #4596ea;
   --aidx-border: #355774;
   --aidx-panel-shadow: 0 7px 16px #0005;
   --aidx-panel-radius: 15px;
@@ -97,11 +98,12 @@
 }
 
 [data-aidx-token-scope="ui-kit"] {
-  --aidx-button-primary: #3e6fa9;
-  --aidx-button-primary-hover: #345d8f;
+  --aidx-button-primary: #315f97;
+  --aidx-button-primary-hover: #29507f;
+  --aidx-button-primary-active: #234670;
   --aidx-border: #cbd4de;
   --aidx-text: #34475d;
-  --aidx-focus: #8ab4ec;
+  --aidx-focus: #3c6da8;
   --aidx-icon-width: 16px;
   --aidx-icon-height: 16px;
   --aidx-icon-stroke-width: 2;
@@ -118,6 +120,9 @@
   --aidx-font: system-ui, sans-serif;
   --aidx-brand: #087c65;
   --aidx-accent: #0cb387;
+  --aidx-brand-subtext: #637c74;
+  --aidx-text-muted: #5e736c;
+  --aidx-focus: #0b9f78;
   --aidx-card-radius: 28px;
   --aidx-button-bg: linear-gradient(145deg,#098665,#087c65);
   --aidx-button-radius: 12px;
@@ -137,7 +142,7 @@
 [data-aidx-token-scope="admin-layout"] {
   --aidx-font-size: 14px;
   --aidx-sidebar-padding: 18px 12px;
-  --aidx-topbar-height: 70px;
+  --aidx-topbar-height: 58px;
   --aidx-content-padding: 20px 26px;
   --aidx-panel-padding: 20px;
 }
@@ -165,4 +170,19 @@
   --aidx-notice-primary-text: #fff;
   --aidx-notice-primary-hover-bg: #1b2635;
   --aidx-notice-primary-hover-border: #1b2635;
+}
+
+[data-aidx-token-scope="status"] {
+  --aidx-success-text: #2c6a43;
+  --aidx-success-bg: #e6f2ea;
+  --aidx-success-border: #c6e0d2;
+  --aidx-warning-text: #8a5d13;
+  --aidx-warning-bg: #f3ecdd;
+  --aidx-warning-border: #f1dfbd;
+  --aidx-error-text: #9b4355;
+  --aidx-error-bg: #fbf1f3;
+  --aidx-error-border: #e3b9c2;
+  --aidx-info-text: #315b8b;
+  --aidx-info-bg: #e9eff7;
+  --aidx-info-border: #c8dbf1;
 }

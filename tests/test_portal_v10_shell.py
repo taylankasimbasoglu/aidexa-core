@@ -110,6 +110,19 @@ class ContextAndRoutes(unittest.TestCase):
             self.assertEqual(r.status_code, 302, path)
             self.assertTrue(r.headers['Location'].endswith('/giris'))
 
+    def test_section_pages_share_app_permission(self):
+        # A-69 eki: alt menu adresi, uygulama kokuyle ayni yetki denetiminden gecer.
+        c, mod = self.make({'portal-access', 'access-' + mod_slug()})
+        for g in mod.CATALOG:
+            for a in g['apps']:
+                want = 200 if a['slug'] == mod_slug() else 403
+                for s in a['workspace']['sections']:
+                    path = '/%s/%s' % (a['id'], s['path']); r = c.get(path)
+                    self.assertEqual(r.status_code, want, path)
+                    self.assertEqual(r.status_code, c.get('/' + a['id']).status_code, path)
+                    self.assertEqual(r.headers['Cache-Control'], 'no-store', path)
+        self.assertEqual(c.get('/%s/yok' % mod.CATALOG[2]['apps'][0]['id']).status_code, 404)
+
 
 def mod_slug():
     import json

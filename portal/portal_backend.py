@@ -166,7 +166,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | {'/'+a['id'] for g in CATALOG for a in g['apps']} | {'/'+g['id'] for g in CATALOG} | {page_paths.NOTICES}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
@@ -174,6 +174,9 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         for a in g['apps']:
             route='/'+a['id']
             app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
+            # A-69 eki: alt menu adresleri ayni sayfayi, ayni yetki denetimiyle acar; alt ekrani portal.js secer.
+            for s in a['workspace']['sections']:
+                app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id']})
         app.add_url_rule('/'+g['id'],'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
     app.add_url_rule('/panel/<group>','portal_v127_group',old_group)
     app.add_url_rule(page_paths.NOTICES,'portal_v127_notices',page)

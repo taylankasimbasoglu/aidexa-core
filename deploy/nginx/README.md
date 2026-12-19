@@ -79,3 +79,17 @@ nginx -t && systemctl reload nginx
 # A-69 ek 2 / EXA-66: ana modül özet adresleri
 
 `aidexa-portal-modul-adresleri.conf` dokuz adres ekler (`/sosyal-yardim`, `/mali-isler` gibi); `/giyim-yardimi` canlıda zaten tanımlıdır. Kurulum sırası ve geri dönüş kısa adres ekiyle aynıdır: yedek, dosya, `sites-enabled/aidexa-canli.conf` içine ayrı `include` satırı, `nginx -t`, reload, sonra portal. Eski uzun modül adreslerini portal 301 ile yenisine yönlendirir; Nginx'teki eski bloklar bunun için kalır.
+
+---
+
+# EXA-64 eki: logo yükleme sınırı
+
+`aidexa-portal-logo-siniri.conf` yalnız `/panel/people-v1/admin/theme/logo/revisions` adresinde istek sınırını 4 MB yapar; diğer adresler 1 MB'ta kalır. Ayrı bir `include` satırı ister; mevcut blok değişmez.
+
+---
+
+# EXA-23 / EXA-27 eki: Proje Stüdyosu
+
+`aidexa-portal-studyo.conf`, `/proje-studyosu` ve altını `127.0.0.1:18090` adresindeki stüdyoya yönlendirir. Ayrı bir `include` satırı ister ve `/etc/nginx/snippets/aidexa-portal.conf` içindeki eski `location = /proje-studyosu` bloğunun kaldırılmasını gerektirir (ikinci tanım `nginx -t` hatasıdır).
+
+Kurulumdan önce `sites-enabled/aidexa-canli.conf` ve `snippets/aidexa-portal.conf` yedeklenir. Geri dönüş: iki dosya yedekten geri konur, `aidexa-portal-studyo.conf` silinir, `nginx -t`, reload. Portal kodu değişmediği için eski ekran hemen geri gelir.

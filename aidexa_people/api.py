@@ -419,7 +419,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html'}
+    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html','/admin/theme-ui':'theme-admin.html'}
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
@@ -427,4 +427,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             app.add_url_rule(new,'people_page_'+html[:-5].replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))
     app.add_url_rule(CARD,'people_page_card',home_ui)
+    # Tema paneli eski adresi (/panel/people-v1/ui/theme-admin.html) kisa adrese yonlenir; statik kural <asset> kuralindan once eslesir.
+    app.add_url_rule(prefix+'/ui/theme-admin.html','people_theme_admin_moved',lambda: moved(ADMIN_PAGES['/admin/theme-ui']))
     app.extensions['aidexa_people_v1']=True

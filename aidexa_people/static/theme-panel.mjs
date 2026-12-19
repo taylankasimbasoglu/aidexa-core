@@ -4,21 +4,45 @@
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+// Kapsam basliklari: kullaniciya Turkce gosterilir; teknik kimlik yalnizca ikincil yazida kalir.
 const SCOPE_TITLES = {
-  'v10': 'V10 ana arayuz renkleri',
-  'ui-kit': 'Ortak bilesen renkleri (buton, sinir, odak)',
-  'people-management': 'Personel ve organizasyon',
+  'v10': 'Ana arayüz (V10)',
+  'ui-kit': 'Ortak bileşenler',
+  'people-management': 'Personel tablosu',
   'portal-blue': 'Portal mavi tema',
+};
+
+// Alan adlari: teknik anahtar yerine Turkce etiket. Bilinmeyen anahtar oldugu gibi gosterilir.
+export const FIELD_LABELS = {
+  'page-bg': 'Sayfa zemini',
+  'surface': 'Yüzey',
+  'border': 'Kenarlık',
+  'text': 'Metin',
+  'text-muted': 'Soluk metin',
+  'accent': 'Vurgu',
+  'accent-subtle': 'Hafif vurgu',
+  'accent-gold': 'Altın vurgu',
+  'sidebar-bg': 'Kenar çubuğu zemini',
+  'menu-active-bg': 'Seçili menü zemini',
+  'menu-active-text': 'Seçili menü metni',
+  'button-primary': 'Ana buton',
+  'button-primary-hover': 'Ana buton (üzerine gelince)',
+  'button-primary-text': 'Ana buton metni',
+  'focus': 'Odak halkası',
 };
 
 // Sohbet1 sonraki dilimde bu gruplari doldurur; simdilik yalnizca yer ayrilir, deger uydurulmaz.
 export const RESERVED_GROUPS = [
-  { id: 'gradient-shadow', title: 'Degrade ve golge' },
-  { id: 'entry-brand', title: 'Giris ve marka' },
+  { id: 'gradient-shadow', title: 'Degrade ve gölge' },
+  { id: 'entry-brand', title: 'Giriş ve marka' },
 ];
 
 export function scopeTitle(scope) {
   return SCOPE_TITLES[scope] ?? scope;
+}
+
+export function fieldLabel(key) {
+  return FIELD_LABELS[key] ?? key;
 }
 
 // Taslak: her alan icin gecerli #RRGGBB degeri. Fabrika degerinden baslar, sonra override uygular.
@@ -81,6 +105,11 @@ export function contrastRows(serverReport) {
   }));
 }
 
+// Oran metni: Turkce ondalik virgul, iki basamak.
+export function formatRatio(ratio) {
+  return Number(ratio).toFixed(2).replace('.', ',') + ':1';
+}
+
 // ---- DOM ----
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
@@ -97,31 +126,32 @@ function icon(name) {
   s.setAttribute('viewBox', '0 0 24 24');
   s.setAttribute('aria-hidden', 'true');
   s.setAttribute('focusable', 'false');
-  s.setAttribute('class', 'tp-ico');
+  s.setAttribute('class', 'ui-ico');
   const p = document.createElementNS(SVG_NS, 'path');
   p.setAttribute('d', ICON_PATHS[name]);
   s.append(p);
   return s;
 }
 
-function button(text, iconName, onClick, cls = 'btn') {
+// Butonlar ui-kit siniflarini kullanir: ana (mavi) veya ikincil (cerceveli). Her butonda SVG simge.
+function button(text, iconName, onClick, variant = 'secondary') {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = cls;
+  b.className = `ui-btn btn-${variant}`;
   b.append(icon(iconName), document.createTextNode(text));
   b.addEventListener('click', () => onClick());
   return b;
 }
 
 // render(root, state, handlers)
-// state: { scopes, scope, draft, factory, serverReport, previous, notice }
-// handlers: { onScope(scope), onColor(scope,key,value), onSave(), onValidate(), onPublish(), onFactory(), onPrevious(), onReset() }
+// state: { scopes, scope, draft, factory, serverReport, notice }
+// handlers: { onScope(scope), onColor(scope,key,value), onSave(), onValidate(), onPublish(), onFactory(), onPrevious() }
 export function render(root, state, handlers) {
   root.replaceChildren();
   const blockers = publishBlockers(state.draft, state.serverReport);
 
   const picker = document.createElement('select');
-  picker.setAttribute('aria-label', 'Tema kapsami');
+  picker.setAttribute('aria-label', 'Tema kapsamı');
   for (const scope of Object.keys(state.scopes)) {
     const o = document.createElement('option');
     o.value = scope;
@@ -138,15 +168,15 @@ export function render(root, state, handlers) {
   status.setAttribute('role', 'status');
   status.className = blockers.length ? 'tp-status tp-bad' : 'tp-status tp-good';
   status.append(icon(blockers.length ? 'warn' : 'check'), document.createTextNode(
-    blockers.length ? `Yayin kilitli: ${blockers.length} sorun` : 'Taslak yayina hazir'));
-  const publish = button('Yayinla', 'publish', handlers.onPublish, 'btn tp-primary');
+    blockers.length ? `Yayın kilitli: ${blockers.length} sorun` : 'Taslak yayına hazır'));
+  const publish = button('Yayınla', 'publish', handlers.onPublish, 'primary');
   publish.disabled = blockers.length > 0;
   bar.append(
     status,
-    button('Kaydet', 'save', handlers.onSave),
-    button('Dogrula', 'check', handlers.onValidate),
-    button('Onceki surume don', 'undo', handlers.onPrevious),
-    button('Fabrika degerine don', 'reset', handlers.onFactory),
+    button('Kaydet', 'save', handlers.onSave, 'primary'),
+    button('Doğrula', 'check', handlers.onValidate),
+    button('Önceki sürüme dön', 'undo', handlers.onPrevious),
+    button('Fabrika değerine dön', 'reset', handlers.onFactory),
     publish,
   );
   root.append(bar);
@@ -168,17 +198,21 @@ export function render(root, state, handlers) {
     const row = document.createElement('div');
     row.className = 'tp-field';
     const label = document.createElement('label');
-    label.textContent = key;
+    label.textContent = fieldLabel(key);
+    const tech = document.createElement('small');
+    tech.className = 'muted tp-tech';
+    tech.textContent = key;
+    label.append(tech);
     const color = document.createElement('input');
     color.type = 'color';
     color.value = HEX.test(value) ? value : '#000000';
-    color.setAttribute('aria-label', `${key} renk secici`);
+    color.setAttribute('aria-label', `${fieldLabel(key)} renk seçici`);
     const hex = document.createElement('input');
     hex.type = 'text';
     hex.maxLength = 7;
     hex.value = value;
     hex.className = 'tp-hex';
-    hex.setAttribute('aria-label', `${key} HEX degeri`);
+    hex.setAttribute('aria-label', `${fieldLabel(key)} HEX değeri`);
     color.addEventListener('input', () => handlers.onColor(state.scope, key, color.value));
     hex.addEventListener('change', () => handlers.onColor(state.scope, key, hex.value));
     row.append(label, color, hex);
@@ -206,7 +240,7 @@ export function render(root, state, handlers) {
     const li = document.createElement('li');
     li.className = r.pass ? 'tp-good' : 'tp-bad';
     li.append(icon(r.pass ? 'check' : 'warn'), document.createTextNode(
-      `${r.foreground} / ${r.background}: ${r.ratio}:1 ${r.pass ? 'gecti' : 'gecmedi (en az 4,5:1)'}`));
+      `Kontrast ${formatRatio(r.ratio)}: ${r.pass ? 'geçti' : 'geçmedi (en az 4,5:1)'}`));
     list.append(li);
   }
   root.append(list);

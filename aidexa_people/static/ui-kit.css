@@ -211,3 +211,5 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 :root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}
 /* Koyu tema (night): yalnız yuva 1, 6 ve 8 değişir; diğerleri açık temayla aynıdır (karar 795be769, 19.12.2026) */
 :root[data-theme="night"]{--ui-chart-1:#008bda;--ui-chart-6:#da6000;--ui-chart-8:#7187a4}
+/* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir; metin >= 4,5:1 (kendi zemini ve beyaz uzerinde). */
+:root{--aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;--aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;--aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;--aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1}

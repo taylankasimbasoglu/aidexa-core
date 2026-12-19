@@ -1,15 +1,16 @@
 // DS-07 / EXA-64: Tema ve renk yonetimi sayfasi. Mantik theme-panel.mjs ve theme-panel-api.mjs'tedir.
-import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal, renderLogo, readLogoFile } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const root = document.getElementById('tp-root');
-const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '' };
+const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '', logo: null };
 let previewTimer = null;
 
 const flat = () => diffOverrides(state.draft, state.factory)[state.scope] ?? {};
 
 function draw() {
   render(root, state, handlers);
+  renderLogo(root, state.logo, handlers);
   if (state.myEnabled) renderPersonal(root, { scope: state.scope, ...personalOptions(state.my, state.scope) }, handlers.onPersonal);
 }
 
@@ -104,6 +105,12 @@ const handlers = {
     const activeVersion = state.active[state.scope]?.version ?? 0;
     await api.rollbackActive(state.scope, activeVersion, prev, state.csrf);
     await reloadAndDraw('Önceki sürüme dönüldü.');
+  },
+  async onLogoFile(file) {
+    if (state.logo?.url) URL.revokeObjectURL(state.logo.url);
+    state.logo = await readLogoFile(file);
+    state.notice = '';
+    draw();
   },
   async onFactory() {
     const activeVersion = state.active[state.scope]?.version ?? 0;

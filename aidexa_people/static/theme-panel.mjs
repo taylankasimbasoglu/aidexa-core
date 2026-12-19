@@ -352,8 +352,8 @@ export async function readLogoFile(file) {
 }
 
 // Giriş ve marka grubu: yukleme, onizleme (acik ve koyu zemin), sinir uyarisi ve islem butonlari.
-// Yayin, onceki logo ve fabrika logosu eylemleri sunucu ucu baglanana kadar devre disidir.
-export function renderLogo(root, logo, handlers) {
+// live: { custom } aktif logonun ozel mi fabrika mi oldugunu gosterir.
+export function renderLogo(root, logo, handlers, live = null) {
   const section = document.createElement('section');
   section.className = 'tp-group tp-logo';
   section.dataset.group = 'entry-brand';
@@ -421,23 +421,27 @@ export function renderLogo(root, logo, handlers) {
     }
   }
 
+  const current = document.createElement('p');
+  current.className = 'muted';
+  if (live) current.textContent = live.custom ? 'Şu an yayında: özel logo' : 'Şu an yayında: fabrika logosu';
+
   const bar = document.createElement('div');
   bar.className = 'tp-bar';
   const publish = button('Yayınla', 'publish', () => handlers.onLogoPublish?.(logo), 'primary');
   const previous = button('Önceki logoya dön', 'undo', () => handlers.onLogoPrevious?.());
   const factory = button('Fabrika logosuna dön', 'reset', () => handlers.onLogoFactory?.());
-  publish.disabled = !logo || logoProblems(logo).length > 0 || !handlers.onLogoPublish;
-  previous.disabled = !handlers.onLogoPrevious;
-  factory.disabled = !handlers.onLogoFactory;
+  publish.disabled = !logo || logoProblems(logo).length > 0;
   bar.append(publish, previous, factory);
 
-  section.append(h, note, drop, preview, list, bar);
-  if (!handlers.onLogoPublish) {
-    const hint = document.createElement('p');
-    hint.className = 'muted';
-    hint.textContent = 'Yayın ve geri dönüş işlemleri logo yükleme ucu bağlanınca etkinleşir.';
-    section.append(hint);
-  }
+  section.append(h, note, current, drop, preview, list, bar);
   root.append(section);
   return section;
+}
+
+// Önceki logo: aktif olmayan, daha once yayinlanmis ve geri alinmis en yeni kayit (yoksa null).
+export function previousLogo(logoState) {
+  const activeId = logoState?.active?.revision_id ?? null;
+  const candidates = (logoState?.items ?? []).filter((i) => i.id !== activeId && i.status === 'withdrawn' && i.published_at && i.withdrawn_at);
+  candidates.sort((a, b) => Date.parse(b.withdrawn_at) - Date.parse(a.withdrawn_at));
+  return candidates[0] ?? null;
 }

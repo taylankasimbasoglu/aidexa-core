@@ -1,16 +1,16 @@
 // DS-07 / EXA-64: Tema ve renk yonetimi sayfasi. Mantik theme-panel.mjs ve theme-panel-api.mjs'tedir.
-import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal, renderLogo, readLogoFile } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal, renderLogo, readLogoFile, previousLogo } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const root = document.getElementById('tp-root');
-const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '', logo: null };
+const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '', logo: null, logoState: null };
 let previewTimer = null;
 
 const flat = () => diffOverrides(state.draft, state.factory)[state.scope] ?? {};
 
 function draw() {
   render(root, state, handlers);
-  renderLogo(root, state.logo, handlers);
+  renderLogo(root, state.logo, handlers, { custom: !!state.logoState?.active?.revision_id });
   if (state.myEnabled) renderPersonal(root, { scope: state.scope, ...personalOptions(state.my, state.scope) }, handlers.onPersonal);
 }
 
@@ -35,6 +35,7 @@ async function load() {
   state.scopes = data.catalog.editable.color;
   state.active = Object.fromEntries(data.active.filter((a) => a.area === 'color').map((a) => [a.scope, a]));
   state.items = data.items;
+  state.logoState = await api.loadLogo();
   state.my = await api.loadMyTheme().catch((e) => { if (e instanceof api.ThemeDisabled) return null; throw e; });
   state.myEnabled = state.my !== null;
   state.scope ??= Object.keys(state.scopes)[0];
@@ -54,6 +55,38 @@ async function refreshPreview() {
 function schedulePreview() {
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => refreshPreview().catch(fail), 300);
+}
+
+// Logo: yukleme ve yayin/geri alma sonrasi durum yeniden okunur.
+function clearLogo() {
+  if (state.logo?.url) URL.revokeObjectURL(state.logo.url);
+  state.logo = null;
+}
+
+async function reloadLogo(text) {
+  state.logoState = await api.loadLogo();
+  state.notice = text ?? '';
+  draw();
+}
+
+function activeLogoVersion() {
+  return state.logoState?.active?.version ?? 0;
+}
+
+function logoName(file) {
+  return file.name.replace(/\.png$/i, '').slice(0, 80) || 'Logo';
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result);
+      resolve(dataUrl.slice(dataUrl.indexOf(',') + 1));
+    };
+    reader.onerror = () => reject(new Error('Dosya okunamadı.'));
+    reader.readAsDataURL(file);
+  });
 }
 
 async function reloadAndDraw(text) {
@@ -107,10 +140,31 @@ const handlers = {
     await reloadAndDraw('Önceki sürüme dönüldü.');
   },
   async onLogoFile(file) {
-    if (state.logo?.url) URL.revokeObjectURL(state.logo.url);
-    state.logo = await readLogoFile(file);
+    clearLogo();
+    state.logo = { ...(await readLogoFile(file)), file };
     state.notice = '';
     draw();
+  },
+  // Taslak yoksa once yuklenir, sonra yayinlanir. Yayin basarisizsa taslak kalir ve tekrar denenir.
+  async onLogoPublish(logo) {
+    if (!logo?.file) return say('Önce bir logo seçin.');
+    if (!logo.revision) {
+      const contentBase64 = await fileToBase64(logo.file);
+      logo.revision = await api.uploadLogo(contentBase64, logoName(logo.file), state.csrf);
+    }
+    await api.publishLogo(logo.revision.id, logo.revision.version, activeLogoVersion(), state.csrf);
+    clearLogo();
+    await reloadLogo('Logo yayınlandı.');
+  },
+  async onLogoPrevious() {
+    const prev = previousLogo(state.logoState);
+    if (!prev) return say('Önceki yayınlanmış logo yok.');
+    await api.rollbackLogo(activeLogoVersion(), prev.id, state.csrf);
+    await reloadLogo('Önceki logoya dönüldü.');
+  },
+  async onLogoFactory() {
+    await api.rollbackLogo(activeLogoVersion(), 'factory', state.csrf);
+    await reloadLogo('Fabrika logosuna dönüldü.');
   },
   async onFactory() {
     const activeVersion = state.active[state.scope]?.version ?? 0;

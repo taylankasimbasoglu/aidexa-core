@@ -22,6 +22,7 @@ a.navbutton{text-decoration:none}
 /* A-31: Ekle / Düzenle düğme standardı (V10). Ekle: dolgulu mavi + beyaz "+" ikonu; Düzenle: beyaz + mavi kalem ikonu. */
 .btn.btn-add,.btn.btn-primary{background:#315f97;border:1px solid #315f97;color:#fff;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
 .btn.btn-add:hover:not(:disabled),.btn.btn-primary:hover:not(:disabled){background:#29507f;border-color:#29507f;color:#fff}
+.btn.btn-add:active:not(:disabled),.btn.btn-primary:active:not(:disabled),.btn.btn-add.active,.btn.btn-primary.active,.btn-check:checked+.btn.btn-primary,.btn-check:checked+.btn.btn-add,.btn-check:active+.btn.btn-primary,.btn-check:active+.btn.btn-add{background:#234670;border-color:#234670;color:#fff}
 .btn.btn-add svg,.btn.btn-add .icon{color:#fff;stroke:currentColor}
 .btn.btn-edit{background:#fff;border:1px solid #cbd4de;color:#34475d;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
 .btn.btn-edit:hover:not(:disabled){background:#f0f5fc;border-color:#7a9ac2;color:#34475d}

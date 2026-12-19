@@ -1,6 +1,7 @@
 [
   {
     "id": "kuresel-arastirma-ve-kaynak-gelistirme",
+    "path": "kuresel-arastirma",
     "title": "Küresel Araştırma ve Kaynak Geliştirme",
     "icon": "globe",
     "apps": [
@@ -117,6 +118,7 @@
   },
   {
     "id": "proje-ve-kurumsal-gelisim",
+    "path": "proje-gelisim",
     "title": "Proje ve Kurumsal Gelişim",
     "icon": "folder",
     "apps": [
@@ -179,6 +181,7 @@
   },
   {
     "id": "sosyal-yardim-hizmetleri",
+    "path": "sosyal-yardim",
     "title": "Sosyal Yardım Hizmetleri",
     "icon": "heart",
     "apps": [
@@ -494,12 +497,14 @@
   },
   {
     "id": "giyim-yardimi-ve-magaza-operasyonlari",
+    "path": "giyim-yardimi",
     "title": "Giyim Yardımı ve Mağaza Operasyonları",
     "icon": "shirt",
     "apps": [
       {
         "slug": "clothing-size-request",
         "id": "giyim-yardimi",
+        "path": "giyim-yardimi/beden-olculeri",
         "title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
         "short": "Beden Ölçü Talep",
         "description": "Giyim yardımı beden ve talep takibi.",
@@ -664,6 +669,7 @@
   },
   {
     "id": "kurumsal-uyum-kalite-ve-denetim",
+    "path": "uyum-kalite",
     "title": "Kurumsal Uyum, Kalite ve Denetim",
     "icon": "shield",
     "apps": [
@@ -881,6 +887,7 @@
   },
   {
     "id": "kurumsal-bilgi-belge-ve-arsiv-yonetimi",
+    "path": "belge-arsiv",
     "title": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
     "icon": "files",
     "apps": [
@@ -1099,6 +1106,7 @@
   },
   {
     "id": "idari-isler-ve-kurumsal-varlik-yonetimi",
+    "path": "idari-isler",
     "title": "İdari İşler ve Kurumsal Varlık Yönetimi",
     "icon": "bank",
     "apps": [
@@ -1318,6 +1326,7 @@
   },
   {
     "id": "afet-acil-durum-ve-saglik-operasyonlari",
+    "path": "afet-acil-durum",
     "title": "Afet, Acil Durum ve Sağlık Operasyonları",
     "icon": "alarm",
     "apps": [
@@ -1382,6 +1391,7 @@
   },
   {
     "id": "egitim-ve-kurumsal-yetkinlik-gelistirme",
+    "path": "egitim",
     "title": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
     "icon": "cap",
     "apps": [
@@ -1444,6 +1454,7 @@
   },
   {
     "id": "mali-isler-bagis-ve-finansal-kontrol",
+    "path": "mali-isler",
     "title": "Mali İşler, Bağış ve Finansal Kontrol",
     "icon": "coins",
     "apps": [

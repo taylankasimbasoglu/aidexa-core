@@ -135,7 +135,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     def old_group(group):
         # A-69: /panel/<modul> -> /<modul>. Bilinmeyen modulde eski davranis (giris / Turkce 404) korunur.
         if group==PERSONEL_GROUP and app.extensions.get('aidexa_people_v1'):return page_paths.moved(page_paths.ADMIN_HOME)
-        if any(g['id']==group for g in CATALOG):return page_paths.moved('/'+group)
+        match=next((g for g in CATALOG if g['id']==group),None)
+        if match:return page_paths.moved(page_paths.group_path(match))
         return route_page(group=group)
     def app_page(app_id):return route_page(app_id=app_id)
     def context():
@@ -174,12 +175,15 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.view_functions['panel']=page
     for g in CATALOG:
         for a in g['apps']:
-            route='/'+a['id']
-            app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
+            route=page_paths.app_path(a)
+            # Adresi ilk alt menusuyle ayni olan uygulamada (path) kok kural asagidaki alt menu kuralidir.
+            if 'path' not in a:app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
             # A-69 eki: alt menu adresleri ayni sayfayi, ayni yetki denetimiyle acar; alt ekrani portal.js secer.
             for s in a['workspace']['sections']:
                 app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id']})
-        app.add_url_rule('/'+g['id'],'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
+        app.add_url_rule(page_paths.group_path(g),'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
+        # A-69 ek 2: eski uzun modul adresi kisa adrese yonlenir.
+        app.add_url_rule('/'+g['id'],'portal_v127_group_old_'+g['id'],old_group,defaults={'group':g['id']})
     app.add_url_rule('/panel/<group>','portal_v127_group',old_group)
     app.add_url_rule(page_paths.NOTICES,'portal_v127_notices',page)
     app.add_url_rule('/portal-v127/context','portal_v127_context',context)

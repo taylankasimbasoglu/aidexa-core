@@ -73,3 +73,9 @@ nginx -t && systemctl reload nginx
 # EXA-64 / KAR-002 eki: Tasarım Yönetimi adresi (hazırlık; uygulama ayrı onaylı kurulum)
 
 `aidexa-portal-tasarim-yonetimi.conf` tek adres ekler: `/tasarim-yonetimi`. Kurulum sırası ve geri dönüş, yukarıdaki kısa adres ekiyle aynıdır; dosya adı farklıdır ve `sites-enabled/aidexa-canli.conf` içine ayrı bir `include` satırı ister. Eski `/panel/people-v1/ui/theme-admin.html` adresi Flask tarafından kalıcı yönlendirmeyle `/tasarim-yonetimi` adresine gider; Nginx'te ek gerekmez.
+
+---
+
+# A-69 ek 2 / EXA-66: ana modül özet adresleri
+
+`aidexa-portal-modul-adresleri.conf` dokuz adres ekler (`/sosyal-yardim`, `/mali-isler` gibi); `/giyim-yardimi` canlıda zaten tanımlıdır. Kurulum sırası ve geri dönüş kısa adres ekiyle aynıdır: yedek, dosya, `sites-enabled/aidexa-canli.conf` içine ayrı `include` satırı, `nginx -t`, reload, sonra portal. Eski uzun modül adreslerini portal 301 ile yenisine yönlendirir; Nginx'teki eski bloklar bunun için kalır.

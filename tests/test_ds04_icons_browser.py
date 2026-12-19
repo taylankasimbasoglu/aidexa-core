@@ -69,18 +69,18 @@ def portal_checks(b):
             results.append((g['id'], 'menü+flyout', menu['w'], menu['h']))
         for a in g['apps']:
             expect_a = file_c if a['id'] in FALLBACK else old_c(a['icon'])
-            fly = svg_of(page, f'#moduleFlyout .fly-app[href="/{a["id"]}"]')
+            fly = svg_of(page, f'#moduleFlyout .fly-app[href="/{a.get("path", a["id"])}"]')
             assert fly['html'] == expect_a and fly['hidden'] == 'true', (a['id'], fly)
-            assert page.get_attribute(f'#moduleFlyout .fly-app[href="/{a["id"]}"]', 'title') == a['title']
+            assert page.get_attribute(f'#moduleFlyout .fly-app[href="/{a.get("path", a["id"])}"]', 'title') == a['title']
         page.keyboard.press('Escape')
         assert not page.locator('#moduleFlyout').is_visible()
     sizes = {}
     for g in fx.CATALOG:
-        page.goto(fx.BASE + '/' + g['id'])
+        page.goto(fx.BASE + '/' + g['path'])
         page.wait_for_selector('.apptile')
         for a in g['apps']:
             expect_a = file_c if a['id'] in FALLBACK else old_c(a['icon'])
-            tile = svg_of(page, f'.apptile[href="/{a["id"]}"]')
+            tile = svg_of(page, f'.apptile[href="/{a.get("path", a["id"])}"]')
             assert tile['html'] == expect_a and tile['hidden'] == 'true', (a['id'], tile)
             sizes.setdefault((tile['w'], tile['h']), []).append(a['id'])
             if a['id'] in FALLBACK:

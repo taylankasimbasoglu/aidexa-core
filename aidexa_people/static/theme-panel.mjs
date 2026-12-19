@@ -212,3 +212,46 @@ export function render(root, state, handlers) {
   root.append(list);
   return { blockers };
 }
+
+// KAR-019 kisisel secim: kapsam icin secilebilecek yayindaki temalar ve mevcut secim.
+// 'Kurum varsayilani' secenegi revisionId=null ile temsil edilir.
+export function personalOptions(myTheme, scope) {
+  const options = (myTheme?.options ?? []).filter((o) => o.area === 'color' && o.scope === scope);
+  const eff = (myTheme?.effective ?? []).find((e) => e.area === 'color' && e.scope === scope);
+  return {
+    options: options.map((o) => ({ id: o.id, name: o.name })),
+    current: eff?.personalChoice ?? null,
+    effectiveSource: eff?.source ?? 'factory',
+  };
+}
+
+export function renderPersonal(root, { scope, options, current, effectiveSource }, onSelect) {
+  const box = document.createElement('section');
+  box.className = 'tp-group tp-personal';
+  box.dataset.section = 'personal';
+  const h = document.createElement('h3');
+  h.textContent = 'Kişisel tema';
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Yalnız yönetici tarafından yayınlanmış temalardan seçebilirsiniz. Seçim yoksa kurum teması geçerlidir.';
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', 'Kişisel tema seçimi');
+  const def = document.createElement('option');
+  def.value = '';
+  def.textContent = 'Kurum varsayılanı';
+  select.append(def);
+  for (const o of options) {
+    const opt = document.createElement('option');
+    opt.value = o.id;
+    opt.textContent = o.name;
+    select.append(opt);
+  }
+  select.value = current ?? '';
+  const source = document.createElement('p');
+  source.className = 'muted';
+  source.textContent = `Şu an geçerli: ${effectiveSource === 'personal' ? 'kişisel seçim' : effectiveSource === 'org' ? 'kurum varsayılanı' : 'fabrika varsayılanı'}`;
+  select.addEventListener('change', () => onSelect(scope, select.value || null));
+  box.append(h, note, select, source);
+  root.append(box);
+  return box;
+}

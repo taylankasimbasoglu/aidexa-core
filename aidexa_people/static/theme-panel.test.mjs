@@ -1,7 +1,7 @@
 // DS-07 / EXA-64: tema paneli testleri (node --test). Kontrast karari sunucuda; burada sunucu raporu taklit edilir.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS, personalOptions } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const scopes = { v10: ['text', 'surface'] };
@@ -65,4 +65,23 @@ test('API client surfaces server error text on 409', async () => {
   } finally {
     globalThis.fetch = original;
   }
+});
+
+test('personalOptions lists only published color themes for the scope (KAR-019)', () => {
+  const my = {
+    options: [
+      { id: 'r1', area: 'color', scope: 'v10', name: 'Sicak' },
+      { id: 'r2', area: 'color', scope: 'ui-kit', name: 'Diger kapsam' },
+    ],
+    effective: [{ area: 'color', scope: 'v10', source: 'personal', personalChoice: 'r1' }],
+  };
+  const v = personalOptions(my, 'v10');
+  assert.deepEqual(v.options, [{ id: 'r1', name: 'Sicak' }]);
+  assert.equal(v.current, 'r1');
+  assert.equal(v.effectiveSource, 'personal');
+});
+
+test('personalOptions falls back to the factory source when no choice exists', () => {
+  const v = personalOptions({ options: [], effective: [] }, 'v10');
+  assert.deepEqual(v, { options: [], current: null, effectiveSource: 'factory' });
 });

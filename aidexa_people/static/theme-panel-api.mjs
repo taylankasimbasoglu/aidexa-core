@@ -39,6 +39,12 @@ export const validateRevision = (id, version, csrf) => call(`/admin/theme/revisi
 export const publishRevision = (id, version, activeVersion, csrf) => call(`/admin/theme/revisions/${id}/publish`, { method: 'POST', csrf, body: { version, activeVersion } });
 export const rollbackActive = (scope, activeVersion, to, csrf) => call(`/admin/theme/active/color/${encodeURIComponent(scope)}/rollback`, { method: 'POST', csrf, body: { activeVersion, to } });
 
+// DS-07 logo uclari (EXA-64): yukleme taslak olusturur, yayin ve geri alma ayri adimlardir.
+export const loadLogo = () => call('/admin/theme/logo');
+export const uploadLogo = (contentBase64, name, csrf) => call('/admin/theme/logo/revisions', { method: 'POST', csrf, body: { contentBase64, name } });
+export const publishLogo = (id, version, activeVersion, csrf) => call(`/admin/theme/logo/revisions/${id}/publish`, { method: 'POST', csrf, body: { version, activeVersion } });
+export const rollbackLogo = (activeVersion, to, csrf) => call('/admin/theme/logo/rollback', { method: 'POST', csrf, body: { activeVersion, to } });
+
 // KAR-019: kisisel tema secimi. Yalniz yayindaki renk temalarindan secilir; secim yoksa kurum temasi gecerli olur.
 export const loadMyTheme = () => call('/me/theme');
 export const selectTheme = (area, scope, revisionId, csrf) => call('/me/theme/selection', { method: 'PUT', csrf, body: { area, scope, revisionId } });

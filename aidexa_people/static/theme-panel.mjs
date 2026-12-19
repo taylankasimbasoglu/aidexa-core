@@ -10,6 +10,9 @@ const SCOPE_TITLES = {
   'ui-kit': 'Ortak bileşenler',
   'people-management': 'Personel tablosu',
   'portal-blue': 'Portal mavi tema',
+  'portal-fluent-gray': 'Fluent gri',
+  'portal-night': 'Gece',
+  'portal-violet': 'Mor',
 };
 
 // Alan adlari: teknik anahtar yerine Turkce etiket. Bilinmeyen anahtar oldugu gibi gosterilir.
@@ -31,14 +34,20 @@ export const FIELD_LABELS = {
   'focus': 'Odak halkası',
 };
 
-// Sohbet1 sonraki dilimde bu gruplari doldurur; simdilik yalnizca yer ayrilir, deger uydurulmaz.
+// Sohbet1 sonraki dilimde bu grubu doldurur; simdilik yalnizca yer ayrilir, deger uydurulmaz.
+// 'Giriş ve marka' grubu renderLogo ile doldurulur (asagida).
 export const RESERVED_GROUPS = [
   { id: 'gradient-shadow', title: 'Degrade ve gölge' },
-  { id: 'entry-brand', title: 'Giriş ve marka' },
 ];
 
 export function scopeTitle(scope) {
   return SCOPE_TITLES[scope] ?? scope;
+}
+
+// Secici seceneği: Turkce ad birincil, teknik kod ikincil (ad bilinmiyorsa yalniz kod).
+export function scopeOptionLabel(scope) {
+  const title = scopeTitle(scope);
+  return title === scope ? scope : `${title} · ${scope}`;
 }
 
 export function fieldLabel(key) {
@@ -118,6 +127,7 @@ const ICON_PATHS = {
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
   reset: 'M4 4v6h6M20 20v-6h-6M5.6 14A8 8 0 0019 12M18.4 10A8 8 0 005 12',
   publish: 'M12 19V5M6 11l6-6 6 6',
+  upload: 'M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3',
   warn: 'M12 9v4m0 4h.01M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
 };
 
@@ -155,7 +165,7 @@ export function render(root, state, handlers) {
   for (const scope of Object.keys(state.scopes)) {
     const o = document.createElement('option');
     o.value = scope;
-    o.textContent = scopeTitle(scope);
+    o.textContent = scopeOptionLabel(scope);
     o.selected = scope === state.scope;
     picker.append(o);
   }
@@ -288,4 +298,146 @@ export function renderPersonal(root, { scope, options, current, effectiveSource 
   box.append(h, note, select, source);
   root.append(box);
   return box;
+}
+
+// ---- Giriş ve marka: logo ----
+// Dosya kuralları istemcide on kontrol olarak uygulanır; kesin kabul sunucudadır.
+export const LOGO_RULES = { type: 'image/png', maxBytes: 2 * 1024 * 1024, minSide: 512 };
+
+const LOGO_MESSAGES = {
+  NOT_PNG: 'Yalnız PNG dosyası yüklenebilir.',
+  TOO_LARGE: 'Dosya en çok 2 MB olabilir.',
+  TOO_SMALL: 'Logo en az 512×512 piksel olmalı.',
+  NOT_TRANSPARENT: 'Logo şeffaf zemin içermeli.',
+};
+
+export function logoProblems({ type, size, width, height, transparent }) {
+  const problems = [];
+  if (type !== LOGO_RULES.type) problems.push('NOT_PNG');
+  if (size > LOGO_RULES.maxBytes) problems.push('TOO_LARGE');
+  if (!(width >= LOGO_RULES.minSide && height >= LOGO_RULES.minSide)) problems.push('TOO_SMALL');
+  if (transparent !== true) problems.push('NOT_TRANSPARENT');
+  return problems;
+}
+
+// RGBA dizisinde en az bir alfa degeri 255'ten kucukse logo seffaf zemin icerir.
+export function hasTransparency(rgba) {
+  for (let i = 3; i < rgba.length; i += 4) if (rgba[i] < 255) return true;
+  return false;
+}
+
+// Dosyayi okur: tur, boyut, piksel olcusu ve seffaflik. Gorsel acilamazsa olcu 0 doner.
+export async function readLogoFile(file) {
+  const base = { name: file.name, type: file.type, size: file.size };
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
+    });
+  } catch {
+    return { ...base, url, width: 0, height: 0, transparent: false };
+  }
+  const width = img.naturalWidth;
+  const height = img.naturalHeight;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(img, 0, 0);
+  const transparent = hasTransparency(ctx.getImageData(0, 0, width, height).data);
+  return { ...base, url, width, height, transparent };
+}
+
+// Giriş ve marka grubu: yukleme, onizleme (acik ve koyu zemin), sinir uyarisi ve islem butonlari.
+// Yayin, onceki logo ve fabrika logosu eylemleri sunucu ucu baglanana kadar devre disidir.
+export function renderLogo(root, logo, handlers) {
+  const section = document.createElement('section');
+  section.className = 'tp-group tp-logo';
+  section.dataset.group = 'entry-brand';
+  const h = document.createElement('h3');
+  h.textContent = 'Giriş ve marka';
+  const note = document.createElement('p');
+  note.className = 'muted';
+  note.textContent = 'Logo: yalnız PNG, şeffaf zemin, en az 512×512 piksel, en çok 2 MB.';
+
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = LOGO_RULES.type;
+  input.hidden = true;
+  input.setAttribute('aria-label', 'Logo dosyası seç');
+  input.addEventListener('change', () => {
+    const f = input.files?.[0];
+    input.value = '';
+    if (f) handlers.onLogoFile(f);
+  });
+
+  const drop = document.createElement('div');
+  drop.className = 'tp-logo-drop';
+  drop.setAttribute('role', 'region');
+  drop.setAttribute('aria-label', 'Logo bırakma alanı');
+  drop.append(document.createTextNode('Logoyu buraya sürükleyin veya '), button('Dosya seç', 'upload', () => input.click()), input);
+  drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    drop.classList.remove('over');
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handlers.onLogoFile(f);
+  });
+
+  const preview = document.createElement('div');
+  preview.className = 'tp-logo-preview';
+  if (logo?.url) {
+    for (const [cls, label] of [['tp-logo-light', 'açık'], ['tp-logo-dark', 'koyu']]) {
+      const box = document.createElement('div');
+      box.className = cls;
+      const img = document.createElement('img');
+      img.src = logo.url;
+      img.alt = `Logo önizleme (${label} zemin)`;
+      box.append(img);
+      preview.append(box);
+    }
+  }
+
+  const list = document.createElement('ul');
+  list.className = 'tp-report';
+  list.setAttribute('aria-label', 'Logo sınır kontrolü');
+  if (logo) {
+    const problems = logoProblems(logo);
+    if (!problems.length) {
+      const li = document.createElement('li');
+      li.className = 'tp-good';
+      li.append(icon('check'), document.createTextNode('Logo kurallara uygun.'));
+      list.append(li);
+    }
+    for (const p of problems) {
+      const li = document.createElement('li');
+      li.className = 'tp-bad';
+      li.append(icon('warn'), document.createTextNode(LOGO_MESSAGES[p]));
+      list.append(li);
+    }
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'tp-bar';
+  const publish = button('Yayınla', 'publish', () => handlers.onLogoPublish?.(logo), 'primary');
+  const previous = button('Önceki logoya dön', 'undo', () => handlers.onLogoPrevious?.());
+  const factory = button('Fabrika logosuna dön', 'reset', () => handlers.onLogoFactory?.());
+  publish.disabled = !logo || logoProblems(logo).length > 0 || !handlers.onLogoPublish;
+  previous.disabled = !handlers.onLogoPrevious;
+  factory.disabled = !handlers.onLogoFactory;
+  bar.append(publish, previous, factory);
+
+  section.append(h, note, drop, preview, list, bar);
+  if (!handlers.onLogoPublish) {
+    const hint = document.createElement('p');
+    hint.className = 'muted';
+    hint.textContent = 'Yayın ve geri dönüş işlemleri logo yükleme ucu bağlanınca etkinleşir.';
+    section.append(hint);
+  }
+  root.append(section);
+  return section;
 }

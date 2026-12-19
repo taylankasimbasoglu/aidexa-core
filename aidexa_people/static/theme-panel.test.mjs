@@ -1,7 +1,7 @@
 // DS-07 / EXA-64: tema paneli testleri (node --test). Kontrast karari sunucuda; burada sunucu raporu taklit edilir.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS, personalOptions } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS, personalOptions, scopeOptionLabel, logoProblems, hasTransparency, LOGO_RULES } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const scopes = { v10: ['text', 'surface'] };
@@ -43,8 +43,31 @@ test('contrastRows maps server checks to display rows', () => {
   assert.deepEqual(contrastRows(null), []);
 });
 
-test('gradient/shadow and entry groups are reserved, not filled', () => {
-  assert.deepEqual(RESERVED_GROUPS.map((g) => g.id), ['gradient-shadow', 'entry-brand']);
+test('gradient/shadow group stays reserved; entry-brand is filled by the logo section', () => {
+  assert.deepEqual(RESERVED_GROUPS.map((g) => g.id), ['gradient-shadow']);
+});
+
+test('scope picker shows Turkish names for the three portal themes, technical code secondary', () => {
+  assert.equal(scopeOptionLabel('portal-fluent-gray'), 'Fluent gri · portal-fluent-gray');
+  assert.equal(scopeOptionLabel('portal-night'), 'Gece · portal-night');
+  assert.equal(scopeOptionLabel('portal-violet'), 'Mor · portal-violet');
+  assert.equal(scopeOptionLabel('portal-blue'), 'Portal mavi tema · portal-blue');
+  assert.equal(scopeOptionLabel('unknown-scope'), 'unknown-scope');
+});
+
+test('logo rules: PNG only, transparent, at least 512x512, at most 2 MB', () => {
+  const ok = { type: 'image/png', size: 1000, width: 512, height: 512, transparent: true };
+  assert.deepEqual(logoProblems(ok), []);
+  assert.deepEqual(logoProblems({ ...ok, type: 'image/jpeg' }), ['NOT_PNG']);
+  assert.deepEqual(logoProblems({ ...ok, size: 2 * 1024 * 1024 + 1 }), ['TOO_LARGE']);
+  assert.deepEqual(logoProblems({ ...ok, width: 511 }), ['TOO_SMALL']);
+  assert.deepEqual(logoProblems({ ...ok, transparent: false }), ['NOT_TRANSPARENT']);
+  assert.equal(LOGO_RULES.minSide, 512);
+});
+
+test('hasTransparency detects any alpha below 255', () => {
+  assert.equal(hasTransparency(new Uint8ClampedArray([0, 0, 0, 255, 0, 0, 0, 254])), true);
+  assert.equal(hasTransparency(new Uint8ClampedArray([0, 0, 0, 255, 9, 9, 9, 255])), false);
 });
 
 test('API client reports ThemeDisabled on 404 (flag off)', async () => {

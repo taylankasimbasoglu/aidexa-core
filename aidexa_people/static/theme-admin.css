@@ -18,3 +18,10 @@ body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;mar
 .tp-report{list-style:none;padding:0}
 .tp-report li{display:flex;align-items:center;gap:6px;margin:4px 0}
 .muted{color:#5b6b82}
+.tp-logo-drop{border:2px dashed #c9d4e5;border-radius:8px;padding:16px;text-align:center;margin:8px 0}
+.tp-logo-drop.over{border-color:#3c6da8;background:#eef4fb}
+.tp-logo-preview{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0}
+.tp-logo-preview div{width:200px;height:200px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.tp-logo-preview img{max-width:100%;max-height:100%}
+.tp-logo-light{background:#ffffff;border:1px solid #c9d4e5}
+.tp-logo-dark{background:#1f2a3a}

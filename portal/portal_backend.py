@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths
+import page_paths, studio_identity
 ROOT=Path(__file__).resolve().parent
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
@@ -100,6 +100,8 @@ class Weather:
 def register(app,verified_roles,publication=None,admin_enabled=False):
     from flask import session, abort, redirect, jsonify, send_from_directory, make_response
     weather=Weather()
+    studio_secret=os.environ.get(studio_identity.SECRET_ENV,'')
+    if studio_secret and not studio_identity.valid_secret(studio_secret):raise RuntimeError('Invalid '+studio_identity.SECRET_ENV)
     def access():
         if not session.get('sub') or not session.get('access_token'):return None
         try: roles=verified_roles()
@@ -151,6 +153,14 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         # DS-07 / EXA-64: Tasarim Yonetimi menu ogesi yalniz tema anahtari aciksa gorunur (kullanici karari ce5263b9).
         data['theme_available']=bool(app.extensions.get('aidexa_people_theme'))
         return protected(jsonify(data))
+    def studio_identity_check():
+        # Yalniz Nginx auth_request icin: 204 + imzali kimlik, 401 oturum yok, 403 modul yetkisi yok.
+        roles=access()
+        if roles is None:abort(401)
+        if route_status(roles,app_id=studio_identity.APP_ID)!=200:abort(403)
+        response=protected(make_response('',204))
+        response.headers[studio_identity.HEADER]=studio_identity.sign(studio_secret,session['sub'],session.get('name'),'portal-admin' in roles)
+        return response
     def current_weather():
         if access() is None:abort(401)
         return protected(jsonify(weather.get()))
@@ -187,6 +197,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/panel/<group>','portal_v127_group',old_group)
     app.add_url_rule(page_paths.NOTICES,'portal_v127_notices',page)
     app.add_url_rule('/portal-v127/context','portal_v127_context',context)
+    if studio_secret:app.add_url_rule('/portal-v127/studyo-kimlik','portal_v127_studio_identity',studio_identity_check)
     app.add_url_rule('/portal-v127/weather','portal_v127_weather',current_weather)
     app.add_url_rule('/portal-v127/assets/<path:filename>','portal_v127_asset',asset)
     app.add_url_rule('/portal-v127/ui.css','portal_v127_css',css)

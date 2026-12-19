@@ -13,6 +13,12 @@ MOVED = {P + '/me/home-ui': '/benim-sayfam', P + '/me/leave-ui': '/benim-sayfam/
          P + '/admin/city-ui': '/personel/sehir', P + '/admin/calendar-ui': '/personel/takvim', P + '/admin/retention-ui': '/personel/saklama',
          P + '/admin/releases-ui': '/yenilikler/yonetim'}
 
+# A-69 ek 2 (19.12.2026) onayli ana modul ozet adresleri: eski uzun adres -> yeni; bilerek elle yazilidir.
+GROUPS = {'/kuresel-arastirma-ve-kaynak-gelistirme': '/kuresel-arastirma', '/proje-ve-kurumsal-gelisim': '/proje-gelisim', '/sosyal-yardim-hizmetleri': '/sosyal-yardim',
+          '/giyim-yardimi-ve-magaza-operasyonlari': '/giyim-yardimi', '/kurumsal-uyum-kalite-ve-denetim': '/uyum-kalite', '/kurumsal-bilgi-belge-ve-arsiv-yonetimi': '/belge-arsiv',
+          '/idari-isler-ve-kurumsal-varlik-yonetimi': '/idari-isler', '/afet-acil-durum-ve-saglik-operasyonlari': '/afet-acil-durum',
+          '/egitim-ve-kurumsal-yetkinlik-gelistirme': '/egitim', '/mali-isler-bagis-ve-finansal-kontrol': '/mali-isler'}
+
 PROBE = r'''
 import sys, tempfile, json
 import cachelib.file as cf
@@ -23,7 +29,7 @@ import wsgi_secure, portal_backend
 app = wsgi_secure.app
 B = 'https://www.aidexacore.org.tr'
 out = {'groups': [g['id'] for g in portal_backend.CATALOG], 'r': {}}
-for path in json.loads(sys.argv[3]) + ['/' + g for g in out['groups']]:
+for path in json.loads(sys.argv[3]) + ['/' + g for g in out['groups']] + ['/panel/' + g for g in out['groups']] + ['/' + g['path'] for g in portal_backend.CATALOG]:
     r = app.test_client().get(path, base_url=B)
     out['r'][path] = [r.status_code, r.headers.get('Location'), r.headers.get('Cache-Control'), r.headers.get('X-Content-Type-Options'), r.headers.get('Content-Security-Policy')]
 print(json.dumps(out))
@@ -58,13 +64,14 @@ class FullPortalTests(unittest.TestCase):
         cls.out = probe(list(MOVED) + sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim', '/personel/yok', '/benim-sayfam/yok', P + '/me'] + SECTIONS + ['/isg/yok', '/isg/risk-degerlendirme/yok', '/proje-studyosu/%C3%96neriler'])
 
     def test_old_addresses_redirect_permanently_without_store(self):
-        for old, new in MOVED.items():
+        self.assertEqual({'/' + g for g in self.out['groups']}, set(GROUPS))
+        for old, new in {**MOVED, **GROUPS, **{'/panel' + o: n for o, n in GROUPS.items()}}.items():
             code, loc, cache = self.out['r'][old][:3]
             self.assertEqual((code, loc), (301, new), old)
             self.assertIn('no-store', cache, old)
 
     def test_new_pages_require_login_and_carry_security_headers(self):
-        for path in sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim'] + ['/' + g for g in self.out['groups']] + SECTIONS:
+        for path in sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim'] + sorted(GROUPS.values()) + SECTIONS:
             code, loc, cache, nosniff, csp = self.out['r'][path]
             self.assertEqual((code, loc), (302, '/giris'), path)
             self.assertIn('no-store', cache, path); self.assertEqual(nosniff, 'nosniff', path); self.assertTrue(csp, path)
@@ -88,6 +95,13 @@ class SourceTests(unittest.TestCase):
         groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))}
         got = re.findall(r'^location = (\S+) \{$', conf, re.M)
         self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel'}))
+
+    def test_module_addresses_match_the_decision_and_nginx(self):
+        self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG}, GROUPS)
+        self.assertEqual({a['id']: a['path'] for a in APPS if 'path' in a}, {'giyim-yardimi': 'giyim-yardimi/beden-olculeri'})
+        conf = (ROOT / 'deploy/nginx/aidexa-portal-modul-adresleri.conf').read_text(encoding='utf-8')
+        # /giyim-yardimi canlida uygulama adresi olarak zaten tanimli (aidexa-portal.conf); ikinci tanim nginx -t hatasidir.
+        self.assertEqual(sorted(re.findall(r'^location = (\S+) \{$', conf, re.M)), sorted(set(GROUPS.values()) - {'/giyim-yardimi'}))
 
     def test_section_paths_follow_the_approved_rule(self):
         self.assertEqual(len(SECTIONS), 87); self.assertEqual(len(set(SECTIONS)), 87)
@@ -114,7 +128,7 @@ class SourceTests(unittest.TestCase):
 
     def test_names_do_not_collide_with_modules_or_apps(self):
         catalog = json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))
-        ids = [g['id'] for g in catalog] + [a['id'] for g in catalog for a in g['apps']]
+        ids = [g['id'] for g in catalog] + [g['path'] for g in catalog] + [a['id'] for g in catalog for a in g['apps'] if 'path' not in a]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertFalse(set(ids) & {'panel', 'giris', 'cikis', 'admin', 'auth', 'bildirim', 'personel', 'yenilikler', 'benim-sayfam'})
 

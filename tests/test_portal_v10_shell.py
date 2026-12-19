@@ -75,18 +75,27 @@ class ContextAndRoutes(unittest.TestCase):
     def test_old_module_addresses_redirect_to_short_ones(self):
         # A-69: /panel/<modul> -> /<modul>, /panel/personel -> /personel (301, saklanmaz). Yetki yeni adreste denetlenir.
         c, mod = self.make({'portal-access'}, people=True)
-        g = mod.CATALOG[0]['id']
-        for old, new in (('/panel/' + g, '/' + g), ('/panel/personel', '/personel'), ('/panel/' + g + '?a=1', '/' + g + '?a=1')):
+        g, short = mod.CATALOG[0]['id'], '/' + mod.CATALOG[0]['path']
+        for old, new in (('/panel/' + g, short), ('/' + g, short), ('/panel/personel', '/personel'), ('/panel/' + g + '?a=1', short + '?a=1'), ('/' + g + '?a=1', short + '?a=1')):
             r = c.get(old)
             self.assertEqual((r.status_code, r.headers['Location'], r.headers['Cache-Control']), (301, new, 'no-store'), old)
-        self.assertEqual(c.get('/' + g).status_code, 403)
+        self.assertEqual(c.get(short).status_code, 403)
         self.assertEqual(c.get('/panel/yok-boyle-modul').status_code, 404)
         c, _ = self.make({'portal-access', 'portal-admin'}, people=False)
         self.assertEqual(c.get('/panel/personel').status_code, 404)
 
+    def test_clothing_module_owns_its_short_address(self):
+        # A-69 ek 2: /giyim-yardimi modul ozetidir; Beden Olcu Talep /giyim-yardimi/beden-olculeri adresindedir, yetkisi degismez.
+        c, mod = self.make({'portal-access', 'access-clothing-size-request'})
+        self.assertEqual(c.get('/giyim-yardimi').status_code, 200)
+        self.assertEqual(c.get('/giyim-yardimi/beden-olculeri').status_code, 200)
+        c, _ = self.make({'portal-access', 'access-' + next(a['slug'] for g in mod.CATALOG for a in g['apps'] if a['id'] == 'magaza-randevu')})
+        self.assertEqual(c.get('/giyim-yardimi').status_code, 200)
+        self.assertEqual(c.get('/giyim-yardimi/beden-olculeri').status_code, 403)
+
     def test_module_and_notice_pages_serve_shell(self):
         c, mod = self.make({'portal-access', 'access-' + mod_slug()})
-        for path in ('/bildirim', '/' + mod.CATALOG[2]['id']):
+        for path in ('/bildirim', '/' + mod.CATALOG[2]['path']):
             r = c.get(path)
             self.assertEqual(r.status_code, 200, path)
             self.assertIn('id="shell"', r.get_data(as_text=True))
@@ -105,7 +114,7 @@ class ContextAndRoutes(unittest.TestCase):
         app = Flask('t2', template_folder=str(PORTAL)); app.secret_key = 'test'
         app.add_url_rule('/panel', 'panel', lambda: 'eski')
         portal_backend.register(app, lambda: {'portal-access', 'portal-admin'})
-        for path in ('/bildirim', '/' + portal_backend.CATALOG[0]['id']):
+        for path in ('/bildirim', '/' + portal_backend.CATALOG[0]['path']):
             r = app.test_client().get(path)
             self.assertEqual(r.status_code, 302, path)
             self.assertTrue(r.headers['Location'].endswith('/giris'))

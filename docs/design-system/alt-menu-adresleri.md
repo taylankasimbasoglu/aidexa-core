@@ -3,7 +3,7 @@
 29 uygulama, 87 alt menü. Dayanak: Altyapı ve Sunucu Kararları, A-69, "19.12.2026 ek". Kaynak: `portal/catalog.json` içindeki `path` alanı.
 
 Kural: `/<uygulama>/<alt-menü>`; küçük harf, Türkçe karaktersiz, kelimeler tireli. Eski `#sN` yeni adrese yönlenir. API adresleri değişmez.
-`/<uygulama>` kökü aynı kalır ve ilk alt menüyü gösterir.
+`/<uygulama>` kökü aynı kalır ve ilk alt menüyü gösterir. Tek istisna (A-69 ek 2): `/giyim-yardimi` ana modülün özet adresidir; Beden Ölçü Talep uygulaması `/giyim-yardimi/beden-olculeri` adresinden açılır.
 
 Uygulamayla aynı adlı üç alt menü kurala göre olduğu gibi bırakıldı: `/zimmet/zimmet`, `/memnuniyet/memnuniyet`, `/sosyal-inceleme/sosyal-inceleme`.
 

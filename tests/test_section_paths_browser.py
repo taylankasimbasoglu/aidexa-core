@@ -32,7 +32,11 @@ def main():
             p.go_back(); shows(app, 0, url(0)); p.go_back(); shows(app, last, url(last))  # geri
             p.go_forward(); shows(app, 0, url(0))                                        # ileri
             p.goto('about:blank'); p.goto(fx.BASE + '/%s#s%d' % (app['id'], last)); shows(app, last, url(last))  # eski yer imi
-            p.goto('about:blank'); p.goto(fx.BASE + '/' + app['id']); shows(app, 0, '/' + app['id'])  # kok adres ayni kalir
+            p.goto('about:blank'); root = '/' + app.get('path', app['id']); p.goto(fx.BASE + root); shows(app, 0, root)  # uygulama adresi
+
+        for g in fx.CATALOG:  # ana modul ozet adresi
+            p.goto('about:blank'); p.goto(fx.BASE + '/' + g['path']); p.wait_for_function('t=>document.getElementById("crumbTitle").textContent===t', arg=g['title'])
+            assert p.url == fx.BASE + '/' + g['path'] and p.locator('#nav .modapp').count() == len(g['apps']), g['id']
 
         app = APPS[0]; first = '/%s/%s' % (app['id'], app['workspace']['sections'][0]['path'])
         p.goto('about:blank'); p.goto(fx.BASE + '/' + app['id'] + '#s99'); shows(app, 0, first)   # gecersiz eski numara ilk alt menuye gider

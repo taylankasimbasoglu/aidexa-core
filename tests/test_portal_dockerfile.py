@@ -17,5 +17,27 @@ class DockerfileCopyTests(unittest.TestCase):
         self.assertEqual(missing, [], "Dockerfile COPY satirinda eksik modul: " + ", ".join(missing))
 
 
+class SharedDirectoryPermissionTests(unittest.TestCase):
+    """EXA-64 sunucu bulgusu: /app/shared klasorleri 644 ile olusursa x biti olmaz ve tema dogrulamasi 503 verir.
+    Klasor 755, dosyalar 644 olmali."""
+
+    def setUp(self):
+        self.lines = (ROOT / "portal" / "Dockerfile").read_text(encoding="utf-8").splitlines()
+
+    def test_shared_directory_is_created_with_755_before_copy(self):
+        mkdir = [i for i, l in enumerate(self.lines) if l.startswith("RUN") and "install -d -m 755 /app/shared/design-system" in l]
+        self.assertEqual(len(mkdir), 1, "RUN install -d -m 755 /app/shared/design-system satiri yok")
+        copy = [i for i, l in enumerate(self.lines) if l.startswith("COPY") and "/app/shared/design-system/" in l]
+        self.assertEqual(len(copy), 1)
+        self.assertLess(mkdir[0], copy[0], "klasor, dosyalar kopyalanmadan once acilmali")
+
+    def test_shared_files_are_644_not_directories(self):
+        copy = [l for l in self.lines if l.startswith("COPY") and "/app/shared/design-system/" in l][0]
+        self.assertIn("--chmod=644", copy)
+        self.assertNotIn("--chmod=755", copy)
+        self.assertIn("shared/design-system/theme-color-validator.mjs", copy)
+        self.assertIn("shared/design-system/factory-tokens.json", copy)
+
+
 if __name__ == "__main__":
     unittest.main()

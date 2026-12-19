@@ -15,7 +15,7 @@ return {ok,status,json:async()=>structuredClone(j)}}}'''
 def main():
     with sync_playwright() as w:
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-        p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK,WARN);p.add_script_tag(content=(s/'management.js').read_text())
+        p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK,WARN);p.add_script_tag(content=(s/'aidx-icons.js').read_text());p.add_script_tag(content=(s/'management.js').read_text())
         p.get_by_role('button',name='Personel kartları',exact=True).wait_for()
         assert p.locator('table').first.locator('th').all_inner_texts()==['Sicil No','Personel','Birim / görev','Durum','İşlem']
         assert p.locator('table').first.locator('tbody tr').count()==2

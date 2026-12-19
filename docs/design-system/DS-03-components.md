@@ -9,7 +9,7 @@ Kaynak: main 1c8da74. Dal: `feat/exa-60-ds03-bilesenler`. Canlıya alma ayrı ku
 - İstemci tarafı yetki kontrolü yalnız arayüz kolaylığıdır. Asıl yetki sunucudadır.
 
 ## Merkezi değişkenler (ui-kit.css)
-Mevcut: `--ui-blue #3e6fa9`, `--ui-blue-hover #345d8f`, `--ui-line #cbd4de`, `--ui-text #34475d`, `--ui-focus #8ab4ec`.
+Mevcut: `--ui-blue #3e6fa9`, `--ui-blue-hover #345d8f`, `--ui-line #cbd4de`, `--ui-text #34475d`, `--ui-focus #3c6da8` (18.12.2026 kararı; önceki `#8ab4ec`).
 Yeni: `--ui-on-blue #fff`, `--ui-surface #fff`, `--ui-surface-hover #f0f5fc`, `--ui-line-strong #7a9ac2`, `--ui-muted #66778a`, `--ui-subtle-text #4a5d73`, `--ui-danger #9b4355`, `--ui-danger-line #e3b9c2`, `--ui-danger-bg #fbf1f3`, `--ui-danger-text #8a3347`, `--ui-shadow`, `--ui-backdrop`.
 A-31 Ekle/Düzenle ve A-29 geri düğmesi/ekmek kırıntısı kurallarındaki sabit renkler aynı değerli değişkenlere bağlandı.
 

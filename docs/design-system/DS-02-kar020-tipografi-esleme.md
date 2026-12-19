@@ -17,6 +17,8 @@ Bu belge yalnız veri ve öneridir. Kaynak CSS/HTML/JS değişmedi. Satır eşle
 
 Rol oranı = fabrika px / 13. Temel 13px'te rol boyutu fabrika değerine eşittir.
 
+> **18.12.2026 kullanıcı kararı:** V10 gövde 14/20; önceki 13px/1,45 ve 'ilk yayında görünür değişiklik yok' hükmü bu kararla değişti. Sunucu doğrulayıcısında (`theme_validation.py`) temel 14px, gövde rolü 14px ve diğer rollerin px değeri aynıdır (oran = px / 14). Aşağıdaki tablo ve `typography-role-map.json` oranları 13 tabanlı tarihsel eşleme olarak kalır.
+
 | Rol | Fabrika px | Oran | Dar set | Ağırlık önerisi | Satır yüksekliği önerisi | Açık bildirim (ağırlık / satır) |
 |---|---:|---:|---|---|---|---|
 | Gövde (`govde`) | 13 | 1 | tanımsız | 400 | 1,45 | 3 / 2 |
@@ -30,7 +32,7 @@ Rol oranı = fabrika px / 13. Temel 13px'te rol boyutu fabrika değerine eşitti
 | KPI rakamı (`kpi`) | 24 | 1,846 | tanımsız | karar: 700 / 760 | karar: 1,1 / 1,3 | 5 / 9 |
 | Menü (`menu`) | 13 | 1 | tanımsız | 600 | karar: 1,3 / 1,35 / 1,4 | 3 / 7 |
 
-- Gövde: 400 ve 1,45 V10 `body{font:13px/1.45 …}` fabrika değerinden gelir.
+- Gövde: 400 ve 1,45 V10 `body{font:13px/1.45 …}` fabrika değerinden gelir (tarihsel; 18.12.2026'dan beri `font:14px/20px …`).
 - Diğer roller: rolün kullanımlarıyla aynı kural bloğundaki açık `font-weight` / `line-height` bildirimlerinin en sık değeri. Bu bildirimler TY v0.6 matrisleriyle aynıdır (font-weight 101/102 aynı dosyalarda; tek fark kapsam dışı `feedback.css`).
 - Açık bildirim azsa değer devralınır. Eşitlikte "karar" yazılı; kullanıcı seçer. Tablo rolünde açık bildirim yok (devralır).
 - KPI için dar set KAR-020'de tanımlı değil; açık soru.

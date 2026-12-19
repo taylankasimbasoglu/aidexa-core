@@ -707,7 +707,7 @@
         "occurrence": 1
       },
       "accent": {
-        "value": "#0cb387",
+        "value": "#0a9b75",
         "source": "portal/portal.css",
         "selector": ".login-icon",
         "property": "color",

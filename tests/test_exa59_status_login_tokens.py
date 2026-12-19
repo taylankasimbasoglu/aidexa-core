@@ -79,6 +79,12 @@ class LoginContrast(unittest.TestCase):
         for bg in ('#ffffff', '#f5fbf8', '#edf4f1', '#e7f6ef', '#f5fffa'):
             with self.subTest(bg=bg): self.assertGreaterEqual(ratio(ring, bg), 3)
 
+    def test_login_icon_3_to_1_on_login_backgrounds(self):
+        # EXA-64 (19.12.2026, karar aebf9bf0 ve ana sohbet onayi): .login-icon metin disi grafik, en az 3:1.
+        icon = self.rule('.login-icon', 'color')
+        for bg in ('#ffffff', '#f5fbf8', '#edf4f1'):
+            with self.subTest(bg=bg): self.assertGreaterEqual(ratio(icon, bg), 3)
+
     def test_factory_login_tokens_match_css(self):
         lg = FACTORY['login']
         self.assertEqual(lg['brand-subtext']['value'], self.rule('.brand small', 'color'))

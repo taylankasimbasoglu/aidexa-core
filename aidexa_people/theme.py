@@ -20,6 +20,7 @@ from uuid import uuid4
 from .domain import Invalid, Conflict, Missing, text, shape, version
 from .db import uuid
 from . import theme_validation as tv
+from .theme_notify import notify
 
 LOCK = 8216039
 ENABLE_ENV = 'AIDEXA_THEME_ENABLED'
@@ -242,6 +243,7 @@ class Theme:
             av = self._set_active(c, actor, r['area'], r['scope'], ident)
             old = cur['revision_id'] if cur else None
             self.audit(c, actor, 'theme.publish', r['area'], r['scope'], ident, r['version'] + 1, {'activeRevision': str(old) if old else 'factory'}, {'activeRevision': str(ident), 'overrides': r['overrides']})
+            notify(c, 'theme.publish', f'Tema yayınlandı: {r["area"]} / {r["scope"]}', actor)
             return {'id': ident, 'version': r['version'] + 1, 'status': 'published', 'activeVersion': av}
 
     def rollback(self, actor, area, scope, d):
@@ -269,6 +271,7 @@ class Theme:
             av = self._set_active(c, actor, area, scope, target)
             self.audit(c, actor, 'theme.factory_reset' if target is None else 'theme.rollback', area, scope, target or old, None,
                        {'activeRevision': str(old) if old else 'factory'}, {'activeRevision': str(target) if target else 'factory', 'withdrawn': str(old) if old else None})
+            notify(c, 'theme.factory' if target is None else 'theme.rollback', f'Tema geri alındı veya fabrika değerine döndü: {area} / {scope}', actor)
             return {'area': area, 'scope': scope, 'activeRevision': target, 'activeVersion': av}
 
     def withdraw(self, actor, ident, d):

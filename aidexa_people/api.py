@@ -38,6 +38,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .theme import Theme, theme_enabled
     from .theme_validation import ThemeRulesUnavailable
     theme=Theme(store)
+    from .theme_logo import ThemeLogo, ENCODED_LIMIT, BRAND_CACHE_SECONDS
+    logo=ThemeLogo(store)
     from .catalog import Catalog
     catalogs={'trainings':Catalog(store,'training'),'competencies':Catalog(store,'competency')}
     from .training_sessions import TrainingSessions
@@ -102,7 +104,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         @wraps(fn)
         def call(**kwargs):
             try: return jsonify(jsonable(fn(**kwargs)))
-            except Invalid as e: return jsonify(error=str(e)),400
+            except Invalid as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),400
             except Conflict as e: return jsonify(error=str(e)),409
             except Missing as e: return jsonify(error=str(e)),404
             except Forbidden as e: return jsonify(error=str(e)),403
@@ -112,7 +114,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return call
     @app.after_request
     def headers(r):
-        if request.path.startswith(prefix+'/'):
+        if request.path.startswith(prefix+'/') and not request.path.startswith(prefix+'/brand/'):  # herkese acik logo kendi onbellek basligini tasir
             r.headers['Cache-Control']='no-store, private';r.headers['Pragma']='no-cache';r.headers['X-Content-Type-Options']='nosniff';r.headers['Cross-Origin-Resource-Policy']='same-origin'
         return r
     def me():
@@ -214,6 +216,27 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def theme_me(): return theme.me(actor())
     def theme_choose(): return theme.choose(actor(),body())
     def theme_approve_removed(ident): return jsonify(error='Bu uç kaldırıldı: tema tek adımda yayınlanır (onay yok)'),410
+    # DS-07 logo (2dd514c2, 8db1b6ad): yalniz portal-admin + taze MFA; yukleme govdesi base64 PNG (en fazla ~3 MB metin).
+    def logo_state(): actor(True); return logo.admin_state()
+    def logo_upload(): return logo.upload(actor(True),body(limit=ENCODED_LIMIT+4096))
+    def logo_publish(ident): return logo.publish(actor(True),ident,body())
+    def logo_rollback(): return logo.rollback(actor(True),body())
+    def notes_list(): return logo.notifications(actor(True))
+    def notes_read(ident): return logo.mark_read(actor(True),ident)
+    def logo_image(ident):
+        actor(True)
+        try: img=logo.image(ident)
+        except Missing as e: return jsonify(error=str(e)),404
+        except Invalid as e: return jsonify(error=str(e)),400
+        except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
+        r=app.response_class(img['content'],mimetype='image/png'); r.headers['Cache-Control']='no-store, private'; r.headers['X-Content-Type-Options']='nosniff'; return r
+    def brand_logo():
+        try: img=logo.serve()
+        except Missing: return jsonify(error='Logo bulunamadı'),404
+        r=app.response_class(img['content'],mimetype='image/png')
+        r.headers['ETag']='"'+img['sha256']+'"'; r.headers['Cache-Control']='public, max-age=%d' % BRAND_CACHE_SECONDS; r.headers['X-Content-Type-Options']='nosniff'; return r
+    # Acik marka uc noktasi: anahtar kapaliyken fabrika logosu doner (veritabanina gitmez); oturum gerektirmez.
+    app.add_url_rule(prefix+'/brand/logo.png','people_v1_brand_logo',brand_logo,methods=['GET'])
     if theme_enabled():
         app.extensions['aidexa_people_theme']=True  # portal menusu (Tasarim Yonetimi) yalniz bu bayrak aciksa gosterilir
         for method,path,fn in [('GET','/admin/theme',theme_admin_list),('GET','/admin/theme/audit',theme_admin_audit),('GET','/admin/theme/revisions/<ident>',theme_admin_get),
@@ -223,6 +246,11 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                                ('GET','/me/theme',theme_me),('PUT','/me/theme/selection',theme_choose)]:
             app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
         app.add_url_rule(prefix+'/admin/theme/revisions/<ident>/approve','people_v1_theme_approve_removed',theme_approve_removed,methods=['POST'])
+        for method,path,fn in [('GET','/admin/theme/logo',logo_state),('POST','/admin/theme/logo/revisions',logo_upload),
+                               ('POST','/admin/theme/logo/revisions/<ident>/publish',logo_publish),('POST','/admin/theme/logo/rollback',logo_rollback),
+                               ('GET','/admin/theme/notifications',notes_list),('POST','/admin/theme/notifications/<int:ident>/read',notes_read)]:
+            app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+        app.add_url_rule(prefix+'/admin/theme/logo/revisions/<ident>/image','people_v1_logo_image',logo_image,methods=['GET'])
     def social_mine(): return {'items':social.submissions(actor())}
     def social_submit(ident):
         a=actor();return social.create(a,a,ident,body(),True)

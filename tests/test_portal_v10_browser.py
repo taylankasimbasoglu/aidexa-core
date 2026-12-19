@@ -175,7 +175,7 @@ def main():
         assert not p.locator('#moduleFlyout').is_visible()
         p.hover(f'[data-group="{g0}"]')
         p.click('#moduleFlyout .fly-title')
-        assert p.evaluate('window.__opens')[-1] == ['/' + g0, 'aidexa-mod-' + g0]
+        assert p.evaluate('window.__opens')[-1] == ['/' + fx.CATALOG[0]['path'], 'aidexa-mod-' + g0]
         p.hover(f'[data-group="{g1}"]')
         p.click('#moduleFlyout .fly-app >> nth=0')
         assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g1 and len(p.evaluate('window.__opens')) == 3
@@ -211,7 +211,7 @@ def main():
         assert ys('#nav [data-action="Bildirimler"]')['y'] < mod.locator('#nav .modapp').first.bounding_box()['y']
         main.bring_to_front(); main.hover(f'[data-group="{g0}"]')
         main.click('#moduleFlyout .fly-title')
-        mod.wait_for_url(fx.BASE + '/' + g0)
+        mod.wait_for_url(fx.BASE + '/' + fx.CATALOG[0]['path'])
         assert len(bc.pages) == 2, len(bc.pages)
         # Modul sekmesinden Ana Sayfa: Calisma Sayfam sekmesi yeniden kullanilir.
         # A-18 inceltme: Ana Sayfa acik ana sekmeye GECER; yeni sekme acilmaz, ana sekme yeniden yuklenmez (isaret degiskeni korunur).
@@ -368,7 +368,7 @@ def main():
         p.close()
 
         # 5) Grup sayfasi.
-        p, errors, _ = run(b, ctx, '/' + fx.CATALOG[2]['id'])
+        p, errors, _ = run(b, ctx, '/' + fx.CATALOG[2]['path'])
         assert p.locator('.apptile').count() == len(fx.CATALOG[2]['apps'])
         assert not errors, errors
         p.close()

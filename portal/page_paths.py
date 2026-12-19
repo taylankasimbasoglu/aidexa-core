@@ -35,15 +35,25 @@ PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
 PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}
 
 
+def group_path(group):
+    """Ana modul ozet adresi (A-69 ek 2): catalog.json'daki path. Modul kimligi (id) simge ve yetki anahtari olarak kalir."""
+    return '/' + group['path']
+
+
+def app_path(app):
+    """Uygulama adresi: /<id>. Ayni adres modul ozetine verildiyse catalog.json'daki path (Beden Olcu Talep) gecerlidir."""
+    return '/' + app.get('path', app['id'])
+
+
 def section_path(app, section):
     """Alt menu adresi: /<uygulama>/<alt-menu>. Kisa ad catalog.json'daki section.path alanidir."""
     return '/' + app['id'] + '/' + section['path']
 
 
 def catalog_paths(catalog):
-    """Katalogdan gelen butun sayfa adresleri: ana moduller, uygulamalar ve alt menuleri."""
+    """Katalogdan gelen butun sayfa adresleri: ana moduller (eski uzun adresleriyle), uygulamalar ve alt menuleri."""
     apps = [a for g in catalog for a in g['apps']]
-    return {'/' + g['id'] for g in catalog} | {'/' + a['id'] for a in apps} | {
+    return {group_path(g) for g in catalog} | {'/' + g['id'] for g in catalog} | {app_path(a) for a in apps} | {
         section_path(a, s) for a in apps for s in a['workspace']['sections']}
 
 

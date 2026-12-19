@@ -48,7 +48,7 @@ class DeniedPageTests(unittest.TestCase):
 
     def test_group_page_without_portal_access_is_also_turkish(self):
         c, mod = self.make(set())
-        r = c.get('/' + mod.CATALOG[0]['id'])
+        r = c.get('/' + mod.CATALOG[0]['path'])
         self.assertEqual(r.status_code, 403)
         self.assertIn('Erişim yetkiniz bulunmuyor', r.get_data(as_text=True))
 

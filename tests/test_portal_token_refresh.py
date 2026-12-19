@@ -295,7 +295,7 @@ class TokenRefreshTests(unittest.TestCase):
 
     def group_id(self):
         import portal_backend
-        return portal_backend.CATALOG[0]['id']
+        return portal_backend.CATALOG[0]['path']
 
 
 if __name__ == '__main__':

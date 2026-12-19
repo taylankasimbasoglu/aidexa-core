@@ -215,6 +215,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def theme_choose(): return theme.choose(actor(),body())
     def theme_approve_removed(ident): return jsonify(error='Bu uç kaldırıldı: tema tek adımda yayınlanır (onay yok)'),410
     if theme_enabled():
+        app.extensions['aidexa_people_theme']=True  # portal menusu (Tasarim Yonetimi) yalniz bu bayrak aciksa gosterilir
         for method,path,fn in [('GET','/admin/theme',theme_admin_list),('GET','/admin/theme/audit',theme_admin_audit),('GET','/admin/theme/revisions/<ident>',theme_admin_get),
                                ('POST','/admin/theme/preview',theme_preview),('POST','/admin/theme/revisions',theme_create),('PUT','/admin/theme/revisions/<ident>',theme_update),
                                ('POST','/admin/theme/revisions/<ident>/validate',theme_validate),('POST','/admin/theme/revisions/<ident>/publish',theme_publish),

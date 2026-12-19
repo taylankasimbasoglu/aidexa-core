@@ -65,7 +65,7 @@ function bottomNav(){let b=`<button type="button" class="navbutton" data-action=
 const releasesAdmin=isAdmin&&personalAvailable;
 if(adminSettings||releasesAdmin)b+=`<div class="navlabel">YÖNETİM</div>`;
 if(adminSettings)b+=`<button type="button" class="navbutton ${location.pathname==='/admin'?'active':''}" data-go="/admin" title="Kullanıcılar ve Roller">${icon('shield')}<span class="navtext">Kullanıcılar ve Roller</span></button>`;
-if(adminSettings)b+=`<button type="button" class="navbutton ${location.pathname==='/tasarim-yonetimi'?'active':''}" data-go="/tasarim-yonetimi" title="Tasarım Yönetimi">${icon('layers')}<span class="navtext">Tasarım Yönetimi</span></button>`;
+if(adminSettings&&context.theme_available===true)b+=`<button type="button" class="navbutton ${location.pathname==='/tasarim-yonetimi'?'active':''}" data-go="/tasarim-yonetimi" title="Tasarım Yönetimi">${icon('layers')}<span class="navtext">Tasarım Yönetimi</span></button>`;
 if(releasesAdmin)b+=`<button type="button" class="navbutton" data-go="/yenilikler/yonetim" title="Yenilikler">${icon('sparkles')}<span class="navtext">Yenilikler</span></button>`;
 return b}
 function moduleNav(g){const home=`<a class="navbutton" data-home-main href="/panel" target="aidexa-calisma" title="Çalışma Sayfam">${icon('home')}<span class="navtext">Ana Sayfa</span></a>`;

@@ -1,7 +1,6 @@
-// DS-07 / EXA-64: yonetim paneli - renk taslagi, anlik kontrast gostergesi ve yayin kilidi.
-// Saf mantik (DOM'suz) ustte; render() DOM'u kurar. Veri baglama (API sozlesmesi) disaridan enjekte edilir:
-// bu modul hicbir uç nokta cagirmaz, yayin yetkisi vermez. Yayin karari sunucu tarafinda kalir.
-import { contrastRatio, editableColorFields, CONTRAST_MINIMUM } from '../../shared/design-system/theme-color-validator.mjs';
+// DS-07 / EXA-64: tema paneli - taslak durumu, kayit-disi on kontrol ve gorunum.
+// Kontrast karari sunucudadir (POST /admin/theme/preview); bu modul kurali yeniden uygulamaz, yalnizca
+// sunucu raporunu gosterir. Bu modul ag cagrisi yapmaz; API katmani theme-panel-api.mjs'tedir.
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -12,73 +11,85 @@ const SCOPE_TITLES = {
   'portal-blue': 'Portal mavi tema',
 };
 
-// Taslagi kur: alanlar fabrika degerinden kopyalanir; kaynakta olmayan alan eklenmez.
-export function createDraft(factory, scopes = editableColorFields()) {
+// Sohbet1 sonraki dilimde bu gruplari doldurur; simdilik yalnizca yer ayrilir, deger uydurulmaz.
+export const RESERVED_GROUPS = [
+  { id: 'gradient-shadow', title: 'Degrade ve golge' },
+  { id: 'entry-brand', title: 'Giris ve marka' },
+];
+
+export function scopeTitle(scope) {
+  return SCOPE_TITLES[scope] ?? scope;
+}
+
+// Taslak: her alan icin gecerli #RRGGBB degeri. Fabrika degerinden baslar, sonra override uygular.
+export function createDraft(factory, scopes, overrides = {}) {
   const draft = {};
   for (const scope of Object.keys(scopes)) {
     draft[scope] = {};
     for (const key of scopes[scope]) {
-      const value = factory?.[scope]?.[key];
-      if (HEX.test(value ?? '')) draft[scope][key] = value.toLowerCase();
+      const value = overrides?.[scope]?.[key] ?? factory?.[scope]?.[key];
+      if (typeof value === 'string' && HEX.test(value)) draft[scope][key] = value.toLowerCase();
     }
   }
   return draft;
 }
 
-// Tek alan degisikligi. Gecersiz #RRGGBB degeri taslagi degistirmez; hata doner.
+// Tek alan degisikligi. Gecersiz deger taslagi degistirmez.
 export function setColor(draft, scope, key, value) {
   if (!draft?.[scope] || !(key in draft[scope])) return { draft, error: 'UNKNOWN_FIELD' };
-  if (!HEX.test(value)) return { draft, error: 'INVALID_HEX' };
+  if (typeof value !== 'string' || !HEX.test(value)) return { draft, error: 'INVALID_HEX' };
   return { draft: { ...draft, [scope]: { ...draft[scope], [key]: value.toLowerCase() } }, error: null };
 }
 
-// Fabrikaya donus: yalnizca yerel taslagi sifirlar; sunucu yayini geri alma ayridir.
-export function resetToFactory(factory, scopes) {
-  return createDraft(factory, scopes);
-}
-
-// Bir kontrast cifti icin deger: taslakta ise taslak, degilse literal #RRGGBB.
-function resolve(draft, scope, token) {
-  if (HEX.test(token)) return token.toLowerCase();
-  return draft?.[scope]?.[token] ?? null;
-}
-
-// Kontrast kontrolu: her cift icin oran ve gecme durumu. Yayin icin hepsi gecmeli.
-export function contrastReport(draft, scopes = editableColorFields(), rules) {
-  const rows = [];
-  for (const [scope, pairs] of Object.entries(rules ?? {})) {
-    for (const [fgToken, bgToken] of pairs.pairs) {
-      const fg = resolve(draft, scope, fgToken), bg = resolve(draft, scope, bgToken);
-      if (!fg || !bg) { rows.push({ scope, fgToken, bgToken, ratio: null, pass: false, reason: 'MISSING' }); continue; }
-      const ratio = contrastRatio(fg, bg);
-      rows.push({ scope, fgToken, bgToken, ratio: Number(ratio.toFixed(2)), pass: ratio >= CONTRAST_MINIMUM, reason: null });
+// Sunucuya yalniz fabrika degerinden farkli alanlar gonderilir.
+export function diffOverrides(draft, factory) {
+  const out = {};
+  for (const [scope, fields] of Object.entries(draft)) {
+    for (const [key, value] of Object.entries(fields)) {
+      const base = factory?.[scope]?.[key];
+      if (typeof base === 'string' && base.toLowerCase() === value) continue;
+      (out[scope] ??= {})[key] = value;
     }
   }
-  return rows;
+  return out;
 }
 
-// Yayin kilidi: her alan gecerli hex ve tum kontrast cifti gecer. Bu yalnizca arayuz on kontroludur;
-// sunucu ayni kurali yeniden dogrular.
-export function publishBlockers(draft, report) {
+// Yayin on kilidi: gecersiz hex veya sunucu raporunda basarisiz kontrol varsa kilitli.
+export function publishBlockers(draft, serverReport) {
   const blockers = [];
   for (const [scope, fields] of Object.entries(draft)) {
     for (const [key, value] of Object.entries(fields)) {
       if (!HEX.test(value)) blockers.push({ code: 'INVALID_HEX', scope, key });
     }
   }
-  for (const row of report) if (!row.pass) blockers.push({ code: row.reason ?? 'CONTRAST_FAIL', scope: row.scope, fg: row.fgToken, bg: row.bgToken });
+  if (!serverReport) blockers.push({ code: 'NOT_CHECKED' });
+  else if (!serverReport.ok) {
+    const codes = (serverReport.errors ?? []).map((e) => e.code);
+    if (!codes.length) blockers.push({ code: 'REJECTED' });
+    for (const code of codes) blockers.push({ code });
+  }
   return blockers;
+}
+
+// Sunucu kontrast satirlari -> gorunum satirlari.
+export function contrastRows(serverReport) {
+  return (serverReport?.checks ?? []).map((c) => ({
+    foreground: c.foreground,
+    background: c.background,
+    ratio: c.ratio,
+    pass: c.pass,
+  }));
 }
 
 // ---- DOM ----
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
   save: 'M5 12.5l4.5 4.5L19 7.5',
+  check: 'M5 12.5l4.5 4.5L19 7.5',
   undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
   reset: 'M4 4v6h6M20 20v-6h-6M5.6 14A8 8 0 0019 12M18.4 10A8 8 0 005 12',
   publish: 'M12 19V5M6 11l6-6 6 6',
   warn: 'M12 9v4m0 4h.01M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
-  ok: 'M5 12.5l4.5 4.5L19 7.5',
 };
 
 function icon(name) {
@@ -98,68 +109,106 @@ function button(text, iconName, onClick, cls = 'btn') {
   b.type = 'button';
   b.className = cls;
   b.append(icon(iconName), document.createTextNode(text));
-  b.addEventListener('click', onClick);
+  b.addEventListener('click', () => onClick());
   return b;
 }
 
-// render(root, state, handlers): state = {factory, draft, scopes, rules, savedAt}; handlers = {onColor, onFactory, onUndo, onPublish}
+// render(root, state, handlers)
+// state: { scopes, scope, draft, factory, serverReport, previous, notice }
+// handlers: { onScope(scope), onColor(scope,key,value), onSave(), onValidate(), onPublish(), onFactory(), onPrevious(), onReset() }
 export function render(root, state, handlers) {
-  const report = contrastReport(state.draft, state.scopes, state.rules);
-  const blockers = publishBlockers(state.draft, report);
   root.replaceChildren();
+  const blockers = publishBlockers(state.draft, state.serverReport);
+
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label', 'Tema kapsami');
+  for (const scope of Object.keys(state.scopes)) {
+    const o = document.createElement('option');
+    o.value = scope;
+    o.textContent = scopeTitle(scope);
+    o.selected = scope === state.scope;
+    picker.append(o);
+  }
+  picker.addEventListener('change', () => handlers.onScope(picker.value));
+  root.append(picker);
 
   const bar = document.createElement('div');
   bar.className = 'tp-bar';
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
   status.className = blockers.length ? 'tp-status tp-bad' : 'tp-status tp-good';
-  status.append(icon(blockers.length ? 'warn' : 'ok'), document.createTextNode(
-    blockers.length ? `Yayin kilitli: ${blockers.length} sorun var` : 'Taslak yayina hazir'));
-  const publish = button('Yayinla', 'publish', () => handlers.onPublish(), 'btn tp-primary');
+  status.append(icon(blockers.length ? 'warn' : 'check'), document.createTextNode(
+    blockers.length ? `Yayin kilitli: ${blockers.length} sorun` : 'Taslak yayina hazir'));
+  const publish = button('Yayinla', 'publish', handlers.onPublish, 'btn tp-primary');
   publish.disabled = blockers.length > 0;
-  bar.append(status, button('Geri al', 'undo', handlers.onUndo), button('Fabrika degerine don', 'reset', handlers.onFactory), publish);
+  bar.append(
+    status,
+    button('Kaydet', 'save', handlers.onSave),
+    button('Dogrula', 'check', handlers.onValidate),
+    button('Onceki surume don', 'undo', handlers.onPrevious),
+    button('Fabrika degerine don', 'reset', handlers.onFactory),
+    publish,
+  );
   root.append(bar);
 
-  for (const [scope, keys] of Object.entries(state.scopes)) {
-    const section = document.createElement('section');
-    section.className = 'tp-group';
-    const h = document.createElement('h3');
-    h.textContent = SCOPE_TITLES[scope] ?? scope;
-    section.append(h);
-    for (const key of keys) {
-      const value = state.draft[scope]?.[key] ?? '#000000';
-      const row = document.createElement('div');
-      row.className = 'tp-field';
-      const label = document.createElement('label');
-      label.textContent = key;
-      const picker = document.createElement('input');
-      picker.type = 'color';
-      picker.value = HEX.test(value) ? value : '#000000';
-      picker.setAttribute('aria-label', `${key} renk secici`);
-      const hex = document.createElement('input');
-      hex.type = 'text';
-      hex.maxLength = 7;
-      hex.value = value;
-      hex.setAttribute('aria-label', `${key} HEX degeri`);
-      hex.className = 'tp-hex';
-      picker.addEventListener('input', () => handlers.onColor(scope, key, picker.value));
-      hex.addEventListener('change', () => handlers.onColor(scope, key, hex.value));
-      row.append(label, picker, hex);
-      section.append(row);
-    }
-    root.append(section);
+  const notice = document.createElement('p');
+  notice.setAttribute('role', 'status');
+  notice.className = 'tp-notice';
+  notice.textContent = state.notice ?? '';
+  root.append(notice);
+
+  const keys = state.scopes[state.scope] ?? [];
+  const group = document.createElement('section');
+  group.className = 'tp-group';
+  const h = document.createElement('h3');
+  h.textContent = scopeTitle(state.scope);
+  group.append(h);
+  for (const key of keys) {
+    const value = state.draft[state.scope]?.[key] ?? '#000000';
+    const row = document.createElement('div');
+    row.className = 'tp-field';
+    const label = document.createElement('label');
+    label.textContent = key;
+    const color = document.createElement('input');
+    color.type = 'color';
+    color.value = HEX.test(value) ? value : '#000000';
+    color.setAttribute('aria-label', `${key} renk secici`);
+    const hex = document.createElement('input');
+    hex.type = 'text';
+    hex.maxLength = 7;
+    hex.value = value;
+    hex.className = 'tp-hex';
+    hex.setAttribute('aria-label', `${key} HEX degeri`);
+    color.addEventListener('input', () => handlers.onColor(state.scope, key, color.value));
+    hex.addEventListener('change', () => handlers.onColor(state.scope, key, hex.value));
+    row.append(label, color, hex);
+    group.append(row);
+  }
+  root.append(group);
+
+  for (const r of RESERVED_GROUPS) {
+    const s = document.createElement('section');
+    s.className = 'tp-group tp-reserved';
+    s.dataset.group = r.id;
+    const rh = document.createElement('h3');
+    rh.textContent = r.title;
+    const note = document.createElement('p');
+    note.className = 'muted';
+    note.textContent = 'Bu grup sonraki dilimde eklenecek.';
+    s.append(rh, note);
+    root.append(s);
   }
 
   const list = document.createElement('ul');
   list.className = 'tp-report';
   list.setAttribute('aria-label', 'Kontrast raporu');
-  for (const r of report) {
+  for (const r of contrastRows(state.serverReport)) {
     const li = document.createElement('li');
     li.className = r.pass ? 'tp-good' : 'tp-bad';
-    li.append(icon(r.pass ? 'ok' : 'warn'), document.createTextNode(
-      `${r.scope}: ${r.fgToken} / ${r.bgToken} ${r.ratio ?? '—'}:1 ${r.pass ? 'gecti' : 'gecmedi (en az 4,5:1)'}`));
+    li.append(icon(r.pass ? 'check' : 'warn'), document.createTextNode(
+      `${r.foreground} / ${r.background}: ${r.ratio}:1 ${r.pass ? 'gecti' : 'gecmedi (en az 4,5:1)'}`));
     list.append(li);
   }
   root.append(list);
-  return { report, blockers };
+  return { blockers };
 }

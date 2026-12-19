@@ -324,10 +324,13 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
         touch()  # yalniz yetki kontrolu gectikten sonra: kayan pencere son basarili yonetici istegiyle uzar
         return sub
     def page():
+        # Oturum yok ya da bitmis: bos 401/403 yerine giris; giris bitince yeniden /admin acilir.
+        login='/giris/baslat?next=/admin'
         sub=session.get('sub')
-        if not sub or not session.get('access_token'):abort(401)
+        if not sub or not session.get('access_token'):return redirect(login)
         try:roles=verified_roles();claims=verified_claims() if roles and 'portal-admin' in roles else None
         except Exception:abort(503)
+        if roles is None:return redirect(login)
         if not authorize(roles,claims,expected_acr,sub,**window()):
             # A-21: bos Werkzeug 403 yerine Turkce sayfa / MFA yeniden dogrulama yonlendirmesi (yalniz sayfa istegi).
             gate=app.extensions.get('aidexa_admin_gate_v1')

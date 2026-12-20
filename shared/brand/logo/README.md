@@ -1,8 +1,11 @@
 # AIDEXA Core logo dosyaları
 
 Kullanıcı kararı (20.12.2026 01:43, EXA-64): Logo PNG olarak kullanılır. Vektör (SVG) dönüşümü yapılmaz.
-Bu klasör logonun yüksek çözünürlüklü kaynak dosyalarını tutar. Canlıda kullanılan `portal/aidexa-logo.png`
-(256 × 256) bu PR ile değişmedi.
+Bu klasör logonun yüksek çözünürlüklü kaynak dosyalarını tutar.
+
+Fabrika logosu (kullanıcı kararı 20.12.2026, EXA-64): `portal/aidexa-logo.png` 512 × 512, bu klasördeki ana kaynaktan
+(`aidexa-logo-ana-2000.png`) üretildi. Önceki 256 × 256 dosyayla aynı yerleşim (logo tuvalin yatayda %3,1–96,5'ini,
+dikeyde %8,6–91'ini kaplar); çizim ve renk değişmedi. Korunan V10 kopyası `ui/assets/logo.png` (PROTECTED-UI) değişmedi.
 
 | Dosya | Boyut | Zemin | Kullanım |
 |---|---|---|---|

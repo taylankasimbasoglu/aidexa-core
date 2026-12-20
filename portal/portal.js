@@ -157,7 +157,7 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 if(route.kind==='app'){storage.set('recent',[route.app.id,...idsFor('recent').filter(x=>x!==route.app.id)].slice(0,6));renderApp()}else if(route.kind==='group'){renderGroup()}else if(route.kind==='missing'){renderMissing()}else{nav();renderHome()}
 loadUnread().finally(()=>{if(location.pathname===NOTICE_URL&&!noticeReturn)notificationsModal()});
 // A-33: guncelleme bildirimi + Yenilikler okunmamis noktasi (ortak betik; yalniz personel modulu bagliyken).
-if($('navReleases'))$('navReleases').hidden=!personalAvailable;
-if(personalAvailable){window.addEventListener('aidexa:release-status',ev=>{releaseUnread=Number(ev.detail?.unread)||0;const d=$('navReleasesDot');if(d)d.hidden=releaseUnread<=0});const s=document.createElement('script');s.src='/panel/people-v1/home-assets/update-notice.js';document.head.append(s)}
+if($('navReleases')&&!personalAvailable)$('navReleases').remove();
+if(personalAvailable){window.addEventListener('aidexa:release-status',ev=>{releaseUnread=Number(ev.detail?.unread)||0;const d=$('navReleasesDot');if(d)d.hidden=releaseUnread<=0});if(typeof window.AidexaReleaseUnread==='number'){releaseUnread=window.AidexaReleaseUnread;const d=$('navReleasesDot');if(d)d.hidden=releaseUnread<=0}const s=document.createElement('script');s.src='/panel/people-v1/home-assets/update-notice.js';document.head.append(s)}
 }
 boot().catch(()=>{document.getElementById('content').textContent='Uygulama merkezi yüklenemedi. Sayfayı yenileyin veya sistem yöneticinizle iletişime geçin.'});

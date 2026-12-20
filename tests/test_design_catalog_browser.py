@@ -1,6 +1,7 @@
 """DS-05 / EXA-62 ilk dilim: bileşen kataloğu (design-catalog.html/js) gerçek ui-kit.css ve ui-kit.js ile çalışır.
 Sentetik veri kullanır; HTTP/DB yok. Sayfa CSP altında yüklenir; ağ çağrısı yoktur."""
 import os
+import re
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -20,7 +21,7 @@ def serve(route, requests):
         return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers=h,
                              body=(static / 'design-catalog.html').read_text(encoding='utf-8'))
     name = u[len(P) + 1:] if u.startswith(P + '/') else ''
-    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js') and (static / name).is_file():
+    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js') and (static / name).is_file():
         ctype = 'text/css' if name.endswith('.css') else 'text/javascript'
         return route.fulfill(status=200, content_type=ctype, headers=h, body=(static / name).read_text(encoding='utf-8'))
     route.fulfill(status=404, body='')
@@ -43,6 +44,15 @@ def main():
         p.goto('https://portal.test' + PAGE)
         p.locator('#eylemler button').first.wait_for()
         p.wait_for_timeout(200)
+
+        # 0) Gövde tipografisi V10 ile aynı: portal/v10.css gövde kuralı (font:14px/20px 'Segoe UI',Arial,sans-serif).
+        v10 = (root / 'portal/v10.css').read_text(encoding='utf-8')
+        v10_body = re.search(r'body\{[^}]*font:([^;}]+)', v10).group(1).strip()
+        cat_css = (static / 'design-catalog.css').read_text(encoding='utf-8')
+        cat_body = re.search(r'body\{[^}]*font:([^;}]+)', cat_css).group(1).strip()
+        assert cat_body == v10_body, (cat_body, v10_body)
+        body = p.evaluate("(()=>{const s=getComputedStyle(document.body);return [s.fontFamily,s.fontSize,s.lineHeight]})()")
+        assert 'Segoe UI' in body[0] and body[1] == '14px' and body[2] == '20px', body
 
         # 1) Eylem düğmeleri: 8 adet, her birinde simge var.
         acts = p.locator('#eylemler button')
@@ -81,6 +91,13 @@ def main():
         # 6) Sayfalama: Sonraki sayfayı artırır.
         p.locator('#sayfalama-alani button', has_text='Sonraki').click()
         p.locator('#sayfalama-alani .ui-pager-info', has_text='3').wait_for()
+
+        # 6b) Görünür her düğmede SVG simge var (durum, sıralama, sayfalama dahil).
+        visible = p.locator('main button:visible')
+        assert visible.count() >= 15, visible.count()
+        for i in range(visible.count()):
+            btn = visible.nth(i)
+            assert btn.locator('svg').count() >= 1, btn.inner_text()
 
         # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
         assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests

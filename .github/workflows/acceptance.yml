@@ -1,8 +1,7 @@
 name: acceptance
+# A-110 madde 6 (20.12.2026 19:01): otomatik tetikleyiciler kapali (GitHub ucreti). Testleri ana sohbet
+# kendi calisma alaninda calistirir; bu is akisi yalniz elle (workflow_dispatch) calistirilabilir.
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       decision:

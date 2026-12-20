@@ -889,7 +889,7 @@
     "id": "kurumsal-bilgi-belge-ve-arsiv-yonetimi",
     "path": "belge-arsiv",
     "title": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
-    "icon": "files",
+    "icon": "file",
     "apps": [
       {
         "slug": "serial-document-control",
@@ -1108,7 +1108,7 @@
     "id": "idari-isler-ve-kurumsal-varlik-yonetimi",
     "path": "idari-isler",
     "title": "İdari İşler ve Kurumsal Varlık Yönetimi",
-    "icon": "bank",
+    "icon": "building",
     "apps": [
       {
         "slug": "facility-management",
@@ -1328,7 +1328,7 @@
     "id": "afet-acil-durum-ve-saglik-operasyonlari",
     "path": "afet-acil-durum",
     "title": "Afet, Acil Durum ve Sağlık Operasyonları",
-    "icon": "alarm",
+    "icon": "alert",
     "apps": [
       {
         "slug": "disaster-emergency",
@@ -1393,7 +1393,7 @@
     "id": "egitim-ve-kurumsal-yetkinlik-gelistirme",
     "path": "egitim",
     "title": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
-    "icon": "cap",
+    "icon": "book",
     "apps": [
       {
         "slug": "training-competency",
@@ -1456,7 +1456,7 @@
     "id": "mali-isler-bagis-ve-finansal-kontrol",
     "path": "mali-isler",
     "title": "Mali İşler, Bağış ve Finansal Kontrol",
-    "icon": "coins",
+    "icon": "wallet",
     "apps": [
       {
         "slug": "restricted-donation",

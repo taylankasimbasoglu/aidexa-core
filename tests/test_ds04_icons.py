@@ -94,8 +94,8 @@ class GeneratedOutputs(unittest.TestCase):
         sym_ids = {s.get('id') for s in symbols}
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
-        self.assertEqual(d['counts'], {'ui': 46, 'ui_aliases': 19, 'art': 73, 'art_unique': 42})
-        self.assertEqual(len(symbols), 46 + 42)
+        self.assertEqual(d['counts'], {'ui': 52, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
+        self.assertEqual(len(symbols), 52 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
         sprite = (ROOT / OUT['sprite']).read_text(encoding='utf-8')
@@ -115,28 +115,36 @@ class V10Unchanged(unittest.TestCase):
     def test_every_baseline_and_catalog_key_resolves_to_same_markup(self):
         paths, aliases, _ = runtime_region(self.js)
         old_p, old_a = BASELINE['paths'], BASELINE['aliases']
-        # EXA-61 kararı (19.12.2026): yalnız 3 yeni simge eklenir; temel 43 anahtarın çizimi birebir aynı kalmalı.
-        self.assertEqual(set(paths) - set(old_p), {'save', 'org-chevron', 'org-toggle'})
+        # EXA-61 kararı (19.12.2026): 3 yeni simge (save, org-chevron, org-toggle).
+        # EXA-70 kararı (20.12.2026): katalogdaki eksik 16 anahtar için 6 yeni çizgi simge; diğerleri takma ad.
+        # Temel 43 anahtarın çizimi birebir aynı kalmalı.
+        self.assertEqual(set(paths) - set(old_p), {'save', 'org-chevron', 'org-toggle', 'chat', 'helmet', 'id', 'measure', 'pig', 'scale'})
         self.assertEqual(set(old_p) - set(paths), set())
         for k in old_p:
             self.assertEqual(paths[k], old_p[k], k)
         # Tek fark: kendine işaret eden 'search' takma adı (etkisiz) kaldırıldı.
-        self.assertEqual({k: v for k, v in old_a.items() if k != v}, aliases)
+        # EXA-70 (20.12.2026): 16 eksik katalog anahtarı için takma adlar (aşağıda 'SIXTEEN' ile denetlenir).
+        new_aliases = {'alarm': 'alert', 'bank': 'building', 'badge': 'award', 'cap': 'book', 'coins': 'wallet', 'desk': 'archive',
+                       'doc': 'file', 'files': 'file', 'house': 'home', 'notify': 'bell'}
+        self.assertEqual({k: v for k, v in old_a.items() if k != v} | new_aliases, aliases)
         catalog = json.loads((ROOT / 'portal/catalog.json').read_text(encoding='utf-8'))
         keys = set(old_p) | set(old_a) | {g['icon'] for g in catalog} | {a['icon'] for g in catalog for a in g['apps']} | {'yok-boyle-simge', ''}
-        for k in sorted(keys):
+        # EXA-70: 16 eksik anahtar bilinçli olarak değişti; diğer tüm anahtarlar birebir aynı kalmalı.
+        sixteen = {'alarm', 'badge', 'bank', 'cap', 'chat', 'coins', 'desk', 'doc', 'files', 'helmet', 'house', 'id', 'measure', 'notify', 'pig', 'scale'}
+        for k in sorted(keys - sixteen):
             self.assertEqual(resolve(paths, aliases, 'file', k), resolve(old_p, old_a, 'file', k), k)
 
-    def test_twenty_default_records_keep_default_drawing(self):
+    def test_sixteen_missing_keys_resolve_to_their_own_drawing(self):
+        # EXA-70 (20.12.2026): 16 eksik anahtar artık takma ad veya kendi çizgi simgesiyle çözülüyor; varsayılan kayıt yok.
         c = json.loads((ROOT / OUT['catalog']).read_text(encoding='utf-8'))
-        recs = c['default_fallbacks']
-        self.assertEqual(len(recs), 20)
-        self.assertEqual(sum(r['kind'] == 'modül' for r in recs), 5)
-        self.assertEqual(sorted({r['icon'] for r in recs}), ['alarm', 'badge', 'bank', 'cap', 'chat', 'coins', 'desk', 'doc', 'files',
-                                                            'helmet', 'house', 'id', 'measure', 'notify', 'pig', 'scale'])
-        for r in recs:
-            self.assertEqual(r['rendered_symbol'], 'aidx-ui-file')
-            self.assertTrue(r['art_same_key'] and r['art_asset'], r)
+        self.assertEqual(c['default_fallbacks'], [])
+        paths, aliases, _ = runtime_region(self.js)
+        missing = ['alarm', 'badge', 'bank', 'cap', 'chat', 'coins', 'desk', 'doc', 'files',
+                   'helmet', 'house', 'id', 'measure', 'notify', 'pig', 'scale']
+        for k in missing:
+            # Her anahtar ya kendi çizimine ya da açıkça seçilmiş bir takma ada bağlı olmalı (belge/dosya için 'file' bilinçli).
+            with self.subTest(key=k):
+                self.assertTrue(k in paths or k in aliases, k)
 
 
 class OriginalSourcesPreserved(unittest.TestCase):
@@ -248,7 +256,17 @@ class QualityChecks(unittest.TestCase):
 
     def test_stale_default_fallback(self):
         with Workspace() as w:
+            # Onaylı varsayılan listesi artık boş; bayat giriş kontrolünü, 'house' anahtarını listeye geri koyarak ve
+            # takma adını kaldırarak (çizim ile takma ad çakışmasın diye) sınarız.
             w.p('shared/design-system/icons/src/ui/house.svg').write_text(NEW_UI, encoding='utf-8')
+            al = w.p('shared/design-system/icons/src/ui/aliases.json')
+            aliases = json.loads(al.read_text(encoding='utf-8'))
+            aliases.pop('house', None)
+            al.write_text(json.dumps(aliases, ensure_ascii=False), encoding='utf-8')
+            mf = w.p('shared/design-system/icons/icons.manifest.json')
+            manifest = json.loads(mf.read_text(encoding='utf-8'))
+            manifest['default_fallbacks']['keys'] = ['house']
+            mf.write_text(json.dumps(manifest, ensure_ascii=False), encoding='utf-8')
             self.assertProblem(w, 'eksik-esleme', '"house" artık çözümleniyor')
 
     def test_icon_internal_id_collision(self):

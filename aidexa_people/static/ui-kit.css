@@ -39,7 +39,7 @@ td.col-actions button{white-space:nowrap}
 /* ---- A-28: alan yardımı ("?") ---- */
 .fh-head{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 button.fh-btn{width:20px;height:20px;min-width:20px;padding:0;margin:0;border:1px solid #7a9ac2;border-radius:8px;background:#fff;color:var(--ui-blue);font-size:12px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}button.fh-btn .ui-ico{width:12px;height:12px}
 .fh-pop{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:10px 12px;background:#fff;color:var(--ui-text);border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 8px 24px #34475d2e;font-size:13px;font-weight:400;line-height:1.45;letter-spacing:0;text-align:left}
 .fh-pop[hidden]{display:none}
 .fh-pop p{margin:0 0 6px}
@@ -59,8 +59,8 @@ button.ss-trigger:disabled{opacity:.6;cursor:not-allowed}
 button.ss-trigger.ss-invalid{border-color:#9b4355}
 button.ss-trigger:focus-visible,.ss-search:focus-visible,.ss-chip-x:focus-visible,.ss-addok:focus-visible,.ss-addcancel:focus-visible{outline:3px solid var(--ui-focus);outline-offset:1px}
 .ss-ttext{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ss-ttext.ss-placeholder{color:#68778a}
-.ss-caret{width:8px;height:8px;border-right:2px solid #66778a;border-bottom:2px solid #66778a;transform:rotate(45deg) translateY(-2px);flex:none}
+.ss-ttext.ss-placeholder{color:#5f6e80}
+.ss-caret{width:16px;height:16px;flex:none;fill:none;stroke:#5f6e80;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ss-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .ss-chips[hidden]{display:none}
 .ss-chip{display:inline-flex;align-items:center;gap:4px;background:#e7eff9;border:1px solid #b9cde6;border-radius:99px;padding:2px 4px 2px 10px;font-size:13px;font-weight:600;color:#25384d}

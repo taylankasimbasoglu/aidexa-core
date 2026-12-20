@@ -51,7 +51,7 @@ class Ctl{
   if(this.multi){this.chips=mk('div','ss-chips');wrap.append(this.chips)}
   const t=this.trigger=mk('button','ss-trigger');t.type='button';t.setAttribute('aria-haspopup','listbox');t.setAttribute('aria-expanded','false');t.setAttribute('aria-controls',this.id+'-pop');
   const lt=labelText(sel);if(lt)t.setAttribute('aria-label',lt);
-  this.tText=mk('span','ss-ttext');t.append(this.tText,mk('span','ss-caret'));
+  this.tText=mk('span','ss-ttext');const cv=document.createElementNS('http://www.w3.org/2000/svg','svg');cv.setAttribute('viewBox','0 0 24 24');cv.setAttribute('class','ss-caret');cv.setAttribute('aria-hidden','true');cv.setAttribute('focusable','false');cv.innerHTML='<path d="m5 9 7 7 7-7"/>';t.append(this.tText,cv);
   wrap.append(t);
   const pop=this.pop=mk('div','ss-pop');pop.id=this.id+'-pop';pop.hidden=true;
   const s=this.search=mk('input','ss-search');s.type='text';s.autocomplete='off';s.setAttribute('role','combobox');s.setAttribute('aria-autocomplete','list');s.setAttribute('aria-expanded','true');s.setAttribute('aria-controls',this.id+'-list');s.setAttribute('aria-label','Listede ara');s.placeholder='Ara…';

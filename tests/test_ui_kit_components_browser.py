@@ -120,6 +120,7 @@ def main():
         # ---- sayfalama ----
         pg=p.locator('#pg nav.pager.ui-pager');assert pg.get_attribute('aria-label')=='Sayfalama'
         prev=pg.get_by_role('button',name='Önceki');nxt=pg.get_by_role('button',name='Sonraki');info=pg.locator('.ui-pager-info')
+        assert prev.locator('svg').count()==1 and nxt.locator('svg').count()==1  # EXA-62: pager okları simgeli (her düğmede SVG)
         assert info.inner_text()=='Sayfa 1' and prev.is_disabled() and not nxt.is_disabled() and info.get_attribute('aria-live')=='polite'
         nxt.click();p.wait_for_function("log.includes('page:2')");assert prev.is_disabled() and nxt.is_disabled() and pg.get_attribute('aria-busy')=='true'
         nxt.evaluate('e=>{e.disabled=false;e.click()}');p.evaluate("gates.page()");p.wait_for_function("!document.querySelector('#pg nav').hasAttribute('aria-busy')")

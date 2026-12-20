@@ -19,19 +19,48 @@ import portal_v10_fixture as fx  # noqa: E402
 BASELINE_DIR = fx.ROOT / 'tests/visual/baseline'
 WIDTHS = [1440, 1150, 768, 390]
 THEMES = {'acik': None, 'portal-night': 'night'}  # None: varsayılan açık tema (data-theme yok)
-SCREENS = [('panel', '/panel')]  # aşama 1: /panel; /admin, /tasarim-yonetimi, katalog ve /personel sonraki dilimde
 THRESHOLD = 0.001
+PORTAL = fx.PORTAL
+ADMIN_EXTRA = {
+    '/admin': lambda r: r.fulfill(status=200, content_type='text/html', body=(PORTAL / 'admin.html').read_text(encoding='utf-8')),
+    '/portal-admin-v128/admin.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(PORTAL / 'admin.js').read_bytes()),
+    '/portal-admin-v128/admin.css': lambda r: r.fulfill(status=200, content_type='text/css', body=(PORTAL / 'admin.css').read_bytes()),
+    '/portal-v127/ui.css': lambda r: r.fulfill(status=200, content_type='text/css', body=(PORTAL / 'ui.css').read_bytes()),
+}
 
 
-def capture(browser, path, width, theme):
-    ctx = fx.make_context(fx.default_grants(), admin=False)
+def _collapse(page):
+    page.click('#toggle')
+    page.wait_for_timeout(200)
+
+
+def _flyout(page):
+    _collapse(page)
+    page.hover('.groupbutton[data-group]')
+    page.wait_for_timeout(200)
+
+
+# (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /personel sekmeleri
+# için sentetik fixture yolu henüz yok; sonraki dilimde eklenecek.
+SCREENS = [
+    ('panel', '/panel', None, None),
+    ('panel-daraltilmis', '/panel', _collapse, None),
+    ('panel-flyout', '/panel', _flyout, None),
+    ('admin', '/admin', None, ADMIN_EXTRA),
+]
+
+
+def capture(browser, path, width, theme, prepare=None, extra=None):
+    ctx = fx.make_context(fx.default_grants(), admin=bool(extra))
     page = browser.new_page(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     try:
-        page.route(fx.BASE + '/**', fx.make_handler(ctx, []))
+        page.route(fx.BASE + '/**', fx.make_handler(ctx, [], extra=extra))
         page.goto(fx.BASE + path)
-        page.wait_for_selector('#nav .navbutton')
+        page.wait_for_selector('#nav .navbutton' if not extra else 'body')
+        if prepare:
+            prepare(page)
         if theme:
             page.evaluate("t=>document.documentElement.setAttribute('data-theme', t)", theme)
         page.wait_for_timeout(300)
@@ -60,11 +89,11 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
         try:
-            for name, path in SCREENS:
+            for name, path, prepare, extra in SCREENS:
                 for width in WIDTHS:
                     for tname, theme in THEMES.items():
                         fn = f'{name}-{width}-{tname}.png'
-                        png = capture(browser, path, width, theme)
+                        png = capture(browser, path, width, theme, prepare, extra)
                         target = BASELINE_DIR / fn
                         if update:
                             target.write_bytes(png)

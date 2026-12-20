@@ -1,408 +1,17 @@
 {
- "version": "ds04-260c26fb5ce5",
+ "version": "ds04-09ed60edf35d",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 46,
-  "ui_aliases": 19,
+  "ui": 52,
+  "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
   "catalog_records": 39,
-  "default_fallback_records": 20,
-  "default_fallback_keys": 16
+  "default_fallback_records": 0,
+  "default_fallback_keys": 0
  },
- "default_fallbacks": [
-  {
-   "kind": "uygulama",
-   "id": "hane-analiz",
-   "code": "MOD-03.02",
-   "title": "Hane Sosyoekonomik Analiz Sistemi",
-   "icon": "house",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/house",
-   "art_asset": "art/icon-hane-analiz",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "karar-destek",
-   "code": "MOD-03.03",
-   "title": "Sosyal Yardım Karar Destek Sistemi",
-   "icon": "scale",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/scale",
-   "art_asset": "art/icon-karar-destek",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "uluslararasi-ogrenci",
-   "code": "MOD-03.05",
-   "title": "Uluslararası Öğrenci Kayıt ve Takip Sistemi",
-   "icon": "cap",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/cap",
-   "art_asset": "art/icon-uluslararasi-ogrenci",
-   "art_same_drawing": false,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "giyim-yardimi",
-   "code": "MOD-04.01",
-   "title": "Giyim Yardımı Beden ve Talep Yönetim Sistemi",
-   "icon": "measure",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/measure",
-   "art_asset": "art/icon-giyim-yardimi",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "isg",
-   "code": "MOD-05.01",
-   "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
-   "icon": "helmet",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/helmet",
-   "art_asset": "art/icon-isg",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "kalite",
-   "code": "MOD-05.03",
-   "title": "Kurumsal Kalite Yönetim Sistemi",
-   "icon": "badge",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/badge",
-   "art_asset": "art/icon-kalite",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "memnuniyet",
-   "code": "MOD-05.04",
-   "title": "Geri Bildirim ve Memnuniyet Yönetim Sistemi",
-   "icon": "chat",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/chat",
-   "art_asset": "art/icon-memnuniyet",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "modül",
-   "id": "kurumsal-bilgi-belge-ve-arsiv-yonetimi",
-   "code": "MOD-06",
-   "title": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
-   "icon": "files",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/files",
-   "art_asset": "art/icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi",
-   "art_same_drawing": true,
-   "surfaces": [
-    "sol menü modül düğmesi",
-    "flyout başlığı",
-    "genel arama sonucu"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "belge-kocan",
-   "code": "MOD-06.01",
-   "title": "Seri Numaralı Belge ve Koçan Yönetim Sistemi",
-   "icon": "doc",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/doc",
-   "art_asset": "art/icon-belge-kocan",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "talimat-teblig",
-   "code": "MOD-06.03",
-   "title": "Dijital Talimat ve Tebliğ Yönetim Sistemi",
-   "icon": "notify",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/notify",
-   "art_asset": "art/icon-talimat-teblig",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "modül",
-   "id": "idari-isler-ve-kurumsal-varlik-yonetimi",
-   "code": "MOD-07",
-   "title": "İdari İşler ve Kurumsal Varlık Yönetimi",
-   "icon": "bank",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/bank",
-   "art_asset": "art/icon-idari-isler-ve-kurumsal-varlik-yonetimi",
-   "art_same_drawing": true,
-   "surfaces": [
-    "sol menü modül düğmesi",
-    "flyout başlığı",
-    "genel arama sonucu"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "demirbas",
-   "code": "MOD-07.02",
-   "title": "Demirbaş Yönetim Sistemi",
-   "icon": "desk",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/desk",
-   "art_asset": "art/icon-demirbas",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "zimmet",
-   "code": "MOD-07.03",
-   "title": "Kurumsal Zimmet Yönetim Sistemi",
-   "icon": "id",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/id",
-   "art_asset": "art/icon-zimmet",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "modül",
-   "id": "afet-acil-durum-ve-saglik-operasyonlari",
-   "code": "MOD-08",
-   "title": "Afet, Acil Durum ve Sağlık Operasyonları",
-   "icon": "alarm",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/alarm",
-   "art_asset": "art/icon-afet-acil-durum-ve-saglik-operasyonlari",
-   "art_same_drawing": true,
-   "surfaces": [
-    "sol menü modül düğmesi",
-    "flyout başlığı",
-    "genel arama sonucu"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "afet",
-   "code": "MOD-08.01",
-   "title": "Afet ve Acil Durum Yönetim Sistemi",
-   "icon": "alarm",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/alarm",
-   "art_asset": "art/icon-afet",
-   "art_same_drawing": false,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "modül",
-   "id": "egitim-ve-kurumsal-yetkinlik-gelistirme",
-   "code": "MOD-09",
-   "title": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
-   "icon": "cap",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/cap",
-   "art_asset": "art/icon-egitim-ve-kurumsal-yetkinlik-gelistirme",
-   "art_same_drawing": true,
-   "surfaces": [
-    "sol menü modül düğmesi",
-    "flyout başlığı",
-    "genel arama sonucu"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "akademi",
-   "code": "MOD-09.01",
-   "title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
-   "icon": "cap",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/cap",
-   "art_asset": "art/icon-akademi",
-   "art_same_drawing": false,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "modül",
-   "id": "mali-isler-bagis-ve-finansal-kontrol",
-   "code": "MOD-10",
-   "title": "Mali İşler, Bağış ve Finansal Kontrol",
-   "icon": "coins",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/coins",
-   "art_asset": "art/icon-mali-isler-bagis-ve-finansal-kontrol",
-   "art_same_drawing": true,
-   "surfaces": [
-    "sol menü modül düğmesi",
-    "flyout başlığı",
-    "genel arama sonucu"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "kumbara",
-   "code": "MOD-10.02",
-   "title": "Kumbara Takip Sistemi",
-   "icon": "pig",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/pig",
-   "art_asset": "art/icon-kumbara",
-   "art_same_drawing": true,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  },
-  {
-   "kind": "uygulama",
-   "id": "fatura",
-   "code": "MOD-10.03",
-   "title": "Fatura Ödeme Takip Sistemi",
-   "icon": "doc",
-   "v10_render": "ui/file (varsayılan çizim)",
-   "rendered_symbol": "aidx-ui-file",
-   "art_same_key": "art/doc",
-   "art_asset": "art/icon-fatura",
-   "art_same_drawing": false,
-   "surfaces": [
-    "flyout uygulama satırı",
-    "uygulama kartı (pano/modül sayfası)",
-    "modül sekmesi menüsü",
-    "genel arama sonucu",
-    "bildirim listesi"
-   ],
-   "result": "Varsayılan çizim korunur; özel çizim için kullanıcı onayı bekleniyor (yeni simge/görünüm)."
-  }
- ],
+ "default_fallbacks": [],
  "art_same_drawing": [
   [
    "alarm",
@@ -530,13 +139,10 @@
   ]
  ],
  "ui_without_usage": [
-  "alert",
-  "award",
   "briefcase",
   "edit",
   "org-chevron",
   "org-toggle",
-  "refresh",
   "save",
   "sort"
  ],
@@ -562,7 +168,12 @@
    "symbol": "aidx-ui-alert",
    "source": "shared/design-system/icons/src/ui/alert.svg",
    "sha256": "6284bbff05380bc5df1e91c5e0099b253d9cc249c46c6a11a72ad9e4e397cf7f",
-   "usages": []
+   "usages": [
+    {
+     "source": "portal/catalog.json#afet-acil-durum-ve-saglik-operasyonlari",
+     "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
+    }
+   ]
   },
   {
    "id": "ui/archive",
@@ -632,6 +243,10 @@
     {
      "source": "portal/catalog.json#dokumantasyon",
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    },
+    {
+     "source": "portal/catalog.json#egitim-ve-kurumsal-yetkinlik-gelistirme",
+     "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     }
    ]
   },
@@ -655,6 +270,10 @@
     {
      "source": "portal/portal.js:29",
      "context": "personel sanal modülü"
+    },
+    {
+     "source": "portal/catalog.json#idari-isler-ve-kurumsal-varlik-yonetimi",
+     "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     },
     {
      "source": "portal/catalog.json#tesis",
@@ -710,6 +329,20 @@
     },
     {
      "source": "portal/catalog.json#giyim-performans",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
+   "id": "ui/chat",
+   "set": "ui",
+   "key": "chat",
+   "symbol": "aidx-ui-chat",
+   "source": "shared/design-system/icons/src/ui/chat.svg",
+   "sha256": "2566088246bc1550566128f504449e0c25d73f1a7ae9a510cf993e3502208648",
+   "usages": [
+    {
+     "source": "portal/catalog.json#memnuniyet",
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
@@ -805,6 +438,10 @@
     {
      "source": "portal/portal.js:92",
      "context": "kpis() kartı"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -842,6 +479,10 @@
     {
      "source": "portal/portal.js:29",
      "context": "personel sanal modülü"
+    },
+    {
+     "source": "portal/catalog.json#kurumsal-bilgi-belge-ve-arsiv-yonetimi",
+     "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     }
    ]
   },
@@ -926,6 +567,20 @@
    ]
   },
   {
+   "id": "ui/helmet",
+   "set": "ui",
+   "key": "helmet",
+   "symbol": "aidx-ui-helmet",
+   "source": "shared/design-system/icons/src/ui/helmet.svg",
+   "sha256": "7cdcd0cc26e2ea98e1119e47d8a32b2aa8ed85fdd61bf2185f75dbbca14326b1",
+   "usages": [
+    {
+     "source": "portal/catalog.json#isg",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
    "id": "ui/help",
    "set": "ui",
    "key": "help",
@@ -966,6 +621,20 @@
    ]
   },
   {
+   "id": "ui/id",
+   "set": "ui",
+   "key": "id",
+   "symbol": "aidx-ui-id",
+   "source": "shared/design-system/icons/src/ui/id.svg",
+   "sha256": "b1f220c54bc7ef19697ca73a3171de6db0d91f52d225a7db73577daccf4053a1",
+   "usages": [
+    {
+     "source": "portal/catalog.json#zimmet",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
    "id": "ui/layers",
    "set": "ui",
    "key": "layers",
@@ -992,6 +661,10 @@
     {
      "source": "portal/portal.js:92",
      "context": "kpis() kartı"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -1010,6 +683,20 @@
     {
      "source": "portal/portal.js:29",
      "context": "personel sanal modülü"
+    }
+   ]
+  },
+  {
+   "id": "ui/measure",
+   "set": "ui",
+   "key": "measure",
+   "symbol": "aidx-ui-measure",
+   "source": "shared/design-system/icons/src/ui/measure.svg",
+   "sha256": "ef59bf3dbf94a1411572df0beea7d28ca3a3e47ee76383c5fbfb4490e5fca6c1",
+   "usages": [
+    {
+     "source": "portal/catalog.json#giyim-yardimi",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
   },
@@ -1076,6 +763,20 @@
    "usages": []
   },
   {
+   "id": "ui/pig",
+   "set": "ui",
+   "key": "pig",
+   "symbol": "aidx-ui-pig",
+   "source": "shared/design-system/icons/src/ui/pig.svg",
+   "sha256": "5d04a10659f8db91d8ebcfde2e075636e2744c10285089f2d345d953d2b9f4ed",
+   "usages": [
+    {
+     "source": "portal/catalog.json#kumbara",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
    "id": "ui/plus",
    "set": "ui",
    "key": "plus",
@@ -1096,7 +797,12 @@
    "symbol": "aidx-ui-refresh",
    "source": "shared/design-system/icons/src/ui/refresh.svg",
    "sha256": "846e8cc0fdf4f6067590a3a166252b567e87e48d0f96886db915578fe8e8417c",
-   "usages": []
+   "usages": [
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
+    }
+   ]
   },
   {
    "id": "ui/save",
@@ -1106,6 +812,20 @@
    "source": "shared/design-system/icons/src/ui/save.svg",
    "sha256": "708208a3138ecc4952e5d755c83738f434e24e2aaabdb46f7d777dccf6d12ad0",
    "usages": []
+  },
+  {
+   "id": "ui/scale",
+   "set": "ui",
+   "key": "scale",
+   "symbol": "aidx-ui-scale",
+   "source": "shared/design-system/icons/src/ui/scale.svg",
+   "sha256": "8767ce00f7b76f3c153ecb319fe00c1271b2884d7dd82802a44115b232c3183b",
+   "usages": [
+    {
+     "source": "portal/catalog.json#karar-destek",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
   },
   {
    "id": "ui/search",
@@ -1140,6 +860,10 @@
     {
      "source": "portal/portal.js:94",
      "context": "btn() simgesi"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -1162,6 +886,10 @@
     {
      "source": "portal/portal.js:57",
      "context": "görev satırı"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     },
     {
      "source": "portal/catalog.json#kurumsal-uyum-kalite-ve-denetim",
@@ -1247,6 +975,10 @@
     {
      "source": "portal/portal.js:123",
      "context": "icon()"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -1328,6 +1060,10 @@
     {
      "source": "portal/portal.js:29",
      "context": "personel sanal modülü"
+    },
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -1342,6 +1078,10 @@
     {
      "source": "portal/catalog.json#nakdi-yardim",
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    },
+    {
+     "source": "portal/catalog.json#mali-isler-bagis-ve-finansal-kontrol",
+     "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     }
    ]
   },
@@ -1354,12 +1094,63 @@
    "usages": []
   },
   {
+   "id": "ui/alarm",
+   "set": "ui",
+   "key": "alarm",
+   "alias_of": "alert",
+   "symbol": "aidx-ui-alert",
+   "usages": [
+    {
+     "source": "portal/catalog.json#afet",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
+   "id": "ui/badge",
+   "set": "ui",
+   "key": "badge",
+   "alias_of": "award",
+   "symbol": "aidx-ui-award",
+   "usages": [
+    {
+     "source": "portal/catalog.json#kalite",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
+   "id": "ui/bank",
+   "set": "ui",
+   "key": "bank",
+   "alias_of": "building",
+   "symbol": "aidx-ui-building",
+   "usages": []
+  },
+  {
    "id": "ui/box",
    "set": "ui",
    "key": "box",
    "alias_of": "archive",
    "symbol": "aidx-ui-archive",
    "usages": []
+  },
+  {
+   "id": "ui/cap",
+   "set": "ui",
+   "key": "cap",
+   "alias_of": "book",
+   "symbol": "aidx-ui-book",
+   "usages": [
+    {
+     "source": "portal/catalog.json#uluslararasi-ogrenci",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    },
+    {
+     "source": "portal/catalog.json#akademi",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
   },
   {
    "id": "ui/car",
@@ -1396,9 +1187,55 @@
    ]
   },
   {
+   "id": "ui/coins",
+   "set": "ui",
+   "key": "coins",
+   "alias_of": "wallet",
+   "symbol": "aidx-ui-wallet",
+   "usages": []
+  },
+  {
+   "id": "ui/desk",
+   "set": "ui",
+   "key": "desk",
+   "alias_of": "archive",
+   "symbol": "aidx-ui-archive",
+   "usages": [
+    {
+     "source": "portal/catalog.json#demirbas",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
+   "id": "ui/doc",
+   "set": "ui",
+   "key": "doc",
+   "alias_of": "file",
+   "symbol": "aidx-ui-file",
+   "usages": [
+    {
+     "source": "portal/catalog.json#belge-kocan",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    },
+    {
+     "source": "portal/catalog.json#fatura",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
    "id": "ui/document",
    "set": "ui",
    "key": "document",
+   "alias_of": "file",
+   "symbol": "aidx-ui-file",
+   "usages": []
+  },
+  {
+   "id": "ui/files",
+   "set": "ui",
+   "key": "files",
    "alias_of": "file",
    "symbol": "aidx-ui-file",
    "usages": []
@@ -1449,6 +1286,19 @@
    "usages": []
   },
   {
+   "id": "ui/house",
+   "set": "ui",
+   "key": "house",
+   "alias_of": "home",
+   "symbol": "aidx-ui-home",
+   "usages": [
+    {
+     "source": "portal/catalog.json#hane-analiz",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
+  },
+  {
    "id": "ui/lock",
    "set": "ui",
    "key": "lock",
@@ -1476,6 +1326,19 @@
    "alias_of": "wallet",
    "symbol": "aidx-ui-wallet",
    "usages": []
+  },
+  {
+   "id": "ui/notify",
+   "set": "ui",
+   "key": "notify",
+   "alias_of": "bell",
+   "symbol": "aidx-ui-bell",
+   "usages": [
+    {
+     "source": "portal/catalog.json#talimat-teblig",
+     "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
+    }
+   ]
   },
   {
    "id": "ui/package",

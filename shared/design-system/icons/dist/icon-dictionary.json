@@ -1,10 +1,10 @@
 {
- "version": "ds04-260c26fb5ce5",
+ "version": "ds04-09ed60edf35d",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 46,
-  "ui_aliases": 19,
+  "ui": 52,
+  "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
  },
@@ -80,6 +80,14 @@
    "symbol": "aidx-ui-chart",
    "source": "shared/design-system/icons/src/ui/chart.svg",
    "sha256": "bcc34d5acfd3ee7938e5baa83f8d2ddffc61e290d5639e586b64d6c6ee42d691"
+  },
+  {
+   "id": "ui/chat",
+   "set": "ui",
+   "key": "chat",
+   "symbol": "aidx-ui-chat",
+   "source": "shared/design-system/icons/src/ui/chat.svg",
+   "sha256": "2566088246bc1550566128f504449e0c25d73f1a7ae9a510cf993e3502208648"
   },
   {
    "id": "ui/check",
@@ -178,6 +186,14 @@
    "sha256": "c044ae3f719dbfa60c2d620849c16adb866f70decba0aa6359920f7cf4cddd12"
   },
   {
+   "id": "ui/helmet",
+   "set": "ui",
+   "key": "helmet",
+   "symbol": "aidx-ui-helmet",
+   "source": "shared/design-system/icons/src/ui/helmet.svg",
+   "sha256": "7cdcd0cc26e2ea98e1119e47d8a32b2aa8ed85fdd61bf2185f75dbbca14326b1"
+  },
+  {
    "id": "ui/help",
    "set": "ui",
    "key": "help",
@@ -194,6 +210,14 @@
    "sha256": "dc7b7fa4a1e1bd0e1a1f769ad341346c7804e60a716f4d7d8d55b523f16cc38e"
   },
   {
+   "id": "ui/id",
+   "set": "ui",
+   "key": "id",
+   "symbol": "aidx-ui-id",
+   "source": "shared/design-system/icons/src/ui/id.svg",
+   "sha256": "b1f220c54bc7ef19697ca73a3171de6db0d91f52d225a7db73577daccf4053a1"
+  },
+  {
    "id": "ui/layers",
    "set": "ui",
    "key": "layers",
@@ -208,6 +232,14 @@
    "symbol": "aidx-ui-mail",
    "source": "shared/design-system/icons/src/ui/mail.svg",
    "sha256": "3435b5a3bc0ae4e2e25fc133170066e9799b4aae28ba738320e1f00d49974dd6"
+  },
+  {
+   "id": "ui/measure",
+   "set": "ui",
+   "key": "measure",
+   "symbol": "aidx-ui-measure",
+   "source": "shared/design-system/icons/src/ui/measure.svg",
+   "sha256": "ef59bf3dbf94a1411572df0beea7d28ca3a3e47ee76383c5fbfb4490e5fca6c1"
   },
   {
    "id": "ui/menuFold",
@@ -242,6 +274,14 @@
    "sha256": "37a92360192b3c5f7d05045d5d97a97bf41be861049fee50231a0485335b8f3a"
   },
   {
+   "id": "ui/pig",
+   "set": "ui",
+   "key": "pig",
+   "symbol": "aidx-ui-pig",
+   "source": "shared/design-system/icons/src/ui/pig.svg",
+   "sha256": "5d04a10659f8db91d8ebcfde2e075636e2744c10285089f2d345d953d2b9f4ed"
+  },
+  {
    "id": "ui/plus",
    "set": "ui",
    "key": "plus",
@@ -264,6 +304,14 @@
    "symbol": "aidx-ui-save",
    "source": "shared/design-system/icons/src/ui/save.svg",
    "sha256": "708208a3138ecc4952e5d755c83738f434e24e2aaabdb46f7d777dccf6d12ad0"
+  },
+  {
+   "id": "ui/scale",
+   "set": "ui",
+   "key": "scale",
+   "symbol": "aidx-ui-scale",
+   "source": "shared/design-system/icons/src/ui/scale.svg",
+   "sha256": "8767ce00f7b76f3c153ecb319fe00c1271b2884d7dd82802a44115b232c3183b"
   },
   {
    "id": "ui/search",
@@ -385,11 +433,39 @@
    "symbol": "aidx-ui-trend"
   },
   {
+   "id": "ui/alarm",
+   "set": "ui",
+   "key": "alarm",
+   "alias_of": "alert",
+   "symbol": "aidx-ui-alert"
+  },
+  {
+   "id": "ui/badge",
+   "set": "ui",
+   "key": "badge",
+   "alias_of": "award",
+   "symbol": "aidx-ui-award"
+  },
+  {
+   "id": "ui/bank",
+   "set": "ui",
+   "key": "bank",
+   "alias_of": "building",
+   "symbol": "aidx-ui-building"
+  },
+  {
    "id": "ui/box",
    "set": "ui",
    "key": "box",
    "alias_of": "archive",
    "symbol": "aidx-ui-archive"
+  },
+  {
+   "id": "ui/cap",
+   "set": "ui",
+   "key": "cap",
+   "alias_of": "book",
+   "symbol": "aidx-ui-book"
   },
   {
    "id": "ui/car",
@@ -413,9 +489,37 @@
    "symbol": "aidx-ui-tasks"
   },
   {
+   "id": "ui/coins",
+   "set": "ui",
+   "key": "coins",
+   "alias_of": "wallet",
+   "symbol": "aidx-ui-wallet"
+  },
+  {
+   "id": "ui/desk",
+   "set": "ui",
+   "key": "desk",
+   "alias_of": "archive",
+   "symbol": "aidx-ui-archive"
+  },
+  {
+   "id": "ui/doc",
+   "set": "ui",
+   "key": "doc",
+   "alias_of": "file",
+   "symbol": "aidx-ui-file"
+  },
+  {
    "id": "ui/document",
    "set": "ui",
    "key": "document",
+   "alias_of": "file",
+   "symbol": "aidx-ui-file"
+  },
+  {
+   "id": "ui/files",
+   "set": "ui",
+   "key": "files",
    "alias_of": "file",
    "symbol": "aidx-ui-file"
   },
@@ -455,6 +559,13 @@
    "symbol": "aidx-ui-heart"
   },
   {
+   "id": "ui/house",
+   "set": "ui",
+   "key": "house",
+   "alias_of": "home",
+   "symbol": "aidx-ui-home"
+  },
+  {
    "id": "ui/lock",
    "set": "ui",
    "key": "lock",
@@ -474,6 +585,13 @@
    "key": "money",
    "alias_of": "wallet",
    "symbol": "aidx-ui-wallet"
+  },
+  {
+   "id": "ui/notify",
+   "set": "ui",
+   "key": "notify",
+   "alias_of": "bell",
+   "symbol": "aidx-ui-bell"
   },
   {
    "id": "ui/package",

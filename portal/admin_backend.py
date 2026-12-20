@@ -373,5 +373,5 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
     # A-28/A-31: personel modulundeki ortak arayuz dosyalari (yardim, dugme standardi); Docker'da /app/aidexa_people, kaynak agacinda ../aidexa_people
     shared=next((p for p in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if p.is_dir()),None)
     if shared is not None:
-        for name in ('ui-kit.css','ui-kit.js','field-help-texts.js','searchable-select.js'):
+        for name in ('ui-kit.css','ui-kit.js','field-help-texts.js','searchable-select.js','aidx-icons.js'):
             app.add_url_rule('/portal-admin-v128/'+name,'portal_admin_'+name.replace('.','_').replace('-','_'),lambda name=name:send_from_directory(shared,name))

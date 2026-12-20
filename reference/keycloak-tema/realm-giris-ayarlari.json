@@ -1,0 +1,23 @@
+{
+    "realm": "aidexa",
+    "admin_theme": null,
+    "email_theme": null,
+    "login_theme": "aidexa-core-v116",
+    "remember_me": false,
+    "display_name": "AIDEXA",
+    "verify_email": false,
+    "account_theme": null,
+    "default_locale": "tr",
+    "display_name_html": null,
+    "supported_locales": [
+        "en",
+        "tr"
+    ],
+    "registration_allowed": false,
+    "edit_username_allowed": false,
+    "reg_email_as_username": false,
+    "reset_password_allowed": false,
+    "duplicate_emails_allowed": false,
+    "login_with_email_allowed": true,
+    "internationalization_enabled": true
+}

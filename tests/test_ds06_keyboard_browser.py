@@ -56,7 +56,7 @@ def run():
             record('escape-kapatir', 'PASS' if closed else 'FAIL')
 
             # 4) Sağ ok: kodda karşılığı yok; PASS sayılmaz.
-            record('sag-ok-flyout', 'SKIP', 'bilinen boşluk: portal/portal.js sağ ok ile flyout açmıyor (Enter ile açılıyor)')
+            record('sag-ok-flyout', 'SKIP', 'bilinen açık — Sohbet5, EXA-61: portal/portal.js sağ ok ile flyout açmıyor (Enter ile açılıyor); düzeltilince SKIP kaldırılıp gerçek teste çevrilecek')
 
             if errors:
                 record('sayfa-hatasi', 'FAIL', str(errors)[:200])

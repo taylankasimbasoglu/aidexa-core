@@ -2,7 +2,7 @@
 
 Yalnız sentetik route/fixture (portal_v10_fixture); gerçek HTTP/Keycloak/Postgres yok.
 1) V10 icon() her anahtar için EXA-61 öncesi çizimi üretir (tests/fixtures/ds04_v10_icon_baseline.json).
-2) 20 varsayılan kayıt (5 modül + 15 uygulama) sol menü, flyout ve kartta varsayılan 'file' çizimini korur;
+2) EXA-70 (20.12.2026): varsayılan 'file' kaydı kalmadı; her katalog kaydı kendi çizimini (doğrudan veya takma ad) gösterir;
    diğer katalog kayıtları kendi çizimini gösterir; simgeler aria-hidden, erişilebilir ad düğme/bağlantıdadır.
 3) Sprite'taki her ui sembolü satır içi icon() ile, her art sembolü özgün dosyayla piksel olarak aynı çizilir.
 """
@@ -24,7 +24,9 @@ SPRITE = (ROOT / 'shared/design-system/icons/dist/aidexa-icons.svg').read_text(e
 _JS = (ROOT / 'portal/portal.js').read_text(encoding='utf-8')
 P = dict(re.findall(r"'([^']+)':'([^']*)'", re.search(r'const paths=\{(.*?)\};\n', _JS).group(1)))
 A = BASE['aliases']
-old = lambda k: P.get(k) or P.get(A.get(k)) or P['file']
+CUR_A = json.loads((ROOT / 'shared/design-system/icons/src/ui/aliases.json').read_text(encoding='utf-8'))
+# EXA-70: güncel çalışma zamanı eşlemesi (16 eksik anahtar artık takma ad/yeni çizim ile çözülüyor).
+cur = lambda k: P.get(k) or P.get(CUR_A.get(k)) or P['file']
 FALLBACK = {r['id'] for r in CAT['default_fallbacks']}
 FILE = P['file']
 
@@ -48,17 +50,17 @@ def portal_checks(b):
     keys = sorted(set(P) | set(A) | {g['icon'] for g in fx.CATALOG} | {a['icon'] for g in fx.CATALOG for a in g['apps']} | {'yok-boyle-simge'})
     got = page.evaluate('ks=>ks.map(k=>icon(k))', keys)
     for k, html in zip(keys, got):
-        assert html == BASE['frame'] + old(k) + '</svg>', k
+        assert html == BASE['frame'] + cur(k) + '</svg>', k
     assert page.evaluate('ICON_VERSION') == DICT['version']
 
     # 2) 20 varsayılan kayıt ve diğer kayıtlar: menü, flyout ve kart (beklenen çizim tarayıcı serileştirmesiyle).
     ser = page.evaluate("ms=>ms.map(m=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.innerHTML=m;return s.innerHTML})", list(P.values()))
     canon = dict(zip(P.values(), ser))
-    old_c = lambda k: canon[old(k)]
+    cur_c = lambda k: canon[cur(k)]
     file_c = canon[FILE]
     results = []
     for g in fx.CATALOG:
-        expect_g = file_c if g['id'] in FALLBACK else old_c(g['icon'])
+        expect_g = file_c if g['id'] in FALLBACK else cur_c(g['icon'])
         menu = svg_of(page, f'[data-group="{g["id"]}"]')
         assert menu['html'] == expect_g and (menu['w'], menu['h']) == (18, 18) and menu['hidden'] == 'true', (g['id'], menu)
         assert page.get_attribute(f'[data-group="{g["id"]}"]', 'title') == g['title']
@@ -68,7 +70,7 @@ def portal_checks(b):
         if g['id'] in FALLBACK:
             results.append((g['id'], 'menü+flyout', menu['w'], menu['h']))
         for a in g['apps']:
-            expect_a = file_c if a['id'] in FALLBACK else old_c(a['icon'])
+            expect_a = file_c if a['id'] in FALLBACK else cur_c(a['icon'])
             fly = svg_of(page, f'#moduleFlyout .fly-app[href="/{a.get("path", a["id"])}"]')
             assert fly['html'] == expect_a and fly['hidden'] == 'true', (a['id'], fly)
             assert page.get_attribute(f'#moduleFlyout .fly-app[href="/{a.get("path", a["id"])}"]', 'title') == a['title']
@@ -79,14 +81,14 @@ def portal_checks(b):
         page.goto(fx.BASE + '/' + g['path'])
         page.wait_for_selector('.apptile')
         for a in g['apps']:
-            expect_a = file_c if a['id'] in FALLBACK else old_c(a['icon'])
+            expect_a = file_c if a['id'] in FALLBACK else cur_c(a['icon'])
             tile = svg_of(page, f'.apptile[href="/{a.get("path", a["id"])}"]')
             assert tile['html'] == expect_a and tile['hidden'] == 'true', (a['id'], tile)
             sizes.setdefault((tile['w'], tile['h']), []).append(a['id'])
             if a['id'] in FALLBACK:
                 results.append((a['id'], 'flyout+kart', tile['w'], tile['h']))
     assert len(sizes) == 1, sizes  # varsayılan ve özel çizimli kartlar aynı ölçüde
-    assert sorted(r[0] for r in results) == sorted(FALLBACK) and len(results) == 20, results
+    assert FALLBACK == set() and results == [], results
     assert not errors, errors
     page.close()
     return results

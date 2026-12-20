@@ -7,6 +7,16 @@
   function say(t) { st.textContent = t; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
+  // Simge: ortak sözlük (aidx-icons.js) öncelikli. Sözlükte olmayan sayfalama okları satır içi SVG.
+  function svgNode(markup) {
+    var doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
+    var el = document.importNode(doc.documentElement, true);
+    el.setAttribute('class', 'ui-ico');
+    el.setAttribute('focusable', 'false');
+    return el;
+  }
+  function sharedIcon(name) { return svgNode(window.AIDX_ICONS.icon(name)); }
+
   // Sentetik örnek kayıtlar (gerçek kişi değildir).
   var ROWS = [
     { ad: 'Örnek Kişi A', birim: 'Birim 1', tarih: '2026-01-10', tutar: 1250 },
@@ -25,10 +35,10 @@
   // 2) Durumlar: yükleniyor, boş, hata, temiz.
   var kontrol = document.getElementById('durum-kontrol');
   var alan = document.getElementById('durum-alani');
-  [['loading', 'Yükleniyor'], ['empty', 'Boş'], ['error', 'Hata'], ['clear', 'Temizle']].forEach(function (p) {
+  [['loading', 'Yükleniyor', 'clock'], ['empty', 'Boş', 'archive'], ['error', 'Hata', 'alert'], ['clear', 'Temizle', 'trash']].forEach(function (p) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.textContent = p[1];
+    b.append(sharedIcon(p[2]), document.createTextNode(p[1]));
     b.addEventListener('click', function () {
       U.state(alan, p[0], { onRetry: function () { say('Tekrar dene (örnek).'); } });
     });
@@ -49,6 +59,8 @@
     ]
   });
   document.getElementById('tablo-alani').append(tablo);
+  // Sıralama düğmeleri: başlık metni korunur, önüne sıralama simgesi eklenir.
+  tablo.querySelectorAll('th button').forEach(function (b) { b.prepend(sharedIcon('sort')); });
 
   // 4) Form alanları: metin, sayı, tarih, seçim, onay kutusu. Gönderim örnektir.
   var form = document.getElementById('ornek-form');
@@ -68,10 +80,15 @@
   });
 
   // 5) Sayfalama.
-  document.getElementById('sayfalama-alani').append(U.pager({
+  var pager = U.pager({
     page: 2, hasMore: true, total: 5,
     onChange: async function (p) { await wait(200); say('Sayfa ' + p + ' (örnek).'); }
-  }));
+  });
+  // Önceki/Sonraki: ortak sözlükte chevron-left / chevron-right; düğmede simge zaten varsa ikinci kez eklenmez.
+  var pagerButtons = pager.querySelectorAll('button');
+  if (!pagerButtons[0].querySelector('svg')) pagerButtons[0].prepend(sharedIcon('chevron-left'));
+  if (!pagerButtons[1].querySelector('svg')) pagerButtons[1].append(sharedIcon('chevron-right'));
+  document.getElementById('sayfalama-alani').append(pager);
 
   // 6) KPI kartları.
   var kpis = document.getElementById('kpi-alani');

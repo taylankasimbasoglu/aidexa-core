@@ -149,7 +149,7 @@
  "dynamic_call_sites": [
   "portal/portal.js:120 a.icon",
   "portal/portal.js:120 g.icon",
-  "portal/portal.js:153 x.dataset.icon",
+  "portal/portal.js:155 x.dataset.icon",
   "portal/portal.js:49 i",
   "portal/portal.js:50 i",
   "portal/portal.js:53 i",
@@ -739,7 +739,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:155",
+     "source": "portal/portal.js:157",
      "context": "icon()"
     }
    ]

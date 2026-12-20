@@ -6,6 +6,7 @@ Ekran x genişlik x tema için tam sayfa PNG alınır ve tests/visual/baseline/<
 - Temel üretimi: VISUAL_UPDATE=1 ve VISUAL_DECISION=<karar no> birlikte verilmelidir; yoksa üretim reddedilir.
 """
 import io
+import json
 import os
 import sys
 from pathlib import Path
@@ -15,23 +16,136 @@ from PIL import Image, ImageChops
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright  # noqa: E402
 import portal_v10_fixture as fx  # noqa: E402
+sys.path.insert(0, str(fx.ROOT))
 
 BASELINE_DIR = fx.ROOT / 'tests/visual/baseline'
 WIDTHS = [1440, 1150, 768, 390]
 THEMES = {'acik': None, 'portal-night': 'night'}  # None: varsayılan açık tema (data-theme yok)
-SCREENS = [('panel', '/panel')]  # aşama 1: /panel; /admin, /tasarim-yonetimi, katalog ve /personel sonraki dilimde
 THRESHOLD = 0.001
+PORTAL = fx.PORTAL
+ADMIN_EXTRA = {
+    '/admin': lambda r: r.fulfill(status=200, content_type='text/html', body=(PORTAL / 'admin.html').read_text(encoding='utf-8')),
+    '/portal-admin-v128/admin.js': lambda r: r.fulfill(status=200, content_type='text/javascript', body=(PORTAL / 'admin.js').read_bytes()),
+    '/portal-admin-v128/admin.css': lambda r: r.fulfill(status=200, content_type='text/css', body=(PORTAL / 'admin.css').read_bytes()),
+    '/portal-v127/ui.css': lambda r: r.fulfill(status=200, content_type='text/css', body=(PORTAL / 'ui.css').read_bytes()),
+}
 
 
-def capture(browser, path, width, theme):
-    ctx = fx.make_context(fx.default_grants(), admin=False)
+def _collapse(page):
+    page.click('#toggle')
+    page.wait_for_timeout(200)
+
+
+def _flyout(page):
+    _collapse(page)
+    page.hover('.groupbutton[data-group]')
+    page.wait_for_timeout(200)
+
+
+STATIC = fx.ROOT / 'aidexa_people/static'
+UI = '/panel/people-v1/ui/'
+API = '/panel/people-v1'
+CTYPES = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css'}
+
+
+def _static(names):
+    """Statik dosyaları /panel/people-v1/ui/<ad> yoluna sunar (Flask asset kuralının sentetik karşılığı)."""
+    out = {}
+    for name in names:
+        data = (STATIC / name).read_bytes()
+        ct = CTYPES[Path(name).suffix]
+        out[UI + name] = (lambda d, c: (lambda r: r.fulfill(status=200, content_type=c, body=d)))(data, ct)
+    return out
+
+
+def _json(fn):
+    return lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(fn(r), default=str))
+
+
+def _theme_api():
+    """Tema sayfası için sahte API. Katalog ve doğrulama raporu gerçek Theme sınıfından (veritabanı yok) üretilir."""
+    from aidexa_people.theme import Theme
+    from aidexa_people.theme_logo import LIMITS
+    theme = Theme(store=None)
+    catalog = theme.catalog()
+
+    def preview(r):
+        body = r.request.post_data_json or {}
+        scope = body.get('scope', 'v10')
+        return {'area': 'color', 'scope': scope, 'report': theme.check('color', scope, body.get('overrides') or {})}
+
+    api = {
+        API + '/admin/context': _json(lambda r: {'subject': {}, 'csrf': fx.CSRF}),
+        API + '/admin/theme': _json(lambda r: {'items': [], 'active': [], 'catalog': catalog}),
+        API + '/admin/theme/logo': _json(lambda r: {'active': None, 'items': [], 'factory': {'sha256': '0' * 64, 'bytes': 0}, 'limits': LIMITS}),
+        API + '/admin/theme/audit': _json(lambda r: {'items': []}),
+        API + '/admin/theme/preview': _json(preview),
+        API + '/me/theme': _json(lambda r: {'effective': [], 'options': []}),
+    }
+    api.update(_static(['theme-admin.js', 'theme-admin.css', 'theme-panel.mjs', 'theme-panel-api.mjs', 'ui-kit.css', 'ui-kit.js']))
+    api[API + '/admin/theme-ui'] = lambda r: r.fulfill(status=200, content_type='text/html', body=(STATIC / 'theme-admin.html').read_text(encoding='utf-8'))
+    return api
+
+
+def _personnel_api():
+    """Personel ve organizasyon sayfası için sahte API: tamamen sentetik kişi ve birim verisi (gerçek veri yok)."""
+    people = [
+        {'subject': 'sentetik-1', 'first_name': 'Ayşe', 'last_name': 'Örnek', 'registry_no': 'S-0001', 'unit_id': 'u1', 'status': 'active', 'version': 1},
+        {'subject': 'sentetik-2', 'first_name': 'Mehmet', 'last_name': 'Deneme', 'registry_no': 'S-0002', 'unit_id': 'u2', 'status': 'active', 'version': 1},
+    ]
+    units = [
+        {'id': 'u1', 'code': 'GEN', 'name': 'Genel Merkez', 'parent_id': None, 'version': 1, 'active': True},
+        {'id': 'u2', 'code': 'SAH', 'name': 'Saha Birimi', 'parent_id': 'u1', 'version': 1, 'active': True},
+    ]
+    unit_types = [{'id': 't1', 'code': 'MERKEZ', 'name': 'Merkez', 'active': True, 'version': 1}]
+    titles = {'groups': [{'id': 'g1', 'name': 'Genel'}], 'items': [{'id': 'ti1', 'name': 'Uzman', 'group_id': 'g1', 'group_name': 'Genel', 'active': True, 'vehicle_use': False, 'version': 1}]}
+    api = {
+        API + '/admin/ui': lambda r: r.fulfill(status=200, content_type='text/html', body=(STATIC / 'management.html').read_text(encoding='utf-8')),
+        API + '/admin/context': _json(lambda r: {'subject': {}, 'csrf': fx.CSRF}),
+        API + '/admin/people': _json(lambda r: {'items': people}),
+        API + '/admin/units': _json(lambda r: {'items': units}),
+        API + '/admin/unit-types': _json(lambda r: {'items': unit_types}),
+        API + '/admin/titles': _json(lambda r: titles),
+        API + '/admin/directory-users': _json(lambda r: {'items': []}),
+        API + '/admin/cities': _json(lambda r: {'cities': []}),
+        API + '/admin/leave-requests': _json(lambda r: {'items': []}),
+        API + '/admin/life-news': _json(lambda r: {'items': []}),
+        API + '/admin/recognition': _json(lambda r: {'items': []}),
+        API + '/admin/vehicle-notice': _json(lambda r: {'warnDays': 30, 'nearDays': 15, 'expireDays': 0, 'version': 1}),
+    }
+    api.update(_static(['management.js', 'management.css', 'aidx-icons.js', 'field-help-texts.js', 'searchable-select.js', 'ui-kit.js', 'ui-kit.css']))
+    return api
+
+
+PERSONNEL_EXTRA = _personnel_api()
+CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])
+THEME_EXTRA = _theme_api()
+
+# (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /personel sekmeleri
+# için sentetik fixture yolu henüz yok; sonraki dilimde eklenecek.
+SCREENS = [
+    ('panel', '/panel', None, None),
+    ('panel-daraltilmis', '/panel', _collapse, None),
+    ('panel-flyout', '/panel', _flyout, None),
+    ('admin', '/admin', None, ADMIN_EXTRA),
+    ('bilesen-katalogu', UI + 'design-catalog.html', None, CATALOG_EXTRA),
+    ('tasarim-yonetimi', API + '/admin/theme-ui', None, THEME_EXTRA),
+    ('personel', API + '/admin/ui', None, PERSONNEL_EXTRA),
+]
+
+
+def capture(browser, path, width, theme, prepare=None, extra=None):
+    ctx = fx.make_context(fx.default_grants(), admin=bool(extra))
     page = browser.new_page(viewport={'width': width, 'height': 900}, reduced_motion='reduce')
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     try:
-        page.route(fx.BASE + '/**', fx.make_handler(ctx, []))
+        page.route(fx.BASE + '/**', fx.make_handler(ctx, [], extra=extra))
         page.goto(fx.BASE + path)
-        page.wait_for_selector('#nav .navbutton')
+        page.wait_for_selector('#nav .navbutton' if not extra else 'body')
+        if prepare:
+            prepare(page)
+        page.wait_for_load_state('networkidle')
         if theme:
             page.evaluate("t=>document.documentElement.setAttribute('data-theme', t)", theme)
         page.wait_for_timeout(300)
@@ -60,11 +174,11 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
         try:
-            for name, path in SCREENS:
+            for name, path, prepare, extra in SCREENS:
                 for width in WIDTHS:
                     for tname, theme in THEMES.items():
                         fn = f'{name}-{width}-{tname}.png'
-                        png = capture(browser, path, width, theme)
+                        png = capture(browser, path, width, theme, prepare, extra)
                         target = BASELINE_DIR / fn
                         if update:
                             target.write_bytes(png)

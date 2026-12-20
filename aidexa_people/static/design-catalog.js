@@ -16,10 +16,6 @@
     return el;
   }
   function sharedIcon(name) { return svgNode(window.AIDX_ICONS.icon(name)); }
-  var ARROW = {
-    left: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
-    right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>'
-  };
 
   // Sentetik örnek kayıtlar (gerçek kişi değildir).
   var ROWS = [
@@ -88,9 +84,10 @@
     page: 2, hasMore: true, total: 5,
     onChange: async function (p) { await wait(200); say('Sayfa ' + p + ' (örnek).'); }
   });
+  // Önceki/Sonraki: ortak sözlükte chevron-left / chevron-right; düğmede simge zaten varsa ikinci kez eklenmez.
   var pagerButtons = pager.querySelectorAll('button');
-  pagerButtons[0].prepend(svgNode(ARROW.left));
-  pagerButtons[1].append(svgNode(ARROW.right));
+  if (!pagerButtons[0].querySelector('svg')) pagerButtons[0].prepend(sharedIcon('chevron-left'));
+  if (!pagerButtons[1].querySelector('svg')) pagerButtons[1].append(sharedIcon('chevron-right'));
   document.getElementById('sayfalama-alani').append(pager);
 
   // 6) KPI kartları.

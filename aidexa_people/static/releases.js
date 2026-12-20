@@ -35,6 +35,8 @@ async function startStaff(){
  $('staff').hidden=false;
  const ctx=await req(root+'/context');csrf=ctx.csrf;
  const d=await req(root+'/me/releases');drawStaff(d);
+ // Yönetici ise yönetim ekranına bağlantı (sol menü girişi kaldırıldı, EXA-96).
+ req(root+'/admin/context').then(()=>{const a=$('adminLink');if(a)a.hidden=false}).catch(()=>{});
  // Liste açıldı: okundu işaretlenir (menüdeki nokta ve güncelleme kutusu kapanır). "Yeni" etiketleri bu açılış için görünür kalır.
  try{await req(root+'/me/releases/read','POST',{scope:'list'})}catch(x){}
 }

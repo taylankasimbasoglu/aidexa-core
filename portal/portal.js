@@ -58,15 +58,12 @@ const tasks=[['Bildirimler','bell'],['Görevlerim','tasks'],['Hatırlatmalar','c
 function taskCount(t){if(t==='Bildirimler'){if(!personalAvailable)return 'Bağlı değil';return unread===null?'—':String(unread)}return 'Bağlı değil'}
 function taskRows(){return tasks.map(([t,i])=>`<button type="button" class="taskrow" data-action="${esc(t)}"><span>${icon(i)} ${esc(t)}</span><span class="count">${esc(taskCount(t))}</span></button>`).join('')}
 // A-20: menu uc katmanli: ust (Ana Sayfa, Benim Sayfam, Bildirimler), orta (moduller veya modul uygulamalari), alt (Ayarlar, YONETIM; #navBottom).
-function topNav(home){return `${home}${personalAvailable?`<button type="button" class="navbutton closework" data-go="${PERSONAL}" title="Benim Sayfam">${icon('users')}<span class="navtext">Benim Sayfam</span></button>`:''}<button type="button" class="navbutton" data-action="Bildirimler" title="Bildirimler">${icon('bell')}<span class="navtext">Bildirimler</span></button>${personalAvailable?`<button type="button" class="navbutton hasdot" id="navReleases" data-go="${RELEASES}" title="Yenilikler">${icon('sparkles')}<span class="navtext">Yenilikler</span><b class="navdot" id="navReleasesDot" role="img" aria-label="Okunmamış yenilik var" ${releaseUnread>0?'':'hidden'}></b></button>`:''}`}
+function topNav(home){return `${home}${personalAvailable?`<button type="button" class="navbutton closework" data-go="${PERSONAL}" title="Benim Sayfam">${icon('users')}<span class="navtext">Benim Sayfam</span></button>`:''}<button type="button" class="navbutton" data-action="Bildirimler" title="Bildirimler">${icon('bell')}<span class="navtext">Bildirimler</span></button>`}
 function bottomNav(){let b=`<button type="button" class="navbutton" data-action="settings" title="Ayarlar">${icon('settings')}<span class="navtext">Ayarlar</span></button>`;
 // YONETIM yalniz yoneticilere; icinde gosterilecek ekran yoksa bolum gizlenir. Ortak Tanimlar icin arka uc yok: oge eklenmedi.
-// A-33: YÖNETİM › Yenilikler (surum notlari) personel modulu bagliyken portal-admin icin gorunur; ekran kendi MFA/rol korumasini uygular.
-const releasesAdmin=isAdmin&&personalAvailable;
-if(adminSettings||releasesAdmin)b+=`<div class="navlabel">YÖNETİM</div>`;
+if(adminSettings)b+=`<div class="navlabel">YÖNETİM</div>`;
 if(adminSettings)b+=`<button type="button" class="navbutton ${location.pathname==='/admin'?'active':''}" data-go="/admin" title="Kullanıcılar ve Roller">${icon('shield')}<span class="navtext">Kullanıcılar ve Roller</span></button>`;
 if(adminSettings&&context.theme_available===true)b+=`<button type="button" class="navbutton ${location.pathname==='/tasarim-yonetimi'?'active':''}" data-go="/tasarim-yonetimi" title="Tasarım Yönetimi">${icon('layers')}<span class="navtext">Tasarım Yönetimi</span></button>`;
-if(releasesAdmin)b+=`<button type="button" class="navbutton" data-go="/yenilikler/yonetim" title="Yenilikler">${icon('sparkles')}<span class="navtext">Yenilikler</span></button>`;
 return b}
 function moduleNav(g){const home=`<a class="navbutton" data-home-main href="/panel" target="aidexa-calisma" title="Çalışma Sayfam">${icon('home')}<span class="navtext">Ana Sayfa</span></a>`;
 const label=`<div class="navlabel">${esc(g.title)}</div>`;
@@ -160,6 +157,7 @@ window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 if(route.kind==='app'){storage.set('recent',[route.app.id,...idsFor('recent').filter(x=>x!==route.app.id)].slice(0,6));renderApp()}else if(route.kind==='group'){renderGroup()}else if(route.kind==='missing'){renderMissing()}else{nav();renderHome()}
 loadUnread().finally(()=>{if(location.pathname===NOTICE_URL&&!noticeReturn)notificationsModal()});
 // A-33: guncelleme bildirimi + Yenilikler okunmamis noktasi (ortak betik; yalniz personel modulu bagliyken).
+if($('navReleases'))$('navReleases').hidden=!personalAvailable;
 if(personalAvailable){window.addEventListener('aidexa:release-status',ev=>{releaseUnread=Number(ev.detail?.unread)||0;const d=$('navReleasesDot');if(d)d.hidden=releaseUnread<=0});const s=document.createElement('script');s.src='/panel/people-v1/home-assets/update-notice.js';document.head.append(s)}
 }
 boot().catch(()=>{document.getElementById('content').textContent='Uygulama merkezi yüklenemedi. Sayfayı yenileyin veya sistem yöneticinizle iletişime geçin.'});

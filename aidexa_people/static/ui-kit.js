@@ -269,11 +269,21 @@ function state(target,kind,{text=null,onRetry=null,region=null}={}){
  if(kind==='error'&&onRetry){const r=button('refresh',{label:TEXT.retry,onClick:onRetry});target.append(r)}
  return target;
 }
+/* Sayfalama simgeleri: ortak sözlük (window.AIDX_ICONS) varsa oradan, yoksa ui-kit ICONS'tan. Simge aria-hidden; ad metni değişmez. */
+function pagerIcon(sharedName,localName){
+ if(window.AIDX_ICONS&&typeof window.AIDX_ICONS.icon==='function'){
+  const d=new DOMParser().parseFromString(window.AIDX_ICONS.icon(sharedName),'image/svg+xml').documentElement;
+  const s=document.importNode(d,true);s.setAttribute('class','ui-ico');s.setAttribute('focusable','false');s.setAttribute('aria-hidden','true');return s;
+ }
+ return icon(localName);
+}
 /* Sayfalama: mevcut modüllerdeki "Önceki · Sayfa n · Sonraki" yapısıyla aynı işaretleme; değişim sırasında çift tıklama korunur. */
 function pager({page=1,hasMore=false,total=null,onChange=null,label=TEXT.pager}={}){
  const nav=document.createElement('nav');nav.className='pager ui-pager';nav.setAttribute('aria-label',label);
  const prev=document.createElement('button'),info=document.createElement('span'),next=document.createElement('button');
- prev.type=next.type='button';prev.textContent=TEXT.prev;next.textContent=TEXT.next;info.setAttribute('aria-live','polite');info.className='ui-pager-info';
+ prev.type=next.type='button';prev.textContent=TEXT.prev;next.textContent=TEXT.next;
+ // Oklar (EXA-62, 20.12.2026): ortak sözlükte chevron-left/right varsa onlar; yoksa ui-kit'in kendi chevron simgesi.
+ prev.prepend(pagerIcon('chevron-left','chevronLeft'));next.append(pagerIcon('chevron-right','chevronRight'));info.setAttribute('aria-live','polite');info.className='ui-pager-info';
  nav.append(prev,info,next);
  const st={page,hasMore,total};
  const draw=()=>{info.textContent=TEXT.page+' '+st.page+(st.total?' / '+st.total:'');prev.disabled=st.page<=1;next.disabled=st.total?st.page>=st.total:!st.hasMore};

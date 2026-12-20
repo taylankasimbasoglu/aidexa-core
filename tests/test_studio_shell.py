@@ -21,6 +21,12 @@ class StudioShellAssets(unittest.TestCase):
         candidates = [ROOT / 'aidexa_people' / 'static', ROOT / 'portal' / '..' / 'aidexa_people' / 'static']
         self.assertTrue(any((d / 'aidx-icons.js').exists() for d in candidates))
 
+    def test_menu_links_use_studio_paths(self):
+        js = (ROOT / 'portal' / 'studio-shell.js').read_text(encoding='utf-8')
+        for href in ('/proje-studyosu/projeler', '/proje-studyosu/oneriler', '/proje-studyosu/sablonlar'):
+            self.assertIn(href, js)
+        self.assertNotIn('?gorunum=', js)
+
     def test_script_is_valid_javascript(self):
         node = shutil.which('node')
         if not node:

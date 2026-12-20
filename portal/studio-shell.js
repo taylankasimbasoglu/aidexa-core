@@ -1,14 +1,15 @@
 'use strict';
 /* EXA-99 / DS-08: Proje ve Öneri Stüdyosu V10 sol menüsü.
    Stüdyo sayfası bu dosyayı /portal-v127/studio-shell.js'ten yükler; menü verisi /portal-v127/context'ten gelir.
-   Menü bağlantıları stüdyonun kendi adreslerine gider (Nginx'te /proje-studyosu/projeler ve /oneriler portal yolu olarak kalır).
+   Menü bağlantıları /proje-studyosu/projeler, /oneriler, /sablonlar ve Merkezi Arşiv adreslerine gider; stüdyo bu yolları kendi rotası olarak karşılar.
    Simgeler /portal-v127/aidx-icons.js (AIDX_ICONS) üzerinden gelir; bu dosyada ayrı sözlük yoktur (KAR-014). */
 (function () {
   var MODULE_ID = 'proje-studyosu';
   var GROUP_TITLE = 'Proje ve Öneri Yönetim Platformu';
   var ITEMS = [
-    { key: 'projeler', label: 'Projeler', icon: 'folder', href: '/proje-studyosu?gorunum=projeler' },
-    { key: 'oneriler', label: 'Öneriler', icon: 'file', href: '/proje-studyosu?gorunum=oneriler' },
+    { key: 'projeler', label: 'Projeler', icon: 'folder', href: '/proje-studyosu/projeler' },
+    { key: 'oneriler', label: 'Öneriler', icon: 'file', href: '/proje-studyosu/oneriler' },
+    { key: 'sablonlar', label: 'Şablonlar', icon: 'book', href: '/proje-studyosu/sablonlar' },
     { key: 'arsiv', label: 'Merkezi Arşiv', icon: 'archive', href: '/proje-studyosu' },
     { key: 'yerel', label: 'Yerel Stüdyo', icon: 'layers', href: '/proje-studyosu/yerel' }
   ];
@@ -22,12 +23,13 @@
     return window.AIDX_ICONS && window.AIDX_ICONS.icon ? window.AIDX_ICONS.icon(name) : '';
   }
   function isActive(item) {
-    var path = location.pathname;
-    var gorunum = new URLSearchParams(location.search).get('gorunum');
-    if (item.key === 'yerel') return path.indexOf('/proje-studyosu/yerel') === 0;
-    if (path.indexOf('/proje-studyosu') !== 0 || path.indexOf('/proje-studyosu/') === 0) return false;
-    if (item.key === 'arsiv') return !gorunum;
-    return gorunum === item.key;
+    // Yol adresinden görünüm: /proje-studyosu/projeler vb. Stüdyo Next rotaları bu adresleri karşılar.
+    var path = location.pathname.replace(/\/+$/, '');
+    var last = path.split('/').pop();
+    if (path === '/proje-studyosu') return item.key === 'arsiv';
+    if (path.indexOf('/proje-studyosu/') !== 0) return false;
+    if (path === '/proje-studyosu/yerel') return item.key === 'yerel';
+    return last === item.key;
   }
   function render(mount) {
     var links = ITEMS.map(function (item) {

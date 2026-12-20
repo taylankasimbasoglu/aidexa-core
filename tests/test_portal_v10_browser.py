@@ -96,6 +96,22 @@ def main():
         assert not errors, errors
         p.close()
 
+        # 3a) DS-06 klavye: sag ok flyout'u acar ve ilk ogeye odak verir; flyout icinde sol ok kapatir, odak gruba doner.
+        p, errors, _ = run(b, ctx, '/panel')
+        p.focus(f'[data-group="{g0}"]')
+        p.keyboard.press('ArrowRight')
+        assert p.locator('#moduleFlyout').is_visible()
+        assert p.evaluate("document.activeElement.classList.contains('fly-app')"), p.evaluate("document.activeElement.className")
+        p.keyboard.press('ArrowLeft')
+        assert not p.locator('#moduleFlyout').is_visible()
+        assert p.evaluate(f"document.activeElement.dataset.group==='{g0}'"), p.evaluate("document.activeElement.outerHTML.slice(0,120)")
+        p.keyboard.press('ArrowRight')
+        assert p.locator('#moduleFlyout').is_visible()
+        p.keyboard.press('Escape')
+        assert not p.locator('#moduleFlyout').is_visible()
+        assert not errors, errors
+        p.close()
+
         # 3b) A-16: daraltma dugmesi menunun ustunde, ilk baslik satirinda; ikon degisir; menuler fare ile acilip kapanir.
         p, errors, _ = run(b, ctx, '/panel')
         g1, g2 = fx.CATALOG[2]['id'], fx.CATALOG[3]['id']

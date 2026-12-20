@@ -10,7 +10,10 @@ const flat = () => diffOverrides(state.draft, state.factory)[state.scope] ?? {};
 
 function draw() {
   render(root, state, handlers);
-  renderLogo(root, state.logo, handlers, { custom: !!state.logoState?.active?.revision_id });
+  renderLogo(root, state.logo, handlers, {
+    custom: !!state.logoState?.active?.revision_id,
+    hasPrevious: !!previousLogo(state.logoState),
+  });
   if (state.myEnabled) renderPersonal(root, { scope: state.scope, ...personalOptions(state.my, state.scope) }, handlers.onPersonal);
 }
 

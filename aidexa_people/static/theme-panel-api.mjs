@@ -7,7 +7,10 @@ export class ThemeDisabled extends Error {
   constructor() { super('Tema yönetimi henüz etkin değil'); this.name = 'ThemeDisabled'; }
 }
 
-async function call(path, { method = 'GET', body, csrf } = {}) {
+export const LOGO_TOO_LARGE = 'Logo dosyası sunucu sınırını aştı.';
+
+// tooLarge: 413 yaniti icin bu istege ozel mesaj (sunucu govdesi HTML olabilir, mesaj yine de okunur olmali).
+async function call(path, { method = 'GET', body, csrf, tooLarge } = {}) {
   const init = { method, credentials: 'same-origin', cache: 'no-store', headers: {} };
   if (method !== 'GET') {
     init.headers = { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf };
@@ -18,7 +21,10 @@ async function call(path, { method = 'GET', body, csrf } = {}) {
   let data = null;
   try { data = await r.json(); } catch { /* govdesiz yanit */ }
   if (!r.ok) {
-    const err = new Error((data && data.error) || `İşlem tamamlanmadı (${r.status}).`);
+    const message = r.status === 413 && tooLarge
+      ? tooLarge
+      : (data && data.error) || `İşlem tamamlanmadı (${r.status}).`;
+    const err = new Error(message);
     err.status = r.status;
     throw err;
   }
@@ -41,7 +47,7 @@ export const rollbackActive = (scope, activeVersion, to, csrf) => call(`/admin/t
 
 // DS-07 logo uclari (EXA-64): yukleme taslak olusturur, yayin ve geri alma ayri adimlardir.
 export const loadLogo = () => call('/admin/theme/logo');
-export const uploadLogo = (contentBase64, name, csrf) => call('/admin/theme/logo/revisions', { method: 'POST', csrf, body: { contentBase64, name } });
+export const uploadLogo = (contentBase64, name, csrf) => call('/admin/theme/logo/revisions', { method: 'POST', csrf, body: { contentBase64, name }, tooLarge: LOGO_TOO_LARGE });
 export const publishLogo = (id, version, activeVersion, csrf) => call(`/admin/theme/logo/revisions/${id}/publish`, { method: 'POST', csrf, body: { version, activeVersion } });
 export const rollbackLogo = (activeVersion, to, csrf) => call('/admin/theme/logo/rollback', { method: 'POST', csrf, body: { activeVersion, to } });
 

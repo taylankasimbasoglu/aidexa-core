@@ -86,6 +86,7 @@ async function check(){
   if(!r.ok)return null;
   s=await r.json();
  }catch(e){return null}
+ window.AidexaReleaseUnread=Number(s.unread)||0; // EXA-96: portal sonradan yüklenirse son değer uygulanır
  try{window.dispatchEvent(new CustomEvent('aidexa:release-status',{detail:{unread:Number(s.unread)||0}}))}catch(e){}
  const u=s.update;
  if(!u||typeof u.id!=='string'||!Array.isArray(u.items)){remove();return s}

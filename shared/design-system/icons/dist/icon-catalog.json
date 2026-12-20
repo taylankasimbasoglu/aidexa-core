@@ -147,18 +147,18 @@
   "sort"
  ],
  "dynamic_call_sites": [
-  "portal/portal.js:123 a.icon",
-  "portal/portal.js:123 g.icon",
-  "portal/portal.js:156 x.dataset.icon",
+  "portal/portal.js:120 a.icon",
+  "portal/portal.js:120 g.icon",
+  "portal/portal.js:153 x.dataset.icon",
   "portal/portal.js:49 i",
   "portal/portal.js:50 i",
   "portal/portal.js:53 i",
   "portal/portal.js:54 a.icon",
   "portal/portal.js:59 i",
-  "portal/portal.js:73 x.icon",
-  "portal/portal.js:76 g.icon",
-  "portal/portal.js:97 x.i",
-  "portal/portal.js:99 a.icon"
+  "portal/portal.js:70 x.icon",
+  "portal/portal.js:73 g.icon",
+  "portal/portal.js:94 x.i",
+  "portal/portal.js:96 a.icon"
  ],
  "entries": [
   {
@@ -320,11 +320,11 @@
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "panel() simgesi"
     },
     {
@@ -356,7 +356,7 @@
    "sha256": "b8b4ed6a718235bc0953a52e9f5895035ac42cba2f1a748ac5dd271073cc8153",
    "usages": [
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "kpis() kartı"
     }
    ]
@@ -370,11 +370,11 @@
    "sha256": "24cbd306a6cb0e6bf3e2aab9ec7f53bab78561b33a07b2ff2836cbad0df7fced",
    "usages": [
     {
-     "source": "portal/portal.js:91",
+     "source": "portal/portal.js:88",
      "context": "btn() simgesi"
     },
     {
-     "source": "portal/portal.js:123",
+     "source": "portal/portal.js:120",
      "context": "icon()"
     }
    ]
@@ -388,11 +388,11 @@
    "sha256": "8a42c65b07e7542a37354d97cd82a295cdad18f5969e50273704b2518400127f",
    "usages": [
     {
-     "source": "portal/portal.js:94",
+     "source": "portal/portal.js:91",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:123",
+     "source": "portal/portal.js:120",
      "context": "icon()"
     }
    ]
@@ -406,19 +406,19 @@
    "sha256": "5a07d7bef365327cf5b959300af8bb82aef3691a679e5cd44d062ac6ca8a29e7",
    "usages": [
     {
-     "source": "portal/portal.js:76",
+     "source": "portal/portal.js:73",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:94",
+     "source": "portal/portal.js:91",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:123",
+     "source": "portal/portal.js:120",
      "context": "icon()"
     }
    ]
@@ -432,11 +432,11 @@
    "sha256": "a1fd76e9db674ed370f5910bed26fece096afdd61d39ed544df410d47bde6c4b",
    "usages": [
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "kpis() kartı"
     },
     {
@@ -454,7 +454,7 @@
    "sha256": "597cff909194d9c244265903527f4a170eb07cf5787c71bb9570d1245cc7250f",
    "usages": [
     {
-     "source": "portal/portal.js:94",
+     "source": "portal/portal.js:91",
      "context": "btn() simgesi"
     }
    ]
@@ -495,7 +495,7 @@
    "sha256": "ee680e4589d5307aed916b3776f39f913619b09d4fdcfeaff41d4910aa7fd10f",
    "usages": [
     {
-     "source": "portal/portal.js:91",
+     "source": "portal/portal.js:88",
      "context": "icon()"
     }
    ]
@@ -509,19 +509,19 @@
    "sha256": "a6f57c50cbb08ce72bc07852b4dfe4c98aca80cd16bddc80f32701fd667a294e",
    "usages": [
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "kpis() kartı"
     },
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:85",
+     "source": "portal/portal.js:82",
      "context": "kpis() kartı"
     },
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "kpis() kartı"
     },
     {
@@ -589,7 +589,7 @@
    "sha256": "2ec11cdb20e97112748463e9f3aef9bb7688c1879159b4c5fef13ed1159bc5e1",
    "usages": [
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "icon()"
     },
     {
@@ -611,11 +611,11 @@
    "sha256": "dc7b7fa4a1e1bd0e1a1f769ad341346c7804e60a716f4d7d8d55b523f16cc38e",
    "usages": [
     {
-     "source": "portal/portal.js:71",
+     "source": "portal/portal.js:68",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:75",
+     "source": "portal/portal.js:72",
      "context": "icon()"
     }
    ]
@@ -643,23 +643,23 @@
    "sha256": "c884ceeabcc11cdb5ac52edeecccf04e2c310565392a125b02ce3574140a7a96",
    "usages": [
     {
-     "source": "portal/portal.js:68",
+     "source": "portal/portal.js:66",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "kpis() kartı"
     },
     {
+     "source": "portal/portal.js:79",
+     "context": "panel() simgesi"
+    },
+    {
      "source": "portal/portal.js:82",
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:85",
-     "context": "panel() simgesi"
-    },
-    {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "kpis() kartı"
     },
     {
@@ -677,7 +677,7 @@
    "sha256": "3435b5a3bc0ae4e2e25fc133170066e9799b4aae28ba738320e1f00d49974dd6",
    "usages": [
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "panel() simgesi"
     },
     {
@@ -709,11 +709,11 @@
    "sha256": "407f1eeaa94c6aed2d799064e3adf80479fba41c5c7ef298a187576642b003d2",
    "usages": [
     {
-     "source": "portal/portal.js:119",
+     "source": "portal/portal.js:116",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:119",
+     "source": "portal/portal.js:116",
      "context": "icon()"
     },
     {
@@ -731,15 +731,15 @@
    "sha256": "2e81c5cfdcbe66664cbb32d38583de09ffe7f99e071695a1b41586b1a01ebf15",
    "usages": [
     {
-     "source": "portal/portal.js:119",
+     "source": "portal/portal.js:116",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:119",
+     "source": "portal/portal.js:116",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:158",
+     "source": "portal/portal.js:155",
      "context": "icon()"
     }
    ]
@@ -785,7 +785,7 @@
    "sha256": "f704789a5a5e2bc973b9ffcc2b8a2e807fbcfc0c098addea87b7bb81b87e439b",
    "usages": [
     {
-     "source": "portal/portal.js:89",
+     "source": "portal/portal.js:86",
      "context": "btn() simgesi"
     }
    ]
@@ -836,7 +836,7 @@
    "sha256": "ef2bae94fee0612b9f6e3b4cf200eb6a1aef8d9f2e8c00b8795d3286bbb3f78b",
    "usages": [
     {
-     "source": "portal/portal.js:91",
+     "source": "portal/portal.js:88",
      "context": "btn() simgesi"
     },
     {
@@ -858,7 +858,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:94",
+     "source": "portal/portal.js:91",
      "context": "btn() simgesi"
     },
     {
@@ -876,11 +876,11 @@
    "sha256": "70203f61af5930d51d06299899a3e6142277fd140d15c7fabde227bc43ce1fa5",
    "usages": [
     {
-     "source": "portal/portal.js:67",
+     "source": "portal/portal.js:65",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "kpis() kartı"
     },
     {
@@ -929,12 +929,8 @@
    "sha256": "fe50f718519ea78e5220805bff4eb0567e6dfa78cd75a60f30e18199584a1f93",
    "usages": [
     {
-     "source": "portal/portal.js:61",
-     "context": "icon()"
-    },
-    {
-     "source": "portal/portal.js:69",
-     "context": "icon()"
+     "source": "portal/index.html:1",
+     "context": "data-icon"
     }
    ]
   },
@@ -947,11 +943,11 @@
    "sha256": "998f935ce5f38d8e1f1dfef8c37f6eef21b83f49a4aef460e2fb7ce56b4c5673",
    "usages": [
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:89",
+     "source": "portal/portal.js:86",
      "context": "btn() simgesi"
     }
    ]
@@ -965,15 +961,15 @@
    "sha256": "6b96cfc749eef21c078bf8e24eb38f7dc1457b2d195eb42a233488198fb63507",
    "usages": [
     {
-     "source": "portal/portal.js:73",
+     "source": "portal/portal.js:70",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:94",
+     "source": "portal/portal.js:91",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:123",
+     "source": "portal/portal.js:120",
      "context": "icon()"
     },
     {
@@ -991,7 +987,7 @@
    "sha256": "7dfade717e6ba433880b5f154326bc5f4651de3f765d6a21e46f2924f598934d",
    "usages": [
     {
-     "source": "portal/portal.js:82",
+     "source": "portal/portal.js:79",
      "context": "kpis() kartı"
     },
     {
@@ -1009,7 +1005,7 @@
    "sha256": "4f48c60416940f9847ae7fd986332e7d34116cfaaf0dd2d95d36cf63e8abe60b",
    "usages": [
     {
-     "source": "portal/portal.js:91",
+     "source": "portal/portal.js:88",
      "context": "btn() simgesi"
     }
    ]
@@ -1027,7 +1023,7 @@
      "context": "panel() simgesi"
     },
     {
-     "source": "portal/portal.js:92",
+     "source": "portal/portal.js:89",
      "context": "panel() simgesi"
     },
     {

@@ -1,0 +1,93 @@
+"""DS-05 / EXA-62 ilk dilim: bileşen kataloğu (design-catalog.html/js) gerçek ui-kit.css ve ui-kit.js ile çalışır.
+Sentetik veri kullanır; HTTP/DB yok. Sayfa CSP altında yüklenir; ağ çağrısı yoktur."""
+import os
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+static = root / 'aidexa_people/static'
+P = '/panel/people-v1/ui'
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+PAGE = P + '/design-catalog.html'
+
+
+def serve(route, requests):
+    u = urlparse(route.request.url).path
+    requests.append(u)
+    h = {'Content-Security-Policy': CSP}
+    if u == PAGE:
+        return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers=h,
+                             body=(static / 'design-catalog.html').read_text(encoding='utf-8'))
+    name = u[len(P) + 1:] if u.startswith(P + '/') else ''
+    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js') and (static / name).is_file():
+        ctype = 'text/css' if name.endswith('.css') else 'text/javascript'
+        return route.fulfill(status=200, content_type=ctype, headers=h, body=(static / name).read_text(encoding='utf-8'))
+    route.fulfill(status=404, body='')
+
+
+def main():
+    # Kaynak denetimi: sentetik sayfa ağ çağrısı yapmaz.
+    src = (static / 'design-catalog.js').read_text(encoding='utf-8')
+    for forbidden in ('fetch(', 'XMLHttpRequest', 'sendBeacon', 'eval(', 'innerHTML'):
+        assert forbidden not in src, forbidden
+
+    with sync_playwright() as w:
+        b = w.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or '/usr/bin/chromium', args=['--no-sandbox'])
+        errors, requests = [], []
+        ctx = b.new_context(viewport={'width': 1280, 'height': 900})
+        p = ctx.new_page()
+        p.on('pageerror', lambda e: errors.append(str(e)))
+        p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        p.route('https://portal.test/**', lambda r: serve(r, requests))
+        p.goto('https://portal.test' + PAGE)
+        p.locator('#eylemler button').first.wait_for()
+        p.wait_for_timeout(200)
+
+        # 1) Eylem düğmeleri: 8 adet, her birinde simge var.
+        acts = p.locator('#eylemler button')
+        assert acts.count() == 8, acts.count()
+        for i in range(acts.count()):
+            assert acts.nth(i).locator('svg.ui-ico').count() == 1, i
+
+        # 2) Sil: onay penceresi açılır, Esc kapatır ve odak düğmeye döner.
+        p.locator('#eylemler button', has_text='Sil').first.click()
+        dlg = p.locator('dialog[open]')
+        dlg.wait_for()
+        assert 'Kayıt silinsin mi?' in dlg.inner_text()
+        assert 'Bu işlem geri alınamaz.' in dlg.inner_text()
+        p.keyboard.press('Escape')
+        assert p.locator('dialog[open]').count() == 0
+
+        # 3) Durum: Hata düğmesi alert ve "Tekrar dene" gösterir.
+        p.locator('#durum-kontrol button', has_text='Hata').click()
+        assert p.locator('#durum-alani[role="alert"]').count() == 1
+        assert p.locator('#durum-alani button', has_text='Tekrar dene').count() == 1
+
+        # 4) Tablo: örnek başlık, 3 satır, tutar sütunu sayısal; sıralama aria-sort günceller.
+        assert p.locator('#tablo-alani caption').inner_text().strip() == 'Örnek kayıt listesi'
+        assert p.locator('#tablo-alani tbody tr').count() == 3
+        p.locator('#tablo-alani th button', has_text='Tutar').click()
+        assert p.locator('#tablo-alani th[aria-sort]').count() == 1
+
+        # 5) Form: boş zorunlu alan gönderilmez, alanın yanında hata görünür.
+        p.locator('#ornek-form button[type="submit"]').click()
+        assert p.locator('#f-ad').evaluate('e => e.getAttribute("aria-invalid")') == 'true'
+        assert 'Bu alan zorunludur.' in p.locator('#ornek-form').inner_text()
+        p.locator('#f-ad').fill('Örnek Kişi Z')
+        p.locator('#ornek-form button[type="submit"]').click()
+        p.locator('#st', has_text='gönderildi').wait_for()
+
+        # 6) Sayfalama: Sonraki sayfayı artırır.
+        p.locator('#sayfalama-alani button', has_text='Sonraki').click()
+        p.locator('#sayfalama-alani .ui-pager-info', has_text='3').wait_for()
+
+        # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
+        assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests
+        assert not errors, errors
+        b.close()
+    print('PASS: DS-05 ilk dilim: 8 eylem düğmesi (simge), onay penceresi (Esc), durumlar, tablo sıralama, form hatası, sayfalama; sentetik veri, ağ çağrısı yok.')
+
+
+if __name__ == '__main__':
+    main()

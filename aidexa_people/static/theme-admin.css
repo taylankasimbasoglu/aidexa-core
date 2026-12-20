@@ -25,3 +25,10 @@ body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;mar
 .tp-logo-preview img{max-width:100%;max-height:100%}
 .tp-logo-light{background:#ffffff;border:1px solid #c9d4e5}
 .tp-logo-dark{background:#1f2a3a}
+
+/* DS-05 (EXA-62): yönetici bağlantısı; sol menüye madde eklenmez. */
+.tp-links{display:flex;gap:8px;align-items:center}
+.tp-link{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--ui-line,#cbd4de);border-radius:var(--ui-radius-control,8px);color:var(--ui-text,#34475d);text-decoration:none;font:inherit}
+.tp-link:hover{background:var(--ui-surface-hover,#f0f5fc)}
+.tp-link:focus-visible{outline:2px solid var(--ui-focus,#3c6da8);outline-offset:2px}
+.tp-link-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}

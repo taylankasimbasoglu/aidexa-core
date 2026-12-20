@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bileşen kataloğu</title>
+<link rel="stylesheet" href="/panel/people-v1/ui/ui-kit.css">
+<script defer src="/panel/people-v1/ui/ui-kit.js"></script>
+<script defer src="/panel/people-v1/ui/design-catalog.js"></script>
+</head>
+<body>
+<header><div><small>AIDEXA CORE / TASARIM STANDARTLARI</small><h1>Bileşen kataloğu</h1></div></header>
+<main>
+<p class="note">Bu sayfadaki tüm veriler örnektir; gerçek kişisel veri ve üretim yazma işlemi yoktur. Yeni modüller bu bileşenleri kullanır.</p>
+<p id="st" role="status" aria-live="polite"></p>
+
+<section id="sec-eylem" aria-labelledby="h-eylem">
+<h2 id="h-eylem">Eylem düğmeleri</h2>
+<p class="note">Kaydet, sil, vazgeç, onayla, reddet, dışa aktar, yenile, filtrele. Her düğmede simge vardır. Sil ve Reddet onay ister. Çift gönderime karşı korunur.</p>
+<div id="eylemler" class="ui-actions"></div>
+</section>
+
+<section id="sec-durum" aria-labelledby="h-durum">
+<h2 id="h-durum">Durumlar</h2>
+<p class="note">Yükleniyor, boş, hata ve temiz durumları aynı alanda gösterilir. Hata durumu "Tekrar dene" düğmesi taşır.</p>
+<div id="durum-kontrol" class="ui-actions"></div>
+<div id="durum-alani"></div>
+</section>
+
+<section id="sec-tablo" aria-labelledby="h-tablo">
+<h2 id="h-tablo">Tablo ve sıralama</h2>
+<p class="note">Sıralama başlık düğmesiyle yapılır; Türkçe harf sırası kullanılır. Boş durum tabloda gösterilir.</p>
+<div id="tablo-alani"></div>
+</section>
+
+<section id="sec-form" aria-labelledby="h-form">
+<h2 id="h-form">Form alanları</h2>
+<p class="note">Zorunlu alanlar * ile işaretlenir. Gönderim tek seferde yapılır; hatalar alanın yanında görünür.</p>
+<form id="ornek-form"></form>
+</section>
+
+<section id="sec-sayfalama" aria-labelledby="h-sayfalama">
+<h2 id="h-sayfalama">Sayfalama</h2>
+<p class="note">Önceki ve Sonraki düğmeleri, sayfa numarası gösterilir.</p>
+<div id="sayfalama-alani"></div>
+</section>
+
+<section id="sec-kpi" aria-labelledby="h-kpi">
+<h2 id="h-kpi">Gösterge kartları (KPI)</h2>
+<p class="note">Değerler örnektir.</p>
+<div id="kpi-alani" class="ui-kpis"></div>
+</section>
+</main>
+</body>
+</html>

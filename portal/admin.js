@@ -1,4 +1,7 @@
 'use strict';
+/* EXA-70 / DS-04: sekme ve düğme simgeleri merkezi sözlükten (aidx-icons.js). */
+document.querySelectorAll('[data-icon]').forEach(n=>{if(window.AIDX_ICONS){n.innerHTML=window.AIDX_ICONS.icon(n.dataset.icon);const s=n.firstElementChild;if(s){s.setAttribute('width','18');s.setAttribute('height','18');s.setAttribute('aria-hidden','true')}}});
+
 const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n},panel=$('admPanel');let context,tab='users',selected=null;
 const labels={unpublished:'Yayımlanmadı',in_development:'Geliştiriliyor',review_ready:'İncelemeye hazır'};
 function message(text){$('admMessage').hidden=false;$('admMessage').textContent=text}

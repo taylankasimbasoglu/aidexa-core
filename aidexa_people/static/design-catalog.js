@@ -1,0 +1,80 @@
+/* DS-05 (EXA-62) — ilk dilim: DS-03'te kullanılan bileşenlerin canlı örneği ve kullanım notu.
+   Yalnız sentetik veri kullanır; ağ çağrısı yoktur. Bileşenler ui-kit.js (AidexaUI) üzerinden kurulur. */
+(function () {
+  'use strict';
+  var U = window.AidexaUI;
+  var st = document.getElementById('st');
+  function say(t) { st.textContent = t; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  // Sentetik örnek kayıtlar (gerçek kişi değildir).
+  var ROWS = [
+    { ad: 'Örnek Kişi A', birim: 'Birim 1', tarih: '2026-01-10', tutar: 1250 },
+    { ad: 'Örnek Kişi B', birim: 'Birim 3', tarih: '2026-02-03', tutar: 980 },
+    { ad: 'Örnek Kişi C', birim: 'Birim 2', tarih: '2026-03-21', tutar: 4300 }
+  ];
+
+  // 1) Eylem düğmeleri: DS-03 ACTIONS sırası; her düğmede simge vardır.
+  var eylemler = document.getElementById('eylemler');
+  ['save', 'delete', 'cancel', 'approve', 'reject', 'export', 'refresh', 'filter'].forEach(function (k) {
+    eylemler.append(U.button(k, {
+      onClick: async function () { say('Örnek işlem: ' + k + ' (veri değişmedi).'); await wait(300); }
+    }));
+  });
+
+  // 2) Durumlar: yükleniyor, boş, hata, temiz.
+  var kontrol = document.getElementById('durum-kontrol');
+  var alan = document.getElementById('durum-alani');
+  [['loading', 'Yükleniyor'], ['empty', 'Boş'], ['error', 'Hata'], ['clear', 'Temizle']].forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = p[1];
+    b.addEventListener('click', function () {
+      U.state(alan, p[0], { onRetry: function () { say('Tekrar dene (örnek).'); } });
+    });
+    kontrol.append(b);
+  });
+
+  // 3) Tablo: sıralanabilir sütunlar, sayısal sütun sağa yaslı.
+  var tablo = U.table({
+    caption: 'Örnek kayıt listesi',
+    rowKey: 'ad',
+    rows: ROWS,
+    columns: [
+      { key: 'ad', label: 'Ad', sortable: true },
+      { key: 'birim', label: 'Birim', sortable: true },
+      { key: 'tarih', label: 'Tarih', sortable: true },
+      { key: 'tutar', label: 'Tutar', numeric: true, sortable: true,
+        format: function (v) { return Number(v).toLocaleString('tr-TR'); } }
+    ]
+  });
+  document.getElementById('tablo-alani').append(tablo);
+
+  // 4) Form alanları: metin, sayı, tarih, seçim, onay kutusu. Gönderim örnektir.
+  var form = document.getElementById('ornek-form');
+  [
+    U.field({ label: 'Ad soyad', name: 'ad', required: true, id: 'f-ad', hint: 'Örnek veri girin.' }),
+    U.field({ label: 'Tutar', name: 'tutar', type: 'number', id: 'f-tutar', attrs: { min: 0 } }),
+    U.field({ label: 'Tarih', name: 'tarih', type: 'date', id: 'f-tarih' }),
+    U.field({ label: 'Birim', name: 'birim', type: 'select', id: 'f-birim', placeholder: 'Seçin',
+      options: [['1', 'Birim 1'], ['2', 'Birim 2'], ['3', 'Birim 3']] }),
+    U.field({ label: 'Onay', name: 'onay', type: 'checkbox', id: 'f-onay', checked: false })
+  ].forEach(function (f) { form.append(f); });
+  form.append(U.button('save', { type: 'submit', label: 'Kaydet' }));
+  U.requiredNote(form);
+  U.bindForm(form, async function () {
+    await wait(300);
+    say('Form örnek olarak gönderildi; veri kaydedilmedi.');
+  });
+
+  // 5) Sayfalama.
+  document.getElementById('sayfalama-alani').append(U.pager({
+    page: 2, hasMore: true, total: 5,
+    onChange: async function (p) { await wait(200); say('Sayfa ' + p + ' (örnek).'); }
+  }));
+
+  // 6) KPI kartları.
+  var kpis = document.getElementById('kpi-alani');
+  kpis.append(U.kpi({ label: 'Örnek toplam', value: '128', hint: 'Sentetik veri' }));
+  kpis.append(U.kpi({ label: 'Örnek bekleyen', value: '7', hint: 'Sentetik veri' }));
+})();

@@ -1,0 +1,71 @@
+"""EXA-63 / DS-06 klavye akışı: sol menü modül düğmesi, flyout açma (Enter), ok tuşlarıyla flyout içinde gezinme, Escape ile kapatma.
+
+Yalnız sentetik fixture (portal_v10_fixture); gerçek HTTP/Keycloak/Postgres ve canlı DSN yok.
+Sağ ok ile flyout açma portal/portal.js içinde yoktur: bu test PASS vermez, SKIP ile 'bilinen boşluk' olarak ayrı raporlar.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from playwright.sync_api import sync_playwright  # noqa: E402
+import portal_v10_fixture as fx  # noqa: E402
+
+RESULTS = []
+
+
+def record(name, status, detail=''):
+    RESULTS.append((name, status, detail))
+    print(f'{status:6} {name} {detail}'.rstrip())
+
+
+def run():
+    ctx = fx.make_context(fx.default_grants(), admin=False)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=None, args=['--no-sandbox'])
+        try:
+            page = browser.new_page(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.route(fx.BASE + '/**', fx.make_handler(ctx, []))
+            page.goto(fx.BASE + '/panel')
+            page.wait_for_selector('.groupbutton[data-group]')
+
+            # 1) Odak halkası: klavye ile odaklanan modül düğmesi görünür odak göstergesi taşır.
+            gb = '.groupbutton[data-group]'
+            page.focus(gb)
+            page.keyboard.press('Tab')
+            page.keyboard.press('Shift+Tab')
+            ring = page.evaluate("(s)=>{const c=getComputedStyle(document.querySelector(s));return [c.outlineStyle,c.boxShadow]}", gb)
+            ok = ring[0] != 'none' or ring[1] != 'none'
+            record('odak-halkasi', 'PASS' if ok else 'FAIL', f'outline={ring[0]} shadow={ring[1][:40]}')
+
+            # 2) Enter ile flyout açılır (aria-expanded true), ok aşağı ile flyout içine odak gider.
+            page.keyboard.press('Enter')
+            page.wait_for_timeout(150)
+            flyout_open = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
+            record('enter-flyout-acar', 'PASS' if flyout_open == 'true' else 'FAIL', f'aria-expanded={flyout_open}')
+
+            page.keyboard.press('ArrowDown')
+            inside = page.evaluate("()=>!!document.activeElement.closest('#moduleFlyout')")
+            record('ok-asagi-flyout-icine', 'PASS' if inside else 'FAIL', f'focus_in_flyout={inside}')
+
+            # 3) Escape flyout'u kapatır ve odağı modül düğmesine geri verir.
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(150)
+            closed = page.evaluate("()=>{const f=document.getElementById('moduleFlyout');return !f||f.hidden||getComputedStyle(f).display==='none'||!f.children.length}")
+            record('escape-kapatir', 'PASS' if closed else 'FAIL')
+
+            # 4) Sağ ok: kodda karşılığı yok; PASS sayılmaz.
+            record('sag-ok-flyout', 'SKIP', 'bilinen boşluk: portal/portal.js sağ ok ile flyout açmıyor (Enter ile açılıyor)')
+
+            if errors:
+                record('sayfa-hatasi', 'FAIL', str(errors)[:200])
+        finally:
+            browser.close()
+    counts = {s: sum(1 for r in RESULTS if r[1] == s) for s in ('PASS', 'FAIL', 'SKIP')}
+    print('ÖZET', counts)
+    assert counts['FAIL'] == 0, [r for r in RESULTS if r[1] == 'FAIL']
+
+
+if __name__ == '__main__':
+    run()

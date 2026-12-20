@@ -351,8 +351,21 @@ export async function readLogoFile(file) {
   return { ...base, url, width, height, transparent };
 }
 
+// Logo geri alma butonlarinin durumu. live: { custom, hasPrevious } (yoksa null: durum bilinmiyor, butonlar acik kalir).
+// custom: yayinda ozel logo var. hasPrevious: geri donulebilecek onceki yayin var.
+export function logoActionState(live) {
+  const previousDisabled = live ? !live.hasPrevious : false;
+  const factoryDisabled = live ? !live.custom : false;
+  return {
+    previousDisabled,
+    factoryDisabled,
+    previousHint: previousDisabled ? 'Geri alınabilecek önceki logo yok.' : '',
+    factoryHint: factoryDisabled ? 'Yayında zaten fabrika logosu var.' : '',
+  };
+}
+
 // Giriş ve marka grubu: yukleme, onizleme (acik ve koyu zemin), sinir uyarisi ve islem butonlari.
-// live: { custom } aktif logonun ozel mi fabrika mi oldugunu gosterir.
+// live: { custom, hasPrevious } aktif logonun durumunu ve geri alma olanagini gosterir.
 export function renderLogo(root, logo, handlers, live = null) {
   const section = document.createElement('section');
   section.className = 'tp-group tp-logo';
@@ -430,10 +443,25 @@ export function renderLogo(root, logo, handlers, live = null) {
   const publish = button('Yayınla', 'publish', () => handlers.onLogoPublish?.(logo), 'primary');
   const previous = button('Önceki logoya dön', 'undo', () => handlers.onLogoPrevious?.());
   const factory = button('Fabrika logosuna dön', 'reset', () => handlers.onLogoFactory?.());
+  const actions = logoActionState(live);
   publish.disabled = !logo || logoProblems(logo).length > 0;
+  previous.disabled = actions.previousDisabled;
+  factory.disabled = actions.factoryDisabled;
   bar.append(publish, previous, factory);
 
-  section.append(h, note, current, drop, preview, list, bar);
+  const hints = document.createElement('div');
+  hints.className = 'tp-hints';
+  for (const [btn, text, id] of [[previous, actions.previousHint, 'tp-logo-prev-hint'], [factory, actions.factoryHint, 'tp-logo-factory-hint']]) {
+    if (!text) continue;
+    const p = document.createElement('p');
+    p.className = 'muted tp-hint';
+    p.id = id;
+    p.textContent = text;
+    btn.setAttribute('aria-describedby', id);
+    hints.append(p);
+  }
+
+  section.append(h, note, current, drop, preview, list, bar, hints);
   root.append(section);
   return section;
 }

@@ -39,8 +39,7 @@ td.col-actions button{white-space:nowrap}
 /* ---- A-28: alan yardımı ("?") ---- */
 .fh-head{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 button.fh-btn{width:20px;height:20px;min-width:20px;padding:0;margin:0;border:1px solid #7a9ac2;border-radius:8px;background:#fff;color:var(--ui-blue);font-size:12px;font-weight:700;line-height:1;display:inline-grid;place-items:center;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
-button.fh-btn .ui-ico{width:12px;height:12px}
-button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}
+button.fh-btn:hover,button.fh-btn[aria-expanded=true]{background:var(--ui-blue);border-color:var(--ui-blue);color:#fff}button.fh-btn .ui-ico{width:12px;height:12px}
 .fh-pop{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));padding:10px 12px;background:#fff;color:var(--ui-text);border:1px solid var(--ui-line);border-radius:10px;box-shadow:0 8px 24px #34475d2e;font-size:13px;font-weight:400;line-height:1.45;letter-spacing:0;text-align:left}
 .fh-pop[hidden]{display:none}
 .fh-pop p{margin:0 0 6px}

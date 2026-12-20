@@ -1,7 +1,7 @@
 """EXA-63 / DS-06 klavye akışı: sol menü modül düğmesi, flyout açma (Enter), ok tuşlarıyla flyout içinde gezinme, Escape ile kapatma.
 
 Yalnız sentetik fixture (portal_v10_fixture); gerçek HTTP/Keycloak/Postgres ve canlı DSN yok.
-Sağ ok ile flyout açma portal/portal.js içinde yoktur: bu test PASS vermez, SKIP ile 'bilinen boşluk' olarak ayrı raporlar.
+Sağ ok ile flyout açma (EXA-61, PR #109) gerçek test olarak koşar.
 """
 import sys
 from pathlib import Path
@@ -55,8 +55,16 @@ def run():
             closed = page.evaluate("()=>{const f=document.getElementById('moduleFlyout');return !f||f.hidden||getComputedStyle(f).display==='none'||!f.children.length}")
             record('escape-kapatir', 'PASS' if closed else 'FAIL')
 
-            # 4) Sağ ok: kodda karşılığı yok; PASS sayılmaz.
-            record('sag-ok-flyout', 'SKIP', 'bilinen açık — Sohbet5, EXA-61: portal/portal.js sağ ok ile flyout açmıyor (Enter ile açılıyor); düzeltilince SKIP kaldırılıp gerçek teste çevrilecek')
+            # 4) Sağ ok ile aç, sol ok ile kapat (EXA-61, PR #109, main 51989b1).
+            page.focus(gb)
+            page.keyboard.press('ArrowRight')
+            page.wait_for_timeout(150)
+            right_open = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
+            record('sag-ok-flyout-acar', 'PASS' if right_open == 'true' else 'FAIL', f'aria-expanded={right_open}')
+            page.keyboard.press('ArrowLeft')
+            page.wait_for_timeout(150)
+            left_closed = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
+            record('sol-ok-flyout-kapatir', 'PASS' if left_closed != 'true' else 'FAIL', f'aria-expanded={left_closed}')
 
             if errors:
                 record('sayfa-hatasi', 'FAIL', str(errors)[:200])

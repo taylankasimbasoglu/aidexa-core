@@ -69,7 +69,7 @@ def main():
         # tum etiketli alanlarda ? var (kisi formu)
         miss=p.evaluate("[...document.querySelectorAll('#view form label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&!l.querySelector('.fh-btn')).map(l=>l.textContent)");assert not miss,miss
         # ---- birim formu / birim turu / organizasyon ----
-        p.get_by_role('button',name='Organizasyon',exact=True).click();p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
+        p.get_by_role('link',name='Organizasyon yönetimi',exact=True).click();p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
         miss=p.evaluate("[...document.querySelectorAll('#view label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&!l.querySelector('.fh-btn')).map(l=>l.textContent)");assert not miss,miss
         # ---- A-31: dugmeler ----
         add=p.get_by_role('button',name='Yeni birim',exact=True);assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1

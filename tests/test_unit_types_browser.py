@@ -13,9 +13,10 @@ else if(path.endsWith('/admin/units'))j={items:[
  {id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:'u-yk',active:true,version:2,unit_type_id:'t-mud',unit_type:{id:'t-mud',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:'kc-1',manager_person:{subject:'kc-1',name:'Ayşe Yönetici'},functional_unit_id:'u-yk',functional_unit:{id:'u-yk',code:'YK',name:'Yönetim Kurulu'}},
  {id:'u-x',code:'X1',name:'Türsüz Birim',parent_id:'u-gm',active:true,version:1,unit_type_id:null,unit_type:null,manager_title:null,manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null}]}
 return {ok:true,status:200,json:async()=>structuredClone(j)}}}'''
-def page(b,hash=''):
+def page(b,hash='',scope='organizasyon-yonetimi'):
     p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
     p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK)
+    p.evaluate("k=>{document.body.dataset.scope=k}",scope)
     if hash:p.evaluate("h=>{history.replaceState(null,'',h)}",hash)
     p.add_script_tag(content=(s/'ui-kit.js').read_text())  # management.html ui-kit.js'i yükler (ortak onay penceresi)
     p.add_script_tag(content=(s/'aidx-icons.js').read_text())  # management.html aidx-icons.js'i yükler (EXA-61 merkezi simge modülü)
@@ -23,8 +24,7 @@ def page(b,hash=''):
 def main():
     with sync_playwright() as w:
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-        p,errors=page(b);p.get_by_role('button',name='Organizasyon',exact=True).click()
-        p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
+        p,errors=page(b);p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
         heads=p.locator('table').first.locator('th').all_inner_texts();assert heads==['Kod','Birim','Tür','Yönetici','Durum','İşlem'],heads
         rows=p.locator('table').first.locator('tbody tr');assert rows.count()==3
         assert 'Ayşe Yönetici (Müdür)' in rows.nth(0).inner_text() or 'Ayşe Yönetici (Müdür)' in p.locator('table').first.inner_text()

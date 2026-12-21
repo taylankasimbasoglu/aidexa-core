@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const SCOPES={'/personel':{title:'Personel ve Organizasyon',tabs:['people','balances','requests']},'/personel/organizasyon-yonetimi':{title:'Organizasyon Yönetimi',tabs:['units','tree','types','titles']},'/personel/kaynak-yonetimi':{title:'Kaynak Yönetimi',tabs:['vehicle','life','recognition']}};const SCOPE=SCOPES[location.pathname]||SCOPES['/personel'],scope=SCOPE.tabs;
+const SCOPES={personel:{title:'Personel ve Organizasyon',tabs:['people','balances','requests']},'organizasyon-yonetimi':{title:'Organizasyon Yönetimi',tabs:['units','tree','types','titles']},'kaynak-yonetimi':{title:'Kaynak Yönetimi',tabs:['vehicle','life','recognition']}};const SCOPE_BY_PATH={'/personel/organizasyon-yonetimi':'organizasyon-yonetimi','/personel/kaynak-yonetimi':'kaynak-yonetimi'};const SCOPE=SCOPES[document.body.dataset.scope||SCOPE_BY_PATH[location.pathname]||'personel'],scope=SCOPE.tabs;
 const root='/panel/people-v1', view=document.querySelector('#view'), tabs=document.querySelector('#tabs'), notice=document.querySelector('#notice');let csrf,people=[],units=[],unitTypes=[],titleCatalog={groups:[],items:[]},titleAdmin={groups:[],items:[]},titleQuery='',requests=[],socialItems=[],page=scope[0],typeFilter='',peopleQuery='',registryFilter='';
 const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
 const tell=(t,error=false)=>{notice.textContent=t;notice.className=error?'error':''};

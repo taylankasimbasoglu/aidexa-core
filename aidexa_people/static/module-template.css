@@ -1,0 +1,37 @@
+/* DS-05 (EXA-62) yeni modül şablonu: V10 temel token ve tipografi (portal/v10.css gövde kuralı ile birebir; test denetler).
+   Metin boyutu en az 12px (KAR-024 D3, yeni modüller). Odak 3px #3C6DA8 (KAR-024 D8). */
+:root{--bg:#f3f5f7;--card:#fff;--line:#dfe5ec;--text:#243348;--sub:#44546a;--blue:#315f97;--focus:#3c6da8;--side:#092748}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/20px 'Segoe UI',Arial,sans-serif}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#fff;padding:16px 12px}
+.side-head{padding:6px 8px 14px}
+.side-head small{display:block;letter-spacing:.08em;color:#cfe0f2;font-size:12px}
+.side-head b{font-size:16px}
+.side nav{display:grid;gap:4px}
+.side nav a{display:grid;grid-template-columns:24px 1fr;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:8px;color:#fff;text-decoration:none}
+.side nav a small{grid-column:2;color:#9fbcd8;font-size:12px}
+.side nav a:hover{background:#12365e}
+.side nav a:focus-visible{outline:3px solid #8ab4ec;outline-offset:2px}
+.side nav a[aria-current="page"]{background:#12365e;font-weight:700}
+.side-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.side-note{margin:16px 8px 0;color:#9fbcd8;font-size:12px}
+.main{padding:16px 20px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.top small{color:var(--sub);font-size:12px}
+h1{font-size:24px;margin:2px 0 0}
+h2{font-size:18px;margin:16px 0 8px}
+.note{color:var(--sub);margin:0 0 12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;margin:0 0 16px}
+.state-pick{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.state-pick button{font:inherit;font-size:12px;padding:6px 10px;border:1px solid #c7d2de;border-radius:8px;background:#fff;cursor:pointer}
+.state-pick button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.state-pick button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ui-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.detay{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:0 0 12px}
+.detay dt{color:var(--sub);font-weight:600}
+.detay dd{margin:0}
+.pending-list{list-style:none;margin:0;padding:0}
+.pending-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e7ebef}
+.pending-list li:first-child{border-top:0}

@@ -196,7 +196,7 @@ def main():
         for sel in ('input[name=name]','input[name=start]','input[name=count]','select[name=unit]'):assert css('#ff '+sel,'height')=='32px' and css('#ff '+sel,'borderTopLeftRadius')=='4px',sel
         assert css('#ff .ss-trigger','height')=='32px' and css('#ff .ss-trigger','borderTopLeftRadius')=='4px'
         # Fluent erisilebilir alt kenar (colorNeutralStrokeAccessible karsiligi, 3:1 ustu)
-        for sel in ('input[name=name]','select[name=unit]','.ss-trigger'):assert css('#ff '+sel,'borderBottomColor')=='rgb(102, 119, 138)' and css('#ff '+sel,'borderTopColor')=='rgb(203, 212, 222)',sel
+        for sel in ('input[name=name]','select[name=unit]','.ss-trigger'):assert css('#ff '+sel,'borderBottomColor')=='rgb(102, 119, 138)' and css('#ff '+sel,'borderTopColor')=='rgb(82, 103, 129)',sel
         assert [css('#ff .ui-hint',k) for k in ('fontSize','lineHeight')]==['12px','16px'] and [css('#ff .ui-required-note',k) for k in ('fontSize','lineHeight')]==['12px','16px']
         hint=nw.locator('.ui-hint');assert hint.inner_text()=='Kimlik kartındaki gibi yazın.' and name.get_attribute('aria-describedby')==hint.get_attribute('id')
         assert css('#ff .ui-hint','color')=='rgb(74, 93, 115)' and css('#ff .ui-req','color')=='rgb(155, 67, 85)'

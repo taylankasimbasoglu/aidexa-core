@@ -7,6 +7,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import page_paths, studio_identity
 ROOT=Path(__file__).resolve().parent
+# EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
+ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
 
@@ -172,6 +174,9 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     def css():return send_from_directory(ROOT,'ui.css')
     def js():return send_from_directory(ROOT,'portal.js')
     def v10css():return send_from_directory(ROOT,'v10.css')
+    # EXA-99: stüdyo kabuğu tek kaynaktan yüklenir (kullanıcı kararı 20.12.2026, B seçeneği).
+    def studio_shell():return send_from_directory(ROOT,'studio-shell.js')
+    def aidx_icons():return send_from_directory(ICONS_DIR,'aidx-icons.js')
     def vendor(filename):
         # Yalniz Bootstrap dosyalari (ui/vendor ile ayni); baska yol 404.
         if filename not in {'bootstrap.min.css','bootstrap.bundle.min.js'}:abort(404)
@@ -179,7 +184,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/vendor/<path:filename>'} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/studio-shell.js', '/portal-v127/aidx-icons.js', '/portal-v127/vendor/<path:filename>'} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
@@ -203,4 +208,6 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/ui.css','portal_v127_css',css)
     app.add_url_rule('/portal-v127/portal.js','portal_v127_js',js)
     app.add_url_rule('/portal-v127/v10.css','portal_v127_v10css',v10css)
+    app.add_url_rule('/portal-v127/studio-shell.js','portal_v127_studio_shell',studio_shell)
+    app.add_url_rule('/portal-v127/aidx-icons.js','portal_v127_aidx_icons',aidx_icons)
     app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)

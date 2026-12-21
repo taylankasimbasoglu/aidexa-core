@@ -1,5 +1,7 @@
 'use strict';(()=>{
 const $=id=>document.getElementById(id),root='/panel/people-v1',admin=location.pathname==='/personel/gelisim';
+// Sekme düğmeleri: ortak simge kataloğundan (aidx-icons) simge; katalog yüklenmediyse metin yine çalışır.
+for(const [id,name] of [['learning','award'],['skill','star']]){const ic=window.AIDX_ICONS&&window.AIDX_ICONS.icon(name);if(ic)$(id).insertAdjacentHTML('afterbegin',ic.replace('<svg ','<svg class="ui-ico" aria-hidden="true" '))}
 let csrf,kind='learning',page=1,rows=[],more=false,busy=false,serial=0;
 const pager=AidexaUI.pager({onChange:async p=>{if(busy)return false;page=p;await load()}});$('pagerSlot').replaceWith(pager);
 const statuses={planned:'Planlandı',ongoing:'Devam ediyor',completed:'Tamamlandı',cancelled:'İptal'};

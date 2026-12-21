@@ -90,8 +90,8 @@ export function diffOverrides(draft, factory) {
 // Yayin on kilidi: gecersiz hex veya sunucu raporunda basarisiz kontrol varsa kilitli.
 export function publishBlockers(draft, serverReport) {
   const blockers = [];
-  for (const [scope, fields] of Object.entries(draft)) {
-    for (const [key, value] of Object.entries(fields)) {
+  for (const [scope, fields] of Object.entries(draft || {})) {
+    for (const [key, value] of Object.entries(fields || {})) {
       // Tipli degerler (degrade/golge) nesnedir; bicimleri setTyped'da, sunucu raporu ile de denetlenir.
       if (typeof value === 'string' && !HEX.test(value)) blockers.push({ code: 'INVALID_HEX', scope, key });
     }

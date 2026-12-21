@@ -49,7 +49,7 @@ class Rules(unittest.TestCase):
 
     def test_portal_image_ships_rule_sources(self):
         dockerfile = (ROOT / 'portal/Dockerfile').read_text(encoding='utf-8')
-        self.assertIn('shared/design-system/theme-color-validator.mjs shared/design-system/factory-tokens.json /app/shared/design-system/', dockerfile)
+        self.assertIn('shared/design-system/theme-color-validator.mjs shared/design-system/factory-tokens.json shared/design-system/surface-rules.json /app/shared/design-system/', dockerfile)
 
 
 class JsEquivalence(unittest.TestCase):

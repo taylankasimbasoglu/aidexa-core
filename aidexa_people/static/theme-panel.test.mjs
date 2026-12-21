@@ -304,3 +304,8 @@ test('typedRows maps server typed contrast checks', () => {
   assert.deepEqual(rows, [{ key: 'card-bg', foreground: 'text', background: '#ffffff', ratio: 21, pass: true }]);
   assert.deepEqual(typedRows(null), []);
 });
+
+test('publishBlockers: taslak yoksa (yukleme hatasi) cokmez, kilitli kalir', () => {
+  assert.doesNotThrow(() => publishBlockers(null, null));
+  assert.ok(publishBlockers(null, null).some((b) => b.code === 'NOT_CHECKED'));
+});

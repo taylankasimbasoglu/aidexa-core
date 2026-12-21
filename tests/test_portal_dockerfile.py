@@ -38,6 +38,16 @@ class SharedDirectoryPermissionTests(unittest.TestCase):
         self.assertIn("shared/design-system/theme-color-validator.mjs", copy)
         self.assertIn("shared/design-system/factory-tokens.json", copy)
 
+    def test_every_design_system_file_read_by_theme_is_copied(self):
+        """EXA-64 canli hata (21.12.2026): surface-rules.json imaja kopyalanmadigi icin /admin/theme 503 verdi."""
+        import re
+        src = (ROOT / 'aidexa_people' / 'theme_validation.py').read_text(encoding='utf-8')
+        names = set(re.findall(r"DS_DIR\s*/\s*'([^']+)'", src))
+        self.assertIn('surface-rules.json', names)
+        copy = ' '.join(l for l in self.lines if l.startswith('COPY') and '/app/shared/design-system/' in l)
+        for name in sorted(names):
+            self.assertIn('shared/design-system/' + name, copy, name + ' portal imajina kopyalanmiyor')
+
 
 if __name__ == "__main__":
     unittest.main()

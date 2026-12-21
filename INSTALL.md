@@ -2,10 +2,10 @@
 
 **Canlı kurulum değil, kaynak aktarımı ve kabul hazırlığıdır.** Önce sunucunun kaynak ve port kapasitesini kontrol et. Root SSH kullanılsa bile Claude'u mümkünse ayrı, kısıtlı çalışma hesabıyla ve yalnız test dizininde çalıştır; Docker erişimi root eşdeğeri olabilir, yetkiyi sınırla. Mevcut uygulama dizinlerinin üzerine yazma.
 
-Windows PowerShell (mevcut SSH anahtarı ve sunucu adresini doğrulayın):
+Windows PowerShell (sunucu adresi bu depoda tutulmaz; Linear "AIDEXA Core — Altyapı ve Sunucu Kararları — CURRENT" belgesinden alınıp `$env:AIDEXA_SUNUCU` olarak tanımlanır):
 ```powershell
-scp -i "$env:USERPROFILE\.ssh\aidexa_vps" "$env:USERPROFILE\Downloads\AIDEXA-CORE49-SUNUCU-TEST.zip" root@185.22.185.202:/root/
-ssh -i "$env:USERPROFILE\.ssh\aidexa_vps" root@185.22.185.202
+scp -i "$env:USERPROFILE\.ssh\aidexa_vps" "$env:USERPROFILE\Downloads\AIDEXA-CORE49-SUNUCU-TEST.zip" "root@$env:AIDEXA_SUNUCU":/root/
+ssh -i "$env:USERPROFILE\.ssh\aidexa_vps" "root@$env:AIDEXA_SUNUCU"
 ```
 Sunucuda (yeni dizin; var olan dizine yazmaz):
 ```bash

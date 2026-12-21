@@ -116,5 +116,18 @@ class StoredShape(unittest.TestCase):
         with self.assertRaises(Exception):
             t.clean_overrides('color', 'portal-blue', {'card-bg': grad(angle=999)})
 
+class CatalogSurface(unittest.TestCase):
+    """DS-07 kataloğu: istemci tipli alanları ve sınırları yalnız bu bicimde görür (kural sunucuda kalır)."""
+    def test_catalog_exposes_typed_fields_and_limits(self):
+        from aidexa_people.theme import Theme
+        c = Theme(object()).catalog()
+        self.assertEqual(c['surface']['portal-blue'], {'card-bg': {'type': 'gradient', 'text_on': ['text', 'text-muted']}, 'panel-shadow': {'type': 'shadow'}})
+        self.assertEqual(c['surface']['v10'], {'panel-shadow': {'type': 'shadow'}})
+        self.assertEqual(c['surfaceLimits']['gradient']['stops'], [2, 4])
+        self.assertEqual(c['surfaceLimits']['shadow']['layers'], [1, 3])
+        for scope, keys in c['surface'].items():
+            for key in keys: self.assertNotIn(key, c['editable']['color'][scope])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -81,6 +81,17 @@ class ModuleTemplateStaticTest(unittest.TestCase):
         for token in ('KAR-024', 'KAR-021', 'KAR-014', '#315F97', '#3C6DA8', '12px'):
             self.assertIn(token, GUIDE, token)
 
+    def test_sidebar_links_are_not_styled_as_buttons(self):
+        # ui-kit.js, 'Yeni' ile başlayan her <a> öğesini btn-add yapar; kenar menü bağlantıları
+        # bunu almamalı (EXA-62 kontrast düzeltmesi: 3,32:1 → menü stili korunur).
+        nav = re.search(r'<nav aria-label="Modül sayfaları">(.*?)</nav>', HTML, re.S)
+        self.assertIsNotNone(nav)
+        links = re.findall(r'<a [^>]*>', nav.group(1))
+        self.assertEqual(len(links), 4)
+        for link in links:
+            self.assertIn('data-ui="nav"', link, link)
+            self.assertNotIn('btn-add', link, link)
+
 
 if __name__ == '__main__':
     unittest.main()

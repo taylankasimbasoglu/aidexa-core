@@ -1,13 +1,10 @@
 """DS-07 / EXA-64 tarayici testi: /tasarim-yonetimi degrade ve golge duzenleyicisi.
-Sayfa diskten sunulur; API yanitlari sentetik (gercek veri, veritabani ve oturum yok). Testler gevsetilmez."""
+Sayfa diskten sunulur; API yanitlari sentetik (veritabani, oturum ve gercek veri yok). Test gevsetilmez; pytest gerekmez."""
 import json
 import pathlib
 import re
 
-import pytest
-
-playwright = pytest.importorskip('playwright.sync_api')
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATIC = ROOT / 'aidexa_people' / 'static'
@@ -36,25 +33,12 @@ def server_catalog():
                         'limits': {}}, 'active': [], 'items': []}
 
 
-@pytest.fixture(scope='module')
-def browser():
-    with sync_playwright() as p:
-        try:
-            b = p.chromium.launch()
-        except Exception as e:  # pragma: no cover - tarayici kurulu degilse test atlanir, gizlenmez
-            pytest.skip(f'Chromium kurulu degil: {e}')
-        yield b
-        b.close()
-
-
 def serve(route, request, state):
-    url = request.url
-    path = url.split('?')[0].replace('http://aidexa.test', '')
+    path = request.url.split('?')[0].replace('http://aidexa.test', '')
     if path.startswith(BASE + '/ui/'):
         name = path[len(BASE + '/ui/'):]
-        f = STATIC / name
         ctype = 'text/css' if name.endswith('.css') else 'text/javascript' if name.endswith(('.js', '.mjs')) else 'text/html'
-        return route.fulfill(status=200, body=f.read_bytes(), content_type=ctype + '; charset=utf-8')
+        return route.fulfill(status=200, body=(STATIC / name).read_bytes(), content_type=ctype + '; charset=utf-8')
     if path == BASE + '/admin/context':
         return route.fulfill(status=200, body=json.dumps({'csrf': 'test-csrf'}), content_type='application/json')
     if path == BASE + '/admin/theme':
@@ -104,11 +88,10 @@ def test_editor_renders_typed_fields_with_svg_icons_and_primary_button(browser):
 
 
 def test_preview_css_comes_from_server_and_contrast_is_listed(browser):
-    ctx, page, state = open_page(browser)
+    ctx, page, _ = open_page(browser)
     try:
         page.locator('.tp-surface').get_by_role('button', name='Önizle').click()
         page.wait_for_function("() => document.querySelector('[data-preview=\"card-bg\"]').style.backgroundImage.includes('linear-gradient')")
-        assert page.locator('[data-preview="card-bg"]').evaluate("el => el.style.backgroundImage") != ''
         assert page.locator('ul[aria-label="Degrade kontrast raporu"] li').first.get_attribute('class') == 'tp-good'
     finally:
         ctx.close()
@@ -124,7 +107,7 @@ def test_out_of_range_angle_is_refused_with_message_and_not_sent(browser):
         angle.dispatch_event('change')
         page.wait_for_function("() => document.querySelector('[aria-live]').textContent.includes('Degrade değeri geçersiz')")
         page.wait_for_timeout(500)
-        assert len(state['previews']) == before  # gecersiz deger onizlemeye gitmez
+        assert len(state['previews']) == before, 'gecersiz deger onizlemeye gitmemeli'
     finally:
         ctx.close()
 
@@ -132,8 +115,9 @@ def test_out_of_range_angle_is_refused_with_message_and_not_sent(browser):
 def test_valid_change_is_previewed_with_typed_override(browser):
     ctx, page, state = open_page(browser)
     try:
-        page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]').fill('90')
-        page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]').dispatch_event('change')
+        angle = page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]')
+        angle.fill('90')
+        angle.dispatch_event('change')
         page.wait_for_timeout(700)  # onizleme 300 ms gecikmeli (debounce)
         last = state['previews'][-1]
         assert last['overrides']['card-bg']['angle'] == 90 and last['scope'] == 'portal-blue'
@@ -145,8 +129,9 @@ def test_forbidden_preview_shows_authorization_message(browser):
     ctx, page, state = open_page(browser)
     try:
         state['forbid'] = True
-        page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]').fill('30')
-        page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]').dispatch_event('change')
+        angle = page.locator('fieldset[data-key="card-bg"] input[data-field="angle"]')
+        angle.fill('30')
+        angle.dispatch_event('change')
         page.wait_for_function("() => document.querySelector('[aria-live]').textContent.includes('yetkiniz yok')", timeout=5000)
     finally:
         ctx.close()
@@ -160,3 +145,18 @@ def test_scope_without_typed_fields_shows_empty_state(browser):
         assert page.locator('.tp-surface fieldset').count() == 0
     finally:
         ctx.close()
+
+
+TESTS = [test_editor_renders_typed_fields_with_svg_icons_and_primary_button, test_preview_css_comes_from_server_and_contrast_is_listed,
+         test_out_of_range_angle_is_refused_with_message_and_not_sent, test_valid_change_is_previewed_with_typed_override,
+         test_forbidden_preview_shows_authorization_message, test_scope_without_typed_fields_shows_empty_state]
+
+if __name__ == '__main__':
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            for t in TESTS:
+                t(browser)
+                print(f'PASS {t.__name__}')
+        finally:
+            browser.close()

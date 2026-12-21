@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yeni modül şablonu</title>
+<link rel="stylesheet" href="/panel/people-v1/ui/module-template.css">
+<link rel="stylesheet" href="/panel/people-v1/ui/ui-kit.css">
+<script defer src="/panel/people-v1/ui/aidx-icons.js"></script>
+<script defer src="/panel/people-v1/ui/ui-kit.js"></script>
+<script defer src="/panel/people-v1/ui/module-template.js"></script>
+</head>
+<body>
+<div class="shell">
+<aside class="side" aria-label="Modül menüsü">
+  <div class="side-head"><small>AIDEXA CORE</small><b>Örnek modül</b></div>
+  <nav aria-label="Modül sayfaları">
+    <a href="#/panel" data-route="panel" aria-current="page"><span class="side-ico" data-ico="home"></span><span>Rol paneli</span><small>/ornek-modul</small></a>
+    <a href="#/liste" data-route="liste"><span class="side-ico" data-ico="table"></span><span>Kayıt listesi</span><small>/ornek-modul/liste</small></a>
+    <a href="#/kayit" data-route="kayit"><span class="side-ico" data-ico="plus"></span><span>Yeni kayıt</span><small>/ornek-modul/kayit</small></a>
+    <a href="#/detay" data-route="detay"><span class="side-ico" data-ico="file"></span><span>Kayıt detayı</span><small>/ornek-modul/detay</small></a>
+  </nav>
+  <p class="side-note">Adresler A-69 kısa adres kuralına göre yazılmıştır. Bu sayfada gerçek yönlendirme yoktur.</p>
+</aside>
+
+<div class="main">
+<header class="top">
+  <div>
+    <small id="crumb">AIDEXA CORE / Örnek modül / Rol paneli</small>
+    <h1 id="title">Rol paneli</h1>
+  </div>
+  <div class="state-pick" role="group" aria-label="Örnek durum seçimi">
+    <span class="note">Durum örneği:</span>
+    <button type="button" data-mode="normal" data-ico="check">Normal</button>
+    <button type="button" data-mode="loading" data-ico="clock">Yükleniyor</button>
+    <button type="button" data-mode="empty" data-ico="archive">Boş</button>
+    <button type="button" data-mode="error" data-ico="alert">Hata</button>
+    <button type="button" data-mode="forbidden" data-ico="shield">Yetkisiz</button>
+  </div>
+</header>
+
+<p class="note">Bu sayfadaki tüm veriler sentetik örnektir. Gerçek kişisel veri ve üretim yazma işlemi yoktur.</p>
+<p id="st" role="status" aria-live="polite"></p>
+
+<!-- Ekran 1: rol paneli (modülün ilk ekranı). -->
+<section id="view-panel" class="view">
+  <div class="kpis" id="kpi-alani"></div>
+  <h2>Bekleyen işler</h2>
+  <div id="panel-liste"></div>
+</section>
+
+<!-- Ekran 2: liste. Sıra: filtre → tablo → sayfalama. Dört durum burada da gösterilir. -->
+<section id="view-liste" class="view" hidden>
+  <div class="toolbar ui-actions" id="liste-araclar"></div>
+  <div id="liste-alani" aria-live="polite"></div>
+  <div id="liste-sayfa"></div>
+</section>
+
+<!-- Ekran 3: kayıt formu. Gönder düğmesi istek sürerken pasiftir; her istek benzersiz anahtar taşır. -->
+<section id="view-kayit" class="view" hidden>
+  <form id="kayit-form" novalidate></form>
+  <p id="kayit-sonuc" role="status" aria-live="polite" class="note"></p>
+</section>
+
+<!-- Ekran 4: kayıt detayı. -->
+<section id="view-detay" class="view" hidden>
+  <div id="detay-alani"></div>
+  <dl class="detay" id="detay-liste"></dl>
+  <div class="ui-actions" id="detay-eylem"></div>
+</section>
+
+<!-- Ekran 5: yetkisiz. Ayrı ekrandır; arayüz yalnız gizlemez, sunucu da denetler. -->
+<section id="view-yetkisiz" class="view" hidden>
+  <div class="ui-state" role="alert">
+    <b>Bu sayfa için yetkiniz yok.</b>
+    <p>Bu işlem için gerekli rol sizde tanımlı değil. Yetki için modül yöneticinize başvurun.</p>
+  </div>
+</section>
+</div>
+</div>
+</body>
+</html>

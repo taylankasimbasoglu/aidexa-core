@@ -73,6 +73,7 @@ def main():
         miss=p.evaluate("[...document.querySelectorAll('#view label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&!l.querySelector('.fh-btn')).map(l=>l.textContent)");assert not miss,miss
         # ---- A-31: dugmeler ----
         add=p.get_by_role('button',name='Yeni birim',exact=True);assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
+        add.evaluate("e=>Promise.all(e.getAnimations().map(a=>a.finished))")  # ui-kit geçişi (.15s) bitmeden renk okunmaz
         st=add.evaluate("e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.color,c.whiteSpace,c.transitionDuration]}")
         assert st[0]=='rgb(49, 95, 151)' and st[1]=='rgb(49, 95, 151)' and st[2]=='rgb(255, 255, 255)' and st[3]=='nowrap' and st[4].startswith('0.15s'),st
         add.hover();p.wait_for_timeout(250);assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(41, 80, 127)'

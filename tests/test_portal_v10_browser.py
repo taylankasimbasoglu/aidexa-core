@@ -81,14 +81,14 @@ def main():
         # 3) Menu: acilir alt menu, daraltilmis menude flyout, Esc.
         p, errors, _ = run(b, ctx, '/panel')
         g0 = fx.CATALOG[0]['id']
-        p.click(f'[data-group="{g0}"]')
+        p.click(f'[data-group="{g0}"] .chev')  # EXA-61 cd52fe0f: alt menu oku; ad tiklamasi modul sayfasini acar
         # A-18: ana menude moduller asagiya dogru acilmaz; uygulamalar yan flyout'ta secilir.
         assert p.locator('#nav .subnav').count() == 0 and p.locator('#nav .appbutton').count() == 0
         assert p.locator('#moduleFlyout').is_visible() and p.locator('#moduleFlyout .fly-app').count() == 2
         p.keyboard.press('Escape')
         p.click('#toggle')
         assert 'collapsed' in p.get_attribute('#shell', 'class')
-        p.click(f'[data-group="{g0}"]')
+        p.click(f'[data-group="{g0}"]')  # daraltilmis menu: simge tiklamasi flyout acar (ad/ok gizli)
         assert p.locator('#moduleFlyout').is_visible()
         assert p.locator('#moduleFlyout .fly-app').count() == 2
         p.keyboard.press('Escape')
@@ -165,7 +165,7 @@ def main():
         p.mouse.move(900, 700, steps=4)
         p.wait_for_timeout(300)
         assert not p.locator('#moduleFlyout').is_visible()
-        p.click(f'[data-group="{g0}"]')  # tiklama hala acar ve fare ayrilinca acik kalir
+        p.click(f'[data-group="{g0}"]')  # daraltilmis menu: simge tiklamasi flyout acar (ad/ok gizli); fare ayrilinca acik kalir
         assert p.locator('#moduleFlyout').is_visible()
         p.mouse.move(900, 700, steps=4)
         p.wait_for_timeout(300)

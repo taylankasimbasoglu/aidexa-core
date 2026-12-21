@@ -64,6 +64,11 @@ class Theme:
         if getattr(self, '_focus_rules', None) is None: self._focus_rules = tv.load_focus_rules()
         return self._focus_rules
 
+    def surface(self):
+        """DS-07 tipli yuzey sozlesmesi (degrade ve golge); bozuksa ThemeRulesUnavailable (fail closed)."""
+        if getattr(self, '_surface', None) is None: self._surface = tv.load_surface_rules(rules=self.rules())
+        return self._surface
+
     def factory(self):
         if self._factory is None: self._factory = tv.load_factory()
         return self._factory
@@ -80,7 +85,7 @@ class Theme:
 
     def check(self, area, scope, overrides):
         """Saf dogrulama raporu (kaydetmez, aktif temayi degistirmez)."""
-        if area == 'color': return tv.validate_candidate(self.factory(), scope, overrides, self.rules(), focus_rules=self.focus_rules())
+        if area == 'color': return tv.validate_candidate(self.factory(), scope, overrides, self.rules(), focus_rules=self.focus_rules(), surface=self.surface())
         if area == 'typography': return tv.validate_typography_profile(overrides)
         return tv.validate_menu(overrides)
 
@@ -91,7 +96,9 @@ class Theme:
         codes = {e['code'] for e in r['errors']}
         if not r['ok'] and (not codes <= DRAFT_TOLERATED or (area == 'color' and r['colors'] is None) or (area != 'color' and r['values'] is None)):
             raise Invalid('Geçersiz tema değeri: ' + ','.join(sorted(codes)))
-        if area == 'color': return {k: tv.opaque_hex(overrides[k]) for k in tv.own_keys(overrides)}
+        if area == 'color':
+            typed = r.get('typed') or {}  # DS-07 degrade/golge: dogrulanmis tipli deger (CSS degil)
+            return {k: (typed[k]['value'] if k in typed else tv.opaque_hex(overrides[k])) for k in tv.own_keys(overrides)}
         return {k: (dict(overrides[k]) if isinstance(overrides[k], dict) else overrides[k]) for k in tv.own_keys(overrides)}
 
     def preview(self, d):
@@ -107,6 +114,9 @@ class Theme:
                 'editable': {'color': tv.editable_color_fields(rules), 'typography': {SINGLE_SCOPE: list(tv.TYPOGRAPHY_PROFILE_FIELDS)}, 'typographyRoles': list(tv.TYPOGRAPHY_ROLES_FACTORY_PX), 'menu': {SINGLE_SCOPE: list(tv.MENU_FACTORY)}},
                 'factory': {'typography': {**tv.TYPOGRAPHY_POLICY['typography']['factory'], 'role_ratios': tv.factory_role_ratios(), 'role_sizes_px': dict(tv.TYPOGRAPHY_ROLES_FACTORY_PX)}, 'menu': dict(tv.MENU_FACTORY),
                             'color': {s: {k: tv.opaque_hex((self.factory()['scopes'].get(s) or {}).get(k, {}).get('value'), True) for k in r['editable']} for s, r in rules.items()}},
+                # DS-07: tipli alanlar (degrade/golge) ve sinirlari; istemci yalniz bu bicimi gosterir, kurali sunucu uygular.
+                'surface': {s: tv.typed_fields_for(s, self.surface()) for s in rules},
+                'surfaceLimits': {'gradient': self.surface()['gradient'], 'shadow': self.surface()['shadow']},
                 'limits': {'contrastMinimum': tv.CONTRAST_MINIMUM, 'contrastTarget': tv.CONTRAST_TARGET, 'bodyMinPx': tv.BODY_MIN_PX, 'roleMaxPx': tv.ROLE_MAX_PX, 'roleFloorPx': tv.ROLE_FLOOR_PX,
                            'menuMinPx': tv.MENU_MIN_PX, 'menuMaxPx': tv.MENU_MAX_PX}}
 

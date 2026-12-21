@@ -90,9 +90,10 @@ export function diffOverrides(draft, factory) {
 // Yayin on kilidi: gecersiz hex veya sunucu raporunda basarisiz kontrol varsa kilitli.
 export function publishBlockers(draft, serverReport) {
   const blockers = [];
-  for (const [scope, fields] of Object.entries(draft)) {
-    for (const [key, value] of Object.entries(fields)) {
-      if (!HEX.test(value)) blockers.push({ code: 'INVALID_HEX', scope, key });
+  for (const [scope, fields] of Object.entries(draft || {})) {
+    for (const [key, value] of Object.entries(fields || {})) {
+      // Tipli degerler (degrade/golge) nesnedir; bicimleri setTyped'da, sunucu raporu ile de denetlenir.
+      if (typeof value === 'string' && !HEX.test(value)) blockers.push({ code: 'INVALID_HEX', scope, key });
     }
   }
   if (!serverReport) blockers.push({ code: 'NOT_CHECKED' });
@@ -119,6 +120,88 @@ export function formatRatio(ratio) {
   return Number(ratio).toFixed(2).replace('.', ',') + ':1';
 }
 
+// ---- DS-07 / EXA-64 (KAR-002): tipli degrade ve golge alanlari ----
+// Sinirlar shared/design-system/surface-rules.json ile ayni. Sunucu tek yetkilidir (CSS sunucuda uretilir);
+// bu denetim yalniz erken geri bildirimdir.
+export const SURFACE_LIMITS = { angle: [0, 360], stops: [2, 4], position: [0, 100], layers: [1, 3], offset: [-40, 40], blur: [0, 80], spread: [-20, 20], opacity: [0, 100] };
+const SURFACE_LABELS = { 'card-bg': 'Kart arka planı (degrade)', 'panel-shadow': 'Panel gölgesi', 'card-shadow': 'Kart gölgesi' };
+export const surfaceLabel = (key) => SURFACE_LABELS[key] ?? key;
+const SURFACE_MESSAGES = {
+  INVALID_GRADIENT: 'Degrade değeri geçersiz: 2 ile 4 durak, 0 ve 100 konumları, artan sıra ve 0–360 derece.',
+  INVALID_SHADOW: 'Gölge değeri geçersiz: 1 ile 3 katman; konum ±40, bulanıklık 0–80, yayılma ±20, saydamlık %0–100.',
+  UNKNOWN_FIELD: 'Bu kapsamda tanımlı bir degrade veya gölge alanı yok.',
+};
+export const surfaceMessage = (code) => SURFACE_MESSAGES[code] ?? 'Değer kabul edilmedi.';
+
+const inRange = (v, [lo, hi]) => Number.isInteger(v) && v >= lo && v <= hi;
+
+// Yeni bir alan icin baslangic degeri (kullanici duzenlemeye baslayinca).
+export function defaultTyped(kind) {
+  if (kind === 'gradient') return { kind: 'linear', angle: 145, stops: [{ color: '#ffffff', position: 0 }, { color: '#e7f2ff', position: 100 }] };
+  if (kind === 'shadow') return { layers: [{ x: 0, y: 7, blur: 13, spread: 0, color: '#183f74', opacity: 25 }] };
+  return null;
+}
+
+// Bicim ve sinir denetimi: null (gecerli) veya hata kodu.
+export function typedProblem(kind, v) {
+  if (kind === 'gradient') {
+    if (!v || v.kind !== 'linear' || !inRange(v.angle, SURFACE_LIMITS.angle)) return 'INVALID_GRADIENT';
+    if (!Array.isArray(v.stops) || v.stops.length < SURFACE_LIMITS.stops[0] || v.stops.length > SURFACE_LIMITS.stops[1]) return 'INVALID_GRADIENT';
+    if (!v.stops.every((s) => typeof s?.color === 'string' && HEX.test(s.color) && inRange(s.position, SURFACE_LIMITS.position))) return 'INVALID_GRADIENT';
+    const pos = v.stops.map((s) => s.position);
+    if (pos[0] !== 0 || pos[pos.length - 1] !== 100 || pos.some((p, i) => i > 0 && p <= pos[i - 1])) return 'INVALID_GRADIENT';
+    return null;
+  }
+  if (kind === 'shadow') {
+    const layers = v?.layers;
+    if (!Array.isArray(layers) || layers.length < SURFACE_LIMITS.layers[0] || layers.length > SURFACE_LIMITS.layers[1]) return 'INVALID_SHADOW';
+    const ok = layers.every((L) => typeof L?.color === 'string' && HEX.test(L.color) && inRange(L.x, SURFACE_LIMITS.offset) && inRange(L.y, SURFACE_LIMITS.offset)
+      && inRange(L.blur, SURFACE_LIMITS.blur) && inRange(L.spread, SURFACE_LIMITS.spread) && inRange(L.opacity, SURFACE_LIMITS.opacity));
+    return ok ? null : 'INVALID_SHADOW';
+  }
+  return 'UNKNOWN_FIELD';
+}
+
+// Tipli alan degisikligi. typedFields: catalog.surface ({kapsam: {anahtar: {type}}}). Gecersiz deger taslagi degistirmez.
+export function setTyped(draft, typedFields, scope, key, value) {
+  const def = typedFields?.[scope]?.[key];
+  if (!def) return { draft, error: 'UNKNOWN_FIELD' };
+  const error = typedProblem(def.type, value);
+  if (error) return { draft, error };
+  return { draft: { ...draft, [scope]: { ...draft[scope], [key]: structuredClone(value) } }, error: null };
+}
+
+// Tipli alani taslaktan kaldirir: sunucuya gonderilmez, yani ayarlanmamis (temel) degere doner.
+export function resetTyped(draft, scope, key) {
+  const next = { ...(draft[scope] ?? {}) };
+  delete next[key];
+  return { ...draft, [scope]: next };
+}
+
+// Kapsamdaki tum tipli alanlari taslaktan kaldirir (renk alanlarina dokunmaz).
+export function resetAllTyped(draft, typedFields, scope) {
+  let next = draft;
+  for (const key of Object.keys(typedFields?.[scope] ?? {})) next = resetTyped(next, scope, key);
+  return next;
+}
+
+// Kayitli tipli degerleri taslaga ekler; gecersiz bicimdekiler atlanir (sunucu zaten reddetmistir).
+export function attachTyped(draft, typedFields, scope, overrides) {
+  let next = draft;
+  for (const key of Object.keys(typedFields?.[scope] ?? {})) {
+    const value = overrides?.[key];
+    if (value && typeof value === 'object' && typedProblem(typedFields[scope][key].type, value) === null) {
+      next = setTyped(next, typedFields, scope, key, value).draft;
+    }
+  }
+  return next;
+}
+
+// Sunucu raporundaki tipli kontrast satirlari (metin/gradyan durak).
+export function typedRows(serverReport) {
+  return (serverReport?.typedChecks ?? []).map((c) => ({ key: c.key, foreground: c.foreground, background: c.background, ratio: c.ratio, pass: c.pass }));
+}
+
 // ---- DOM ----
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICON_PATHS = {
@@ -129,6 +212,11 @@ const ICON_PATHS = {
   publish: 'M12 19V5M6 11l6-6 6 6',
   upload: 'M12 16V4m0 0L7 9m5-5l5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3',
   warn: 'M12 9v4m0 4h.01M10.3 3.9L2.4 17.5A2 2 0 004.1 20.5h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z',
+  eye: 'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zm10 3a3 3 0 100-6 3 3 0 000 6z',
+  x: 'M6 6l12 12M18 6L6 18',
+  plus: 'M12 5v14M5 12h14',
+  trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4z',
 };
 
 function icon(name) {
@@ -472,4 +560,176 @@ export function previousLogo(logoState) {
   const candidates = (logoState?.items ?? []).filter((i) => i.id !== activeId && i.status === 'withdrawn' && i.published_at && i.withdrawn_at);
   candidates.sort((a, b) => Date.parse(b.withdrawn_at) - Date.parse(a.withdrawn_at));
   return candidates[0] ?? null;
+}
+
+// ---- DS-07 / EXA-64: degrade ve golge duzenleyici bolumu ----
+// view: { scope, typedFields (kapsam alanlari), draft (kapsam taslagi), report (sunucu onizleme raporu), colors, loading }
+// handlers: { onTyped(key, value), onTypedReset(key), onTypedResetAll(), onPreview(), onSave(), onRevert() }
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function labelled(text, input) {
+  const l = el('label', 'tp-typed-field');
+  l.append(el('span', 'tp-typed-name', text), input);
+  return l;
+}
+
+function numberInput(text, value, [min, max], attrs) {
+  const i = el('input');
+  i.type = 'number';
+  i.step = '1';
+  i.min = String(min);
+  i.max = String(max);
+  i.value = String(value);
+  for (const [k, v] of Object.entries(attrs)) i.dataset[k] = v;
+  i.setAttribute('aria-label', text);
+  return labelled(text, i);
+}
+
+function colorInput(text, value, attrs) {
+  const i = el('input');
+  i.type = 'color';
+  i.value = value;
+  for (const [k, v] of Object.entries(attrs)) i.dataset[k] = v;
+  i.setAttribute('aria-label', text);
+  return labelled(text, i);
+}
+
+function renderGradientEditor(fs, value) {
+  fs.append(numberInput('Açı (derece)', value.angle, SURFACE_LIMITS.angle, { field: 'angle' }));
+  value.stops.forEach((st, i) => {
+    const row = el('div', 'tp-typed-row');
+    row.append(colorInput(`Durak ${i + 1} rengi`, st.color, { stop: String(i), prop: 'color' }),
+      numberInput(`Durak ${i + 1} konumu (%)`, st.position, SURFACE_LIMITS.position, { stop: String(i), prop: 'position' }));
+    fs.append(row);
+  });
+  return value.stops.length;
+}
+
+function renderShadowEditor(fs, value) {
+  value.layers.forEach((L, i) => {
+    const row = el('div', 'tp-typed-row');
+    const name = `Katman ${i + 1}`;
+    row.append(
+      numberInput(`${name} yatay (px)`, L.x, SURFACE_LIMITS.offset, { layer: String(i), prop: 'x' }),
+      numberInput(`${name} dikey (px)`, L.y, SURFACE_LIMITS.offset, { layer: String(i), prop: 'y' }),
+      numberInput(`${name} bulanıklık (px)`, L.blur, SURFACE_LIMITS.blur, { layer: String(i), prop: 'blur' }),
+      numberInput(`${name} yayılma (px)`, L.spread, SURFACE_LIMITS.spread, { layer: String(i), prop: 'spread' }),
+      numberInput(`${name} saydamlık (%)`, L.opacity, SURFACE_LIMITS.opacity, { layer: String(i), prop: 'opacity' }),
+      colorInput(`${name} rengi`, L.color, { layer: String(i), prop: 'color' }));
+    fs.append(row);
+  });
+  return value.layers.length;
+}
+
+function renderField(key, def, view, handlers) {
+  const fs = el('fieldset', 'tp-typed');
+  fs.dataset.key = key;
+  fs.append(el('legend', '', surfaceLabel(key)));
+  const value = view.draft?.[key] ?? null;
+  const kind = def.type;
+
+  // Onizleme: CSS yalniz sunucu raporundan gelir (istemci CSS uretmez).
+  const preview = el('div', 'tp-surface-preview', 'Örnek metin');
+  preview.dataset.preview = key;
+  const css = view.report?.typed?.[key]?.css;
+  if (css && value) {
+    if (kind === 'gradient') preview.style.backgroundImage = css;
+    else { preview.style.backgroundColor = '#ffffff'; preview.style.boxShadow = css; }
+  }
+  preview.style.color = view.colors?.[def.text_on?.[0]] ?? '#1f2a3a';
+  fs.append(preview);
+
+  if (!value) {
+    fs.append(el('p', 'muted tp-typed-note', 'Bu alan için özel değer yok; temel değer kullanılıyor.'));
+    fs.append(button('Düzenle', 'edit', () => handlers.onTyped(key, defaultTyped(kind)), 'secondary'));
+    return fs;
+  }
+
+  const editor = el('div', 'tp-typed-editor');
+  let count;
+  if (kind === 'gradient') count = renderGradientEditor(editor, value);
+  else count = renderShadowEditor(editor, value);
+  fs.append(editor);
+
+  // Ekleme ve silme sinirlari: durak 2-4, katman 1-3.
+  const [min, max] = kind === 'gradient' ? SURFACE_LIMITS.stops : SURFACE_LIMITS.layers;
+  const actions = el('div', 'tp-bar');
+  const add = button(kind === 'gradient' ? 'Durak ekle' : 'Katman ekle', 'plus', () => {
+    const next = structuredClone(value);
+    if (kind === 'gradient') {
+      const n = next.stops.length; const before = next.stops[n - 2];
+      next.stops.splice(n - 1, 0, { color: before.color, position: Math.round((before.position + 100) / 2) });
+    } else next.layers.push(structuredClone(next.layers[next.layers.length - 1]));
+    handlers.onTyped(key, next);
+  }, 'secondary');
+  add.disabled = count >= max;
+  const remove = button(kind === 'gradient' ? 'Son durağı sil' : 'Son katmanı sil', 'trash', () => {
+    const next = structuredClone(value);
+    if (kind === 'gradient') next.stops.pop(); else next.layers.pop();
+    handlers.onTyped(key, next);
+  }, 'secondary');
+  remove.disabled = count <= min;
+  actions.append(add, remove, button('Fabrika değerine dön', 'reset', () => handlers.onTypedReset(key), 'secondary'));
+  fs.append(actions);
+
+  // Degisiklik olayi: tek alan okunur, tum deger yeniden kurulur ve handler'a gider.
+  fs.addEventListener('change', (e) => {
+    const t = e.target;
+    const next = structuredClone(value);
+    if (kind === 'gradient') {
+      if (t.dataset.field === 'angle') next.angle = Number(t.value);
+      else if (t.dataset.stop !== undefined) next.stops[Number(t.dataset.stop)][t.dataset.prop] = t.dataset.prop === 'position' ? Number(t.value) : t.value;
+      else return;
+    } else {
+      const L = next.layers[Number(t.dataset.layer)];
+      if (!L || t.dataset.prop === undefined) return;
+      L[t.dataset.prop] = t.dataset.prop === 'color' ? t.value : Number(t.value);
+    }
+    handlers.onTyped(key, next);
+  });
+  return fs;
+}
+
+export function renderSurface(root, view, handlers) {
+  const section = el('section', 'tp-group tp-surface');
+  section.dataset.group = 'surface';
+  section.setAttribute('aria-labelledby', 'tp-surface-h');
+  const h = el('h3', '', 'Degrade ve gölge');
+  h.id = 'tp-surface-h';
+  section.append(h);
+
+  if (view.loading) {
+    const p = el('p', 'muted', 'Yükleniyor…');
+    p.setAttribute('role', 'status');
+    p.setAttribute('aria-busy', 'true');
+    section.append(p);
+  } else if (!Object.keys(view.typedFields ?? {}).length) {
+    section.append(el('p', 'muted', 'Bu kapsam için degrade veya gölge alanı yok.'));
+  } else {
+    for (const [key, def] of Object.entries(view.typedFields)) section.append(renderField(key, def, view, handlers));
+    const bar = el('div', 'tp-bar');
+    bar.append(
+      button('Önizle', 'eye', () => handlers.onPreview(), 'secondary'),
+      button('Kaydet', 'save', () => handlers.onSave(), 'primary'),
+      button('Vazgeç', 'x', () => handlers.onRevert(), 'secondary'),
+      button('Fabrika değerine dön', 'reset', () => handlers.onTypedResetAll(), 'secondary'));
+    section.append(bar);
+    const rows = typedRows(view.report);
+    if (rows.length) {
+      const list = el('ul', 'tp-report');
+      list.setAttribute('aria-label', 'Degrade kontrast raporu');
+      for (const r of rows) {
+        const li = el('li', r.pass ? 'tp-good' : 'tp-bad');
+        li.append(icon(r.pass ? 'check' : 'warn'), document.createTextNode(`${surfaceLabel(r.key)}: kontrast ${formatRatio(r.ratio)} ${r.pass ? 'geçti' : 'geçmedi (en az 4,5:1)'}`));
+        list.append(li);
+      }
+      section.append(list);
+    }
+  }
+  root.append(section);
 }

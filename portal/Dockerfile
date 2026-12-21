@@ -4,14 +4,14 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WORKDIR /app
 COPY portal/requirements.txt .
 RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt && pip check && pip freeze > /app/dependencies.lock
-COPY --chmod=644 portal/app.py portal/aidx_icons.py portal/portal_backend.py portal/security.py portal/envconfig.py portal/wsgi_secure.py portal/people_mount.py portal/mfa_policy.py portal/page_paths.py portal/studio_identity.py portal/catalog.json portal/catalog.txt portal/portal.html portal/portal.css portal/portal.js portal/admin_backend.py portal/admin.html portal/admin.css portal/admin.js portal/index.html portal/ui.css portal/v10.css portal/aidexa-logo.png portal/favicon.png portal/favicon.ico portal/apple-touch-icon.png /app/
+COPY --chmod=644 portal/app.py portal/aidx_icons.py portal/portal_backend.py portal/security.py portal/envconfig.py portal/wsgi_secure.py portal/people_mount.py portal/mfa_policy.py portal/page_paths.py portal/studio_identity.py portal/catalog.json portal/catalog.txt portal/portal.html portal/portal.css portal/portal.js portal/studio-shell.js portal/admin_backend.py portal/admin.html portal/admin.css portal/admin.js portal/index.html portal/ui.css portal/v10.css portal/aidexa-logo.png portal/favicon.png portal/favicon.ico portal/apple-touch-icon.png /app/
 COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
 # DS-07 (EXA-64): sunucu tema dogrulamasi tek kaynaktan okur (izinli alanlar/kontrast ciftleri ve fabrika degerleri); yalniz okuma.
 # Klasor izni 755 (x biti olmadan icerik okunamaz); dosyalar 644. Once klasor acilir, sonra dosyalar kopyalanir.
 RUN install -d -m 755 /app/shared/design-system
-COPY --chmod=644 shared/design-system/theme-color-validator.mjs shared/design-system/factory-tokens.json /app/shared/design-system/
+COPY --chmod=644 shared/design-system/theme-color-validator.mjs shared/design-system/factory-tokens.json shared/design-system/surface-rules.json /app/shared/design-system/
 # A-33: calisan surum (Yenilikler guncelleme bildirimi). Derleme argumani verilirse o (orn. commit sha7); verilmezse
 # derlenen dosyalardan turetilen 'yapi-<7 hane>' parmak izi yazilir. Calisma aninda AIDEXA_APP_VERSION ortam degiskeni oncelikli.
 ARG AIDEXA_VERSION=

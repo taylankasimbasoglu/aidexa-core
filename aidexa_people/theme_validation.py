@@ -145,13 +145,99 @@ def _focus_checks(focus, backgrounds, as_text=False):
     return out
 
 
-def validate_candidate(factory, scope, overrides, rules, focus='enforce', focus_rules=None):
+SURFACE_RULES_FILE = DS_DIR / 'surface-rules.json'
+_SURFACE_KEYS = {'gradient': {'kind', 'angle', 'stops'}, 'shadow': {'layers'}}
+_STOP_KEYS = {'color', 'position'}
+_LAYER_KEYS = {'x', 'y', 'blur', 'spread', 'color', 'opacity'}
+
+
+def _check_surface(data, rules):
+    """Tipli yuzey sozlesmesinin bicimi; bozuksa fail closed. Tipli alan, renk tek kaynagindaki bir alanla cakisamaz."""
+    if not isinstance(data, dict) or data.get('schema_version') != 1: raise ThemeRulesUnavailable('Yuzey kurallari surumu')
+    for kind in ('gradient', 'shadow'):
+        if not isinstance(data.get(kind), dict): raise ThemeRulesUnavailable('Yuzey kurali bicimi')
+    fields = data.get('fields')
+    if not isinstance(fields, dict) or not fields: raise ThemeRulesUnavailable('Yuzey alanlari bos')
+    for scope, keys in fields.items():
+        if scope not in rules or not isinstance(keys, dict): raise ThemeRulesUnavailable('Yuzey alani kapsami')
+        for key, f in keys.items():
+            if key in rules[scope]['editable'] or not isinstance(f, dict) or f.get('type') not in ('gradient', 'shadow'):
+                raise ThemeRulesUnavailable('Yuzey alani bicimi')
+            if f['type'] == 'gradient':
+                txt = f.get('text_on')
+                if not isinstance(txt, list) or not txt or any(t not in rules[scope]['editable'] for t in txt): raise ThemeRulesUnavailable('Gradyan metin alani')
+    return data
+
+
+def load_surface_rules(path=None, rules=None):
+    """Tipli yuzey sozlesmesi (degrade ve golge). Okunamaz veya bicimi bozuksa ThemeRulesUnavailable (fail closed)."""
+    base = rules if rules is not None else load_rules()
+    try: data = json.loads(Path(path or SURFACE_RULES_FILE).read_text(encoding='utf-8'))
+    except (OSError, UnicodeDecodeError, ValueError): raise ThemeRulesUnavailable('Yuzey kurallari okunamadi') from None
+    return _check_surface(data, base)
+
+
+def typed_fields_for(scope, surface):
+    """Kapsam icin tipli alanlar: {anahtar: {'type', 'text_on'}}; yoksa bos."""
+    return dict((surface or {}).get('fields', {}).get(scope, {}))
+
+
+def _int_in(v, lo, hi): return type(v) is int and lo <= v <= hi
+
+
+def validate_surface_value(kind, value, bounds):
+    """Tipli degeri dogrular ve normallestirir: (normal, None) veya (None, kod). Kabul: yalniz tanimli anahtarlar ve sinirlar."""
+    bad = (None, 'INVALID_GRADIENT' if kind == 'gradient' else 'INVALID_SHADOW')
+    if kind == 'gradient':
+        if not isinstance(value, dict) or set(value) != _SURFACE_KEYS['gradient'] or value['kind'] != 'linear': return bad
+        g = bounds['gradient']
+        if not _int_in(value['angle'], *g['angle_deg']): return bad
+        stops = value['stops']
+        if not isinstance(stops, list) or not (g['stops'][0] <= len(stops) <= g['stops'][1]): return bad
+        out = []
+        for st in stops:
+            if not isinstance(st, dict) or set(st) != _STOP_KEYS: return bad
+            c = opaque_hex(st['color'])
+            if c is None or not _int_in(st['position'], *g['position_pct']): return bad
+            out.append({'color': c, 'position': st['position']})
+        pos = [x['position'] for x in out]
+        if pos[0] != 0 or pos[-1] != 100 or any(a >= b for a, b in zip(pos, pos[1:])): return bad
+        return {'kind': 'linear', 'angle': value['angle'], 'stops': out}, None
+    sh = bounds['shadow']
+    if not isinstance(value, dict) or set(value) != {'layers'}: return bad
+    layers = value['layers']
+    if not isinstance(layers, list) or not (sh['layers'][0] <= len(layers) <= sh['layers'][1]): return bad
+    out = []
+    for L in layers:
+        if not isinstance(L, dict) or set(L) != _LAYER_KEYS: return bad
+        c = opaque_hex(L['color'])
+        if c is None or not _int_in(L['x'], *sh['offset_px']) or not _int_in(L['y'], *sh['offset_px']) or not _int_in(L['blur'], *sh['blur_px'])\
+           or not _int_in(L['spread'], *sh['spread_px']) or not _int_in(L['opacity'], *sh['opacity_pct']): return bad
+        out.append({'x': L['x'], 'y': L['y'], 'blur': L['blur'], 'spread': L['spread'], 'color': c, 'opacity': L['opacity']})
+    return {'layers': out}, None
+
+
+def render_surface_css(kind, v):
+    """Yalniz dogrulanmis tipli degerden CSS uretir (sunucu tarafli tek kaynak; istemci CSS'i kendisi yazmaz)."""
+    if kind == 'gradient':
+        return 'linear-gradient(%ddeg,%s)' % (v['angle'], ','.join('%s %d%%' % (st['color'], st['position']) for st in v['stops']))
+    parts = []
+    for L in v['layers']:
+        r, g, b = (int(L['color'][i:i + 2], 16) for i in (1, 3, 5))
+        alpha = ('%.2f' % (L['opacity'] / 100)).rstrip('0').rstrip('.') or '0'
+        parts.append('%dpx %dpx %dpx %dpx rgba(%d,%d,%d,%s)' % (L['x'], L['y'], L['blur'], L['spread'], r, g, b, alpha))
+    return ','.join(parts)
+
+
+def validate_candidate(factory, scope, overrides, rules, focus='enforce', focus_rules=None, surface=None):
     """JS validateCandidate (KAR-018 + EXA-59 odak denetimi) birebir karsiligi. Odak denetimi her zaman calisir: varsayilan
     'enforce' (LOW_FOCUS_CONTRAST hata, ok=False -> yayin engeli); yalniz focus='report' ise engellemez. Baska deger enforce sayilir."""
     if not isinstance(scope, str) or scope not in rules: return _fail('UNKNOWN_SCOPE')
     if not isinstance(overrides, dict): return _fail('INVALID_OVERRIDES')
     r = rules[scope]; keys = own_keys(overrides)
-    if len(keys) > len(r['editable']): return _fail('TOO_MANY_OVERRIDES')
+    surf = surface if surface is not None else load_surface_rules(rules=rules)
+    typed_fields = typed_fields_for(scope, surf)
+    if len(keys) > len(r['editable']) + len(typed_fields): return _fail('TOO_MANY_OVERRIDES')
     colors = {}
     scopes = factory.get('scopes') if isinstance(factory, dict) else None
     for key in r['editable']:
@@ -160,7 +246,14 @@ def validate_candidate(factory, scope, overrides, rules, focus='enforce', focus_
         value = opaque_hex(entry.get('value') if isinstance(entry, dict) else None, True)
         if value is None: return _fail('INVALID_FACTORY_TOKEN')
         colors[key] = value
+    typed = {}
     for key in keys:
+        if isinstance(key, str) and key in typed_fields:
+            f = typed_fields[key]
+            norm, code = validate_surface_value(f['type'], overrides[key], surf)
+            if code: return _fail(code)
+            typed[key] = norm
+            continue
         if not isinstance(key, str) or key not in r['editable']: return _fail('TOKEN_NOT_EDITABLE')
         value = opaque_hex(overrides[key])
         if value is None: return _fail('INVALID_COLOR')
@@ -179,6 +272,19 @@ def validate_candidate(factory, scope, overrides, rules, focus='enforce', focus_
         focus_checks = _focus_checks(f, [resolve(b) for b in fr['backgrounds']]) + _focus_checks(f, [resolve(b) for b in fr['textOn']], True)
         if focus != 'report':
             errors += [{'code': 'LOW_FOCUS_CONTRAST', 'foreground': c['foreground'], 'background': c['background'], 'usage': c['usage'], 'required': c['required'], 'ratio': c['ratio']} for c in focus_checks if not c['pass']]
+    if typed:
+        typed_checks = []
+        for key, norm in typed.items():
+            f = typed_fields[key]
+            if f['type'] != 'gradient': continue
+            for tk in f['text_on']:
+                for st in norm['stops']:
+                    ratio = contrast_ratio(colors[tk], st['color'])
+                    typed_checks.append({'key': key, 'foreground': tk, 'background': st['color'], 'ratio': to_fixed4(ratio), 'pass': ratio >= CONTRAST_MINIMUM, 'meetsTarget': ratio >= CONTRAST_TARGET})
+        errors += [{'code': 'LOW_CONTRAST', 'key': c['key'], 'foreground': c['foreground'], 'background': c['background']} for c in typed_checks if not c['pass']]
+        warnings += [{'code': 'BELOW_TARGET', 'key': c['key'], 'foreground': c['foreground'], 'background': c['background'], 'ratio': c['ratio']} for c in typed_checks if c['pass'] and not c['meetsTarget']]
+        out_typed = {k: {'value': v, 'css': render_surface_css(typed_fields[k]['type'], v)} for k, v in typed.items()}
+        return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'warnings': warnings, 'colors': dict(colors), 'checks': checks, 'focusChecks': focus_checks, 'typed': out_typed, 'typedChecks': typed_checks}
     return {'ok': not errors, 'eligibleForPublish': False, 'errors': errors, 'warnings': warnings, 'colors': dict(colors), 'checks': checks, 'focusChecks': focus_checks}
 
 

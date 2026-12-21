@@ -226,3 +226,86 @@ test('logo API client: rollback to factory posts the factory target', async () =
   }
   assert.deepEqual(body, { activeVersion: 7, to: 'factory' });
 });
+
+// DS-07 / EXA-64: tipli degrade ve golge alanlari (istemci on denetimi; sunucu tek yetkili).
+import { defaultTyped, typedProblem, setTyped, resetTyped, resetAllTyped, attachTyped, typedRows, SURFACE_LIMITS, publishBlockers as pb2 } from './theme-panel.mjs';
+
+const typedFields = { v10: { 'panel-shadow': { type: 'shadow' } }, 'portal-blue': { 'card-bg': { type: 'gradient', text_on: ['text', 'text-muted'] }, 'panel-shadow': { type: 'shadow' } } };
+const grad = (stops = [{ color: '#ffffff', position: 0 }, { color: '#e7f2ff', position: 100 }], angle = 145) => ({ kind: 'linear', angle, stops });
+const shadow = (over = {}) => ({ layers: [{ x: 0, y: 7, blur: 13, spread: 0, color: '#183f74', opacity: 25, ...over }] });
+
+test('defaultTyped produces values that pass the client check', () => {
+  assert.equal(typedProblem('gradient', defaultTyped('gradient')), null);
+  assert.equal(typedProblem('shadow', defaultTyped('shadow')), null);
+  assert.equal(defaultTyped('other'), null);
+});
+
+test('typedProblem rejects gradients outside the contract', () => {
+  const bad = [
+    { kind: 'radial', angle: 0, stops: grad().stops },
+    grad(undefined, 361), grad(undefined, 1.5),
+    grad([{ color: '#ffffff', position: 0 }]),
+    grad([{ color: '#ffffff', position: 0 }, { color: '#000000', position: 50 }, { color: '#111111', position: 40 }, { color: '#222222', position: 100 }]),
+    grad([{ color: '#ffffff', position: 10 }, { color: '#000000', position: 100 }]),
+    grad([{ color: 'red', position: 0 }, { color: '#000000', position: 100 }]),
+    'linear-gradient(red,blue)',
+  ];
+  for (const v of bad) assert.equal(typedProblem('gradient', v), 'INVALID_GRADIENT', JSON.stringify(v));
+  assert.equal(SURFACE_LIMITS.stops[1], 4);
+});
+
+test('typedProblem rejects shadows outside the contract', () => {
+  assert.equal(typedProblem('shadow', { layers: [] }), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', shadow({ x: 41 })), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', shadow({ blur: 81 })), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', shadow({ spread: -21 })), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', shadow({ opacity: 101 })), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', shadow({ y: 1.5 })), 'INVALID_SHADOW');
+  assert.equal(typedProblem('shadow', { layers: [shadow().layers[0], shadow().layers[0], shadow().layers[0], shadow().layers[0]] }), 'INVALID_SHADOW');
+});
+
+test('setTyped stores a copy and leaves the draft untouched on error', () => {
+  const draft = { 'portal-blue': {} };
+  const value = grad();
+  const ok = setTyped(draft, typedFields, 'portal-blue', 'card-bg', value);
+  assert.equal(ok.error, null);
+  value.angle = 10; // kopya: taslak dis degisiklikten etkilenmez
+  assert.equal(ok.draft['portal-blue']['card-bg'].angle, 145);
+  const bad = setTyped(draft, typedFields, 'portal-blue', 'card-bg', grad(undefined, 400));
+  assert.equal(bad.error, 'INVALID_GRADIENT');
+  assert.equal(bad.draft, draft);
+});
+
+test('setTyped rejects fields outside the scope', () => {
+  assert.equal(setTyped({ v10: {} }, typedFields, 'v10', 'card-bg', grad()).error, 'UNKNOWN_FIELD');
+});
+
+test('reset removes the override so it is not sent to the server', () => {
+  const d = setTyped({ 'portal-blue': { text: '#101820' } }, typedFields, 'portal-blue', 'panel-shadow', shadow()).draft;
+  const r = resetTyped(d, 'portal-blue', 'panel-shadow');
+  assert.deepEqual(r['portal-blue'], { text: '#101820' });
+  assert.deepEqual(resetAllTyped(d, typedFields, 'portal-blue'), { 'portal-blue': { text: '#101820' } });
+});
+
+test('attachTyped restores saved typed values and skips invalid ones', () => {
+  const d = attachTyped({ 'portal-blue': { text: '#101820' } }, typedFields, 'portal-blue', { 'card-bg': grad(), 'panel-shadow': { layers: [] } });
+  assert.deepEqual(d['portal-blue'], { text: '#101820', 'card-bg': grad() });
+});
+
+test('publishBlockers does not flag typed objects as invalid hex', () => {
+  const draft = { 'portal-blue': { text: '#101820', 'card-bg': grad() } };
+  const report = { ok: true, errors: [] };
+  assert.deepEqual(pb2(draft, report), []);
+  assert.deepEqual(pb2({ 'portal-blue': { text: 'red' } }, report), [{ code: 'INVALID_HEX', scope: 'portal-blue', key: 'text' }]);
+});
+
+test('typedRows maps server typed contrast checks', () => {
+  const rows = typedRows({ typedChecks: [{ key: 'card-bg', foreground: 'text', background: '#ffffff', ratio: 21, pass: true, meetsTarget: true }] });
+  assert.deepEqual(rows, [{ key: 'card-bg', foreground: 'text', background: '#ffffff', ratio: 21, pass: true }]);
+  assert.deepEqual(typedRows(null), []);
+});
+
+test('publishBlockers: taslak yoksa (yukleme hatasi) cokmez, kilitli kalir', () => {
+  assert.doesNotThrow(() => publishBlockers(null, null));
+  assert.ok(publishBlockers(null, null).some((b) => b.code === 'NOT_CHECKED'));
+});

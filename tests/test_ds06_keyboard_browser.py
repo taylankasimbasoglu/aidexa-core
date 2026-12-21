@@ -23,10 +23,12 @@ def run():
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=None, args=['--no-sandbox'])
         try:
-            page = browser.new_page(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+            # Yollar baglam duzeyinde: Enter ile acilan modul sekmesi de sentetik fixture'dan yuklenir.
+            bctx = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+            bctx.route(fx.BASE + '/**', fx.make_handler(ctx, []))
+            page = bctx.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
-            page.route(fx.BASE + '/**', fx.make_handler(ctx, []))
             page.goto(fx.BASE + '/panel')
             page.wait_for_selector('.groupbutton[data-group]')
 
@@ -40,10 +42,23 @@ def run():
             record('odak-halkasi', 'PASS' if ok else 'FAIL', f'outline={ring[0]} shadow={ring[1][:40]}')
 
             # 2) Enter ile flyout açılır (aria-expanded true), ok aşağı ile flyout içine odak gider.
-            page.keyboard.press('Enter')
+            # EXA-61 karar cd52fe0f: Enter ana modul sayfasini acar (yeni sekme); flyout ok tusu ile acilir.
+            want = '/' + (fx.CATALOG[0].get('path') or fx.CATALOG[0]['id'])
+            with page.context.expect_page() as popup_info:
+                page.keyboard.press('Enter')
+            popup = popup_info.value
+            try:
+                popup.wait_for_url('**' + want, timeout=3000)
+                popup_ok = True
+            except Exception:
+                popup_ok = popup.url.endswith(want)
+            record('enter-modul-sayfasi', 'PASS' if popup_ok else 'FAIL', popup.url)
+            page.bring_to_front()
+            page.focus(gb)
+            page.keyboard.press('ArrowRight')
             page.wait_for_timeout(150)
             flyout_open = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
-            record('enter-flyout-acar', 'PASS' if flyout_open == 'true' else 'FAIL', f'aria-expanded={flyout_open}')
+            record('sag-ok-flyout-acar', 'PASS' if flyout_open == 'true' else 'FAIL', f'aria-expanded={flyout_open}')
 
             page.keyboard.press('ArrowDown')
             inside = page.evaluate("()=>!!document.activeElement.closest('#moduleFlyout')")

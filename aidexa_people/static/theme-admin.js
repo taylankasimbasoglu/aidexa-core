@@ -1,9 +1,9 @@
 // DS-07 / EXA-64: Tema ve renk yonetimi sayfasi. Mantik theme-panel.mjs ve theme-panel-api.mjs'tedir.
-import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal, renderLogo, readLogoFile, previousLogo } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, render, personalOptions, renderPersonal, renderLogo, readLogoFile, previousLogo, renderSurface, setTyped, resetTyped, resetAllTyped, attachTyped, surfaceMessage } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const root = document.getElementById('tp-root');
-const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '', logo: null, logoState: null };
+const state = { my: null, myEnabled: false, csrf: null, factory: null, scopes: null, active: {}, items: [], scope: null, draft: null, draftRev: null, serverReport: null, notice: '', logo: null, logoState: null, typed: {}, loading: false };
 let previewTimer = null;
 
 const flat = () => diffOverrides(state.draft, state.factory)[state.scope] ?? {};
@@ -14,6 +14,13 @@ function draw() {
     custom: !!state.logoState?.active?.revision_id,
     hasPrevious: !!previousLogo(state.logoState),
   });
+  renderSurface(root, {
+    typedFields: state.typed?.[state.scope] ?? {},
+    draft: state.draft?.[state.scope] ?? {},
+    report: state.serverReport,
+    colors: state.serverReport?.colors,
+    loading: state.loading,
+  }, handlers.surface);
   if (state.myEnabled) renderPersonal(root, { scope: state.scope, ...personalOptions(state.my, state.scope) }, handlers.onPersonal);
 }
 
@@ -28,14 +35,24 @@ function fail(e) {
     root.append(p);
     return;
   }
+  // Yetkisiz (403) ve diger hatalar: kullaniciya tek, net bir mesaj.
+  if (e.status === 403) return say('Bu işlem için yetkiniz yok.');
   say(e.message || 'İşlem tamamlanmadı.');
 }
 
 // Sunucudan okunan durumdan taslagi ve kapsami yeniden kurar.
+// Yukleme bayragi onizlemeden once kapanir ki bolum 'yukleniyor' durumunda kalmasin.
 async function load() {
+  state.loading = true;
+  try { await loadData(); } finally { state.loading = false; }
+  await refreshPreview();
+}
+
+async function loadData() {
   const data = await api.loadTheme();
   state.factory = data.catalog.factory.color;
   state.scopes = data.catalog.editable.color;
+  state.typed = data.catalog.surface ?? {};
   state.active = Object.fromEntries(data.active.filter((a) => a.area === 'color').map((a) => [a.scope, a]));
   state.items = data.items;
   state.logoState = await api.loadLogo();
@@ -46,7 +63,7 @@ async function load() {
   const baseId = state.draftRev ? null : state.active[state.scope]?.revision_id;
   const base = state.draftRev ?? data.items.find((i) => i.id === baseId) ?? {};
   state.draft = createDraft(state.factory, { [state.scope]: state.scopes[state.scope] }, { [state.scope]: base.overrides ?? {} });
-  await refreshPreview();
+  state.draft = attachTyped(state.draft, state.typed, state.scope, base.overrides ?? {});
 }
 
 async function refreshPreview() {
@@ -104,6 +121,30 @@ const handlers = {
     await load().catch(fail);
     draw();
   },
+  // DS-07: degrade ve golge. Taslak degisir, sunucu onizlemesi yenilenir; kayit ayri adimdir.
+  onTyped(key, value) {
+    const r = setTyped(state.draft, state.typed, state.scope, key, value);
+    if (r.error) return say(surfaceMessage(r.error));
+    state.draft = r.draft;
+    state.notice = '';
+    draw();
+    schedulePreview();
+  },
+  onTypedReset(key) {
+    state.draft = resetTyped(state.draft, state.scope, key);
+    state.notice = '';
+    draw();
+    schedulePreview();
+  },
+  onTypedResetAll() {
+    state.draft = resetAllTyped(state.draft, state.typed, state.scope);
+    state.notice = '';
+    draw();
+    schedulePreview();
+  },
+  onPreview() { return refreshPreview(); },
+  // Vazgec: taslak sunucudaki son kayitli haline doner.
+  onRevert() { return reloadAndDraw('Değişiklikler geri alındı.'); },
   onColor(scope, key, value) {
     const r = setColor(state.draft, scope, key, value);
     if (r.error) return say(r.error === 'INVALID_HEX' ? 'Geçersiz HEX: #RRGGBB biçimi kullanın.' : 'Bilinmeyen alan.');
@@ -180,6 +221,15 @@ const handlers = {
 for (const [name, fn] of Object.entries(handlers)) {
   handlers[name] = (...args) => Promise.resolve().then(() => fn(...args)).catch(fail);
 }
+// Degrade/golge bolumunun eylemleri: kaydet ve vazgec mevcut eylemleri kullanir.
+handlers.surface = {
+  onTyped: handlers.onTyped,
+  onTypedReset: handlers.onTypedReset,
+  onTypedResetAll: handlers.onTypedResetAll,
+  onPreview: handlers.onPreview,
+  onSave: handlers.onSave,
+  onRevert: handlers.onRevert,
+};
 
 api.csrfToken()
   .then((t) => { state.csrf = t; return load(); })

@@ -22,13 +22,13 @@
 - Kod, CSS veya HTML değişikliği. Bu belge yalnız tanım içerir.
 - Canlı sunucu, tarayıcı ve Linear işlemleri.
 
-**Kaynak öncelik sırası:** Kullanıcının bu konudaki açık kararı, sonra KAR-007 (Linear'daki CURRENT kopyası, `docs/governance/CURRENT/idexa-design-system.md`), sonra `central-tokens.json`, sonra KAR-018 kaynakları (`typography-menu-policy.json`, `module-color-roles.json`).
+**Kaynak öncelik sırası:** Kullanıcının bu konudaki açık kararı, sonra KAR-007 (Linear: "IDEXA Design System — CURRENT"), sonra `central-tokens.json`, sonra KAR-018 kaynakları (`typography-menu-policy.json`, `module-color-roles.json`).
 
 ---
 
 ## 2. Korunan öğeler
 
-Kaynak: `PROTECTED-UI.md` ve `docs/governance/CURRENT/idexa-design-system.md` bölüm 2.
+Kaynak: `PROTECTED-UI.md` ve Linear "IDEXA Design System — CURRENT" bölüm 2.
 
 | Öğe | Korunan kaynak |
 | -- | -- |
@@ -169,7 +169,7 @@ Her kalem için karar gerekip gerekmediği belirtilmiştir. Bu bölüm, kullanı
 
 | Referans | Kaynak | Bu belgedeki kullanım |
 | -- | -- | -- |
-| KAR-007 K1 | `docs/governance/CURRENT/idexa-design-system.md` (güncel `e6e8e51` sürümü) | Kapsam: "A-14 kapsamındaki tüm renkler" (18.12.2026). Bölüm 3 renk listesi yalnız V10'dur |
+| KAR-007 K1 | Linear "IDEXA Design System — CURRENT" (depodaki eski kopya `e6e8e51` sürümüydü) | Kapsam: "A-14 kapsamındaki tüm renkler" (18.12.2026). Bölüm 3 renk listesi yalnız V10'dur |
 | KAR-007 K2 | Aynı dosya | AA 4,5:1 zorunlu, kurum hedefi 7:1, odak 3:1, büyük metin 3:1 (bölüm 4) |
 | KAR-007 madde 3 | Aynı dosya | Bölüm A renk değerleri (`#44546A`, `#34475D`, `#3C6DA8`) |
 | KAR-007 madde 4 | Aynı dosya | Dokunulmayacak alanlar (bölüm 5) |

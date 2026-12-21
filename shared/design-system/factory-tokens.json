@@ -42,7 +42,7 @@
         "occurrence": 1
       },
       "text-muted": {
-        "value": "#647184",
+        "value": "#44546a",
         "source": "portal/v10.css",
         "selector": ":root",
         "property": "--sub",

@@ -4,7 +4,7 @@
   --card: var(--aidx-surface, #fff);
   --line: var(--aidx-border, #dfe5ec);
   --text: var(--aidx-text, #243348);
-  --sub: var(--aidx-text-muted, #647184);
+  --sub: var(--aidx-text-muted, #44546a);
   --blue: var(--aidx-accent, #3c6da8);
   --light: var(--aidx-accent-subtle, #e7eff9);
   --nav: var(--aidx-sidebar-width, 248px);

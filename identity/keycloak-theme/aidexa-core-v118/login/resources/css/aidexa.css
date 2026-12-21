@@ -117,3 +117,21 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;inset:auto 
 
 /* v117 (B — Dengeli): gri yardımcı metin ve dil seçici, nötr token --muted ile 4,5:1 üstü. */
 .login-pf-page :is(.pf-v5-c-form__helper-text,.pf-c-form__helper-text,#kc-form-options label,#kc-form-options .pf-v5-c-check__label,#kc-locale-wrapper,#kc-locale-dropdown a,#kc-locale-dropdown span){color:var(--muted)!important;}
+
+/* v118 (EXA-72, karar 2b21e341): iki metnin kontrastı.
+   Canlıda (v117) bu iki metin Keycloak taban temasından #72767b olarak hesaplanıyordu
+   (en koyu zeminde 4,07:1 ve 3,80:1). Kimlik (#kc-form-wrapper / #aidexa-support) içeren
+   seçici taban tema kurallarını !important kullanmadan ezer; PatternFly renk değişkenleri
+   de yerelde ayarlanır. Renk #4f5a66: #e6f4f9 üzerinde 6,25:1, #d3eff6 üzerinde 5,84:1. */
+.login-pf-page .card-pf p.aidexa-subtitle,
+.login-pf-page #kc-form-wrapper p.aidexa-subtitle {
+  --pf-global--Color--100:#4f5a66;--pf-global--Color--200:#4f5a66;
+  --pf-v5-global--Color--100:#4f5a66;--pf-v5-global--Color--200:#4f5a66;
+  color:#4f5a66;
+}
+.login-pf-page .aidexa-support p,
+.login-pf-page #aidexa-support p {
+  --pf-global--Color--100:#4f5a66;--pf-global--Color--200:#4f5a66;
+  --pf-v5-global--Color--100:#4f5a66;--pf-v5-global--Color--200:#4f5a66;
+  color:#4f5a66;
+}

@@ -186,7 +186,7 @@ async function renderSessions(){
  async function list(){const q=qs();q.set('page',sessPage);const d=await api('/admin/training-sessions?'+q);out.replaceChildren();
   table(out,['Referans','Eğitim','Tarih','Süre (saat)','Eğitmen','Katıldı','Kısmen','Katılmadı','İşlem'],d.items.map(s=>[s.ref,s.training_name+' ('+s.group_name+')',s.started===s.ended?s.started:s.started+' – '+s.ended,num(s.hours),s.trainer,s.attended,s.partial,s.absent,
    btn('Düzenle',async()=>{page='entry';S=null;mark();await renderEntry(s.id)})]),{empty:'Bu süzgece uyan oturum yok.'});
-  const pg=el('div',null,{class:'pager'});const prev=btn('Önceki',async()=>{sessPage--;await list()}),next=btn('Sonraki',async()=>{sessPage++;await list()});prev.disabled=sessPage<=1;next.disabled=!d.hasMore;pg.append(prev,el('span','Sayfa '+sessPage),next);out.append(pg)}
+  out.append(AidexaUI.pager({page:sessPage,hasMore:d.hasMore,onChange:async p=>{sessPage=p;await list()}}))}
  f.onsubmit=async ev=>{ev.preventDefault();read();sessPage=1;report=null;repOut.replaceChildren();try{await list();tell('')}catch(e){tell(e.message,true)}};
  // --- rapor ---
  rep.append(el('p','Seçili süzgece göre: kim hangi eğitime katıldı, kişi ve birim başına toplam saat (yalnız katıldı/kısmen katıldı sayılır). Süzgeci yukarıda belirleyip “Önizle”ye basın.',{class:'muted'}));

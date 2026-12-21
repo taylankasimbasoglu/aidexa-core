@@ -218,7 +218,11 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def theme_approve_removed(ident): return jsonify(error='Bu uç kaldırıldı: tema tek adımda yayınlanır (onay yok)'),410
     # DS-07 logo (2dd514c2, 8db1b6ad): yalniz portal-admin + taze MFA; yukleme govdesi base64 PNG (en fazla ~3 MB metin).
     def logo_state(): actor(True); return logo.admin_state()
-    def logo_upload(): return logo.upload(actor(True),body(limit=ENCODED_LIMIT+4096))
+    # EXA-64 acil duzeltme: portal genel sinir 16 KB (portal/app.py); yalniz bu ucta istek sinirini logo boyutuna ayarla.
+    # Flask get_json'dan once uygulanmali; yoksa 2 MB PNG 413 alir. Diger uclar 16 KB'da kalir.
+    def logo_upload():
+        request.max_content_length=ENCODED_LIMIT+4096
+        return logo.upload(actor(True),body(limit=ENCODED_LIMIT+4096))
     def logo_publish(ident): return logo.publish(actor(True),ident,body())
     def logo_rollback(): return logo.rollback(actor(True),body())
     def notes_list(): return logo.notifications(actor(True))

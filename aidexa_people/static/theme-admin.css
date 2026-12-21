@@ -2,6 +2,8 @@
 body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;margin:0;padding:24px;background:#f0f5fc;color:#1f2a3a}
 #tp-root{max-width:920px;margin:0 auto}
 .tp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.tp-hints{margin:-4px 0 12px}
+.tp-hint{margin:0;font-size:13px}
 .tp-status{margin:0;display:flex;gap:6px;align-items:center}
 .tp-good{color:#1d6b3a}.tp-bad{color:#9b1c1c}
 .ui-btn:active:not(:disabled){filter:brightness(.92)}

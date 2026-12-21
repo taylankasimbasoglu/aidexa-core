@@ -23,6 +23,7 @@ const ICONS={
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  chevronLeft:'<path d="m15 5-7 7 7 7"/>',
  chevronRight:'<path d="m9 5 7 7-7 7"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'
 };
 function icon(name){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ui-ico');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=ICONS[name]||'';return s}
@@ -100,7 +101,7 @@ function addHelp(label){
 /* "?" düğmesi + açılır pencere (A-28). addHelp ve DS-03 field() ortak kullanır. */
 function helpButton(head,control,info,required,name,id,host){
  const btn=document.createElement('button');
- btn.type='button';btn.className='fh-btn';btn.textContent='?';btn.setAttribute('aria-label',name+' hakkında yardım');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id);
+ btn.type='button';btn.className='fh-btn';btn.append(icon('help'));btn.setAttribute('aria-label',name+' hakkında yardım');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',id);
  const pop=buildPopover(info,required,id);
  host.append(pop);
  head.append(btn);

@@ -1,7 +1,7 @@
 // DS-07 / EXA-64: tema paneli testleri (node --test). Kontrast karari sunucuda; burada sunucu raporu taklit edilir.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS, personalOptions, scopeOptionLabel, logoProblems, hasTransparency, LOGO_RULES, previousLogo } from './theme-panel.mjs';
+import { createDraft, setColor, diffOverrides, publishBlockers, contrastRows, RESERVED_GROUPS, personalOptions, scopeOptionLabel, logoProblems, hasTransparency, LOGO_RULES, previousLogo, logoActionState } from './theme-panel.mjs';
 import * as api from './theme-panel-api.mjs';
 
 const scopes = { v10: ['text', 'surface'] };
@@ -152,6 +152,67 @@ test('logo API client: upload sends base64 body with CSRF header and publish sen
   assert.deepEqual(JSON.parse(calls[0].init.body), { contentBase64: 'QUJD', name: 'Logo' });
   assert.equal(calls[1].url, '/panel/people-v1/admin/theme/logo/revisions/rev-1/publish');
   assert.deepEqual(JSON.parse(calls[1].init.body), { version: 1, activeVersion: 4 });
+});
+
+test('logo actions: factory button is disabled while the factory logo is live', () => {
+  const s = logoActionState({ custom: false, hasPrevious: true });
+  assert.equal(s.factoryDisabled, true);
+  assert.equal(s.factoryHint, 'Yayında zaten fabrika logosu var.');
+  assert.equal(s.previousDisabled, false);
+  assert.equal(s.previousHint, '');
+});
+
+test('logo actions: previous button is disabled with a hint when no earlier publish can be restored', () => {
+  const s = logoActionState({ custom: true, hasPrevious: false });
+  assert.equal(s.previousDisabled, true);
+  assert.equal(s.previousHint, 'Geri alınabilecek önceki logo yok.');
+  assert.equal(s.factoryDisabled, false);
+  assert.equal(s.factoryHint, '');
+});
+
+test('logo actions: both buttons are enabled for a custom logo with a restorable previous one', () => {
+  const s = logoActionState({ custom: true, hasPrevious: true });
+  assert.deepEqual(s, { previousDisabled: false, factoryDisabled: false, previousHint: '', factoryHint: '' });
+});
+
+test('logo actions: unknown live state leaves both buttons enabled', () => {
+  const s = logoActionState(null);
+  assert.equal(s.previousDisabled, false);
+  assert.equal(s.factoryDisabled, false);
+});
+
+test('logo API client: a 413 on upload reports the Turkish size-limit message, not a raw status', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response('<html>413 Request Entity Too Large</html>', { status: 413 });
+  try {
+    await assert.rejects(api.uploadLogo('QUJD', 'Logo', 'tok'), (e) => {
+      assert.equal(e.message, 'Logo dosyası sunucu sınırını aştı.');
+      assert.equal(e.status, 413);
+      return true;
+    });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('logo API client: a 413 with a JSON body still shows the logo size-limit message', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'payload too large' }), { status: 413 });
+  try {
+    await assert.rejects(api.uploadLogo('QUJD', 'Logo', 'tok'), (e) => e.message === 'Logo dosyası sunucu sınırını aştı.');
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+test('logo API client: other errors keep the generic message with the status code', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response('{}', { status: 500 });
+  try {
+    await assert.rejects(api.publishLogo('rev-1', 1, 4, 'tok'), (e) => e.message === 'İşlem tamamlanmadı (500).');
+  } finally {
+    globalThis.fetch = original;
+  }
 });
 
 test('logo API client: rollback to factory posts the factory target', async () => {

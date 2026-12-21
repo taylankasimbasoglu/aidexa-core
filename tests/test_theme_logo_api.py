@@ -73,3 +73,57 @@ class LogoApi(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def make_portal_limit(flag=True):
+    """Ayni kurulum, ama portal genel sinirini (portal/app.py MAX_CONTENT_LENGTH=16384) uygular."""
+    from flask import Flask
+    from aidexa_people.api import register
+    app = Flask('t'); app.secret_key = 'test'; app.config['MAX_CONTENT_LENGTH'] = 16384
+    claims = {'active': True, 'sub': SUB, 'acr': ACR, 'auth_time': time.time() - 10}
+    with mock.patch.dict(os.environ, ON if flag else {}, clear=False):
+        register(app, object(), lambda: {'portal-access', 'portal-admin'}, lambda: claims, lambda s: False, ACR, public_origin=ORIGIN)
+    c = app.test_client()
+    with c.session_transaction() as s: s['sub'] = SUB; s['access_token'] = 'at'; s['csrf'] = 'c' * 32
+    return c
+
+
+def transparent_png(side, noise=True):
+    from PIL import Image
+    img = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    if noise:
+        import random
+        rnd = random.Random(7)
+        img.putdata([(rnd.randrange(256), rnd.randrange(256), rnd.randrange(256), rnd.choice((0, 255))) for _ in range(side * side)])
+    buf = io.BytesIO(); img.save(buf, 'PNG'); return buf.getvalue()
+
+
+@unittest.skipIf(MISSING, 'Flask, psycopg ve Pillow gerekli')
+class LogoUploadLimit(unittest.TestCase):
+    """EXA-64 acil hata: 2 MB PNG (base64 ~2,7 MB) portal genel 16 KB sinirinda 413 aliyordu.
+    Sinir yalniz logo yukleme ucunda genisler; diger uclar 16 KB'da kalir."""
+
+    def test_two_mb_png_upload_passes_size_gate(self):
+        data = transparent_png(600)
+        self.assertLessEqual(len(data), 2 * 1024 * 1024)
+        self.assertGreater(len(data) * 4 // 3, 16384)
+        c = make_portal_limit()
+        with mock.patch('aidexa_people.theme_logo.ThemeLogo.upload', return_value={'ok': True}) as up:
+            r = c.post(P + '/admin/theme/logo/revisions', json={'contentBase64': base64.b64encode(data).decode()}, headers=H)
+        self.assertNotEqual(r.status_code, 413)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(up.call_count, 1)
+
+    def test_over_three_mb_body_is_rejected_with_413(self):
+        c = make_portal_limit()
+        big = 'A' * (3 * 1024 * 1024 + 8192)
+        with mock.patch('aidexa_people.theme_logo.ThemeLogo.upload', return_value={'ok': True}) as up:
+            r = c.post(P + '/admin/theme/logo/revisions', json={'contentBase64': big}, headers=H)
+        self.assertIn(r.status_code, (400, 413))
+        self.assertEqual(up.call_count, 0)
+
+    def test_other_endpoints_keep_portal_16kb_limit(self):
+        c = make_portal_limit()
+        big = 'A' * 20000
+        r = c.post(P + '/admin/theme/revisions/x1/validate', json={'pad': big}, headers=H)
+        self.assertEqual(r.status_code, 413)

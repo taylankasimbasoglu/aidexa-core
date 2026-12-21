@@ -91,7 +91,9 @@ class Theme:
         codes = {e['code'] for e in r['errors']}
         if not r['ok'] and (not codes <= DRAFT_TOLERATED or (area == 'color' and r['colors'] is None) or (area != 'color' and r['values'] is None)):
             raise Invalid('Geçersiz tema değeri: ' + ','.join(sorted(codes)))
-        if area == 'color': return {k: tv.opaque_hex(overrides[k]) for k in tv.own_keys(overrides)}
+        if area == 'color':
+            typed = r.get('typed') or {}  # DS-07 degrade/golge: dogrulanmis tipli deger (CSS degil)
+            return {k: (typed[k]['value'] if k in typed else tv.opaque_hex(overrides[k])) for k in tv.own_keys(overrides)}
         return {k: (dict(overrides[k]) if isinstance(overrides[k], dict) else overrides[k]) for k in tv.own_keys(overrides)}
 
     def preview(self, d):

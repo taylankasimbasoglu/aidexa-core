@@ -195,17 +195,29 @@ def test_v10_menu_and_dot(b):
         extra = {P + '/home-assets/update-notice.js': serve('update-notice.js'), P + '/home-assets/update-notice.css': serve('update-notice.css'), P + '/me/releases/status': status}
         p.route(fx.BASE + '/**', fx.make_handler(fx.make_context(grants, **kw), [], None, extra)); p.goto(fx.BASE + '/panel'); p.wait_for_selector('#nav .navbutton')
         personal = kw.get('personal', True)
-        top = p.locator('#nav #navReleases'); assert top.count() == (1 if personal else 0), kw
+        top = p.locator('#navReleases'); assert top.count() == (1 if personal else 0), kw
         if personal:
-            assert top.get_attribute('data-go') == '/yenilikler' and 'Yenilikler' in top.inner_text()
-            idx = p.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())'); assert idx.index('Yenilikler') == idx.index('Bildirimler') + 1, idx
+            assert top.get_attribute('data-go') == '/yenilikler' and top.get_attribute('title') == 'Yenilikler'
             p.wait_for_selector('#navReleasesDot:not([hidden])', timeout=5000); assert p.locator('.un-box').count() == 1  # nokta ve bildirim kutusu
             p.get_by_role('button', name='Sonra').click()
             p.click('#toggle'); assert p.locator('#navReleasesDot').is_visible()  # daraltilmis menude de nokta gorunur
             p.click('#toggle')
-        adm = p.locator('#navBottom [data-go="/yenilikler/yonetim"]'); assert adm.count() == (1 if admin_item else 0), kw
-        if admin_item: assert adm.get_attribute('data-go') == '/yenilikler/yonetim' and p.locator('#navBottom .navlabel').inner_text() == 'YÖNETİM'
+        adm = p.locator('#navBottom [data-go="/yenilikler/yonetim"]'); assert adm.count() == 0, kw  # EXA-96: sol menude Yenilikler yok
         assert errors == [], (kw, errors); p.close()
+    # okunmamis sayi 0 iken nokta gizli olmali (test_v8 ile ayni siki kontrol)
+    seen = []
+    zero = lambda route: (seen.append(1), route.fulfill(status=200, content_type='application/json', body=json.dumps({'unread': 0, 'running': '2a7075e', 'update': UPDATE, 'key': 'abcdef012345'})))
+    p = b.new_page(viewport={'width': 1600, 'height': 1000}); errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
+    extra = {P + '/home-assets/update-notice.js': serve('update-notice.js'), P + '/home-assets/update-notice.css': serve('update-notice.css'), P + '/me/releases/status': zero}
+    p.route(fx.BASE + '/**', fx.make_handler(fx.make_context(grants, admin=False, is_admin=False), [], None, extra)); p.goto(fx.BASE + '/panel'); p.wait_for_selector('#nav .navbutton')
+    for _ in range(50):
+        if seen: break
+        p.wait_for_timeout(100)
+    assert seen, 'durum istegi gelmedi'
+    p.wait_for_timeout(150)
+    assert p.locator('#navReleases').count() == 1 and p.locator('#navReleasesDot').get_attribute('hidden') is not None
+    assert not p.locator('#navReleasesDot').is_visible()
+    assert errors == [], errors; p.close()
 
 
 def test_v8_menu_and_dot(b):

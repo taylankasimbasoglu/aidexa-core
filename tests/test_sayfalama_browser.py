@@ -80,6 +80,11 @@ def main():
         p = open_screen(b, errors, '/personel/gelisim'); pager_contract(p, 'kişisel gelişim'); p.context.close()
         # Eğitim oturumları: mevcut sentetik API üstünde yalnız oturum listesi sayfa-duyarlı yanıt verir
         p = training_open_page(b, errors)
+        # Eğitim sayfası window.fetch'i kendi sentetik mock'uyla değiştirir; oturum listesi isteği ağa gitsin diye
+        # aynı kökenli bir iframe'in özgün fetch'i ile yönlendirilir (sayfa kodu değişmez).
+        p.evaluate("""()=>{const net=(u,o)=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('GET',new URL(String(u),location.href).href);
+          x.onload=()=>res({ok:x.status>=200&&x.status<300,status:x.status,json:async()=>JSON.parse(x.responseText)});x.onerror=rej;x.send()}),mock=window.fetch;
+          window.fetch=(u,o)=>String(u).includes('/admin/training-sessions?')?net(u,o):mock(u,o)}""")
         p.route(re.compile(r'.*/training-sessions\?.*'), lambda route: route.fulfill(status=200, content_type='application/json', body=json.dumps(api_body(route.request.url))))
         p.locator('#tabs button', has_text='Oturumlar ve rapor').click()
         pager_contract(p, 'eğitim oturumları'); p.context.close()

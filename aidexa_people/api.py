@@ -60,6 +60,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     support=Support(store)
     from .feedback import Feedback
     feedback=Feedback(store)
+    from .personnel import Personnel, PHOTO_ENCODED
+    personnel=Personnel(store)
+    from .duties import Duties
+    duties=Duties(store)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:
@@ -191,6 +195,41 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
     routes=[('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin + taze MFA; yazmalar Origin + CSRF.
+    def hr_people(): actor(True);return personnel.directory()
+    def hr_summary(): actor(True);return personnel.summary()
+    def hr_card(sub): actor(True);return personnel.card(subject(sub))
+    def hr_detail(sub): return personnel.put_detail(actor(True),subject(sub),body())
+    def hr_photo_put(sub):
+        a=actor(True)
+        request.max_content_length=PHOTO_ENCODED+4096  # portal genel siniri 16 KB; yalniz bu ucta fotograf boyutuna acilir
+        return personnel.put_photo(a,subject(sub),body(limit=PHOTO_ENCODED+4096))
+    def hr_move(sub,ident): return personnel.move(actor(True),subject(sub),ident,body())
+    def hr_experience_put(sub,ident): return personnel.put_experience(actor(True),subject(sub),ident,body())
+    def hr_experience_delete(sub,ident): return personnel.delete_experience(actor(True),subject(sub),ident,body())
+    def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
+    def duty_list(): actor(True);return duties.listing()
+    def duty_put(code): return duties.put(actor(True),code,body())
+    def duty_assign(ident): return duties.assign(actor(True),ident,body())
+    def duty_end(ident): return duties.end(actor(True),ident,body())
+    def audit_list():
+        actor(True)
+        try: offset=int(request.args.get('offset','0'))
+        except ValueError: raise Invalid('Geçersiz sayfa')
+        return duties.audit_page(offset)
+    for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
+                           ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
+                           ('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
+                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),('GET','/admin/audit',audit_list)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def hr_photo_get(sub):
+        actor(True)
+        try: data=personnel.photo(subject(sub))
+        except Missing as e: return jsonify(error=str(e)),404
+        except Invalid as e: return jsonify(error=str(e)),400
+        except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
+        return app.response_class(data,mimetype='image/jpeg')
+    app.add_url_rule(prefix+'/admin/hr/people/<sub>/photo','people_v1_hr_photo_get',hr_photo_get,methods=['GET'])
     def rel_status(): a,r=actor(with_roles=True);return releases.status(a,r)
     def rel_list(): a,r=actor(with_roles=True);return releases.listing(a,r)
     def rel_read(): a,r=actor(with_roles=True);return releases.mark(a,r,body())
@@ -407,7 +446,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','resources-home.html','aidx-icons.js','design-catalog.html','design-catalog.js','design-catalog.css','module-template.html','module-template.js','module-template.css','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
+        if asset not in ('management.html','management.js','management.css','personel.html','personel.js','personel.css','resources-home.html','aidx-icons.js','design-catalog.html','design-catalog.js','design-catalog.css','module-template.html','module-template.js','module-template.css','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -452,7 +491,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'management.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
+    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'personel.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'

@@ -147,7 +147,8 @@ class ThemePostgres(unittest.TestCase):
 
     def test_personal_choice_priority_and_fallback(self):
         scope = 'portal-blue'; u1 = 'u1-' + uuid4().hex[:8]; u2 = 'u2-' + uuid4().hex[:8]  # KAR-031: Mor/Gece kapsamlari kaldirildi
-        dark = lambda h: {'text': h, 'text-muted': '#333333', 'sidebar-bg': h, 'sidebar-gradient-end': h, 'accent': h, 'accent-secondary': h}
+        # KAR-031: menu acik (#243348 metin sabit), menu zemini koyu olamaz; surumler metin ve vurgu rengiyle ayrisir.
+        dark = lambda h: {'text': h, 'text-muted': '#333333', 'sidebar-bg': '#f5f5f5', 'sidebar-gradient-end': '#f5f5f5', 'accent': h, 'accent-secondary': h}
         org = self.published('color', scope, dark('#000000'), 'Secilebilir')   # yayinda kalir, aktif degil
         alt = self.published('color', scope, dark('#111111'), 'Kurum varsayilani')  # aktif kurum varsayilani
         draft = self.t.create(self.admin, dict(area='color', scope=scope, name='Taslak'))['id']

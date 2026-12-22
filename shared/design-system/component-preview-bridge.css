@@ -31,7 +31,7 @@
   padding: var(--aidx-back-padding, 8px 12px);
 }
 :root[data-aidx-token-scope="people-management"][data-aidx-preview="people-management"] {
-  background: var(--aidx-page-bg, #f3f5f7);
+  background: var(--aidx-page-bg, #fafafa);
   color: var(--aidx-text, #34475d);
   font-family: var(--aidx-font, system-ui,-apple-system,sans-serif);
   font-size: var(--aidx-font-size, 14px);

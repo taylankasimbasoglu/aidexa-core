@@ -47,18 +47,18 @@ def run():
                 a, b = sorted([lum('#3c6da8'), lum(bg)], reverse=True)
                 assert (a + .05) / (b + .05) >= 3
             count += 1
-            # portal-night: vurgu metni ayrı değişken, düğme zemini #1876D9 kalır
+            # KAR-031 (22.12.2026): koyu tema yok. data-theme="night" artik etkisizdir; vurgu metni varsayilan #0865d3,
+            # --portal-accent-text tanimsiz, ana dugme zemini varsayilan vurgu (#0865d3) olarak kalir.
             page = browser.new_page(reduced_motion='reduce')
-            for theme, text in (('night', 'rgb(69, 150, 234)'), ('blue', 'rgb(8, 101, 211)')):
-                page.set_content('<!doctype html><html lang="tr" data-theme="' + theme + '"><body><span class="eyebrow">E</span><span class="app-notice-icon">!</span><button class="btn primary">K</button></body></html>')
+            for theme in (None, 'night'):
+                attr = ' data-theme="' + theme + '"' if theme else ''
+                page.set_content('<!doctype html><html lang="tr"' + attr + '><body><span class="eyebrow">E</span><span class="app-notice-icon">!</span><button class="btn primary">K</button></body></html>')
                 page.add_style_tag(content=UI)
                 for sel in ('.eyebrow', '.app-notice-icon'):
-                    assert page.locator(sel).evaluate('e=>getComputedStyle(e).color') == text, (theme, sel)
+                    assert page.locator(sel).evaluate('e=>getComputedStyle(e).color') == 'rgb(8, 101, 211)', (theme, sel)
                 var = page.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--portal-accent-text').trim()")
-                assert var == ('#4596ea' if theme == 'night' else ''), (theme, var)
-                if theme == 'night':
-                    assert page.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()") == '#1876d9'
-                    assert page.locator('.btn.primary').evaluate('e=>getComputedStyle(e).backgroundImage').count('rgb(24, 118, 217)') == 1
+                assert var == '', (theme, var)
+                assert page.evaluate("()=>getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()") == '#0865d3'
                 count += 1
             # K-4: yönetim üst çubuğu 58px; iki satırlı (dar) başlıkta en az 58px
             page.set_content('<!doctype html><html lang="tr"><body><div class="adm"><aside class="adm-side">m</aside><main class="adm-main"><header class="adm-top"><strong>Başlık</strong><span>sağ</span></header></main></div></body></html>')

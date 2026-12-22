@@ -1,21 +1,24 @@
 /* DS-05 (EXA-62) yeni modül şablonu: V10 temel token ve tipografi (portal/v10.css gövde kuralı ile birebir; test denetler).
    Metin boyutu en az 12px (KAR-024 D3, yeni modüller). Odak 3px #3C6DA8 (KAR-024 D8). */
-:root{--bg:#f3f5f7;--card:#fff;--line:#dfe5ec;--text:#243348;--sub:#44546a;--blue:#315f97;--focus:#3c6da8;--side:#092748}
+:root{--bg:#fafafa;--card:#fff;--line:#e0e0e0;--text:#243348;--sub:#44546a;--blue:#315f97;--focus:#3c6da8;--side:#f5f5f5}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/20px 'Segoe UI',Arial,sans-serif}
 .shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{background:var(--side);color:#fff;padding:16px 12px}
+.side{background:var(--side);color:#243348;border-right:1px solid var(--line);padding:16px 12px}
 .side-head{padding:6px 8px 14px}
-.side-head small{display:block;letter-spacing:.08em;color:#cfe0f2;font-size:12px}
+.side-head small{display:block;letter-spacing:.08em;color:#44546a;font-size:12px}
 .side-head b{font-size:16px}
 .side nav{display:grid;gap:4px}
-.side nav a{display:grid;grid-template-columns:24px 1fr;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:8px;color:#fff;text-decoration:none}
-.side nav a small{grid-column:2;color:#9fbcd8;font-size:12px}
-.side nav a:hover{background:#12365e}
-.side nav a:focus-visible{outline:3px solid #8ab4ec;outline-offset:2px}
-.side nav a[aria-current="page"]{background:#12365e;font-weight:700}
+.side nav a{display:grid;grid-template-columns:24px 1fr;gap:2px 10px;align-items:center;padding:9px 10px;border-radius:4px;color:#364459;text-decoration:none;position:relative}
+.side nav a small{grid-column:2;color:#44546a;font-size:12px}
+.side nav a:hover{background:#ebebeb}
+.side nav a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.side nav a[aria-current="page"]{background:#ebebeb;color:#243348;font-weight:700}
+/* KAR-031 (22.12.2026, EXA-100): seçili satırda solda 3 px #315f97 çizgi ve mavi ikon. */
+.side nav a[aria-current="page"]::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:#315f97}
+.side nav a[aria-current="page"] .side-ico{color:#315f97}
 .side-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.side-note{margin:16px 8px 0;color:#9fbcd8;font-size:12px}
+.side-note{margin:16px 8px 0;color:#44546a;font-size:12px}
 .main{padding:16px 20px;min-width:0}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
 .top small{color:var(--sub);font-size:12px}

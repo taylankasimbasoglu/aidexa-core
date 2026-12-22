@@ -28,10 +28,10 @@ Toplam görsel kayıt: 28 (ekran x genişlik; KAR-031 ile koyu temalar kaldırı
 | 14 | admin | `/admin` | 1150 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 15 | admin | `/admin` | 768 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 16 | admin | `/admin` | 390 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
-| 17 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1440 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
-| 18 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1150 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
-| 19 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 768 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
-| 20 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 390 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
+| 17 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1440 | acik | GÜNCELLENDİ (KAR-032, PR #146) | — |
+| 18 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1150 | acik | GÜNCELLENDİ (KAR-032, PR #146) | — |
+| 19 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 768 | acik | GÜNCELLENDİ (KAR-032, PR #146) | — |
+| 20 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 390 | acik | GÜNCELLENDİ (KAR-032, PR #146) | — |
 | 21 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 1440 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 22 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 1150 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 23 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 768 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |

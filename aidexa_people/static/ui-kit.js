@@ -24,7 +24,11 @@ const ICONS={
  chevronLeft:'<path d="m15 5-7 7 7 7"/>',
  chevronRight:'<path d="m9 5 7 7-7 7"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+ // KAR-032 (23.12.2026, EXA-102): tablo sıralama simgesi SVG; sıralanmamış çift ok, sıralı tek ok (yön değişir).
+ sortNone:'<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+ sortUp:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+ sortDown:'<path d="M12 5v14M6 13l6 6 6-6"/>'
 };
 function icon(name){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ui-ico');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=ICONS[name]||'';return s}
 const DEFAULT_MODULE_NAME='Personel Yönetimi',DEFAULT_MODULE_URL='/personel',HOME_URL='/panel';
@@ -328,13 +332,13 @@ function table({caption,captionHidden=false,columns=[],rows=[],empty=null,sort=n
   const cl=[c.actions?'col-actions':'',alignCls(c)].filter(Boolean).join(' ');if(cl)th.className=cl;
   if(c.sortable&&!c.actions){
    const b=document.createElement('button');b.type='button';b.className='ui-sort';b.dataset.ui='sort';
-   const ico=document.createElement('span');ico.className='ui-sort-ico';ico.setAttribute('aria-hidden','true');
+   const ico=document.createElement('span');ico.className='ui-sort-ico';ico.setAttribute('aria-hidden','true');ico.append(icon('sortNone'));
    b.append(document.createTextNode(c.label??''),ico);b.addEventListener('click',()=>sortBy(c.key,b));th.append(b);sortBtns.push(b);
   }else th.textContent=c.label??'';
   ths.set(c.key,th);hr.append(th);
  }
  thead.append(hr);t.append(cap,thead,tbody);wrap.append(t);
- const drawSort=()=>{for(const [k,th] of ths){if(st.sort&&st.sort.key===k)th.setAttribute('aria-sort',st.sort.dir==='desc'?'descending':'ascending');else th.removeAttribute('aria-sort')}};
+ const drawSort=()=>{for(const [k,th] of ths){const on=st.sort&&st.sort.key===k,ico=th.querySelector('.ui-sort-ico');if(on)th.setAttribute('aria-sort',st.sort.dir==='desc'?'descending':'ascending');else th.removeAttribute('aria-sort');if(ico)ico.replaceChildren(icon(on?(st.sort.dir==='desc'?'sortDown':'sortUp'):'sortNone'))}};
  const sorted=()=>{
   if(!st.sort||onSort)return st.rows;
   const c=columns.find(x=>x.key===st.sort.key);if(!c)return st.rows;

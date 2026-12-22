@@ -212,15 +212,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def duty_put(code): return duties.put(actor(True),code,body())
     def duty_assign(ident): return duties.assign(actor(True),ident,body())
     def duty_end(ident): return duties.end(actor(True),ident,body())
-    def audit_list():
-        actor(True)
-        try: offset=int(request.args.get('offset','0'))
-        except ValueError: raise Invalid('Geçersiz sayfa')
-        return duties.audit_page(offset)
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
                            ('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
-                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),('GET','/admin/audit',audit_list)]:
+                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def hr_photo_get(sub):
         actor(True)

@@ -66,14 +66,7 @@ CREATE TABLE IF NOT EXISTS aidexa_people.duty (
  version bigint NOT NULL DEFAULT 1 CHECK(version>0), updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK(NOT health OR code IN ('ik','isg'))
 );
-INSERT INTO aidexa_people.duty(code,name,description,core,scope,can_edit,can_approve,can_close,can_delete,delegable,health) VALUES
- ('ik','İK','Personel kayıtlarını, izinleri ve İK tanımlarını yönetir.',true,'kurum',true,true,true,true,true,true),
- ('isg','İSG Sorumlusu','İş sağlığı ve güvenliği eğitim, muayene, kaza ve KKD kayıtlarını yönetir.',true,'kurum',true,true,true,false,true,true),
- ('birim_yoneticisi','Birim Yöneticisi','Biriminin personel taleplerini onaylar; sağlık verisini yalnız durum rengi olarak görür.',true,'birim',false,true,false,false,true,false),
- ('egitim_yetkinlik','Eğitim ve Yetkinlik Yöneticisi','Eğitim kataloğunu ve yetkinlik kayıtlarını yönetir.',true,'kurum',true,true,false,false,true,false),
- ('denetmen','Denetmen','Kayıtları ve denetim izini yalnız görüntüler.',true,'kurum',false,false,false,false,true,false),
- ('belge_arsiv','Belge Koçan ve Arşiv','Belge koçanı ve arşiv işlemlerini yönetir.',true,'kurum',true,true,true,false,true,false)
-ON CONFLICT DO NOTHING;
+-- Hazir gorev tanimi yazilmaz (kullanici karari 23.12.2026); A-84 / A-103 cekirdek listesi ayri kararla eklenir.
 
 CREATE TABLE IF NOT EXISTS aidexa_people.duty_assignment (
  id uuid PRIMARY KEY, subject varchar(128) NOT NULL REFERENCES aidexa_people.person(subject) ON DELETE RESTRICT,

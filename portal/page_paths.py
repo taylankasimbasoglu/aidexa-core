@@ -33,6 +33,7 @@ ADMIN_PAGES = {
     '/admin/resources-home-ui': '/kaynak-yonetimi',
     '/admin/releases-ui': '/yenilikler/yonetim',
     '/admin/theme-ui': '/tasarim-yonetimi',
+    '/admin/design-catalog-ui': '/tasarim-yonetimi/bilesen-katalogu',  # EXA-100: bilesen katalogu kisa adresi
 }
 PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
 PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}

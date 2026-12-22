@@ -120,3 +120,7 @@
 /* USR-04/05: visibility is separate from authorization */
 .locked-app .status{color:var(--muted,#64748b)}.locked-control:disabled,.locked-app button:disabled,.nav:disabled{cursor:not-allowed;opacity:.78}.locked-group .tile-arrow{font-size:14px}.locked-app .module-mini-label{opacity:.75}
 .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+
+/* EXA-72 (22.12.2026): form alani kenarligi WCAG 1.4.11 icin en az 3:1; --line (ayirici cizgi) degismez. */
+:root{--field-line:#526781}[data-theme=slate]{--field-line:#505b66}[data-theme=night]{--field-line:#8aa4c0}
+.field input,.field select,.field textarea,.search{border-color:var(--field-line)}

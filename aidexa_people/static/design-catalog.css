@@ -16,3 +16,5 @@ h2{font-size:18px;margin:0 0 8px}
 .cat-link:hover{background:#ebebeb}
 .cat-link:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
 .cat-link-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+/* EXA-100: sıralama düğmesinde SVG simge görünür; ui-kit'in metin oku yalnız sıralı sütunda yön gösterir (çift simge olmaz). */
+.ui-table th:not([aria-sort]) button.ui-sort svg.ui-ico~.ui-sort-ico{display:none}

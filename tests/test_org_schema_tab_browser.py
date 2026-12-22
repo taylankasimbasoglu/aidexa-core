@@ -26,6 +26,8 @@ def main():
         bim=p.locator('.schema-box', has=p.locator('b',has_text='Bağışçı İlişkileri Müdürlüğü')).first
         assert bim.count()==1
         assert 'Ren Mori' not in p.locator('#view').inner_text()
+        # A-98 uyumu: 'Yeni sayfada aç' düğmesi SVG ikonlu ve sayfayı şema hash'iyle açar
+        btn=p.get_by_role('button',name='Yeni sayfada aç',exact=True);assert btn.count()==1 and btn.locator('svg').count()==1
         assert p.evaluate('writes.length')==0 and not errors,errors
         b.close()
     print('PASS: organizasyon şeması sekmesi veriden okunur, ağaç sekmesi korunur (mock fetch)')

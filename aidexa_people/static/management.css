@@ -56,5 +56,5 @@ input[type=hidden]{display:none}select:disabled{opacity:.6;cursor:not-allowed}.e
 .resource-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:32px clamp(20px,5vw,70px)}
 .resource-home .card{display:block;background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:20px;text-decoration:none;color:#34475d}
 .resource-home .card:hover{border-color:#315f97}
-.resource-home h2{margin:0 0 8px;font-size:17px;color:#243348}
-.resource-home p{margin:0;font-size:13px;color:#4a5d73}
+.resource-home h2{margin:0 0 8px;font-weight:700;color:#243348}
+.resource-home p{margin:0;color:#4a5d73}

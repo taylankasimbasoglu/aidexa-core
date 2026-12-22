@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
 CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
-PAGES={'/personel':'management.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html'}
+PAGES={'/personel':'management.html','/personel/organizasyon-yonetimi':'management.html','/personel/kaynak-yonetimi':'management.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html'}
 MOCK='''()=>{window.writes=[];if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
 const U=[{id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:null,active:true,version:2,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null},
  {id:'u-ant',code:'3407',name:'Antalya Temsilciliği',parent_id:'u-gm',active:true,version:1,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null}];
@@ -69,10 +69,11 @@ def main():
         # tum etiketli alanlarda ? var (kisi formu)
         miss=p.evaluate("[...document.querySelectorAll('#view form label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&!l.querySelector('.fh-btn')).map(l=>l.textContent)");assert not miss,miss
         # ---- birim formu / birim turu / organizasyon ----
-        p.get_by_role('button',name='Organizasyon',exact=True).click();p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
+        p.get_by_role('link',name='Organizasyon yönetimi',exact=True).click();p.get_by_role('heading',name='Organizasyon birimleri').wait_for()
         miss=p.evaluate("[...document.querySelectorAll('#view label')].filter(l=>l.querySelectorAll('input:not([type=hidden]),select,textarea').length===1&&!l.querySelector('.fh-btn')).map(l=>l.textContent)");assert not miss,miss
         # ---- A-31: dugmeler ----
         add=p.get_by_role('button',name='Yeni birim',exact=True);assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
+        add.evaluate("e=>Promise.all(e.getAnimations().map(a=>a.finished))")  # ui-kit geçişi (.15s) bitmeden renk okunmaz
         st=add.evaluate("e=>{const c=getComputedStyle(e);return [c.backgroundColor,c.borderTopColor,c.color,c.whiteSpace,c.transitionDuration]}")
         assert st[0]=='rgb(49, 95, 151)' and st[1]=='rgb(49, 95, 151)' and st[2]=='rgb(255, 255, 255)' and st[3]=='nowrap' and st[4].startswith('0.15s'),st
         add.hover();p.wait_for_timeout(250);assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(41, 80, 127)'

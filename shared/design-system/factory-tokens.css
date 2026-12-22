@@ -25,18 +25,18 @@
 }
 
 [data-aidx-token-scope="portal-blue"] {
-  --aidx-page-bg: #dcebf9;
-  --aidx-surface: #f2f8ff;
-  --aidx-sidebar-bg: #092748;
-  --aidx-sidebar-gradient-end: #12365e;
+  --aidx-page-bg: #fafafa;
+  --aidx-surface: #ffffff;
+  --aidx-sidebar-bg: #f5f5f5;
+  --aidx-sidebar-gradient-end: #f5f5f5;
   --aidx-text: #102038;
   --aidx-text-muted: #526781;
   --aidx-accent: #0865d3;
   --aidx-accent-secondary: #0079d2;
-  --aidx-border: #bcd1e6;
-  --aidx-panel-shadow: 0 7px 13px #183f7425,0 1px 2px #183f7420;
-  --aidx-panel-radius: 15px;
-  --aidx-card-bg: linear-gradient(145deg,#fff,#e7f2ff);
+  --aidx-border: #e0e0e0;
+  --aidx-panel-shadow: 0 1px 2px #0000001a;
+  --aidx-panel-radius: 8px;
+  --aidx-card-bg: linear-gradient(145deg,#fff,#fff);
   --aidx-focus: #087bff;
 }
 
@@ -80,7 +80,7 @@
 }
 
 [data-aidx-token-scope="people-management"] {
-  --aidx-page-bg: #f3f5f7;
+  --aidx-page-bg: #fafafa;
   --aidx-text: #34475d;
   --aidx-font: system-ui,-apple-system,sans-serif;
   --aidx-font-size: 14px;

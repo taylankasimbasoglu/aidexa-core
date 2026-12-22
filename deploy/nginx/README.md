@@ -74,6 +74,8 @@ nginx -t && systemctl reload nginx
 
 `aidexa-portal-tasarim-yonetimi.conf` tek adres ekler: `/tasarim-yonetimi`. Kurulum sırası ve geri dönüş, yukarıdaki kısa adres ekiyle aynıdır; dosya adı farklıdır ve `sites-enabled/aidexa-canli.conf` içine ayrı bir `include` satırı ister. Eski `/panel/people-v1/ui/theme-admin.html` adresi Flask tarafından kalıcı yönlendirmeyle `/tasarim-yonetimi` adresine gider; Nginx'te ek gerekmez.
 
+**EXA-100 eki (22.12.2026, kullanıcı onayı):** Aynı dosyaya ikinci blok eklendi: `/tasarim-yonetimi/bilesen-katalogu`. Dosya zaten kuruluysa yeni `include` gerekmez: yedek, dosyanın yeni sürümünü kopyalama, `nginx -t`, reload, **sonra** portal. Sıra önemlidir: portal önce kurulursa Tema sayfasındaki "Bileşen kataloğu" bağlantısı ve eski `/panel/people-v1/ui/design-catalog.html` adresinin yönlendirmesi Nginx'te karşılıksız kalır. Geri dönüş: yedekteki dosyayı geri kopyala, `nginx -t`, reload.
+
 ---
 
 # A-69 ek 2 / EXA-66: ana modül özet adresleri

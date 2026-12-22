@@ -9,6 +9,8 @@
 
   // Simge: ortak sözlük (aidx-icons.js) öncelikli. Sözlükte olmayan sayfalama okları satır içi SVG.
   function svgNode(markup) {
+    // EXA-100: ad alani (xmlns) olmayan SVG metni XML olarak ayristirilinca SVG ogesi olmaz ve cizilmez; ad alani eklenir.
+    if (!/\sxmlns=/.test(markup)) markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
     var doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
     var el = document.importNode(doc.documentElement, true);
     el.setAttribute('class', 'ui-ico');
@@ -38,6 +40,7 @@
   [['loading', 'Yükleniyor', 'clock'], ['empty', 'Boş', 'archive'], ['error', 'Hata', 'alert'], ['clear', 'Temizle', 'trash']].forEach(function (p) {
     var b = document.createElement('button');
     b.type = 'button';
+    b.className = 'ui-btn btn-secondary';  // EXA-100: ui-kit dugme stili (cıplak tarayici dugmesi degil)
     b.append(sharedIcon(p[2]), document.createTextNode(p[1]));
     b.addEventListener('click', function () {
       U.state(alan, p[0], { onRetry: function () { say('Tekrar dene (örnek).'); } });

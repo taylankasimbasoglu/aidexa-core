@@ -118,7 +118,7 @@ def _personnel_api():
 
 
 PERSONNEL_EXTRA = _personnel_api()
-CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])
+CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'design-catalog.css', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])  # EXA-100: sayfa stili de sunulur (önceki temel stilsizdi)
 THEME_EXTRA = _theme_api()
 
 # (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /personel sekmeleri

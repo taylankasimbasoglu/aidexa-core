@@ -4,7 +4,7 @@ Bu tablo görsel regresyon taramasının durumunu gösterir. Durum: PASS (fark �
 
 Temel görüntüler yalnız GitHub ortamında, karar numarasıyla üretilir (A-110 madde 6, 21.12.2026; EXA-63 karar 2328ba4b). Durum, main'in son push CI çalışmasından alınır.
 
-Toplam görsel kayıt: 28 (ekran x genişlik; KAR-031 ile koyu temalar kaldırıldı, yalnız açık tema). Mevcut durum: 16 PASS, 12 GÜNCELLENDİ (admin, personel, tasarim-yonetimi; GitHub çalışması 51157528822, karar KAR-031), 0 FAIL, 0 SKIP. Durum, PR #135 birleştikten sonra main push CI çalışmasıyla doğrulanır.
+Toplam görsel kayıt: 28 (ekran x genişlik; KAR-031 ile koyu temalar kaldırıldı, yalnız açık tema). Mevcut durum: 16 PASS, 12 GÜNCELLENDİ (admin, personel, tasarim-yonetimi; GitHub çalışması 51157528822, karar KAR-031), 0 FAIL, 0 SKIP. Durum, PR #135 birleştikten sonra main push CI çalışmasıyla doğrulanır. PR #136 (bileşen kataloğu) ile 4 satır daha GÜNCELLENDİ: önceki katalog temeli sayfa stili sunulmadan alınmıştı (stilsiz); görsel test artık design-catalog.css dosyasını da sunar.
 
 **Tema kapsamı (KAR-031, 22.12.2026):** Gece, Slate ve Violet temaları kaldırıldı; `portal-night` satırları ve temel görüntüleri silindi. Tarama yalnız açık temayla yapılır.
 
@@ -28,10 +28,10 @@ Toplam görsel kayıt: 28 (ekran x genişlik; KAR-031 ile koyu temalar kaldırı
 | 14 | admin | `/admin` | 1150 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 15 | admin | `/admin` | 768 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 16 | admin | `/admin` | 390 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
-| 17 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1440 | acik | PASS | ≤ %0,1 |
-| 18 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1150 | acik | PASS | ≤ %0,1 |
-| 19 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 768 | acik | PASS | ≤ %0,1 |
-| 20 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 390 | acik | PASS | ≤ %0,1 |
+| 17 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1440 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
+| 18 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 1150 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
+| 19 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 768 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
+| 20 | bilesen-katalogu | `/panel/people-v1/ui/design-catalog.html` | 390 | acik | GÜNCELLENDİ (EXA-100, PR #136) | — |
 | 21 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 1440 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 22 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 1150 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 23 | tasarim-yonetimi | `/panel/people-v1/admin/theme-ui` | 768 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |

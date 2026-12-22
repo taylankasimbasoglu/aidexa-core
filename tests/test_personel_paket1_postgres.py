@@ -93,6 +93,24 @@ class PersonnelPostgres(unittest.TestCase):
         finally:
             with self.s.tx() as c: c.execute('UPDATE aidexa_people.duty SET core=false WHERE code=%s', (core,))
 
+    def test_every_write_is_audited(self):
+        import psycopg
+        sub, boss = self.person(), self.person(); exp, ident = str(uuid4()), str(uuid4())
+        self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(gender='kadin')}); self.move(sub)
+        self.p.put_experience(self.a, sub, exp, dict(version=None, title='Uzman', company='Firma', sector='', starts='2015-01-01', ends='2018-01-01')); self.p.delete_experience(self.a, sub, exp, {'version': 1})
+        for m in (boss, None): self.p.put_manager(self.a, sub, dict(managerSubject=m, starts=self.day, reason='Deneme'))
+        code = self.duty(); self.d.assign(self.a, ident, dict(subject=sub, dutyCode=code, unitId=None, starts=self.day, ends=None, reason='Deneme')); self.d.end(self.a, ident, {'version': 1})
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:  # calisma rolu audit tablosunu okuyamaz; sahip DSN'i ile dogrulanir
+            got = {r[0] for r in c.execute('SELECT action FROM aidexa_people.audit WHERE actor=%s AND target=ANY(%s)', (self.a, [sub, code])).fetchall()}
+        want = {'person.detail', 'person.movement', 'person.experience', 'person.experience_delete', 'person.manager', 'person.manager_clear', 'duty.upsert', 'duty.assign:' + code, 'duty.end:' + code}
+        self.assertEqual(want - got, set())
+
+    def test_health_access_is_limited_by_database(self):
+        import psycopg
+        code = 'test_' + uuid4().hex[:8]
+        with self.assertRaises(psycopg.errors.CheckViolation):
+            with self.s.tx() as c: c.execute('INSERT INTO aidexa_people.duty(code,name,health) VALUES(%s,%s,true)', (code, code))
+
     def test_runtime_cannot_rewrite_history(self):
         import psycopg
         for q in ('SELECT 1 FROM aidexa_people.audit', 'DELETE FROM aidexa_people.audit', 'UPDATE aidexa_people.audit SET action=action', 'DELETE FROM aidexa_people.career_movement', 'DELETE FROM aidexa_people.duty_assignment'):

@@ -9,7 +9,7 @@ UNITS = [u('gm', 'Genel Müdürlük', 'Genel Müdürlük', city='istanbul'), u('
 def p(s, f, l, unit, t, **k): return {**dict(subject=s, registry_no='P003400' + s[-1], first_name=f, last_name=l, title=t, titles=[{'id': 't-' + t, 'name': t}], unit_id=unit, start_date='2020-01-15', account_type='staff', active=True, version=3, hazard_class=None, vehicle_use=None, unit_hazard_class='az_tehlikeli', gender=None, probation_end=None, leave_date=None, photo=None, manager=None), **k}
 PEOPLE = [p('u1', 'Deneme', 'Bir', 'a1', 'Uzman', gender='kadin', manager='u2'), p('u2', 'Deneme', 'İki', 'm1', 'Müdür', gender='erkek'), p('u3', 'Deneme', 'Üç', 's1', 'Uzman', active=False)]
 CARD = dict(subject='u1', version=3, unitId='a1', titles=[{'id': 't-Uzman', 'name': 'Uzman'}], detail=None, photo=None, movements=[], experience=[], leave=None, duties=[], manager='u2', managerSource='birim', functionalManager=None, manual=None, managerLine=['u2'], team=[])
-DUTY = dict(code='ik', name='İK', description='', core=True, scope='kurum', can_view=True, can_edit=True, can_approve=True, can_close=True, can_delete=True, delegable=True, health=True, active=True, version=1, people=0)
+DUTY = dict(code='ik', name='İK', description='', core=False, scope='kurum', can_view=True, can_edit=True, can_approve=True, can_close=True, can_delete=True, delegable=True, health=False, active=True, version=1, people=0)
 GET = {'/admin/context': {'subject': 'x', 'csrf': 'c' * 32}, '/admin/hr/people': {'items': PEOPLE}, '/admin/units': {'items': UNITS}, '/admin/titles': {'groups': [], 'items': [{'id': 't-Uzman', 'name': 'Uzman', 'active': True, 'group_id': 'g'}, {'id': 't-Müdür', 'name': 'Müdür', 'active': True, 'group_id': 'g'}]},
        '/admin/hr/summary': {'today': '2026-12-22', 'onLeave': [], 'pending': [], 'averageAge': None, 'ageKnown': 0}, '/admin/hr/people/u1': CARD, '/admin/duties': {'duties': [DUTY], 'assignments': []},
        '/admin/people': {'items': PEOPLE}, '/admin/unit-types': {'items': []},
@@ -31,7 +31,7 @@ def open_page(b, errors, writes, empty=False, size=(1440, 900)):
         if path == '/personel': return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': CSP}, body=(S / 'personel.html').read_text(encoding='utf-8'))
         if path.startswith(A + '/ui/'): f = S / path.rsplit('/', 1)[1]; return route.fulfill(status=200, content_type='text/css' if f.suffix == '.css' else 'text/javascript', body=f.read_text(encoding='utf-8'))
         if r.method != 'GET': writes.append((r.method, path[len(A):], r.post_data_json, r.headers.get('x-csrf-token'))); return route.fulfill(status=200, content_type='application/json', body='{}')
-        data = GET.get(path[len(A):]); data = {'items': []} if empty and path.endswith('/hr/people') else data
+        data = GET.get(path[len(A):]); data = {'items': []} if empty and path.endswith('/hr/people') else {'duties': [], 'assignments': []} if empty and path.endswith('/admin/duties') else data
         return route.fulfill(status=200 if data is not None else 404, content_type='application/json', body=json.dumps(data if data is not None else {}))
     pg.route(O + '/**', handle); pg.goto(O + '/personel'); pg.get_by_role('heading', name='Personel paneli').wait_for(); return pg
 
@@ -64,7 +64,8 @@ def main():
         pg = open_page(b, errors, writes); pg.goto(O + '/personel#karne=u1'); d = pg.locator('dialog')
         for name in ('Doğrudan amir ata', 'Deneyim ekle', 'Fotoğraf yükle / değiştir'): pg.get_by_role('button', name=name).click(); d.wait_for(); helped(pg); d.get_by_role('button', name='Vazgeç').click(); d.wait_for(state='hidden')
         pg.locator('#menu').get_by_role('link', name='İzin ve aile kayıtları').click(); pg.get_by_role('heading', name='İzin ve aile kayıtları').wait_for(); pg.get_by_role('link', name='Personel ekranlarına dön').click(); pg.get_by_role('heading', name='Personel paneli').wait_for(); pg.close()
-        pg = open_page(b, errors, writes, empty=True); pg.goto(O + '/personel#liste'); pg.get_by_text('Henüz personel kaydı yok. "Yeni personel" ile ilk kartı açın.').wait_for(); pg.close()
+        pg = open_page(b, errors, writes, empty=True); pg.goto(O + '/personel#liste'); pg.get_by_text('Henüz personel kaydı yok. "Yeni personel" ile ilk kartı açın.').wait_for()
+        pg.goto(O + '/personel#ayarlar'); pg.get_by_text('Henüz yetki tanımı yok. "Yeni yetki tanımı" ile ekleyin.').wait_for(); pg.close()
         pg = open_page(b, errors, writes, size=(390, 844))
         for h in ('panel', 'liste', 'karne=u1', 'kart=u1', 'ayarlar'):
             pg.evaluate('h=>{location.hash=h}', h); pg.wait_for_timeout(300); assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth'), h

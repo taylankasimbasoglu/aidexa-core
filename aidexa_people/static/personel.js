@@ -12,7 +12,6 @@ let timer;const tell=(t,error=false)=>{notice.textContent=t;notice.className=err
 async function api(path,method='GET',data){const r=await fetch(API+path,{method,credentials:'same-origin',cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});let j;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||`İşlem tamamlanamadı (${r.status}). Oturumunuzu ve yetkinizi kontrol edin.`);return j}
 const btn=(t,fn,cls='')=>{const b=el('button',t,{type:'button',class:'btn '+cls});b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){tell(e.message,true)}finally{b.disabled=false}};return b};
 const date=v=>v?String(v).slice(0,10).split('-').reverse().join('.'):'—',iso=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
-const stamp=v=>new Intl.DateTimeFormat('tr-TR',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Istanbul'}).format(new Date(v));
 const full=p=>p?p.first_name+' '+p.last_name:'—',ini=p=>((p.first_name||'')[0]||'')+((p.last_name||'')[0]||'');
 const months=(a,b=iso())=>{if(!a)return null;const [y,m,d]=a.split('-').map(Number),[Y,M,D]=b.slice(0,10).split('-').map(Number);return Math.max(0,(Y-y)*12+M-m-(D<d?1:0))};
 const span=n=>n===null?'—':[Math.floor(n/12)?Math.floor(n/12)+' yıl':'',n%12?n%12+' ay':''].filter(Boolean).join(' ')||'1 aydan az';

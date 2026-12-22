@@ -463,4 +463,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(CARD,'people_page_card',home_ui)
     # Tema paneli eski adresi (/panel/people-v1/ui/theme-admin.html) kisa adrese yonlenir; statik kural <asset> kuralindan once eslesir.
     app.add_url_rule(prefix+'/ui/theme-admin.html','people_theme_admin_moved',lambda: moved(ADMIN_PAGES['/admin/theme-ui']))
+    # EXA-100: bilesen katalogu eski dosya adresi kisa adrese yonlenir (/tasarim-yonetimi/bilesen-katalogu).
+    app.add_url_rule(prefix+'/ui/design-catalog.html','people_design_catalog_moved',lambda: moved(ADMIN_PAGES['/admin/design-catalog-ui']))
     app.extensions['aidexa_people_v1']=True

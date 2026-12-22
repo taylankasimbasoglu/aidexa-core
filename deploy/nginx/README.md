@@ -36,7 +36,7 @@ nginx -t && systemctl reload nginx
 
 # A-69 eki: alt menü adresleri (hazırlık; uygulama ayrı onay ister)
 
-`aidexa-portal-alt-menu.conf` 87 alt menü adresini 29 blokla ekler (uygulama başına bir blok). Mevcut hiçbir blok değişmez; listede olmayan alt adresler 404 kalır. Bu ek olmadan alt menü adresleri canlıda 404 verir.
+`aidexa-portal-alt-menu.conf` 92 alt menü adresini 29 blokla ekler (uygulama başına bir blok). Mevcut hiçbir blok değişmez; listede olmayan alt adresler 404 kalır. Bu ek olmadan alt menü adresleri canlıda 404 verir.
 
 Canlıda değişen tek satır (`/etc/nginx/sites-enabled/aidexa-canli.conf`):
 
@@ -95,3 +95,37 @@ nginx -t && systemctl reload nginx
 `aidexa-portal-studyo.conf`, `/proje-studyosu` ve altını `127.0.0.1:18090` adresindeki stüdyoya yönlendirir. Ayrı bir `include` satırı ister ve `/etc/nginx/snippets/aidexa-portal.conf` içindeki eski `location = /proje-studyosu` bloğunun kaldırılmasını gerektirir (ikinci tanım `nginx -t` hatasıdır).
 
 Kurulumdan önce `sites-enabled/aidexa-canli.conf` ve `snippets/aidexa-portal.conf` yedeklenir. Geri dönüş: iki dosya yedekten geri konur, `aidexa-portal-studyo.conf` silinir, `nginx -t`, reload. Portal kodu değişmediği için eski ekran hemen geri gelir.
+
+---
+
+# EXA-74 eki: Belge Koçan Yönetimi ekran adresleri (hazırlık; uygulama ayrı onay ister)
+
+`aidexa-portal-belge-kocan.conf` iki blok ekler: Belge Koçan'ın 64 ekran adresi (`/belge-kocan/<ekran>`; 8 ana grup adresi `aidexa-portal-alt-menu.conf` içindedir) ve prototip bağlantı adresleri (`/belge-kocan/<Ekran>.dc.html`, portal kısa adrese yönlendirir). Mevcut hiçbir blok değişmez. Modül canlıda `AIDEXA_BELGE_KOCAN_ACIK=1` olmadıkça Türkçe 404 verir (T-26: demo veri canlıya aktarılmaz; Aşama 2'de açılır).
+
+Canlıda değişen tek satır (`/etc/nginx/sites-enabled/aidexa-canli.conf`):
+
+```diff
+     include snippets/aidexa-portal-alt-menu.conf;
++    include snippets/aidexa-portal-belge-kocan.conf;
+```
+
+```sh
+set -e
+# 1) Yedek
+Y=/opt/aidexa/yedek/nginx-belge-kocan-$(date -u +%Y%m%dT%H%M%SZ); install -d -m 700 "$Y"
+cp -a /etc/nginx/sites-enabled/aidexa-canli.conf "$Y/"; echo "$Y"
+# 2) Uygulama
+install -m 644 deploy/nginx/aidexa-portal-belge-kocan.conf /etc/nginx/snippets/
+sed -i '\#^ *include snippets/aidexa-portal-alt-menu.conf;#a\    include snippets/aidexa-portal-belge-kocan.conf;' /etc/nginx/sites-enabled/aidexa-canli.conf
+diff "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf || true   # yalnız bir satır eklenmeli
+# 3) Denetim; hata verirse reload yapılmaz, geri dönüş uygulanır
+nginx -t && systemctl reload nginx
+```
+
+Geri dönüş:
+
+```sh
+cp -a "$Y/aidexa-canli.conf" /etc/nginx/sites-enabled/aidexa-canli.conf
+rm /etc/nginx/snippets/aidexa-portal-belge-kocan.conf
+nginx -t && systemctl reload nginx
+```

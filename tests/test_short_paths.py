@@ -104,7 +104,8 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(sorted(re.findall(r'^location = (\S+) \{$', conf, re.M)), sorted(set(GROUPS.values()) - {'/giyim-yardimi'}))
 
     def test_section_paths_follow_the_approved_rule(self):
-        self.assertEqual(len(SECTIONS), 87); self.assertEqual(len(set(SECTIONS)), 87)
+        # EXA-74 (kullanici karari 23.12.2026, T-26): Belge Kocan 3 alt menu yerine prototipin 8 ana grubu -> 87+5=92.
+        self.assertEqual(len(SECTIONS), 92); self.assertEqual(len(set(SECTIONS)), 92)
         for a in APPS:
             for s in a['workspace']['sections']:
                 self.assertEqual(s['path'], short(s['title']), a['id']); self.assertRegex(s['path'], r'^[a-z0-9]+(-[a-z0-9]+)*$')

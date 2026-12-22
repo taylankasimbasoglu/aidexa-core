@@ -94,7 +94,7 @@ def mutation_allowed(origin,expected,supplied,fetch_site=None):
 
 
 def is_protected(path,app_paths):
-    return path=='/panel' or path.startswith('/panel/') or path in ('/admin','/cikis') or path.startswith(('/portal-v127/','/portal-admin-v128/')) or path in page_paths.PEOPLE_PATHS or path in app_paths
+    return path=='/panel' or path.startswith('/panel/') or path in ('/admin','/cikis') or path.startswith(('/portal-v127/','/portal-admin-v128/')) or path in page_paths.PEOPLE_PATHS or path in app_paths or path=='/belge-kocan' or path.startswith('/belge-kocan/')  # EXA-74
 
 def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=None):
     """Call once AFTER original app is imported. Keep its OIDC login and logout handlers.
@@ -209,7 +209,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         if is_protected(request.path,app_paths):
             for k,v in headers(request.path).items():
                 if k=='Content-Security-Policy' and page_paths.people_path(request.path) and response.headers.get(k):continue  # personnel module sets its own per-page CSP
-                response.headers[k]=v
+                response.headers[k]=page_paths.own_csp(request.path,v) if k=='Content-Security-Policy' else v
         return response
     app.extensions['aidexa_security_v129']=True
     return app

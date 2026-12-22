@@ -1,6 +1,6 @@
 # Alt menü adresleri (A-69 eki, 19.12.2026)
 
-29 uygulama, 87 alt menü. Dayanak: Altyapı ve Sunucu Kararları, A-69, "19.12.2026 ek". Kaynak: `portal/catalog.json` içindeki `path` alanı.
+29 uygulama, 92 alt menü (EXA-74, 23.12.2026: Belge Koçan 3 alt menü yerine prototipin 8 ana grubu). Dayanak: Altyapı ve Sunucu Kararları, A-69, "19.12.2026 ek". Kaynak: `portal/catalog.json` içindeki `path` alanı.
 
 Kural: `/<uygulama>/<alt-menü>`; küçük harf, Türkçe karaktersiz, kelimeler tireli. Eski `#sN` yeni adrese yönlenir. API adresleri değişmez.
 `/<uygulama>` kökü aynı kalır ve ilk alt menüyü gösterir. Tek istisna (A-69 ek 2): `/giyim-yardimi` ana modülün özet adresidir; Beden Ölçü Talep uygulaması `/giyim-yardimi/beden-olculeri` adresinden açılır.
@@ -88,9 +88,14 @@ Yeni alt menü eklenince: `path` alanı, bu tablo ve `deploy/nginx/aidexa-portal
 
 | Uygulama | Alt menü | Mevcut adres | Yeni adres |
 |---|---|---|---|
-| Belge Koçan Yönetimi | Seri numarası | `/belge-kocan#s0` | `/belge-kocan/seri-numarasi` |
-| Belge Koçan Yönetimi | Koçan | `/belge-kocan#s1` | `/belge-kocan/kocan` |
-| Belge Koçan Yönetimi | Zimmet | `/belge-kocan#s2` | `/belge-kocan/zimmet` |
+| Belge Koçan Yönetimi | Görevlerim | `/belge-kocan#s0` | `/belge-kocan/gorevlerim` |
+| Belge Koçan Yönetimi | Genel Durum | `/belge-kocan#s1` | `/belge-kocan/genel-durum` |
+| Belge Koçan Yönetimi | Talep | `/belge-kocan#s2` | `/belge-kocan/talep` |
+| Belge Koçan Yönetimi | Belge Stoğu | `/belge-kocan#s3` | `/belge-kocan/belge-stogu` |
+| Belge Koçan Yönetimi | İşlemler | `/belge-kocan#s4` | `/belge-kocan/islemler` |
+| Belge Koçan Yönetimi | Klasör İşlemleri | `/belge-kocan#s5` | `/belge-kocan/klasor-islemleri` |
+| Belge Koçan Yönetimi | Raporlar | `/belge-kocan#s6` | `/belge-kocan/raporlar` |
+| Belge Koçan Yönetimi | Ayarlar ve Tanımlar | `/belge-kocan#s7` | `/belge-kocan/ayarlar-ve-tanimlar` |
 | Kurumsal Arşiv | Arşiv kayıtları | `/arsiv#s0` | `/arsiv/arsiv-kayitlari` |
 | Kurumsal Arşiv | Sınıflandırma | `/arsiv#s1` | `/arsiv/siniflandirma` |
 | Kurumsal Arşiv | Arama | `/arsiv#s2` | `/arsiv/arama` |

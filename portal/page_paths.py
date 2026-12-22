@@ -61,6 +61,12 @@ def catalog_paths(catalog):
         section_path(a, s) for a in apps for s in a['workspace']['sections']}
 
 
+def own_csp(path, csp):
+    """EXA-74: Belge Koçan yollarında yalnız iki sabit A4 sayfa stili özeti eklenir (belge_kocan.csp_for)."""
+    import belge_kocan
+    return belge_kocan.csp_for(path, csp)
+
+
 def people_path(path):
     """Personel modulunun sayfa, dosya ve API yollari (kendi CSP'sini belirleyebilir)."""
     return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS

@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, studio_identity
+import page_paths, studio_identity, belge_kocan
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -188,8 +188,23 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
+    # EXA-74 (T-26): Belge Koçan kendi sayfalarını kaydeder (tam sayfa, prototip birebir); demo veri canlıya
+    # aktarılmaz: AIDEXA_BELGE_KOCAN_ACIK=1 olmadıkça modül adresleri Türkçe 404 verir (Aşama 2'de açılır).
+    bky_acik=os.environ.get('AIDEXA_BELGE_KOCAN_ACIK','')=='1'
+    def bky_guard():
+        from werkzeug.exceptions import Forbidden, ServiceUnavailable
+        try:roles=access()
+        except Forbidden:return html_status(403,portal_denied=True)
+        except ServiceUnavailable:return html_status(503)
+        status=route_status(roles,app_id=belge_kocan.APP_ID)
+        if status==302:return redirect('/giris')
+        if status!=200:return html_status(status)
+        if not bky_acik:return html_status(404)
+        return None
+    belge_kocan.register(app,bky_guard)
     for g in CATALOG:
         for a in g['apps']:
+            if a['id']==belge_kocan.APP_ID:continue
             route=page_paths.app_path(a)
             # Adresi ilk alt menusuyle ayni olan uygulamada (path) kok kural asagidaki alt menu kuralidir.
             if 'path' not in a:app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})

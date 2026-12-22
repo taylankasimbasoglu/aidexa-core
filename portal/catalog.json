@@ -908,36 +908,44 @@
         "workspace": {
           "sections": [
             {
-              "title": "Seri numarası",
-              "path": "seri-numarasi",
-              "columns": [
-                "Belge türü",
-                "Seri",
-                "İlk numara",
-                "Son numara",
-                "Durum"
-              ]
+              "title": "Görevlerim",
+              "path": "gorevlerim",
+              "columns": []
             },
             {
-              "title": "Koçan",
-              "path": "kocan",
-              "columns": [
-                "Koçan no",
-                "Belge türü",
-                "Numara aralığı",
-                "Kalan adet",
-                "Durum"
-              ]
+              "title": "Genel Durum",
+              "path": "genel-durum",
+              "columns": []
             },
             {
-              "title": "Zimmet",
-              "path": "zimmet",
-              "columns": [
-                "Zimmet no",
-                "Koçan no",
-                "Teslim tarihi",
-                "Teslim durumu"
-              ]
+              "title": "Talep",
+              "path": "talep",
+              "columns": []
+            },
+            {
+              "title": "Belge Stoğu",
+              "path": "belge-stogu",
+              "columns": []
+            },
+            {
+              "title": "İşlemler",
+              "path": "islemler",
+              "columns": []
+            },
+            {
+              "title": "Klasör İşlemleri",
+              "path": "klasor-islemleri",
+              "columns": []
+            },
+            {
+              "title": "Raporlar",
+              "path": "raporlar",
+              "columns": []
+            },
+            {
+              "title": "Ayarlar ve Tanımlar",
+              "path": "ayarlar-ve-tanimlar",
+              "columns": []
             }
           ],
           "publication": "unpublished"

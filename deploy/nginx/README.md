@@ -95,3 +95,11 @@ nginx -t && systemctl reload nginx
 `aidexa-portal-studyo.conf`, `/proje-studyosu` ve altını `127.0.0.1:18090` adresindeki stüdyoya yönlendirir. Ayrı bir `include` satırı ister ve `/etc/nginx/snippets/aidexa-portal.conf` içindeki eski `location = /proje-studyosu` bloğunun kaldırılmasını gerektirir (ikinci tanım `nginx -t` hatasıdır).
 
 Kurulumdan önce `sites-enabled/aidexa-canli.conf` ve `snippets/aidexa-portal.conf` yedeklenir. Geri dönüş: iki dosya yedekten geri konur, `aidexa-portal-studyo.conf` silinir, `nginx -t`, reload. Portal kodu değişmediği için eski ekran hemen geri gelir.
+
+---
+
+# EXA-117 eki: İSG modülü sayfası
+
+`aidexa-portal-isg.conf` tek adres ekler: `/idari-isler/isg`. Mevcut hiçbir blok değişmez. Kurulum sırası kısa adres ekiyle aynıdır: yedek, dosya, `sites-enabled/aidexa-canli.conf` içinde `aidexa-portal-modul-adresleri.conf` satırından sonra ayrı `include` satırı, `nginx -t`, reload, sonra portal. Bu ek olmadan adres canlıda 404 verir.
+
+Geri dönüş: `aidexa-canli.conf` yedekten geri konur, `aidexa-portal-isg.conf` silinir, `nginx -t`, reload.

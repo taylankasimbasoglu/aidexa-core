@@ -8,6 +8,7 @@ HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
 NOTICES = '/bildirim'              # Calisma Sayfam, bildirim penceresi acik
 ADMIN_HOME = '/personel'
+ISG_PAGE = '/idari-isler/isg'      # EXA-117: ISG modulu sayfasi (isg_modulu)
 
 # eski adres (PEOPLE_API altinda) -> yeni adres
 SELF_PAGES = {
@@ -58,12 +59,12 @@ def catalog_paths(catalog):
     """Katalogdan gelen butun sayfa adresleri: ana moduller (eski uzun adresleriyle), uygulamalar ve alt menuleri."""
     apps = [a for g in catalog for a in g['apps']]
     return {group_path(g) for g in catalog} | {'/' + g['id'] for g in catalog} | {app_path(a) for a in apps} | {
-        section_path(a, s) for a in apps for s in a['workspace']['sections']}
+        section_path(a, s) for a in apps for s in a['workspace']['sections']} | {ISG_PAGE}
 
 
 def people_path(path):
-    """Personel modulunun sayfa, dosya ve API yollari (kendi CSP'sini belirleyebilir)."""
-    return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS
+    """Kendi CSP'sini belirleyebilen yollar: personel modulunun sayfa, dosya ve API yollari ile ISG sayfasi (EXA-117)."""
+    return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS or path == ISG_PAGE
 
 
 def moved(target):

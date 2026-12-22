@@ -120,11 +120,11 @@ const RULES = {
         "page-bg"
       ],
       [
-        "#f2f7ff",
+        "#243348",
         "sidebar-bg"
       ],
       [
-        "#f2f7ff",
+        "#243348",
         "sidebar-gradient-end"
       ],
       [

@@ -18,18 +18,18 @@
 /* Per-theme source fallbacks: missing token stylesheet preserves factory appearance. */
 :root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"]:not([data-theme]),
 :root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"][data-theme="blue"] {
-  --bg: var(--aidx-page-bg, #dcebf9);
-  --surface: var(--aidx-surface, #f2f8ff);
-  --side: var(--aidx-sidebar-bg, #092748);
-  --side2: var(--aidx-sidebar-gradient-end, #12365e);
+  --bg: var(--aidx-page-bg, #fafafa);
+  --surface: var(--aidx-surface, #ffffff);
+  --side: var(--aidx-sidebar-bg, #f5f5f5);
+  --side2: var(--aidx-sidebar-gradient-end, #f5f5f5);
   --ink: var(--aidx-text, #102038);
   --muted: var(--aidx-text-muted, #526781);
   --accent: var(--aidx-accent, #0865d3);
   --accent2: var(--aidx-accent-secondary, #0079d2);
-  --line: var(--aidx-border, #bcd1e6);
-  --shadow: var(--aidx-panel-shadow, 0 7px 13px #183f7425,0 1px 2px #183f7420);
-  --radius: var(--aidx-panel-radius, 15px);
-  --card: var(--aidx-card-bg, linear-gradient(145deg,#fff,#e7f2ff));
+  --line: var(--aidx-border, #e0e0e0);
+  --shadow: var(--aidx-panel-shadow, 0 1px 2px #0000001a);
+  --radius: var(--aidx-panel-radius, 8px);
+  --card: var(--aidx-card-bg, linear-gradient(145deg,#fff,#fff));
   --focus: var(--aidx-focus, #087bff);
 }
 

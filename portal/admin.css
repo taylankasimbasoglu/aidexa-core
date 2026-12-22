@@ -17,3 +17,15 @@
 .adm-side .nav.active .nav-ico{color:#315f97}
 .adm .glass{background:var(--card);border-color:var(--line);box-shadow:none;border-radius:8px}
 .adm-hero{background:#fff}
+/* KAR-034 (23.12.2026, EXA-115): Yeni kullanıcı / Düzenle penceresi ekrana sığan geniş pencere; Tam ekran ↔ Küçült; uygulama listesi kendi kaydırıcısıyla. */
+.adm-dialog.adm-wide{width:min(1180px,96vw);max-width:96vw;max-height:92vh;padding:0;overflow:hidden}.adm-dialog.adm-wide[open]{display:flex;flex-direction:column}.adm-dialog.adm-wide #admDialogBody{display:flex;flex-direction:column;min-height:0;flex:1}.adm-dialog.adm-wide #closeDialog{display:none}
+.adm-dialog.adm-max{width:100vw;max-width:100vw;height:100vh;max-height:100vh;margin:0;border-radius:0}
+.adm-dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #e0e0e0}.adm-dlg-head h2{margin:0}.adm-dlg-acts{display:flex;gap:8px}
+.adm-ibtn{display:inline-flex;align-items:center;gap:6px;margin:0}.adm-dialog .adm-ibtn{margin-top:0}.adm-ibtn .adm-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.adm-dialog.adm-wide form.adm-user-form{display:flex;flex-direction:column;gap:12px;margin:0;padding:14px 20px 0;min-height:0;flex:1;overflow:auto}
+.adm-fields{display:grid;grid-template-columns:repeat(var(--adm-cols,4),minmax(0,1fr));gap:12px}.adm-dialog.adm-wide .adm-note{margin:0}
+.adm-apps{border:1px solid #e0e0e0;border-radius:8px;padding:10px 12px;margin:0;min-height:0;display:flex;flex-direction:column;gap:8px}.adm-apps-legend{font-weight:700;padding:0 4px}.adm-apps-count{margin-left:8px;color:#315f97}
+.adm-apps-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.adm-apps-search{display:flex!important;align-items:center;gap:6px;flex:1 1 220px;border:1px solid var(--field-line,#526781);border-radius:8px;padding:0 8px;background:#fff;font-weight:400!important}.adm-apps-search input{border:0!important;padding:8px 0!important;flex:1;min-width:0;outline:none}.adm-apps-search:focus-within{outline:3px solid #3c6da8;outline-offset:2px}.adm-apps-search .adm-ico{width:16px;height:16px;fill:none;stroke:#44546a;stroke-width:2;flex:none}
+.adm-apps-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px;align-content:start;overflow-y:scroll;max-height:min(42vh,420px);padding-right:6px}.adm-dialog.adm-max .adm-apps-list{max-height:calc(100vh - 360px)}.adm-apps-list:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}.adm-apps-group{grid-column:1/-1;color:#44546a;margin-top:6px}.adm-apps-list .adm-role{display:flex;padding:8px;font-weight:400}.adm-apps-list [hidden]{display:none!important}
+.adm-dlg-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;padding:12px 0 14px;background:#fff;border-top:1px solid #e0e0e0;margin-top:auto}.adm-dlg-foot button{margin-top:0}
+@media(max-width:1000px){.adm-apps-list{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.adm-fields,.adm-apps-list{grid-template-columns:1fr}}

@@ -23,6 +23,13 @@ class UpstreamError(Exception):
     @property
     def code(self):return self.__cause__.code if isinstance(self.__cause__,HTTPError) else None
 
+class Incomplete(UpstreamError):
+    """Hesap olusmus (veya olusmus olabilir) ama kurulumu bitmedi; iletisi yoneticiye gosterilir, kisisel veri icermez."""
+    def __init__(self,message,cause=None):
+        super().__init__(message);self.step=getattr(cause,'step',None);self.http=getattr(cause,'code',None)
+    @property
+    def code(self):return self.http
+
 log=logging.getLogger('aidexa.admin')
 def step_name(method,path):
     """Gunluk icin istek adi: sorgu atilir, kullanici/grup kimligi ve realm adi maskelenir."""
@@ -127,14 +134,19 @@ class Keycloak:
         if set(found)!=set(names):raise UpstreamError('Rol hizmet hesabının atayabildiği roller arasında yok.')
         return [found[n] for n in sorted(found)]
     def create(self,data,actor):
-        user=user_fields(data,True)
+        user=user_fields(data,True);user['username']=user['username'].lower()  # Keycloak kullanici adini kucuk harfle saklar
         apps=data.get('apps',[])
         if not isinstance(apps,list) or len(apps)>len(APPS) or any(not isinstance(x,str) or x not in APPS for x in apps) or len(set(apps))!=len(apps):raise Rejected('Uygulama seçimi geçersiz.')
         requested={'portal-access',*('access-'+x for x in apps)}
         try:self.call('/users','POST',{**user,'enabled':False,'emailVerified':False,'requiredActions':['UPDATE_PASSWORD'],'groups':[self.group_path]})
         except UpstreamError as exc:
             if exc.code==409:raise Conflict('Bu kullanıcı adı veya e-posta zaten kayıtlı.') from exc
+            if exc.code is None:raise Incomplete('Kimlik servisinden yanıt alınamadı. Hesap devre dışı olarak oluşmuş olabilir; yeniden denemeden önce kullanıcı listesine bakın.',exc) from exc
             raise
+        try:return self.finish_create(user,requested,actor)
+        except (UpstreamError,Rejected) as exc:
+            raise Incomplete('Hesap devre dışı olarak oluşturuldu, ancak uygulama yetkileri doğrulanamadı. Yeniden oluşturmayın; hesabı listeden seçip yetkilerini "Uygulama yetkileri" ekranından verin.',exc) from exc
+    def finish_create(self,user,requested,actor):
         matches=[u for u in self.members() if u.get('username')==user['username']]
         if len(matches)!=1:raise UpstreamError('Hesap oluşturulduysa devre dışı kaldı; grup üyeliği doğrulanamadı.')
         target=matches[0]['id']
@@ -380,6 +392,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
             r=jsonify(data)
         except Conflict as e:r=jsonify(error=str(e));r.status_code=409
         except Rejected as e:r=jsonify(error=str(e));r.status_code=400
+        except Incomplete as e:r=jsonify(error=str(e));r.status_code=502
         except UpstreamError:r=jsonify(error='Kimlik servisi işlemi doğrulanamadı; denetim kaydını kontrol edin.');r.status_code=502
         r.headers['Cache-Control']='no-store';return r
     existing=[r for r in app.url_map.iter_rules() if r.rule=='/admin']

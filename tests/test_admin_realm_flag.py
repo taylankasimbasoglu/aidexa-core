@@ -15,7 +15,7 @@ try:
     os.environ.update(_ENV)
     import envconfig  # noqa: E402
     import admin_backend  # noqa: E402
-    from admin_backend import Conflict, Keycloak, Rejected, UpstreamError  # noqa: E402
+    from admin_backend import Conflict, Incomplete, Keycloak, Rejected, UpstreamError  # noqa: E402
 finally:
     for _k, _v in _old.items():
         if _v is None:
@@ -41,6 +41,7 @@ class FakeKeycloak(Keycloak):
         self.mappable = sorted(admin_backend.ROLES)
         self.composites = set()
         self.create_status = None
+        self.map_status = None  # kullanici uzerinde map-roles izni yoksa canlida 403
 
     @staticmethod
     def fail_http(code, method, path):
@@ -56,7 +57,8 @@ class FakeKeycloak(Keycloak):
         assert path.startswith(base), path
         p = path[len(base):]
         if p.startswith("/groups/" + GID + "/members"):
-            return [{"id": UID, "username": "yeni.kisi"}]
+            # Keycloak kullanici adini kucuk harfle saklar
+            return [{"id": UID, "username": u["username"].lower()} for u in self.users_created] or [{"id": UID, "username": "yeni.kisi"}]
         if p == "/users/" + UID:
             return {"id": UID, "enabled": False}
         if p == "/users/" + UID + "/role-mappings/realm/composite":
@@ -64,6 +66,8 @@ class FakeKeycloak(Keycloak):
         if p == "/users/" + UID + "/role-mappings":
             return {"clientMappings": self.fake_mappings}
         if p == "/users/" + UID + "/role-mappings/realm":
+            if method != "GET" and self.map_status:
+                self.fail_http(self.map_status, method, path)
             have = getattr(self, "fake_assigned", [])
             names = [r["name"] for r in data or []]
             if method == "POST":
@@ -175,7 +179,7 @@ class RoleLookupTest(unittest.TestCase):
         self.assertFalse(hasattr(kc, "fake_assigned"))
         kc = self.kc()
         kc.composites.add("portal-access")
-        with self.assertRaises(Rejected):
+        with self.assertRaises(Incomplete):
             kc.create(self.data(), ACTOR)
         self.assertFalse(hasattr(kc, "fake_assigned"))
 
@@ -184,6 +188,39 @@ class RoleLookupTest(unittest.TestCase):
         kc.create_status = 409
         with self.assertRaises(Conflict):
             kc.create(self.data(), ACTOR)
+
+    def test_username_is_sent_in_lower_case(self):
+        kc = self.kc()
+        self.assertEqual(kc.create(self.data(username="Yeni.Kisi"), ACTOR), UID)
+        self.assertEqual(kc.users_created[0]["username"], "yeni.kisi")
+
+    def test_role_write_denied_leaves_disabled_account_and_says_so(self):
+        kc = self.kc()
+        kc.map_status = 403
+        with tempfile.TemporaryDirectory() as d:
+            store = admin_backend.Store(pathlib.Path(d) / "admin.db")
+            with self.assertLogs("aidexa.admin", "WARNING") as logs, self.assertRaises(Incomplete) as e:
+                admin_backend.Admin(kc, store).mutate(ACTOR, "create", self.data())
+            self.assertEqual(store.audit()[0]["outcome"], "unconfirmed")
+        self.assertIn("devre dışı olarak oluşturuldu", str(e.exception))
+        self.assertIn("adim=POST /users/{id}/role-mappings/realm http=403", logs.output[0])
+        self.assertEqual([u["enabled"] for u in kc.users_created], [False])
+        self.assertFalse(hasattr(kc, "fake_assigned"))
+        with self.assertRaises(UpstreamError):
+            kc.role(UID, "portal-access", True, ACTOR)
+
+    def test_no_answer_on_create_warns_that_account_may_exist(self):
+        kc = self.kc()
+        real = kc.request
+
+        def request(path, method="GET", *a, **k):
+            if path.endswith("/users") and method == "POST":
+                raise UpstreamError("x") from TimeoutError()
+            return real(path, method, *a, **k)
+        kc.request = request
+        with self.assertRaises(Incomplete) as e:
+            kc.create(self.data(), ACTOR)
+        self.assertIn("oluşmuş olabilir", str(e.exception))
 
     def test_role_grant_and_revoke(self):
         kc, role = self.kc(), "access-" + self.app

@@ -94,7 +94,7 @@ class SourceTests(unittest.TestCase):
         conf = (ROOT / 'deploy/nginx/aidexa-portal-kisa-adresler.conf').read_text(encoding='utf-8')
         groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))}
         got = re.findall(r'^location = (\S+) \{$', conf, re.M)
-        self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel', '/personel/organizasyon-yonetimi', '/personel/kaynak-yonetimi'}))
+        self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel', '/organizasyon-yonetimi', '/kaynak-yonetimi', '/kurumsal-bilgi-yonetimi'}))
 
     def test_module_addresses_match_the_decision_and_nginx(self):
         self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG}, GROUPS)

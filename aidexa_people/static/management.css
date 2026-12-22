@@ -52,3 +52,9 @@ input[type=hidden]{display:none}select:disabled{opacity:.6;cursor:not-allowed}.e
 .org-p4{background:#fcefd8;border-color:#efcf95}.org-card.org-p4{background:#fffaf0}
 .org-p5{background:#e4f3dd;border-color:#a9d39a}.org-card.org-p5{background:#f5fbf2}
 .org-toggle svg{width:16px;height:16px;flex:none}
+
+.resource-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:32px clamp(20px,5vw,70px)}
+.resource-home .card{display:block;background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:20px;text-decoration:none;color:#34475d}
+.resource-home .card:hover{border-color:#315f97}
+.resource-home h2{margin:0 0 8px;font-size:17px;color:#243348}
+.resource-home p{margin:0;font-size:13px;color:#4a5d73}

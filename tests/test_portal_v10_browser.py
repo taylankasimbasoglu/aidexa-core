@@ -262,7 +262,7 @@ def main():
         bc.close()
 
         # 3c) A-17 (yenilendi) / A-20: Personel ve Organizasyon bir MODULDUR (MODULLER'in ilk ogesi, yalniz yonetici); Ayarlar ve YONETIM menunun altinda.
-        PEOPLE_URLS = ['/personel' + u for u in ('', '/organizasyon-yonetimi', '/kaynak-yonetimi', '/icerik', '/sehir', '/takvim', '/gelisim', '/destek', '/geri-bildirim', '/saklama')]
+        PEOPLE_URLS = ['/personel', '/personel/icerik', '/organizasyon-yonetimi', '/kurumsal-bilgi-yonetimi', '/personel/sehir', '/personel/takvim', '/personel/gelisim', '/personel/destek', '/personel/geri-bildirim', '/personel/saklama']
         # (kw, personel modulu gorunur mu, Kullanicilar ve Roller gorunur mu)
         for kw, expect_people, expect_users in (
                 (dict(admin=True), True, True), (dict(admin=True, personal=False), False, True),
@@ -297,12 +297,12 @@ def main():
                 assert pa.locator('#nav [data-group]').first.get_attribute('data-group') == 'personel'
                 assert pa.locator('#nav [data-group="personel"]').bounding_box()['y'] < pa.locator('#nav [data-group]').nth(1).bounding_box()['y']
                 pa.hover('[data-group="personel"]')
-                assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'Personel ve Organizasyon'
-                assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/personel'
+                assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'Kaynak Yönetimi'
+                assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/kaynak-yonetimi'
                 urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
                 assert urls == PEOPLE_URLS, urls
                 titles = pa.eval_on_selector_all('#moduleFlyout [data-fly-url] span', 'bs=>bs.map(b=>b.textContent)')
-                assert titles == ['Personel ve Organizasyon', 'Organizasyon', 'Kaynak', 'İçerik', 'Şehir', 'Takvim', 'Gelişim', 'Destek', 'Geri bildirim', 'Saklama'], titles
+                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon Yönetimi', 'Kurumsal Bilgi Yönetimi', 'Şehir', 'Takvim', 'Gelişim', 'Destek', 'Geri bildirim', 'Saklama'], titles
                 pa.hover('[data-group="' + fx.CATALOG[0]['id'] + '"]')  # moduller arasi gecis: personel flyout'u hemen kapanir
                 assert pa.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title'] and pa.locator('.groupbutton.fly-active').count() == 1
                 # Alt menu ogesine gelmek acik flyout'u kapatir.

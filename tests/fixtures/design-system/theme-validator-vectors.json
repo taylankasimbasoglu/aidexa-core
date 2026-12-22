@@ -1,5 +1,5 @@
 {
-"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi. K-7 ve 19.12.2026 (EXA-70 canlı ölçüm, DS-03 PR #61): ui-kit ana buton #315f97 fabrika değeri; renk vektörlerinin expected değerleri Node 22 ile yeniden üretildi (girdiler değişmedi). KAR-031 (22.12.2026, EXA-100): Gece, Mor ve Fluent gri kapsamlari kaldirildi; bu kapsamlarin 5 vektoru cikarildi, diger vektorlerin girdileri ve expected degerleri degismedi.",
+"_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi. K-7 ve 19.12.2026 (EXA-70 canlı ölçüm, DS-03 PR #61): ui-kit ana buton #315f97 fabrika değeri; renk vektörlerinin expected değerleri Node 22 ile yeniden üretildi (girdiler değişmedi). KAR-031 (22.12.2026, EXA-100): Gece, Mor ve Fluent gri kapsamlari kaldirildi; bu kapsamlarin 5 vektoru cikarildi, diger vektorlerin girdileri ve expected degerleri degismedi. KAR-031 (22.12.2026, EXA-100 PR 2): V10 fabrika degerleri page-bg #fafafa, border #e0e0e0, sidebar-bg #f5f5f5, menu-active-bg #ebebeb, menu-active-text #243348; v10 vektorlerinin expected degerleri ayni JS dogrulayicidan Node 22 ile yeniden uretildi (girdiler degismedi).",
 "validator_blob": "e4c09b26a68b4d4d959d568659c148eefe505943",
 "source_commit": "c4197a4",
 "factory_blob": "3c5787abfb9a20df847c86efa55869318ffabcdc",
@@ -89,12 +89,6 @@
 "warnings": [
 {
 "code": "BELOW_TARGET",
-"foreground": "menu-active-text",
-"background": "menu-active-bg",
-"ratio": 5.7272
-},
-{
-"code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "surface",
 "ratio": 5.3232
@@ -103,27 +97,27 @@
 "code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "page-bg",
-"ratio": 4.8707
+"ratio": 5.1
 }
 ],
 "colors": {
-"page-bg": "#f3f5f7",
+"page-bg": "#fafafa",
 "surface": "#ffffff",
-"border": "#dfe5ec",
+"border": "#e0e0e0",
 "text": "#243348",
 "text-muted": "#44546a",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
-"sidebar-bg": "#ffffff",
-"menu-active-bg": "#dfeafb",
-"menu-active-text": "#285b95"
+"sidebar-bg": "#f5f5f5",
+"menu-active-bg": "#ebebeb",
+"menu-active-text": "#243348"
 },
 "checks": [
 {
 "foreground": "text",
 "background": "page-bg",
-"ratio": 11.7013,
+"ratio": 12.2521,
 "pass": true,
 "meetsTarget": true
 },
@@ -144,21 +138,21 @@
 {
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 7.059,
+"ratio": 7.3913,
 "pass": true,
 "meetsTarget": true
 },
 {
 "foreground": "menu-active-text",
 "background": "menu-active-bg",
-"ratio": 5.7272,
+"ratio": 10.7272,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "#364459",
 "background": "sidebar-bg",
-"ratio": 9.8686,
+"ratio": 9.0519,
 "pass": true,
 "meetsTarget": true
 },
@@ -172,7 +166,7 @@
 {
 "foreground": "accent",
 "background": "page-bg",
-"ratio": 4.8707,
+"ratio": 5.1,
 "pass": true,
 "meetsTarget": false
 }
@@ -1567,7 +1561,7 @@
 "colors": {
 "page-bg": "#f7f9fc",
 "surface": "#ffffff",
-"border": "#dfe5ec",
+"border": "#e0e0e0",
 "text": "#243348",
 "text-muted": "#526781",
 "accent": "#315f97",
@@ -1665,12 +1659,6 @@
 },
 {
 "code": "BELOW_TARGET",
-"foreground": "menu-active-text",
-"background": "menu-active-bg",
-"ratio": 5.7272
-},
-{
-"code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "surface",
 "ratio": 5.3232
@@ -1685,15 +1673,15 @@
 "colors": {
 "page-bg": "#ffffff",
 "surface": "#ffffff",
-"border": "#dfe5ec",
+"border": "#e0e0e0",
 "text": "#767676",
 "text-muted": "#44546a",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
-"sidebar-bg": "#ffffff",
-"menu-active-bg": "#dfeafb",
-"menu-active-text": "#285b95"
+"sidebar-bg": "#f5f5f5",
+"menu-active-bg": "#ebebeb",
+"menu-active-text": "#243348"
 },
 "checks": [
 {
@@ -1727,14 +1715,14 @@
 {
 "foreground": "menu-active-text",
 "background": "menu-active-bg",
-"ratio": 5.7272,
+"ratio": 10.7272,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "#364459",
 "background": "sidebar-bg",
-"ratio": 9.8686,
+"ratio": 9.0519,
 "pass": true,
 "meetsTarget": true
 },
@@ -1782,12 +1770,6 @@
 "warnings": [
 {
 "code": "BELOW_TARGET",
-"foreground": "menu-active-text",
-"background": "menu-active-bg",
-"ratio": 5.7272
-},
-{
-"code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "surface",
 "ratio": 5.3232
@@ -1802,15 +1784,15 @@
 "colors": {
 "page-bg": "#ffffff",
 "surface": "#ffffff",
-"border": "#dfe5ec",
+"border": "#e0e0e0",
 "text": "#777777",
 "text-muted": "#44546a",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
-"sidebar-bg": "#ffffff",
-"menu-active-bg": "#dfeafb",
-"menu-active-text": "#285b95"
+"sidebar-bg": "#f5f5f5",
+"menu-active-bg": "#ebebeb",
+"menu-active-text": "#243348"
 },
 "checks": [
 {
@@ -1844,14 +1826,14 @@
 {
 "foreground": "menu-active-text",
 "background": "menu-active-bg",
-"ratio": 5.7272,
+"ratio": 10.7272,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "#364459",
 "background": "sidebar-bg",
-"ratio": 9.8686,
+"ratio": 9.0519,
 "pass": true,
 "meetsTarget": true
 },
@@ -6855,12 +6837,6 @@
 "warnings": [
 {
 "code": "BELOW_TARGET",
-"foreground": "menu-active-text",
-"background": "menu-active-bg",
-"ratio": 5.7272
-},
-{
-"code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "surface",
 "ratio": 5.3232
@@ -6869,27 +6845,27 @@
 "code": "BELOW_TARGET",
 "foreground": "accent",
 "background": "page-bg",
-"ratio": 4.8707
+"ratio": 5.1
 }
 ],
 "colors": {
-"page-bg": "#f3f5f7",
+"page-bg": "#fafafa",
 "surface": "#ffffff",
-"border": "#dfe5ec",
+"border": "#e0e0e0",
 "text": "#243348",
 "text-muted": "#44546a",
 "accent": "#3c6da8",
 "accent-subtle": "#e7eff9",
 "accent-gold": "#b77b25",
-"sidebar-bg": "#ffffff",
-"menu-active-bg": "#dfeafb",
-"menu-active-text": "#285b95"
+"sidebar-bg": "#f5f5f5",
+"menu-active-bg": "#ebebeb",
+"menu-active-text": "#243348"
 },
 "checks": [
 {
 "foreground": "text",
 "background": "page-bg",
-"ratio": 11.7013,
+"ratio": 12.2521,
 "pass": true,
 "meetsTarget": true
 },
@@ -6910,21 +6886,21 @@
 {
 "foreground": "text-muted",
 "background": "page-bg",
-"ratio": 7.059,
+"ratio": 7.3913,
 "pass": true,
 "meetsTarget": true
 },
 {
 "foreground": "menu-active-text",
 "background": "menu-active-bg",
-"ratio": 5.7272,
+"ratio": 10.7272,
 "pass": true,
-"meetsTarget": false
+"meetsTarget": true
 },
 {
 "foreground": "#364459",
 "background": "sidebar-bg",
-"ratio": 9.8686,
+"ratio": 9.0519,
 "pass": true,
 "meetsTarget": true
 },
@@ -6938,7 +6914,7 @@
 {
 "foreground": "accent",
 "background": "page-bg",
-"ratio": 4.8707,
+"ratio": 5.1,
 "pass": true,
 "meetsTarget": false
 }

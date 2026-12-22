@@ -60,14 +60,15 @@ def run():
             flyout_open = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
             record('sag-ok-flyout-acar', 'PASS' if flyout_open == 'true' else 'FAIL', f'aria-expanded={flyout_open}')
 
+            # KAR-031 (22.12.2026): geniş menüde sağ ok alt menüyü aşağı açar (akordeon), odak ilk öğeye gider.
             page.keyboard.press('ArrowDown')
-            inside = page.evaluate("()=>!!document.activeElement.closest('#moduleFlyout')")
-            record('ok-asagi-flyout-icine', 'PASS' if inside else 'FAIL', f'focus_in_flyout={inside}')
+            inside = page.evaluate("()=>!!document.activeElement.closest('#nav .navsub')")
+            record('ok-asagi-alt-menu-icine', 'PASS' if inside else 'FAIL', f'focus_in_navsub={inside}')
 
-            # 3) Escape flyout'u kapatır ve odağı modül düğmesine geri verir.
+            # 3) Escape alt menüyü kapatır ve odağı modül düğmesine geri verir.
             page.keyboard.press('Escape')
             page.wait_for_timeout(150)
-            closed = page.evaluate("()=>{const f=document.getElementById('moduleFlyout');return !f||f.hidden||getComputedStyle(f).display==='none'||!f.children.length}")
+            closed = page.evaluate("(s)=>!document.querySelector('#nav .navsub')&&document.querySelector(s).getAttribute('aria-expanded')==='false'&&document.activeElement===document.querySelector(s)", gb)
             record('escape-kapatir', 'PASS' if closed else 'FAIL')
 
             # 4) Sağ ok ile aç, sol ok ile kapat (EXA-61, PR #109, main 51989b1).
@@ -80,6 +81,21 @@ def run():
             page.wait_for_timeout(150)
             left_closed = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
             record('sol-ok-flyout-kapatir', 'PASS' if left_closed != 'true' else 'FAIL', f'aria-expanded={left_closed}')
+
+            # 5) Daraltılmış menüde A-16 flyout: sağ ok açar, ok aşağı flyout içinde gezer, Escape kapatır ve odağı geri verir.
+            page.click('#toggle')
+            page.focus(gb)
+            page.keyboard.press('ArrowRight')
+            page.wait_for_timeout(150)
+            fopen = page.evaluate("()=>{const f=document.getElementById('moduleFlyout');return !!f&&!f.hidden}")
+            record('daraltilmis-sag-ok-flyout-acar', 'PASS' if fopen else 'FAIL')
+            page.keyboard.press('ArrowDown')
+            finside = page.evaluate("()=>!!document.activeElement.closest('#moduleFlyout')")
+            record('ok-asagi-flyout-icine', 'PASS' if finside else 'FAIL', f'focus_in_flyout={finside}')
+            page.keyboard.press('Escape')
+            page.wait_for_timeout(150)
+            fclosed = page.evaluate("(s)=>{const f=document.getElementById('moduleFlyout');return (!f||f.hidden)&&document.activeElement===document.querySelector(s)}", gb)
+            record('daraltilmis-escape-kapatir', 'PASS' if fclosed else 'FAIL')
 
             if errors:
                 record('sayfa-hatasi', 'FAIL', str(errors)[:200])

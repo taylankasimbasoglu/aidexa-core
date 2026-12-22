@@ -18,8 +18,13 @@ with sync_playwright() as pw:
     assert p.locator('#v-dash').is_visible() and p.inner_text('#v-dash').strip(), 'pano bos: betik calismadi'
     views = p.evaluate("[...document.querySelectorAll('section[id^=v-]')].map(s=>s.id.slice(2))")
     assert len(views) > 3, views
+    sample = p.evaluate("[DEMO_SEED.kurum.ad, ...DEMO_SEED.personel.map(x=>x.ad), ...DEMO_SEED.firmalar.flatMap(x=>[x.ad,x.uzman,x.hekim])].filter(Boolean)")
+    assert len(sample) > 8 and p.evaluate('DEMO') is False, sample
+    assert p.evaluate("['personel','firmalar','risk','egitim','muayene','kaza'].every(k=>S[k].length===0)")
     for v in views:
         p.evaluate('v=>go(v)', v); assert p.locator('#v-' + v).is_visible(), v
+        # Ornek veri canliya aktarilmaz (kullanici karari 23.12.2026): hicbir bolumde uydurma kisi/kurum gorunmez.
+        found = [n for n in sample if n in p.locator('#v-' + v).inner_html()]; assert not found, (v, found)
     assert not errors, errors[:5]
     assert not [u for u in outside if not u.endswith('/favicon.ico')], outside
     # Kural gercekten koruyor: sonradan eklenen satir ici betik calismaz.

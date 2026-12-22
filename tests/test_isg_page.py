@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'
 MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests') if importlib.util.find_spec(m) is None]
 URL = '/idari-isler/isg'
-SHA = 'bc2f362ca1f7e8c5dfca1a02f443096aacf0ba5b6098b06bd5328026b7ffed10'  # kullanicinin onayladigi dosya
+SHA = 'f8d06ee62f6cce2a2ad8ec1ccea407b90aa192d79dea2e6d6f07b80240c5b15b'  # onayli dosya, ornek veri kapali (kullanici karari 23.12.2026)
 PROBE = r'''
 import sys, tempfile, json, hashlib
 import cachelib.file as cf

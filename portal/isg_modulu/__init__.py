@@ -1,6 +1,6 @@
 """EXA-117 Asama A: ISG modulu sayfasi, /idari-isler/isg (kullanici karari 23.12.2026, yontem C).
 
-index.html kullanicinin onayladigi dosyadir ve bayt bayt degismeden sunulur; kayit saklamaz, dis kaynak yuklemez.
+index.html kullanicinin onayladigi dosyadir; tek fark ornek verinin kapatilmasidir (DEMO=false, karar 23.12.2026). Bayt bayt sunulur; kayit saklamaz, dis kaynak yuklemez.
 Portalin genel guvenlik kurali (CSP) satir ici betik ve stili engeller. Bu yuzden yalniz bu sayfa kendi kuralini alir:
 - betik: yalniz dosyadaki betigin ozeti (sha256) calisir; 'unsafe-inline' ve dis betik yok.
 - stil: sayfa cok sayida satir ici stil ozniteligi urettigi icin 'unsafe-inline' gerekir (yalniz stil).

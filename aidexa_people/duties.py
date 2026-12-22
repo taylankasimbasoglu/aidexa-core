@@ -1,5 +1,6 @@
-"""A-84 / A-103: gorev yetkisi tanimlari, kisiye atama ve denetim kaydi.
+"""A-84 / A-103: gorev yetkisi tanimlari, kisiye atama.
 
+Hazir tanim gelmez; denetim kaydi ekrani yoktur (kullanici karari 23.12.2026: ayri kararla degerlendirilir).
 Bu surum tanim ve atama kaydini tutar; ekran erisimi portal-admin + taze MFA olarak kalir (A-84 acik sorulari cevaplaninca baglanir).
 Saglik verisi erisimi yalniz 'ik' ve 'isg' yetkilerindedir; panelden degistirilemez (veritabani kisiti da vardir).
 """
@@ -9,7 +10,6 @@ from .db import uuid
 from .personnel import WORKING
 
 FLAGS = {'canView': 'can_view', 'canEdit': 'can_edit', 'canApprove': 'can_approve', 'canClose': 'can_close', 'canDelete': 'can_delete', 'delegable': 'delegable', 'active': 'active'}
-AUDIT_PAGE = 50
 
 
 class Duties:
@@ -66,9 +66,3 @@ class Duties:
             if r['ended_at'] or r['version'] != version(d['version']): raise Conflict('Atama değişti')
             c.execute('UPDATE aidexa_people.duty_assignment SET ended_by=%s,ended_at=clock_timestamp(),version=version+1 WHERE id=%s', (actor, ident))
             self.store.audit(c, actor, r['subject'], 'duty.end:' + r['duty_code']); return {'ended': True}
-
-    def audit_page(self, offset):
-        if type(offset) is not int or not 0 <= offset <= 100000: raise Invalid('Geçersiz sayfa')
-        with self.store.tx() as c:
-            rows = c.execute('SELECT a.id,a.action,a.target,a.created_at,p.first_name AS actor_first,p.last_name AS actor_last,t.first_name AS target_first,t.last_name AS target_last FROM aidexa_people.audit a LEFT JOIN aidexa_people.person p ON p.subject=a.actor LEFT JOIN aidexa_people.person t ON t.subject=a.target ORDER BY a.id DESC LIMIT %s OFFSET %s', (AUDIT_PAGE + 1, offset)).fetchall()
-        return {'items': rows[:AUDIT_PAGE], 'more': len(rows) > AUDIT_PAGE, 'offset': offset}

@@ -80,7 +80,7 @@ def make(roles=('portal-access', 'portal-admin'), auth_age=10):
 @unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
 class Endpoints(unittest.TestCase):
     i = str(uuid4())
-    READS = ['/hr/people', '/hr/summary', '/hr/people/u1', '/hr/people/u1/photo', '/duties', '/audit']
+    READS = ['/hr/people', '/hr/summary', '/hr/people/u1', '/hr/people/u1/photo', '/duties']
     WRITES = [('put', '/hr/people/u1/detail'), ('put', '/hr/people/u1/photo'), ('put', '/hr/people/u1/movements/' + i), ('put', '/hr/people/u1/experience/' + i), ('delete', '/hr/people/u1/experience/' + i),
               ('put', '/hr/people/u1/manager'), ('put', '/duties/ik'), ('put', '/duty-assignments/' + i), ('patch', '/duty-assignments/' + i)]
 

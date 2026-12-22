@@ -18,6 +18,8 @@ class PersonnelPostgres(unittest.TestCase):
     def person(self, unit=0, **kw):
         sub = 'test-' + uuid4().hex
         self.s.put_person(self.a, sub, dict(first='T', last='P', title='', unitId=str(self.units[unit]['id']), start='2020-01-01', type='staff', active=True, version=None, titleIds=[self.titles[0]], **kw)); return sub
+    def duty(self, scope='kurum'):
+        code = 'test_' + uuid4().hex[:8]; self.d.put(self.a, code, dict(name=code, description='', scope=scope, version=None, canView=True, canEdit=False, canApprove=False, canClose=False, canDelete=False, delegable=True, active=True)); return code
     def detail(self, **kw): return {**{k: None for k in FIELDS}, **kw}
 
     def test_detail_versions_and_directory(self):
@@ -26,7 +28,7 @@ class PersonnelPostgres(unittest.TestCase):
         self.assertEqual(self.p.put_detail(self.a, sub, {'version': 1, 'detail': self.detail(gender='erkek')})['version'], 2)
         row = next(r for r in self.p.directory()['items'] if r['subject'] == sub); self.assertEqual(row['gender'], 'erkek'); self.assertNotIn('mobile', row); self.assertNotIn('birth_date', row)
         with self.assertRaises(Invalid): self.p.put_detail(self.a, sub, {'version': 2, 'detail': self.detail(leave_date='2019-01-01')})
-        s = self.p.summary(); self.assertEqual(s['today'], today()); self.assertTrue(s['changes'])
+        s = self.p.summary(); self.assertEqual(s['today'], today()); self.assertNotIn('changes', s)
 
     def move(self, sub, **kw):
         v = self.p.card(sub)['version']; return self.p.move(self.a, sub, str(uuid4()), {**dict(version=v, kind='terfi', effective=self.day, titleIds=[self.titles[1]], unitId=str(self.units[0]['id']), reason='Deneme', documentNo=''), **kw})
@@ -50,10 +52,10 @@ class PersonnelPostgres(unittest.TestCase):
         boss, sub = self.person(), self.person(); self.p.put_manager(self.a, sub, dict(managerSubject=boss, starts=self.day, reason='Deneme')); self.assertIn(sub, self.p.card(boss)['team'])
         gone = (today() - timedelta(days=1)).isoformat(); self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(leave_date=gone)}); self.assertNotIn(sub, self.p.card(boss)['team'])
         self.p.put_detail(self.a, boss, {'version': None, 'detail': self.detail(leave_date=gone)}); self.assertNotEqual(self.p.card(sub)['manager'], boss)
-        with self.assertRaises(Invalid): self.d.assign(self.a, str(uuid4()), dict(subject=sub, dutyCode='ik', unitId=None, starts=self.day, ends=None, reason='Deneme'))
+        with self.assertRaises(Invalid): self.d.assign(self.a, str(uuid4()), dict(subject=sub, dutyCode=self.duty(), unitId=None, starts=self.day, ends=None, reason='Deneme'))
 
     def test_expired_duty_can_be_renewed(self):
-        sub = self.person(); old = str(uuid4()); base = dict(subject=sub, dutyCode='isg', unitId=None, starts=self.day, ends=self.day, reason='Deneme'); self.d.assign(self.a, old, base)
+        sub = self.person(); old = str(uuid4()); base = dict(subject=sub, dutyCode=self.duty(), unitId=None, starts=self.day, ends=self.day, reason='Deneme'); self.d.assign(self.a, old, base)
         with self.s.tx() as c: c.execute("UPDATE aidexa_people.duty_assignment SET starts=starts-10,ends=ends-5 WHERE id=%s", (old,))
         self.assertEqual(self.p.card(sub)['duties'], []); self.d.assign(self.a, str(uuid4()), base); self.assertEqual(len(self.p.card(sub)['duties']), 1)
         self.assertIsNotNone(next(r for r in self.d.listing()['assignments'] if str(r['id']) == old)['ended_at'])
@@ -74,22 +76,44 @@ class PersonnelPostgres(unittest.TestCase):
         put(x, None); self.assertNotEqual(self.p.card(x)['managerSource'], 'elle')
 
     def test_duties(self):
-        sub = self.person(); r = self.d.listing(); core = {d['code']: d for d in r['duties'] if d['core']}
-        self.assertEqual(set(core), {'ik', 'isg', 'birim_yoneticisi', 'egitim_yetkinlik', 'denetmen', 'belge_arsiv'}); self.assertEqual({k for k, d in core.items() if d['health']}, {'ik', 'isg'})
-        base = dict(subject=sub, dutyCode='ik', unitId=None, starts=self.day, ends=None, reason='Deneme'); i = str(uuid4()); self.d.assign(self.a, i, base)
+        sub = self.person(); self.assertEqual([d['code'] for d in self.d.listing()['duties'] if d['core']], [])  # hazir tanim yazilmaz
+        kurum = self.duty(); base = dict(subject=sub, dutyCode=kurum, unitId=None, starts=self.day, ends=None, reason='Deneme'); i = str(uuid4()); self.d.assign(self.a, i, base)
         import psycopg
         with self.assertRaises(psycopg.errors.UniqueViolation): self.d.assign(self.a, str(uuid4()), base)
-        with self.assertRaises(Invalid): self.d.assign(self.a, str(uuid4()), {**base, 'dutyCode': 'birim_yoneticisi'})
-        self.assertEqual([x['name'] for x in self.p.card(sub)['duties']], ['İK']); self.d.end(self.a, i, {'version': 1}); self.assertEqual(self.p.card(sub)['duties'], [])
+        with self.assertRaises(Invalid): self.d.assign(self.a, str(uuid4()), {**base, 'dutyCode': self.duty('birim')})
+        self.assertEqual([x['name'] for x in self.p.card(sub)['duties']], [kurum]); self.d.end(self.a, i, {'version': 1}); self.assertEqual(self.p.card(sub)['duties'], [])
         with self.assertRaises(Conflict): self.d.end(self.a, i, {'version': 2})
         code = 'test_' + uuid4().hex[:8]; new = dict(name=code, description='', scope='kurum', version=None, canView=True, canEdit=False, canApprove=False, canClose=False, canDelete=False, delegable=True, active=True)
         self.d.put(self.a, code, new); self.assertFalse(next(d for d in self.d.listing()['duties'] if d['code'] == code)['health'])
-        with self.assertRaises(Invalid): self.d.put(self.a, 'ik', {**new, 'name': 'İK', 'version': core['ik']['version'], 'active': False})
-        page = self.d.audit_page(0); self.assertLessEqual(len(page['items']), 50); self.assertIn('duty.upsert', [a['action'] for a in page['items']])
+        # Cekirdek tanim (ileride ayri kararla eklenirse) pasife alinamaz; test sonunda isaret kaldirilir.
+        core = 'test_' + uuid4().hex[:8]
+        with self.s.tx() as c: c.execute('INSERT INTO aidexa_people.duty(code,name,core,active) VALUES(%s,%s,true,true)', (core, core))
+        try:
+            with self.assertRaises(Invalid): self.d.put(self.a, core, {**new, 'name': core, 'version': 1, 'active': False})
+        finally:
+            with self.s.tx() as c: c.execute('UPDATE aidexa_people.duty SET core=false WHERE code=%s', (core,))
+
+    def test_every_write_is_audited(self):
+        import psycopg
+        sub, boss = self.person(), self.person(); exp, ident = str(uuid4()), str(uuid4())
+        self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(gender='kadin')}); self.move(sub)
+        self.p.put_experience(self.a, sub, exp, dict(version=None, title='Uzman', company='Firma', sector='', starts='2015-01-01', ends='2018-01-01')); self.p.delete_experience(self.a, sub, exp, {'version': 1})
+        for m in (boss, None): self.p.put_manager(self.a, sub, dict(managerSubject=m, starts=self.day, reason='Deneme'))
+        code = self.duty(); self.d.assign(self.a, ident, dict(subject=sub, dutyCode=code, unitId=None, starts=self.day, ends=None, reason='Deneme')); self.d.end(self.a, ident, {'version': 1})
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:  # calisma rolu audit tablosunu okuyamaz; sahip DSN'i ile dogrulanir
+            got = {r[0] for r in c.execute('SELECT action FROM aidexa_people.audit WHERE actor=%s AND target=ANY(%s)', (self.a, [sub, code])).fetchall()}
+        want = {'person.detail', 'person.movement', 'person.experience', 'person.experience_delete', 'person.manager', 'person.manager_clear', 'duty.upsert', 'duty.assign:' + code, 'duty.end:' + code}
+        self.assertEqual(want - got, set())
+
+    def test_health_access_is_limited_by_database(self):
+        import psycopg
+        code = 'test_' + uuid4().hex[:8]
+        with self.assertRaises(psycopg.errors.CheckViolation):
+            with self.s.tx() as c: c.execute('INSERT INTO aidexa_people.duty(code,name,health) VALUES(%s,%s,true)', (code, code))
 
     def test_runtime_cannot_rewrite_history(self):
         import psycopg
-        for q in ('DELETE FROM aidexa_people.audit', 'UPDATE aidexa_people.audit SET action=action', 'DELETE FROM aidexa_people.career_movement', 'DELETE FROM aidexa_people.duty_assignment'):
+        for q in ('SELECT 1 FROM aidexa_people.audit', 'DELETE FROM aidexa_people.audit', 'UPDATE aidexa_people.audit SET action=action', 'DELETE FROM aidexa_people.career_movement', 'DELETE FROM aidexa_people.duty_assignment'):
             with self.subTest(q), self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 with self.s.tx() as c: c.execute(q)
 

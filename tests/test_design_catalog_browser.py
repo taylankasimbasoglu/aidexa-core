@@ -99,6 +99,21 @@ def main():
             btn = visible.nth(i)
             assert btn.locator('svg').count() >= 1, btn.inner_text()
 
+        # 6c) EXA-100 (KAR-031): durum düğmeleri ui-kit stilinde, simgeleri çizilir (boyutu sıfır değil);
+        # Tasarım Yönetimi üst çubuğu kenar boşluklu ve beyaz, sayfa zemini #fafafa; geri bağlantısı simgeli.
+        st_btns = p.locator('#durum-kontrol button')
+        assert st_btns.count() == 4, st_btns.count()
+        for i in range(st_btns.count()):
+            cls = st_btns.nth(i).get_attribute('class') or ''
+            assert 'ui-btn' in cls.split() and 'btn-secondary' in cls.split(), cls
+            box = st_btns.nth(i).locator('svg').bounding_box()
+            assert box and box['width'] >= 12 and box['height'] >= 12, box
+        top = p.evaluate("(()=>{const h=document.querySelector('header.cat-top'),s=getComputedStyle(h);return [s.paddingLeft,s.backgroundColor,s.borderBottomColor,getComputedStyle(document.body).backgroundColor]})()")
+        assert top == ['20px', 'rgb(255, 255, 255)', 'rgb(224, 224, 224)', 'rgb(250, 250, 250)'], top
+        back = p.locator('header.cat-top a.cat-link')
+        assert back.get_attribute('href') == '/tasarim-yonetimi'
+        assert back.locator('svg[aria-hidden="true"]').count() == 1
+
         # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
         assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests
         assert not errors, errors

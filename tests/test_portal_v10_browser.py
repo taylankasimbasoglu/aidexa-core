@@ -302,7 +302,7 @@ def main():
                 urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
                 assert urls == PEOPLE_URLS, urls
                 titles = pa.eval_on_selector_all('#moduleFlyout [data-fly-url] span', 'bs=>bs.map(b=>b.textContent)')
-                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Takvim', 'Gelişim', 'Destek', 'Geri bildirim', 'Saklama'], titles
+                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim', 'Saklama'], titles
                 pa.hover('[data-group="' + fx.CATALOG[0]['id'] + '"]')  # moduller arasi gecis: personel flyout'u hemen kapanir
                 assert pa.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title'] and pa.locator('.groupbutton.fly-active').count() == 1
                 # Alt menu ogesine gelmek acik flyout'u kapatir.

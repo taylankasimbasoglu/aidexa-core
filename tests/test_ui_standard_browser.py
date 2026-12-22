@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
 CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
-PAGES={'/personel':'management.html','/personel/organizasyon-yonetimi':'management.html','/personel/kaynak-yonetimi':'management.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html'}
+PAGES={'/personel':'management.html','/organizasyon-yonetimi':'management.html','/kurumsal-bilgi-yonetimi':'management.html','/kaynak-yonetimi':'resources-home.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html'}
 MOCK='''()=>{window.writes=[];if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
 const U=[{id:'u-gm',code:'0034',name:'Genel Müdürlük',parent_id:null,active:true,version:2,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null},
  {id:'u-ant',code:'3407',name:'Antalya Temsilciliği',parent_id:'u-gm',active:true,version:1,unit_type_id:'t1',unit_type:{id:'t1',name:'Müdürlük',active:true},manager_title:'Müdür',manager_title_raw:null,manager_subject:null,manager_person:null,functional_unit_id:null,functional_unit:null}];
@@ -89,7 +89,7 @@ def main():
         p.set_viewport_size({'width':1440,'height':900})
         # geri dugmesi yok: ana sayfada yalniz ekmek kirintisi
         assert p.locator('a.ui-back').count()==0
-        crumbs=p.locator('nav.ui-crumb li');assert crumbs.all_inner_texts()==['AIDEXA Core','Personel ve Organizasyon']
+        crumbs=p.locator('nav.ui-crumb li');assert crumbs.all_inner_texts()==['AIDEXA Core','Personel Yönetimi']
         assert crumbs.nth(0).locator('a').get_attribute('href')=='/panel' and crumbs.nth(1).locator('a').count()==0 and crumbs.nth(1).locator('[aria-current=page]').count()==1
         assert not errors,errors;p.context.close()
         # ---- azaltilmis hareket ----
@@ -98,11 +98,11 @@ def main():
         # ---- A-29: alt sayfalar ----
         for path,name,mod in [('/personel/icerik','İçerik yönetimi',0),('/personel/sehir','Şehir yönetimi',0),('/personel/takvim','Takvim yönetimi',0),('/personel/destek','Destek yönetimi',1),('/personel/geri-bildirim','Geri bildirim yönetimi',1),('/personel/gelisim','Gelişim yönetimi',1),('/personel/saklama','Saklama yönetimi',0)]:
             p=open_page(b,path,errors);back=p.locator('a.ui-back');back.wait_for()
-            assert back.get_attribute('href')=='/personel' and back.inner_text().strip()=='Personel ve Organizasyon' and back.locator('svg').count()==1,path
+            assert back.get_attribute('href')=='/personel' and back.inner_text().strip()=='Personel Yönetimi' and back.locator('svg').count()==1,path
             assert back.get_attribute('target') is None
             # basligin solunda
             assert p.evaluate("()=>{const b=document.querySelector('a.ui-back').getBoundingClientRect(),h=document.querySelector('header h1').getBoundingClientRect();return b.right<=h.left+1&&Math.abs((b.top+b.bottom)/2-(h.top+h.bottom)/2)<30}"),path
-            li=p.locator('nav.ui-crumb li');assert li.all_inner_texts()==['AIDEXA Core','Personel ve Organizasyon',name],(path,li.all_inner_texts())
+            li=p.locator('nav.ui-crumb li');assert li.all_inner_texts()==['AIDEXA Core','Personel Yönetimi',name],(path,li.all_inner_texts())
             assert li.nth(0).locator('a').get_attribute('href')=='/panel' and li.nth(1).locator('a').get_attribute('href')=='/personel'
             assert li.nth(2).locator('a').count()==0 and li.nth(2).locator('[aria-current=page]').count()==1
             assert 'PERSONEL HİZMETLERİ' not in p.locator('header').inner_text().upper().replace('İ','İ'),path

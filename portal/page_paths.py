@@ -28,8 +28,9 @@ ADMIN_PAGES = {
     '/admin/city-ui': '/personel/sehir',
     '/admin/calendar-ui': '/personel/takvim',
     '/admin/retention-ui': '/personel/saklama',
-    '/admin/organization-ui': '/personel/organizasyon-yonetimi',
-    '/admin/resources-ui': '/personel/kaynak-yonetimi',
+    '/admin/organization-ui': '/organizasyon-yonetimi',
+    '/admin/resources-ui': '/kurumsal-bilgi-yonetimi',
+    '/admin/resources-home-ui': '/kaynak-yonetimi',
     '/admin/releases-ui': '/yenilikler/yonetim',
     '/admin/theme-ui': '/tasarim-yonetimi',
 }

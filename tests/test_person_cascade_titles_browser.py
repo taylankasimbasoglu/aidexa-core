@@ -31,7 +31,7 @@ def open_page(b,errors):
     ctx=b.new_context(viewport={'width':1440,'height':1000});p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     def handler(route):
         u=urlparse(route.request.url).path
-        if u in ('/personel','/personel/organizasyon-yonetimi','/personel/kaynak-yonetimi'):return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'management.html').read_text())
+        if u in ('/personel','/organizasyon-yonetimi','/kaynak-yonetimi'):return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'management.html').read_text())
         name=u.rsplit('/',1)[-1]
         if u.startswith(P+'/ui/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
         route.fulfill(status=404,body='')
@@ -100,7 +100,7 @@ def main():
         p.evaluate('writes.length=0');p.locator('input[name=registry]').fill('P3407001');p.get_by_role('button',name='Kaydet',exact=True).click();p.wait_for_function('writes.length===1')
         path,method,data=p.evaluate('writes[0]');assert data['unitId']=='u-ant' and data['titleIds']==[] and data['title']=='',data
         # --- Unvanlar ekrani ---
-        p.goto('https://portal.test/personel/organizasyon-yonetimi');p.get_by_role('button',name='Unvanlar',exact=True).click();p.get_by_role('heading',name='Unvanlar',exact=True).wait_for()
+        p.goto('https://portal.test/organizasyon-yonetimi');p.get_by_role('button',name='Unvanlar',exact=True).click();p.get_by_role('heading',name='Unvanlar',exact=True).wait_for()
         t=p.locator('table').first;assert t.locator('th').all_inner_texts()==['Unvan','Grup','Kullanım','Durum','İşlem']
         names=[r.locator('td').first.inner_text() for r in t.locator('tbody tr').all()];assert names==['Çalışma Uzmanı','Direktör','Eski Unvan','Müdür','Uzman'],names  # Turkce alfabetik
         row=lambda n:t.locator('tbody tr',has=p.get_by_text(n,exact=True))

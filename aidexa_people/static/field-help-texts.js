@@ -315,5 +315,97 @@ H['portal-user']={
 };
 H['portal-activate']={password:T('Hesabı etkinleştirmek için geçici parola. En az 16 karakter olmalıdır; kullanıcıya güvenli bir kanalla iletin. İlk girişte değiştirmesi gerekir.',null,true)};
 
+/* EXA-97 Paket 1: /personel ekranları */
+H['personnel-list']={
+ q:T('Listeyi ad, sicil numarası, unvan veya birim adına göre süzer. Büyük/küçük harf ayrımı yapılmaz.','Ayşe veya P3407001',false),
+ title:T('Yalnız seçilen unvandaki kişileri gösterir. Parantezdeki sayı kişi sayısıdır.',null,false),
+ unit:T('Yalnız seçilen birimdeki kişileri gösterir. Alt birimler de dahildir.',null,false),
+ sub:T('Yalnız seçilen alt birimdeki kişileri gösterir.',null,false),
+ city:T('Kişileri birimlerinin bağlı olduğu şehre göre süzer.',null,false),
+ location:T('Genel Merkez, şube veya temsilciliğe göre süzer.',null,false),
+ gender:T('Kartta girilmiş cinsiyet bilgisine göre süzer. Bilgisi girilmemiş kişiler seçimde görünmez.',null,false),
+ sort:T('Listenin sırasını belirler: ada, işe giriş tarihine veya birime göre.',null,false)
+};
+H['personnel-person']={
+ subject:T('Henüz personel kartı olmayan bir portal kullanıcısını seçin. Bu form yeni giriş hesabı açmaz.',null,true),
+ first:T('Personelin adı. En fazla 100 karakter.','Ayşe',true),
+ last:T('Personelin soyadı. En fazla 100 karakter.','Yılmaz',true),
+ registry:T('P harfi ve 7 rakam. Birim seçince sistem öneri getirir. Kaydedilen numara başka kişiye verilemez.','P3407001',true),
+ start:T('Kurumda işe başladığı gün. Gelecekteki bir tarih girilemez.',null,false),
+ unit:T('Personelin çalıştığı birim. Yalnız etkin birimler seçilebilir.',null,false),
+ titles:T('Personelin unvanları. Birden fazla unvan seçilebilir.','Müdür',false),
+ hazard:T('İş yerinin tehlike sınıfı. Boş bırakırsanız birimin sınıfı kullanılır.',null,false),
+ vehicle:T('Kurum aracı kullanıp kullanmayacağı. Boş bırakırsanız unvandaki ayar kullanılır.',null,false),
+ active:T('İşareti kaldırırsanız kart pasif olur ve kişi "Ayrılan" listesinde görünür.',null,false)
+};
+H['personnel-detail']={
+ birth_date:T('Doğum tarihi. Yaş ortalaması bu alandan hesaplanır.',null,false),
+ gender:T('Panel ve liste filtresinde kullanılır.',null,false),
+ nationality:T('Uyruğu. En fazla 60 karakter.','T.C.',false),
+ birth_place:T('Doğduğu il veya ilçe. En fazla 100 karakter.','Ankara',false),
+ marital_status:T('Medeni durumu. Bilinmiyorsa boş bırakın.',null,false),
+ work_email:T('Kurumun verdiği e-posta adresi.','ayse.yilmaz@ornek.org.tr',false),
+ extension:T('Kurum içi dahili numara. Yalnız rakam yazın.','1234',false),
+ corporate_line:T('Kurumun verdiği telefon hattı.','0312 000 00 00',false),
+ mobile:T('Kişisel cep telefonu.','0500 000 00 00',false),
+ address:T('Güncel ev adresi. En fazla 400 karakter.',null,false),
+ emergency_name:T('Acil durumda aranacak kişinin adı ve soyadı.',null,false),
+ emergency_relation:T('Aranacak kişinin personele yakınlığı.','Eşi',false),
+ emergency_phone:T('Acil durumda aranacak telefon.','0500 000 00 00',false),
+ group_start:T('Grup içindeki ilk işe giriş tarihi. İşe giriş tarihinden farklıysa girin.',null,false),
+ probation_end:T('Deneme süresinin son günü. Bu güne kadar kişi "Deneme" durumunda görünür.',null,false),
+ contract_type:T('Sözleşmenin belirli veya belirsiz süreli olduğu.',null,false),
+ contract_end:T('Yalnız belirli süreli sözleşmede girilir.',null,false),
+ work_mode:T('Tam zamanlı veya kısmi zamanlı çalışma.',null,false),
+ work_place:T('Ofiste, sahada veya her ikisinde çalışma.',null,false),
+ leave_date:T('İşten ayrıldığı gün. İşe giriş tarihinden önce olamaz.',null,false),
+ leave_reason:T('Ayrılış nedeni. Yalnız ayrılış tarihi varsa girilir. Sağlık bilgisi yazmayın.','İstifa',false)
+};
+H['personnel-movement']={
+ kind:T('Terfi ve unvan değişikliğinde unvan, birim değişikliğinde birim değişmelidir.',null,true),
+ effective:T('Değişikliğin geçerli olduğu gün. Bugünden ileri veya son hareketten önce olamaz.',null,true),
+ unit:T('Hareketten sonraki birim. Birim değişmiyorsa olduğu gibi bırakın.',null,false),
+ titles:T('Hareketten sonraki unvanlar. Unvan değişmiyorsa olduğu gibi bırakın.',null,false),
+ reason:T('Değişikliğin nedeni. En fazla 300 karakter; geçmişte görünür.','Birim ihtiyacı',true),
+ doc:T('Onay yazısının veya kararın numarası.','2026/15',false)
+};
+H['personnel-manager']={
+ manager:T('Boş bırakırsanız amir birim ağacından hesaplanır. Kişi seçerseniz o kişi doğrudan amir olur.',null,false),
+ starts:T('Elle atamanın geçerli olacağı ilk gün.',null,true),
+ reason:T('Birim ağacından farklı bir amir seçilmesinin nedeni.','Proje görevlendirmesi')
+};
+H['personnel-experience']={
+ title:T('Önceki iş yerindeki unvanı.','Uzman',true),
+ company:T('Önceki iş yerinin adı.',null,true),
+ sector:T('Firmanın çalıştığı sektör.','Lojistik',false),
+ starts:T('Bu işe başladığı gün.',null,true),
+ ends:T('Bu işten ayrıldığı gün. Başlangıçtan önce olamaz.',null,true)
+};
+H['personnel-photo']={
+ file:T('JPEG veya PNG, en az 600 × 720 piksel. Konum ve cihaz bilgisi saklanmaz.',null,true),
+ zoom:T('Fotoğrafı kırpma alanında büyütür.',null,false),
+ vert:T('Fotoğrafı kırpma alanında yukarı veya aşağı kaydırır.',null,false)
+};
+H['personnel-duty']={
+ name:T('Yetkinin ekranda görünen adı. En fazla 120 karakter.','Eğitim sorumlusu',true),
+ scope:T('Kurum geneli veya tek bir birim için geçerli olduğu. Atama varken değişmez.',null,true),
+ description:T('Yetkinin ne işe yaradığı. En fazla 300 karakter.',null,false),
+ canView:T('Kayıtları görme. Her yetkide açıktır.',null,false),
+ canEdit:T('Kayıtları değiştirme.',null,false),
+ canApprove:T('Talepleri onaylama.',null,false),
+ canClose:T('Kayıtları kapatma.',null,false),
+ canDelete:T('Kayıtları silme.',null,false),
+ delegable:T('Kişi izindeyken bu yetkinin vekiline geçebilmesi.',null,false),
+ active:T('İşareti kaldırırsanız yetki yeni kişilere atanamaz.',null,false)
+};
+H['personnel-assign']={
+ subject:T('Yetkinin verileceği çalışan.',null,true),
+ duty:T('Verilecek yetki. Yalnız etkin yetkiler listelenir.',null,true),
+ unit:T('Yetkinin geçerli olacağı birim.',null,true),
+ starts:T('Yetkinin geçerli olacağı ilk gün.',null,true),
+ ends:T('Son geçerli gün. Boş bırakırsanız süresizdir.',null,false),
+ reason:T('Atamanın nedeni. En fazla 300 karakter.','Görevlendirme',true)
+};
+
 window.AIDEXA_FIELD_HELP=H;
 })();

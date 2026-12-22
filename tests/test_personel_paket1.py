@@ -1,0 +1,118 @@
+"""EXA-97 Paket 1: amir kurali, kart ayrintisi dogrulamasi ve uc yetkileri (veritabani yok)."""
+import importlib.util, time, unittest
+from datetime import date, timedelta
+from unittest import mock
+from uuid import uuid4
+from aidexa_people import personnel as P
+from aidexa_people.domain import Invalid, today
+
+MISSING = [m for m in ('flask', 'psycopg') if importlib.util.find_spec(m) is None]
+ORIGIN = 'https://portal.example.test'; SUB = '0b6f4c2e-1111-4a3b-9c2d-123456789abc'; ACR = 'aidexa-mfa'
+H = {'Origin': ORIGIN, 'X-CSRF-Token': 'c' * 32}; A = '/panel/people-v1/admin'
+
+
+def person(s, unit, active=True): return {'subject': s, 'unit_id': unit, 'active': active}
+def unit(i, parent=None, head=None, func=None): return {'id': i, 'parent_id': parent, 'manager_subject': head, 'functional_unit_id': func}
+def detail(**kw): return {**{k: None for k in P.FIELDS}, **kw}
+
+
+class Managers(unittest.TestCase):
+    units = {u['id']: u for u in (unit('gm', None, 'boss'), unit('m1', 'gm', 'head'), unit('t1', 'm1', None, 'f1'), unit('f1', 'gm', 'fhead'))}
+    people = [person('boss', 'gm'), person('head', 'm1'), person('w', 't1'), person('fhead', 'f1'), person('x', None)]
+
+    def test_nearest_head_then_parent(self):
+        r = P.managers(self.people, self.units, {})
+        self.assertEqual((r['w']['manager'], r['w']['source'], r['w']['functional']), ('head', 'birim', 'fhead'))
+        self.assertEqual(r['head']['manager'], 'boss'); self.assertIsNone(r['boss']['manager']); self.assertIsNone(r['x']['manager'])
+        self.assertEqual(P.manager_line('w', r), ['head', 'boss'])
+
+    def test_manual_override_and_future_start(self):
+        now = today(); o = lambda s: {'w': {'manager_subject': 'fhead', 'starts': s}}
+        self.assertEqual(P.managers(self.people, self.units, o(now))['w'], {'manager': 'fhead', 'source': 'elle', 'functional': 'fhead'})
+        self.assertEqual(P.managers(self.people, self.units, o(now + timedelta(days=1)))['w']['manager'], 'head')
+
+    def test_passive_manager_is_skipped(self):
+        people = [person('head', 'm1', False) if p['subject'] == 'head' else p for p in self.people]
+        self.assertEqual(P.managers(people, self.units, {})['w']['manager'], 'boss')
+
+    def test_cycles_end(self):
+        units = {'a': unit('a', 'b'), 'b': unit('b', 'a')}
+        self.assertIsNone(P.managers([person('w', 'a')], units, {})['w']['manager'])
+        self.assertEqual(P.manager_line('a', {'a': {'manager': 'b'}, 'b': {'manager': 'a'}}), ['b'])
+
+
+class Detail(unittest.TestCase):
+    def test_empty_is_unknown(self):
+        r = P.clean_detail(detail()); self.assertIsNone(r['gender']); self.assertIsNone(r['birth_date']); self.assertEqual(r['mobile'], '')
+
+    def test_rejects(self):
+        for bad in (dict(gender='x'), dict(gender=['kadin']), dict(mobile='abc'), dict(work_email='yok'), dict(birth_date=today().isoformat()), dict(contract_end='2030-01-01'), dict(leave_reason='x'), dict(address='a' * 401)):
+            with self.subTest(bad), self.assertRaises(Invalid): P.clean_detail(detail(**bad))
+        with self.assertRaises(Invalid): P.clean_detail({**detail(), 'tc': '1'})
+        with self.assertRaises(Invalid): P.clean_detail({'gender': None})
+
+    def test_photo_rejects_non_jpeg(self):
+        for bad in ('', None, '***', 'aGVsbG8='):
+            with self.subTest(bad), self.assertRaises(Invalid): P.check_photo(bad)
+
+    @unittest.skipIf(importlib.util.find_spec('PIL') is None, 'Pillow yok')
+    def test_photo_ratio_size_and_metadata(self):
+        import base64, io
+        from PIL import Image
+        def enc(w, h):
+            b = io.BytesIO(); ex = Image.Exif(); ex[0x010F] = 'GizliMarka'; Image.new('RGB', (w, h), 'white').save(b, 'JPEG', exif=ex); return base64.b64encode(b.getvalue()).decode()
+        out = P.check_photo(enc(600, 720)); self.assertEqual(out[:3], b'\xff\xd8\xff'); self.assertNotIn(b'GizliMarka', out)
+        for size in ((500, 600), (720, 720)):
+            with self.subTest(size), self.assertRaises(Invalid): P.check_photo(enc(*size))
+
+
+def make(roles=('portal-access', 'portal-admin'), auth_age=10):
+    from flask import Flask
+    from aidexa_people.api import register
+    app = Flask('t'); app.secret_key = 'test'; app.config['MAX_CONTENT_LENGTH'] = 16384
+    claims = {'active': True, 'sub': SUB, 'acr': ACR, 'auth_time': time.time() - auth_age}
+    register(app, object(), lambda: set(roles), lambda: claims, lambda s: False, ACR, public_origin=ORIGIN)
+    c = app.test_client()
+    with c.session_transaction() as s: s['sub'] = SUB; s['access_token'] = 'at'; s['csrf'] = 'c' * 32
+    return c
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class Endpoints(unittest.TestCase):
+    i = str(uuid4())
+    READS = ['/hr/people', '/hr/summary', '/hr/people/u1', '/hr/people/u1/photo', '/duties', '/audit']
+    WRITES = [('put', '/hr/people/u1/detail'), ('put', '/hr/people/u1/photo'), ('put', '/hr/people/u1/movements/' + i), ('put', '/hr/people/u1/experience/' + i), ('delete', '/hr/people/u1/experience/' + i),
+              ('put', '/hr/people/u1/manager'), ('put', '/duties/ik'), ('put', '/duty-assignments/' + i), ('patch', '/duty-assignments/' + i)]
+
+    def test_only_fresh_admin(self):
+        for kw in (dict(roles=('portal-access',)), dict(auth_age=100000)):
+            c = make(**kw)
+            for p in self.READS: self.assertEqual(c.get(A + p).status_code, 403, p)
+            for m, p in self.WRITES: self.assertEqual(getattr(c, m)(A + p, json={}, headers=H).status_code, 403, p)
+
+    def test_writes_need_csrf_and_origin(self):
+        c = make()
+        for m, p in self.WRITES:
+            for h in ({}, {**H, 'X-CSRF-Token': 'x' * 32}, {**H, 'Origin': 'https://evil.test'}): self.assertEqual(getattr(c, m)(A + p, json={}, headers=h).status_code, 403, p)
+
+    def test_photo_limit_is_only_for_photo(self):
+        c = make(); big = {'content': 'A' * 100000}
+        with mock.patch('aidexa_people.personnel.Personnel.put_photo', return_value={'version': 1}) as f:
+            self.assertEqual(c.put(A + '/hr/people/u1/photo', json=big, headers=H).status_code, 200); f.assert_called_once()
+        with mock.patch('aidexa_people.personnel.Personnel.put_detail') as f:
+            self.assertIn(c.put(A + '/hr/people/u1/detail', json=big, headers=H).status_code, (400, 413)); f.assert_not_called()
+
+    def test_personnel_page_and_old_form(self):
+        c = make(); r = c.get('/personel'); self.assertEqual(r.status_code, 200); self.assertIn(b'personel.js', r.data)
+        self.assertIn(b'management.js', c.get('/organizasyon-yonetimi').data); self.assertIn(b'management.js', c.get('/panel/people-v1/ui/management.html').data)
+        self.assertIn(b'management.js', c.get('/personel?ekran=izin').data); self.assertIn(b'personel.js', c.get('/personel?ekran=baska').data)
+
+    def test_leave_screen_uses_page_rules(self):
+        for q in ('', '?ekran=izin'):
+            self.assertEqual(make(roles=('portal-access',)).get('/personel' + q).status_code, 403)
+            c = make()
+            with c.session_transaction() as s: s.clear()
+            r = c.get('/personel' + q); self.assertEqual((r.status_code, r.headers.get('Location')), (302, '/giris'), q)
+
+
+if __name__ == '__main__': unittest.main()

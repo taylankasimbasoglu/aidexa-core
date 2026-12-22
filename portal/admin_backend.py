@@ -1,10 +1,11 @@
 """ADM v1.2.8: opt-in administration, no master credentials, fail closed.
 Register only after trusted assurance and delegated permissions are configured.
 """
-import json, sqlite3, time, secrets, re, hmac, os, ssl
+import json, logging, sqlite3, time, secrets, re, hmac, os, ssl
 from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import urlencode, quote, urlsplit
+from urllib.parse import urlencode, urlsplit
+from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, ProxyHandler
 import envconfig
 import mfa_policy
@@ -17,7 +18,15 @@ SESSION_KEYS=('portal_session_idle_minutes','admin_reverify_idle_minutes')
 STATES={'unpublished','in_development','review_ready'}
 class Rejected(Exception): pass
 class Conflict(Rejected): pass
-class UpstreamError(Exception): pass
+class UpstreamError(Exception):
+    step=None  # 'GET /users/{id}/groups' gibi; kimlik ve sorgu icermez
+    @property
+    def code(self):return self.__cause__.code if isinstance(self.__cause__,HTTPError) else None
+
+log=logging.getLogger('aidexa.admin')
+def step_name(method,path):
+    """Gunluk icin istek adi: sorgu atilir, kullanici/grup kimligi ve realm adi maskelenir."""
+    return method+' '+re.sub(r'/(users|groups)/[^/]+',r'/\1/{id}',re.sub(r'^/(admin/)?realms/[^/]+','',path.split('?',1)[0]))
 
 def authorize(roles, claims, expected_acr, subject, now=None, seen=None, max_age=mfa_policy.ADMIN_MFA_MAX_AGE):
     now=time.time() if now is None else now
@@ -64,7 +73,9 @@ class Keycloak:
                 raw=r.read(2_000_001)
                 if len(raw)>2_000_000:raise UpstreamError('Response too large')
                 return json.loads(raw) if raw else None
-        except Exception as exc:raise UpstreamError('Kimlik servisi işlemi doğrulanamadı.') from exc
+        except Exception as exc:
+            error=UpstreamError('Kimlik servisi işlemi doğrulanamadı.');error.step=step_name(method,path)
+            raise error from exc
     def token(self):
         return self.request('/realms/'+self.realm+'/protocol/openid-connect/token','POST',{'grant_type':'client_credentials','client_id':self.client,'client_secret':self.secret},form=True)['access_token']
     def call(self,path,method='GET',data=None):return self.request('/admin/realms/'+self.realm+path,method,data,self.token())
@@ -83,7 +94,6 @@ class Keycloak:
         except Rejected:return False
         try:user=self.call('/users/'+target)
         except UpstreamError as exc:
-            from urllib.error import HTTPError
             if isinstance(exc.__cause__,HTTPError) and exc.__cause__.code==404:return False
             raise
         if not isinstance(user,dict) or user.get('id')!=target or user.get('serviceAccountClientId') or user.get('federationLink'):return False
@@ -109,23 +119,28 @@ class Keycloak:
         """A-23: managed-group members for the personnel form. Only id/username/firstName/lastName; service-account and
         federated users are left out (same rule as subject_exists). Uses members() (group members, paginated)."""
         return [{k:(u.get(k) if isinstance(u.get(k),str) else '') for k in ('id','username','firstName','lastName')} for u in self.members() if isinstance(u,dict) and not u.get('serviceAccountClientId') and not u.get('federationLink')]
+    def role_reps(self,target,names,source=''):
+        """EXA-116: rol temsilleri kullanicinin rol listesinden alinir (source='/available': atanabilir, '': atanmis).
+        GET /roles/{ad} view-realm ister; hizmet hesabinda yalniz map-role vardir ve yetkisi bilerek dar tutulur."""
+        found={x.get('name'):x for x in self.call('/users/'+target+'/role-mappings/realm'+source) if x.get('name') in names}
+        if any(x.get('composite') or x.get('clientRole') for x in found.values()):raise Rejected('Bileşik veya kapsam dışı rol.')
+        if set(found)!=set(names):raise UpstreamError('Rol hizmet hesabının atayabildiği roller arasında yok.')
+        return [found[n] for n in sorted(found)]
     def create(self,data,actor):
         user=user_fields(data,True)
         apps=data.get('apps',[])
         if not isinstance(apps,list) or len(apps)>len(APPS) or any(not isinstance(x,str) or x not in APPS for x in apps) or len(set(apps))!=len(apps):raise Rejected('Uygulama seçimi geçersiz.')
         requested={'portal-access',*('access-'+x for x in apps)}
-        reps=[]
-        for role in sorted(requested):
-            rep=self.call('/roles/'+quote(role,safe=''))
-            if rep.get('composite') or rep.get('clientRole') or rep.get('name')!=role:raise Rejected('Bileşik veya kapsam dışı rol.')
-            reps.append(rep)
-        self.call('/users','POST',{**user,'enabled':False,'emailVerified':False,'requiredActions':['UPDATE_PASSWORD'],'groups':[self.group_path]})
+        try:self.call('/users','POST',{**user,'enabled':False,'emailVerified':False,'requiredActions':['UPDATE_PASSWORD'],'groups':[self.group_path]})
+        except UpstreamError as exc:
+            if exc.code==409:raise Conflict('Bu kullanıcı adı veya e-posta zaten kayıtlı.') from exc
+            raise
         matches=[u for u in self.members() if u.get('username')==user['username']]
         if len(matches)!=1:raise UpstreamError('Hesap oluşturulduysa devre dışı kaldı; grup üyeliği doğrulanamadı.')
         target=matches[0]['id']
         current=self.safe_target(target,actor)
         if current.get('enabled') is not False:raise UpstreamError('Yeni hesap devre dışı değil.')
-        self.call('/users/'+target+'/role-mappings/realm','POST',reps)
+        self.call('/users/'+target+'/role-mappings/realm','POST',self.role_reps(target,requested,'/available'))
         assigned={r['name'] for r in self.call('/users/'+target+'/role-mappings/realm') if r['name'] in ROLES}
         if assigned!=requested:raise UpstreamError('Rol ataması doğrulanamadı; hesap devre dışı kaldı.')
         return target
@@ -136,9 +151,9 @@ class Keycloak:
     def role(self,target,role,grant,actor):
         self.safe_target(target,actor)
         if role not in ROLES or type(grant) is not bool:raise Rejected('Yalnızca tanımlı uygulama rolleri değiştirilebilir.')
-        rep=self.call('/roles/'+quote(role,safe=''))
-        if rep.get('composite') or rep.get('clientRole') or rep.get('name')!=role:raise Rejected('Bileşik veya kapsam dışı rol.')
-        self.call('/users/'+target+'/role-mappings/realm','POST' if grant else 'DELETE',[rep])
+        path='/users/'+target+'/role-mappings/realm'
+        if any(r['name']==role for r in self.call(path)) is grant:return  # zaten istenen durumda
+        self.call(path,'POST' if grant else 'DELETE',self.role_reps(target,{role},'/available' if grant else ''))
     def activate(self,target,password,actor):
         old=self.safe_target(target,actor)
         if old.get('enabled') is not False:raise Rejected('Yalnızca devre dışı hesap etkinleştirilebilir.')
@@ -298,7 +313,10 @@ class Admin:
         key=self.store.intent(actor,action,target)
         try:result=fn()
         except Rejected:self.store.finish(key,'rejected');raise
-        except Exception:self.store.finish(key,'unconfirmed');raise
+        except Exception as exc:
+            # Kullanici adi, e-posta, kimlik veya yanit govdesi yazilmaz; yalniz islem, adim ve HTTP kodu.
+            log.warning('yonetim islemi dogrulanamadi: islem=%s adim=%s http=%s tur=%s',action,getattr(exc,'step',None) or '-',getattr(exc,'code',None) or '-',type(exc).__name__)
+            self.store.finish(key,'unconfirmed');raise
         self.store.finish(key,'success');return result
 
 def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepup_enabled=False):

@@ -2,7 +2,9 @@
 import os
 import pathlib
 import sys
+import tempfile
 import unittest
+from urllib.error import HTTPError
 
 ROOT = pathlib.Path(__file__).resolve().parents[1] / "portal"
 sys.path.insert(0, str(ROOT))
@@ -13,7 +15,7 @@ try:
     os.environ.update(_ENV)
     import envconfig  # noqa: E402
     import admin_backend  # noqa: E402
-    from admin_backend import Keycloak, Rejected  # noqa: E402
+    from admin_backend import Conflict, Keycloak, Rejected, UpstreamError  # noqa: E402
 finally:
     for _k, _v in _old.items():
         if _v is None:
@@ -36,6 +38,15 @@ class FakeKeycloak(Keycloak):
         self.fake_mappings = client_mappings or {}
         self.calls = []
         self.users_created = []
+        self.mappable = sorted(admin_backend.ROLES)
+        self.composites = set()
+        self.create_status = None
+
+    @staticmethod
+    def fail_http(code, method, path):
+        error = UpstreamError("x")
+        error.step = admin_backend.step_name(method, path)
+        raise error from HTTPError("https://kc.internal", code, "x", {}, None)
 
     def request(self, path, method="GET", data=None, token=None, form=False):
         self.calls.append((method, path))
@@ -53,14 +64,23 @@ class FakeKeycloak(Keycloak):
         if p == "/users/" + UID + "/role-mappings":
             return {"clientMappings": self.fake_mappings}
         if p == "/users/" + UID + "/role-mappings/realm":
+            have = getattr(self, "fake_assigned", [])
+            names = [r["name"] for r in data or []]
             if method == "POST":
-                self.fake_assigned = [r["name"] for r in data]
+                self.fake_assigned = have + names
+                return None
+            if method == "DELETE":
+                self.fake_assigned = [n for n in have if n not in names]
                 return None
             return [{"name": r} for r in getattr(self, "fake_assigned", [])]
-        if p.startswith("/roles/"):
-            name = p[len("/roles/"):]
-            return {"name": name, "composite": False, "clientRole": False}
+        if p == "/users/" + UID + "/role-mappings/realm/available":
+            have = getattr(self, "fake_assigned", [])
+            return [{"name": n, "composite": n in self.composites, "clientRole": False} for n in self.mappable if n not in have]
+        if p.startswith("/roles/"):  # canlidaki gibi: hizmet hesabinda view-realm yok (EXA-116)
+            self.fail_http(403, method, path)
         if p == "/users" and method == "POST":
+            if self.create_status:
+                self.fail_http(self.create_status, method, path)
             self.users_created.append(data)
             return None
         raise AssertionError((method, path))
@@ -122,6 +142,89 @@ class SafeTargetRealmTest(unittest.TestCase):
                 os.environ.pop("OIDC_ISSUER")
             else:
                 os.environ["OIDC_ISSUER"] = old
+
+
+class RoleLookupTest(unittest.TestCase):
+    """EXA-116: hizmet hesabi GET /roles/{ad} cagiramaz (403); roller kullanicinin rol listesinden alinir."""
+    app = sorted(admin_backend.APPS)[0]
+
+    def kc(self):
+        return FakeKeycloak("aidexa", ["default-roles-aidexa"])
+
+    def data(self, **kw):
+        return {"firstName": "A", "lastName": "B", "email": "a@b.co", "username": "yeni.kisi", "apps": [self.app], **kw}
+
+    def test_create_assigns_roles_without_reading_realm_roles(self):
+        kc = self.kc()
+        self.assertEqual(kc.create(self.data(), ACTOR), UID)
+        self.assertEqual(sorted(kc.fake_assigned), ["access-" + self.app, "portal-access"])
+        self.assertFalse(kc.users_created[0]["enabled"])
+        self.assertFalse([p for _, p in kc.calls if "/roles/" in p])
+
+    def test_create_rejects_unknown_app_before_writing(self):
+        kc = self.kc()
+        with self.assertRaises(Rejected):
+            kc.create(self.data(apps=["yok"]), ACTOR)
+        self.assertEqual(kc.calls, [])
+
+    def test_missing_or_composite_role_is_not_assigned(self):
+        kc = self.kc()
+        kc.mappable.remove("portal-access")
+        with self.assertRaises(UpstreamError):
+            kc.create(self.data(), ACTOR)
+        self.assertFalse(hasattr(kc, "fake_assigned"))
+        kc = self.kc()
+        kc.composites.add("portal-access")
+        with self.assertRaises(Rejected):
+            kc.create(self.data(), ACTOR)
+        self.assertFalse(hasattr(kc, "fake_assigned"))
+
+    def test_existing_username_is_a_clear_conflict(self):
+        kc = self.kc()
+        kc.create_status = 409
+        with self.assertRaises(Conflict):
+            kc.create(self.data(), ACTOR)
+
+    def test_role_grant_and_revoke(self):
+        kc, role = self.kc(), "access-" + self.app
+        kc.role(UID, role, True, ACTOR)
+        kc.role(UID, role, True, ACTOR)
+        self.assertEqual(kc.fake_assigned, [role])
+        kc.role(UID, role, False, ACTOR)
+        kc.role(UID, role, False, ACTOR)
+        self.assertEqual(kc.fake_assigned, [])
+        for bad in ("portal-admin", "realm-admin"):
+            with self.assertRaises(Rejected):
+                kc.role(UID, bad, True, ACTOR)
+
+    def test_failure_log_has_step_and_code_but_no_personal_data(self):
+        kc = self.kc()
+        kc.create_status = 403
+        with tempfile.TemporaryDirectory() as d:
+            store = admin_backend.Store(pathlib.Path(d) / "admin.db")
+            with self.assertLogs("aidexa.admin", "WARNING") as logs, self.assertRaises(UpstreamError):
+                admin_backend.Admin(kc, store).mutate(ACTOR, "create", self.data())
+            self.assertEqual(store.audit()[0]["outcome"], "unconfirmed")
+        line = logs.output[0]
+        self.assertIn("islem=create adim=POST /users http=403", line)
+        for secret in ("yeni.kisi", "a@b.co", ACTOR, UID):
+            self.assertNotIn(secret, line)
+
+    def test_step_name_masks_ids(self):
+        name = admin_backend.step_name("GET", "/admin/realms/aidexa/users/abc-1/role-mappings/realm?x=1")
+        self.assertEqual(name, "GET /users/{id}/role-mappings/realm")
+        self.assertEqual(admin_backend.step_name("GET", "/admin/realms/aidexa/groups/g1/members?first=0"), "GET /groups/{id}/members")
+
+    def test_real_request_keeps_http_code(self):
+        kc = Keycloak("https://kc.internal/auth", "svc-admin", "s", GID, "/managed", realm="aidexa")
+
+        class Opener:
+            def open(self, *a, **k):
+                raise HTTPError("https://kc.internal", 403, "x", {}, None)
+        kc.opener = Opener()
+        with self.assertRaises(UpstreamError) as e:
+            kc.request("/admin/realms/aidexa/users/abc", token="t")
+        self.assertEqual((e.exception.code, e.exception.step), (403, "GET /users/{id}"))
 
 
 class AdminEnabledFlagTest(unittest.TestCase):

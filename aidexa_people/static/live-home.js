@@ -94,3 +94,13 @@ $('logoutConfirm').onclick=async()=>{const confirmBtn=$('logoutConfirm'),cancelB
 
 // A-33: Yenilikler okunmamis noktasi (ortak update-notice.js yoklamasindan gelir).
 window.addEventListener('aidexa:release-status',ev=>{const d=document.getElementById('navReleasesDot');if(d)d.hidden=!(Number(ev.detail?.unread)>0)});
+// EXA-101 / A-109 (prototip A, kullanıcı kararı 22.12.2026): bugünkü V8 "Benim Sayfam" sekmesinde aynen kalır; diğer bölümler kendi sekmesindedir.
+// Yalnız gerçek verisi olan sekme kaydedilir (örnek veri yok); tek sekme varken sekme çubuğu gizli kalır.
+Object.assign(paths,{tabHome:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',tabLeave:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4"/>',tabTraining:'<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/>',tabAssets:'<path d="M21 8l-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>'});
+const homeTabs=[{k:'ozet',ad:'Benim Sayfam',ic:'tabHome'}];let homeTab='ozet';
+function homeTabPanel(k){return $('bs-panel-'+k)}
+function drawHomeTabs(){const bar=$('bsTabs'),n=homeTabs.length;bar.hidden=n<2;bar.replaceChildren(...homeTabs.map((t,i)=>{const b=el('button',null,'bst'),sel=t.k===homeTab;b.type='button';b.id='bs-tab-'+t.k;b.setAttribute('role','tab');b.setAttribute('aria-controls','bs-panel-'+t.k);b.setAttribute('aria-selected',String(sel));b.tabIndex=sel?0:-1;b.innerHTML=icon(t.ic);b.append(el('span',t.ad));b.onclick=()=>selectHomeTab(t.k);b.onkeydown=e=>{const j={ArrowRight:(i+1)%n,ArrowLeft:(i-1+n)%n,Home:0,End:n-1}[e.key];if(j!==undefined){e.preventDefault();selectHomeTab(homeTabs[j].k,true)}};return b}))}
+function selectHomeTab(k,focus){if(!homeTabs.some(t=>t.k===k))k='ozet';homeTab=k;for(const t of homeTabs){const p=homeTabPanel(t.k);if(p)p.hidden=t.k!==k}drawHomeTabs();if(focus)$('bs-tab-'+k).focus()}
+function registerHomeTab(k,ad,ic){if(!homeTabs.some(t=>t.k===k)){homeTabs.push({k,ad,ic});const p=el('section',null,'bsPanelBody');p.id='bs-panel-'+k;p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby','bs-tab-'+k);p.tabIndex=0;p.hidden=true;$('bsPanels').append(p);drawHomeTabs()}return homeTabPanel(k)}
+window.aidxHomeTabs={register:registerHomeTab,select:selectHomeTab};
+drawHomeTabs();

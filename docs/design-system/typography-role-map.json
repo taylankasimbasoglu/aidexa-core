@@ -14758,6 +14758,15 @@
    "baglam": "default",
    "ham_deger": "var(--ui-font-size-400)",
    "not": "DS-03 kart başlığı Subtitle2 16/22 (KAR-026, K-10); yeni kart bileşeni (EXA-60); 377 kapsamı dışında"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 3879,
+   "secici": ".bst",
+   "baglam": "default",
+   "ham_deger": "13.5px",
+   "not": "EXA-101 / A-109 Benim Sayfam sekme etiketi (prototip A değeri); kullanıcı onaylı plan 22.12.2026"
   }
  ],
  "counts": {
@@ -14818,6 +14827,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 15
+  "main_yeni_kullanim": 16
  }
 }

@@ -1,8 +1,8 @@
 /* DS-02: explicit root-only opt-in. Keep the original CSS and responsive cascade. */
 :root[data-aidx-token-scope="v10"][data-aidx-preview="v10"] {
-  --bg: var(--aidx-page-bg, #f3f5f7);
+  --bg: var(--aidx-page-bg, #fafafa);
   --card: var(--aidx-surface, #fff);
-  --line: var(--aidx-border, #dfe5ec);
+  --line: var(--aidx-border, #e0e0e0);
   --text: var(--aidx-text, #243348);
   --sub: var(--aidx-text-muted, #44546a);
   --blue: var(--aidx-accent, #3c6da8);
@@ -12,8 +12,8 @@
 }
 :where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .navbutton.active,
 :where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .appbutton.active {
-  background: var(--aidx-menu-active-bg, #dfeafb);
-  color: var(--aidx-menu-active-text, #285b95);
+  background: var(--aidx-menu-active-bg, #ebebeb);
+  color: var(--aidx-menu-active-text, #243348);
 }
 /* Per-theme source fallbacks: missing token stylesheet preserves factory appearance. */
 :root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"]:not([data-theme]),

@@ -148,9 +148,9 @@
  "dynamic_call_sites": [
   "portal/portal.js:105 x.i",
   "portal/portal.js:107 a.icon",
-  "portal/portal.js:131 a.icon",
-  "portal/portal.js:131 g.icon",
-  "portal/portal.js:168 x.dataset.icon",
+  "portal/portal.js:129 a.icon",
+  "portal/portal.js:133 g.icon",
+  "portal/portal.js:180 x.dataset.icon",
   "portal/portal.js:49 i",
   "portal/portal.js:50 i",
   "portal/portal.js:53 i",
@@ -382,7 +382,7 @@
      "context": "btn() simgesi"
     },
     {
-     "source": "portal/portal.js:131",
+     "source": "portal/portal.js:129",
      "context": "icon()"
     }
    ]
@@ -400,7 +400,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:131",
+     "source": "portal/portal.js:133",
      "context": "icon()"
     }
    ]
@@ -426,7 +426,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:131",
+     "source": "portal/portal.js:129",
      "context": "icon()"
     }
    ]
@@ -767,7 +767,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:170",
+     "source": "portal/portal.js:182",
      "context": "icon()"
     }
    ]
@@ -1001,7 +1001,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:131",
+     "source": "portal/portal.js:129",
      "context": "icon()"
     },
     {

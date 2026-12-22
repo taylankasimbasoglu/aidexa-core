@@ -73,3 +73,5 @@ a.navbutton{text-decoration:none}
 .navsub .fly-row:hover,.navsub .fly-section:hover{background:#ebebeb}
 .navsub .fly-close,.navsub .fly-expand{border-radius:4px}
 .navsub .fly-sections{border-left-color:#e0e0e0}
+/* KAR-033 (23.12.2026, EXA-103): profil düğmelerinde baş harf korunur, sağda aşağı ok SVG; daraltılmış menüde .chev kuralıyla gizlenir. */
+.profilechev{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#5e6b7d}.profilechev svg{width:16px;height:16px}

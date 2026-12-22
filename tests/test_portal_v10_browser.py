@@ -432,6 +432,12 @@ def main():
 
         # 6) Profil menusu ve cikis onay penceresi (A-11).
         p, errors, posts = run(b, ctx, '/panel')
+        # KAR-033 (EXA-103): iki profil dugmesinde bas harf korunur ve sagda tek asagi ok SVG (aria-hidden) vardir.
+        for sel in ('#profileBtn', '.staff'):
+            assert p.locator(sel + ' .avatar').count() == 1
+            assert p.locator(sel + ' > .profilechev svg[aria-hidden=true]').count() == 1, sel
+        assert p.locator('#profileBtn .profilechev').is_visible() and p.locator('.staff .profilechev').is_visible()
+        assert p.get_attribute('#profileBtn', 'aria-haspopup') == 'menu'
         p.click('#profileBtn')
         assert p.locator('#profileMenu').is_visible()
         p.click('#menuLogout')

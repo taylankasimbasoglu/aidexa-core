@@ -12,18 +12,18 @@ Toplam görsel kayıt: 28 (ekran x genişlik; KAR-031 ile koyu temalar kaldırı
 
 | # | Ekran | Yol | Genişlik (px) | Tema | Durum | Fark oranı |
 |---|---|---|---|---|---|---|
-| 1 | panel | `/panel` | 1440 | acik | PASS | ≤ %0,1 |
-| 2 | panel | `/panel` | 1150 | acik | PASS | ≤ %0,1 |
-| 3 | panel | `/panel` | 768 | acik | PASS | ≤ %0,1 |
-| 4 | panel | `/panel` | 390 | acik | PASS | ≤ %0,1 |
-| 5 | panel-daraltilmis | `/panel` | 1440 | acik | PASS | ≤ %0,1 |
-| 6 | panel-daraltilmis | `/panel` | 1150 | acik | PASS | ≤ %0,1 |
-| 7 | panel-daraltilmis | `/panel` | 768 | acik | PASS | ≤ %0,1 |
-| 8 | panel-daraltilmis | `/panel` | 390 | acik | PASS | ≤ %0,1 |
-| 9 | panel-flyout | `/panel` | 1440 | acik | PASS | ≤ %0,1 |
-| 10 | panel-flyout | `/panel` | 1150 | acik | PASS | ≤ %0,1 |
-| 11 | panel-flyout | `/panel` | 768 | acik | PASS | ≤ %0,1 |
-| 12 | panel-flyout | `/panel` | 390 | acik | PASS | ≤ %0,1 |
+| 1 | panel | `/panel` | 1440 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 2 | panel | `/panel` | 1150 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 3 | panel | `/panel` | 768 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 4 | panel | `/panel` | 390 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 5 | panel-daraltilmis | `/panel` | 1440 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 6 | panel-daraltilmis | `/panel` | 1150 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 7 | panel-daraltilmis | `/panel` | 768 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 8 | panel-daraltilmis | `/panel` | 390 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 9 | panel-flyout | `/panel` | 1440 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 10 | panel-flyout | `/panel` | 1150 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 11 | panel-flyout | `/panel` | 768 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
+| 12 | panel-flyout | `/panel` | 390 | acik | GÜNCELLENDİ (KAR-033, PR #147) | — |
 | 13 | admin | `/admin` | 1440 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 14 | admin | `/admin` | 1150 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |
 | 15 | admin | `/admin` | 768 | acik | GÜNCELLENDİ (KAR-031, PR #135) | — |

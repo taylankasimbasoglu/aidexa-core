@@ -14830,6 +14830,51 @@
    "baglam": "default",
    "ham_deger": "13.5px",
    "not": "EXA-101 PR2 İzin sekmesi (A-97, A-107; prototip A değeri); kullanıcı onaylı plan 22.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 7799,
+   "secici": ".lvSecondary",
+   "baglam": "default",
+   "ham_deger": "13px",
+   "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 8369,
+   "secici": ".lgMain b",
+   "baglam": "default",
+   "ham_deger": "14px",
+   "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 8392,
+   "secici": ".lgWhen",
+   "baglam": "default",
+   "ham_deger": "13px",
+   "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 8489,
+   "secici": ".lgTag",
+   "baglam": "default",
+   "ham_deger": "12px",
+   "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 8809,
+   "secici": ".lgEmpty",
+   "baglam": "default",
+   "ham_deger": "13.5px",
+   "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
   }
  ],
  "counts": {
@@ -14890,6 +14935,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 23
+  "main_yeni_kullanim": 28
  }
 }

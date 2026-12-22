@@ -160,6 +160,27 @@ function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?
 async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave]);if(!force&&sig===leaveSig)return;leaveSig=sig;
  try{const r=await fetch('/panel/people-v1/me/leave-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)leaveItems=(await r.json()).items||[]}catch{}drawLeave()}
 function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;
- if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false)}else{setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}}
+ if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false)}else{setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
+ if(staff&&s.development){registerHomeTab('egitim','Eğitim ve İSG','tabTraining');setHomeTabOn('egitim',true);loadLearning(false)}else{setHomeTabOn('egitim',false);learnItems=[];learnSig=null}}
 $('bsAct').append(leaveButton('İzin talep et','calendar','lvPrimary',leaveForm));
+// EXA-101 PR3 (A-109 "Eğitimlerim"; kullanıcı kararı 23.12.2026: "PR3 yalnız Eğitim; araç ayrı iş"): İK doğrulamalı eğitim kayıtları (/me/development/learning).
+// Sertifika dosyası tutulmaz (yalnız belge numarası ve geçerlilik); İSG rapor ve testleri EXA-107, Kurum aracı yetkim EXA-112.
+Object.assign(paths,{lrnOpen:'<path d="M5 12h14M13 6l6 6-6 6"/>',lrnEmpty:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'});
+const learnStates={planned:['Planlandı','lgWait'],ongoing:['Devam ediyor','lgGo'],completed:['Tamamlandı','lgOk'],cancelled:['İptal edildi','lgOff']};
+let learnItems=[],learnSig=null;
+function learnRow(r,done){const st=learnStates[r.status]||['Bilinmiyor','lgOff'],row=el('div',null,'lgRow'),main=el('div',null,'lgMain');
+ main.append(el('b',r.title),el('span',[r.provider,r.minutes?r.minutes+' dk':''].filter(Boolean).join(' · ')||'Sağlayıcı belirtilmedi','muted'));
+ const when=el('div',null,'lgWhen');when.append(document.createTextNode(done?'Tamamlanma: ':'Başlangıç: '),el('b',fmt(done?r.completed:r.started)));row.append(main,when);
+ if(done&&r.certificate_ref){const c=el('div',null,'lgWhen');c.append(document.createTextNode('Sertifika: '),el('b',r.certificate_ref+(r.expires?' · '+fmt(r.expires)+' tarihine kadar':'')));row.append(c)}
+ row.append(el('span',st[0],'lgTag '+st[1]));return row}
+function emptyNote(text){const d=el('div',null,'lgEmpty');d.append(svgIcon('lrnEmpty','lgEmptyIco'),el('span',text));return d}
+function drawLearning(){const p=homeTabPanel('egitim');if(!p)return;const card=el('article',null,'card lvCard');card.setAttribute('aria-label','Eğitimlerim');
+ const head=el('div',null,'lvHead'),t=el('div',null,'cardTitle');t.append(svgIcon('tabTraining','tile lvTile'));const tt=el('div');tt.append(el('h3','Eğitimlerim'),el('p','İK tarafından doğrulanan kayıtlar'));t.append(tt);
+ const a=el('a',null,'lvSecondary');a.href='/benim-sayfam/gelisimim';a.innerHTML=icon('lrnOpen');a.append(el('span','Gelişim kayıtlarım'));head.append(t,a);card.append(head);
+ const open=learnItems.filter(r=>r.status==='planned'||r.status==='ongoing'),done=learnItems.filter(r=>r.status==='completed');
+ card.append(el('h4','Planlanan ve devam eden eğitimler','lvSub'));if(open.length)for(const r of open)card.append(learnRow(r,false));else card.append(emptyNote('Planlanmış veya devam eden eğitiminiz yok.'));
+ card.append(el('h4','Tamamlananlar ve sertifikalar','lvSub'));if(done.length)for(const r of done)card.append(learnRow(r,true));else card.append(emptyNote('Henüz tamamlanmış eğitim kaydınız yok.'));
+ p.replaceChildren(card)}
+async function loadLearning(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.development]);if(!force&&sig===learnSig)return;learnSig=sig;
+ try{const r=await fetch('/panel/people-v1/me/development/learning',{credentials:'same-origin',cache:'no-store'});if(r.ok)learnItems=(await r.json()).items||[]}catch{}drawLearning()}
 

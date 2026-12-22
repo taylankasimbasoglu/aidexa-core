@@ -105,6 +105,14 @@ class Endpoints(unittest.TestCase):
     def test_personnel_page_and_old_form(self):
         c = make(); r = c.get('/personel'); self.assertEqual(r.status_code, 200); self.assertIn(b'personel.js', r.data)
         self.assertIn(b'management.js', c.get('/organizasyon-yonetimi').data); self.assertIn(b'management.js', c.get('/panel/people-v1/ui/management.html').data)
+        self.assertIn(b'management.js', c.get('/personel?ekran=izin').data); self.assertIn(b'personel.js', c.get('/personel?ekran=baska').data)
+
+    def test_leave_screen_uses_page_rules(self):
+        for q in ('', '?ekran=izin'):
+            self.assertEqual(make(roles=('portal-access',)).get('/personel' + q).status_code, 403)
+            c = make()
+            with c.session_transaction() as s: s.clear()
+            r = c.get('/personel' + q); self.assertEqual((r.status_code, r.headers.get('Location')), (302, '/giris'), q)
 
 
 if __name__ == '__main__': unittest.main()

@@ -21,6 +21,8 @@ TEXTS = {'birth_place': 100, 'nationality': 60, 'work_email': 200, 'extension': 
          'emergency_name': 120, 'emergency_relation': 60, 'emergency_phone': 20, 'leave_reason': 200}
 DATES = ('birth_date', 'contract_end', 'probation_end', 'group_start', 'leave_date')
 FIELDS = tuple(CHOICES) + tuple(TEXTS) + DATES
+# Calisan: aktif kart ve ayrilis tarihi gecmemis. Tek parametre: bugun.
+WORKING = '(p.active AND NOT EXISTS(SELECT 1 FROM aidexa_people.person_detail x WHERE x.subject=p.subject AND x.leave_date<%s))'
 PHONES = ('extension', 'corporate_line', 'mobile', 'emergency_phone')
 
 
@@ -105,7 +107,7 @@ class Personnel:
     def __init__(self, store): self.store = store
 
     def _graph(self, c):
-        people = c.execute('SELECT p.subject,p.first_name,p.last_name,p.title,p.unit_id,p.active,p.account_type FROM aidexa_people.person p LIMIT 5000').fetchall()
+        people = c.execute('SELECT p.subject,p.first_name,p.last_name,p.title,p.unit_id,' + WORKING + ' AS active,p.account_type FROM aidexa_people.person p LIMIT 5000', (today(),)).fetchall()
         units = {u['id']: u for u in c.execute('SELECT id,name,parent_id,manager_subject,functional_unit_id FROM aidexa_people.units LIMIT 5000').fetchall()}
         over = {r['subject']: r for r in c.execute('SELECT subject,manager_subject,starts,reason,created_by,created_at FROM aidexa_people.person_manager LIMIT 5000').fetchall()}
         return people, units, over, managers(people, units, over)
@@ -133,24 +135,25 @@ class Personnel:
             now = today()
             leave = c.execute("SELECT r.subject,r.starts,r.ends FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject WHERE p.active AND r.status IN ('approved','completed') AND %s BETWEEN r.starts AND r.ends ORDER BY r.ends LIMIT 200", (now,)).fetchall()
             pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at FROM aidexa_people.leave_request r WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
-            ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE p.active', (now,)).fetchone()
+            ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
             changes = c.execute("SELECT a.actor,a.target,a.action,a.created_at,p.first_name,p.last_name FROM aidexa_people.audit a JOIN aidexa_people.person p ON p.subject=a.target WHERE a.action LIKE 'person.%%' ORDER BY a.id DESC LIMIT 10").fetchall()
         return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'changes': changes}
 
     def card(self, sub):
         with self.store.tx() as c:
             p = self._person(c, sub)
-            _, _, over, links = self._graph(c)
+            people, _, over, links = self._graph(c); working = {x['subject'] for x in people if x['active']}
+            titles = c.execute('SELECT t.id,t.name FROM aidexa_people.person_titles pt JOIN aidexa_people.titles t ON t.id=pt.title_id WHERE pt.person_subject=%s ORDER BY t.name', (sub,)).fetchall()
             detail = c.execute('SELECT * FROM aidexa_people.person_detail WHERE subject=%s', (sub,)).fetchone()
             photo = c.execute('SELECT version FROM aidexa_people.person_photo WHERE subject=%s', (sub,)).fetchone()
             moves = c.execute('SELECT id,kind,effective,old_title,new_title,old_unit,new_unit,reason,document_no,created_at FROM aidexa_people.career_movement WHERE subject=%s ORDER BY effective DESC,created_at DESC LIMIT 200', (sub,)).fetchall()
             exp = c.execute('SELECT id,title,company,sector,starts,ends,version FROM aidexa_people.external_experience WHERE subject=%s ORDER BY starts DESC,id LIMIT 100', (sub,)).fetchall()
             leave = c.execute('SELECT carry,earned,used,pending,as_of FROM aidexa_people.leave_balance WHERE subject=%s', (sub,)).fetchone()
-            duties = c.execute('SELECT d.name,a.starts,a.ends FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code WHERE a.subject=%s AND a.ended_at IS NULL ORDER BY d.name LIMIT 50', (sub,)).fetchall()
+            duties = c.execute('SELECT d.name,a.starts,a.ends FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code WHERE a.subject=%s AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY d.name LIMIT 50', (sub, today(), today())).fetchall()
         link = links.get(sub, {})
-        return {'subject': sub, 'version': p['version'], 'detail': detail, 'photo': photo['version'] if photo else None, 'movements': moves, 'experience': exp, 'leave': leave, 'duties': duties,
+        return {'subject': sub, 'version': p['version'], 'unitId': p['unit_id'], 'titles': titles, 'detail': detail, 'photo': photo['version'] if photo else None, 'movements': moves, 'experience': exp, 'leave': leave, 'duties': duties,
                 'manager': link.get('manager'), 'managerSource': link.get('source'), 'functionalManager': link.get('functional'), 'manual': over.get(sub),
-                'managerLine': manager_line(sub, links), 'team': sorted(s for s, l in links.items() if l['manager'] == sub)}
+                'managerLine': manager_line(sub, links), 'team': sorted(s for s, l in links.items() if l['manager'] == sub and s in working)}
 
     def put_detail(self, actor, sub, d):
         shape(d, ('version', 'detail')); v = clean_detail(d['detail'])
@@ -190,6 +193,8 @@ class Personnel:
             if p['version'] != version(d['version']): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
             if not p['active']: raise Invalid('Pasif personel için hareket girilemez')
             if p['start_date'] and when < p['start_date']: raise Invalid('Geçerlilik tarihi işe girişten önce olamaz')
+            last = c.execute('SELECT max(effective) AS d FROM aidexa_people.career_movement WHERE subject=%s', (sub,)).fetchone()['d']
+            if last and when < last: raise Invalid('Geçerlilik tarihi son hareketten (%s) önce olamaz' % last.strftime('%d.%m.%Y'))
             name = lambda i: (c.execute('SELECT name FROM aidexa_people.units WHERE id=%s', (i,)).fetchone() or {}).get('name', '') if i else ''
             if unit and unit != p['unit_id'] and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active', (unit,)).fetchone(): raise Invalid('Aktif birim seçin')
             old_ids = {str(r['title_id']) for r in c.execute('SELECT title_id FROM aidexa_people.person_titles WHERE person_subject=%s', (sub,)).fetchall()}

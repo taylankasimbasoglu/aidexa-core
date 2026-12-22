@@ -6,6 +6,7 @@ Saglik verisi erisimi yalniz 'ik' ve 'isg' yetkilerindedir; panelden degistirile
 import re
 from .domain import Invalid, Conflict, Missing, boolean, day, shape, subject, text, today, version
 from .db import uuid
+from .personnel import WORKING
 
 FLAGS = {'canView': 'can_view', 'canEdit': 'can_edit', 'canApprove': 'can_approve', 'canClose': 'can_close', 'canDelete': 'can_delete', 'delegable': 'delegable', 'active': 'active'}
 AUDIT_PAGE = 50
@@ -49,9 +50,11 @@ class Duties:
             c.execute('SELECT pg_advisory_xact_lock(8216042)')
             duty = c.execute('SELECT scope,active FROM aidexa_people.duty WHERE code=%s', (text(d['dutyCode'], 40),)).fetchone()
             if not duty or not duty['active']: raise Invalid('Aktif bir yetki seçin')
-            if not c.execute("SELECT 1 FROM aidexa_people.person WHERE subject=%s AND active AND account_type='staff'", (sub,)).fetchone(): raise Invalid('Aktif bir personel seçin')
+            if not c.execute("SELECT 1 FROM aidexa_people.person p WHERE p.subject=%s AND p.account_type='staff' AND " + WORKING, (sub, today())).fetchone(): raise Invalid('Aktif bir personel seçin')
             if (duty['scope'] == 'birim') != (unit is not None): raise Invalid('Bu yetki için birim seçin' if duty['scope'] == 'birim' else 'Bu yetki kurum geneline atanır')
             if unit and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active', (unit,)).fetchone(): raise Invalid('Aktif birim seçin')
+            # Suresi dolmus acik kayit yeni atamayi engellemez; kapanisi da gecmiste kalir.
+            c.execute('UPDATE aidexa_people.duty_assignment SET ended_by=%s,ended_at=clock_timestamp(),version=version+1 WHERE subject=%s AND duty_code=%s AND unit_id IS NOT DISTINCT FROM %s AND ended_at IS NULL AND ends<%s', (actor, sub, d['dutyCode'], unit, today()))
             c.execute('INSERT INTO aidexa_people.duty_assignment(id,subject,duty_code,unit_id,starts,ends,reason,assigned_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s)', (ident, sub, d['dutyCode'], unit, starts, ends, reason, actor))
             self.store.audit(c, actor, sub, 'duty.assign:' + d['dutyCode']); return {'id': ident}
 

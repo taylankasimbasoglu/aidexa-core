@@ -38,6 +38,26 @@ class PersonnelPostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.move(sub, version=1, titleIds=[self.titles[0]])
         self.assertEqual(len(self.p.card(sub)['movements']), 2)
 
+    def test_movement_cannot_precede_last_one(self):
+        sub = self.person(); self.move(sub, effective='2024-05-01')
+        with self.assertRaises(Invalid): self.move(sub, effective='2024-04-30', titleIds=[self.titles[0]])
+        self.move(sub, effective='2024-05-01', titleIds=[self.titles[0]]); self.assertEqual(len(self.p.card(sub)['movements']), 2)
+
+    def test_card_returns_current_unit_and_titles(self):
+        sub = self.person(); c = self.p.card(sub); self.assertEqual(str(c['unitId']), str(self.units[0]['id'])); self.assertEqual([str(t['id']) for t in c['titles']], [self.titles[0]])
+
+    def test_departed_person_is_not_working(self):
+        boss, sub = self.person(), self.person(); self.p.put_manager(self.a, sub, dict(managerSubject=boss, starts=self.day, reason='Deneme')); self.assertIn(sub, self.p.card(boss)['team'])
+        gone = (today() - timedelta(days=1)).isoformat(); self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(leave_date=gone)}); self.assertNotIn(sub, self.p.card(boss)['team'])
+        self.p.put_detail(self.a, boss, {'version': None, 'detail': self.detail(leave_date=gone)}); self.assertNotEqual(self.p.card(sub)['manager'], boss)
+        with self.assertRaises(Invalid): self.d.assign(self.a, str(uuid4()), dict(subject=sub, dutyCode='ik', unitId=None, starts=self.day, ends=None, reason='Deneme'))
+
+    def test_expired_duty_can_be_renewed(self):
+        sub = self.person(); old = str(uuid4()); base = dict(subject=sub, dutyCode='isg', unitId=None, starts=self.day, ends=self.day, reason='Deneme'); self.d.assign(self.a, old, base)
+        with self.s.tx() as c: c.execute("UPDATE aidexa_people.duty_assignment SET starts=starts-10,ends=ends-5 WHERE id=%s", (old,))
+        self.assertEqual(self.p.card(sub)['duties'], []); self.d.assign(self.a, str(uuid4()), base); self.assertEqual(len(self.p.card(sub)['duties']), 1)
+        self.assertIsNotNone(next(r for r in self.d.listing()['assignments'] if str(r['id']) == old)['ended_at'])
+
     def test_experience_and_owner(self):
         sub, other, i = self.person(), self.person(), str(uuid4()); d = dict(version=None, title='Uzman', company='Firma', sector='', starts='2015-01-01', ends='2018-01-01')
         self.p.put_experience(self.a, sub, i, d); self.assertEqual(len(self.p.card(sub)['experience']), 1)

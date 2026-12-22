@@ -317,7 +317,7 @@ def main():
                 assert pa.evaluate('window.__opens') == [[PEOPLE_URLS[1], 'aidexa-mod-personel']], pa.evaluate('window.__opens')
                 pa.hover('[data-group="personel"]')
                 pa.click('#moduleFlyout .fly-title')
-                assert pa.evaluate('window.__opens')[-1] == ['/personel', 'aidexa-mod-personel']
+                assert pa.evaluate('window.__opens')[-1] == ['/kaynak-yonetimi', 'aidexa-mod-personel']
             else:
                 assert pa.locator('#nav [data-group="personel"]').count() == 0 and 'Personel ve Organizasyon' not in pa.inner_text('#nav'), kw
             assert not errs, errs

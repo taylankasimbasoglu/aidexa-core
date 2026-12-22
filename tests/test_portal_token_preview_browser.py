@@ -28,7 +28,7 @@ def run(selected=False):
         count=0
         page=browser.new_page(reduced_motion="reduce")
         try:
-            for scope,theme,names,file in [('v10',None,V10,'v10'),('portal-blue',None,PORTAL,'ui'),('portal-blue','blue',PORTAL,'ui'),('portal-fluent-gray','slate',PORTAL,'ui'),('portal-night','night',PORTAL,'ui'),('portal-violet','violet',PORTAL,'ui')]:
+            for scope,theme,names,file in [('v10',None,V10,'v10'),('portal-blue',None,PORTAL,'ui'),('portal-blue','blue',PORTAL,'ui')]:  # KAR-031: Gece, Mor, Fluent gri kaldirildi
                 for width in (1280,1024,390):
                     page.set_viewport_size({'width':width,'height':900})
                     page.set_content('<!doctype html><html lang="tr"><body>'+HTML+'</body></html>')
@@ -59,7 +59,7 @@ def run(selected=False):
                     print('PASS',scope,theme,width)
                     count+=1
         finally: browser.close()
-        print(f'{count}/18 scenarios passed; selected-source={selected}')
+        print(f'{count}/9 scenarios passed; selected-source={selected}')
 
 
 def test_portal_token_preview():

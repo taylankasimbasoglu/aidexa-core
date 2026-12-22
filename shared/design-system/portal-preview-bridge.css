@@ -33,53 +33,7 @@
   --focus: var(--aidx-focus, #087bff);
 }
 
-:root[data-aidx-token-scope="portal-fluent-gray"][data-aidx-preview="portal"][data-theme="slate"] {
-  --bg: var(--aidx-page-bg, #e0e6ec);
-  --surface: var(--aidx-surface, #f7f9fc);
-  --side: var(--aidx-sidebar-bg, #263241);
-  --side2: var(--aidx-sidebar-gradient-end, #354557);
-  --ink: var(--aidx-text, #111827);
-  --muted: var(--aidx-text-muted, #4c5663);
-  --accent: var(--aidx-accent, #0063d1);
-  --accent2: var(--aidx-accent-secondary, #0077d7);
-  --line: var(--aidx-border, #d0d9e3);
-  --shadow: var(--aidx-panel-shadow, 0 5px 8px #263e5b29,0 1px 2px #263e5b19);
-  --radius: var(--aidx-panel-radius, 17px);
-  --card: var(--aidx-card-bg, linear-gradient(145deg,#fbfdff 8%,#e6ecf3 100%));
-  --focus: var(--aidx-focus, #087bff);
-}
 
-:root[data-aidx-token-scope="portal-night"][data-aidx-preview="portal"][data-theme="night"] {
-  --bg: var(--aidx-page-bg, #07182a);
-  --surface: var(--aidx-surface, #152d47);
-  --side: var(--aidx-sidebar-bg, #061323);
-  --side2: var(--aidx-sidebar-gradient-end, #102841);
-  --ink: var(--aidx-text, #f0f6ff);
-  --muted: var(--aidx-text-muted, #b3c5da);
-  --accent: var(--aidx-accent, #1876d9);
-  --accent2: var(--aidx-accent-secondary, #007bc5);
-  --portal-accent-text: var(--aidx-accent-text, #4596ea);
-  --line: var(--aidx-border, #355774);
-  --shadow: var(--aidx-panel-shadow, 0 7px 16px #0005);
-  --radius: var(--aidx-panel-radius, 15px);
-  --card: var(--aidx-card-bg, linear-gradient(145deg,#233d59,#11283f));
-  --focus: var(--aidx-focus, #087bff);
-}
 
-:root[data-aidx-token-scope="portal-violet"][data-aidx-preview="portal"][data-theme="violet"] {
-  --bg: var(--aidx-page-bg, #eae7f5);
-  --surface: var(--aidx-surface, #faf8ff);
-  --side: var(--aidx-sidebar-bg, #25254c);
-  --side2: var(--aidx-sidebar-gradient-end, #393164);
-  --ink: var(--aidx-text, #211c3c);
-  --muted: var(--aidx-text-muted, #625c78);
-  --accent: var(--aidx-accent, #6743c5);
-  --accent2: var(--aidx-accent-secondary, #8659ea);
-  --line: var(--aidx-border, #d4caee);
-  --shadow: var(--aidx-panel-shadow, 0 7px 15px #34256c22);
-  --radius: var(--aidx-panel-radius, 15px);
-  --card: var(--aidx-card-bg, linear-gradient(145deg,#fff,#eeebfa));
-  --focus: var(--aidx-focus, #087bff);
-}
 /* Fallback covers absent custom properties, not arbitrary malformed CSS values.
    Only trusted factory CSS and validated candidate values may enter this layer. */

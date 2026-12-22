@@ -31,8 +31,9 @@ def run(v, rules, factory):
 class Rules(unittest.TestCase):
     def setUp(self): self.rules = tv.load_rules(); self.factory = tv.load_factory()
 
-    def test_single_source_has_74_editable_fields_in_9_scopes(self):
-        self.assertEqual(len(self.rules), 9); self.assertEqual(sum(len(r['editable']) for r in self.rules.values()), 74)
+    def test_single_source_has_43_editable_fields_in_6_scopes(self):
+        # KAR-031 (22.12.2026): Gece (11), Mor (10) ve Fluent gri (10) kapsamlari kaldirildi: 9 kapsam/74 alan -> 6 kapsam/43 alan
+        self.assertEqual(len(self.rules), 6); self.assertEqual(sum(len(r['editable']) for r in self.rules.values()), 43)
         self.assertNotIn('login', self.rules)  # giris/marka korunur
 
     def test_every_editable_field_has_valid_factory_value(self):
@@ -85,8 +86,11 @@ class Behaviour(unittest.TestCase):
 
     def test_focus_scope_without_focus_token_and_portal_factories(self):
         self.assertEqual(tv.validate_candidate(self.factory, 'v10', {}, self.rules)['focusChecks'], [])
-        for scope in ('portal-blue', 'portal-fluent-gray', 'portal-night', 'portal-violet'):
+        for scope in ('portal-blue',):
             r = tv.validate_candidate(self.factory, scope, {}, self.rules); self.assertTrue(r['ok'], scope); self.assertEqual(len(r['focusChecks']), 2)
+        # KAR-031 (22.12.2026): Gece, Mor ve Fluent gri kapsamlari kaldirildi -> bilinmeyen kapsam, fabrikada yok
+        for scope in ('portal-fluent-gray', 'portal-night', 'portal-violet'):
+            r = tv.validate_candidate(self.factory, scope, {}, self.rules); self.assertFalse(r['ok'], scope); self.assertEqual([e['code'] for e in r['errors']], ['UNKNOWN_SCOPE']); self.assertNotIn(scope, self.factory['scopes'])
         self.assertFalse(tv.validate_candidate(self.factory, 'portal-blue', {'focus': '#cfe3f7'}, self.rules)['ok'])
 
     def test_focus_failure_blocks_publish_but_draft_tolerated(self):
@@ -102,7 +106,7 @@ class Behaviour(unittest.TestCase):
     def test_focus_rules_parsed_from_single_source_and_fail_closed(self):
         src = (ROOT / 'shared/design-system/theme-color-validator.mjs').read_text(encoding='utf-8')
         fr = tv.parse_focus_rules(src, self.rules)
-        self.assertEqual(set(fr), {'ui-kit', 'portal-blue', 'portal-fluent-gray', 'portal-night', 'portal-violet'})
+        self.assertEqual(set(fr), {'ui-kit', 'portal-blue'})  # KAR-031: koyu/ek portal temalari kaldirildi
         for bad in ('', src.replace('const FOCUS_RULES = {', 'const FOCUS_RULES = {{'), src.replace('"key": "focus"', '"key": "nope"')):
             with self.assertRaises(tv.ThemeRulesUnavailable): tv.parse_focus_rules(bad, self.rules)
 
@@ -196,7 +200,8 @@ class ThemeServicePure(unittest.TestCase):
         with self.assertRaises(Invalid): self.t.preview({'area': 'color', 'scope': 'ui-kit', 'overrides': {}, 'apply': True})
 
     def test_catalog(self):
-        c = self.t.catalog(); self.assertEqual(sum(len(v) for v in c['editable']['color'].values()), 74); self.assertEqual(c['personalAreas'], ['color'])
+        c = self.t.catalog(); self.assertEqual(sum(len(v) for v in c['editable']['color'].values()), 43);  # KAR-031
+        self.assertEqual(c['personalAreas'], ['color'])
         self.assertEqual(c['limits']['contrastMinimum'], 4.5); self.assertEqual(c['limits']['bodyMinPx'], 12); self.assertEqual(c['limits']['roleMaxPx'], 32); self.assertEqual(len(c['editable']['typographyRoles']), 10); self.assertNotIn('approverRole', c)
         self.assertEqual(c['factory']['menu']['collapsed_desktop'], 72)
 

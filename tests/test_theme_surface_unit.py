@@ -25,7 +25,7 @@ def layer(**kw):
 
 class SurfaceRules(unittest.TestCase):
     def test_contract_file_matches_single_source_colors(self):
-        self.assertEqual(sorted(S['fields']), ['people-management', 'portal-blue', 'portal-fluent-gray', 'portal-night', 'portal-violet', 'v10'])
+        self.assertEqual(sorted(S['fields']), ['people-management', 'portal-blue', 'v10'])  # KAR-031: Gece, Mor, Fluent gri kaldirildi
         for scope, keys in S['fields'].items():
             for key in keys: self.assertNotIn(key, R[scope]['editable'], (scope, key))
 

@@ -137,159 +137,6 @@ const RULES = {
       ]
     ]
   },
-  "portal-fluent-gray": {
-    "editable": [
-      "page-bg",
-      "surface",
-      "sidebar-bg",
-      "sidebar-gradient-end",
-      "text",
-      "text-muted",
-      "accent",
-      "accent-secondary",
-      "border",
-      "focus"
-    ],
-    "pairs": [
-      [
-        "text",
-        "page-bg"
-      ],
-      [
-        "text",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "page-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-gradient-end"
-      ],
-      [
-        "#ffffff",
-        "accent"
-      ],
-      [
-        "#ffffff",
-        "accent-secondary"
-      ]
-    ]
-  },
-  "portal-night": {
-    "editable": [
-      "page-bg",
-      "surface",
-      "sidebar-bg",
-      "sidebar-gradient-end",
-      "text",
-      "text-muted",
-      "accent",
-      "accent-secondary",
-      "accent-text",
-      "border",
-      "focus"
-    ],
-    "pairs": [
-      [
-        "text",
-        "page-bg"
-      ],
-      [
-        "text",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "page-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-gradient-end"
-      ],
-      [
-        "#ffffff",
-        "accent"
-      ],
-      [
-        "#ffffff",
-        "accent-secondary"
-      ],
-      [
-        "accent-text",
-        "page-bg"
-      ],
-      [
-        "accent-text",
-        "surface"
-      ]
-    ]
-  },
-  "portal-violet": {
-    "editable": [
-      "page-bg",
-      "surface",
-      "sidebar-bg",
-      "sidebar-gradient-end",
-      "text",
-      "text-muted",
-      "accent",
-      "accent-secondary",
-      "border",
-      "focus"
-    ],
-    "pairs": [
-      [
-        "text",
-        "page-bg"
-      ],
-      [
-        "text",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "surface"
-      ],
-      [
-        "text-muted",
-        "page-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-bg"
-      ],
-      [
-        "#f2f7ff",
-        "sidebar-gradient-end"
-      ],
-      [
-        "#ffffff",
-        "accent"
-      ],
-      [
-        "#ffffff",
-        "accent-secondary"
-      ]
-    ]
-  },
   "people-table": {
     "editable": [
       "table-header-color"
@@ -364,16 +211,13 @@ const CONTRAST_MINIMUM=4.5,CONTRAST_TARGET=7;
 // kullanilan yerde 4,5:1. Tema adayi odak 3:1 esigini saglamazsa YAYINLANAMAZ: varsayilan davranis "enforce"dur
 // (LOW_FOCUS_CONTRAST hata uretir, ok=false). Opsiyonel 4. parametre {focus:"report"} yalniz focusChecks bilgisi verir (engellemez).
 const FOCUS_NON_TEXT_MINIMUM=3;
-// K-7 referans degerleri (kullanici karari): varsayilan ve secilebilir odak rengi.
-const K7_FOCUS={default:"#3c6da8",selectable:"#8ab4ec"};
+// K-7 referans degeri (kullanici karari): tek odak rengi. KAR-031 (22.12.2026): koyu zemin yok, #8ab4ec secenegi kaldirildi.
+const K7_FOCUS={default:"#3c6da8"};
 // backgrounds: token adi ya da #RRGGBB sabiti. textOn: odak renginin METIN olarak kullanildigi zeminler (su an kullanim yok).
 // JSON bicimlidir: Python sunucu dogrulayicisi (aidexa_people/theme_validation.py) bu nesneyi RULES gibi ayristirir.
 const FOCUS_RULES = {
   "ui-kit": {"key": "focus", "backgrounds": ["#ffffff", "#f0f5fc"], "textOn": []},
-  "portal-blue": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
-  "portal-fluent-gray": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
-  "portal-night": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []},
-  "portal-violet": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []}
+  "portal-blue": {"key": "focus", "backgrounds": ["page-bg", "surface"], "textOn": []}
 };
 function focusContrastChecks(focus,backgrounds,asText=false){
   const required=asText?CONTRAST_MINIMUM:FOCUS_NON_TEXT_MINIMUM;

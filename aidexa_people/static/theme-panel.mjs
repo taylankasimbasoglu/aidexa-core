@@ -10,9 +10,6 @@ const SCOPE_TITLES = {
   'ui-kit': 'Ortak bileşenler',
   'people-management': 'Personel tablosu',
   'portal-blue': 'Portal mavi tema',
-  'portal-fluent-gray': 'Fluent gri',
-  'portal-night': 'Gece',
-  'portal-violet': 'Mor',
 };
 
 // Alan adlari: teknik anahtar yerine Turkce etiket. Bilinmeyen anahtar oldugu gibi gosterilir.

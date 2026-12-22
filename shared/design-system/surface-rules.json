@@ -21,18 +21,6 @@
       "card-bg": {"type": "gradient", "text_on": ["text", "text-muted"]},
       "panel-shadow": {"type": "shadow"}
     },
-    "portal-fluent-gray": {
-      "card-bg": {"type": "gradient", "text_on": ["text", "text-muted"]},
-      "panel-shadow": {"type": "shadow"}
-    },
-    "portal-night": {
-      "card-bg": {"type": "gradient", "text_on": ["text", "text-muted"]},
-      "panel-shadow": {"type": "shadow"}
-    },
-    "portal-violet": {
-      "card-bg": {"type": "gradient", "text_on": ["text", "text-muted"]},
-      "panel-shadow": {"type": "shadow"}
-    },
     "v10": {
       "panel-shadow": {"type": "shadow"}
     },

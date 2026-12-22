@@ -59,6 +59,7 @@ def portal_checks(b):
     cur_c = lambda k: canon[cur(k)]
     file_c = canon[FILE]
     results = []
+    page.click('#toggle')  # KAR-031: A-16 flyout daraltilmis menude acilir
     for g in fx.CATALOG:
         expect_g = file_c if g['id'] in FALLBACK else cur_c(g['icon'])
         menu = svg_of(page, f'[data-group="{g["id"]}"]')

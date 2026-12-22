@@ -62,8 +62,7 @@
     ]
   });
   document.getElementById('tablo-alani').append(tablo);
-  // Sıralama düğmeleri: başlık metni korunur, önüne sıralama simgesi eklenir.
-  tablo.querySelectorAll('th button').forEach(function (b) { b.prepend(sharedIcon('sort')); });
+  // Sıralama düğmelerinin SVG simgesi ui-kit tablosundan gelir (KAR-032).
 
   // 4) Form alanları: metin, sayı, tarih, seçim, onay kutusu. Gönderim örnektir.
   var form = document.getElementById('ornek-form');

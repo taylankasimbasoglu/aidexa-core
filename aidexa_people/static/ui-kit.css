@@ -168,10 +168,10 @@ dialog.ui-dialog::backdrop{background:var(--ui-backdrop)}
 .ui-table th.ui-num button.ui-sort{flex-direction:row-reverse}
 .ui-table button.ui-sort{display:inline-flex;align-items:center;gap:var(--ui-space-xs);margin:0;padding:0;border:0;border-radius:var(--ui-radius-s);background:none;box-shadow:none;color:inherit;font:inherit;font-weight:inherit;text-align:inherit;cursor:pointer;min-height:0;width:auto}
 .ui-table button.ui-sort:hover{background:none;color:var(--ui-blue);text-decoration:underline;text-underline-offset:2px}
-.ui-sort-ico{display:inline-block;width:1em;text-align:center;color:var(--ui-blue)}
-.ui-sort-ico::after{content:"\2195"}
-th[aria-sort=ascending] .ui-sort-ico::after{content:"\2191"}
-th[aria-sort=descending] .ui-sort-ico::after{content:"\2193"}
+/* KAR-032: sıralama simgesi SVG; sıralanmamış gri çift ok, sıralı mavi tek ok (yön değişir). */
+.ui-sort-ico{display:inline-flex;align-items:center;flex:none;color:#5e6b7d}
+.ui-sort-ico .ui-ico{width:14px;height:14px;stroke-width:2}
+th[aria-sort] .ui-sort-ico{color:#315f97}
 .ui-table[aria-busy=true] button.ui-sort{cursor:progress}
 :where(.ui-table .ui-table-state .ui-state){margin:0}
 :where(.ui-table td.col-actions .actions){display:flex;gap:var(--ui-space-s-nudge);align-items:center}

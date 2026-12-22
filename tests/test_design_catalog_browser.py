@@ -114,6 +114,12 @@ def main():
         assert back.get_attribute('href') == '/tasarim-yonetimi'
         assert back.locator('svg[aria-hidden="true"]').count() == 1
 
+        # 6d) KAR-032: sıralama düğmelerinde tek SVG simge (ui-kit), metin ok yok.
+        for i in range(p.locator('#tablo-alani th button').count()):
+            sb = p.locator('#tablo-alani th button').nth(i)
+            assert sb.locator('svg').count() == 1, sb.inner_text()
+            assert p.evaluate("(b)=>getComputedStyle(b.querySelector('.ui-sort-ico'),'::after').content", sb.element_handle()) in ('none', 'normal')
+
         # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
         assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests
         assert not errors, errors

@@ -109,7 +109,11 @@ def main():
         assert [css(th0,k) for k in ('height','fontSize','lineHeight','fontWeight')]==['44px','14px','20px','600'] and css('#t1 button.ui-sort','fontWeight')=='600'
         assert tb.locator('th[aria-sort]').count()==0 and tb.locator('thead button.ui-sort').count()==2
         sortName=tb.get_by_role('button',name='Ad soyad');sortDays=tb.get_by_role('button',name='Kalan gün')
-        assert 'ui-btn' not in (sortName.get_attribute('class') or '') and sortName.locator('svg').count()==0   # A-31 metin taramasi dokunmaz
+        # A-31 metin taramasi dokunmaz (ui-btn yok); KAR-032: her siralama dugmesinde tek SVG, siralanmamista cift ok
+        assert 'ui-btn' not in (sortName.get_attribute('class') or '') and sortName.locator('svg').count()==1
+        icoPath=lambda b:b.locator('.ui-sort-ico svg path').get_attribute('d')
+        assert icoPath(sortName)=='M8 9l4-4 4 4M8 15l4 4 4-4' and icoPath(sortDays)=='M8 9l4-4 4 4M8 15l4 4 4-4'
+        assert ev("getComputedStyle(document.querySelector('#t1 .ui-sort-ico')).color")=='rgb(94, 107, 125)'
         assert tb.locator('.ui-sort-ico[aria-hidden=true]').count()==2
         names=lambda:[x.strip() for x in tb.locator('tbody tr td:first-child').all_inner_texts()]
         days=lambda:[x.strip() for x in tb.locator('tbody tr td:nth-child(2)').all_inner_texts()]
@@ -126,7 +130,10 @@ def main():
         assert tb.locator('thead th').first.get_attribute('aria-sort')=='ascending' and tb.locator('th[aria-sort]').count()==1
         assert names()==['Ali','Çağla','İsmail','Şule','Yeni Personel'],names()   # Turkce harf sirasi
         assert ev("document.activeElement.textContent.trim()")=='Ad soyad'   # odak dugmede kalir (baslik yeniden cizilmez)
+        assert sortName.locator('svg').count()==1 and icoPath(sortName)=='M12 19V5M6 11l6-6 6 6' and icoPath(sortDays)=='M8 9l4-4 4 4M8 15l4 4 4-4'   # KAR-032: sirali sutunda yukari ok
+        assert ev("getComputedStyle(document.querySelector('#t1 thead th:first-child .ui-sort-ico')).color")=='rgb(49, 95, 151)'
         p.keyboard.press('Space');assert tb.locator('thead th').first.get_attribute('aria-sort')=='descending' and names()==['Yeni Personel','Şule','İsmail','Çağla','Ali']
+        assert icoPath(sortName)=='M12 5v14M6 13l6 6 6-6'   # KAR-032: azalan siralamada asagi ok
         p.keyboard.press('Tab');assert ev("document.activeElement.textContent.trim()")=='Kalan gün'
         p.keyboard.press('Enter');assert days()==['3','7','12','25',''] and tb.locator('thead th').first.get_attribute('aria-sort') is None and tb.locator('thead th').nth(1).get_attribute('aria-sort')=='ascending'
         p.keyboard.press('Enter');assert days()==['25','12','7','3',''],days()   # bos deger her yonde sonda

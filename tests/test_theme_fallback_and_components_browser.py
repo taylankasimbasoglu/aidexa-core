@@ -18,7 +18,7 @@ def test_fallback_and_components():
         browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None, args=['--no-sandbox'])
         try:
             page = browser.new_page(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce')
-            for scope, theme, names, file in [('v10', None, V10, 'v10'), ('portal-blue', None, PORTAL, 'ui'), ('portal-blue', 'blue', PORTAL, 'ui'), ('portal-fluent-gray', 'slate', PORTAL, 'ui'), ('portal-night', 'night', PORTAL, 'ui'), ('portal-violet', 'violet', PORTAL, 'ui')]:
+            for scope, theme, names, file in [('v10', None, V10, 'v10'), ('portal-blue', None, PORTAL, 'ui'), ('portal-blue', 'blue', PORTAL, 'ui')]:  # KAR-031: Gece, Mor, Fluent gri kaldirildi
                 page.set_content('<!doctype html><html lang="tr"><body>' + HTML + '</body></html>')
                 if theme:
                     page.evaluate('(t)=>document.documentElement.dataset.theme=t', theme)

@@ -146,12 +146,12 @@ class ThemePostgres(unittest.TestCase):
         self.t.rollback(self.admin, 'color', scope, dict(activeVersion=self.av('color', scope), to='factory'))
 
     def test_personal_choice_priority_and_fallback(self):
-        scope = 'portal-violet'; u1 = 'u1-' + uuid4().hex[:8]; u2 = 'u2-' + uuid4().hex[:8]
+        scope = 'portal-blue'; u1 = 'u1-' + uuid4().hex[:8]; u2 = 'u2-' + uuid4().hex[:8]  # KAR-031: Mor/Gece kapsamlari kaldirildi
         dark = lambda h: {'text': h, 'text-muted': '#333333', 'sidebar-bg': h, 'sidebar-gradient-end': h, 'accent': h, 'accent-secondary': h}
         org = self.published('color', scope, dark('#000000'), 'Secilebilir')   # yayinda kalir, aktif degil
         alt = self.published('color', scope, dark('#111111'), 'Kurum varsayilani')  # aktif kurum varsayilani
         draft = self.t.create(self.admin, dict(area='color', scope=scope, name='Taslak'))['id']
-        other_scope = self.published('color', 'portal-night', {'text': '#000000', 'page-bg': '#ffffff', 'surface': '#ffffff', 'text-muted': '#333333', 'sidebar-bg': '#000000', 'sidebar-gradient-end': '#000000', 'accent': '#000000', 'accent-secondary': '#000000', 'accent-text': '#000000'})
+        other_scope = self.published('color', 'v10', {'text': '#000000', 'page-bg': '#ffffff', 'surface': '#ffffff', 'text-muted': '#333333', 'accent': '#000000'})  # baska kapsamin surumu
         for bad in (draft, other_scope, uuid4()):
             with self.assertRaises(Invalid): self.t.choose(u1, dict(area='color', scope=scope, revisionId=str(bad)))
         with self.assertRaises(Invalid): self.t.choose(u1, dict(area='typography', scope='web', revisionId=None))
@@ -173,7 +173,7 @@ class ThemePostgres(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], ['theme.personal.select', 'theme.personal.clear'])
         self.assertEqual(rows[0][2], {'revision': str(org)}); self.assertEqual(rows[1][1], {'revision': str(org)})
         self.t.rollback(self.admin, 'color', scope, dict(activeVersion=self.av('color', scope), to='factory'))
-        self.t.rollback(self.admin, 'color', 'portal-night', dict(activeVersion=self.av('color', 'portal-night'), to='factory'))
+        self.t.rollback(self.admin, 'color', 'v10', dict(activeVersion=self.av('color', 'v10'), to='factory'))
         e = self.effective(u2, 'color', scope); self.assertEqual(e['source'], 'factory')
 
     def test_typography_and_menu_follow_same_model(self):
@@ -181,7 +181,7 @@ class ThemePostgres(unittest.TestCase):
         self.published('menu', 'web', {'collapsed_desktop': 64, 'compact_max_760': 72})
         u = 'u-' + uuid4().hex[:8]
         self.assertEqual(self.effective(u, 'typography', 'web')['revisionId'], t); self.assertEqual(self.effective(u, 'menu', 'web')['overrides'], {'collapsed_desktop': 64, 'compact_max_760': 72})
-        self.assertEqual(len(self.t.me(u)['effective']), 11)
+        self.assertEqual(len(self.t.me(u)['effective']), 8)  # 6 renk kapsami (KAR-031) + tipografi + menu
         for area in ('typography', 'menu'): self.t.rollback(self.admin, area, 'web', dict(activeVersion=self.av(area, 'web'), to='factory'))
         self.assertEqual(self.effective(u, 'typography', 'web')['source'], 'factory')
 

@@ -47,11 +47,10 @@ test('gradient/shadow group stays reserved; entry-brand is filled by the logo se
   assert.deepEqual(RESERVED_GROUPS.map((g) => g.id), ['gradient-shadow']);
 });
 
-test('scope picker shows Turkish names for the three portal themes, technical code secondary', () => {
-  assert.equal(scopeOptionLabel('portal-fluent-gray'), 'Fluent gri · portal-fluent-gray');
-  assert.equal(scopeOptionLabel('portal-night'), 'Gece · portal-night');
-  assert.equal(scopeOptionLabel('portal-violet'), 'Mor · portal-violet');
+test('scope picker shows Turkish names, technical code secondary; dark themes removed (KAR-031)', () => {
   assert.equal(scopeOptionLabel('portal-blue'), 'Portal mavi tema · portal-blue');
+  // KAR-031 (22.12.2026): Gece, Mor ve Fluent gri temalari kaldirildi; panel bunlara ad vermez.
+  for (const removed of ['portal-fluent-gray', 'portal-night', 'portal-violet']) assert.equal(scopeOptionLabel(removed), removed);
   assert.equal(scopeOptionLabel('unknown-scope'), 'unknown-scope');
 });
 

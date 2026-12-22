@@ -34,6 +34,7 @@ def main():
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
         p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
         p.set_content((s/'management.html').read_text());p.add_style_tag(content=(s/'management.css').read_text());p.evaluate(MOCK)
+        p.evaluate("k=>{document.body.dataset.scope=k}",'organizasyon-yonetimi')
         p.add_script_tag(content=(s/'aidx-icons.js').read_text());p.add_script_tag(content=(s/'management.js').read_text())
         p.get_by_role('button',name='Organizasyon ağacı',exact=True).click();p.get_by_role('heading',name='Organizasyon ağacı').wait_for()
         assert 'org-wide' in p.locator('article.card').first.get_attribute('class').split()  # agac tam genislik

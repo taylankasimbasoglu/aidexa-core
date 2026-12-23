@@ -41,11 +41,23 @@ class BelgeKocanTests(unittest.TestCase):
                          ['Görevlerim', 'Genel Durum', 'Talep', 'Belge Stoğu', 'İşlemler', 'Klasör İşlemleri', 'Raporlar',
                           'Ayarlar ve Tanımlar'])
 
-    def test_closed_switch_hides_every_module_address(self):
+    def test_closed_switch_keeps_todays_portal_page_and_hides_the_module(self):
         app = fx.make_app(fx.GRANTED, acik=False)
-        for path in ['/belge-kocan', '/belge-kocan/taleplerim', '/belge-kocan/talep', '/belge-kocan/Kullanimlar.dc.html',
-                     '/portal-v127/belge-kocan/bky-runtime.js', '/portal-v127/belge-kocan/ekran/Kullanimlar.js']:
-            self.assertEqual(self.get(app, path).status_code, 404, path)
+        # Kök ve 8 menü grubu: bugünkü portal sayfası (index.html; "veri kaynağı bağlı değil" portal.js'te).
+        for path in ['/belge-kocan'] + ['/belge-kocan/' + s['path'] for s in APP['workspace']['sections']]:
+            r = self.get(app, path)
+            self.assertEqual(r.status_code, 200, path)
+            body = r.get_data(as_text=True)
+            self.assertIn('/portal-v127/portal.js', body, path); self.assertNotIn('data-bky-ekran', body, path)
+        # Prototip ekranları, dosyaları ve bağlantıları: Türkçe 404 (demo veri canlıya aktarılmaz).
+        for path in ['/belge-kocan/taleplerim', '/belge-kocan/yop-giris', '/belge-kocan/Kullanimlar.dc.html',
+                     '/portal-v127/belge-kocan/bky-runtime.js', '/portal-v127/belge-kocan/ekran/Kullanimlar.js',
+                     '/portal-v127/belge-kocan/ekran/Kullanimlar.html', '/portal-v127/belge-kocan/adresler.js']:
+            r = self.get(app, path)
+            self.assertEqual(r.status_code, 404, path); self.assertIn('lang="tr"', r.get_data(as_text=True))
+        # Eski 3 alt menü adresi kapalıyken de Belge Stoğu grubuna yönlenir.
+        r = self.get(app, '/belge-kocan/zimmet')
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/belge-kocan/belge-stogu'))
 
     def test_session_and_app_permission_are_required(self):
         anon = fx.make_app(None)
@@ -67,8 +79,10 @@ class BelgeKocanTests(unittest.TestCase):
             self.assertIn('Örnek veri', body)
             self.assertNotIn('<style', body); self.assertNotRegex(body, r'<script>(?!</script>)')  # satır içi yok
             self.assertEqual(r.headers['Cache-Control'], 'no-store')
-        for path in ('/belge-kocan', '/belge-kocan/gorevlerim'):
-            self.assertIn('data-bky-ekran="gorevlerim"', self.get(app, path).get_data(as_text=True))
+        self.assertIn('data-bky-ekran="gorevlerim"', self.get(app, '/belge-kocan/gorevlerim').get_data(as_text=True))
+        # Kök Görevlerim'e yönlenir: ekranların göreli bağlantıları (Baslangic_X.dc.html) /belge-kocan/ altında çözülür.
+        r = self.get(app, '/belge-kocan')
+        self.assertEqual((r.status_code, r.headers['Location']), (302, '/belge-kocan/gorevlerim'))
 
     def test_menu_groups_and_prototype_links_redirect_to_short_addresses(self):
         app = fx.make_app(fx.GRANTED)
@@ -78,6 +92,9 @@ class BelgeKocanTests(unittest.TestCase):
         r = self.get(app, '/belge-kocan/Kullanimlar.dc.html?rol=gm.by')
         self.assertEqual((r.status_code, r.headers['Location']), (302, '/belge-kocan/kullanimlar?rol=gm.by'))
         self.assertEqual(self.get(app, '/belge-kocan/Yok.dc.html').status_code, 404)
+        for old in ('seri-numarasi', 'kocan', 'zimmet'):
+            r = self.get(app, '/belge-kocan/' + old)
+            self.assertEqual((r.status_code, r.headers['Location']), (302, '/belge-kocan/belge-stogu'), old)
         self.assertEqual(self.get(app, '/belge-kocan/yok-boyle-ekran').status_code, 404)
 
     def test_screen_files_are_split_without_runtime_code_compilation(self):
@@ -95,6 +112,7 @@ class BelgeKocanTests(unittest.TestCase):
         self.assertEqual(self.get(app, '/portal-v127/belge-kocan/ekran/Yok.js').status_code, 404)
         self.assertEqual(self.get(app, '/portal-v127/belge-kocan/../catalog.json').status_code, 404)
         self.assertEqual(self.get(app, '/portal-v127/belge-kocan/fonts/yok.woff2').status_code, 404)
+        self.assertEqual(self.get(app, '/portal-v127/belge-kocan/' + 'a' * 5000 + '.js').status_code, 404)  # denetim 3
 
     def test_csp_is_unchanged_except_two_fixed_print_page_hashes(self):
         app = fx.make_app(fx.GRANTED)
@@ -122,6 +140,8 @@ class BelgeKocanTests(unittest.TestCase):
         for e in ADRESLER:
             path = '/belge-kocan/' + e['adres']
             self.assertEqual(sum(bool(re.search(r, path)) for r in rules), 0 if e['adres'] in sections else 1, path)
+        for old in ('seri-numarasi', 'kocan', 'zimmet'):
+            self.assertTrue(re.search(rules[0], '/belge-kocan/' + old), old)
             self.assertTrue(re.search(rules[1], '/belge-kocan/%s.dc.html' % e['dosya']), e['dosya'])
         for path in ('/belge-kocan', '/belge-kocan/', '/belge-kocan/x', '/x/belge-kocan/taleplerim', '/belge-kocan/taleplerim/x'):
             self.assertFalse(any(re.search(r, path) for r in rules), path)

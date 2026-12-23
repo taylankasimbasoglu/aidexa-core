@@ -188,8 +188,9 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
-    # EXA-74 (T-26): Belge Koçan kendi sayfalarını kaydeder (tam sayfa, prototip birebir); demo veri canlıya
-    # aktarılmaz: AIDEXA_BELGE_KOCAN_ACIK=1 olmadıkça modül adresleri Türkçe 404 verir (Aşama 2'de açılır).
+    # EXA-74 (T-26): Belge Koçan kendi sayfalarını kaydeder (tam sayfa, prototip birebir). Demo veri canlıya
+    # aktarılmaz: AIDEXA_BELGE_KOCAN_ACIK=1 olmadıkça kök ve 8 menü grubu bugünkü portal sayfasını gösterir,
+    # diğer modül adresleri Türkçe 404 verir (Aşama 2 / EXA-114'te açılır). Yetki denetimi her durumda önce yapılır.
     bky_acik=os.environ.get('AIDEXA_BELGE_KOCAN_ACIK','')=='1'
     def bky_guard():
         from werkzeug.exceptions import Forbidden, ServiceUnavailable
@@ -199,9 +200,11 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         status=route_status(roles,app_id=belge_kocan.APP_ID)
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
-        if not bky_acik:return html_status(404)
         return None
-    belge_kocan.register(app,bky_guard)
+    bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
+    belge_kocan.register(app,bky_guard,acik=bky_acik,
+                         kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),
+                         menu_gruplari={s['path'] for s in bky_app['workspace']['sections']})
     for g in CATALOG:
         for a in g['apps']:
             if a['id']==belge_kocan.APP_ID:continue

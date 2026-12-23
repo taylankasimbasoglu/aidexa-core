@@ -140,7 +140,12 @@ def main():
             failures.append('yazdırma stili CSP sonucu beklenmedik: %s' % allowed)
         # Görevlerim seçili role göre açılır (K-89).
         p.evaluate("() => localStorage.setItem('bky_rol', JSON.stringify({yapi: 'tem', rol: 'tm'}))")
-        p.goto(fx.BASE + '/belge-kocan'); settle(p)
+        p.goto(fx.BASE + '/belge-kocan/gorevlerim'); settle(p)
+        # Rol değiştirme ve yeni sekmede açma göreli adres kurar; Görevlerim'de /belge-kocan/ altında çözülmeli
+        # (denetim bulgusu 1: kökte /Baslangic_X.dc.html olup 404 veriyordu; kök artık Görevlerim'e yönlenir).
+        rel = p.evaluate("() => new URL('Baslangic_Denetmen.dc.html', location.href).pathname")
+        if rel != '/belge-kocan/Baslangic_Denetmen.dc.html':
+            failures.append('göreli ekran adresi yanlış çözüldü: ' + rel)
         if 'Temsilci' not in p.title() and 'Temsilci' not in p.locator('body').inner_text()[:4000]:
             failures.append('Görevlerim seçili role göre açılmadı')
         ctx.close(); b.close()

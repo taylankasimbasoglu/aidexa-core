@@ -55,10 +55,15 @@ def section_path(app, section):
     return '/' + app['id'] + '/' + section['path']
 
 
+def own_groups(catalog):
+    """Kendi ozet sayfasi olan ana moduller. Tek uygulamali modulun (single) adresi uygulamanin adresidir; ayri kural eklenmez."""
+    return [g for g in catalog if not g.get('single')]
+
+
 def catalog_paths(catalog):
     """Katalogdan gelen butun sayfa adresleri: ana moduller (eski uzun adresleriyle), uygulamalar ve alt menuleri."""
     apps = [a for g in catalog for a in g['apps']]
-    return {group_path(g) for g in catalog} | {'/' + g['id'] for g in catalog} | {app_path(a) for a in apps} | {
+    return {group_path(g) for g in own_groups(catalog)} | {'/' + g['id'] for g in own_groups(catalog)} | {app_path(a) for a in apps} | {
         section_path(a, s) for a in apps for s in a['workspace']['sections']} | {ISG_PAGE}
 
 

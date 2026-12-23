@@ -10,10 +10,12 @@ ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
-assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
+assert len(CATALOG)==13 and sum(len(g['apps']) for g in CATALOG)==29
 
 PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
 assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
+# Tek uygulamali modul (single): modulun adresi uygulamanin mevcut adresidir (yeni Nginx adresi gerekmez).
+assert all(len(g['apps'])==1 and g['path']==g['apps'][0]['id'] for g in CATALOG if g.get('single'))
 
 def portal_context(session, roles, publication=None):
     name = session.get("name")
@@ -221,6 +223,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
             # A-69 eki: alt menu adresleri ayni sayfayi, ayni yetki denetimiyle acar; alt ekrani portal.js secer.
             for s in a['workspace']['sections']:
                 app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id']})
+        if g.get('single'):continue
         app.add_url_rule(page_paths.group_path(g),'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
         # A-69 ek 2: eski uzun modul adresi kisa adrese yonlenir.
         app.add_url_rule('/'+g['id'],'portal_v127_group_old_'+g['id'],old_group,defaults={'group':g['id']})

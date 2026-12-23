@@ -61,6 +61,9 @@ def portal_checks(b):
     results = []
     page.click('#toggle')  # KAR-031: A-16 flyout daraltilmis menude acilir
     for g in fx.CATALOG:
+        if g.get('menu') is False:  # EXA-118: menuden kalkan modul menude yok; kartlarinin simgesi asagida modul sayfasinda denetlenir
+            assert page.locator(f'[data-group="{g["id"]}"]').count() == 0, g['id']
+            continue
         expect_g = file_c if g['id'] in FALLBACK else cur_c(g['icon'])
         menu = svg_of(page, f'[data-group="{g["id"]}"]')
         assert menu['html'] == expect_g and (menu['w'], menu['h']) == (18, 18) and menu['hidden'] == 'true', (g['id'], menu)
@@ -70,7 +73,12 @@ def portal_checks(b):
         assert head['html'] == expect_g and head['hidden'] == 'true', (g['id'], head)
         if g['id'] in FALLBACK:
             results.append((g['id'], 'menü+flyout', menu['w'], menu['h']))
-        for a in g['apps']:
+        if g.get('single'):  # EXA-118: tek uygulamali modulde bolumler dogrudan listelenir (tablo simgesi)
+            for i, sec in enumerate(g['apps'][0]['workspace']['sections']):
+                fly = svg_of(page, f'#moduleFlyout .fly-app[data-fly-section="{i}"]')
+                assert fly['html'] == cur_c('table') and fly['hidden'] == 'true', (g['id'], sec['path'], fly)
+                assert page.get_attribute(f'#moduleFlyout .fly-app[data-fly-section="{i}"]', 'title') == sec['title']
+        for a in [] if g.get('single') else g['apps']:
             expect_a = file_c if a['id'] in FALLBACK else cur_c(a['icon'])
             fly = svg_of(page, f'#moduleFlyout .fly-app[href="/{a.get("path", a["id"])}"]')
             assert fly['html'] == expect_a and fly['hidden'] == 'true', (a['id'], fly)
@@ -79,7 +87,7 @@ def portal_checks(b):
         assert not page.locator('#moduleFlyout').is_visible()
     sizes = {}
     for g in fx.CATALOG:
-        page.goto(fx.BASE + '/' + g['path'])
+        page.goto(fx.BASE + ('/panel' if g.get('single') else '/' + g['path']))  # EXA-118: tek uygulamali modulun karti ana sayfadadir
         page.wait_for_selector('.apptile')
         for a in g['apps']:
             expect_a = file_c if a['id'] in FALLBACK else cur_c(a['icon'])

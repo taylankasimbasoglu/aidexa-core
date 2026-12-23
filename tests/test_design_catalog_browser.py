@@ -60,6 +60,53 @@ def main():
         for i in range(acts.count()):
             assert acts.nth(i).locator('svg.ui-ico').count() == 1, i
 
+        # 1b) EXA-120 bölünmüş düğme: iki parça, ana işlem menüyü açmaz; klavye ve fare davranışı, dar ekranda taşma yok.
+        sp = p.locator('#bolunmus-alani .ui-split')
+        ana, ok, mn = sp.locator('.ui-split-main'), sp.locator('.ui-split-arrow'), sp.locator('[role=menu]')
+        assert ana.inner_text().strip() == 'Talep' and ok.get_attribute('aria-label') == 'Diğer talep türleri'
+        ab, kb = ana.bounding_box(), ok.bounding_box()
+        assert ab['height'] == kb['height'] == 38 and round(kb['x'] - ab['x'] - ab['width']) == 2, (ab, kb)
+        assert ana.evaluate("e=>getComputedStyle(e).borderRadius") == '19px 4px 4px 19px'
+        ana.click()
+        p.locator('#st', has_text='Örnek seçim: Talep').wait_for()
+        assert mn.is_hidden()
+        p.locator('.ui-split-arrow:not(:disabled)').wait_for()
+        ok.focus()
+        p.keyboard.press('ArrowDown')
+        assert mn.is_visible() and ok.get_attribute('aria-expanded') == 'true'
+        focus = "document.activeElement.textContent"
+        assert p.evaluate(focus) == 'Zimmet talebi'
+        p.keyboard.press('End')
+        assert p.evaluate(focus) == 'Diğer talep'
+        p.keyboard.press('ArrowDown')
+        assert p.evaluate(focus) == 'Zimmet talebi'
+        p.keyboard.press('Escape')
+        assert mn.is_hidden() and ok.evaluate('e=>e===document.activeElement')
+        ok.click()
+        p.locator('#h-eylem').click()
+        assert mn.is_hidden() and ok.get_attribute('aria-expanded') == 'false'
+        # Sağ kenardaki düğmede menü ekran dışına taşmaz (sağa yaslanır).
+        sp.evaluate("e=>{e.style.position='fixed';e.style.right='8px';e.style.top='100px'}")
+        ok.click()
+        box = mn.bounding_box()
+        assert box['x'] + box['width'] <= 1280 and round(box['x'] + box['width']) == 1272, box
+        p.keyboard.press('Escape')
+        sp.evaluate("e=>e.removeAttribute('style')")
+        p.set_viewport_size({'width': 390, 'height': 800})
+        ok.click()
+        box = mn.bounding_box()
+        assert box['x'] >= 0 and box['x'] + box['width'] <= 390, box
+        mn.locator('button', has_text='Bordro talebi').click()
+        p.locator('#st', has_text='Örnek seçim: Bordro talebi').wait_for()
+        assert mn.is_hidden()
+        p.set_viewport_size({'width': 1280, 'height': 900})
+        if os.getenv('AIDEXA_EKRAN'):
+            p.locator('.ui-split-arrow:not(:disabled)').wait_for()
+            ok.click()
+            p.locator('#sec-bolunmus').scroll_into_view_if_needed()
+            p.screenshot(path=os.environ['AIDEXA_EKRAN'])
+            p.keyboard.press('Escape')
+
         # 2) Sil: onay penceresi açılır, Esc kapatır ve odak düğmeye döner.
         p.locator('#eylemler button', has_text='Sil').first.click()
         dlg = p.locator('dialog[open]')

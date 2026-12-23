@@ -15,7 +15,8 @@ sys.path.insert(0, str(PORTAL))
 import aidx_icons  # noqa: E402
 sys.path.remove(str(PORTAL))
 
-GROUP_EXPECTED = ['globe', 'folder', 'heart', 'shirt', 'shield', 'file', 'building', 'alert', 'book', 'wallet']
+GROUP_EXPECTED = ['globe', 'folder', 'heart', 'shirt', 'shield', 'file', 'building', 'alert', 'book', 'wallet',
+                  'helmet', 'table', 'archive']  # EXA-118 (23.12.2026): İSG, Belge Koçan ve Arşiv ayrı ana modül
 
 
 def resolves(key, paths, aliases):

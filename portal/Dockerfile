@@ -7,6 +7,8 @@ RUN pip install --no-cache-dir --only-binary=:all: -r requirements.txt && pip ch
 COPY --chmod=644 portal/app.py portal/aidx_icons.py portal/portal_backend.py portal/security.py portal/envconfig.py portal/wsgi_secure.py portal/people_mount.py portal/mfa_policy.py portal/page_paths.py portal/studio_identity.py portal/catalog.json portal/catalog.txt portal/portal.html portal/portal.css portal/portal.js portal/studio-shell.js portal/admin_backend.py portal/admin.html portal/admin.css portal/admin.js portal/index.html portal/ui.css portal/v10.css portal/aidexa-logo.png portal/favicon.png portal/favicon.ico portal/apple-touch-icon.png /app/
 COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
+# EXA-74 (T-26): Belge Koçan Yönetimi modülü (66 ekran, motor, Inter yazı tipi); canlıda AIDEXA_BELGE_KOCAN_ACIK=1 ile açılır.
+COPY --chmod=755 portal/belge_kocan/ /app/belge_kocan/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
 # EXA-117: ISG modulu sayfasi (/idari-isler/isg)
 COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/

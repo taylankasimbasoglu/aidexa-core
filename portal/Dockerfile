@@ -8,6 +8,8 @@ COPY --chmod=644 portal/app.py portal/aidx_icons.py portal/portal_backend.py por
 COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
+# EXA-117: ISG modulu sayfasi (/idari-isler/isg)
+COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/
 # DS-07 (EXA-64): sunucu tema dogrulamasi tek kaynaktan okur (izinli alanlar/kontrast ciftleri ve fabrika degerleri); yalniz okuma.
 # Klasor izni 755 (x biti olmadan icerik okunamaz); dosyalar 644. Once klasor acilir, sonra dosyalar kopyalanir.
 RUN install -d -m 755 /app/shared/design-system

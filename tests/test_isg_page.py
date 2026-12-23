@@ -1,0 +1,74 @@
+"""EXA-117: /idari-isler/isg girisi, yetkisi, guvenlik kurali ve Nginx eki. Canli DB/Keycloak kullanilmaz."""
+import hashlib, importlib.util, json, os, re, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'
+MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests') if importlib.util.find_spec(m) is None]
+URL = '/idari-isler/isg'
+SHA = 'f8d06ee62f6cce2a2ad8ec1ccea407b90aa192d79dea2e6d6f07b80240c5b15b'  # onayli dosya, ornek veri kapali (kullanici karari 23.12.2026)
+PROBE = r'''
+import sys, tempfile, json, hashlib
+import cachelib.file as cf
+_orig = cf.FileSystemCache
+cf.FileSystemCache = lambda cache_dir, **kw: _orig(tempfile.mkdtemp(), **kw)
+sys.path[:0] = [sys.argv[1], sys.argv[2]]
+import security
+now = {}
+security.Identity.claims = lambda self, token, sub: {'sub': sub, 'realm_access': {'roles': now['roles']}}
+import wsgi_secure
+app = wsgi_secure.app
+B = 'https://www.aidexacore.org.tr'
+def get(roles, path):
+    c = app.test_client()
+    if roles is not None:
+        now['roles'] = roles
+        with c.session_transaction(base_url=B) as s: s.update(sub='u1', access_token='t', name='Deneme', csrf='c')
+    r = c.get(path, base_url=B)
+    return {'code': r.status_code, 'loc': r.headers.get('Location'), 'type': r.headers.get('Content-Type'), 'sha': hashlib.sha256(r.data).hexdigest(), 'h': dict(r.headers)}
+P = '/idari-isler/isg'
+ok = ['portal-access', 'access-occupational-safety']
+print(json.dumps({'anon': get(None, P), 'noportal': get(['access-occupational-safety'], P), 'other': get(['portal-access', 'access-serial-document-control'], P),
+                  'ok': get(ok, P), 'panel': get(ok, '/panel'), 'sub': get(ok, P + '/yok')}))
+'''
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class IsgPageTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
+        env.update({'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa', 'OIDC_CLIENT_ID': 'aidexa-portal', 'OIDC_CLIENT_SECRET': 'test-secret-not-real',
+                    'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula', 'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/', 'PORTAL_SECRET_KEY': 'k' * 40})
+        r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL)], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
+        if r.returncode: raise AssertionError(r.stderr[-1500:])
+        cls.out = json.loads(r.stdout.strip().splitlines()[-1])
+
+    def test_login_and_isg_permission_are_required(self):
+        self.assertEqual((self.out['anon']['code'], self.out['anon']['loc']), (302, '/giris'))
+        for who in ('noportal', 'other'):
+            self.assertEqual(self.out[who]['code'], 403, who); self.assertNotEqual(self.out[who]['sha'], SHA, who)
+        self.assertEqual(self.out['sub']['code'], 404)
+
+    def test_approved_file_is_served_unchanged(self):
+        self.assertEqual((self.out['ok']['code'], self.out['ok']['sha']), (200, SHA))
+        self.assertTrue(self.out['ok']['type'].startswith('text/html'))
+
+    def test_only_this_page_gets_its_own_policy(self):
+        h = self.out['ok']['h']; csp = dict(d.strip().split(' ', 1) for d in h['Content-Security-Policy'].split(';'))
+        self.assertRegex(csp['script-src'], r"^'sha256-[A-Za-z0-9+/]{43}='$")
+        self.assertEqual((csp['style-src'], csp['connect-src'], csp['form-action'], csp['frame-ancestors']), ("'unsafe-inline'", "'none'", "'none'", "'none'"))
+        self.assertIn('no-store', h['Cache-Control']); self.assertEqual((h['X-Frame-Options'], h['X-Content-Type-Options']), ('DENY', 'nosniff'))
+        for who in ('panel', 'anon', 'other'):
+            self.assertIn("script-src 'self'; style-src 'self'", self.out[who]['h']['Content-Security-Policy'], who)
+
+
+class SourceTests(unittest.TestCase):
+    def test_file_nginx_and_image(self):
+        self.assertEqual(hashlib.sha256((PORTAL / 'isg_modulu/index.html').read_bytes()).hexdigest(), SHA)
+        conf = (ROOT / 'deploy/nginx/aidexa-portal-isg.conf').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'^location (.+) \{$', conf, re.M), ['= ' + URL])
+        self.assertIn('COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/', (PORTAL / 'Dockerfile').read_text(encoding='utf-8'))
+
+
+if __name__ == '__main__':
+    unittest.main()

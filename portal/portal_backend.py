@@ -134,6 +134,13 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
         return protected(send_from_directory(ROOT,'index.html'))
+    def isg_page():
+        # EXA-117: giris ve yetki karari diger uygulama sayfalariyla ayni; yalniz izinliyse sayfa ve kendi CSP'si verilir.
+        import isg_modulu
+        response=route_page(app_id=isg_modulu.APP_ID)
+        if getattr(response,'status_code',None)!=200:return response
+        response=protected(make_response(isg_modulu.HTML));response.headers['Content-Security-Policy']=isg_modulu.CSP
+        return response
     def page():return route_page()
     def group_page(group):return route_page(group=group)
     def old_group(group):
@@ -211,3 +218,4 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/studio-shell.js','portal_v127_studio_shell',studio_shell)
     app.add_url_rule('/portal-v127/aidx-icons.js','portal_v127_aidx_icons',aidx_icons)
     app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)
+    app.add_url_rule(page_paths.ISG_PAGE,'portal_v127_isg',isg_page)

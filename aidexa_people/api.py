@@ -222,6 +222,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hr_move(sub,ident): return personnel.move(actor(True),subject(sub),ident,body())
     def hr_experience_put(sub,ident): return personnel.put_experience(actor(True),subject(sub),ident,body())
     def hr_experience_delete(sub,ident): return personnel.delete_experience(actor(True),subject(sub),ident,body())
+    def my_team(): return personnel.my_team(actor())
     def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
     def duty_list(): actor(True);return duties.listing()
     def duty_put(code): return duties.put(actor(True),code,body())
@@ -229,7 +230,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def duty_end(ident): return duties.end(actor(True),ident,body())
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
-                           ('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
+                           ('GET','/me/team',my_team),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def hr_photo_get(sub):

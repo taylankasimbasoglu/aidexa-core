@@ -3,7 +3,7 @@ import os, unittest
 from datetime import timedelta
 from uuid import uuid4
 from aidexa_people.db import Store
-from aidexa_people.domain import Conflict, Invalid, today
+from aidexa_people.domain import Conflict, Invalid, Missing, today
 from aidexa_people.duties import Duties
 from aidexa_people.personnel import FIELDS, Personnel
 
@@ -74,6 +74,17 @@ class PersonnelPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): put(y, x)
         with self.assertRaises(Invalid): put(x, x)
         put(x, None); self.assertNotEqual(self.p.card(x)['managerSource'], 'elle')
+
+    def test_my_team_shows_only_name_title_unit(self):
+        boss, x, y = self.person(), self.person(), self.person()
+        for s in (x, y): self.p.put_manager(self.a, s, dict(managerSubject=boss, starts=self.day, reason='Gizli neden'))
+        up = self.p.my_team(x); self.assertEqual(set(up['manager']), {'name', 'title', 'unit'}); self.assertEqual(up['line'][0], up['manager']['name'])
+        down = self.p.my_team(boss); self.assertEqual(down['teamCount'], len(self.p.card(boss)['team'])); self.assertGreaterEqual(down['teamCount'], 2)
+        for secret in (boss, x, y, 'Gizli neden'): self.assertNotIn(secret, repr((up, down)))
+        gone = (today() - timedelta(days=1)).isoformat()
+        self.p.put_detail(self.a, y, {'version': None, 'detail': self.detail(leave_date=gone)})
+        self.assertEqual(self.p.my_team(boss)['teamCount'], down['teamCount'] - 1)
+        with self.assertRaises(Missing): self.p.my_team(y)
 
     def test_duties(self):
         sub = self.person(); self.assertEqual([d['code'] for d in self.d.listing()['duties'] if d['core']], [])  # hazir tanim yazilmaz

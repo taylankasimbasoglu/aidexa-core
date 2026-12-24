@@ -1,0 +1,61 @@
+"""EXA-105: izin türleri, amir onayı, vekil ve bildirim; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
+import os, unittest
+from datetime import timedelta
+from uuid import uuid4
+from aidexa_people.db import Store
+from aidexa_people.domain import Conflict, Invalid, Missing, today
+from aidexa_people.leave import LeaveWorkflow, deputy_ref, first_workday
+from aidexa_people.personnel import Personnel
+
+
+@unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
+class LeaveChainPostgres(unittest.TestCase):
+    def setUp(self):
+        self.s = Store(os.environ['AIDEXA_PEOPLE_TEST_DSN']); self.l = LeaveWorkflow(self.s); self.p = Personnel(self.s); self.a = 'test-admin'
+        self.units = [str(u['id']) for u in self.s.list_units() if u['active']][:2]
+    def person(self, unit=0):
+        sub = 'test-' + uuid4().hex
+        self.s.put_person(self.a, sub, dict(first='T', last='P', title='Uzman', unitId=self.units[unit], start='2020-01-01', type='staff', active=True, version=None)); return sub
+    def rev(self, sub): return self.s.snapshot(sub)['revision']
+    def ask(self, sub, kind, start, days, **kw):
+        a = today() + timedelta(days=start); b = a + timedelta(days=days - 1)
+        return self.l.create(sub, str(uuid4()), dict(dict(version=self.rev(sub), kind=kind, start=a.isoformat(), end=b.isoformat(), days=days, returnDate=first_workday(b).isoformat()), **kw))
+    def inbox(self, sub):
+        with self.s.tx() as c: return [r['kind'] for r in c.execute('SELECT kind FROM aidexa_people.calendar_notification WHERE subject=%s', (sub,)).fetchall()]
+
+    def test_types(self):
+        t = {r['code']: r for r in self.l.types()['items']}
+        self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'unpaid', 'sick'})
+        self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 5, 3))
+        self.assertTrue(t['annual']['uses_balance']); self.assertFalse(t['unpaid']['paid'])
+
+    def test_chain_manager_then_hr(self):
+        boss, emp, dep, other = self.person(), self.person(), self.person(), self.person(1)
+        self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))
+        refs = [x['ref'] for x in self.l.deputies(emp)['items']]
+        self.assertIn(deputy_ref(dep), refs); self.assertNotIn(deputy_ref(other), refs); self.assertNotIn(deputy_ref(emp), refs)
+        with self.assertRaises(Invalid): self.ask(emp, 'marriage', 10, 4)
+        with self.assertRaises(Invalid): self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(other))
+        with self.assertRaises(Conflict): self.ask(emp, 'annual', 10, 2)  # yıllık izin doğrulanmış bakiye ister
+        r = self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(dep)); self.assertEqual(r['manager_status'], 'pending')
+        self.assertIn('leave_manager', self.inbox(boss)); self.assertIn('leave_deputy', self.inbox(dep))
+        mine = next(x for x in self.l.list(emp) if x['id'] == r['id'])
+        self.assertFalse({'subject', 'manager', 'deputy'} & set(mine)); self.assertEqual((mine['kind_name'], mine['manager_title'], mine['deputy_title']), ('Evlilik izni', 'Uzman', 'Uzman'))
+        with self.assertRaises(Conflict): self.l.decide(self.a, emp, r['id'], dict(version=1, action='approve', charged=3))
+        self.assertIn(r['id'], [x['id'] for x in self.l.approvals(boss)['items']]); self.assertEqual(self.l.approvals(dep)['items'], [])
+        with self.assertRaises(Missing): self.l.manager_decide(dep, r['id'], dict(version=1, action='approve'))
+        m = self.l.manager_decide(boss, r['id'], dict(version=1, action='approve')); self.assertEqual((m['status'], m['manager_status']), ('pending', 'approved'))
+        self.assertEqual(self.l.approvals(boss)['items'], [])
+        with self.assertRaises(Conflict): self.l.manager_decide(boss, r['id'], dict(version=2, action='approve'))
+        self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')  # bakiye gerekmez
+
+    def test_manager_reject_and_no_manager(self):
+        boss, emp = self.person(), self.person()
+        self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))
+        r = self.ask(emp, 'unpaid', 30, 4)
+        with self.assertRaises(Invalid): self.l.manager_decide(boss, r['id'], dict(version=1, action='reject'))
+        m = self.l.manager_decide(boss, r['id'], dict(version=1, action='reject', note='Yoğun dönem')); self.assertEqual((m['status'], m['manager_status']), ('rejected', 'rejected'))
+        got = next(x for x in self.l.list(emp) if x['id'] == r['id']); self.assertEqual(got['manager_note'], 'Yoğun dönem')
+        solo = self.person()
+        with self.s.tx() as c: has = self.l._manager(c, solo)
+        r = self.ask(solo, 'sick', 5, 2); self.assertEqual(r['manager_status'], 'pending' if has else 'none')

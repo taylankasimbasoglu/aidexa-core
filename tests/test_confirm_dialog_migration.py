@@ -9,7 +9,8 @@ POINTS=[
  ('management.js','Birim türü silinsin mi?',G,'Sil'),
  ('management.js','Unvan silinsin mi?',G,'Sil'),
  ('management.js','Takdir kaydı kaldırılsın mı?',None,'Kaldır'),
- ('live-home.js','Özel gün kaydı silinsin mi?',G,'Sil'),
+ # EXA-101: silme artik geri alinamaz bir islem degil, IK onayina giden bir taleptir.
+ ('live-home.js','Silme talebi İK onayına gönderilsin mi?','Kayıt, İK onaylayana kadar değişmez.','Gönder'),
  ('city.js','Fotoğraf kaldırılsın mı?',G,'Kaldır'),
  ('training.js','Katılımcı listesi temizlensin mi?',None,'Temizle'),
 ]

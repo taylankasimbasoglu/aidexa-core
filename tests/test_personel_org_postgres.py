@@ -2,9 +2,10 @@
 import os, unittest
 from uuid import uuid4
 from aidexa_people.db import Store
+from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.city import CityService
 from aidexa_people.titles import Titles
-from aidexa_people.domain import Invalid, Conflict, Forbidden
+from aidexa_people.domain import Invalid, Conflict, Forbidden, Missing
 
 
 @unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
@@ -66,14 +67,37 @@ class PersonelOrgPostgresTests(unittest.TestCase):
         self.s.put_family_hr(self.actor, sub, rid, dict(version=None, record=rec))
         items = self.s.family_hr_list(sub)['items']; self.assertEqual([(x['id'], x['source']) for x in items], [(rid, 'hr')])
         snap = self.s.snapshot(sub); self.assertEqual([(f['id'], f['source']) for f in snap['family']], [(rid, 'hr')])
-        v = self.listed(sub)['version']
-        with self.assertRaises(Forbidden): self.s.put_family(sub, rid, dict(version=v, record=dict(rec, name='Değişti')))
-        with self.assertRaises(Forbidden): self.s.delete_family(sub, rid, dict(version=v))
+        fr = FamilyRequests(self.s); v = self.listed(sub)['version']
+        with self.assertRaises(Forbidden): fr.propose(sub, rid, dict(version=v, record=dict(rec, name='Değişti')))
+        with self.assertRaises(Forbidden): fr.propose_delete(sub, rid, dict(version=v))
         self.assertEqual(self.s.family_hr_list(sub)['items'][0]['name'], 'Elif')
-        # Personelin kendi kaydı değiştirilebilir ve silinebilir
-        own = str(uuid4()); self.s.put_family(sub, own, dict(version=self.listed(sub)['version'], record=dict(rec, name='Kendi')))
+        # Personelin kendi kaydı İK onayıyla eklenir, değişir ve silinir (EXA-101)
+        def decide(action, note=None):
+            r, = [x for x in fr.pending()['items'] if x['subject'] == sub]
+            return fr.decide(self.actor, r['id'], dict(version=r['version'], action=action, note=note))
+        ver = lambda: self.listed(sub)['version']
+        ids = lambda: [x['id'] for x in self.s.family_hr_list(sub)['items']]
+        own = str(uuid4()); fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='Kendi')))
+        self.assertNotIn(own, ids()); decide('approve')
         self.assertEqual({x['id']: x['source'] for x in self.s.family_hr_list(sub)['items']}[own], 'self')
-        self.s.delete_family(sub, own, dict(version=self.listed(sub)['version']))
+        name = lambda: next(x['name'] for x in self.s.family_hr_list(sub)['items'] if x['id'] == own)
+        fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='İlk')))
+        fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='Son')))  # yeni değişiklik bekleyenin yerine geçer
+        stale, = [x for x in fr.pending()['items'] if x['subject'] == sub]; self.assertEqual((stale['name'], stale['old_name']), ('Son', 'Kendi'))
+        with self.assertRaises(Conflict): fr.decide(self.actor, stale['id'], dict(version=stale['version'] - 1, action='approve', note=None))
+        decide('reject', 'Belge eksik'); self.assertEqual(name(), 'Kendi')
+        last = fr.mine(sub)[0]; self.assertEqual((last['status'], last['note']), ('rejected', 'Belge eksik'))
+        with self.assertRaises(Conflict): fr.decide(self.actor, last['id'], dict(version=last['version'], action='approve', note=None))
+        r = fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='Vazgeçilen')))
+        other = self.person()
+        with self.assertRaises(Missing): fr.withdraw(other, r['requestId'], dict(version=self.listed(other)['version']))
+        fr.withdraw(sub, r['requestId'], dict(version=ver())); self.assertEqual([x for x in fr.pending()['items'] if x['subject'] == sub], [])
+        fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='Geç kalan')))
+        self.s.put_family_hr(self.actor, sub, own, dict(version=None, record=dict(rec, name='İK düzeltti')))
+        with self.assertRaises(Conflict): decide('approve')  # araya giren İK kaydı ezilmez
+        decide('reject'); self.assertEqual(name(), 'İK düzeltti')
+        own = str(uuid4()); fr.propose(sub, own, dict(version=ver(), record=dict(rec, name='Kendi'))); decide('approve'); self.assertIn(own, ids())
+        fr.propose_delete(sub, own, dict(version=ver())); self.assertIn(own, ids()); decide('approve')
         self.assertNotIn(own, [x['id'] for x in self.s.family_hr_list(sub)['items']])
 
     def test_family_hr_cannot_target_other_person_record(self):

@@ -1,7 +1,7 @@
 import unittest
-from datetime import timedelta
+from datetime import date,timedelta
 from decimal import Decimal
-from aidexa_people.leave import request_values,decision_values,transition,available
+from aidexa_people.leave import request_values,decision_values,transition,available,check_start
 from aidexa_people.domain import today,Invalid,Conflict,Forbidden
 
 class LeaveTests(unittest.TestCase):
@@ -9,7 +9,12 @@ class LeaveTests(unittest.TestCase):
         return dict(version=1,start=(today()+timedelta(days=3)).isoformat(),end=(today()+timedelta(days=7)).isoformat(),days='3.5')
     def test_valid_request(self): self.assertEqual(request_values(self.valid())[3],Decimal('3.5'))
     def test_past(self):
-        with self.assertRaises(Invalid):request_values(dict(self.valid(),start=(today()-timedelta(days=1)).isoformat()))
+        now=date(2030,5,20)
+        for back,late,ok in ((0,0,True),(0,1,False),(30,30,True),(30,31,False)):
+            t={'backdate_days':back};a=now-timedelta(days=late)
+            if ok: check_start(t,a,now)
+            else:
+                with self.assertRaises(Invalid):check_start(t,a,now)
     def test_exceeds_interval(self):
         with self.assertRaises(Invalid):request_values(dict(self.valid(),days=6))
     def test_zero(self):
@@ -29,7 +34,6 @@ class LeaveTests(unittest.TestCase):
     def test_available(self): self.assertEqual(available(dict(carry=3,earned=20,used=8,pending=2),4),9)
 
 
-from datetime import date
 from aidexa_people.leave import check_kind,check_return,first_workday,manager_values,manager_transition,deputy_ref
 
 

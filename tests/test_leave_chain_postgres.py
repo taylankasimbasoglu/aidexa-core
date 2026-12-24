@@ -51,6 +51,16 @@ class LeaveChainPostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.l.manager_decide(boss, r['id'], dict(version=2, action='approve'))
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')  # bakiye gerekmez
 
+    def test_backdated_sick(self):
+        boss, emp = self.person(), self.person()
+        self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))
+        with self.assertRaises(Invalid): self.ask(emp, 'unpaid', -1, 2)
+        with self.assertRaises(Invalid): self.ask(emp, 'sick', -31, 2)
+        r = self.ask(emp, 'sick', -10, 3)
+        self.l.manager_decide(boss, r['id'], dict(version=1, action='approve'))
+        self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')
+        self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=3, action='complete'))['status'], 'completed')
+
     def test_manager_reject_and_no_manager(self):
         boss, emp = self.person(), self.person()
         self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))

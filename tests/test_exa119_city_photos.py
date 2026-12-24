@@ -92,9 +92,8 @@ class PhotoPostgresTests(unittest.TestCase):
         for minutes, status in ((0, 'available'), (65, 'available'), (100, 'stale'), (155, 'unavailable')):
             with self.subTest(minutes=minutes):
                 with store.tx() as c:
-                    c.execute("DELETE FROM aidexa_people.city_weather_status WHERE city_code='sanliurfa'")
-                    c.execute("DELETE FROM aidexa_people.city_weather WHERE city_code='sanliurfa'")
-                    c.execute("INSERT INTO aidexa_people.city_weather(city_code,temperature,code,is_day,observed_at,latitude,longitude,fetched_at) SELECT code,12.5,0,true,now()-make_interval(mins=>%s),latitude,longitude,now()-make_interval(mins=>%s) FROM aidexa_people.city WHERE code='sanliurfa'", (minutes, minutes))
+                    c.execute("INSERT INTO aidexa_people.city_weather_status(city_code,latitude,longitude,ok) SELECT code,latitude,longitude,true FROM aidexa_people.city WHERE code='sanliurfa' ON CONFLICT(city_code) DO UPDATE SET latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,ok=EXCLUDED.ok,attempted_at=now()")
+                    c.execute("INSERT INTO aidexa_people.city_weather(city_code,temperature,code,is_day,observed_at,latitude,longitude,fetched_at) SELECT code,12.5,0,true,now()-make_interval(mins=>%s),latitude,longitude,now()-make_interval(mins=>%s) FROM aidexa_people.city WHERE code='sanliurfa' ON CONFLICT(city_code) DO UPDATE SET temperature=EXCLUDED.temperature,code=EXCLUDED.code,is_day=EXCLUDED.is_day,observed_at=EXCLUDED.observed_at,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,fetched_at=EXCLUDED.fetched_at", (minutes, minutes))
                 self.assertEqual(service.snapshot({'cityName': 'Şanlıurfa'})['weatherStatus'], status)
 
     def test_new_cities_and_install(self):

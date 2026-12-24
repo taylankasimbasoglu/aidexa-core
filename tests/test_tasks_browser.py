@@ -48,5 +48,6 @@ with sync_playwright() as w:
     p.get_by_role('button', name='Listeden çıkar: Yeni iş').click(); p.locator('dialog').get_by_role('button', name='Listeden çıkar').click(); p.get_by_text('Görev listeden çıkarıldı.').wait_for()
     assert p.locator('#given article').count() == 1
     p.set_viewport_size({'width': 390, 'height': 800}); assert p.evaluate('document.documentElement.scrollWidth') <= 390
-    p.set_viewport_size({'width': 1280, 'height': 900}); p.screenshot(path=sys.argv[1] if len(sys.argv) > 1 else '/tmp/gorevler.png', full_page=True)
+    p.set_viewport_size({'width': 1280, 'height': 900})
+    if sys.argv[-1].endswith('.png'): p.screenshot(path=sys.argv[-1], full_page=True)
     assert not errors, errors; b.close(); print('PASS: Görevler sayfası')

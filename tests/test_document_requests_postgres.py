@@ -1,6 +1,7 @@
 """EXA-104: belge talebi akışı; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
 import os, unittest
 from uuid import uuid4
+import psycopg
 from aidexa_people.db import Store
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing
@@ -41,7 +42,8 @@ class DocumentRequestsPostgres(unittest.TestCase):
         r = self.ask(a); self.assertIn(r['id'], [x['id'] for x in self.d.queue()['items']]); self.d.cancel(a, r['id'], {'version': 1})
         self.assertNotIn(r['id'], [x['id'] for x in self.d.queue()['items']])
         with self.assertRaises(Forbidden): self.ask(self.person('review'))
-        with self.s.tx() as c: acts = {x['action'] for x in c.execute('SELECT action FROM aidexa_people.audit WHERE target=%s', (a,)).fetchall()}
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:  # çalışma rolü denetim tablosunu okuyamaz; sahip DSN'i ile doğrulanır
+            acts = {x[0] for x in c.execute('SELECT action FROM aidexa_people.audit WHERE target=%s', (a,)).fetchall()}
         self.assertLessEqual({'document.request', 'document.reject', 'document.cancel'}, acts)
 
 

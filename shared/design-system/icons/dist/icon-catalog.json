@@ -302,10 +302,6 @@
      "context": "görev satırı"
     },
     {
-     "source": "portal/portal.js:33",
-     "context": "personel sanal modülü"
-    },
-    {
      "source": "portal/catalog.json#periyodik-yardim",
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     },

@@ -96,6 +96,12 @@ class InsanKaynaklariTests(unittest.TestCase):
             for tc in re.findall(r'(?<![\d.])[1-9]\d{10}(?![\d.])', text):
                 self.fail((p.name, 'TC biçiminde sayı', tc))
 
+    def test_management_home_page_only_changes_its_name(self):
+        static = ROOT / 'aidexa_people/static'
+        old = (static / 'resources-home.html').read_text(encoding='utf-8')
+        self.assertEqual((static / 'bilgi-haber-home.html').read_text(encoding='utf-8'),
+                         old.replace('İnsan Kaynakları Yönetimi', 'Bilgi ve Haber Tanımları').replace('İNSAN KAYNAKLARI YÖNETİMİ', 'BİLGİ VE HABER TANIMLARI'))
+
     def test_nginx_addition_matches_the_address_table(self):
         conf = (ROOT / 'deploy/nginx/aidexa-portal-insan-kaynaklari.conf').read_text(encoding='utf-8')
         rules = re.findall(r'^location ~ (\S+) \{$', conf, re.M)

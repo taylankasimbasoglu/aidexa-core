@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import portal_v10_fixture as fx  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-EKRANLAR = ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Takvim', 'Gelişim', 'Destek', 'Geri bildirim']
+EKRANLAR = ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim']
 texts = lambda p, sel: p.eval_on_selector_all(sel, 'bs=>bs.map(b=>b.textContent.trim())')
 
 

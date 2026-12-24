@@ -21,8 +21,9 @@ def weather_condition(code):
     return None
 
 def fresh(w,now=None):
+    # Hava durumu saatte bir yenilenir (EXA-119): bir saat + zamanlayıcı ve çağrı payı.
     now=now or datetime.now(timezone.utc)
-    return bool(w and now-timedelta(minutes=20)<=w['fetched_at']<=now+timedelta(minutes=1) and now-timedelta(hours=2)<=w['observed_at']<=now+timedelta(minutes=20))
+    return bool(w and now-timedelta(minutes=75)<=w['fetched_at']<=now+timedelta(minutes=1) and now-timedelta(hours=2)<=w['observed_at']<=now+timedelta(minutes=20))
 
 def choose_images(rows,w,now=None):
     current=fresh(w,now);light=('day' if w['is_day'] else 'night') if current else None

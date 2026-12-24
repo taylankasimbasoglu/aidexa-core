@@ -161,8 +161,8 @@ function leaveForm(){const d=dialog('İzin talebi');put('dialogKicker','BENİM S
  f.append(kind,info,a,b,r,n,dep,U.button('send',{type:'submit',label:'Talebi gönder'}));U.requiredNote(f);d.append(f);
  const sk=kind.querySelector('select'),sa=a.querySelector('input'),sb=b.querySelector('input'),sr=r.querySelector('input'),sn=n.querySelector('input'),sd=dep.querySelector('select');let manualReturn=false;
  const cur=()=>types.find(t=>t.code===sk.value)||types[0];
- const sync=()=>{const t=cur(),fx=Number(t.fixed_days)||0;sb.min=sa.value||today;
-  info.textContent=[t.hint,t.uses_balance&&l?'Kullanılabilir bakiye: '+gun(l.available):'',fx?'Bitiş tarihi ve gün sayısı türe göre kendiliğinden dolar.':''].filter(Boolean).join(' ');
+ const sync=()=>{const t=cur(),fx=Number(t.fixed_days)||0,back=Number(t.backdate_days)||0;sa.min=addDay(today,-back);sb.min=sa.value||sa.min;
+  info.textContent=[t.hint,t.uses_balance&&l?'Kullanılabilir bakiye: '+gun(l.available):'',fx?'Bitiş tarihi ve gün sayısı türe göre kendiliğinden dolar.':'',back?'Başlangıç en çok '+back+' gün geriye girilebilir.':'',t.yearly_days?'Yılda en çok '+t.yearly_days+' gün kullanılabilir.':''].filter(Boolean).join(' ');
   sb.readOnly=sn.readOnly=!!fx;if(fx){sn.value=String(fx);if(sa.value)sb.value=addDay(sa.value,fx-1)}
   if(sb.value){sr.min=addDay(sb.value,1);if(!manualReturn)sr.value=firstWorkday(sb.value)}};
  sk.addEventListener('change',sync);sa.addEventListener('change',sync);sb.addEventListener('change',sync);sr.addEventListener('input',()=>{manualReturn=true});sync();

@@ -239,14 +239,16 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                            ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
-    def hr_photo_get(sub):
-        actor(True)
+    def photo_response(sub):
         try: data=personnel.photo(subject(sub))
         except Missing as e: return jsonify(error=str(e)),404
         except Invalid as e: return jsonify(error=str(e)),400
         except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
         return app.response_class(data,mimetype='image/jpeg')
+    def hr_photo_get(sub): actor(True);return photo_response(sub)
+    def my_photo(): return photo_response(actor())  # personel yalniz kendi fotografini alir
     app.add_url_rule(prefix+'/admin/hr/people/<sub>/photo','people_v1_hr_photo_get',hr_photo_get,methods=['GET'])
+    app.add_url_rule(prefix+'/me/photo','people_v1_my_photo',my_photo,methods=['GET'])
     def rel_status(): a,r=actor(with_roles=True);return releases.status(a,r)
     def rel_list(): a,r=actor(with_roles=True);return releases.listing(a,r)
     def rel_read(): a,r=actor(with_roles=True);return releases.mark(a,r,body())

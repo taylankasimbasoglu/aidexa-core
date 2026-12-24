@@ -68,7 +68,8 @@ class Store:
                     sums=c.execute("SELECT COALESCE(SUM(charged) FILTER(WHERE status='approved'),0) AS reserved, COALESCE(SUM(requested) FILTER(WHERE status='pending'),0) AS requested FROM aidexa_people.leave_request WHERE subject=%s",(sub,)).fetchone()
                     l={**{k:float(l[k]) for k in ('carry','earned','used','pending')},'balance':float(l['carry']+l['earned']-l['used']),'asOf':l['as_of'].isoformat(),'source':'HR_verified','reserved':float(sums['reserved']),'workflowPending':float(sums['requested']),'available':float(l['carry']+l['earned']-l['used']-l['pending']-sums['reserved'])}
                 t=tenure(p['start_date'])
-            return {'status':'linked','profile':{'first':p['first_name'],'last':p['last_name'],'title':p['title'],'unit':p['unit'] or '', 'start':p['start_date'].isoformat() if p['start_date'] else None,'type':p['account_type']},'family':f,'leave':l,'tenure':t,'prefs':pref['settings'] if pref else {},'revision':p['version'],'orgRevision':rev}
+            photo=c.execute('SELECT version FROM aidexa_people.person_photo WHERE subject=%s',(sub,)).fetchone()
+            return {'status':'linked','profile':{'photo':photo['version'] if photo else None,'first':p['first_name'],'last':p['last_name'],'title':p['title'],'unit':p['unit'] or '', 'start':p['start_date'].isoformat() if p['start_date'] else None,'type':p['account_type']},'family':f,'leave':l,'tenure':t,'prefs':pref['settings'] if pref else {},'revision':p['version'],'orgRevision':rev}
     def list_people(self):
         with self.tx() as c:
             rows=c.execute('SELECT p.subject,p.registry_no,p.first_name,p.last_name,p.title,p.unit_id,p.start_date,p.account_type,p.active,p.version,p.hazard_class,p.vehicle_use,u.hazard_class AS unit_hazard_class,u.name AS unit FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LIMIT 5000').fetchall()

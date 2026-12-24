@@ -184,7 +184,7 @@ class Personnel:
         with self.store.tx() as c:
             self._person(c, sub, lock=True)
             r = c.execute('INSERT INTO aidexa_people.person_photo(subject,content,sha256,updated_by) VALUES(%s,%s,%s,%s) ON CONFLICT(subject) DO UPDATE SET content=EXCLUDED.content,sha256=EXCLUDED.sha256,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp(),version=aidexa_people.person_photo.version+1 RETURNING version', (sub, data, hashlib.sha256(data).hexdigest(), actor)).fetchone()
-            self.store.audit(c, actor, sub, 'person.photo'); return r
+            self.store.audit(c, actor, sub, 'person.photo'); self.store.bump(c, sub); return r
 
     def photo(self, sub):
         with self.store.tx() as c: r = c.execute('SELECT content FROM aidexa_people.person_photo WHERE subject=%s', (sub,)).fetchone()

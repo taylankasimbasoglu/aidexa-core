@@ -19,6 +19,9 @@ GROUPS = {'/kuresel-arastirma-ve-kaynak-gelistirme': '/kuresel-arastirma', '/pro
           '/idari-isler-ve-kurumsal-varlik-yonetimi': '/idari-isler', '/afet-acil-durum-ve-saglik-operasyonlari': '/afet-acil-durum',
           '/egitim-ve-kurumsal-yetkinlik-gelistirme': '/egitim', '/mali-isler-bagis-ve-finansal-kontrol': '/mali-isler'}
 
+# EXA-118 (kullanici karari 23.12.2026): tek uygulamali ana moduller; ozet adresi uygulamanin mevcut adresidir, yeni adres veya Nginx satiri yok.
+SINGLE = {'/isg-yonetimi': '/isg', '/belge-kocan-yonetimi': '/belge-kocan', '/arsiv-yonetimi': '/arsiv'}
+
 PROBE = r'''
 import sys, tempfile, json
 import cachelib.file as cf
@@ -64,7 +67,7 @@ class FullPortalTests(unittest.TestCase):
         cls.out = probe(list(MOVED) + sorted(set(MOVED.values())) + ['/benim-sayfam/kartim', '/bildirim', '/personel/yok', '/benim-sayfam/yok', P + '/me'] + SECTIONS + ['/isg/yok', '/isg/risk-degerlendirme/yok', '/proje-studyosu/%C3%96neriler'])
 
     def test_old_addresses_redirect_permanently_without_store(self):
-        self.assertEqual({'/' + g for g in self.out['groups']}, set(GROUPS))
+        self.assertEqual({'/' + g for g in self.out['groups']}, set(GROUPS) | set(SINGLE))
         for old, new in {**MOVED, **GROUPS, **{'/panel' + o: n for o, n in GROUPS.items()}}.items():
             code, loc, cache = self.out['r'][old][:3]
             self.assertEqual((code, loc), (301, new), old)
@@ -92,19 +95,23 @@ class SourceTests(unittest.TestCase):
     def test_nginx_addition_covers_every_new_page(self):
         # Nginx yalniz tanimli adresleri gecirir: eksik satir canlida 404 demektir.
         conf = (ROOT / 'deploy/nginx/aidexa-portal-kisa-adresler.conf').read_text(encoding='utf-8')
-        groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))}
+        groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8')) if not g.get('single')}
         got = re.findall(r'^location = (\S+) \{$', conf, re.M)
         self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel', '/organizasyon-yonetimi', '/kaynak-yonetimi', '/kurumsal-bilgi-yonetimi'}))
 
     def test_module_addresses_match_the_decision_and_nginx(self):
-        self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG}, GROUPS)
+        self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG if not g.get('single')}, GROUPS)
+        self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG if g.get('single')}, SINGLE)
+        for g in CATALOG:
+            if g.get('single'): self.assertEqual([a['id'] for a in g['apps']], [g['path']])
         self.assertEqual({a['id']: a['path'] for a in APPS if 'path' in a}, {'giyim-yardimi': 'giyim-yardimi/beden-olculeri'})
         conf = (ROOT / 'deploy/nginx/aidexa-portal-modul-adresleri.conf').read_text(encoding='utf-8')
         # /giyim-yardimi canlida uygulama adresi olarak zaten tanimli (aidexa-portal.conf); ikinci tanim nginx -t hatasidir.
         self.assertEqual(sorted(re.findall(r'^location = (\S+) \{$', conf, re.M)), sorted(set(GROUPS.values()) - {'/giyim-yardimi'}))
 
     def test_section_paths_follow_the_approved_rule(self):
-        self.assertEqual(len(SECTIONS), 87); self.assertEqual(len(set(SECTIONS)), 87)
+        # EXA-74 (kullanici karari 23.12.2026, T-26): Belge Kocan 3 alt menu yerine prototipin 8 ana grubu -> 87+5=92.
+        self.assertEqual(len(SECTIONS), 92); self.assertEqual(len(set(SECTIONS)), 92)
         for a in APPS:
             for s in a['workspace']['sections']:
                 self.assertEqual(s['path'], short(s['title']), a['id']); self.assertRegex(s['path'], r'^[a-z0-9]+(-[a-z0-9]+)*$')
@@ -128,7 +135,7 @@ class SourceTests(unittest.TestCase):
 
     def test_names_do_not_collide_with_modules_or_apps(self):
         catalog = json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8'))
-        ids = [g['id'] for g in catalog] + [g['path'] for g in catalog] + [a['id'] for g in catalog for a in g['apps'] if 'path' not in a]
+        ids = [g['id'] for g in catalog] + [g['path'] for g in catalog if not g.get('single')] + [a['id'] for g in catalog for a in g['apps'] if 'path' not in a]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertFalse(set(ids) & {'panel', 'giris', 'cikis', 'admin', 'auth', 'bildirim', 'personel', 'yenilikler', 'benim-sayfam'})
 

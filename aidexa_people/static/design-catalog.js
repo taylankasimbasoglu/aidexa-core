@@ -9,6 +9,8 @@
 
   // Simge: ortak sözlük (aidx-icons.js) öncelikli. Sözlükte olmayan sayfalama okları satır içi SVG.
   function svgNode(markup) {
+    // EXA-100: ad alani (xmlns) olmayan SVG metni XML olarak ayristirilinca SVG ogesi olmaz ve cizilmez; ad alani eklenir.
+    if (!/\sxmlns=/.test(markup)) markup = markup.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
     var doc = new DOMParser().parseFromString(markup, 'image/svg+xml');
     var el = document.importNode(doc.documentElement, true);
     el.setAttribute('class', 'ui-ico');
@@ -32,12 +34,25 @@
     }));
   });
 
+  // 1b) Bölünmüş düğme (EXA-120): ana işlem + ok menüsü.
+  function ornek(ad) { return async function () { say('Örnek seçim: ' + ad + ' (veri değişmedi).'); await wait(200); }; }
+  document.getElementById('bolunmus-alani').append(U.splitButton({
+    label: 'Talep', menuLabel: 'Diğer talep türleri', onClick: ornek('Talep'),
+    items: [
+      { group: 'Örnek seçenekler' },
+      { label: 'Zimmet talebi', icon: 'save', onClick: ornek('Zimmet talebi') },
+      { label: 'Bordro talebi', icon: 'download', onClick: ornek('Bordro talebi') },
+      { label: 'Diğer talep', icon: 'pencil', onClick: ornek('Diğer talep') }
+    ]
+  }));
+
   // 2) Durumlar: yükleniyor, boş, hata, temiz.
   var kontrol = document.getElementById('durum-kontrol');
   var alan = document.getElementById('durum-alani');
   [['loading', 'Yükleniyor', 'clock'], ['empty', 'Boş', 'archive'], ['error', 'Hata', 'alert'], ['clear', 'Temizle', 'trash']].forEach(function (p) {
     var b = document.createElement('button');
     b.type = 'button';
+    b.className = 'ui-btn btn-secondary';  // EXA-100: ui-kit dugme stili (cıplak tarayici dugmesi degil)
     b.append(sharedIcon(p[2]), document.createTextNode(p[1]));
     b.addEventListener('click', function () {
       U.state(alan, p[0], { onRetry: function () { say('Tekrar dene (örnek).'); } });
@@ -59,8 +74,7 @@
     ]
   });
   document.getElementById('tablo-alani').append(tablo);
-  // Sıralama düğmeleri: başlık metni korunur, önüne sıralama simgesi eklenir.
-  tablo.querySelectorAll('th button').forEach(function (b) { b.prepend(sharedIcon('sort')); });
+  // Sıralama düğmelerinin SVG simgesi ui-kit tablosundan gelir (KAR-032).
 
   // 4) Form alanları: metin, sayı, tarih, seçim, onay kutusu. Gönderim örnektir.
   var form = document.getElementById('ornek-form');

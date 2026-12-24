@@ -18,6 +18,7 @@ A-31 Ekle/Düzenle ve A-29 geri düğmesi/ekmek kırıntısı kurallarındaki sa
 | --- | --- |
 | `ACTIONS` | 8 eylem: Kaydet, Sil, Vazgeç, Onayla, Reddet, Dışa aktar, Yenile, Filtrele. Her biri Türkçe metin, SVG ikon ve varyant (primary, secondary, danger) taşır. Sil ve Reddet onay ister. |
 | `button(kind, {label, onClick, onError, confirm, allowed, deniedMode, deniedReason, busyText, type})` | Eylem düğmesi. `onClick` çift gönderime karşı korunur. Hata `onError`'a, yoksa `aidexa-ui-error` olayına gider. |
+| `splitButton({label, icon, onClick, items, menuLabel, onError, busyText, allowed, deniedMode, deniedReason})` | Bölünmüş düğme (EXA-120): sol parça ana işlem, sağdaki ok `role=menu` açar. `items`: `{label, icon, onClick, disabled}` veya `{group}`. Klavye: ok düğmesinde Aşağı/Yukarı açar; menüde oklar, Home, End gezinir; Esc kapatır ve odak oka döner; Tab kapatır. İki parça da `guard` ile çift gönderime karşı korunur. |
 | `guard(el, fn, {busyText, busyTarget, lock})` | Çift gönderim koruması. İş sürerken ikinci çağrı yok sayılır; `aria-busy=true`, düğmeler devre dışı, sonra önceki hâle döner. |
 | `bindForm(form, handler, {onError, busyText})` | Tarayıcı doğrulamasından sonra tek gönderim. Hata formdaki `role=alert` durum alanına yazılır. |
 | `permit(el, allowed, {mode, reason})` | Yetki: varsayılan gizler; `mode:'disable'` ile devre dışı bırakır, nedeni `title` ve `aria-disabled` ile bildirir. Yetkisiz öğede `guard` çalışmaz. |

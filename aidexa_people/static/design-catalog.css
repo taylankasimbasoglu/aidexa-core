@@ -1,5 +1,5 @@
 /* DS-05 (EXA-62) katalog sayfası: V10 temel token ve tipografi (portal/v10.css ile birebir gövde kuralı; test denetler). */
-:root{--bg:#f3f5f7;--card:#fff;--line:#dfe5ec;--text:#243348;--sub:#44546a;--blue:#3c6da8}
+:root{--bg:#fafafa;--card:#fff;--line:#e0e0e0;--text:#243348;--sub:#44546a;--blue:#3c6da8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/20px 'Segoe UI',Arial,sans-serif}
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -8,3 +8,11 @@ h1{font-size:24px;margin:0}
 h2{font-size:18px;margin:0 0 8px}
 .note{color:var(--sub);margin:0 0 12px}
 .ui-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* EXA-100 (KAR-031, KAR-003): Tasarım Yönetimi ortak üst çubuğu; başlık kenar boşluğu, beyaz zemin, #e0e0e0 alt çizgi. */
+.cat-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:58px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line)}
+.cat-top small{display:block;color:var(--sub);font-size:12px;letter-spacing:.04em}
+.cat-links{display:flex;gap:8px;align-items:center}
+.cat-link{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border:1px solid var(--line);border-radius:4px;color:var(--text);text-decoration:none;background:#fff}
+.cat-link:hover{background:#ebebeb}
+.cat-link:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.cat-link-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}

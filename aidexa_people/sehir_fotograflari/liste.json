@@ -1,0 +1,299 @@
+[
+ {
+  "city": "istanbul",
+  "slot": 1,
+  "title": "Ayasofya",
+  "attribution": "Fotoğraf: Arild Vågen · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg",
+  "usage": "50+",
+  "sha256": "0802aafaa8d3764f5a28dee1a8a582c3f70657228e3bb0c02e70dca64af7116f"
+ },
+ {
+  "city": "istanbul",
+  "slot": 2,
+  "title": "Sultanahmet Camii",
+  "attribution": "Fotoğraf: Moonik · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg",
+  "usage": "50+",
+  "sha256": "6093e66845448e45d51e22f3725bae2cafa3ba24863e3a1a612f1929900668a1"
+ },
+ {
+  "city": "istanbul",
+  "slot": 3,
+  "title": "Kız Kulesi",
+  "attribution": "Fotoğraf: Arild Vågen · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Kız_Kulesi_Mars_2013.jpg",
+  "usage": "50+",
+  "sha256": "0fea056174c53b92be978e956cdb72a7fa2f77a7eca043234ab3a35f7fc2f76c"
+ },
+ {
+  "city": "ankara",
+  "slot": 1,
+  "title": "Anıtkabir",
+  "attribution": "Fotoğraf: Bernard Gagnon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Anıtkabir,_Ankara.jpg",
+  "usage": "36",
+  "sha256": "c9bf01dc88492ff1ea740410cfec4dcc51d6ea72068803d21a93ca35d819fba7"
+ },
+ {
+  "city": "ankara",
+  "slot": 2,
+  "title": "Hacı Bayram Camii",
+  "attribution": "Fotoğraf: Bernard Gagnon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Haci_Bayram_Mosque_01.jpg",
+  "usage": "25",
+  "sha256": "fd761d991e89edff467c40f321708535442d5de59e5101a61b458efa04eae579"
+ },
+ {
+  "city": "ankara",
+  "slot": 3,
+  "title": "Ankara Kalesi",
+  "attribution": "Fotoğraf: Diego Delso   · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Castillo_de_Ankara,_Ankara,_Turquía,_2024-10-02,_DD_08-10_HDR.jpg",
+  "usage": "1",
+  "sha256": "491205af6055564a996cc10bbae8eed19e16cdbf0c2bfc7fa1a665168a07611c"
+ },
+ {
+  "city": "izmir",
+  "slot": 1,
+  "title": "İsa Bey Camii, Selçuk",
+  "attribution": "Fotoğraf: Carlos Delgado · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:İsa_Bey_Camii.jpg",
+  "usage": "50+",
+  "sha256": "b12cc33bdc70ad759af62014c51d897e94c24f35fca877d1178b6044ac9c0885"
+ },
+ {
+  "city": "izmir",
+  "slot": 2,
+  "title": "Bergama Trajan Tapınağı",
+  "attribution": "Fotoğraf: Bernard Gagnon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Temple_of_Trajan,_Pergamon_01.jpg",
+  "usage": "31",
+  "sha256": "bf3c362c2e80957c76a36202b849067a65426bdc5eab2f3db244fe79344f6d3a"
+ },
+ {
+  "city": "izmir",
+  "slot": 3,
+  "title": "Karşıyaka sahili",
+  "attribution": "Fotoğraf: A.Savin · Wikimedia Commons · FAL (Free Art License) · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:TR_Izmir_asv2020-02_img37_Karşıyaka_monument.jpg",
+  "usage": "13",
+  "sha256": "9cd83b81ccacca1f48a8dd9c791762c8d2dd0ec97fedf2e1a7cc362a19e59be7"
+ },
+ {
+  "city": "antalya",
+  "slot": 1,
+  "title": "Aspendos Antik Tiyatrosu",
+  "attribution": "Fotoğraf: Saffron Blaze · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Aspendos_Amphitheatre.jpg",
+  "usage": "50+",
+  "sha256": "a81feaa0dd7b7c1be5662f50151543a9492d75d1f3dc1991beec434756cf2817"
+ },
+ {
+  "city": "antalya",
+  "slot": 2,
+  "title": "Antalya Körfezi",
+  "attribution": "Fotoğraf: Joe Wallace · Wikimedia Commons · CC BY-SA 2.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Antalya_Bight.jpg",
+  "usage": "28",
+  "sha256": "c9321829c3eaea0121a9efcd4413ca048898340924f7d4c659ca630eedb1935e"
+ },
+ {
+  "city": "antalya",
+  "slot": 3,
+  "title": "Kaleiçi ve Yivli Minare",
+  "attribution": "Fotoğraf: Dat doris · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Antalya_-_Kaleiçi.JPG",
+  "usage": "3",
+  "sha256": "f4e4ee27146676f5e005c3a4cc979f3e530e94c0291abb250c16b3bf296918f1"
+ },
+ {
+  "city": "bursa",
+  "slot": 1,
+  "title": "Cumalıkızık",
+  "attribution": "Fotoğraf: Darwinek · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Cumalıkızık_7121.jpg",
+  "usage": "50+",
+  "sha256": "58172f222fa814c032ca1f2db773d91e510b3fe3ecc55603803ed72e8fc77836"
+ },
+ {
+  "city": "bursa",
+  "slot": 2,
+  "title": "Bursa Ulu Camii",
+  "attribution": "Fotoğraf: Beñat Irasuegi · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:71_Bursa_la_Grande_Moschea_(Edited).jpg",
+  "usage": "27",
+  "sha256": "fa7c8e78b92dc4dc50428321314b8bc28419cd399a7aff171dfcdf0ebd527224"
+ },
+ {
+  "city": "bursa",
+  "slot": 3,
+  "title": "Uludağ",
+  "attribution": "Fotoğraf: Julian Nyča · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Uludag.JPG",
+  "usage": "27",
+  "sha256": "3e6b0ca6868ac6496c1f58c47fc83598721c72acb0772b6ec04c669fc48f4040"
+ },
+ {
+  "city": "gaziantep",
+  "slot": 1,
+  "title": "Gaziantep Kalesi",
+  "attribution": "Fotoğraf: Klaus-Peter Simon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:AntepKale2_(cropped).jpg",
+  "usage": "28",
+  "sha256": "11ca46695c8b953862f9aac2106a2504eea4c34c5ac561446c3ea49e469e8180"
+ },
+ {
+  "city": "gaziantep",
+  "slot": 2,
+  "title": "Rumkale ve Fırat",
+  "attribution": "Fotoğraf: Liselottediehl · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Rumkale_Gaziantep_boats.jpg",
+  "usage": "6",
+  "sha256": "b6993fd23aec53ce0b6f6c1412f042c96ebeab9f696ceb2593b0874e845f70fb"
+ },
+ {
+  "city": "gaziantep",
+  "slot": 3,
+  "title": "Rumkale çevresinde Fırat Nehri",
+  "attribution": "Fotoğraf: Procopius · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:RumkaleEuphrat.JPG",
+  "usage": "5",
+  "sha256": "e0f45a49f853d7c6fe862c13b12d1080a6629c663f29d7e88191e2bd4c944d80"
+ },
+ {
+  "city": "erzurum",
+  "slot": 1,
+  "title": "Palandöken Dağı",
+  "attribution": "Fotoğraf: Bjørn Christian Tørrissen · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Palandoken_Erzurum_2009.JPG",
+  "usage": "48",
+  "sha256": "ce30b4535984c9a118486812e4053f633daddc8ce7ad984e0f4ebffdf280fbaf"
+ },
+ {
+  "city": "erzurum",
+  "slot": 2,
+  "title": "Tortum Şelalesi çevresi",
+  "attribution": "Fotoğraf: Janbazian · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Tortum_Waterfall.JPG",
+  "usage": "10",
+  "sha256": "f63da915a3f5709dbc2d343c14d296e91f0e3140125d6e6714d144ed29979a40"
+ },
+ {
+  "city": "erzurum",
+  "slot": 3,
+  "title": "Yakutiye Medresesi",
+  "attribution": "Fotoğraf: Francesco Bini · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Erzurum,_madrasa_yakutiye,_1310,_esterno_01.jpg",
+  "usage": "8",
+  "sha256": "b81eff03b36137f819219262f2b36cc73a5083c88bb4b0cadb9bc79a30be2b41"
+ },
+ {
+  "city": "kastamonu",
+  "slot": 1,
+  "title": "Kaleden Kastamonu",
+  "attribution": "Fotoğraf: Barış37 · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Kaleden_Cumhuriyet_Meydanı_ve_Çevresi.JPG",
+  "usage": "48",
+  "sha256": "c4f69b5bcbb653e79ef829dc7bc47664670162465d16577ecbc7f0ef26d33beb"
+ },
+ {
+  "city": "kastamonu",
+  "slot": 2,
+  "title": "Nasrullah Camii",
+  "attribution": "Fotoğraf: Nedim Ardoğa · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Nasrullah_Mosque,_Kastamonu.jpg",
+  "usage": "19",
+  "sha256": "569a9c4fb3a15c0365d6b4d4f374b70a189d8c8c06ba2b7bcc6a9963501918cf"
+ },
+ {
+  "city": "kastamonu",
+  "slot": 3,
+  "title": "Horma Kanyonu, Pınarbaşı",
+  "attribution": "Fotoğraf: Cems77 · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:A_Walk_in_the_Canyon.jpg",
+  "usage": "3",
+  "sha256": "eaabbd733d6981ee32f55357bb4b9fa516151d2d8ca2021994918afb70e92d5b"
+ },
+ {
+  "city": "sanliurfa",
+  "slot": 1,
+  "title": "Göbeklitepe",
+  "attribution": "Fotoğraf: Teomancimit · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Göbekli_Tepe,_Urfa.jpg",
+  "usage": "50+",
+  "sha256": "eaa1e3f961279c02dbf67ad58877c6a33c83919629b67d5fa76d5b02e096926b"
+ },
+ {
+  "city": "sanliurfa",
+  "slot": 2,
+  "title": "Halfeti ve Fırat",
+  "attribution": "Fotoğraf: Bernard Gagnon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Halfeti_on_the_Euphrates.jpg",
+  "usage": "38",
+  "sha256": "fe17006669b3003d6a91bb5c1781507d64cc750e6171c5f88a249d13d9b07e75"
+ },
+ {
+  "city": "sanliurfa",
+  "slot": 3,
+  "title": "Balıklıgöl ve Rızvaniye Camii",
+  "attribution": "Fotoğraf: Anadolu · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Balıklıgöl_Urfa2.jpg",
+  "usage": "30",
+  "sha256": "cddda69c096a521e51fbcb22554cd6f7a6fbc22bb2fddc6f20fa687fb0f4b372"
+ },
+ {
+  "city": "afyonkarahisar",
+  "slot": 1,
+  "title": "Afyonkarahisar Kalesi",
+  "attribution": "Fotoğraf: Ingeborg Simon · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Burgberg_Afyonkarahisar_01.jpg",
+  "usage": "50+",
+  "sha256": "3984e3497a1e57055eeea78a119082227c7fe37e9b46682215b68eedb54a022e"
+ },
+ {
+  "city": "afyonkarahisar",
+  "slot": 2,
+  "title": "Afyonkarahisar Kalesi, yakından",
+  "attribution": "Fotoğraf: Gargarapalvin · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Afyonkarahisar_Kalesi,_2019.jpg",
+  "usage": "5",
+  "sha256": "29e5d63428c266cc2f40455fdfc5f4dd479e1bef156d56da3c1e6e0cd11573cc"
+ },
+ {
+  "city": "afyonkarahisar",
+  "slot": 3,
+  "title": "Ayazini peribacaları",
+  "attribution": "Fotoğraf: Raicem · Wikimedia Commons · CC0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Fairy_chimneys_in_Ayazini,_Afyon.jpg",
+  "usage": "0",
+  "sha256": "4992819a6856c424403b4903de1735b86d868a5772e7d7278233a9cbc9c1c322"
+ },
+ {
+  "city": "kocaeli",
+  "slot": 1,
+  "title": "Osmangazi Köprüsü",
+  "attribution": "Fotoğraf: Glabb · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Osman_Gazi_Bridge1.JPG",
+  "usage": "29",
+  "sha256": "57e7594d7295bc20f6b66d39809886cbd669b814e3a9b6148d72b0695d2ea0ae"
+ },
+ {
+  "city": "kocaeli",
+  "slot": 2,
+  "title": "Kerpe sahili, Kandıra",
+  "attribution": "Fotoğraf: Ucandairebaskani · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Kerpe_Genel_Görünüş.jpg",
+  "usage": "16",
+  "sha256": "045fe2b215d186bdcb752fd7df1ced9c2fc92346efa1e8349b306f658efb6db9"
+ },
+ {
+  "city": "kocaeli",
+  "slot": 3,
+  "title": "İzmit Saat Kulesi",
+  "attribution": "Fotoğraf: Kocaeligönüllüsü · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:İzmit_saat_kulesi_(1)_01.jpg",
+  "usage": "8",
+  "sha256": "ec02b2940f1f4ecd2ecc0ba0ad3f251cf8793dfbe0e10ac14e43b3c621f68ae2"
+ }
+]

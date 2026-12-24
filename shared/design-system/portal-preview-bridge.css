@@ -1,8 +1,8 @@
 /* DS-02: explicit root-only opt-in. Keep the original CSS and responsive cascade. */
 :root[data-aidx-token-scope="v10"][data-aidx-preview="v10"] {
-  --bg: var(--aidx-page-bg, #f3f5f7);
+  --bg: var(--aidx-page-bg, #fafafa);
   --card: var(--aidx-surface, #fff);
-  --line: var(--aidx-border, #dfe5ec);
+  --line: var(--aidx-border, #e0e0e0);
   --text: var(--aidx-text, #243348);
   --sub: var(--aidx-text-muted, #44546a);
   --blue: var(--aidx-accent, #3c6da8);
@@ -12,24 +12,24 @@
 }
 :where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .navbutton.active,
 :where(:root[data-aidx-token-scope="v10"][data-aidx-preview="v10"]) .appbutton.active {
-  background: var(--aidx-menu-active-bg, #dfeafb);
-  color: var(--aidx-menu-active-text, #285b95);
+  background: var(--aidx-menu-active-bg, #ebebeb);
+  color: var(--aidx-menu-active-text, #243348);
 }
 /* Per-theme source fallbacks: missing token stylesheet preserves factory appearance. */
 :root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"]:not([data-theme]),
 :root[data-aidx-token-scope="portal-blue"][data-aidx-preview="portal"][data-theme="blue"] {
-  --bg: var(--aidx-page-bg, #dcebf9);
-  --surface: var(--aidx-surface, #f2f8ff);
-  --side: var(--aidx-sidebar-bg, #092748);
-  --side2: var(--aidx-sidebar-gradient-end, #12365e);
+  --bg: var(--aidx-page-bg, #fafafa);
+  --surface: var(--aidx-surface, #ffffff);
+  --side: var(--aidx-sidebar-bg, #f5f5f5);
+  --side2: var(--aidx-sidebar-gradient-end, #f5f5f5);
   --ink: var(--aidx-text, #102038);
   --muted: var(--aidx-text-muted, #526781);
   --accent: var(--aidx-accent, #0865d3);
   --accent2: var(--aidx-accent-secondary, #0079d2);
-  --line: var(--aidx-border, #bcd1e6);
-  --shadow: var(--aidx-panel-shadow, 0 7px 13px #183f7425,0 1px 2px #183f7420);
-  --radius: var(--aidx-panel-radius, 15px);
-  --card: var(--aidx-card-bg, linear-gradient(145deg,#fff,#e7f2ff));
+  --line: var(--aidx-border, #e0e0e0);
+  --shadow: var(--aidx-panel-shadow, 0 1px 2px #0000001a);
+  --radius: var(--aidx-panel-radius, 8px);
+  --card: var(--aidx-card-bg, linear-gradient(145deg,#fff,#fff));
   --focus: var(--aidx-focus, #087bff);
 }
 

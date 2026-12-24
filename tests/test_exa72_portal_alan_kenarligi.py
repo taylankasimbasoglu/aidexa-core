@@ -33,12 +33,13 @@ def _block(selector):
 
 class PortalFieldBorderTest(unittest.TestCase):
     def test_each_theme_field_line_meets_3_to_1_on_surface_and_white(self):
-        for sel in (':root', '[data-theme=slate]', '[data-theme=night]'):
+        # KAR-031 (22.12.2026): tek acik tema; slate/night/violet tema bloklari kaldirildi.
+        self.assertNotIn('[data-theme=', UI)
+        for sel in (':root',):
             tokens = _block(sel)
             self.assertIn('--field-line', tokens, sel)
             self.assertGreaterEqual(_ratio(tokens['--field-line'], tokens['--surface']), 3.0, sel)
-            if sel != '[data-theme=night]':
-                self.assertGreaterEqual(_ratio(tokens['--field-line'], '#ffffff'), 3.0, sel)
+            self.assertGreaterEqual(_ratio(tokens['--field-line'], '#ffffff'), 3.0, sel)
 
     def test_field_rules_use_field_line_not_line(self):
         self.assertIn('.field input,.field select,.field textarea,.search{border-color:var(--field-line)}', UI.split('EXA-72')[-1])

@@ -35,6 +35,11 @@ def main():
             p.goto('about:blank'); root = '/' + app.get('path', app['id']); p.goto(fx.BASE + root); shows(app, 0, root)  # uygulama adresi
 
         for g in fx.CATALOG:  # ana modul ozet adresi
+            if g.get('single'):  # EXA-118: ozet adresi uygulamanin adresidir (yukarida denetlendi); sol menude bolumler dogrudan listelenir
+                assert '/' + g['path'] == '/' + g['apps'][0].get('path', g['apps'][0]['id']), g['id']
+                p.goto('about:blank'); p.goto(fx.BASE + '/' + g['path']); p.wait_for_selector('#nav .subnav .appbutton')
+                assert p.locator('#nav .navlabel').inner_text() == g['title'] and p.locator('#nav .modapp').count() == 0, g['id']
+                continue
             p.goto('about:blank'); p.goto(fx.BASE + '/' + g['path']); p.wait_for_function('t=>document.getElementById("crumbTitle").textContent===t', arg=g['title'])
             assert p.url == fx.BASE + '/' + g['path'] and p.locator('#nav .modapp').count() == len(g['apps']), g['id']
 

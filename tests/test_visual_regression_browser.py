@@ -20,7 +20,7 @@ sys.path.insert(0, str(fx.ROOT))
 
 BASELINE_DIR = fx.ROOT / 'tests/visual/baseline'
 WIDTHS = [1440, 1150, 768, 390]
-THEMES = {'acik': None, 'portal-night': 'night'}  # None: varsayılan açık tema (data-theme yok)
+THEMES = {'acik': None}  # KAR-031 (22.12.2026): tek açık tema; koyu tema (portal-night) kaldırıldı
 THRESHOLD = 0.001
 PORTAL = fx.PORTAL
 ADMIN_EXTRA = {
@@ -118,7 +118,7 @@ def _personnel_api():
 
 
 PERSONNEL_EXTRA = _personnel_api()
-CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])
+CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'design-catalog.css', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])  # EXA-100: sayfa stili de sunulur (önceki temel stilsizdi)
 THEME_EXTRA = _theme_api()
 
 # (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /personel sekmeleri

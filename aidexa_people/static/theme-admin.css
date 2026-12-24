@@ -1,5 +1,5 @@
 /* DS-07 / EXA-64: tema paneli. Butonlar ui-kit siniflari (ui-btn, btn-primary, btn-secondary) ile gelir. */
-body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;margin:0;padding:24px;background:#f0f5fc;color:#1f2a3a}
+body{font-family:'Segoe UI',Arial,sans-serif;font-size:14px;line-height:20px;margin:0;padding:24px;background:#fafafa;color:#1f2a3a}
 #tp-root{max-width:920px;margin:0 auto}
 .tp-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
 .tp-hints{margin:-4px 0 12px}

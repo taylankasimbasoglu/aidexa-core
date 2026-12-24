@@ -1,8 +1,8 @@
 /* DS-02 — kaynak değerleri. Opt-in: mevcut ekranlara otomatik uygulanmaz. */
 [data-aidx-token-scope="v10"] {
-  --aidx-page-bg: #f3f5f7;
+  --aidx-page-bg: #fafafa;
   --aidx-surface: #fff;
-  --aidx-border: #dfe5ec;
+  --aidx-border: #e0e0e0;
   --aidx-text: #243348;
   --aidx-text-muted: #44546a;
   --aidx-accent: #3c6da8;
@@ -10,13 +10,13 @@
   --aidx-accent-gold: #b77b25;
   --aidx-sidebar-width: 248px;
   --aidx-font: 14px/20px 'Segoe UI',Arial,sans-serif;
-  --aidx-sidebar-bg: #fff;
+  --aidx-sidebar-bg: #f5f5f5;
   --aidx-sidebar-collapsed-width: 72px;
   --aidx-sidebar-tablet-width: 220px;
   --aidx-sidebar-mobile-width: 64px;
   --aidx-sidebar-mobile-expanded-width: 218px;
-  --aidx-menu-active-bg: #dfeafb;
-  --aidx-menu-active-text: #285b95;
+  --aidx-menu-active-bg: #ebebeb;
+  --aidx-menu-active-text: #243348;
   --aidx-topbar-height: 58px;
   --aidx-panel-radius: 8px;
   --aidx-panel-shadow: 0 2px 6px #293f541f;
@@ -25,18 +25,18 @@
 }
 
 [data-aidx-token-scope="portal-blue"] {
-  --aidx-page-bg: #dcebf9;
-  --aidx-surface: #f2f8ff;
-  --aidx-sidebar-bg: #092748;
-  --aidx-sidebar-gradient-end: #12365e;
+  --aidx-page-bg: #fafafa;
+  --aidx-surface: #ffffff;
+  --aidx-sidebar-bg: #f5f5f5;
+  --aidx-sidebar-gradient-end: #f5f5f5;
   --aidx-text: #102038;
   --aidx-text-muted: #526781;
   --aidx-accent: #0865d3;
   --aidx-accent-secondary: #0079d2;
-  --aidx-border: #bcd1e6;
-  --aidx-panel-shadow: 0 7px 13px #183f7425,0 1px 2px #183f7420;
-  --aidx-panel-radius: 15px;
-  --aidx-card-bg: linear-gradient(145deg,#fff,#e7f2ff);
+  --aidx-border: #e0e0e0;
+  --aidx-panel-shadow: 0 1px 2px #0000001a;
+  --aidx-panel-radius: 8px;
+  --aidx-card-bg: linear-gradient(145deg,#fff,#fff);
   --aidx-focus: #087bff;
 }
 
@@ -80,7 +80,7 @@
 }
 
 [data-aidx-token-scope="people-management"] {
-  --aidx-page-bg: #f3f5f7;
+  --aidx-page-bg: #fafafa;
   --aidx-text: #34475d;
   --aidx-font: system-ui,-apple-system,sans-serif;
   --aidx-font-size: 14px;

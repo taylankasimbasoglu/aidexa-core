@@ -11,7 +11,7 @@
 <script defer src="/panel/people-v1/ui/design-catalog.js"></script>
 </head>
 <body>
-<header><div><small>AIDEXA CORE / TASARIM STANDARTLARI</small><h1>Bileşen kataloğu</h1></div></header>
+<header class="cat-top"><div><small>AIDEXA CORE / SİSTEM YÖNETİMİ / TASARIM YÖNETİMİ</small><h1>Bileşen kataloğu</h1></div><nav aria-label="Tasarım yönetimi bağlantıları" class="cat-links"><a class="cat-link" href="/tasarim-yonetimi"><svg class="cat-link-ico" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 18l-6-6 6-6"/></svg><span>Tema ve Renk Yönetimi</span></a></nav></header>
 <main>
 <p class="note">Bu sayfadaki tüm veriler örnektir; gerçek kişisel veri ve üretim yazma işlemi yoktur. Yeni modüller bu bileşenleri kullanır.</p>
 <p id="st" role="status" aria-live="polite"></p>
@@ -20,6 +20,12 @@
 <h2 id="h-eylem">Eylem düğmeleri</h2>
 <p class="note">Kaydet, sil, vazgeç, onayla, reddet, dışa aktar, yenile, filtrele. Her düğmede simge vardır. Sil ve Reddet onay ister. Çift gönderime karşı korunur.</p>
 <div id="eylemler" class="ui-actions"></div>
+</section>
+
+<section id="sec-bolunmus" aria-labelledby="h-bolunmus">
+<h2 id="h-bolunmus">Bölünmüş düğme</h2>
+<p class="note">Bir ana işlem ve ona yakın diğer seçenekler varsa kullanılır. Sol parça en sık yapılan işlemi hemen başlatır; sağdaki ok diğer seçenekleri açar. Tek işlem varsa normal düğme kullanın.</p>
+<div id="bolunmus-alani" class="ui-actions"></div>
 </section>
 
 <section id="sec-durum" aria-labelledby="h-durum">

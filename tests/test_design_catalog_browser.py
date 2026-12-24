@@ -60,6 +60,53 @@ def main():
         for i in range(acts.count()):
             assert acts.nth(i).locator('svg.ui-ico').count() == 1, i
 
+        # 1b) EXA-120 bölünmüş düğme: iki parça, ana işlem menüyü açmaz; klavye ve fare davranışı, dar ekranda taşma yok.
+        sp = p.locator('#bolunmus-alani .ui-split')
+        ana, ok, mn = sp.locator('.ui-split-main'), sp.locator('.ui-split-arrow'), sp.locator('[role=menu]')
+        assert ana.inner_text().strip() == 'Talep' and ok.get_attribute('aria-label') == 'Diğer talep türleri'
+        ab, kb = ana.bounding_box(), ok.bounding_box()
+        assert ab['height'] == kb['height'] == 38 and round(kb['x'] - ab['x'] - ab['width']) == 2, (ab, kb)
+        assert ana.evaluate("e=>getComputedStyle(e).borderRadius") == '19px 4px 4px 19px'
+        ana.click()
+        p.locator('#st', has_text='Örnek seçim: Talep').wait_for()
+        assert mn.is_hidden()
+        p.locator('.ui-split-arrow:not(:disabled)').wait_for()
+        ok.focus()
+        p.keyboard.press('ArrowDown')
+        assert mn.is_visible() and ok.get_attribute('aria-expanded') == 'true'
+        focus = "document.activeElement.textContent"
+        assert p.evaluate(focus) == 'Zimmet talebi'
+        p.keyboard.press('End')
+        assert p.evaluate(focus) == 'Diğer talep'
+        p.keyboard.press('ArrowDown')
+        assert p.evaluate(focus) == 'Zimmet talebi'
+        p.keyboard.press('Escape')
+        assert mn.is_hidden() and ok.evaluate('e=>e===document.activeElement')
+        ok.click()
+        p.locator('#h-eylem').click()
+        assert mn.is_hidden() and ok.get_attribute('aria-expanded') == 'false'
+        # Sağ kenardaki düğmede menü ekran dışına taşmaz (sağa yaslanır).
+        sp.evaluate("e=>{e.style.position='fixed';e.style.right='8px';e.style.top='100px'}")
+        ok.click()
+        box = mn.bounding_box()
+        assert box['x'] + box['width'] <= 1280 and round(box['x'] + box['width']) == 1272, box
+        p.keyboard.press('Escape')
+        sp.evaluate("e=>e.removeAttribute('style')")
+        p.set_viewport_size({'width': 390, 'height': 800})
+        ok.click()
+        box = mn.bounding_box()
+        assert box['x'] >= 0 and box['x'] + box['width'] <= 390, box
+        mn.locator('button', has_text='Bordro talebi').click()
+        p.locator('#st', has_text='Örnek seçim: Bordro talebi').wait_for()
+        assert mn.is_hidden()
+        p.set_viewport_size({'width': 1280, 'height': 900})
+        if os.getenv('AIDEXA_EKRAN'):
+            p.locator('.ui-split-arrow:not(:disabled)').wait_for()
+            ok.click()
+            p.locator('#sec-bolunmus').scroll_into_view_if_needed()
+            p.screenshot(path=os.environ['AIDEXA_EKRAN'])
+            p.keyboard.press('Escape')
+
         # 2) Sil: onay penceresi açılır, Esc kapatır ve odak düğmeye döner.
         p.locator('#eylemler button', has_text='Sil').first.click()
         dlg = p.locator('dialog[open]')
@@ -98,6 +145,27 @@ def main():
         for i in range(visible.count()):
             btn = visible.nth(i)
             assert btn.locator('svg').count() >= 1, btn.inner_text()
+
+        # 6c) EXA-100 (KAR-031): durum düğmeleri ui-kit stilinde, simgeleri çizilir (boyutu sıfır değil);
+        # Tasarım Yönetimi üst çubuğu kenar boşluklu ve beyaz, sayfa zemini #fafafa; geri bağlantısı simgeli.
+        st_btns = p.locator('#durum-kontrol button')
+        assert st_btns.count() == 4, st_btns.count()
+        for i in range(st_btns.count()):
+            cls = st_btns.nth(i).get_attribute('class') or ''
+            assert 'ui-btn' in cls.split() and 'btn-secondary' in cls.split(), cls
+            box = st_btns.nth(i).locator('svg').bounding_box()
+            assert box and box['width'] >= 12 and box['height'] >= 12, box
+        top = p.evaluate("(()=>{const h=document.querySelector('header.cat-top'),s=getComputedStyle(h);return [s.paddingLeft,s.backgroundColor,s.borderBottomColor,getComputedStyle(document.body).backgroundColor]})()")
+        assert top == ['20px', 'rgb(255, 255, 255)', 'rgb(224, 224, 224)', 'rgb(250, 250, 250)'], top
+        back = p.locator('header.cat-top a.cat-link')
+        assert back.get_attribute('href') == '/tasarim-yonetimi'
+        assert back.locator('svg[aria-hidden="true"]').count() == 1
+
+        # 6d) KAR-032: sıralama düğmelerinde tek SVG simge (ui-kit), metin ok yok.
+        for i in range(p.locator('#tablo-alani th button').count()):
+            sb = p.locator('#tablo-alani th button').nth(i)
+            assert sb.locator('svg').count() == 1, sb.inner_text()
+            assert p.evaluate("(b)=>getComputedStyle(b.querySelector('.ui-sort-ico'),'::after').content", sb.element_handle()) in ('none', 'normal')
 
         # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
         assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests

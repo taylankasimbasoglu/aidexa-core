@@ -8,6 +8,7 @@ HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
 NOTICES = '/bildirim'              # Calisma Sayfam, bildirim penceresi acik
 ADMIN_HOME = '/personel'
+ISG_PAGE = '/idari-isler/isg'      # EXA-117: ISG modulu sayfasi (isg_modulu)
 
 # eski adres (PEOPLE_API altinda) -> yeni adres
 SELF_PAGES = {
@@ -33,6 +34,7 @@ ADMIN_PAGES = {
     '/admin/resources-home-ui': '/kaynak-yonetimi',
     '/admin/releases-ui': '/yenilikler/yonetim',
     '/admin/theme-ui': '/tasarim-yonetimi',
+    '/admin/design-catalog-ui': '/tasarim-yonetimi/bilesen-katalogu',  # EXA-100: bilesen katalogu kisa adresi
 }
 PEOPLE_ADMIN_PATHS = frozenset(ADMIN_PAGES.values())
 PEOPLE_PATHS = frozenset(SELF_PAGES.values()) | PEOPLE_ADMIN_PATHS | {CARD}
@@ -53,16 +55,27 @@ def section_path(app, section):
     return '/' + app['id'] + '/' + section['path']
 
 
+def own_groups(catalog):
+    """Kendi ozet sayfasi olan ana moduller. Tek uygulamali modulun (single) adresi uygulamanin adresidir; ayri kural eklenmez."""
+    return [g for g in catalog if not g.get('single')]
+
+
 def catalog_paths(catalog):
     """Katalogdan gelen butun sayfa adresleri: ana moduller (eski uzun adresleriyle), uygulamalar ve alt menuleri."""
     apps = [a for g in catalog for a in g['apps']]
-    return {group_path(g) for g in catalog} | {'/' + g['id'] for g in catalog} | {app_path(a) for a in apps} | {
-        section_path(a, s) for a in apps for s in a['workspace']['sections']}
+    return {group_path(g) for g in own_groups(catalog)} | {'/' + g['id'] for g in own_groups(catalog)} | {app_path(a) for a in apps} | {
+        section_path(a, s) for a in apps for s in a['workspace']['sections']} | {ISG_PAGE}
+
+
+def own_csp(path, csp):
+    """EXA-74: Belge Koçan yollarında yalnız iki sabit A4 sayfa stili özeti eklenir (belge_kocan.csp_for)."""
+    import belge_kocan
+    return belge_kocan.csp_for(path, csp)
 
 
 def people_path(path):
-    """Personel modulunun sayfa, dosya ve API yollari (kendi CSP'sini belirleyebilir)."""
-    return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS
+    """Kendi CSP'sini belirleyebilen yollar: personel modulunun sayfa, dosya ve API yollari ile ISG sayfasi (EXA-117)."""
+    return path.startswith(PEOPLE_API + '/') or path in PEOPLE_PATHS or path == ISG_PAGE
 
 
 def moved(target):

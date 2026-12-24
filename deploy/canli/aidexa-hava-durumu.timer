@@ -1,8 +1,8 @@
 [Unit]
-Description=AIDEXA hava durumunu 15 dakikada bir yeniler
+Description=AIDEXA hava durumunu saatte bir yeniler
 [Timer]
 OnBootSec=2min
-OnUnitActiveSec=15min
+OnUnitActiveSec=1h
 AccuracySec=1min
 [Install]
 WantedBy=timers.target

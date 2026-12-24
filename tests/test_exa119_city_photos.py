@@ -85,6 +85,17 @@ class PhotoTests(unittest.TestCase):
 
 @unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
 class PhotoPostgresTests(unittest.TestCase):
+    def test_hourly_weather_stays_visible_between_runs(self):
+        from aidexa_people.city import CityService
+        from aidexa_people.db import Store
+        store = Store(os.environ['AIDEXA_PEOPLE_TEST_DSN']); service = CityService(store)
+        for minutes, status in ((0, 'available'), (65, 'available'), (100, 'stale'), (155, 'unavailable')):
+            with self.subTest(minutes=minutes):
+                with store.tx() as c:
+                    c.execute("INSERT INTO aidexa_people.city_weather_status(city_code,latitude,longitude,ok) SELECT code,latitude,longitude,true FROM aidexa_people.city WHERE code='sanliurfa' ON CONFLICT(city_code) DO UPDATE SET latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,ok=EXCLUDED.ok,attempted_at=now()")
+                    c.execute("INSERT INTO aidexa_people.city_weather(city_code,temperature,code,is_day,observed_at,latitude,longitude,fetched_at) SELECT code,12.5,0,true,now()-make_interval(mins=>%s),latitude,longitude,now()-make_interval(mins=>%s) FROM aidexa_people.city WHERE code='sanliurfa' ON CONFLICT(city_code) DO UPDATE SET temperature=EXCLUDED.temperature,code=EXCLUDED.code,is_day=EXCLUDED.is_day,observed_at=EXCLUDED.observed_at,latitude=EXCLUDED.latitude,longitude=EXCLUDED.longitude,fetched_at=EXCLUDED.fetched_at", (minutes, minutes))
+                self.assertEqual(service.snapshot({'cityName': 'Şanlıurfa'})['weatherStatus'], status)
+
     def test_new_cities_and_install(self):
         from aidexa_people.city import CityService
         from aidexa_people.db import Store
@@ -118,8 +129,8 @@ class DeployTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertEqual(r.stdout, '')
 
-    def test_timer_is_every_fifteen_minutes_and_has_no_secret(self):
-        self.assertIn('OnUnitActiveSec=15min', (self.D / 'aidexa-hava-durumu.timer').read_text())
+    def test_timer_is_hourly_and_has_no_secret(self):
+        self.assertIn('OnUnitActiveSec=1h\n', (self.D / 'aidexa-hava-durumu.timer').read_text())
         for f in self.D.iterdir():
             self.assertIsNone(re.search(r'postgres(ql)?://|password=|\b\d{1,3}(\.\d{1,3}){3}\b', f.read_text()), f.name)
 

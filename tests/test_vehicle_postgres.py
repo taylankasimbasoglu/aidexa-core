@@ -13,7 +13,7 @@ class VehiclePostgres(unittest.TestCase):
         self.s = Store(os.environ['AIDEXA_PEOPLE_TEST_DSN']); self.v = Vehicle(self.s); self.unit = str(next(u for u in self.s.list_units() if u['active'])['id'])
     def person(self, typ='staff', **kw):
         sub = 'test-' + uuid4().hex
-        self.s.put_person('test-admin', sub, dict(first='T', last='P', title='', unitId=self.unit, start='2020-01-01', type=typ, active=True, version=None, **kw)); return sub
+        self.s.put_person('test-admin', sub, dict(first='T', last='P', title='', unitId=self.unit if typ == 'staff' else None, start='2020-01-01' if typ == 'staff' else None, type=typ, active=True, version=None, **kw)); return sub
     def data(self, version=None, days=400, **kw):
         end = (today() + timedelta(days=days)).isoformat()
         return dict(dict(version=version, license=dict(until=end, classes=[{'class': 'B', 'issued': '2015-05-01'}, {'class': 'C', 'issued': '2018-05-01'}]), src=[{'class': 'SRC2', 'issued': '2020-01-01', 'until': end}],

@@ -40,6 +40,10 @@ def notices(c,sub):
             {'key':f"task:{r['id']}:done:{r['version']}",'text':'Verdiğiniz bir görev tamamlandı','date':r['updated_at']} for r in rows]
 
 
+def open_count(c,sub):
+    return c.execute("SELECT count(*) AS n FROM aidexa_people.staff_task WHERE assignee=%s AND status IN ('new','doing')",(sub,)).fetchone()['n']
+
+
 class Tasks:
     def __init__(self,store): self.store=store
     def people(self,sub):

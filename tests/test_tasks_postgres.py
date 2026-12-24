@@ -4,6 +4,7 @@ from uuid import uuid4
 import psycopg
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Missing
+from aidexa_people.social import Social
 from aidexa_people.tasks import Tasks, key, notices
 
 
@@ -24,6 +25,7 @@ class TasksPostgres(unittest.TestCase):
         a, b = self.person(), self.person(); i = self.give(a, b, due='2099-01-01')
         self.assertEqual([x['id'] for x in self.t.listing(b)['mine']], [i]); self.assertEqual([x['id'] for x in self.t.listing(a)['given']], [i]); self.assertEqual(self.t.listing(a)['mine'], [])
         self.assertEqual(self.notes(b), ['Size yeni bir görev verildi']); self.assertEqual(self.notes(a), [])
+        self.assertEqual([Social(self.s).snapshot(x)['openTasks'] for x in (a, b)], [0, 1])
         with self.assertRaises(Missing): self.act(a, i, 'finish', 1)   # veren kişi görevi tamamlayamaz
         with self.assertRaises(Missing): self.act(b, i, 'cancel', 1)   # görevi alan listeden çıkaramaz
         with self.assertRaises(Missing): self.act(self.person(), i, 'start', 1)

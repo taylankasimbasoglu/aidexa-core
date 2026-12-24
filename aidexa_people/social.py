@@ -88,7 +88,7 @@ class Social:
             read={r['item_key'] for r in c.execute('SELECT item_key FROM aidexa_people.social_read WHERE subject=%s',(sub,)).fetchall()}
             for n in notices:n['read']=n['key'] in read
             notices.sort(key=lambda n:n['date'],reverse=True)
-            return {'dates':upcoming(rows,now),'news':news,'recognition':rec,'notifications':notices,'unread':sum(not n['read'] for n in notices)}
+            return {'dates':upcoming(rows,now),'news':news,'recognition':rec,'notifications':notices,'unread':sum(not n['read'] for n in notices),'openTasks':tasks.open_count(c,sub)}
     def react(self,sub,ident,d):
         ident=uuid(ident);shape(d,('kind',));kind=d['kind']
         with self.store.tx() as c:

@@ -34,7 +34,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
 
         # 1) Ana Sayfa: yalniz yetkili modul/uygulamalar; ornek veri yok; paneller yerinde ve durust bos durumda.
-        me = {'status': 'linked', 'social': {'unread': 2}, 'calendarUnread': 1}
+        me = {'status': 'linked', 'social': {'unread': 2, 'openTasks': 4}, 'calendarUnread': 1}
         p, errors, posts = run(b, ctx, '/panel', people_me=me)
         assert p.locator('[data-group]').count() == 3, p.locator('[data-group]').count()
         names = p.eval_on_selector_all('[data-group]', 'bs=>bs.map(b=>b.title)')
@@ -47,8 +47,10 @@ def main():
         for bad in FORBIDDEN:
             assert bad not in text, bad
         assert p.locator('.apptile').count() == len(permitted_apps), p.locator('.apptile').count()
+        p.wait_for_function("document.getElementById('navUnread').textContent==='3'")
         kp = p.eval_on_selector_all('.kpi strong', 'bs=>bs.map(b=>b.textContent)')
-        assert kp[:2] == ['3', str(len(permitted_apps))] and kp[2:] == ['—', '—'], kp
+        assert kp[:2] == ['3', str(len(permitted_apps))] and kp[2:] == ['4', '—'], kp  # EXA-109: Görevlerim gerçek sayıyı gösterir
+        assert p.locator('.topbar #addTask').get_attribute('data-go') == '/benim-sayfam?ekran=gorevler&yeni=1'
         for panel in ('Haftalık iş hareketleri', 'İş durumu dağılımı', 'Görevler ve bildirimler', 'Çalışma modülleri', 'Duyurular', 'Sık kullandıklarım', 'Kaldığım yerden'):
             assert panel in text, panel
         assert p.locator('svg.chartsvg, svg.donut').count() == 0

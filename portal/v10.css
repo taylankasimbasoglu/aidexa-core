@@ -75,3 +75,5 @@ a.navbutton{text-decoration:none}
 .navsub .fly-sections{border-left-color:#e0e0e0}
 /* KAR-033 (23.12.2026, EXA-103): profil düğmelerinde baş harf korunur, sağda aşağı ok SVG; daraltılmış menüde .chev kuralıyla gizlenir. */
 .profilechev{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#5e6b7d}.profilechev svg{width:16px;height:16px}
+/* EXA-109: üst çubuğa Görev ekle düğmesi eklenince telefonda sayfa adı alt satıra taşmasın. */
+@media(max-width:760px){.topbar{gap:8px}.topbar>div:first-child{min-width:0}.topbar>div:first-child>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topactions{flex:none}.topbar .searchbox{flex:none}}

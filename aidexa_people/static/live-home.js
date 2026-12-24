@@ -159,7 +159,7 @@ function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?
  card.append(list);p.replaceChildren(card)}
 async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave]);if(!force&&sig===leaveSig)return;leaveSig=sig;
  try{const r=await fetch('/panel/people-v1/me/leave-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)leaveItems=(await r.json()).items||[]}catch{}drawLeave()}
-function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;
+function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);
  if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false)}else{setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
  if(staff&&s.development){registerHomeTab('egitim','Eğitim ve İSG','tabTraining');setHomeTabOn('egitim',true);loadLearning(false)}else{setHomeTabOn('egitim',false);learnItems=[];learnSig=null}}
 $('bsAct').append(leaveButton('İzin talep et','calendar','lvPrimary',leaveForm));
@@ -183,4 +183,22 @@ function drawLearning(){const p=homeTabPanel('egitim');if(!p)return;const card=e
  p.replaceChildren(card)}
 async function loadLearning(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.development]);if(!force&&sig===learnSig)return;learnSig=sig;
  try{const r=await fetch('/panel/people-v1/me/development/learning',{credentials:'same-origin',cache:'no-store'});if(r.ok)learnItems=(await r.json()).items||[]}catch{}drawLearning()}
-
+// EXA-110 (prototip Benim Sayfam "Amirim / Ekibim"): amir, mesleki amir, amir zinciri ve ekip; yalnız ad, unvan ve birim. Değişiklik İK ekranından yapılır.
+Object.assign(paths,{teamIco:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2.4.7 4 2.8 4 5.6"/>'});
+let teamSig=null,teamAll=false,teamData=null;
+function teamPerson(x){const row=el('div',null,'tmRow'),who=el('div',null,'tmWho'),ini=x.name.split(/\s+/).filter(Boolean),a=el('span',((ini[0]||'')[0]||'')+(ini.length>1?ini[ini.length-1][0]:''),'tmAv');a.setAttribute('aria-hidden','true');who.append(el('b',x.name),el('span',[x.title,x.unit].filter(Boolean).join(' · '),'muted'));row.append(a,who);return row}
+function drawTeam(){let c=$('teamCard');if(!teamData){c?.remove();return}
+ if(!c){c=el('article',null,'card tmCard');c.id='teamCard';c.setAttribute('aria-label','Amirim ve ekibim');$('bs-panel-ozet').append(c)}
+ const t=el('div',null,'cardTitle'),tt=el('div'),d=teamData;t.append(svgIcon('teamIco','tile lvTile'));tt.append(el('h3','Amirim / Ekibim'),el('p','Kurumdaki bağlantılarım'));t.append(tt);
+ const up=el('div',null,'tmCol'),down=el('div',null,'tmCol'),cols=el('div',null,'tmCols');
+ up.append(el('h4','Amirim','lvSub'),d.manager?teamPerson(d.manager):el('p','Tanımlı amiriniz bulunmuyor.','muted'));
+ if(d.functional)up.append(el('h4','Mesleki amirim','lvSub'),teamPerson(d.functional));
+ if(d.line.length>1)up.append(el('h4','Amir zinciri','lvSub'),el('p',d.line.join(' › ')));
+ down.append(el('h4','Ekibim'+(d.teamCount?' · '+d.teamCount+' kişi':''),'lvSub'));
+ if(!d.team.length)down.append(el('p','Ekibinizde kimse yok.','muted'));
+ for(const x of teamAll?d.team:d.team.slice(0,6))down.append(teamPerson(x));
+ if(d.team.length>6){const b=leaveButton(teamAll?'Daha az göster':'Tümünü göster','teamIco','lvSecondary',()=>{teamAll=!teamAll;drawTeam();$('teamMore').focus()});b.id='teamMore';b.setAttribute('aria-expanded',String(teamAll));down.append(b)}
+ if(d.teamCount>d.team.length&&teamAll)down.append(el('p','İlk '+d.team.length+' kişi gösteriliyor.','muted'));
+ cols.append(up,down);c.replaceChildren(t,cols)}
+async function loadTeam(staff){if(!staff){teamSig=null;teamData=null;teamAll=false;drawTeam();return}const sig=JSON.stringify([snapshot.revision,snapshot.orgRevision]);if(sig===teamSig)return;teamSig=sig;
+ try{const r=await fetch('/panel/people-v1/me/team',{credentials:'same-origin',cache:'no-store'}),d=r.ok?await r.json():null;if(snapshot?.profile?.type!=='staff')return;if(d&&Array.isArray(d.team)&&Array.isArray(d.line)){teamData=d;drawTeam()}else if(!r.ok)teamSig=null}catch{teamSig=null}}

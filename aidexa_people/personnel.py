@@ -154,6 +154,19 @@ class Personnel:
                 'manager': link.get('manager'), 'managerSource': link.get('source'), 'functionalManager': link.get('functional'), 'manual': over.get(sub),
                 'managerLine': manager_line(sub, links), 'team': sorted(s for s, l in links.items() if l['manager'] == sub and s in working)}
 
+    def my_team(self, sub):
+        """EXA-110: personelin kendi amiri, amir zinciri ve ekibi. Yalniz ad, unvan ve birim doner; kimlik, sicil ve atama nedeni donmez."""
+        with self.store.tx() as c: people, units, _, links = self._graph(c)
+        by = {p['subject']: p for p in people if p['active']}; me = by.get(sub)
+        if not me or me['account_type'] != 'staff': raise Missing('Aktif personel kaydı bulunamadı')
+        def row(s):
+            p = by.get(s)
+            return p and {'name': (p['first_name'] + ' ' + p['last_name']).strip(), 'title': p['title'] or '', 'unit': (units.get(p['unit_id']) or {}).get('name') or ''}
+        link = links.get(sub, {})
+        team = sorted((row(s) for s, l in links.items() if l['manager'] == sub and s in by), key=lambda x: (x['name'].casefold(), x['title']))
+        return {'manager': row(link.get('manager')), 'functional': row(link.get('functional')),
+                'line': [x['name'] for x in map(row, manager_line(sub, links)) if x], 'team': team[:200], 'teamCount': len(team)}
+
     def put_detail(self, actor, sub, d):
         shape(d, ('version', 'detail')); v = clean_detail(d['detail'])
         with self.store.tx() as c:

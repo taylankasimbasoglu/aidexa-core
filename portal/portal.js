@@ -22,7 +22,7 @@ const CATALOG=(context.catalog||[]).map(g=>({...g,apps:g.apps.filter(a=>a.access
 // Menude, ana sayfada ve aramada gosterilen moduller (sira: catalog.json order); menu:false olan modulun adresleri ve yetkileri surer, menude yer almaz.
 const MENU=CATALOG.filter(g=>g.menu!==false).sort((a,b)=>a.order-b.order),menuApps=MENU.flatMap(g=>g.apps);
 const all=CATALOG.flatMap(g=>g.apps.map(a=>({...a,group:g.id,groupTitle:g.title}))),appBy=id=>all.find(a=>a.id===id);
-const PERSONAL='/benim-sayfam',RELEASES='/yenilikler';
+const PERSONAL='/benim-sayfam',TASKS='/benim-sayfam?ekran=gorevler',RELEASES='/yenilikler';
 let releaseUnread=0;
 const personalAvailable=context.personal_available===true;
 const PERSONEL_ID='personel';
@@ -63,7 +63,7 @@ const tasks=[['Bildirimler','bell'],['Görevlerim','tasks'],['Hatırlatmalar','c
 function taskCount(t){if(t==='Bildirimler'){if(!personalAvailable)return 'Bağlı değil';return unread===null?'—':String(unread)}return 'Bağlı değil'}
 function taskRows(){return tasks.map(([t,i])=>`<button type="button" class="taskrow" data-action="${esc(t)}"><span>${icon(i)} ${esc(t)}</span><span class="count">${esc(taskCount(t))}</span></button>`).join('')}
 // A-20: menu uc katmanli: ust (Ana Sayfa, Benim Sayfam, Bildirimler), orta (moduller veya modul uygulamalari), alt (YONETIM ve icinde Ayarlar; #navBottom).
-function topNav(home){return `${home}${personalAvailable?`<button type="button" class="navbutton closework" data-go="${PERSONAL}" title="Benim Sayfam">${icon('users')}<span class="navtext">Benim Sayfam</span></button>`:''}<button type="button" class="navbutton" data-action="Bildirimler" title="Bildirimler">${icon('bell')}<span class="navtext">Bildirimler</span></button>`}
+function topNav(home){return `${home}${personalAvailable?`<button type="button" class="navbutton closework" data-go="${PERSONAL}" title="Benim Sayfam">${icon('users')}<span class="navtext">Benim Sayfam</span></button><button type="button" class="navbutton closework" data-go="${TASKS}" title="Görevler">${icon('tasks')}<span class="navtext">Görevler</span></button>`:''}<button type="button" class="navbutton" data-action="Bildirimler" title="Bildirimler">${icon('bell')}<span class="navtext">Bildirimler</span></button>`}
 function bottomNav(){let b='';
 // YONETIM yalniz yoneticilere; icinde gosterilecek ekran yoksa bolum gizlenir. Ortak Tanimlar icin arka uc yok: oge eklenmedi.
 if(adminSettings||(HR&&PERSONEL))b+=`<div class="navlabel">YÖNETİM</div>`;
@@ -180,7 +180,7 @@ matchMedia('(max-width:760px)').addEventListener('change',renderAccordion);
 const profileMenu=$('profileMenu'),logoutDialog=$('logoutDialog'),profileButtons=[...document.querySelectorAll('[data-profile]')];let menuOpener=null;for(const b of profileButtons){const c=document.createElement('span');c.className=b.classList.contains('staff')?'chev profilechev':'profilechev';c.innerHTML=icon('chevron-down');b.append(c)}/* KAR-033 (EXA-103): profil düğmesinde baş harf + aşağı ok SVG */
 function closeMenu(restore){profileMenu.hidden=true;for(const b of profileButtons)b.setAttribute('aria-expanded','false');if(restore&&menuOpener)menuOpener.focus()}
 function openMenu(b){menuOpener=b;profileMenu.hidden=false;b.setAttribute('aria-expanded','true');const r=b.getBoundingClientRect(),w=profileMenu.offsetWidth,h=profileMenu.offsetHeight;const below=r.bottom+6+h<=innerHeight;profileMenu.style.top=Math.max(6,below?r.bottom+6:r.top-h-6)+'px';profileMenu.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';profileMenu.querySelector('button').focus()}
-if(!personalAvailable)$('menuPersonal').remove();else $('menuPersonal').onclick=()=>go(PERSONAL);
+if(!personalAvailable){$('menuPersonal').remove();$('addTask').remove()}else $('menuPersonal').onclick=()=>go(PERSONAL);
 if(!context.admin_available)$('menuAdmin').remove();else $('menuAdmin').onclick=()=>location.assign('/admin');
 for(const b of profileButtons){b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.addEventListener('click',()=>{if(!profileMenu.hidden&&menuOpener===b)closeMenu(true);else openMenu(b)})}
 $('menuLogout').onclick=()=>{closeMenu(false);logoutDialog.showModal();$('logoutCancel').focus()};

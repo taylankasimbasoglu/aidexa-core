@@ -153,6 +153,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def family_withdraw(ident): return family_requests.withdraw(actor(),ident,body())
     # EXA-104: belge talebi; personel ister, IK karsilar.
     documents=DocumentRequests(store)
+    # EXA-109: Gorevler; her islem oturum sahibinin kendi gorevi veya verdigi gorev icindir.
+    from .tasks import Tasks
+    tasks=Tasks(store)
+    def task_list(): return tasks.listing(actor())
+    def task_people(): return tasks.people(actor())
+    def task_create(ident): return tasks.create(actor(),ident,body())
+    def task_act(ident): return tasks.act(actor(),ident,body())
     def document_mine(): return documents.mine(actor())
     def document_create(ident): return documents.create(actor(),ident,body())
     def document_cancel(ident): return documents.cancel(actor(),ident,body())
@@ -210,7 +217,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def admin_leave(sub): actor(True);return store.read_leave(subject(sub))
     def admin_requests(): actor(True);return {'items':leave.list()}
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
-    routes=[('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
+    routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
@@ -472,7 +479,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
     def self_ui(asset='self-leave.html'):
         actor()
-        if asset not in ('self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
+        if asset not in ('self-tasks.html','self-tasks.js','self-tasks.css','self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -518,6 +525,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
             render=home_ui if old=='/me/home-ui' else view
+            # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
+            if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render('management.html' if new=='/personel' and request.args.get('ekran')=='izin' else html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

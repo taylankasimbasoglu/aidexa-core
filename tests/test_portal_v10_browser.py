@@ -253,7 +253,7 @@ def main():
         assert fx.CATALOG[2]['title'] not in mod.inner_text('#nav') and 'MODÜLLER' not in mod.inner_text('#nav')
         # A-20: modul sekmesi iskeleti. Ust: Ana Sayfa, Benim Sayfam, Bildirimler; orta: modul uygulamalari; alt: Ayarlar (YONETIM yok: yonetici degil).
         tops = mod.eval_on_selector_all('#nav > *', 'bs=>bs.map(b=>b.textContent.trim())')
-        assert tops[:3] == ['Ana Sayfa', 'Benim Sayfam', 'Bildirimler'] and tops[3] == fx.CATALOG[0]['title'], tops  # EXA-96: Yenilikler sol menüden kalktı (üst çubuk simgesi)
+        assert tops[:4] == ['Ana Sayfa', 'Benim Sayfam', 'Görevler', 'Bildirimler'] and tops[4] == fx.CATALOG[0]['title'], tops  # EXA-96: Yenilikler sol menüden kalktı (üst çubuk simgesi)
         assert mod.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())') == ['Ayarlar']
         assert 'YÖNETİM' not in mod.inner_text('body') and 'Ayarlar ve Tanımlar' not in mod.inner_text('body')
         ys = lambda sel: mod.locator(sel).first.bounding_box()
@@ -318,7 +318,7 @@ def main():
                 assert 'YÖNETİM' not in pa.inner_text('body'), kw
             # Ayarlar ana menu orta katmaninda degil; ust katman: Ana Sayfa, Benim Sayfam, Bildirimler.
             assert pa.locator('#nav [data-action="settings"]').count() == 0, kw
-            assert pa.eval_on_selector_all('#nav > :nth-child(-n+%d)' % (4 if kw.get('personal', True) else 3), 'bs=>bs.map(b=>b.textContent.trim())') == ['Ana Sayfa'] + (['Benim Sayfam'] if kw.get('personal', True) else []) + ['Bildirimler'] + ['MODÜLLER'], kw
+            assert pa.eval_on_selector_all('#nav > :nth-child(-n+%d)' % (5 if kw.get('personal', True) else 3), 'bs=>bs.map(b=>b.textContent.trim())') == ['Ana Sayfa'] + (['Benim Sayfam', 'Görevler'] if kw.get('personal', True) else []) + ['Bildirimler'] + ['MODÜLLER'], kw
             # Konum: Ayarlar ve YONETIM, MODULLER ogelerinin altinda ve profil blogunun ustunde.
             lastgrp = pa.locator('#nav [data-group]').last.bounding_box()
             st, prof = pa.locator('#navBottom [data-action="settings"]').bounding_box(), pa.locator('.staff').bounding_box()

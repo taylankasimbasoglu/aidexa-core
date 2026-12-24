@@ -2,6 +2,7 @@
 from datetime import timedelta
 from .domain import *
 from .db import uuid
+from . import tasks
 
 CATEGORIES={'birthday':'Doğum günü','marriage':'Evlilik / nişan','graduation':'Mezuniyet','school':'Okula başlangıç','military':'Askerlik','return':'Askerlik dönüşü','support':'Geçmiş olsun','condolence':'Başsağlığı','other':'Diğer yaşam haberi'}
 REACTIONS={'congrats':'Tebrik ederim','support':'Geçmiş olsun','condolence':'Başınız sağ olsun'}
@@ -83,6 +84,7 @@ class Social:
             own_news=c.execute("SELECT id,status,version,created_at,approved_at FROM aidexa_people.life_news WHERE subject=%s AND status IN ('consent','published','rejected') ORDER BY created_at DESC LIMIT 100",(sub,)).fetchall()
             notices.extend({'key':'news:'+str(r['id'])+':'+str(r['version']),'text':{'consent':'Onayınızı bekleyen yaşam haberi','published':'Yaşam haberiniz yayımlandı','rejected':'Yaşam haberiniz yayımlanmadı'}[r['status']],'date':r['approved_at'] or r['created_at']} for r in own_news)
             notices.extend({'key':'reaction:'+hashlib.sha256((str(r['news_id'])+':'+r['sender']).encode()).hexdigest(),'text':REACTIONS[r['kind']],'date':r['created_at']} for r in reactions)
+            notices.extend(tasks.notices(c,sub))  # EXA-109
             read={r['item_key'] for r in c.execute('SELECT item_key FROM aidexa_people.social_read WHERE subject=%s',(sub,)).fetchall()}
             for n in notices:n['read']=n['key'] in read
             notices.sort(key=lambda n:n['date'],reverse=True)

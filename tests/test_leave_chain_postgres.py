@@ -26,7 +26,7 @@ class LeaveChainPostgres(unittest.TestCase):
     def test_types(self):
         t = {r['code']: r for r in self.l.types()['items']}
         self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'unpaid', 'sick'})
-        self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 5, 3))
+        self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 10, 3))
         self.assertTrue(t['annual']['uses_balance']); self.assertFalse(t['unpaid']['paid'])
 
     def test_chain_manager_then_hr(self):

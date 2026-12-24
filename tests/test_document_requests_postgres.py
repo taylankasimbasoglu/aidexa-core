@@ -12,7 +12,7 @@ class DocumentRequestsPostgres(unittest.TestCase):
         self.s = Store(os.environ['AIDEXA_PEOPLE_TEST_DSN']); self.d = DocumentRequests(self.s); self.unit = str(next(u for u in self.s.list_units() if u['active'])['id'])
     def person(self, typ='staff'):
         sub = 'test-' + uuid4().hex
-        self.s.put_person('test-admin', sub, dict(first='T', last='P', title='', unitId=self.unit, start='2020-01-01', type=typ, active=True, version=None)); return sub
+        self.s.put_person('test-admin', sub, dict(first='T', last='P', title='', unitId=self.unit if typ == 'staff' else None, start='2020-01-01' if typ == 'staff' else None, type=typ, active=True, version=None)); return sub
     def ask(self, sub, **kw):
         return self.d.create(sub, str(uuid4()), dict(dict(kind='employment', period=None, institution=None, reason='Vize başvurusu için'), **kw))
     def act(self, r, action, delivery=None, note=None, version=None):

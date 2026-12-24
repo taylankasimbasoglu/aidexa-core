@@ -1,7 +1,7 @@
 import unittest
 from datetime import date,timedelta
 from decimal import Decimal
-from aidexa_people.leave import request_values,decision_values,transition,available,check_start
+from aidexa_people.leave import request_values,decision_values,transition,available,check_start,check_yearly
 from aidexa_people.domain import today,Invalid,Conflict,Forbidden
 
 class LeaveTests(unittest.TestCase):
@@ -50,6 +50,9 @@ class LeaveTypeRules(unittest.TestCase):
         for t in (None,dict(self.marriage,active=False)):
             with self.assertRaises(Invalid): check_kind(t,a,a,Decimal(1))
     def test_free_length_type(self): check_kind(dict(self.marriage,fixed_days=None),date(2030,5,6),date(2030,5,20),Decimal(10))
+    def test_yearly_limit(self):
+        t={'yearly_days':10}; check_yearly(t,Decimal('6.5'),Decimal('3.5')); check_yearly({'yearly_days':None},Decimal(50),Decimal(5))
+        with self.assertRaisesRegex(Invalid,'kalan: 3,5 gün'): check_yearly(t,Decimal('6.5'),Decimal(4))
     def test_return_date(self):
         b=date(2030,5,8); check_return(b,None); check_return(b,date(2030,5,9))
         for r in (b,date(2030,5,7),b+timedelta(days=15)):

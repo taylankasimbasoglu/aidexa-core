@@ -1,6 +1,6 @@
 """EXA-105: izin türleri, amir onayı, vekil ve bildirim; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
 import os, unittest
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Invalid, Missing, today
@@ -25,7 +25,7 @@ class LeaveChainPostgres(unittest.TestCase):
 
     def test_types(self):
         t = {r['code']: r for r in self.l.types()['items']}
-        self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'unpaid', 'sick'})
+        self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'child_care', 'unpaid', 'sick'})
         self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 10, 3))
         self.assertTrue(t['annual']['uses_balance']); self.assertFalse(t['unpaid']['paid'])
 
@@ -60,6 +60,15 @@ class LeaveChainPostgres(unittest.TestCase):
         self.l.manager_decide(boss, r['id'], dict(version=1, action='approve'))
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=3, action='complete'))['status'], 'completed')
+
+    def test_child_care_yearly_limit(self):
+        emp = self.person(); a = date(today().year + 1, 3, 1)
+        def ask(day, days): return self.l.create(emp, str(uuid4()), dict(version=self.rev(emp), kind='child_care', start=(a + timedelta(days=day)).isoformat(), end=(a + timedelta(days=day + days - 1)).isoformat(), days=days))
+        ask(0, 6)
+        with self.assertRaises(Invalid): ask(20, 5)
+        ask(20, 4)
+        with self.assertRaises(Invalid): ask(40, 1)
+        a = date(a.year + 1, 3, 1); ask(0, 10)
 
     def test_manager_reject_and_no_manager(self):
         boss, emp = self.person(), self.person()

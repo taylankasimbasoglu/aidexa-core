@@ -38,4 +38,4 @@ class SocialPostgres(unittest.TestCase):
         rid=str(uuid4());social.recognition(actor,a,rid,dict(title='Synthetic recognition',message='Test'))
         self.assertTrue(any(str(n['id'])==rid for n in feed(a)['recognition']));self.assertFalse(any(str(n['id'])==rid for n in feed(b)['recognition']))
         social.revoke(actor,rid,dict(version=1));self.assertFalse(any(str(n['id'])==rid for n in feed(a)['recognition']))
-        store.put_prefs(a,dict(version=4,settings={'shareBirthday':False}));self.assertFalse(any(a in x['name'] for x in feed(b)['dates']))
+        store.put_prefs(a,dict(version=2,settings={'shareBirthday':False}));self.assertFalse(any(a in x['name'] for x in feed(b)['dates']))

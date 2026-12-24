@@ -32,7 +32,7 @@ def main():
         p.locator('#bs-tab-izin').wait_for()
 
         # 1) Personel: İzin sekmesi ve "İzin talep et" düğmesi (SVG) görünür; V8 Benim Sayfam sekmesinde aynen.
-        assert p.locator('#bsTabs').is_visible() and p.locator('#bsTabs [role=tab]').count() == 2
+        assert p.locator('#bsTabs').is_visible() and p.locator('#bsTabs [role=tab]').count() == 3
         act = p.locator('#bsAct button')
         assert act.count() == 1 and act.inner_text().strip() == 'İzin talep et' and act.locator('svg').count() == 1
         assert p.locator('section.dashboard').is_visible()

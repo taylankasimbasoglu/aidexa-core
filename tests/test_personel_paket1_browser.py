@@ -63,7 +63,7 @@ def main():
         assert writes[-1][1] == '/admin/people/yeni' and writes[-1][2]['version'] is None and writes[-1][2]['type'] == 'staff'; pg.close()
         pg = open_page(b, errors, writes); pg.goto(O + '/personel#karne=u1'); d = pg.locator('dialog')
         for name in ('Doğrudan amir ata', 'Deneyim ekle', 'Fotoğraf yükle / değiştir'): pg.get_by_role('button', name=name).click(); d.wait_for(); helped(pg); d.get_by_role('button', name='Vazgeç').click(); d.wait_for(state='hidden')
-        pg.locator('#menu').get_by_role('link', name='İzin ve aile kayıtları').click(); pg.get_by_role('heading', name='İzin ve aile kayıtları').wait_for(); pg.get_by_role('link', name='Personel ekranlarına dön').click(); pg.get_by_role('heading', name='Personel paneli').wait_for(); pg.close()
+        pg.locator('#menu').get_by_role('link', name='İzin, aile ve belge kayıtları').click(); pg.get_by_role('heading', name='İzin, aile ve belge kayıtları').wait_for(); pg.get_by_role('link', name='Personel ekranlarına dön').click(); pg.get_by_role('heading', name='Personel paneli').wait_for(); pg.close()
         pg = open_page(b, errors, writes, empty=True); pg.goto(O + '/personel#liste'); pg.get_by_text('Henüz personel kaydı yok. "Yeni personel" ile ilk kartı açın.').wait_for()
         pg.goto(O + '/personel#ayarlar'); pg.get_by_text('Henüz yetki tanımı yok. "Yeni yetki tanımı" ile ekleyin.').wait_for(); pg.close()
         pg = open_page(b, errors, writes, size=(390, 844))

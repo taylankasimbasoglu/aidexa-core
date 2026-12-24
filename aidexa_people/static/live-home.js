@@ -161,8 +161,8 @@ function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?
  card.append(list);p.replaceChildren(card)}
 async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave]);if(!force&&sig===leaveSig)return;leaveSig=sig;
  try{const r=await fetch('/panel/people-v1/me/leave-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)leaveItems=(await r.json()).items||[]}catch{}drawLeave()}
-function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);
- if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false)}else{setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
+function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);loadVehicle(staff);
+ if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false);registerHomeTab('belge','Belgelerim','lvCard');setHomeTabOn('belge',true);loadDocs(false)}else{setHomeTabOn('belge',false);docItems=[];docSig=null;docNotice='';setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
  if(staff&&s.development){registerHomeTab('egitim','Eğitim ve İSG','tabTraining');setHomeTabOn('egitim',true);loadLearning(false)}else{setHomeTabOn('egitim',false);learnItems=[];learnSig=null}}
 $('bsAct').append(leaveButton('İzin talep et','calendar','lvPrimary',leaveForm));
 // EXA-101 PR3 (A-109 "Eğitimlerim"; kullanıcı kararı 23.12.2026: "PR3 yalnız Eğitim; araç ayrı iş"): İK doğrulamalı eğitim kayıtları (/me/development/learning).
@@ -185,6 +185,36 @@ function drawLearning(){const p=homeTabPanel('egitim');if(!p)return;const card=e
  p.replaceChildren(card)}
 async function loadLearning(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.development]);if(!force&&sig===learnSig)return;learnSig=sig;
  try{const r=await fetch('/panel/people-v1/me/development/learning',{credentials:'same-origin',cache:'no-store'});if(r.ok)learnItems=(await r.json()).items||[]}catch{}drawLearning()}
+// EXA-104 (prototip "Belge taleplerim"): talep eden personel, karşılayan İK. Belge dosyası burada saklanmaz; teslim şeklini İK belirler.
+const docKinds={employment:['Çalışma belgesi','Kurumda çalıştığınızı gösteren resmî belge.','1 iş günü'],payslip:['Bordro pusulası','Seçeceğiniz kapanmış döneme ait bordro pusulası.','Aynı gün'],sgk:['SGK hizmet dökümü','Sigortalı hizmetlerinizi gösteren döküm.','2 iş günü'],salary:['Maaş yazısı','Banka veya kuruma verilecek ücret yazısı.','2 iş günü']};
+const docStates={received:['Talep alındı','lgWait'],preparing:['Hazırlanıyor','lgGo'],delivered:['Teslim edildi','lgOk'],rejected:['Reddedildi','lgOff'],cancelled:['İptal edildi','lgOff']},docDelivery={pdf:'Elektronik (PDF)',signed:'Islak imzalı',post:'Posta ile'};
+let docItems=[],docSig=null,docNotice='';
+const docMonth=p=>new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(p+'-01T00:00:00Z')),docDay=x=>new Intl.DateTimeFormat('tr-TR',{dateStyle:'medium',timeZone:'Europe/Istanbul'}).format(new Date(x));
+function docPeriods(){const [y,m]=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit'}).format(new Date()).split('-').map(Number);return Array.from({length:24},(_,i)=>{const d=new Date(Date.UTC(y,m-2-i,1)).toISOString().slice(0,7);return [d,docMonth(d)]})}
+function docName(r){return (docKinds[r.kind]||['Belge'])[0]+(r.period?' · '+docMonth(r.period):'')+(r.institution?' · '+r.institution:'')}
+async function cancelDoc(r){if(!await AidexaUI.confirm({title:'Belge talebi iptal edilsin mi?',message:docName(r),confirmText:'Talebi iptal et',danger:true}))return;if(await write('/me/document-requests/'+encodeURIComponent(r.id),'PATCH',{version:r.version})){docNotice='Belge talebi iptal edildi.';await loadDocs(true)}}
+function docForm(){const d=dialog('Belge talebi');put('dialogKicker','BENİM SAYFAM · BELGE');if(snapshot?.profile?.type!=='staff'){d.append(el('p','Personel bağlantısı gerekli.'));return}
+ const U=AidexaUI,f=el('form',null,'liveForm lvForm'),info=el('p','','muted');info.setAttribute('role','status');
+ const kind=U.field({label:'Belge',type:'select',required:true,options:[['','Seçiniz'],...Object.entries(docKinds).map(([k,v])=>[k,v[0]])],value:''}),period=U.field({label:'Bordro dönemi',type:'select',options:docPeriods(),hint:'Yalnız kapanmış dönemler listelenir.'}),inst=U.field({label:'Yazının verileceği kurum',type:'text',attrs:{maxlength:'160'},hint:'Örneğin banka veya kurum adı.'}),why=U.field({label:'Gerekçe',type:'textarea',required:true,attrs:{maxlength:'200',rows:'3'},hint:'En az 10, en fazla 200 karakter.'});
+ const sk=kind.querySelector('select'),sp=period.querySelector('select'),si=inst.querySelector('input'),sw=why.querySelector('textarea');
+ const sync=()=>{const k=docKinds[sk.value];info.textContent=k?k[1]+' Tahmini süre: '+k[2]+'. Teslim şeklini İK belirler.':'';period.hidden=sk.value!=='payslip';inst.hidden=sk.value!=='salary';si.required=!inst.hidden};sk.addEventListener('change',sync);sync();
+ f.append(el('p','Belgeyi seçip gerekçenizi yazın. Talebin durumunu Belgelerim sekmesinden izlersiniz.','muted'),kind,info,period,inst,why,U.button('send',{type:'submit',label:"Talebi İK'ya gönder"}));U.requiredNote(f);d.append(f);
+ U.bindForm(f,async()=>{const k=sk.value,reason=sw.value.trim(),institution=si.value.trim();
+  if(!docKinds[k]){U.fieldError(kind,'Belge türünü seçin.',{source:'client'});return}
+  if(k==='salary'&&institution.length<3){U.fieldError(inst,'Yazının verileceği kurumu yazın.',{source:'client'});return}
+  if(reason.length<10){U.fieldError(why,'Gerekçe en az 10 karakter olmalı.',{source:'client'});return}
+  const period_=k==='payslip'?sp.value:null;if(docItems.some(r=>(r.status==='received'||r.status==='preparing')&&r.kind===k&&(r.period||null)===period_&&(k!=='salary'||r.institution.toLocaleLowerCase('tr')===institution.toLocaleLowerCase('tr')))){U.fieldError(kind,'Aynı belge için açık bir talebiniz var; sonuçlanmasını bekleyin.',{source:'client'});return}
+  if(await write('/me/document-requests/'+crypto.randomUUID(),'PUT',{kind:k,period:period_,institution:k==='salary'?institution:null,reason})){docNotice='Belge talebiniz gönderildi; İK karşılayacak.';$('drawer').close();selectHomeTab('belge');await loadDocs(true)}})}
+function drawDocs(){const p=homeTabPanel('belge');if(!p)return;const card=el('article',null,'card lvCard');card.setAttribute('aria-label','Belge taleplerim');
+ const head=el('div',null,'lvHead'),t=el('div',null,'cardTitle'),tt=el('div');t.append(svgIcon('lvCard','tile lvTile'));tt.append(el('h3','Belge taleplerim'),el('p','Talepleri İK karşılar'));t.append(tt);head.append(t,leaveButton('Belge talep et','lvCard','lvPrimary',docForm));card.append(head);
+ const note=el('div',docNotice,'lvNotice');note.setAttribute('role','status');note.hidden=!docNotice;card.append(note);
+ if(!docItems.length)card.append(emptyNote('Belge talebiniz yok. Çalışma belgesi, bordro pusulası, SGK dökümü veya maaş yazısı isteyebilirsiniz.'));
+ for(const r of docItems){const st=docStates[r.status]||['Bilinmiyor','lgOff'],row=el('div',null,'lgRow'),main=el('div',null,'lgMain');main.append(el('b',docName(r)),el('span',docDay(r.created_at)+' · '+r.reason,'muted'));
+  const extra=[r.delivery?'Teslim şekli: '+(docDelivery[r.delivery]||r.delivery):'',r.note?'İK notu: '+r.note:''].filter(Boolean).join(' · ');if(extra)main.append(el('span',extra,'muted'));row.append(main,el('span',st[0],'lgTag '+st[1]));
+  if(r.status==='received'){const b=leaveButton('İptal et','lvNo','lvDanger',()=>cancelDoc(r));b.setAttribute('aria-label','İptal et: '+docName(r));row.append(b)}card.append(row)}
+ p.replaceChildren(card)}
+async function loadDocs(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision]);if(!force&&sig===docSig)return;docSig=sig;
+ try{const r=await fetch('/panel/people-v1/me/document-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)docItems=(await r.json()).items||[];else docSig=null}catch{docSig=null}drawDocs()}
 // EXA-110 (prototip Benim Sayfam "Amirim / Ekibim"): amir, mesleki amir, amir zinciri ve ekip; yalnız ad, unvan ve birim. Değişiklik İK ekranından yapılır.
 Object.assign(paths,{teamIco:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2.4.7 4 2.8 4 5.6"/>'});
 let teamSig=null,teamAll=false,teamData=null;
@@ -204,3 +234,14 @@ function drawTeam(){let c=$('teamCard');if(!teamData){c?.remove();return}
  cols.append(up,down);c.replaceChildren(t,cols)}
 async function loadTeam(staff){if(!staff){teamSig=null;teamData=null;teamAll=false;drawTeam();return}const sig=JSON.stringify([snapshot.revision,snapshot.orgRevision]);if(sig===teamSig)return;teamSig=sig;
  try{const r=await fetch('/panel/people-v1/me/team',{credentials:'same-origin',cache:'no-store'}),d=r.ok?await r.json():null;if(snapshot?.profile?.type!=='staff')return;if(d&&Array.isArray(d.team)&&Array.isArray(d.line)){teamData=d;drawTeam()}else if(!r.ok)teamSig=null}catch{teamSig=null}}
+// EXA-112 (prototip "Kurum aracı yetkim"): yalnız araç kullanan ya da yetkisi tanımlı personelde görünür. Psikoteknik sonucu gösterilmez.
+Object.assign(paths,{tabCar:'<path d="M3 16v-4l2-5h11l3 5h2v4h-2M9 16h6M5 16H3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'});
+let vehSig=null;const vehStates={aktif:['Aktif','lgOk'],suresi_yaklasiyor:['Süre yaklaşıyor','lgWait'],pasif:['Pasif','lgOff']},vehDocs={license:'Ehliyet',src:'SRC belgesi',psycho:'Psikoteknik'},vehDocStates={gecerli:['Geçerli','lgOk'],yaklasiyor:['Süre yaklaşıyor','lgWait'],pasif:['Geçersiz veya eksik','lgOff'],gerekmez:['Gerekli değil','lgOff']};
+function drawVehicle(d){registerHomeTab('arac','Kurum aracı','tabCar');setHomeTabOn('arac',true);const p=homeTabPanel('arac'),card=el('article',null,'card lvCard');card.setAttribute('aria-label','Kurum aracı yetkim');const head=el('div',null,'lvHead'),t=el('div',null,'cardTitle'),tt=el('div'),st=vehStates[d.status]||['Bilinmiyor','lgOff'];
+ t.append(svgIcon('tabCar','tile lvTile'));tt.append(el('h3','Kurum aracı yetkim'),el('p','Kayıtları İK tutar'));t.append(tt);head.append(t,el('span','Durum: '+st[0],'lgTag '+st[1]));card.append(head);
+ const bad=d.documents.filter(x=>x.state==='pasif').map(x=>vehDocs[x.kind]);card.append(el('p',d.manual?'İK açıklaması: '+d.reason:bad.length?'Eksik veya süresi dolmuş: '+bad.join(', ')+'. Belgenizi yenileyip İK’ya bildirin.':'Belgeleriniz geçerli.','muted'));
+ const extra={license:d.classes.join(', '),src:d.src.join(', '),psycho:''};
+ for(const x of d.documents){const s=vehDocStates[x.state]||['Bilinmiyor','lgOff'],row=el('div',null,'lgRow'),main=el('div',null,'lgMain');main.append(el('b',vehDocs[x.kind]+(extra[x.kind]?' · '+extra[x.kind]:'')),el('span',x.until?'Son tarih: '+fmt(x.until)+(x.daysLeft>=0?' · '+x.daysLeft+' gün kaldı':' · süresi doldu'):'Geçerli kayıt yok','muted'));row.append(main,el('span',s[0],'lgTag '+s[1]));card.append(row)}
+ p.replaceChildren(card)}
+async function loadVehicle(staff){if(!staff){vehSig=null;setHomeTabOn('arac',false);return}const sig=JSON.stringify([snapshot.revision,snapshot.orgRevision]);if(sig===vehSig)return;vehSig=sig;
+ try{const r=await fetch('/panel/people-v1/me/vehicle',{credentials:'same-origin',cache:'no-store'}),d=r.ok?await r.json():null;if(!d){vehSig=null;return}if(snapshot?.profile?.type!=='staff')return;if(d.applies===true&&Array.isArray(d.documents))drawVehicle(d);else setHomeTabOn('arac',false)}catch{vehSig=null}}

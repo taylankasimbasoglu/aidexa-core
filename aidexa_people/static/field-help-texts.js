@@ -406,6 +406,17 @@ H['personnel-assign']={
  ends:T('Son geçerli gün. Boş bırakırsanız süresizdir.',null,false),
  reason:T('Atamanın nedeni. En fazla 300 karakter.','Görevlendirme',true)
 };
+H['personnel-vehicle']={
+ needLicense:T('Yetki hesabında ehliyet aranır. İşareti kaldırırsanız ehliyet durumu etkilemez.',null,false),
+ licenseUntil:T('Ehliyetin son geçerli günü. Ehliyet sınıfı girildiyse zorunludur.',null,false),
+ needSrc:T('Yetki hesabında SRC belgesi aranır.',null,false),
+ needPsycho:T('Yetki hesabında psikoteknik belgesi aranır.',null,false),
+ psychoDate:T('Psikoteknik testin yapıldığı gün.',null,false),
+ psychoUntil:T('Psikoteknik belgesinin son geçerli günü.',null,false),
+ psychoResult:T('Belgede yazan sonuç. Personelin kendi sayfasında gösterilmez.',null,false),
+ manual:T('Normalde durum belgelerden hesaplanır. Elle seçerseniz hesap yerine sizin seçiminiz geçerli olur.',null,false),
+ reason:T('Elle değişikliğin nedeni. Personel bu açıklamayı görür.','Geçici görevlendirme',false)
+};
 
 window.AIDEXA_FIELD_HELP=H;
 })();

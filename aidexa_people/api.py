@@ -45,6 +45,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .training_sessions import TrainingSessions
     sessions=TrainingSessions(store)
     from .family_requests import FamilyRequests
+    from .document_requests import DocumentRequests
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
     from .social import Social
@@ -63,6 +64,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     feedback=Feedback(store)
     from .personnel import Personnel, PHOTO_ENCODED
     personnel=Personnel(store)
+    from .vehicle import Vehicle
+    vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
     from .calendar_notifications import CalendarNotifications
@@ -148,6 +151,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def family_put(ident): return family_requests.propose(actor(),ident,body())
     def family_delete(ident): return family_requests.propose_delete(actor(),ident,body())
     def family_withdraw(ident): return family_requests.withdraw(actor(),ident,body())
+    # EXA-104: belge talebi; personel ister, IK karsilar.
+    documents=DocumentRequests(store)
+    def document_mine(): return documents.mine(actor())
+    def document_create(ident): return documents.create(actor(),ident,body())
+    def document_cancel(ident): return documents.cancel(actor(),ident,body())
+    def document_queue(): actor(True);return documents.queue()
+    def document_decide(ident): a=actor(True);return documents.decide(a,ident,body())
     def admin_family_requests(): actor(True);return family_requests.pending()
     def admin_family_decide(ident): a=actor(True);return family_requests.decide(a,ident,body())
     def admin_family_put(sub,ident): a=actor(True); return store.put_family_hr(a,subject(sub),ident,body())
@@ -200,7 +210,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def admin_leave(sub): actor(True);return store.read_leave(subject(sub))
     def admin_requests(): actor(True);return {'items':leave.list()}
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
-    routes=[('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
+    routes=[('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
@@ -215,6 +225,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hr_experience_put(sub,ident): return personnel.put_experience(actor(True),subject(sub),ident,body())
     def hr_experience_delete(sub,ident): return personnel.delete_experience(actor(True),subject(sub),ident,body())
     def my_team(): return personnel.my_team(actor())
+    # EXA-112: kurum araci yetkisi; IK girer, personel yalniz kendi durumunu gorur.
+    def my_vehicle(): return vehicle.mine(actor())
+    def hr_vehicle(sub): actor(True);return vehicle.card(subject(sub))
+    def hr_vehicle_put(sub): return vehicle.put(actor(True),subject(sub),body())
     def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
     def duty_list(): actor(True);return duties.listing()
     def duty_put(code): return duties.put(actor(True),code,body())
@@ -222,7 +236,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def duty_end(ident): return duties.end(actor(True),ident,body())
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
-                           ('GET','/me/team',my_team),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
+                           ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def hr_photo_get(sub):

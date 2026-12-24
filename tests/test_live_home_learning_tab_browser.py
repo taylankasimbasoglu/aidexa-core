@@ -26,7 +26,7 @@ def main():
         p.locator('#bs-tab-egitim').wait_for()
 
         # 1) Sekmeler: Benim Sayfam, İzin, Eğitim ve İSG; Zimmet ve KKD yok (EXA-112 / EXA-106).
-        assert p.locator('#bsTabs [role=tab]').all_inner_texts() == ['Benim Sayfam', 'İzin', 'Eğitim ve İSG']
+        assert p.locator('#bsTabs [role=tab]').all_inner_texts() == ['Benim Sayfam', 'İzin', 'Belgelerim', 'Eğitim ve İSG']
         assert p.locator('#bs-tab-zimmet').count() == 0
 
         # 2) Eğitimlerim: planlanan/devam eden ve tamamlanan ayrımı, durum etiketleri, sertifika numarası ve geçerlilik.

@@ -204,49 +204,92 @@ def main():
         assert not errors, errors
         p.close()
 
-        # 3d) A-18: her ana modul kendi adli sekmesinde; ayni modul tekrar secilince ayni sekme.
+        # 3d) A-18 (25.12.2026): menu tiklamasi ayni sekmede kalir; menu, acik modul ve alt menu yerinde kalir.
+        # Ana modul yalniz satirindaki "Yeni sekmede ac" simgesiyle kendi adli sekmesinde acilir; ayni modul tekrar secilince ayni sekme.
         p, errors, _ = run(b, ctx, '/panel')
         assert p.evaluate('window.name') == 'aidexa-calisma'
         p.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
         p.reload(); p.wait_for_selector('#nav .navbutton')
         a0 = fx.CATALOG[0]['apps'][0]
-        # KAR-031: genis menude akordeon ogesi de modulun adli sekmesini kullanir.
+        gpath = lambda g: '/' + (g.get('path') or g['id'])
+        g0path = gpath(fx.CATALOG[0])
+        # Genis menu: ok alt menuyu acar, alt menu ogesi ayni sekmede acilir; yeni pencere yok.
         p.click(f'[data-group="{g0}"] .chev')
         p.click('#nav .navsub .fly-app >> nth=0')
-        assert p.evaluate('window.__opens') == [['/' + a0['id'], 'aidexa-mod-' + g0]], p.evaluate('window.__opens')
-        p.evaluate('window.__opens.length=0')
-        p.click('#toggle')  # A-16 flyout daraltilmis menude
+        p.wait_for_url(fx.BASE + '/' + a0['id']); p.wait_for_selector('#nav .navbutton')
+        assert p.evaluate('window.__opens') == [] and p.evaluate('window.name') == 'aidexa-calisma'
+        # Varilan sayfada tam menu durur; acik modul ve secili alt menu yerinde.
+        assert p.locator('#nav [data-group]').count() == 3 and 'MODÜLLER' in p.inner_text('#nav')
+        assert p.locator('#nav .navsub').count() == 1 and p.get_attribute(f'[data-group="{g0}"]', 'aria-expanded') == 'true'
+        assert p.locator('#nav .navsub .fly-row.selected .fly-app').get_attribute('href') == '/' + a0['id']
+        assert p.locator('#nav .navsub .fly-section').count() == len(a0['workspace']['sections'])
+        # Modul adina basinca sayfa degismez: alt menusu yerinde acilir, tekrar basinca kapanir (A-18, 25.12.2026).
+        here = p.url
+        p.click(f'[data-group="{g1}"] .navtext')
+        assert p.url == here and p.evaluate('window.__opens') == [] and p.get_attribute(f'[data-group="{g1}"]', 'aria-expanded') == 'true'
+        assert p.locator(f'[data-group="{g1}"]').evaluate("b=>b.closest('.grouprow').nextElementSibling.classList.contains('navsub')")
+        p.click(f'[data-group="{g1}"] .navtext')
+        assert p.url == here and p.get_attribute(f'[data-group="{g1}"]', 'aria-expanded') == 'false'
+        # Panodaki modul kartlari da ayni sekmede acilir.
+        p.goto(fx.BASE + '/panel'); p.wait_for_selector('#nav .navbutton')
+        tile = p.locator(f'.apptile[data-mod="{g0}"]').first
+        href = tile.get_attribute('href'); assert href.startswith('/')
+        tile.click(); p.wait_for_url(fx.BASE + href); assert p.evaluate('window.__opens') == []
+        # Yeni sekme simgesi: her ana modul satirinda, okun solunda; yalniz o modulu kendi adli sekmesinde acar.
+        p.goto(fx.BASE + '/panel'); p.wait_for_selector('#nav .navbutton')
+        tabs = p.locator('#nav .grouprow > a[data-newtab-mod]')
+        assert tabs.count() == 3 and p.locator('#nav .grouprow > a[data-newtab-mod] svg').count() == 3
+        t0 = p.locator(f'#nav a[data-newtab-mod="{g0}"]')
+        assert t0.get_attribute('href') == g0path and t0.get_attribute('target') == 'aidexa-mod-' + g0
+        assert t0.get_attribute('aria-label') == fx.CATALOG[0]['title'] + ' – yeni sekmede aç'
+        tb, cb = t0.bounding_box(), p.locator(f'[data-group="{g0}"] .chev').bounding_box()
+        assert t0.is_visible() and tb['x'] + tb['width'] <= cb['x'] and abs((tb['y'] + tb['height'] / 2) - (cb['y'] + cb['height'] / 2)) < 3, (tb, cb)
+        t0.click()
+        assert p.evaluate('window.__opens') == [[g0path, 'aidexa-mod-' + g0]] and p.url == fx.BASE + '/panel'
+        assert p.locator('#nav .navsub').count() == 0  # simge alt menuyu acmaz
+        # Daraltilmis menude simge gizli; A-16 flyout ogesi de ayni sekmede acilir.
+        p.click('#toggle')
+        assert not t0.is_visible()
         p.hover(f'[data-group="{g0}"]')
         assert p.locator('#nav .subnav').count() == 0
         assert p.locator('#moduleFlyout .fly-app').count() == 2 and p.get_attribute('#moduleFlyout .fly-app >> nth=0', 'href') == '/' + a0['id']
         p.click('#moduleFlyout .fly-app >> nth=0')
-        assert p.evaluate('window.__opens') == [['/' + a0['id'], 'aidexa-mod-' + g0]], p.evaluate('window.__opens')
-        assert not p.locator('#moduleFlyout').is_visible()
+        p.wait_for_url(fx.BASE + '/' + a0['id']); p.wait_for_selector('#nav .navbutton')
+        assert p.evaluate('window.__opens') == [] and p.locator('#nav [data-group]').count() == 3
+        # A-16 ek: daraltilmis menude alt menusuz ogenin uzerine gelince adi yazili yan panel; tiklaninca oge calisir.
+        if 'collapsed' not in p.get_attribute('#shell', 'class'):
+            p.click('#toggle')
+        p.hover('#nav [data-action="Bildirimler"]')
+        assert p.locator('#navTip').is_visible() and p.inner_text('#navTip') == 'Bildirimler'
+        nb, tp = p.locator('#nav [data-action="Bildirimler"]').bounding_box(), p.locator('#navTip').bounding_box()
+        assert tp['x'] >= p.locator('.sidebar').bounding_box()['x'] + p.locator('.sidebar').bounding_box()['width'] and abs((tp['y'] + tp['height'] / 2) - (nb['y'] + nb['height'] / 2)) < 3, (nb, tp)
         p.hover(f'[data-group="{g0}"]')
-        p.click('#moduleFlyout .fly-title')
-        assert p.evaluate('window.__opens')[-1] == ['/' + fx.CATALOG[0]['path'], 'aidexa-mod-' + g0]
-        p.hover(f'[data-group="{g1}"]')
-        p.click('#moduleFlyout .fly-app >> nth=0')
-        assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g1 and len(p.evaluate('window.__opens')) == 3
-        # Panodaki modul kartlari da ayni adli sekmeyi kullanir; orta tus/Ctrl+tikla normal baglanti olarak kalir.
-        tile = p.locator(f'.apptile[data-mod="{g0}"]').first
-        assert tile.get_attribute('href').startswith('/')
-        tile.click()
-        assert p.evaluate('window.__opens')[-1][1] == 'aidexa-mod-' + g0 and len(p.evaluate('window.__opens')) == 4
+        assert not p.locator('#navTip').is_visible() and p.locator('#moduleFlyout').is_visible()  # tek panel acik
+        p.hover('#nav [data-action="Bildirimler"]'); p.click('#navTip .nav-tip-item')
+        p.wait_for_selector('#detailModal.show'); assert p.inner_text('#modalTitle') == 'Bildirimler' and not p.locator('#navTip').is_visible()
+        p.wait_for_timeout(600); p.keyboard.press('Escape'); p.wait_for_selector('#detailModal', state='hidden')
+        p.hover('#navBottom [data-action="settings"]')
+        assert p.locator('#navTip').is_visible() and p.inner_text('#navTip') == 'Ayarlar'
+        p.mouse.move(900, 600); p.wait_for_timeout(250)
+        assert not p.locator('#navTip').is_visible()
+        p.click('#toggle')  # genis menu: yan panel yok
+        p.hover('#nav [data-action="Bildirimler"]'); p.wait_for_timeout(100)
+        assert not p.locator('#navTip').is_visible()
         assert not errors, errors
         p.close()
 
-        # Gercek yeni sekme: adli pencere yeniden kullanilir, ikinci sekme acilmaz; modul sekmesinde yalniz o modulun uygulamalari.
+        # Gercek yeni sekme: simge adli pencereyi acar ve yeniden kullanir; modul sekmesinde yalniz o modulun uygulamalari.
         bc = b.new_context(viewport={'width': 1600, 'height': 1000})
         bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
         main = bc.new_page(); main.goto(fx.BASE + '/panel'); main.wait_for_selector('#nav .navbutton')
-        main.click('#toggle')  # KAR-031: A-16 flyout daraltilmis menude
-        main.hover(f'[data-group="{g0}"]')
         with bc.expect_page() as pi:
-            main.click('#moduleFlyout .fly-app >> nth=0')
+            main.click(f'#nav a[data-newtab-mod="{g0}"]')
         mod = pi.value; mod.wait_for_selector('#nav .navbutton')
         assert mod.evaluate('window.name') == 'aidexa-mod-' + g0 and len(bc.pages) == 2
-        assert mod.url == fx.BASE + '/' + a0['id'], mod.url
+        assert mod.url == fx.BASE + g0path, mod.url
+        mod.click(f'#nav .modapp[data-go="/{a0["id"]}"]')  # modul sekmesinde uygulama ayni (modul) sekmede
+        mod.wait_for_url(fx.BASE + '/' + a0['id']); mod.wait_for_selector('#nav .navbutton')
+        assert mod.evaluate('window.name') == 'aidexa-mod-' + g0 and len(bc.pages) == 2
         listed = mod.eval_on_selector_all('#nav .modapp', 'bs=>bs.map(b=>b.title)')
         assert listed == [a['title'] for a in fx.CATALOG[0]['apps'] if a['slug'] in grants], listed
         assert mod.locator('#nav [data-group]').count() == 0 and mod.locator('#nav .subnav .appbutton').count() == len(a0['workspace']['sections'])
@@ -259,9 +302,9 @@ def main():
         ys = lambda sel: mod.locator(sel).first.bounding_box()
         assert ys('#navBottom [data-action="settings"]')['y'] > mod.locator('#nav .modapp').last.bounding_box()['y'] + 20
         assert ys('#nav [data-action="Bildirimler"]')['y'] < mod.locator('#nav .modapp').first.bounding_box()['y']
-        main.bring_to_front(); main.hover(f'[data-group="{g0}"]')
-        main.click('#moduleFlyout .fly-title')
-        mod.wait_for_url(fx.BASE + '/' + fx.CATALOG[0]['path'])
+        # Ayni modulun simgesi tekrar secilince acik modul sekmesi yeniden kullanilir; ikinci sekme acilmaz.
+        main.bring_to_front(); main.click(f'#nav a[data-newtab-mod="{g0}"]')
+        mod.wait_for_url(fx.BASE + g0path)
         assert len(bc.pages) == 2, len(bc.pages)
         # Modul sekmesinden Ana Sayfa: Calisma Sayfam sekmesi yeniden kullanilir.
         # A-18 inceltme: Ana Sayfa acik ana sekmeye GECER; yeni sekme acilmaz, ana sekme yeniden yuklenmez (isaret degiskeni korunur).
@@ -288,10 +331,10 @@ def main():
         assert newmain.evaluate('window.name') == 'aidexa-calisma' and len(bc.pages) == 2
         main = newmain
         bc.unroute(fx.BASE + '/**'); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
-        # Ikinci modul ikinci sekmede acilir.
-        main.bring_to_front(); main.hover(f'[data-group="{g1}"]')
+        # Ikinci modulun simgesi ikinci modul sekmesini acar.
+        main.bring_to_front()
         with bc.expect_page() as pi2:
-            main.click('#moduleFlyout .fly-app >> nth=0')
+            main.click(f'#nav a[data-newtab-mod="{g1}"]')
         assert pi2.value.evaluate('window.name') == 'aidexa-mod-' + g1 and len(bc.pages) == 3
         bc.close()
 
@@ -319,13 +362,32 @@ def main():
             # Ayarlar ana menu orta katmaninda degil; ust katman: Ana Sayfa, Benim Sayfam, Bildirimler.
             assert pa.locator('#nav [data-action="settings"]').count() == 0, kw
             assert pa.eval_on_selector_all('#nav > :nth-child(-n+%d)' % (4 if kw.get('personal', True) else 3), 'bs=>bs.map(b=>b.textContent.trim())') == ['Ana Sayfa'] + (['Benim Sayfam'] if kw.get('personal', True) else []) + ['Bildirimler'] + ['MODÜLLER'], kw
-            # Konum: Ayarlar ve YONETIM, MODULLER ogelerinin altinda ve profil blogunun ustunde.
+            # Konum: Ayarlar ve YONETIM, MODULLER ogelerinin altinda; A-20 ek (25.12.2026): sol alttaki profil karti kaldirildi, profil yalniz sag ustte.
+            assert pa.locator('.sidebar .staff, #sideName, #sideAvatar').count() == 0 and pa.locator('#profileBtn').is_visible(), kw
             lastgrp = pa.locator('#nav [data-group]').last.bounding_box()
-            st, prof = pa.locator('#navBottom [data-action="settings"]').bounding_box(), pa.locator('.staff').bounding_box()
-            assert st['y'] > lastgrp['y'] + lastgrp['height'] and st['y'] + st['height'] <= prof['y'], (kw, st, lastgrp, prof)
+            side = pa.locator('.sidebar').bounding_box()
+            st = pa.locator('#navBottom [data-action="settings"]').bounding_box()
+            assert st['y'] > lastgrp['y'] + lastgrp['height'] and st['y'] + st['height'] <= side['y'] + side['height'], (kw, st, lastgrp, side)
+            if expect_users:
+                # A-20 ek: YONETIM basligi ac/kapa dugmesi; ilk acilista kapali, Ayarlar gorunur kalir; secim hatirlanir.
+                tg = pa.locator('#navBottom [data-admin-toggle]')
+                assert tg.inner_text().strip() == 'YÖNETİM' and tg.get_attribute('aria-expanded') == 'false' and tg.locator('svg').count() == 1, kw
+                assert pa.locator('#navBottom [data-admin-item]:visible').count() == 0 and pa.locator('#navBottom [data-action="settings"]').is_visible(), kw
+                tg.click()
+                assert tg.get_attribute('aria-expanded') == 'true' and pa.locator('#navBottom [data-admin-item]:visible').count() == pa.locator('#navBottom [data-admin-item]').count() > 0, kw
+                pa.reload(); pa.wait_for_selector('#navBottom [data-action="settings"]')
+                assert pa.get_attribute('#navBottom [data-admin-toggle]', 'aria-expanded') == 'true', kw
+                st = pa.locator('#navBottom [data-action="settings"]').bounding_box()
             if expect_users:
                 yl, yb = pa.locator('#navBottom .navlabel').bounding_box(), pa.locator('#navBottom [data-go="/admin"]').bounding_box()
-                assert yl['y'] > lastgrp['y'] and yb['y'] > yl['y'] and st['y'] > yb['y'] and yb['y'] + yb['height'] <= prof['y'], (yl, yb, st, prof)
+                assert yl['y'] > lastgrp['y'] and yb['y'] > yl['y'] and st['y'] > yb['y'], (yl, yb, st)
+            if expect_users:
+                pa.click('#navBottom [data-admin-toggle]')
+                assert pa.locator('#navBottom [data-admin-item]:visible').count() == 0, kw
+                pa.click('#toggle')  # daraltilmis menude YONETIM ogeleri simge olarak kalir (A-16 yan panel)
+                assert pa.locator('#navBottom [data-admin-item]:visible').count() == pa.locator('#navBottom [data-admin-item]').count(), kw
+                pa.click('#toggle')
+                pa.click('#navBottom [data-admin-toggle]')  # sonraki adimlar icin acik birak
             if expect_people:
                 # Personel ve Organizasyon MODULLER'in ILK ogesi; diger moduller gibi hover flyout'u acar ve tum ekranlari listeler.
                 assert pa.locator('#nav [data-group]').first.get_attribute('data-group') == 'personel'
@@ -350,15 +412,20 @@ def main():
                 pa.hover('[data-group="personel"]')
                 pa.hover('#navBottom [data-action="settings"]')
                 assert not pa.locator('#moduleFlyout').is_visible()
-                # A-18: kendi adli sekmesi; flyout ogesi ve modul basligi 'aidexa-mod-personel' penceresinde acilir.
+                # A-18 (25.12.2026): flyout ogesi ve modul basligi ayni sekmede acilir; yeni pencere yok.
                 pa.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
                 pa.reload(); pa.wait_for_selector('#nav .navbutton')
                 pa.hover('[data-group="personel"]')
-                pa.click('#moduleFlyout [data-fly-url] >> nth=1')
-                assert pa.evaluate('window.__opens') == [[PEOPLE_URLS[1], 'aidexa-mod-personel']], pa.evaluate('window.__opens')
+                assert pa.evaluate('window.__opens') == []
+                with pa.expect_request(lambda r: r.url == fx.BASE + PEOPLE_URLS[1] and r.is_navigation_request() and r.frame == pa.main_frame):
+                    pa.click('#moduleFlyout [data-fly-url] >> nth=1')
+                pa.goto(fx.BASE + '/panel'); pa.wait_for_selector('#nav .navbutton')
+                assert pa.evaluate('window.__opens') == []
                 pa.hover('[data-group="personel"]')
-                pa.click('#moduleFlyout .fly-title')
-                assert pa.evaluate('window.__opens')[-1] == ['/kaynak-yonetimi', 'aidexa-mod-personel']
+                with pa.expect_request(lambda r: r.url == fx.BASE + '/kaynak-yonetimi' and r.is_navigation_request() and r.frame == pa.main_frame):
+                    pa.click('#moduleFlyout .fly-title')
+                pa.goto(fx.BASE + '/panel'); pa.wait_for_selector('#nav .navbutton')
+                assert pa.evaluate('window.__opens') == []
             else:
                 assert pa.locator('#nav [data-group="personel"]').count() == 0 and 'Personel ve Organizasyon' not in pa.inner_text('#nav'), kw
             assert not errs, errs
@@ -432,11 +499,12 @@ def main():
 
         # 6) Profil menusu ve cikis onay penceresi (A-11).
         p, errors, posts = run(b, ctx, '/panel')
-        # KAR-033 (EXA-103): iki profil dugmesinde bas harf korunur ve sagda tek asagi ok SVG (aria-hidden) vardir.
-        for sel in ('#profileBtn', '.staff'):
-            assert p.locator(sel + ' .avatar').count() == 1
-            assert p.locator(sel + ' > .profilechev svg[aria-hidden=true]').count() == 1, sel
-        assert p.locator('#profileBtn .profilechev').is_visible() and p.locator('.staff .profilechev').is_visible()
+        # KAR-033 (EXA-103): profil dugmesinde bas harf korunur ve sagda tek asagi ok SVG (aria-hidden) vardir.
+        # A-20 ek (25.12.2026): sol alttaki profil karti kaldirildi; profil yalniz sag ustte, tek dugme.
+        assert p.locator('[data-profile]').count() == 1 and p.locator('.staff').count() == 0
+        assert p.locator('#profileBtn .avatar').count() == 1
+        assert p.locator('#profileBtn > .profilechev svg[aria-hidden=true]').count() == 1
+        assert p.locator('#profileBtn .profilechev').is_visible()
         assert p.get_attribute('#profileBtn', 'aria-haspopup') == 'menu'
         p.click('#profileBtn')
         assert p.locator('#profileMenu').is_visible()
@@ -448,7 +516,7 @@ def main():
         assert p.evaluate("document.activeElement.id") == 'logoutCancel' and posts == []
         p.click('#logoutCancel')
         assert p.evaluate("document.getElementById('logoutDialog').open") is False and posts == []
-        p.click('.staff')
+        p.click('#profileBtn')
         p.click('#menuLogout')
         p.keyboard.press('Escape')
         assert p.evaluate("document.getElementById('logoutDialog').open") is False and posts == []

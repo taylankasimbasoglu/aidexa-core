@@ -13,7 +13,22 @@ def main():
     ctx = fx.make_context([a['slug'] for a in APPS])
     with sync_playwright() as pw:
         b = pw.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
+        # A-18 (25.12.2026): ana sekmede menu tiklamasi ayni sekmede kalir ve tam menu durur; acik modul ve secili alt menu yerinde.
+        mc = b.new_context(viewport={'width': 1440, 'height': 900}); mc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
+        m = mc.new_page(); merr = []; m.on('pageerror', lambda e: merr.append(str(e)))
+        multi = next(g for g in fx.CATALOG if not g.get('single') and len(g['apps']) > 1); app = multi['apps'][0]; secs = app['workspace']['sections']
+        m.goto(fx.BASE + '/%s/%s' % (app['id'], secs[1]['path'])); m.wait_for_selector('#nav .navsub .fly-section')
+        assert m.evaluate('window.name') == 'aidexa-calisma' and 'MODÜLLER' in m.inner_text('#nav')
+        assert m.get_attribute(f'[data-group="{multi["id"]}"]', 'aria-expanded') == 'true'
+        assert m.locator('#nav .navsub .fly-row.selected .fly-app').get_attribute('href') == '/' + app['id']
+        assert m.locator('#nav .navsub .fly-section.selected').inner_text() == secs[1]['title']
+        m.locator('#nav .navsub .fly-section').nth(0).click()
+        m.wait_for_function('u=>location.pathname===u', arg='/%s/%s' % (app['id'], secs[0]['path'])); m.wait_for_selector('#nav .navsub .fly-section.selected')
+        assert len(mc.pages) == 1 and m.locator('#nav .navsub .fly-section.selected').inner_text() == secs[0]['title'] and not merr, merr
+        mc.close()
+        # Asagidaki denetimler modul sekmesindedir ("Yeni sekmede ac" simgesiyle acilan adli pencere): sol menude yalniz o modul.
         bc = b.new_context(viewport={'width': 1440, 'height': 900}); bc.route(fx.BASE + '/**', fx.make_handler(ctx, [], None))
+        bc.add_init_script("if(!window.name)window.name='aidexa-mod-test'")
         p = bc.new_page(); errors = []; p.on('pageerror', lambda e: errors.append(str(e)))
 
         def shows(app, i, path):

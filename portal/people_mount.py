@@ -2,7 +2,6 @@
 Without the DSN nothing is imported or registered and the portal behaves as before.
 The DSN is never logged, printed or placed in an exception message."""
 import os
-from page_paths import HOME as LANDING
 
 
 def make_subject_exists(directory):
@@ -41,5 +40,5 @@ def mount_people(app,environ,*,directory=None):
     except Exception:
         CATALOG=None
     register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory),catalog=CATALOG)
-    app.config['POST_LOGIN_LANDING']=LANDING
+    # A-14 (25.12.2026): giris sonrasi ve kok adres herkes icin /panel (Calisma Sayfam); Benim Sayfam sol menuden acilir.
     return True

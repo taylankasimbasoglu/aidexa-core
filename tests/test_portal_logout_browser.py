@@ -45,8 +45,9 @@ def main():
         p.keyboard.press('Escape')
         assert is_open() is False and p.url == fx.BASE + '/panel' and posts == []
 
-        # 4) Soldaki profil karti ayni menuyu acar.
-        p.click('.staff')
+        # 4) A-20 ek (25.12.2026): soldaki profil karti kaldirildi; profil menusu yalniz sag ustteki dugmeden acilir.
+        assert p.locator('.staff').count() == 0 and p.locator('[data-profile]').count() == 1
+        p.click('#profileBtn')
         assert p.locator('#profileMenu').is_visible()
         p.click('#menuLogout')
         assert p.evaluate("document.activeElement.id") == 'logoutCancel'

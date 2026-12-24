@@ -75,3 +75,14 @@ a.navbutton{text-decoration:none}
 .navsub .fly-sections{border-left-color:#e0e0e0}
 /* KAR-033 (23.12.2026, EXA-103): profil düğmelerinde baş harf korunur, sağda aşağı ok SVG; daraltılmış menüde .chev kuralıyla gizlenir. */
 .profilechev{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#5e6b7d}.profilechev svg{width:16px;height:16px}
+/* A-18 (25.12.2026): ana modul satirinda "Yeni sekmede ac" simgesi; okun solunda, yalniz genis menude. */
+.grouprow{position:relative}.grouprow>.groupbutton .navtext,.grouprow>.navbutton .navtext{padding-right:30px}.grouprow>.grouptab{position:absolute;top:50%;right:34px;transform:translateY(-50%);margin:0;color:#7b8794}.grouprow.hrrow>.grouptab{right:6px}.grouprow>.grouptab:hover{background:#e7eef7;color:#315f97}
+.collapsed .grouptab{display:none}@media(max-width:760px){.shell:not(.mobileExpanded) .grouptab{display:none}}
+/* A-20 ek (25.12.2026): YONETIM basligi ac/kapa; kapaliyken ogeler gizli, daraltilmis menude simgeler kalir. */
+.admin-toggle{display:flex;align-items:center;width:100%;border:0;background:transparent;text-align:left;border-radius:4px}.admin-toggle:hover{background:#ebebeb}.admin-chev{display:inline-flex;margin-left:auto;color:#5b6b7d}.admin-chev svg{width:16px;height:16px}
+.admin-toggle[aria-expanded="false"] .admin-chev svg{transform:rotate(-90deg)}#navBottom.admin-closed [data-admin-item]{display:none}.collapsed #navBottom.admin-closed [data-admin-item]{display:flex}
+@media(max-width:760px){.shell:not(.mobileExpanded) #navBottom.admin-closed [data-admin-item]{display:flex}}
+/* A-16 ek (25.12.2026): daraltilmis menude alt menusuz ogelerin adi yazili yan panel. */
+.nav-tip{position:fixed;width:auto;min-width:0;padding:4px}.nav-tip-item{display:block;width:100%;border:0;background:transparent;text-align:left;white-space:nowrap;padding:8px 12px;border-radius:4px;color:#243348;font-weight:600}.nav-tip-item:hover{background:#ebebeb}
+/* A-18: simge ipucu (yazi boyutu .muted sinifindan, KAR-020 tablosunda yeni bildirim yok). */
+.grouptab-tip{position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;max-width:190px;text-align:left;white-space:normal;background:#243348;color:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 4px 12px #23354b33;pointer-events:none;opacity:0;visibility:hidden;z-index:20}.grouptab:hover .grouptab-tip,.grouptab:focus-visible .grouptab-tip{opacity:1;visibility:visible}

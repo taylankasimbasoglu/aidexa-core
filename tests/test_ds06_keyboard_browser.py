@@ -42,20 +42,14 @@ def run():
             record('odak-halkasi', 'PASS' if ok else 'FAIL', f'outline={ring[0]} shadow={ring[1][:40]}')
 
             # 2) Enter ile flyout açılır (aria-expanded true), ok aşağı ile flyout içine odak gider.
-            # EXA-61 karar cd52fe0f: Enter ana modul sayfasini acar (yeni sekme); flyout ok tusu ile acilir.
-            shown = set(page.eval_on_selector_all('.groupbutton[data-group]', 'bs=>bs.map(b=>b.dataset.group)'))
-            first = min((g for g in fx.CATALOG if g['id'] in shown), key=lambda g: g['order'])  # EXA-118: menudeki ilk modul
-            want = '/' + first['path']
-            with page.context.expect_page() as popup_info:
-                page.keyboard.press('Enter')
-            popup = popup_info.value
-            try:
-                popup.wait_for_url('**' + want, timeout=3000)
-                popup_ok = True
-            except Exception:
-                popup_ok = popup.url.endswith(want)
-            record('enter-modul-sayfasi', 'PASS' if popup_ok else 'FAIL', popup.url)
-            page.bring_to_front()
+            # A-18 (25.12.2026): Enter modul adinda alt menuyu yerinde acar; sayfa degismez, yeni sekme acilmaz; ikinci Enter kapatir.
+            here, pages_before = page.url, len(page.context.pages)
+            page.keyboard.press('Enter'); page.wait_for_timeout(150)
+            opened = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
+            ok = opened == 'true' and page.url == here and len(page.context.pages) == pages_before
+            page.keyboard.press('Enter'); page.wait_for_timeout(150)
+            closed = page.evaluate("(s)=>document.querySelector(s).getAttribute('aria-expanded')", gb)
+            record('enter-alt-menu-yerinde', 'PASS' if ok and closed == 'false' else 'FAIL', f'{opened}/{closed} {page.url}')
             page.focus(gb)
             page.keyboard.press('ArrowRight')
             page.wait_for_timeout(150)

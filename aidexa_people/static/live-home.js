@@ -107,38 +107,77 @@ function registerHomeTab(k,ad,ic){if(!homeTabs.some(t=>t.k===k)){homeTabs.push({
 function setHomeTabOn(k,on){const t=homeTabs.find(x=>x.k===k);if(!t||(t.on!==false)===on)return;t.on=on;if(!on&&homeTab===k)selectHomeTab('ozet');else drawHomeTabs()}
 window.aidxHomeTabs={register:registerHomeTab,select:selectHomeTab,setOn:setHomeTabOn};
 drawHomeTabs();
-// EXA-101 PR2 (A-97 İzin Bilgileri kartı, A-107 "İzin talep et"): mevcut yıllık izin sistemi (/me/leave-requests, İK onaylı bakiye).
-// İzin türü listesi, işe başlama tarihi, vekil ve onay zinciri EXA-105'te gelir; burada yalnız gerçek alanlar vardır.
-Object.assign(paths,{lvWait:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lvOk:'<path d="m5 12 5 5 9-10"/>',lvNo:'<path d="M6 6l12 12M18 6 6 18"/>',lvMore:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',lvCard:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>',lvBack:'<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1"/>',lvNew:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>'});
+// EXA-101 PR2 (A-97 İzin Bilgileri kartı, A-107 "İzin talep et") + EXA-105 (A-107 ek, kullanıcı kararları 24.12.2026):
+// izin türleri (/me/leave-types), türe göre gidiş / dönüş / işe başlama, isteğe bağlı aynı birimden vekil, Talep eden → Amir → İK zinciri.
+// Amir onayı Benim Sayfam İzin sekmesinde ("Onayımı bekleyen izinler"); İK onayı İK ekranında kalır. Bakiye yalnız yıllık izinde kullanılır.
+Object.assign(paths,{lvWait:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',lvOk:'<path d="m5 12 5 5 9-10"/>',lvNo:'<path d="M6 6l12 12M18 6 6 18"/>',lvMore:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',lvCard:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>',lvBack:'<path d="M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-1"/>',lvNew:'<path d="M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/>',lvInbox:'<path d="M4 13h4l2 3h4l2-3h4M5 5h14l1 8v6H4v-6z"/>'});
 const leaveStates={pending:['Bekliyor','wait'],approved:['Onaylandı','ok'],rejected:['Reddedildi','no'],cancelled:['Geri çekildi','off'],completed:['Tamamlandı','ok']};
-let leaveItems=[],leaveSig=null,leaveNotice='',leaveMenu=null;
+let leaveItems=[],leaveSig=null,leaveNotice='',leaveMenu=null,leaveTypes=null,leaveDeputies=[],leaveApprovals=[],leaveManager=null;
 const shortDay=x=>new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',timeZone:'UTC'}).format(new Date(x+'T00:00:00Z'));
 const gun=n=>String(n).replace('.',',')+' gün';
+const addDay=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+function firstWorkday(end){let d=addDay(end,1);while([0,6].includes(new Date(d+'T00:00:00Z').getUTCDay()))d=addDay(d,1);return d}
+const kindName=r=>r.kind_name||'Yıllık izin',fullName=(a,b)=>[a,b].filter(Boolean).join(' ');
 function svgIcon(n,cls){const w=el('span',null,cls);w.innerHTML=icon(n);return w}
 function leaveButton(text,ic,cls,fn){const b=el('button',null,cls);b.type='button';b.innerHTML=icon(ic);b.append(el('span',text));b.onclick=fn;return b}
+function avatar(name,state){const a=el('span',(name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toLocaleUpperCase('tr-TR')).join('')||'?','lvAv');a.setAttribute('aria-hidden','true');
+ if(state&&state!=='off'){const t=svgIcon(state==='ok'?'lvOk':state==='no'?'lvNo':'lvWait','lvAvSt lvSt-'+state);a.append(t)}return a}
+// A-95: onay zinciri tek satırda yan yana; avatarın altında unvan, onun altında rol ve durum.
+function leaveChain(steps){const ol=el('ol',null,'lvChain');ol.setAttribute('aria-label','Onay zinciri');
+ for(const s of steps){const li=el('li',null,'lvStep lvStep-'+s.state);li.append(avatar(s.name,s.state),el('b',s.name),el('span',s.title||'—','muted'),el('small',s.role+' · '+s.label));ol.append(li)}return ol}
+function ownerChain(r){const p=snapshot?.profile||{},steps=[{name:fullName(p.first,p.last),title:p.title,role:'Talep eden',state:'ok',label:'Talep etti'}];
+ const ms={pending:['wait','Bekliyor'],approved:['ok','Onayladı'],rejected:['no','Reddetti']}[r.manager_status];
+ if(r.hasManager&&ms)steps.push({name:fullName(r.manager_first,r.manager_last),title:r.manager_title,role:'Amir',state:r.status==='cancelled'&&ms[0]==='wait'?'off':ms[0],label:r.status==='cancelled'&&ms[0]==='wait'?'Geri çekildi':ms[1]});
+ const hr=['approved','completed'].includes(r.status)?['ok','Onayladı']:r.status==='rejected'?(r.manager_status==='rejected'?['off','Gerek kalmadı']:['no','Reddetti']):r.status==='cancelled'?['off','Geri çekildi']:r.manager_status==='pending'?['wait','Amir onayından sonra']:['wait','Bekliyor'];
+ steps.push({name:'İnsan Kaynakları',title:'İK',role:'İK onayı',state:hr[0],label:hr[1]});return leaveChain(steps)}
 function closeLeaveMenu(focus){if(!leaveMenu)return;const m=leaveMenu;leaveMenu=null;m.menu.remove();m.btn.setAttribute('aria-expanded','false');if(focus)m.btn.focus()}
 document.addEventListener('click',e=>{if(leaveMenu&&!leaveMenu.menu.contains(e.target)&&e.target!==leaveMenu.btn&&!leaveMenu.btn.contains(e.target))closeLeaveMenu(false)});
-async function withdrawLeave(r){if(!await AidexaUI.confirm({title:'İzin talebi geri çekilsin mi?',message:fmt(r.starts)+' – '+fmt(r.ends)+' · '+gun(r.requested),confirmText:'Talebi geri çek',danger:true}))return;
+async function withdrawLeave(r){if(!await AidexaUI.confirm({title:'İzin talebi geri çekilsin mi?',message:kindName(r)+' · '+fmt(r.starts)+' – '+fmt(r.ends)+' · '+gun(r.requested),confirmText:'Talebi geri çek',danger:true}))return;
  if(await write('/me/leave-requests/'+encodeURIComponent(r.id),'PATCH',{version:r.version,action:'cancel'})){leaveNotice='Talep geri çekildi.';if($('drawer').open)$('drawer').close();await loadLeave(true)}}
-function leaveCard(r){const d=dialog('Yıllık izin talebi'),p=snapshot?.profile||{},st=leaveStates[r.status]||['Bilinmiyor','wait'];
- const who=el('div',null,'lvWho');who.append(el('b',[p.first,p.last].filter(Boolean).join(' ')),el('span',[p.title,p.unit].filter(Boolean).join(' · '),'muted'));d.append(who);
- const dl=el('dl',null,'lvFacts');for(const [k,v] of [['Başlangıç',fmt(r.starts)],['Bitiş',fmt(r.ends)],['Talep edilen',gun(r.requested)],['İK onaylı gün',r.charged==null?'Henüz belirlenmedi':gun(r.charged)],['Durum',st[0]]]){dl.append(el('dt',k),el('dd',v))}d.append(dl);
+function leaveFacts(r,extra){const dl=el('dl',null,'lvFacts');for(const [k,v] of [['İzne çıkış',fmt(r.starts)],['İzin dönüş',fmt(r.ends)],['İşe başlama',r.return_date?fmt(r.return_date):null],['Talep edilen',gun(r.requested)],...extra,['Vekil',r.deputy_first||r.deputy_last?fullName(r.deputy_first,r.deputy_last)+(r.deputy_title?' · '+r.deputy_title:''):null]])if(v!=null){dl.append(el('dt',k),el('dd',v))}return dl}
+function leaveCard(r){const d=dialog(kindName(r)+' talebi'),p=snapshot?.profile||{},st=leaveStates[r.status]||['Bilinmiyor','wait'];
+ const who=el('div',null,'lvWho');who.append(el('b',fullName(p.first,p.last)),el('span',[p.title,p.unit].filter(Boolean).join(' · '),'muted'));d.append(who);
+ d.append(leaveFacts(r,[['İK onaylı gün',r.charged==null?'Henüz belirlenmedi':gun(r.charged)],['Durum',st[0]],['Amir notu',r.manager_note||null]]),ownerChain(r));
  if(r.status==='pending')d.append(leaveButton('Talebi geri çek','lvBack','lvDanger',()=>withdrawLeave(r)));
  else d.append(el('p',r.status==='approved'?'Onaylanan izin yalnız İK tarafından iptal edilebilir.':'Bu talep için yapılabilecek işlem yok.','muted'))}
+// A-97: "Yeni İzin Talebi" — amirin onay kartı (talep eden avatar, ad, unvan; tarihler; avatarlı ve tikli zincir; Reddet / Onayla).
+function approvalCard(r){const d=dialog('Yeni İzin Talebi');put('dialogKicker','BENİM SAYFAM · İZİN ONAYI');const name=fullName(r.first_name,r.last_name),me=leaveManager||{};
+ const who=el('div',null,'lvWho lvWhoAv');const tx=el('div');tx.append(el('b',name),el('span',[r.title,r.unit].filter(Boolean).join(' · '),'muted'));who.append(avatar(name),tx);d.append(el('h4',kindName(r),'lvSub'),who);
+ d.append(leaveFacts(r,[]),leaveChain([{name,title:r.title,role:'Talep eden',state:'ok',label:'Talep etti'},{name:me.name||'Siz',title:me.title,role:'Amir',state:'wait',label:'Onayınızı bekliyor'},{name:'İnsan Kaynakları',title:'İK',role:'İK onayı',state:'wait',label:'Amir onayından sonra'}]));
+ const U=AidexaUI,note=U.field({label:'Ret gerekçesi',type:'textarea',hint:'Reddederken zorunludur; talep edene görünür.',attrs:{maxlength:'300',rows:'2'}}),bar=el('div',null,'lvActs');d.append(note,bar);
+ const send=async action=>{const v=note.querySelector('textarea').value.trim();if(action==='reject'&&!v){U.fieldError(note,'Ret gerekçesi yazınız.',{source:'client'});return}
+  if(await write('/me/leave-approvals/'+encodeURIComponent(r.id),'PATCH',{version:r.version,action,...(v?{note:v}:{})})){leaveNotice=action==='approve'?'Talep onaylandı · İK onayına gönderildi.':'Talep reddedildi.';$('drawer').close();selectHomeTab('izin');await loadLeave(true)}};
+ bar.append(leaveButton('Reddet','lvNo','lvDanger',()=>send('reject')),leaveButton('Onayla','lvOk','lvPrimary',()=>send('approve')))}
 function leaveForm(){const d=dialog('İzin talebi');put('dialogKicker','BENİM SAYFAM · İZİN');const l=snapshot?.leave;
  if(snapshot?.profile?.type!=='staff'){d.append(el('p','Personel bağlantısı gerekli.'));return}
- if(!l){d.append(el('p','İK tarafından doğrulanmış izin bakiyeniz henüz bulunmuyor. Talep oluşturmak için İK ile iletişime geçiniz.'));return}
+ const types=(leaveTypes||[{code:'annual',name:'Yıllık izin',uses_balance:true,fixed_days:null,hint:''}]).filter(t=>l||!t.uses_balance);
+ if(!types.length){d.append(el('p','İK tarafından doğrulanmış izin bakiyeniz henüz bulunmuyor. Talep oluşturmak için İK ile iletişime geçiniz.'));return}
  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date()),f=el('form',null,'liveForm lvForm');f.noValidate=false;
- const U=AidexaUI,kind=U.field({label:'İzin türü',type:'select',required:true,options:[['annual','Yıllık izin']],value:'annual',hint:'Şu an yalnız yıllık izin talep edilebilir.'}),
-  a=U.field({label:'İzne çıkış (başlangıç)',type:'date',required:true,attrs:{min:today}}),b=U.field({label:'İzin dönüş (bitiş)',type:'date',required:true,attrs:{min:today}}),
-  n=U.field({label:'Gün sayısı',type:'number',required:true,attrs:{min:'0.5',step:'0.5'},hint:'Gün sayısını İK onay sırasında doğrular.'});
- f.append(el('p','Kullanılabilir bakiye: '+gun(l.available),'muted'),kind,a,b,n,U.button('send',{type:'submit',label:'Talebi gönder'}));U.requiredNote(f);d.append(f);
- const sa=a.querySelector('input'),sb=b.querySelector('input'),sn=n.querySelector('input');
- sa.addEventListener('change',()=>{sb.min=sa.value||today});
+ const U=AidexaUI,kind=U.field({label:'İzin türü',type:'select',required:true,options:types.map(t=>[t.code,t.name]),value:types[0].code}),info=el('p','','muted lvTypeHint'),
+  a=U.field({label:'İzne çıkış (başlangıç)',type:'date',required:true,attrs:{min:today}}),b=U.field({label:'İzin dönüş (son izin günü)',type:'date',required:true,attrs:{min:today}}),
+  r=U.field({label:'İşe başlama',type:'date',required:true,hint:'Dönüşün ertesi iş günü önerilir; değiştirebilirsiniz.',attrs:{min:today}}),
+  n=U.field({label:'Gün sayısı',type:'number',required:true,attrs:{min:'0.5',step:'0.5'},hint:'Gün sayısını İK onay sırasında doğrular.'}),
+  dep=U.field({label:'Vekil (isteğe bağlı)',type:'select',options:[['','Vekil seçilmedi'],...leaveDeputies.map(x=>[x.ref,x.name+(x.title?' · '+x.title:'')])],value:'',hint:leaveDeputies.length?'Aynı birimdeki aktif personelden seçilir; vekile bildirim gider.':'Biriminizde seçilebilecek başka personel yok.'});
+ f.append(kind,info,a,b,r,n,dep,U.button('send',{type:'submit',label:'Talebi gönder'}));U.requiredNote(f);d.append(f);
+ const sk=kind.querySelector('select'),sa=a.querySelector('input'),sb=b.querySelector('input'),sr=r.querySelector('input'),sn=n.querySelector('input'),sd=dep.querySelector('select');let manualReturn=false;
+ const cur=()=>types.find(t=>t.code===sk.value)||types[0];
+ const sync=()=>{const t=cur(),fx=Number(t.fixed_days)||0;sb.min=sa.value||today;
+  info.textContent=[t.hint,t.uses_balance&&l?'Kullanılabilir bakiye: '+gun(l.available):'',fx?'Bitiş tarihi ve gün sayısı türe göre kendiliğinden dolar.':''].filter(Boolean).join(' ');
+  sb.readOnly=sn.readOnly=!!fx;if(fx){sn.value=String(fx);if(sa.value)sb.value=addDay(sa.value,fx-1)}
+  if(sb.value){sr.min=addDay(sb.value,1);if(!manualReturn)sr.value=firstWorkday(sb.value)}};
+ sk.addEventListener('change',sync);sa.addEventListener('change',sync);sb.addEventListener('change',sync);sr.addEventListener('input',()=>{manualReturn=true});sync();
  U.bindForm(f,async()=>{const span=(Date.parse(sb.value)-Date.parse(sa.value))/864e5+1,days=Number(sn.value);
   if(span<1){U.fieldError(b,'Bitiş tarihi başlangıçtan önce olamaz.',{source:'client'});return}
   if(!(days>0)||days>span){U.fieldError(n,'Gün sayısı 0,5 ile '+span+' arasında olmalı.',{source:'client'});return}
-  if(await write('/me/leave-requests/'+crypto.randomUUID(),'PUT',{version:snapshot.revision,start:sa.value,end:sb.value,days})){leaveNotice='Talep gönderildi · İK onayı bekleniyor.';$('drawer').close();selectHomeTab('izin');await loadLeave(true)}})}
+  const lag=(Date.parse(sr.value)-Date.parse(sb.value))/864e5;if(!(lag>=1&&lag<=14)){U.fieldError(r,'İşe başlama, dönüşten sonraki 14 gün içinde olmalı.',{source:'client'});return}
+  const id=crypto.randomUUID();
+  if(await write('/me/leave-requests/'+id,'PUT',{version:snapshot.revision,kind:sk.value,start:sa.value,end:sb.value,days,returnDate:sr.value,...(sd.value?{deputy:sd.value}:{})})){leaveNotice='Talep gönderildi.';$('drawer').close();selectHomeTab('izin');await loadLeave(true);
+   const it=leaveItems.find(x=>x.id===id);if(it){leaveNotice='Talep gönderildi · '+(it.manager_status==='pending'?'Amir onayı bekleniyor.':'İK onayı bekleniyor.');drawLeave()}}})}
+function drawApprovals(p){if(!leaveApprovals.length)return;const card=el('article',null,'card lvCard lvApprovals');card.setAttribute('aria-label','Onayımı bekleyen izinler');
+ const t=el('div',null,'cardTitle');t.append(svgIcon('lvInbox','tile lvTile'));const tt=el('div');tt.append(el('h3','Onayımı bekleyen izinler'),el('p',leaveApprovals.length+' yeni izin talebi'));t.append(tt);card.append(t);
+ const list=el('div',null,'lvRows');for(const r of leaveApprovals){const row=el('div',null,'lvRow'),open=el('button',null,'lvOpen'),name=fullName(r.first_name,r.last_name);open.type='button';open.setAttribute('aria-label','Yeni İzin Talebi, '+name+', '+kindName(r)+', '+fmt(r.starts));
+  const who=el('span',null,'lvTur');who.append(el('b',name),el('span',' · '+kindName(r),'muted'));open.append(avatar(name,'wait'),who,el('span',gun(r.requested),'muted'),el('span',shortDay(r.starts),'lvDate'));open.onclick=()=>approvalCard(r);row.append(open);list.append(row)}
+ card.append(list);p.append(card)}
 function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?.leave;closeLeaveMenu(false);
  const card=el('article',null,'card lvCard');card.setAttribute('aria-label','İzin bilgilerim');
  const head=el('div',null,'lvHead'),t=el('div',null,'cardTitle');t.append(svgIcon('calendar','tile lvTile'));const tt=el('div');tt.append(el('h3','İzin Bilgileri'),el('p','Yıllık'));t.append(tt);head.append(t,leaveButton('Yeni İzin Talebi','lvNew','lvPrimary',leaveForm));card.append(head);
@@ -148,21 +187,24 @@ function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?
   const bar=el('div',null,'lvBar');bar.setAttribute('role','img');bar.setAttribute('aria-label','Kullanılabilir '+l.available+', ileri tarihli '+l.reserved+', kullanılan '+l.used+' gün');
   for(const [v,c] of [[l.available,'lvK'],[l.reserved,'lvI'],[l.used,'lvU']]){const s=el('span',null,c);s.style.width=pc(v);bar.append(s)}card.append(bar);
   const leg=el('div',null,'lvLegend');for(const [ad,v,c] of [['Kullanılabilir',l.available,'lvK'],['İleri Tarihli',l.reserved,'lvI'],['Kullanılan',l.used,'lvU']]){const s=el('span');s.append(el('i',null,c),el('span',ad,'muted'),el('b',String(v).replace('.',',')));leg.append(s)}card.append(leg);
-  if(Number(l.workflowPending)>0)card.append(el('p',l.workflowPending+' talep İK onayı bekliyor.','muted'))}
+  if(Number(l.workflowPending)>0)card.append(el('p',l.workflowPending+' gün yıllık izin talebi onay bekliyor.','muted'))}
  const note=el('div',leaveNotice,'lvNotice');note.setAttribute('role','status');note.hidden=!leaveNotice;card.append(note);
  card.append(el('h4','Son talepler','lvSub'));const list=el('div',null,'lvRows');
  if(!leaveItems.length)list.append(el('p','Henüz izin talebiniz bulunmuyor.','muted'));
- for(const r of leaveItems.slice(0,8)){const st=leaveStates[r.status]||['Bilinmiyor','wait'],row=el('div',null,'lvRow'),open=el('button',null,'lvOpen');open.type='button';open.setAttribute('aria-label','Yıllık izin, '+fmt(r.starts)+', '+gun(r.requested)+', '+st[0]);
-  const ic=svgIcon(st[1]==='ok'?'lvOk':st[1]==='no'?'lvNo':'lvWait','lvSt lvSt-'+st[1]);ic.title=st[0];open.append(ic,el('span','Yıllık izin','lvTur'),el('span',st[0]+' · '+gun(r.requested),'muted'),el('span',shortDay(r.starts),'lvDate'));open.onclick=()=>leaveCard(r);
+ for(const r of leaveItems.slice(0,8)){const st=leaveStates[r.status]||['Bilinmiyor','wait'],sub=r.status==='pending'&&r.manager_status==='pending'?'Bekliyor · Amir onayında':st[0],row=el('div',null,'lvRow'),open=el('button',null,'lvOpen');open.type='button';open.setAttribute('aria-label',kindName(r)+', '+fmt(r.starts)+', '+gun(r.requested)+', '+sub);
+  const ic=svgIcon(st[1]==='ok'?'lvOk':st[1]==='no'?'lvNo':'lvWait','lvSt lvSt-'+st[1]);ic.title=sub;open.append(ic,el('span',kindName(r),'lvTur'),el('span',sub+' · '+gun(r.requested),'muted'),el('span',shortDay(r.starts),'lvDate'));open.onclick=()=>leaveCard(r);
   const more=el('button',null,'iconbtn lvMore');more.type='button';more.innerHTML=icon('lvMore');more.setAttribute('aria-label','Satır menüsü');more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');
   more.onclick=e=>{e.stopPropagation();const was=leaveMenu?.btn===more;closeLeaveMenu(false);if(was)return;const m=el('div',null,'lvMenu');m.setAttribute('role','menu');const items=[leaveButton('Talep kartını aç','lvCard','lvItem',()=>{closeLeaveMenu(false);leaveCard(r)})];if(r.status==='pending')items.push(leaveButton('Talebi geri çek','lvBack','lvItem lvDangerItem',()=>{closeLeaveMenu(false);withdrawLeave(r)}));for(const x of items){x.setAttribute('role','menuitem');m.append(x)}
    m.onkeydown=ev=>{const i=items.indexOf(document.activeElement);if(ev.key==='Escape'){ev.preventDefault();closeLeaveMenu(true)}else if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();items[(i+(ev.key==='ArrowDown'?1:items.length-1))%items.length].focus()}};row.append(m);leaveMenu={btn:more,menu:m};more.setAttribute('aria-expanded','true');items[0].focus()};
   row.append(open,more);list.append(row)}
- card.append(list);p.replaceChildren(card)}
-async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave]);if(!force&&sig===leaveSig)return;leaveSig=sig;
- try{const r=await fetch('/panel/people-v1/me/leave-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)leaveItems=(await r.json()).items||[]}catch{}drawLeave()}
+ card.append(list);p.replaceChildren(card);drawApprovals(p)}
+async function leaveGet(path){try{const r=await fetch('/panel/people-v1'+path,{credentials:'same-origin',cache:'no-store'});return r.ok?await r.json():null}catch{return null}}
+async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave,snapshot.calendarUnread]);if(!force&&sig===leaveSig)return;leaveSig=sig;
+ const [mine,types,deps,apps]=await Promise.all([leaveGet('/me/leave-requests'),leaveTypes?null:leaveGet('/me/leave-types'),leaveGet('/me/leave-deputies'),leaveGet('/me/leave-approvals')]);
+ if(Array.isArray(mine?.items))leaveItems=mine.items;if(Array.isArray(types?.items)&&types.items.length)leaveTypes=types.items;if(Array.isArray(deps?.items))leaveDeputies=deps.items;
+ if(apps&&Array.isArray(apps.items)){leaveApprovals=apps.items;leaveManager=apps.manager||null}drawLeave()}
 function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);loadVehicle(staff);
- if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false);registerHomeTab('belge','Belgelerim','lvCard');setHomeTabOn('belge',true);loadDocs(false)}else{setHomeTabOn('belge',false);docItems=[];docSig=null;docNotice='';setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
+ if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false);registerHomeTab('belge','Belgelerim','lvCard');setHomeTabOn('belge',true);loadDocs(false)}else{setHomeTabOn('belge',false);docItems=[];docSig=null;docNotice='';setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice='';leaveApprovals=[];leaveDeputies=[];leaveManager=null}
  if(staff&&s.development){registerHomeTab('egitim','Eğitim ve İSG','tabTraining');setHomeTabOn('egitim',true);loadLearning(false)}else{setHomeTabOn('egitim',false);learnItems=[];learnSig=null}}
 $('bsAct').append(leaveButton('İzin talep et','calendar','lvPrimary',leaveForm));
 // EXA-101 PR3 (A-109 "Eğitimlerim"; kullanıcı kararı 23.12.2026: "PR3 yalnız Eğitim; araç ayrı iş"): İK doğrulamalı eğitim kayıtları (/me/development/learning).

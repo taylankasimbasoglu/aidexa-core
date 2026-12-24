@@ -65,7 +65,7 @@ class Store:
                     n=next_day(r['month'],r['day']); f.append(dict(r,id=str(r['id']),kind=KINDS[r['kind']],kindCode=r['kind'],nextDate=n.isoformat(),remainingDays=(n-today()).days))
                 l=c.execute('SELECT carry,earned,used,pending,as_of,reference FROM aidexa_people.leave_balance WHERE subject=%s',(sub,)).fetchone()
                 if l:
-                    sums=c.execute("SELECT COALESCE(SUM(charged) FILTER(WHERE status='approved'),0) AS reserved, COALESCE(SUM(requested) FILTER(WHERE status='pending'),0) AS requested FROM aidexa_people.leave_request WHERE subject=%s",(sub,)).fetchone()
+                    sums=c.execute("SELECT COALESCE(SUM(charged) FILTER(WHERE status='approved'),0) AS reserved, COALESCE(SUM(requested) FILTER(WHERE status='pending'),0) AS requested FROM aidexa_people.leave_request WHERE subject=%s AND kind IN (SELECT code FROM aidexa_people.leave_type WHERE uses_balance)",(sub,)).fetchone()
                     l={**{k:float(l[k]) for k in ('carry','earned','used','pending')},'balance':float(l['carry']+l['earned']-l['used']),'asOf':l['as_of'].isoformat(),'source':'HR_verified','reserved':float(sums['reserved']),'workflowPending':float(sums['requested']),'available':float(l['carry']+l['earned']-l['used']-l['pending']-sums['reserved'])}
                 t=tenure(p['start_date'])
             photo=c.execute('SELECT version FROM aidexa_people.person_photo WHERE subject=%s',(sub,)).fetchone()
@@ -243,7 +243,7 @@ class Store:
         if a[2]+a[3]>a[0]+a[1] or asof>today(): raise Invalid('İzin bakiyesi veya tarih geçersiz')
         with self.tx() as c:
             self.lock(c,sub,d['version'],staff=True)
-            reserved=c.execute("SELECT COALESCE(SUM(charged),0) AS n FROM aidexa_people.leave_request WHERE subject=%s AND status='approved'",(sub,)).fetchone()['n']
+            reserved=c.execute("SELECT COALESCE(SUM(charged),0) AS n FROM aidexa_people.leave_request WHERE subject=%s AND status='approved' AND kind IN (SELECT code FROM aidexa_people.leave_type WHERE uses_balance)",(sub,)).fetchone()['n']
             if a[2]+a[3]+reserved>a[0]+a[1]: raise Conflict('Onaylanmış izinler için ayrılan bakiye korunmalı')
             c.execute('INSERT INTO aidexa_people.leave_balance(subject,carry,earned,used,pending,as_of,reference) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(subject) DO UPDATE SET carry=EXCLUDED.carry,earned=EXCLUDED.earned,used=EXCLUDED.used,pending=EXCLUDED.pending,as_of=EXCLUDED.as_of,reference=EXCLUDED.reference',(sub,*a,asof,ref)); self.audit(c,actor,sub,'leave.snapshot');return {'version':self.bump(c,sub)}
 

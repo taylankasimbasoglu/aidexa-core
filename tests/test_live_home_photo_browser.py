@@ -20,6 +20,9 @@ def main():
             return route.fulfill(status=200, content_type='text/html; charset=utf-8', body=(S / 'live-home.html').read_text())
         p.route(O + '/**', handle); p.goto(O + '/x'); p.evaluate(DATA); p.add_script_tag(content=js); img = p.locator('#myPhoto')
         p.get_by_text('Hoş Geldiniz, Sentetik Test!').wait_for(); assert img.is_hidden() and not asked  # fotoğraf yoksa istek de yok
+        # Çalışma süresi kartı: onaylanan cümle; iki satır aynı boyda
+        assert p.locator('#together').inner_text() == 'Bu kadar süredir İyilik Hareketinde birlikte çalışıyoruz.'
+        assert p.evaluate("new Set(['#together','#tenureMessage b'].map(q=>getComputedStyle(document.querySelector(q)).fontSize)).size") == 1
         p.evaluate('testData.profile.photo=3;testData.revision=2'); img.wait_for(timeout=7000); assert asked == [O + '/panel/people-v1/me/photo?v=3'], asked
         p.set_viewport_size({'width': 390, 'height': 844}); assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         p.evaluate('testData.revision=3'); p.wait_for_timeout(3300); assert len(asked) == 1  # aynı sürüm yeniden istenmez

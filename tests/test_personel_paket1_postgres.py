@@ -104,6 +104,13 @@ class PersonnelPostgres(unittest.TestCase):
         finally:
             with self.s.tx() as c: c.execute('UPDATE aidexa_people.duty SET core=false WHERE code=%s', (core,))
 
+    def test_photo_reaches_own_page(self):
+        from unittest import mock
+        sub, other = self.person(), self.person(); before = self.s.snapshot(sub); self.assertIsNone(before['profile']['photo'])
+        with mock.patch('aidexa_people.personnel.check_photo', return_value=b'jpeg'): self.p.put_photo(self.a, sub, {'content': 'x'})
+        after = self.s.snapshot(sub); self.assertEqual(after['profile']['photo'], 1); self.assertGreater(after['revision'], before['revision'])  # açık sayfa yenilenir
+        self.assertEqual(self.p.photo(sub), b'jpeg'); self.assertIsNone(self.s.snapshot(other)['profile']['photo'])
+
     def test_every_write_is_audited(self):
         import psycopg
         sub, boss = self.person(), self.person(); exp, ident = str(uuid4()), str(uuid4())

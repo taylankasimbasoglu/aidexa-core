@@ -4,7 +4,7 @@ from datetime import date, timedelta
 from unittest import mock
 from uuid import uuid4
 from aidexa_people import personnel as P
-from aidexa_people.domain import Invalid, today
+from aidexa_people.domain import Invalid, Missing, today
 
 MISSING = [m for m in ('flask', 'psycopg') if importlib.util.find_spec(m) is None]
 ORIGIN = 'https://portal.example.test'; SUB = '0b6f4c2e-1111-4a3b-9c2d-123456789abc'; ACR = 'aidexa-mfa'
@@ -89,6 +89,13 @@ class Endpoints(unittest.TestCase):
             c = make(**kw)
             for p in self.READS: self.assertEqual(c.get(A + p).status_code, 403, p)
             for m, p in self.WRITES: self.assertEqual(getattr(c, m)(A + p, json={}, headers=H).status_code, 403, p)
+
+    def test_own_photo_reads_only_own_record(self):
+        c = make(roles=('portal-access',))
+        with mock.patch('aidexa_people.personnel.Personnel.photo', return_value=b'\xff\xd8\xff') as f:
+            r = c.get('/panel/people-v1/me/photo?subject=u1'); self.assertEqual((r.status_code, r.mimetype), (200, 'image/jpeg')); own = f.call_args.args[-1]
+            self.assertNotEqual(own, 'u1'); self.assertEqual(c.get(A + '/hr/people/u1/photo').status_code, 403); f.assert_called_once()
+        with mock.patch('aidexa_people.personnel.Personnel.photo', side_effect=Missing('Fotoğraf yok')): self.assertEqual(c.get('/panel/people-v1/me/photo').status_code, 404)
 
     def test_writes_need_csrf_and_origin(self):
         c = make()

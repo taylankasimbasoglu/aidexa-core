@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>AIDEXA Mobil · Ana sayfa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+body{margin:0}
+a{color:#315f97}
+.avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler-2.png);background-repeat:no-repeat;display:inline-block;flex:none}
+.bp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#315f97;color:#fff;border:1px solid #315f97;text-decoration:none}
+.bp:hover{background:#2a5283}.bp:active{background:#24497a}.bp:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bs{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#fff;color:#243348;border:1px solid #b9c4d2;text-decoration:none}
+.bs:hover{background:#eef2f7;border-color:#8fa0b5}.bs:active{background:#dfe6ef}.bs:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.br{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#fff;color:#a12a2a;border:1px solid #a12a2a}
+.br:hover{background:#fbe4e4}.br:active{background:#f5cfcf}.br:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bo{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#315f97;color:#fff;border:1px solid #315f97}
+.bo:hover{background:#2a5283}.bo:active{background:#24497a}.bo:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#44546a;border:1px solid transparent}
+.tab:hover{background:#e8edf3;color:#243348}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab.on{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:16px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.av.sm{width:26px;height:26px;font-size:10.5px}
+.h2{margin:0 0 12px;font-size:15px;font-weight:600;color:#243348}
+.sub{font-size:12.5px;color:#44546a}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.t-izin{background:#e3f0fb;color:#1d4f7a}.t-avans{background:#fcefd8;color:#8a4b00}.t-harcama{background:#e3f4ea;color:#1f7a4d}.t-mesai{background:#ece9fb;color:#4a3d9a}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#44546a;font-weight:500}
+.inp{font:inherit;font-size:14px;color:#243348;padding:8px 10px;border:1px solid #b9c4d2;border-radius:8px;background:#fff;min-width:0}
+.inp:hover{border-color:#8fa0b5}.inp:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#243348}.ib:hover{background:#eef2f7}.ib:active{background:#dfe6ef}.ib:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+
+.bd{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;padding:12px 16px;border-radius:10px;background:#e3e8ef;color:#5d6b7e;border:1px solid #cfd7e2;cursor:not-allowed}
+.mb{justify-content:center;font-size:15px;padding:11px 16px;border-radius:10px;min-height:44px}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;min-height:56px;text-decoration:none;color:#44546a;font-size:11px;font-weight:500;position:relative;border-top:3px solid transparent}
+.tb:hover{background:#eef2f7;color:#243348}.tb:active{background:#dfe6ef}.tb:focus-visible{outline:3px solid #3c6da8;outline-offset:-3px}
+.tb.sel{color:#1d4f7a;border-top-color:#315f97;font-weight:600}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid #dfe5ec;background:#fff;min-height:44px}
+.opt:hover{background:#eef2f7}.opt:active{background:#dfe6ef}.opt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.opt.on{background:#e3f0fb;border-color:#a9cdee}
+
+/* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+body{margin:0;font-family:var(--ds-font)}
+a{color:var(--ds-blue)}
+.sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
+.sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
+.sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
+.sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
+.sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
+.sh-mi{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;min-height:38px;padding:9px 8px;border-radius:7px;line-height:1.35;color:var(--ds-nav-text);text-decoration:none;font-size:13px;font-weight:400;transition:none}
+.sh-mi svg{width:18px;height:18px;flex:none}
+.sh-mi:hover{background:var(--ds-nav-hover)}
+.sh-mi.sel{background:var(--ds-nav-active-bg);color:var(--ds-nav-active-text);font-weight:650}
+.sh-mi:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-badge{margin-left:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--ds-unread);color:#fff;font-size:10px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.sh-top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--ds-line);min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:13px/1.45 var(--ds-font);color:var(--ds-text)}
+.sh-ttl{min-width:0}.sh-ttl b{display:block;font-size:13px;font-weight:700}.sh-ttl small{display:block;color:var(--ds-sub);font-size:11px}
+.sh-search{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #d5dfeb;border-radius:7px;color:var(--ds-sub);min-width:220px;width:36%;padding:7px 10px;box-sizing:border-box;margin:0}
+.sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
+.sh-search input::placeholder{color:var(--ds-sub);opacity:1}
+.sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-actions{display:flex;align-items:center;gap:10px;flex:none}
+.sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
+.sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-count{position:absolute;top:-3px;right:-3px;background:var(--ds-unread);color:#fff;font-size:10px;line-height:1;border-radius:10px;padding:3px 5px;font-weight:600}
+.sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
+.sh-user .av{--w:32px;width:32px;height:32px}
+.sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
+.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
+.card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
+@media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
+/* butonlar: Ekle/Yeni = DS birincil, Düzenle/İkincil = DS düzenle; hover/pressed/focus görünür; her butonda SVG */
+.bp,.btn,.bo{background:var(--ds-btn);border:1px solid var(--ds-btn);color:#fff;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bp:hover,.btn:hover,.bo:hover{background:var(--ds-btn-hover);border-color:var(--ds-btn-hover);color:#fff;box-shadow:none;transform:none}
+.bp:active,.btn:active,.bo:active{background:var(--ds-btn-active);border-color:var(--ds-btn-active);color:#fff;box-shadow:none;transform:translateY(1px)}
+.bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bs svg{color:var(--ds-btn)}
+.bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
+.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
+/* ===== /DS-SHELL ===== */
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348">
+<header style="flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 16px 12px; background: #fff; border-bottom: 1px solid #dfe5ec">
+<span class="{{me.cls}}" style="{{me.avs}}" aria-hidden="true">{{me.txt}}</span>
+<div style="flex: 1; min-width: 0; line-height: 1.3"><div style="font-size: 17px; font-weight: 600">Merhaba, Sakura Ota</div><div class="sub" style="font-size: 12.5px">{{me.unvan}}</div></div>
+<a class="ib" href="Bildirimler.dc.html" aria-label="Bildirimler, 5 yeni" style="padding: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--ds-unread); color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">5</span></a>
+</header>
+<main style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+<a href="MobilIzinTalebi.dc.html" aria-label="Yeni İzin Talebi, bildirimi aç" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #a9cdee; border-left: 4px solid #315f97; border-radius: 14px 14px 14px 4px; text-decoration: none; color: #243348; box-shadow: 0 2px 8px rgba(27,45,69,.08)">
+<span style="flex: none; width: 36px; height: 36px; border-radius: 50%; background: #e3f0fb; color: #1d4f7a; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></span>
+<span style="flex: 1; min-width: 0"><b style="font-size: 14px; display: block">Yeni İzin Talebi</b><span class="sub" style="display: block; margin-top: 2px">Yıllık izin için talep oluşturun. Bakiyeniz 9 gün; onay Mei Ota'ya gider.</span><span style="display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 13px; font-weight: 600; color: #1d4f7a">Talep oluştur <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a>
+<section class="card" aria-label="İzin Bilgileri" style="padding: 14px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 class="h2" style="margin: 0">İzin Bilgileri · Yıllık</h2></div>
+<div style="display: flex; align-items: baseline; gap: 8px; margin-top: 6px"><span style="font-size: 34px; font-weight: 600; line-height: 1">9</span><span class="sub">gün · 16 Aralık 2026'ya kadar mevcut</span></div>
+<div style="display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: 12px 0 8px; background: #edf1f6" role="img" aria-label="Yıllık hak 20 gün: 9 kalan, 3 ileri tarihli, 8 kullanılan"><div style="width: 45%; background: #2e8b8b"></div><div style="width: 15%; background: #c98a1b"></div><div style="width: 40%; background: #315f97"></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #2e8b8b"></span> Kalan 9</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #c98a1b"></span> İleri tarihli 3</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #315f97"></span> Kullanılan 8</span></div>
+<h3 style="margin: 14px 0 4px; font-size: 13.5px">Son talepler</h3>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{talepler}}" as="r" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #edf0f4; font-size: 13px"><span style="flex: none; display: inline-flex; width: 28px; height: 28px; border-radius: 50%; align-items: center; justify-content: center; {{r.stil}}"><sc-if value="{{r.onay}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if><sc-if value="{{r.ret}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></sc-if><sc-if value="{{r.bekle}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></sc-if></span><div style="flex: 1; min-width: 0"><b>{{r.tur}}</b> · {{r.gun}}<div class="sub" style="font-size: 12px">{{r.tarih}}</div></div><span class="tag" style="{{r.stil}}">{{r.durum}}</span></div></sc-for></div>
+</section>
+<section class="card" aria-label="Yaklaşanlar" style="padding: 14px"><h2 class="h2">Yaklaşanlar</h2><div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{yaklasan}}" as="p" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px"><span class="{{p.cls}}" style="{{p.avs}}" aria-hidden="true">{{p.txt}}</span><div style="flex: 1; min-width: 0"><b style="font-size: 13.5px">{{p.ad}}</b><div class="sub" style="font-size: 12px">{{p.unvan}}</div><div class="sub" style="font-size: 12px">{{p.ne}}</div></div><span class="tag" style="{{p.stil}}">{{p.tarih}}</span></div></sc-for>
+<div style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #e3f0fb; color: #1d4f7a; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><div style="flex: 1"><b style="font-size: 13.5px">Yılbaşı</b><div class="sub" style="font-size: 12px">Resmi tatil · 1 gün</div></div><span class="tag" style="background: #e3f0fb; color: #1d4f7a">1 Oca</span></div>
+</div></section>
+</main>
+<nav aria-label="Alt sekme çubuğu" style="flex: none; display: flex; height: 64px; box-sizing: border-box; background: #fff; border-top: 1px solid #dfe5ec">
+<a class="tb sel" href="MobilAnaSayfa.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Ana sayfa</span></a>
+<a class="tb" href="MobilTalepler.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Talepler</span></a>
+<a class="tb" href="MobilOnay.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>Onaylar</span></a>
+<a class="tb" href="Bildirimler.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--ds-unread); color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">5</span><span>Bildirimler</span></a>
+<a class="tb" href="BenimSayfam.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = {}; }
+  renderVals() {
+    const UN = {"Sakura Ota": "İnsan Kaynakları Yöneticisi", "Mio Taniguchi": "Yardım Hizmetleri Yöneticisi", "Ema Hara": "Lojistik ve Dağıtım Uzmanı", "Hinata Yamada": "Uluslararası İlişkiler Yöneticisi", "Aoi Kato": "Kurumsal İletişim Uzman Yardımcısı"};
+    const MAP = {"Sakura Ota": 121, "Mio Taniguchi": 90, "Ema Hara": 27, "Hinata Yamada": 52, "Aoi Kato": 8};
+    const ini = (a) => a.split(' ').map((w) => w[0]).slice(0, 2).join('');
+    const sp = (n, w) => { const i = MAP[n]; if (i === undefined) return null; const c = i % 12, r = Math.floor(i / 12); return 'width:' + w + 'px;height:' + w + 'px;background-size:' + (12 * w) + 'px auto;background-position:-' + (c * w) + 'px -' + (r * w * 1.2 + w * 0.1) + 'px'; };
+    const av = (n, w) => { const s = sp(n, w); return s ? { cls: 'av avi', avs: s, txt: '' } : { cls: 'av', avs: 'width:' + w + 'px;height:' + w + 'px', txt: ini(n) }; };
+    const S = { onay: 'background: #e3f4ea; color: #1f7a4d', ret: 'background: #fbe4e4; color: #a12a2a', bekle: 'background: #fcefd8; color: #8a4b00' };
+    const talepler = [['Yıllık izin', '3 gün', '22–24 Ara', 'bekle', 'Bekliyor'], ['Mazeret izni', '1 gün', '3 Kas', 'onay', 'Onaylandı'], ['Yıllık izin', '5 gün', '12–16 Eki', 'onay', 'Onaylandı'], ['Ücretsiz izin', '2 gün', '8–9 Eyl', 'ret', 'Reddedildi']].map((r) => ({ tur: r[0], gun: r[1], tarih: r[2], durum: r[4], stil: S[r[3]], onay: r[3] === 'onay', ret: r[3] === 'ret', bekle: r[3] === 'bekle' }));
+    const yak = [['Mio Taniguchi', 'Yıllık izin · 3 gün', '22–24 Ara', 'bekle'], ['Ema Hara', 'Yıllık izin · 4 gün', '28–31 Ara', 'bekle'], ['Hinata Yamada', 'Yıllık izin · 5 gün', '4–8 Oca', 'bekle'], ['Aoi Kato', 'Doğum günü', '19 Ara', 'dog']].map((p) => ({ ...av(p[0], 32), ad: p[0], unvan: UN[p[0]], ne: p[1], tarih: p[2], stil: p[3] === 'dog' ? 'background: #e3f0fb; color: #1d4f7a' : 'background: #fcefd8; color: #8a4b00' }));
+    return { me: { ...av('Sakura Ota', 44), unvan: UN['Sakura Ota'] }, talepler, yaklasan: yak };
+  }
+}
+</script>
+</body>
+</html>

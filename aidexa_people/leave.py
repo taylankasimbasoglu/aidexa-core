@@ -98,7 +98,7 @@ class LeaveWorkflow:
             if sub is not None:
                 self.store.lock(c,sub,staff=True)
                 return [_public(r) for r in c.execute('SELECT '+OWNER_COLS+OWNER_JOIN+' WHERE r.subject=%s ORDER BY r.created_at DESC LIMIT 500',(sub,)).fetchall()]
-            return c.execute('SELECT r.*,p.first_name,p.last_name,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.person p USING(subject) JOIN aidexa_people.leave_type t ON t.code=r.kind ORDER BY (r.status=\'pending\') DESC,r.created_at DESC LIMIT 1000').fetchall()
+            return c.execute('SELECT r.*,p.first_name,p.last_name,t.name AS kind_name,m.first_name AS manager_first,m.last_name AS manager_last FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject JOIN aidexa_people.leave_type t ON t.code=r.kind LEFT JOIN aidexa_people.person m ON m.subject=r.manager ORDER BY (r.status=\'pending\') DESC,r.created_at DESC LIMIT 1000').fetchall()
     def types(self):
         with self.store.tx() as c:
             return {'items':c.execute('SELECT code,name,paid,uses_balance,fixed_days,legal_ref,hint FROM aidexa_people.leave_type WHERE active ORDER BY sort_order,code').fetchall()}

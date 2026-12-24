@@ -38,6 +38,8 @@ class LeaveChainPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(other))
         with self.assertRaises(Conflict): self.ask(emp, 'annual', 10, 2)  # yıllık izin doğrulanmış bakiye ister
         r = self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(dep)); self.assertEqual(r['manager_status'], 'pending')
+        seen = next(x for x in self.l.list() if x['id'] == r['id']); self.assertEqual((seen['kind_name'], seen['manager_first'], seen['manager_status']), ('Evlilik izni', 'T', 'pending'))
+        seen = next(x for x in self.p.summary()['pending'] if x['id'] == r['id']); self.assertEqual((seen['kind_name'], seen['manager_status']), ('Evlilik izni', 'pending'))
         self.assertIn('leave_manager', self.inbox(boss)); self.assertIn('leave_deputy', self.inbox(dep))
         mine = next(x for x in self.l.list(emp) if x['id'] == r['id'])
         self.assertFalse({'subject', 'manager', 'deputy'} & set(mine)); self.assertEqual((mine['kind_name'], mine['manager_title'], mine['deputy_title']), ('Evlilik izni', 'Uzman', 'Uzman'))

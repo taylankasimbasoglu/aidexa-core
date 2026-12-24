@@ -5,7 +5,7 @@ from aidexa_people.leave import request_values,decision_values,transition,availa
 from aidexa_people.domain import today,Invalid,Conflict,Forbidden
 
 class LeaveTests(unittest.TestCase):
-    def valid(self):
+    def valid(self=None):
         return dict(version=1,start=(today()+timedelta(days=3)).isoformat(),end=(today()+timedelta(days=7)).isoformat(),days='3.5')
     def test_valid_request(self): self.assertEqual(request_values(self.valid())[3],Decimal('3.5'))
     def test_past(self):
@@ -27,3 +27,41 @@ class LeaveTests(unittest.TestCase):
         with self.assertRaises(Forbidden):transition('pending','approve',True)
     def test_owner_cancel(self): self.assertEqual(transition('pending','cancel',True),'cancelled')
     def test_available(self): self.assertEqual(available(dict(carry=3,earned=20,used=8,pending=2),4),9)
+
+
+from datetime import date
+from aidexa_people.leave import check_kind,check_return,first_workday,manager_values,manager_transition,deputy_ref
+
+
+class LeaveTypeRules(unittest.TestCase):
+    """EXA-105 (A-107 ek, kullanici kararlari 24.12.2026)."""
+    marriage=dict(code='marriage',name='Evlilik izni',fixed_days=3,active=True,uses_balance=False)
+    def test_defaults_to_annual(self): self.assertEqual(request_values(LeaveTests.valid(None))[4:],('annual',None,None))
+    def test_fixed_length_must_match(self):
+        a=date(2030,5,6); check_kind(self.marriage,a,a+timedelta(days=2),Decimal(3))
+        for b,n in [(a+timedelta(days=3),Decimal(4)),(a+timedelta(days=2),Decimal(2))]:
+            with self.assertRaises(Invalid): check_kind(self.marriage,a,b,n)
+    def test_inactive_or_unknown_type(self):
+        a=date(2030,5,6)
+        for t in (None,dict(self.marriage,active=False)):
+            with self.assertRaises(Invalid): check_kind(t,a,a,Decimal(1))
+    def test_free_length_type(self): check_kind(dict(self.marriage,fixed_days=None),date(2030,5,6),date(2030,5,20),Decimal(10))
+    def test_return_date(self):
+        b=date(2030,5,8); check_return(b,None); check_return(b,date(2030,5,9))
+        for r in (b,date(2030,5,7),b+timedelta(days=15)):
+            with self.assertRaises(Invalid): check_return(b,r)
+    def test_first_workday_skips_weekend(self):
+        self.assertEqual(first_workday(date(2030,5,8)),date(2030,5,9))   # Çarşamba -> Perşembe
+        self.assertEqual(first_workday(date(2030,5,10)),date(2030,5,13)) # Cuma -> Pazartesi
+        self.assertEqual(first_workday(date(2030,5,11)),date(2030,5,13)) # Cumartesi -> Pazartesi
+    def test_deputy_ref_shape(self):
+        r=deputy_ref('abc'); self.assertEqual(len(r),32); self.assertNotIn('abc',r)
+        with self.assertRaises(Invalid): request_values(dict(LeaveTests.valid(None),deputy='abc'))
+    def test_manager_decision(self):
+        self.assertEqual(manager_values(dict(version=2,action='approve')),(2,'approve',''))
+        with self.assertRaises(Invalid): manager_values(dict(version=2,action='reject'))
+        with self.assertRaises(Invalid): manager_values(dict(version=2,action='complete'))
+        self.assertEqual(manager_transition('pending','pending','approve'),('pending','approved'))
+        self.assertEqual(manager_transition('pending','pending','reject'),('rejected','rejected'))
+        for s,m in [('pending','approved'),('pending','none'),('cancelled','pending')]:
+            with self.assertRaises(Conflict): manager_transition(s,m,'approve')

@@ -14875,6 +14875,51 @@
    "baglam": "default",
    "ham_deger": "13.5px",
    "not": "EXA-101 PR3 Eğitim ve İSG sekmesi (A-109; prototip A değeri); kullanıcı kararı 23.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 9889,
+   "secici": ".lvStep",
+   "baglam": "default",
+   "ham_deger": "12.5px",
+   "not": "EXA-105 İzin onay zinciri ve amir onay kartı (A-95, A-97; prototip A değeri); kullanıcı kararları 24.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 10115,
+   "secici": ".lvStep b",
+   "baglam": "default",
+   "ham_deger": "13px",
+   "not": "EXA-105 İzin onay zinciri ve amir onay kartı (A-95, A-97; prototip A değeri); kullanıcı kararları 24.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 10358,
+   "secici": ".lvAv",
+   "baglam": "default",
+   "ham_deger": "14px",
+   "not": "EXA-105 İzin onay zinciri ve amir onay kartı (A-95, A-97; prototip A değeri); kullanıcı kararları 24.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 10934,
+   "secici": ".lvTypeHint",
+   "baglam": "default",
+   "ham_deger": "13px",
+   "not": "EXA-105 İzin onay zinciri ve amir onay kartı (A-95, A-97; prototip A değeri); kullanıcı kararları 24.12.2026"
+  },
+  {
+   "dosya": "aidexa_people/static/live-home.html",
+   "satir": 54,
+   "sutun": 11028,
+   "secici": ".lvApprovals .lvOpen .lvAv",
+   "baglam": "default",
+   "ham_deger": "12px",
+   "not": "EXA-105 İzin onay zinciri ve amir onay kartı (A-95, A-97; prototip A değeri); kullanıcı kararları 24.12.2026"
   }
  ],
  "counts": {
@@ -14935,6 +14980,6 @@
    "clamp_max_32px_ustu": 10
   },
   "main_konum_degisen": 0,
-  "main_yeni_kullanim": 28
+  "main_yeni_kullanim": 33
  }
 }

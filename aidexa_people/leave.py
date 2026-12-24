@@ -1,15 +1,46 @@
-"""HR-reviewed annual leave; no unverified statutory entitlement or work calendar assumptions."""
+"""HR-reviewed leave requests (EXA-105, A-107 ek): leave types, manager step, optional same-unit deputy.
+
+Yillik izin bakiyeden duser; diger turler bakiye gerektirmez. Sabit sureli turlerde bitis tarihi turun gun sayisina esittir.
+Onay zinciri: talep eden -> amir (varsa) -> IK. Amir onaylamadan IK onayi acilmaz; amiri olmayan talep dogrudan IK'ya gider.
+"""
+import hashlib
 from datetime import timedelta
 from .domain import *
 from .db import uuid
 
 ACTIVE=('pending','approved')
+RETURN_WINDOW=14
 
 def request_values(d):
-    shape(d,('version','start','end','days'))
+    shape(d,('version','start','end','days'),('kind','returnDate','deputy'))
     v=version(d['version']); a,b=day(d['start']),day(d['end']); n=amount(d['days'])
     if a<today() or b<a or (b-a).days>365 or n<=0 or n>(b-a).days+1: raise Invalid('İzin tarihleri veya gün sayısı geçersiz')
-    return v,a,b,n
+    kind=d.get('kind','annual')
+    if not isinstance(kind,str) or not kind or len(kind)>32: raise Invalid('İzin türü seçin')
+    ret=d.get('returnDate'); ret=day(ret) if ret is not None else None
+    check_return(b,ret)
+    dep=d.get('deputy')
+    if dep is not None and (not isinstance(dep,str) or len(dep)!=32 or any(ch not in '0123456789abcdef' for ch in dep)): raise Invalid('Vekil seçimi geçersiz')
+    return v,a,b,n,kind,ret,dep
+
+def check_kind(t,a,b,n):
+    """t: aidexa_people.leave_type satiri. Sabit sureli turde tarih araligi ve gun sayisi turun suresine esit olmali."""
+    if not t or not t['active']: raise Invalid('İzin türü seçin')
+    f=t['fixed_days']
+    if f and ((b-a).days+1!=f or n!=f): raise Invalid(t['name']+' '+str(f)+' gündür; bitiş tarihi buna göre dolar')
+
+def check_return(b,ret):
+    if ret is None: return
+    if ret<=b: raise Invalid('İşe başlama tarihi izin bitişinden sonra olmalı')
+    if (ret-b).days>RETURN_WINDOW: raise Invalid('İşe başlama tarihi izin bitişinden en çok '+str(RETURN_WINDOW)+' gün sonra olabilir')
+
+def first_workday(b):
+    """Kullanici karari: donusun ertesi gunu Cumartesi veya Pazar ise Pazartesi. Resmi tatil verisi A-105 ile gelir."""
+    d=b+timedelta(days=1)
+    while d.weekday()>=5: d+=timedelta(days=1)
+    return d
+
+def deputy_ref(sub): return hashlib.sha256(('leave-deputy:'+sub).encode()).hexdigest()[:32]
 
 def decision_values(d):
     shape(d,('version','action'),('charged',))
@@ -32,8 +63,33 @@ def transition(status, action, owner=False):
     if not result: raise Conflict('Bu durumdan istenen işlem yapılamaz')
     return result
 
+def manager_values(d):
+    shape(d,('version','action'),('note',))
+    v=version(d['version']); act=d['action']
+    if not isinstance(act,str) or act not in ('approve','reject'): raise Invalid('Geçersiz işlem')
+    note=text(d['note'],300,False) if d.get('note') is not None else ''
+    if act=='reject' and not note: raise Invalid('Ret gerekçesi yazınız')
+    return v,act,note
+
+def manager_transition(status,manager_status,action):
+    """Amir adimi: (talep durumu, amir durumu). Amir reddi talebi kapatir; amir onayi talebi IK'ya acar."""
+    if status!='pending' or manager_status!='pending': raise Conflict('Bu talep amir onayı beklemiyor')
+    return ('pending','approved') if action=='approve' else ('rejected','rejected')
+
 def available(balance,reserved):
     return balance['carry']+balance['earned']-balance['used']-balance['pending']-reserved
+
+OWNER_COLS=("r.*,t.name AS kind_name,t.uses_balance,t.fixed_days,"
+ "m.first_name AS manager_first,m.last_name AS manager_last,m.title AS manager_title,"
+ "dp.first_name AS deputy_first,dp.last_name AS deputy_last,dp.title AS deputy_title")
+OWNER_JOIN=(" FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind"
+ " LEFT JOIN aidexa_people.person m ON m.subject=r.manager LEFT JOIN aidexa_people.person dp ON dp.subject=r.deputy")
+
+def _public(r):
+    """Kimlik (subject) donmez; ad, unvan ve durum doner."""
+    out={k:v for k,v in r.items() if k not in ('manager','deputy','subject')}
+    out['hasManager']=r.get('manager') is not None; out['hasDeputy']=r.get('deputy') is not None
+    return out
 
 class LeaveWorkflow:
     def __init__(self,store): self.store=store
@@ -41,35 +97,92 @@ class LeaveWorkflow:
         with self.store.tx() as c:
             if sub is not None:
                 self.store.lock(c,sub,staff=True)
-                return c.execute('SELECT * FROM aidexa_people.leave_request WHERE subject=%s ORDER BY created_at DESC LIMIT 500',(sub,)).fetchall()
-            return c.execute('SELECT r.*,p.first_name,p.last_name FROM aidexa_people.leave_request r JOIN aidexa_people.person p USING(subject) ORDER BY (r.status=\'pending\') DESC,r.created_at DESC LIMIT 1000').fetchall()
-    def reserved(self,c,sub):
-        return c.execute("SELECT COALESCE(SUM(charged),0) AS n FROM aidexa_people.leave_request WHERE subject=%s AND status='approved'",(sub,)).fetchone()['n']
-    def create(self,sub,ident,d):
-        ident=uuid(ident); v,a,b,n=request_values(d)
+                return [_public(r) for r in c.execute('SELECT '+OWNER_COLS+OWNER_JOIN+' WHERE r.subject=%s ORDER BY r.created_at DESC LIMIT 500',(sub,)).fetchall()]
+            return c.execute('SELECT r.*,p.first_name,p.last_name,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.person p USING(subject) JOIN aidexa_people.leave_type t ON t.code=r.kind ORDER BY (r.status=\'pending\') DESC,r.created_at DESC LIMIT 1000').fetchall()
+    def types(self):
         with self.store.tx() as c:
-            self.store.lock(c,sub,v,staff=True)
-            if not c.execute('SELECT 1 FROM aidexa_people.leave_balance WHERE subject=%s',(sub,)).fetchone(): raise Conflict('Önce doğrulanmış izin bakiyesi gerekli')
+            return {'items':c.execute('SELECT code,name,paid,uses_balance,fixed_days,legal_ref,hint FROM aidexa_people.leave_type WHERE active ORDER BY sort_order,code').fetchall()}
+    def _deputies(self,c,sub):
+        from .personnel import WORKING
+        me=c.execute('SELECT unit_id FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone()
+        if not me or me['unit_id'] is None: return []
+        rows=c.execute("SELECT p.subject,p.first_name,p.last_name,p.title FROM aidexa_people.person p WHERE p.unit_id=%s AND p.subject<>%s AND p.account_type='staff' AND "+WORKING+" ORDER BY p.first_name,p.last_name LIMIT 200",(me['unit_id'],sub,today())).fetchall()
+        return rows
+    def deputies(self,sub):
+        """Ayni birimdeki aktif personel (kullanici karari: istege bagli, ayni birim). Kimlik yerine tek yonlu referans doner."""
+        with self.store.tx() as c:
+            self.store.lock(c,sub,staff=True)
+            return {'items':[{'ref':deputy_ref(r['subject']),'name':(r['first_name']+' '+r['last_name']).strip(),'title':r['title'] or ''} for r in self._deputies(c,sub)]}
+    def _manager(self,c,sub):
+        from .personnel import Personnel
+        _,_,_,links=Personnel(self.store)._graph(c)
+        return links.get(sub,{}).get('manager')
+    def reserved(self,c,sub):
+        return c.execute("SELECT COALESCE(SUM(r.charged),0) AS n FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.subject=%s AND r.status='approved' AND t.uses_balance",(sub,)).fetchone()['n']
+    def _notify(self,c,target,ident,role,title,starts):
+        key=hashlib.sha256(('leave-request:'+str(ident)+':'+role).encode()).hexdigest()
+        c.execute('INSERT INTO aidexa_people.calendar_notification(subject,notification_key,title,kind,starts) VALUES(%s,%s,%s,%s,%s) ON CONFLICT(subject,notification_key) DO NOTHING',(target,key,title[:300],'leave_'+role,starts))
+    def create(self,sub,ident,d):
+        ident=uuid(ident); v,a,b,n,kind,ret,dep=request_values(d)
+        with self.store.tx() as c:
+            p=self.store.lock(c,sub,v,staff=True)
+            t=c.execute('SELECT * FROM aidexa_people.leave_type WHERE code=%s',(kind,)).fetchone()
+            check_kind(t,a,b,n)
+            if t['uses_balance'] and not c.execute('SELECT 1 FROM aidexa_people.leave_balance WHERE subject=%s',(sub,)).fetchone(): raise Conflict('Önce doğrulanmış izin bakiyesi gerekli')
             if c.execute("SELECT 1 FROM aidexa_people.leave_request WHERE subject=%s AND status IN ('pending','approved','completed') AND starts<=%s AND ends>=%s LIMIT 1",(sub,b,a)).fetchone(): raise Conflict('Çakışan izin talebi mevcut')
-            r=c.execute("INSERT INTO aidexa_people.leave_request(id,subject,starts,ends,requested,status) VALUES(%s,%s,%s,%s,%s,'pending') RETURNING id,version",(ident,sub,a,b,n)).fetchone()
+            deputy=None
+            if dep is not None:
+                deputy=next((r for r in self._deputies(c,sub) if deputy_ref(r['subject'])==dep),None)
+                if not deputy: raise Invalid('Vekil aynı birimdeki aktif personelden seçilmeli')
+            manager=self._manager(c,sub)
+            r=c.execute("INSERT INTO aidexa_people.leave_request(id,subject,starts,ends,requested,status,kind,return_date,deputy,manager,manager_status) VALUES(%s,%s,%s,%s,%s,'pending',%s,%s,%s,%s,%s) RETURNING id,version,manager_status",
+                        (ident,sub,a,b,n,kind,ret,deputy['subject'] if deputy else None,manager,'pending' if manager else 'none')).fetchone()
+            who=(p['first_name']+' '+p['last_name']).strip(); span=a.strftime('%d.%m.%Y')+' – '+b.strftime('%d.%m.%Y')
+            if manager: self._notify(c,manager,ident,'manager','Yeni İzin Talebi · '+who+' · '+t['name']+' · '+span,a)
+            if deputy: self._notify(c,deputy['subject'],ident,'deputy','Vekâlet · '+who+' izinde, vekili sizsiniz · '+span,a)
             self.store.audit(c,sub,sub,'leave.request');self.store.bump(c,sub);return r
+    def approvals(self,sub):
+        """Amirin onayini bekleyen talepler (Benim Sayfam > Izin > Onayimi bekleyen izinler)."""
+        with self.store.tx() as c:
+            self.store.lock(c,sub,staff=True)
+            rows=c.execute("SELECT r.id,r.version,r.kind,t.name AS kind_name,r.starts,r.ends,r.return_date,r.requested,r.created_at,"
+                           "p.first_name,p.last_name,p.title,u.name AS unit,dp.first_name AS deputy_first,dp.last_name AS deputy_last,dp.title AS deputy_title"
+                           " FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind JOIN aidexa_people.person p ON p.subject=r.subject"
+                           " LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LEFT JOIN aidexa_people.person dp ON dp.subject=r.deputy"
+                           " WHERE r.manager=%s AND r.manager_status='pending' AND r.status='pending' ORDER BY r.created_at LIMIT 200",(sub,)).fetchall()
+            me=c.execute('SELECT first_name,last_name,title FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone()
+        return {'items':rows,'manager':{'name':(me['first_name']+' '+me['last_name']).strip(),'title':me['title'] or ''}}
+    def manager_decide(self,sub,ident,d):
+        ident=uuid(ident); v,act,note=manager_values(d)
+        with self.store.tx() as c:
+            self.store.lock(c,sub,staff=True)
+            r=c.execute('SELECT * FROM aidexa_people.leave_request WHERE id=%s AND manager=%s FOR UPDATE',(ident,sub)).fetchone()
+            if not r: raise Missing('İzin talebi bulunamadı')
+            if r['version']!=v: raise Conflict('Talep güncellendi')
+            status,mstatus=manager_transition(r['status'],r['manager_status'],act)
+            if act=='approve' and r['starts']<today(): raise Conflict('Geçmiş başlangıç tarihli talep onaylanamaz')
+            out=c.execute('UPDATE aidexa_people.leave_request SET status=%s,manager_status=%s,manager_at=clock_timestamp(),manager_note=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING id,status,manager_status,version',(status,mstatus,note,ident)).fetchone()
+            self.store.audit(c,sub,r['subject'],'leave.manager_'+act);self.store.bump(c,r['subject']);return out
     def decide(self,actor,sub,ident,d,owner=False):
         ident=uuid(ident);v,act,n=decision_values(d)
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
-            r=c.execute('SELECT * FROM aidexa_people.leave_request WHERE id=%s AND subject=%s FOR UPDATE',(ident,sub)).fetchone()
+            r=c.execute('SELECT r.*,t.uses_balance FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.id=%s AND r.subject=%s FOR UPDATE OF r',(ident,sub)).fetchone()
             if not r: raise Missing('İzin talebi bulunamadı')
             if r['version']!=v: raise Conflict('Talep güncellendi')
             status=transition(r['status'],act,owner)
             if act=='approve':
+                if r['manager_status']=='pending': raise Conflict('Amir onayı bekleniyor; İK onayı amir onayından sonra açılır')
                 if r['starts']<today(): raise Conflict('Geçmiş başlangıç tarihli talep onaylanamaz')
                 if n>(r['ends']-r['starts']).days+1: raise Invalid('Onaylanan gün tarih aralığını aşamaz')
-                balance=c.execute('SELECT * FROM aidexa_people.leave_balance WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
-                if not balance or n>available(balance,self.reserved(c,sub)): raise Conflict('Kullanılabilir izin bakiyesi yetersiz')
+                if r['uses_balance']:
+                    balance=c.execute('SELECT * FROM aidexa_people.leave_balance WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
+                    if not balance or n>available(balance,self.reserved(c,sub)): raise Conflict('Kullanılabilir izin bakiyesi yetersiz')
             if act=='complete':
                 if r['ends']>=today(): raise Conflict('İzin bitiş gününden sonra tamamlanabilir')
-                balance=c.execute('SELECT * FROM aidexa_people.leave_balance WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
-                if not balance or r['charged']>balance['carry']+balance['earned']-balance['used']: raise Conflict('İzin bakiyesi yetersiz')
-                c.execute('UPDATE aidexa_people.leave_balance SET used=used+%s,as_of=%s WHERE subject=%s',(r['charged'],today(),sub))
+                if r['uses_balance']:
+                    balance=c.execute('SELECT * FROM aidexa_people.leave_balance WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
+                    if not balance or r['charged']>balance['carry']+balance['earned']-balance['used']: raise Conflict('İzin bakiyesi yetersiz')
+                    c.execute('UPDATE aidexa_people.leave_balance SET used=used+%s,as_of=%s WHERE subject=%s',(r['charged'],today(),sub))
             out=c.execute('UPDATE aidexa_people.leave_request SET status=%s,charged=COALESCE(%s,charged),version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING id,status,version',(status,n,ident)).fetchone()
             self.store.audit(c,actor,sub,'leave.'+act);self.store.bump(c,sub);return out

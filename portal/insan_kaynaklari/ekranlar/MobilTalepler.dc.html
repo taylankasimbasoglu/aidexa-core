@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>AIDEXA Mobil · Talepler</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+
+body{margin:0}
+a{color:#315f97}
+.avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler-2.png);background-repeat:no-repeat;display:inline-block;flex:none}
+.bp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#315f97;color:#fff;border:1px solid #315f97;text-decoration:none}
+.bp:hover{background:#2a5283}.bp:active{background:#24497a}.bp:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bs{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#fff;color:#243348;border:1px solid #b9c4d2;text-decoration:none}
+.bs:hover{background:#eef2f7;border-color:#8fa0b5}.bs:active{background:#dfe6ef}.bs:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.br{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#fff;color:#a12a2a;border:1px solid #a12a2a}
+.br:hover{background:#fbe4e4}.br:active{background:#f5cfcf}.br:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bo{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#315f97;color:#fff;border:1px solid #315f97}
+.bo:hover{background:#2a5283}.bo:active{background:#24497a}.bo:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#44546a;border:1px solid transparent}
+.tab:hover{background:#e8edf3;color:#243348}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab.on{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:16px}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.av.sm{width:26px;height:26px;font-size:10.5px}
+.h2{margin:0 0 12px;font-size:15px;font-weight:600;color:#243348}
+.sub{font-size:12.5px;color:#44546a}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
+.t-izin{background:#e3f0fb;color:#1d4f7a}.t-avans{background:#fcefd8;color:#8a4b00}.t-harcama{background:#e3f4ea;color:#1f7a4d}.t-mesai{background:#ece9fb;color:#4a3d9a}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#44546a;font-weight:500}
+.inp{font:inherit;font-size:14px;color:#243348;padding:8px 10px;border:1px solid #b9c4d2;border-radius:8px;background:#fff;min-width:0}
+.inp:hover{border-color:#8fa0b5}.inp:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#243348}.ib:hover{background:#eef2f7}.ib:active{background:#dfe6ef}.ib:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+
+.bd{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;padding:12px 16px;border-radius:10px;background:#e3e8ef;color:#5d6b7e;border:1px solid #cfd7e2;cursor:not-allowed}
+.mb{justify-content:center;font-size:15px;padding:11px 16px;border-radius:10px;min-height:44px}
+.tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;flex:1;min-height:56px;text-decoration:none;color:#44546a;font-size:11px;font-weight:500;position:relative;border-top:3px solid transparent}
+.tb:hover{background:#eef2f7;color:#243348}.tb:active{background:#dfe6ef}.tb:focus-visible{outline:3px solid #3c6da8;outline-offset:-3px}
+.tb.sel{color:#1d4f7a;border-top-color:#315f97;font-weight:600}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid #dfe5ec;background:#fff;min-height:44px}
+.opt:hover{background:#eef2f7}.opt:active{background:#dfe6ef}.opt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.opt.on{background:#e3f0fb;border-color:#a9cdee}
+
+/* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+body{margin:0;font-family:var(--ds-font)}
+a{color:var(--ds-blue)}
+.sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
+.sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
+.sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
+.sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
+.sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
+.sh-mi{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;min-height:38px;padding:9px 8px;border-radius:7px;line-height:1.35;color:var(--ds-nav-text);text-decoration:none;font-size:13px;font-weight:400;transition:none}
+.sh-mi svg{width:18px;height:18px;flex:none}
+.sh-mi:hover{background:var(--ds-nav-hover)}
+.sh-mi.sel{background:var(--ds-nav-active-bg);color:var(--ds-nav-active-text);font-weight:650}
+.sh-mi:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-badge{margin-left:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--ds-unread);color:#fff;font-size:10px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.sh-top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--ds-line);min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:13px/1.45 var(--ds-font);color:var(--ds-text)}
+.sh-ttl{min-width:0}.sh-ttl b{display:block;font-size:13px;font-weight:700}.sh-ttl small{display:block;color:var(--ds-sub);font-size:11px}
+.sh-search{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #d5dfeb;border-radius:7px;color:var(--ds-sub);min-width:220px;width:36%;padding:7px 10px;box-sizing:border-box;margin:0}
+.sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
+.sh-search input::placeholder{color:var(--ds-sub);opacity:1}
+.sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-actions{display:flex;align-items:center;gap:10px;flex:none}
+.sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
+.sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-count{position:absolute;top:-3px;right:-3px;background:var(--ds-unread);color:#fff;font-size:10px;line-height:1;border-radius:10px;padding:3px 5px;font-weight:600}
+.sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
+.sh-user .av{--w:32px;width:32px;height:32px}
+.sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
+.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
+.card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
+@media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
+/* butonlar: Ekle/Yeni = DS birincil, Düzenle/İkincil = DS düzenle; hover/pressed/focus görünür; her butonda SVG */
+.bp,.btn,.bo{background:var(--ds-btn);border:1px solid var(--ds-btn);color:#fff;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bp:hover,.btn:hover,.bo:hover{background:var(--ds-btn-hover);border-color:var(--ds-btn-hover);color:#fff;box-shadow:none;transform:none}
+.bp:active,.btn:active,.bo:active{background:var(--ds-btn-active);border-color:var(--ds-btn-active);color:#fff;box-shadow:none;transform:translateY(1px)}
+.bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bs svg{color:var(--ds-btn)}
+.bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
+.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
+/* ===== /DS-SHELL ===== */
+.err{margin-top:6px;padding:7px 10px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:12.5px}
+.wrn{margin-top:10px;padding:8px 10px;border-radius:8px;background:#fcefd8;color:#8a4b00;font-size:12.5px;display:flex;gap:8px;align-items:flex-start}
+.rw{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 0;border-top:1px solid #edf0f4}
+.rw:hover{background:#f6f8fb}.rw:active{background:#eaeff5}.rw:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}
+.mb.br{padding:11px 16px}
+.mb.bs,.mb.bp,.mb.br{display:flex}
+textarea.inp{resize:none;font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348">
+<header style="flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #fff; border-bottom: 1px solid #dfe5ec">
+<a class="ib" href="MobilAnaSayfa.dc.html" aria-label="Ana sayfaya dön" style="padding: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+<div style="flex: 1; min-width: 0; line-height: 1.3"><div style="font-size: 17px; font-weight: 600">Talepler</div><div class="sub" style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{me.ad}} · {{me.unvan}} · {{me.yer}}</div></div>
+<span class="{{me.cls}}" style="{{me.avs}}" aria-hidden="true">{{me.txt}}</span></header>
+<nav aria-label="Talep türleri" style="flex: none; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px; background: #fff; border-bottom: 1px solid #dfe5ec; scrollbar-width: none">
+<a class="tab" href="MobilIzinTalebi.dc.html" style="flex: none; min-height: 40px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>İzin</a>
+<sc-for list="{{sekmeler}}" as="t" hint-placeholder-count="6"><button class="tab {{t.on}}" type="button" onClick="{{t.pick}}" aria-pressed="{{t.sel}}" style="flex: none; min-height: 40px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.ic}}"/></svg>{{t.ad}}<sc-if value="{{t.has}}" hint-placeholder-val="{{ false }}"><span class="tag t-avans" style="padding: 0 6px">{{t.n}}</span></sc-if></button></sc-for></nav>
+<main style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px">
+
+<sc-if value="{{isSent}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-live="polite" style="padding: 18px; text-align: center"><span style="display: inline-flex; width: 52px; height: 52px; border-radius: 50%; background: #e3f4ea; color: #1f7a4d; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+<div style="margin-top: 10px; font-size: 16px; font-weight: 600; color: #1f7a4d">{{sent.baslik}}</div>
+<div class="sub" style="margin-top: 6px">{{sent.ozet}}</div>
+<div style="margin-top: 14px; display: flex; align-items: center; gap: 10px; text-align: left; padding: 10px; border-radius: 10px; background: #f3f5f7"><span class="{{amirAv.cls}}" style="{{amirAv.avs}}" aria-hidden="true">{{amirAv.txt}}</span><div style="flex: 1; min-width: 0"><b style="font-size: 13.5px">{{amirAd}}</b><div class="sub" style="font-size: 12px">İlk onay · {{amirRol}}</div></div><span class="tag t-avans">Bekliyor</span></div>
+<div style="margin-top: 16px; display: flex; flex-direction: column; gap: 10px"><button class="mb bp" type="button" onClick="{{sentListe}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> Taleplerim'e git</button><button class="mb bs" type="button" onClick="{{sentYeni}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Yeni talep</button></div></section>
+</sc-if>
+
+<sc-if value="{{isHar}}" hint-placeholder-val="{{ true }}">
+<section class="card" aria-label="Harcama bildirimi" style="padding: 14px"><h2 class="h2">Harcama bildirimi</h2>
+<label class="fld">Kategori<select class="inp" aria-label="Kategori" onChange="{{harKat}}" style="min-height: 44px"><sc-for list="{{katOpts}}" as="k" hint-placeholder-count="6"><option value="{{k.v}}" selected="{{k.sel}}">{{k.v}}</option></sc-for></select></label>
+<div class="sub" style="margin-top: 6px; font-size: 12px">{{katNot}}</div>
+<div style="display: flex; gap: 10px; margin-top: 12px"><label class="fld" style="flex: 1">Tutar (₺)<input class="inp" type="number" inputmode="decimal" min="0" placeholder="0" value="{{har.tutar}}" onInput="{{harTutar}}" style="min-height: 44px"></label><label class="fld" style="flex: 1">Tarih<input class="inp" type="date" value="{{har.tarih}}" onChange="{{harTarih}}" style="min-height: 44px"></label></div>
+<sc-if value="{{herr.tutar}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{herr.tutar}}</div></sc-if>
+<sc-if value="{{herr.tarih}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{herr.tarih}}</div></sc-if>
+<sc-if value="{{harUyari}}" hint-placeholder-val="{{ false }}"><div class="wrn" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span>{{harUyari}}</span></div></sc-if>
+<label class="fld" style="margin-top: 12px">Açıklama<textarea class="inp" rows="3" placeholder="Harcamanın nedeni, kimler için, nerede" value="{{har.ack}}" onInput="{{harAck}}"></textarea></label>
+<sc-if value="{{herr.ack}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{herr.ack}}</div></sc-if>
+<div style="margin-top: 12px; font-size: 12.5px; color: #44546a; font-weight: 500">Fiş fotoğrafı</div>
+<sc-if value="{{har.fis}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid #dfe5ec; border-radius: 10px"><span style="flex: none; width: 52px; height: 64px; border-radius: 6px; background: repeating-linear-gradient(#fff 0 6px, #e8edf3 6px 7px); border: 1px solid #cbd4de; display: inline-flex; align-items: center; justify-content: center; color: #315f97"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><div style="flex: 1; min-width: 0"><b style="font-size: 13px">fis_16-12-2026.jpg</b><div class="sub" style="font-size: 12px">Örnek fotoğraf · 1,2 MB</div></div><button class="br" type="button" onClick="{{harFisKaldir}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kaldır</button></div></sc-if>
+<sc-if value="{{harFisYok}}" hint-placeholder-val="{{ true }}"><button class="mb bs" type="button" onClick="{{harFisEkle}}" style="width: 100%; margin-top: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Fotoğraf çek / seç (örnek)</button></sc-if>
+<sc-if value="{{herr.fis}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{herr.fis}}</div></sc-if>
+<div class="sub" style="margin-top: 10px; font-size: 12px">Onay akışı: {{harAkis}}</div>
+</section>
+<button class="mb bp" type="button" onClick="{{harGonder}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Gönder</button>
+</sc-if>
+
+<sc-if value="{{isAva}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Avans talebi" style="padding: 14px"><h2 class="h2">Avans talebi</h2>
+<div style="display: flex; gap: 10px"><label class="fld" style="flex: 1">Tutar (₺)<input class="inp" type="number" inputmode="decimal" min="0" placeholder="0" value="{{ava.tutar}}" onInput="{{avaTutar}}" style="min-height: 44px"></label><label class="fld" style="flex: 1">Taksit sayısı<select class="inp" aria-label="Taksit sayısı" onChange="{{avaTk}}" style="min-height: 44px"><sc-for list="{{tkOpts}}" as="k" hint-placeholder-count="6"><option value="{{k.v}}" selected="{{k.sel}}">{{k.v}}</option></sc-for></select></label></div>
+<label class="fld" style="margin-top: 12px">Gerekçe<textarea class="inp" rows="3" placeholder="Avansın nedeni" value="{{ava.ack}}" onInput="{{avaAck}}"></textarea></label>
+<sc-if value="{{aerr.ack}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{aerr.ack}}</div></sc-if>
+<h3 style="margin: 14px 0 6px; font-size: 13.5px">Kural kontrolü</h3>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{kurallar}}" as="q" hint-placeholder-count="4"><div style="display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; color: {{q.renk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="{{q.ic}}"/></svg><span>{{q.t}}</span></div></sc-for></div>
+<div class="sub" style="margin-top: 10px; font-size: 12px">Onaylanan avansın taksitleri bordrodan kesilir. Onay akışı: {{avaAkis}}</div>
+</section>
+<sc-if value="{{avaOk}}" hint-placeholder-val="{{ true }}"><button class="mb bp" type="button" onClick="{{avaGonder}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Gönder</button></sc-if>
+<sc-if value="{{avaRed}}" hint-placeholder-val="{{ false }}"><button class="bd" type="button" disabled style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Avans kuralları sağlanmıyor</button></sc-if>
+</sc-if>
+
+<sc-if value="{{isBel}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Belge türü" style="padding: 14px"><h2 class="h2">Belge türü</h2><div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{belTurler}}" as="b" hint-placeholder-count="4"><button class="opt {{b.on}}" type="button" onClick="{{b.pick}}" aria-pressed="{{b.sel}}"><span style="flex: none; width: 32px; height: 32px; border-radius: 50%; background: #e3f0fb; color: #1d4f7a; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></span><span style="flex: 1; min-width: 0; text-align: left"><b style="font-size: 13.5px; display: block">{{b.ad}}</b><span class="sub" style="font-size: 12px">{{b.ac}}</span><span class="sub" style="font-size: 12px; display: block">Tahmini süre: <b>{{b.sure}}</b></span></span><span style="flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #8fa0b5; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{b.dolgu}}"></span></span></button></sc-for></div><div class="sub" style="margin-top: 8px; font-size: 12px">Belge listesi İK tarafından Sistem Ayarları › Talep Tanımları'nda yönetilir.</div></section>
+<section class="card" aria-label="Belge bilgileri" style="padding: 14px"><div style="display: flex; gap: 10px; align-items: flex-start; border: 1px solid #a9cdee; background: #f5faff; border-radius: 8px; padding: 10px 12px; font-size: 13px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#315f97" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Teslim şeklini (PDF, ıslak imzalı veya posta) İK belirler.</span></div>
+<sc-if value="{{belDonem}}" hint-placeholder-val="{{ false }}"><label class="fld" style="margin-top: 12px">Bordro dönemi<select class="inp" onChange="{{belDonemSet}}" style="min-height: 44px"><sc-for list="{{belDonemler}}" as="d" hint-placeholder-count="4"><option value="{{d.v}}" selected="{{d.sel}}">{{d.v}}</option></sc-for></select></label><div class="sub" style="margin-top: 2px; font-size: 12px">Yalnız kapanmış dönemler listelenir.</div></sc-if>
+<sc-if value="{{belKurum}}" hint-placeholder-val="{{ false }}"><label class="fld" style="margin-top: 12px">Hitap edilecek kurum<input class="inp" type="text" placeholder="Örn. banka şubesi adı" value="{{bel.kurum}}" onInput="{{belKurumSet}}" style="min-height: 44px"></label>
+<sc-if value="{{berr.kurum}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{berr.kurum}}</div></sc-if></sc-if>
+<label class="fld" style="margin-top: 12px">Gerekçe <span style="color: #a12a2a">*</span> <span style="font-weight: 400">(en az 10, en fazla 200 karakter · {{belAckN}}/200)</span><textarea class="inp" rows="3" placeholder="Belgeyi neden istediğinizi yazın" value="{{bel.ack}}" onInput="{{belAck}}"></textarea></label>
+<sc-if value="{{berr.ack}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{berr.ack}}</div></sc-if>
+<div class="sub" style="margin-top: 10px; font-size: 12px">Onay akışı: {{belAkis}}</div></section>
+<button class="mb bp" type="button" onClick="{{belGonder}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Gönder</button>
+</sc-if>
+
+<sc-if value="{{isMes}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Fazla mesai talebi" style="padding: 14px"><h2 class="h2">Fazla mesai talebi</h2>
+<label class="fld">Tarih<input class="inp" type="date" value="{{mes.tarih}}" onChange="{{mesTarih}}" style="min-height: 44px"></label>
+<sc-if value="{{merr.tarih}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{merr.tarih}}</div></sc-if>
+<div style="display: flex; gap: 10px; margin-top: 12px"><label class="fld" style="flex: 1">Saat<select class="inp" aria-label="Saat" onChange="{{mesSaat}}" style="min-height: 44px"><sc-for list="{{saatOpts}}" as="k" hint-placeholder-count="9"><option value="{{k.v}}" selected="{{k.sel}}">{{k.v}}</option></sc-for></select></label><label class="fld" style="flex: 1">Dakika<select class="inp" aria-label="Dakika" onChange="{{mesDk}}" style="min-height: 44px"><sc-for list="{{dkOpts}}" as="k" hint-placeholder-count="4"><option value="{{k.v}}" selected="{{k.sel}}">{{k.v}}</option></sc-for></select></label></div>
+<div class="sub" style="margin-top: 6px; font-size: 12px">Toplam süre: <b>{{mesSure}}</b></div>
+<sc-if value="{{merr.sure}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{merr.sure}}</div></sc-if>
+<label class="fld" style="margin-top: 12px">Neden<textarea class="inp" rows="3" placeholder="Örn. Yıl sonu bağış raporu teslimi" value="{{mes.neden}}" onInput="{{mesNeden}}"></textarea></label>
+<sc-if value="{{merr.neden}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{merr.neden}}</div></sc-if>
+<div class="sub" style="margin-top: 10px; font-size: 12px">Talep, PDKS kaydıyla eşleşmeden onaylanamaz. Onaylanan süre puantaja ve bordroya geçer. Akış: <b>{{mesAkis}}</b></div></section>
+<button class="mb bp" type="button" onClick="{{mesGonder}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Gönder</button>
+</sc-if>
+
+<sc-if value="{{isGir}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Konum doğrulama" style="padding: 14px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><h2 class="h2" style="margin: 0">Konum doğrulama</h2><span class="tag" style="background: #e3f0fb; color: #1d4f7a">{{gir.mod}}</span></div>
+<div class="sub" style="margin-top: 6px">{{gir.lok}} · merkez {{gir.merkez}} · yarıçap {{gir.r}} m <span style="color: #5d6b7e">(örnek koordinat)</span></div>
+<div role="img" aria-label="{{gir.harita}}" style="margin-top: 12px; height: 150px; border-radius: 10px; background: #eef2f7; border: 1px solid #dfe5ec; position: relative; overflow: hidden"><svg width="100%" height="150" viewBox="0 0 330 150" aria-hidden="true"><circle cx="165" cy="75" r="52" fill="#e3f0fb" stroke="#315f97" stroke-width="2" stroke-dasharray="5 4"/><circle cx="165" cy="75" r="4" fill="#315f97"/><circle cx="{{gir.px}}" cy="{{gir.py}}" r="7" fill="{{gir.renk}}" stroke="#fff" stroke-width="2"/></svg><span style="position: absolute; left: 10px; bottom: 8px; font-size: 11.5px; color: #44546a">Kesikli çizgi: izinli alan</span></div>
+<div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="sub" style="font-weight: 500">Örnek konum</span>
+<sc-for list="{{konumlar}}" as="k" hint-placeholder-count="2"><button class="tab {{k.on}}" type="button" onClick="{{k.pick}}" aria-pressed="{{k.sel}}" style="min-height: 40px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{k.ad}}</button></sc-for></div>
+<div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: {{gir.renk}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{gir.ic}}"/></svg>{{gir.durum}}</div></section>
+<sc-if value="{{girIc}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{girSira}}" hint-placeholder-val="{{ true }}"><button class="mb bp" type="button" onClick="{{girKayit}}" style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg> {{girBtn}}</button></sc-if>
+<sc-if value="{{girBitti}}" hint-placeholder-val="{{ false }}"><button class="bd" type="button" disabled style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Bugünkü kayıtlar tamam</button></sc-if>
+</sc-if>
+<sc-if value="{{girDis}}" hint-placeholder-val="{{ false }}">
+<button class="bd" type="button" disabled style="width: 100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Alan dışında · kayıt alınamaz</button>
+<section class="card" aria-label="Konum dışı kayıt talebi" style="padding: 14px"><h2 class="h2">Konum dışı kayıt talebi</h2><p class="sub" style="margin: 0 0 8px">Alan dışında giriş ya da çıkış kaydı oluşmaz. Sahada görevdeyseniz açıklama yazıp amirinize talep gönderin.</p>
+<label class="fld">Açıklama<textarea class="inp" rows="3" placeholder="Örn. Antalya limanında depo teslimi, saat 08:50" value="{{gir.ack}}" onInput="{{girAck}}"></textarea></label>
+<sc-if value="{{gerr.ack}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{gerr.ack}}</div></sc-if>
+<button class="mb bs" type="button" onClick="{{girTalep}}" style="width: 100%; margin-top: 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg> Talep gönder</button>
+<div class="sub" style="margin-top: 10px; font-size: 12px">Onay akışı: {{girAkis}}</div></section>
+</sc-if>
+<section class="card" aria-label="Bugünkü kayıtlar" style="padding: 14px"><h2 class="h2">Bugünkü kayıtlar · 16 Aralık</h2>
+<sc-for list="{{kayitlar}}" as="k" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #edf0f4; font-size: 13px"><span style="flex: none; width: 28px; height: 28px; border-radius: 50%; background: #e3f4ea; color: #1f7a4d; display: inline-flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div style="flex: 1; min-width: 0"><b>{{k.tur}}</b> · {{k.saat}}<div class="sub" style="font-size: 12px">{{k.yer}}</div></div><span class="tag t-harcama">Kayıt alındı</span></div></sc-for></section>
+</sc-if>
+
+<sc-if value="{{isListe}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Taleplerim" style="padding: 14px"><h2 class="h2">Taleplerim</h2>
+<sc-if value="{{notice}}" hint-placeholder-val="{{ false }}"><div class="wrn" role="status" style="background: #e3f4ea; color: #1f7a4d">{{notice}}</div></sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{talepler}}" as="r" hint-placeholder-count="4"><button class="rw" type="button" onClick="{{r.ac}}" aria-label="{{r.aria}}"><span style="flex: none; display: inline-flex; width: 30px; height: 30px; border-radius: 50%; align-items: center; justify-content: center; {{r.stil}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.ic}}"/></svg></span><span style="flex: 1; min-width: 0; text-align: left"><b style="font-size: 13.5px; display: block">{{r.tur}} · {{r.ozet}}</b><span class="sub" style="font-size: 12px">{{r.no}} · {{r.tarih}}</span></span><span class="tag" style="{{r.stil}}">{{r.durum}}</span></button></sc-for></div>
+<sc-if value="{{listeBos}}" hint-placeholder-val="{{ false }}"><div class="sub" style="padding: 8px 2px">Henüz talep yok.</div></sc-if></section>
+</sc-if>
+
+<sc-if value="{{isDet}}" hint-placeholder-val="{{ false }}">
+<section class="card" aria-label="Talep detayı" style="padding: 14px">
+<button class="bs" type="button" onClick="{{detGeri}}" style="margin-bottom: 10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Taleplerim</button>
+<div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px"><div style="min-width: 0"><div style="font-size: 16px; font-weight: 600">{{det.tur}}</div><div class="sub" style="font-size: 12.5px">{{det.no}} · gönderildi {{det.tarih}}</div></div><span class="tag" style="{{det.stil}}">{{det.durum}}</span></div>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{det.satirlar}}" as="l" hint-placeholder-count="4"><div style="display: flex; gap: 8px; font-size: 13px"><span class="sub" style="flex: none; width: 96px">{{l.k}}</span><span style="flex: 1; min-width: 0">{{l.v}}</span></div></sc-for></div>
+<h3 style="margin: 14px 0 8px; font-size: 13.5px">Onay zinciri</h3>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{det.adimlar}}" as="a" hint-placeholder-count="3"><div style="display: flex; gap: 10px"><div style="display: flex; flex-direction: column; align-items: center"><span style="flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; {{a.stil}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.ic}}"/></svg></span><span style="flex: 1; width: 2px; min-height: 14px; background: #dfe5ec"></span></div><div style="flex: 1; min-width: 0; padding-bottom: 12px"><b style="font-size: 13.5px">{{a.ad}}</b><div class="sub" style="font-size: 12px">{{a.kim}}</div><div class="sub" style="font-size: 12px; color: {{a.renk}}">{{a.durum}}</div></div></div></sc-for></div>
+<div class="sub" style="font-size: 12px; margin-top: 2px">{{amirKural}}</div>
+<sc-if value="{{det.geriVar}}" hint-placeholder-val="{{ true }}"><button class="mb br" type="button" onClick="{{detGeriCek}}" style="width: 100%; margin-top: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Geri çek</button></sc-if>
+</section>
+<sc-if value="{{cfGeri}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Geri çekme onayı" style="position: absolute; inset: 0; background: rgba(27,45,69,.45); display: flex; align-items: flex-end; z-index: 10"><div style="width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 18px 16px 20px; box-sizing: border-box"><div style="font-size: 16px; font-weight: 600">Talep geri çekilsin mi?</div><p class="sub" style="margin: 6px 0 14px">{{det.no}} geri çekilince onay zinciri durur ve yöneticiye bildirim gider. Talebi sonra yeniden gönderebilirsiniz.</p>
+<div style="display: flex; gap: 10px"><button class="mb bs" type="button" onClick="{{cfIptal}}" style="flex: 1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="mb bp" type="button" onClick="{{cfOnay}}" style="flex: 1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri çek</button></div></div></div></sc-if>
+</sc-if>
+
+</main>
+<nav aria-label="Alt sekme çubuğu" style="flex: none; display: flex; height: 64px; box-sizing: border-box; background: #fff; border-top: 1px solid #dfe5ec">
+<a class="tb" href="MobilAnaSayfa.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Ana sayfa</span></a>
+<a class="tb sel" href="MobilTalepler.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Talepler</span></a>
+<a class="tb" href="MobilOnay.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>Onaylar</span></a>
+<a class="tb" href="Bildirimler.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--ds-unread); color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">5</span><span>Bildirimler</span></a>
+<a class="tb" href="BenimSayfam.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const AVMAP = {"Erika Hara": 35, "Ema Yamaguchi": 30, "Sakura Ota": 121, "Hayato Ishii": 46};
+// Kişi: Akdeniz Temsilciliği, Lojistik ve Dağıtım Uzmanı (kadro.json). Tatsuya Kawabata kullanıcı değildir.
+const ME = { ad: 'Erika Hara', unvan: 'Lojistik ve Dağıtım Uzmanı', yer: 'Akdeniz Temsilciliği', birim: 'Lojistik ve Dağıtım' };
+// A-102: amir = kişinin biriminin başı; birim başı boşsa üst birimin başı (Akdeniz Temsilciliği başı)
+const AMIR = { ad: 'Ema Yamaguchi', rol: 'Temsilci · Akdeniz Temsilciliği' };
+const IK = { ad: 'Sakura Ota', rol: 'İnsan Kaynakları Yöneticisi' };
+const MUH = { ad: 'Hayato Ishii', rol: 'Mali İşler ve Finans Müdürü' };
+const TODAY = '2026-12-16';
+const AY = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const dtr = (s) => { const p = s.split('-'); return parseInt(p[2], 10) + ' ' + AY[parseInt(p[1], 10) - 1]; };
+const fmt = (n) => { const r = Math.round(Number(n) * 100) / 100; const p = String(r).split('.'); const i = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return p[1] ? i + ',' + p[1] : i; };
+const TL = (n) => '₺ ' + fmt(n);
+// HarcamaAvans.dc.html ile aynı tanımlar (kategori, limit, fiş eşiği, avans kuralları, akışlar)
+const CATS = [
+  { ad: 'Yol / akaryakıt', limit: null, ltur: 'Limitsiz', fis: 500, kural: 'her', bk: false, ek: 'Yol güzergâhı' },
+  { ad: 'Yemek', limit: 450, ltur: 'Kişi başı günlük', fis: 500, kural: 'her', bk: false, ek: '' },
+  { ad: 'Konaklama', limit: 2500, ltur: 'Gecelik', fis: 500, kural: 'her', bk: false, ek: 'Fatura' },
+  { ad: 'Malzeme', limit: null, ltur: 'Limitsiz', fis: 500, kural: 'her', bk: true, ek: '' },
+  { ad: 'Haberleşme / baskı', limit: null, ltur: 'Limitsiz', fis: 500, kural: 'her', bk: false, ek: 'Teklif ya da fatura' },
+  { ad: 'Bağışçı ağırlama', limit: 1500, ltur: 'Etkinlik başı', fis: 500, kural: 'her', bk: false, ek: 'Davetli listesi' }
+];
+const CFG = { maxTutar: 30000, maxTaksit: 6, maxAylik: 6000, kesintiOran: 25, acikAvans: true, minAsim: 20,
+  fisUyari: '{esik} üzeri harcamada fiş zorunludur.', asimUyari: 'Kategori limiti ({limit}) aşıldı. Açıklamaya aşım nedenini en az {min} karakterle yazın.',
+  hAkis: 'Harcama · birim amiri → Muhasebe', aAkis: 'Avans · birim amiri → İK → Muhasebe' };
+const OPEN = {}; // Erika Hara için açık avans yok
+const MES_AKIS = 'Fazla mesai · birim amiri → İK';
+const BEL_AKIS = 'Belge talebi · birim amiri → İK';
+const GIR_AKIS = 'Konum dışı kayıt · birim amiri → İK';
+const BELGELER = [
+  { ad: 'Çalışma belgesi', ac: 'Kurumda çalıştığınızı gösteren belge', sure: '1 iş günü' },
+  { ad: 'Maaş bordrosu (bordro pusulası)', ac: 'Seçeceğiniz kapanmış dönemin bordro pusulası (örnek veri)', sure: 'Aynı gün' },
+  { ad: 'SGK hizmet dökümü', ac: 'Sigortalı hizmetlerinizi gösteren döküm', sure: '2 iş günü' },
+  { ad: 'Maaş yazısı', ac: 'Bankaya ya da kuruma hitaben ücret yazısı; kurum adı gerekir', sure: '2 iş günü' }
+];
+const BEL_DONEM = ['Ocak 2026', 'Şubat 2026', 'Mart 2026', 'Nisan 2026', 'Mayıs 2026', 'Haziran 2026', 'Temmuz 2026', 'Ağustos 2026', 'Eylül 2026', 'Ekim 2026', 'Kasım 2026'];
+const belGerErr = (g) => { const x = (g || '').trim(); if (!x) return 'Gerekçe yazın.'; if (x.length < 10) return 'Gerekçe en az 10 karakter olmalıdır.'; if (g.length > 200) return 'Gerekçe en fazla 200 karakter olabilir.'; return ''; };
+// Mobil giriş konum alanı: TakvimMesaiTanimlari.dc.html, SEED_MK (AKD)
+const MK = { lok: 'Akdeniz Temsilciliği', mod: 'Zorunlu', lat: 36.8841, lng: 30.7056, r: 100 };
+const KONUM = { ic: { ad: 'Alan içinde', m: 42, px: 178, py: 62 }, dis: { ad: 'Alan dışında', m: 380, px: 268, py: 118 } };
+const IK_ICON = { tamam: 'M5 12.5l4.5 4.5L19 7', bekle: 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', sira: 'M12 12h.01', ret: 'M6 6l12 12M18 6L6 18', geri: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3' };
+const TURIC = { Harcama: 'M6 3h12v18l-3-2-3 2-3-2-3 2z', Avans: 'M3 7h18v12H3zM3 11h18M16 15h2', Belge: 'M6 3h9l4 4v14H6zM9 12h7M9 16h7', 'Fazla mesai': 'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'Giriş-Çıkış': 'M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10h.01' };
+const ZINCIR = {
+  Harcama: ['amir', 'muh'], Avans: ['amir', 'ik', 'muh'], Belge: ['amir', 'ik'], 'Fazla mesai': ['amir', 'ik'], 'Giriş-Çıkış': ['amir', 'ik']
+};
+const ADIM = { amir: { ad: 'Birim amiri', k: AMIR }, ik: { ad: 'İnsan Kaynakları', k: IK }, muh: { ad: 'Muhasebe', k: MUH } };
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (m, k) => (o[k] !== undefined ? o[k] : m));
+const OS = { Bekliyor: 'background: #fcefd8; color: #8a4b00', 'Onaylandı': 'background: #e3f4ea; color: #1f7a4d', 'Reddedildi': 'background: #fbe4e4; color: #a12a2a', 'Geri çekildi': 'background: #e3e8ef; color: #5d6b7e' };
+const OIC = { Bekliyor: IK_ICON.bekle, 'Onaylandı': IK_ICON.tamam, 'Reddedildi': IK_ICON.ret, 'Geri çekildi': IK_ICON.geri };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'harcama', sent: null, det: null, cf: false, notice: '', nid: 1049,
+      har: { kat: 'Yemek', tutar: '', tarih: TODAY, ack: '', fis: false, deneme: false },
+      ava: { tutar: '', tk: '3', ack: '', deneme: false },
+      bel: { tur: 'Çalışma belgesi', donem: 'Kasım 2026', kurum: '', ack: '', deneme: false },
+      mes: { tarih: '2026-12-15', saat: '2', dk: '0', neden: '', deneme: false },
+      gir: { konum: 'ic', ack: '', deneme: false },
+      kayitlar: [{ tur: 'Giriş', saat: '08:47', yer: 'Alan içinde · 38 m' }],
+      reqs: [
+        { id: 1047, tur: 'Harcama', ozet: 'Yemek · ' + TL(380), tarih: '2026-12-11', durum: 'Onaylandı', satirlar: [['Kategori', 'Yemek'], ['Tutar', TL(380)], ['Fiş', 'Eklendi (örnek)'], ['Açıklama', 'Saha ekibi öğle yemeği']], ak: 'Harcama · birim amiri → Muhasebe', z: 'Harcama', son: 'Ödeme günü: 18 Aralık' },
+        { id: 1044, tur: 'Fazla mesai', ozet: '2 sa · 10 Ara', tarih: '2026-12-10', durum: 'Reddedildi', satirlar: [['Tarih', '10 Ara'], ['Süre', '2 sa'], ['Neden', 'Liman teslimi hazırlığı']], ak: MES_AKIS, z: 'Fazla mesai', son: 'Birim amiri: PDKS kaydı bulunamadı (örnek ret nedeni)' }
+      ]
+    };
+  }
+  renderVals() {
+    const s = this.state;
+    const MAP = AVMAP;
+    const ini = (a) => a.split(' ').map((w) => w[0]).slice(0, 2).join('');
+    const sp = (n, w) => { const i = MAP[n]; if (i === undefined) return null; const c = i % 12, r = Math.floor(i / 12); return 'width:' + w + 'px;height:' + w + 'px;background-size:' + (12 * w) + 'px auto;background-position:-' + (c * w) + 'px -' + (r * w * 1.2 + w * 0.1) + 'px'; };
+    const av = (n, w) => { const x = sp(n, w); return x ? { cls: 'av avi', avs: x, txt: '' } : { cls: 'av', avs: 'width:' + w + 'px;height:' + w + 'px', txt: ini(n) }; };
+    const set = (k, o) => this.setState({ [k]: Object.assign({}, s[k], o) });
+    const go = (tab) => this.setState({ tab, sent: null, det: null, cf: false, notice: '' });
+    const bekN = s.reqs.filter((r) => r.durum === 'Bekliyor').length;
+    const SEK = [['harcama', 'Harcama', TURIC.Harcama], ['avans', 'Avans', TURIC.Avans], ['belge', 'Belge', TURIC.Belge], ['mesai', 'Fazla mesai', TURIC['Fazla mesai']], ['giris', 'Giriş-Çıkış', TURIC['Giriş-Çıkış']], ['liste', 'Taleplerim', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01']];
+    const sekmeler = SEK.map((t) => ({ ad: t[1], ic: t[2], on: s.tab === t[0] && !s.sent ? 'on' : '', sel: s.tab === t[0] && !s.sent, has: t[0] === 'liste' && bekN > 0, n: bekN, pick: () => go(t[0]) }));
+    const nid = () => s.nid + 1;
+    // yeni talep: Bekliyor olarak Taleplerim'e düşer
+    const gonder = (tur, ozet, satirlar, ak, baslik, extra) => {
+      const id = nid();
+      const r = Object.assign({ id, tur, ozet, tarih: TODAY, durum: 'Bekliyor', satirlar, ak, z: tur, son: '' }, extra || {}); delete r.bildirim;
+      this.setState({ reqs: [r].concat(s.reqs), nid: id, sent: { baslik, ozet: 'TLP-' + id + ' · ' + tur + ' · ' + ozet + '. Durum: Bekliyor. ' + (extra && extra.bildirim ? extra.bildirim + ' ' : '') + 'Detaydan onay zincirini izleyebilir, bekleyen talebi geri çekebilirsiniz.' } });
+    };
+    // ===== Harcama
+    const aktif = CATS;
+    const kat = aktif.find((c) => c.ad === s.har.kat) || aktif[0];
+    const tn = Number(s.har.tutar) || 0;
+    const overLim = !!(kat.limit && tn > kat.limit);
+    const needFis = !s.har.fis && tn > 0 && (kat.fis === 0 || tn > kat.fis);
+    const asimMsg = fill(CFG.asimUyari, { limit: TL(kat.limit || 0), min: CFG.minAsim, kategori: kat.ad });
+    const fisMsg = fill(CFG.fisUyari, { esik: kat.fis ? TL(kat.fis) : 'Her tutarda' });
+    const harUyari = overLim ? asimMsg : (needFis ? fisMsg : '');
+    const katNot = (kat.limit ? kat.ltur + ' limit ' + TL(kat.limit) + '. ' : 'Tutar limiti yok. ') + (kat.fis ? TL(kat.fis) + ' üzeri fiş zorunlu.' : 'Her tutarda fiş zorunlu.') + (kat.bk ? ' Bütçe kodu gerekir.' : '') + (kat.ek ? ' Ek belge: ' + kat.ek + '.' : '');
+    const herr = { tutar: '', tarih: '', ack: '', fis: '' };
+    if (s.har.deneme) {
+      if (!(tn > 0)) herr.tutar = 'Tutar sıfırdan büyük olmalı.';
+      if (!s.har.tarih) herr.tarih = 'Tarih seçin.'; else if (s.har.tarih > TODAY) herr.tarih = 'Gelecek tarihli harcama bildirilemez.';
+      const minA = overLim ? CFG.minAsim : 5;
+      if (s.har.ack.trim().length < minA) herr.ack = overLim ? 'Limit aşıldı; aşım nedeni en az ' + CFG.minAsim + ' karakter olmalı.' : 'Açıklama zorunlu; en az 5 karakter yazın.';
+      if (needFis) herr.fis = 'Fiş fotoğrafı zorunlu (' + TL(kat.fis) + ' üzeri).';
+    }
+    const harGonder = () => {
+      const k = Object.assign({}, s.har, { deneme: true }); this.setState({ har: k });
+      const e = [!(tn > 0), !s.har.tarih || s.har.tarih > TODAY, s.har.ack.trim().length < (overLim ? CFG.minAsim : 5), needFis].some(Boolean);
+      if (e) return;
+      gonder('Harcama', kat.ad + ' · ' + TL(tn), [['Kategori', kat.ad], ['Tutar', TL(tn) + (overLim ? ' (limit aşımı)' : '')], ['Tarih', dtr(s.har.tarih)], ['Fiş', s.har.fis ? 'Eklendi (örnek fotoğraf)' : 'Yok'], ['Açıklama', s.har.ack.trim()]], CFG.hAkis, 'Harcama bildirimi gönderildi');
+      this.setState({ har: { kat: kat.ad, tutar: '', tarih: TODAY, ack: '', fis: false, deneme: false } });
+    };
+    // ===== Avans
+    const at = Number(s.ava.tutar) || 0, an = Number(s.ava.tk) || 1, ay = at / an;
+    const kuralList = [
+      { ok: at > 0 && at <= CFG.maxTutar, t: 'Üst limit ' + TL(CFG.maxTutar) + ' (talep: ' + TL(at) + ')' },
+      { ok: an <= CFG.maxTaksit, t: 'En çok ' + CFG.maxTaksit + ' taksit (talep: ' + an + ')' },
+      { ok: ay <= CFG.maxAylik, t: 'Aylık kesinti en çok ' + TL(CFG.maxAylik) + ', net ücretin %' + CFG.kesintiOran + '\'i (talep: ' + TL(ay) + ')' },
+      CFG.acikAvans ? { ok: !OPEN[ME.ad], t: OPEN[ME.ad] ? 'Açık avansınız var; yenisi kapanınca verilir' : 'Açık avans borcu yok' } : { ok: true, t: 'Açık avans kuralı uygulanmıyor' }
+    ];
+    const kurallar = kuralList.map((q) => ({ t: q.t, renk: q.ok ? '#1f7a4d' : '#a12a2a', ic: q.ok ? IK_ICON.tamam : IK_ICON.ret }));
+    const avaOk = kuralList.every((q) => q.ok);
+    const aerr = { ack: s.ava.deneme && s.ava.ack.trim().length < 5 ? 'Gerekçe zorunlu; en az 5 karakter yazın.' : '' };
+    const avaGonder = () => {
+      this.setState({ ava: Object.assign({}, s.ava, { deneme: true }) });
+      if (!avaOk || s.ava.ack.trim().length < 5) return;
+      gonder('Avans', TL(at) + ' · ' + an + ' taksit', [['Tutar', TL(at)], ['Taksit', an + ' x ' + TL(ay)], ['Gerekçe', s.ava.ack.trim()], ['Geri ödeme', 'Bordrodan kesilir']], CFG.aAkis, 'Avans talebi gönderildi');
+      this.setState({ ava: { tutar: '', tk: '3', ack: '', deneme: false } });
+    };
+    // ===== Belge
+    const belKurum = s.bel.tur === 'Maaş yazısı';
+    const belDonem = s.bel.tur === 'Maaş bordrosu (bordro pusulası)';
+    const berr = { kurum: s.bel.deneme && belKurum && s.bel.kurum.trim().length < 3 ? 'Hitap edilecek kurumu yazın.' : '', ack: s.bel.deneme ? belGerErr(s.bel.ack) : '' };
+    const belGonder = () => {
+      this.setState({ bel: Object.assign({}, s.bel, { deneme: true }) });
+      if (belKurum && s.bel.kurum.trim().length < 3) return;
+      if (belGerErr(s.bel.ack)) return;
+      const sat = [['Belge', s.bel.tur], ['Teslim şekli', 'İK belirleyecek']];
+      if (belDonem) sat.push(['Dönem', s.bel.donem]);
+      if (belKurum) sat.push(['Kurum', s.bel.kurum.trim()]);
+      sat.push(['Gerekçe', s.bel.ack.trim()]);
+      gonder('Belge', s.bel.tur + ' · teslim şeklini İK belirler', sat, BEL_AKIS, 'Talebiniz İK\'ya iletildi', { bildirim: 'İK\'ya bildirim gönderildi.' });
+      this.setState({ bel: { tur: s.bel.tur, donem: s.bel.donem, kurum: '', ack: '', deneme: false } });
+    };
+    // ===== Fazla mesai (GirisCikis.dc.html doğrulamalarıyla aynı)
+    const mSure = (Number(s.mes.saat) || 0) * 60 + (Number(s.mes.dk) || 0);
+    const hm = (m) => (m >= 60 ? Math.floor(m / 60) + ' sa' : '') + (m % 60 ? (m >= 60 ? ' ' : '') + (m % 60) + ' dk' : (m < 60 ? '0 dk' : ''));
+    const valMes = () => {
+      const e = { tarih: '', sure: '', neden: '' };
+      if (!s.mes.tarih) e.tarih = 'Tarih seçin.';
+      else if (s.mes.tarih > TODAY) e.tarih = 'Gelecek tarih için talep açılamaz.';
+      else if (s.mes.tarih.slice(0, 7) !== '2026-12') e.tarih = 'Önceki dönem puantajı kapalı; İK\'ya düzeltme talebiyle başvurun.';
+      else if (s.reqs.some((z) => z.tur === 'Fazla mesai' && z.iso === s.mes.tarih && z.durum !== 'Reddedildi' && z.durum !== 'Geri çekildi')) e.tarih = 'Bu tarihte açık ya da onaylı talebiniz var.';
+      if (mSure < 30) e.sure = 'Süre en az 30 dakika olmalı.'; else if (mSure > 480) e.sure = 'Süre en fazla 8 saat olabilir (örnek üst sınır; yasal sınır Takvim ve Mesai Tanımları\'ndadır).';
+      if (s.mes.neden.trim().length < 10) e.neden = 'Neden en az 10 karakter olmalı.';
+      return e;
+    };
+    const merr = s.mes.deneme ? valMes() : { tarih: '', sure: '', neden: '' };
+    const mesGonder = () => {
+      this.setState({ mes: Object.assign({}, s.mes, { deneme: true }) });
+      const e = valMes(); if (e.tarih || e.sure || e.neden) return;
+      gonder('Fazla mesai', hm(mSure) + ' · ' + dtr(s.mes.tarih), [['Tarih', dtr(s.mes.tarih)], ['Süre', hm(mSure)], ['Neden', s.mes.neden.trim()], ['PDKS', 'Eşleşme onay sırasında kontrol edilir']], MES_AKIS, 'Fazla mesai talebi gönderildi', { iso: s.mes.tarih });
+      this.setState({ mes: { tarih: s.mes.tarih, saat: '2', dk: '0', neden: '', deneme: false } });
+    };
+    // ===== Giriş-Çıkış
+    const kn = KONUM[s.gir.konum]; const icerde = s.gir.konum === 'ic';
+    const sonTur = s.kayitlar.length ? s.kayitlar[s.kayitlar.length - 1].tur : 'Çıkış';
+    const bitti = s.kayitlar.length >= 2;
+    const girBtn = sonTur === 'Giriş' ? 'Çıkış kaydı yap' : 'Giriş kaydı yap';
+    const gerr = { ack: s.gir.deneme && s.gir.ack.trim().length < 10 ? 'Açıklama en az 10 karakter olmalı.' : '' };
+    const girKayit = () => {
+      if (!icerde || bitti) return;
+      this.setState({ kayitlar: s.kayitlar.concat([{ tur: sonTur === 'Giriş' ? 'Çıkış' : 'Giriş', saat: sonTur === 'Giriş' ? '17:32' : '08:47', yer: 'Alan içinde · ' + kn.m + ' m' }]) });
+    };
+    const girTalep = () => {
+      this.setState({ gir: Object.assign({}, s.gir, { deneme: true }) });
+      if (s.gir.ack.trim().length < 10) return;
+      gonder('Giriş-Çıkış', 'Konum dışı ' + (sonTur === 'Giriş' ? 'çıkış' : 'giriş') + ' · ' + kn.m + ' m', [['Kayıt', 'Konum dışı ' + (sonTur === 'Giriş' ? 'çıkış' : 'giriş')], ['Konum', kn.ad + ' · merkeze ' + kn.m + ' m (izinli yarıçap ' + MK.r + ' m)'], ['Açıklama', s.gir.ack.trim()]], GIR_AKIS, 'Konum dışı kayıt talebi gönderildi');
+      this.setState({ gir: { konum: s.gir.konum, ack: '', deneme: false } });
+    };
+    // ===== Liste ve detay
+    const stepsOf = (r) => {
+      const z = ZINCIR[r.z]; const out = [{ ad: 'Gönderildi', kim: ME.ad + ' · ' + dtr(r.tarih), durum: 'Tamamlandı', st: 'tamam' }];
+      z.forEach((k, i) => {
+        const a = ADIM[k]; let st, d;
+        if (r.durum === 'Onaylandı') { st = 'tamam'; d = 'Onayladı'; }
+        else if (r.durum === 'Reddedildi') { st = i === 0 ? 'ret' : 'sira'; d = i === 0 ? 'Reddetti' : 'Sırada değil'; }
+        else if (r.durum === 'Geri çekildi') { st = 'sira'; d = 'Geri çekildi, zincir durdu'; }
+        else { st = i === 0 ? 'bekle' : 'sira'; d = i === 0 ? 'Bekliyor' : 'Sırada'; }
+        out.push({ ad: a.ad, kim: a.k.ad + ' · ' + a.k.rol, durum: d, st });
+      });
+      return out;
+    };
+    const STIL = { tamam: ['background: #e3f4ea; color: #1f7a4d', '#1f7a4d', IK_ICON.tamam], bekle: ['background: #fcefd8; color: #8a4b00', '#8a4b00', IK_ICON.bekle], sira: ['background: #e3e8ef; color: #5d6b7e', '#5d6b7e', IK_ICON.sira], ret: ['background: #fbe4e4; color: #a12a2a', '#a12a2a', IK_ICON.ret] };
+    const talepler = s.reqs.map((r) => ({ tur: r.tur, ozet: r.ozet, no: 'TLP-' + r.id, tarih: dtr(r.tarih), durum: r.durum, stil: OS[r.durum], ic: OIC[r.durum], aria: r.tur + ' ' + r.ozet + ', ' + r.durum + ', detayı aç', ac: () => this.setState({ det: r.id, tab: 'liste', sent: null, notice: '' }) }));
+    const dr = s.det ? s.reqs.find((r) => r.id === s.det) : null;
+    const det = dr ? { tur: dr.tur + ' talebi', no: 'TLP-' + dr.id, tarih: dtr(dr.tarih), durum: dr.durum, stil: OS[dr.durum], geriVar: dr.durum === 'Bekliyor',
+      satirlar: dr.satirlar.map((l) => ({ k: l[0], v: l[1] })).concat([{ k: 'Onay akışı', v: dr.ak }].concat(dr.son ? [{ k: 'Sonuç', v: dr.son }] : [])),
+      adimlar: stepsOf(dr).map((a) => ({ ad: a.ad, kim: a.kim, durum: a.durum, stil: STIL[a.st][0], renk: STIL[a.st][1], ic: STIL[a.st][2] })) } : { satirlar: [], adimlar: [] };
+    const katOpts = aktif.map((k) => ({ v: k.ad, sel: k.ad === kat.ad }));
+    return {
+      me: { ...av(ME.ad, 32), ad: ME.ad, unvan: ME.unvan, yer: ME.yer },
+      sekmeler, isSent: !!s.sent, sent: s.sent || { baslik: '', ozet: '' }, amirAv: av(AMIR.ad, 40), amirAd: AMIR.ad, amirRol: AMIR.rol,
+      sentListe: () => this.setState({ sent: null, tab: 'liste', det: null }), sentYeni: () => this.setState({ sent: null }),
+      isHar: !s.sent && !s.det && s.tab === 'harcama', isAva: !s.sent && !s.det && s.tab === 'avans', isBel: !s.sent && !s.det && s.tab === 'belge', isMes: !s.sent && !s.det && s.tab === 'mesai', isGir: !s.sent && !s.det && s.tab === 'giris', isListe: !s.sent && !s.det && s.tab === 'liste', isDet: !s.sent && !!dr,
+      har: s.har, katOpts, katNot, herr, harUyari, harFisYok: !s.har.fis, harAkis: CFG.hAkis,
+      harKat: (e) => set('har', { kat: e.target.value }), harTutar: (e) => set('har', { tutar: e.target.value }), harTarih: (e) => set('har', { tarih: e.target.value }), harAck: (e) => set('har', { ack: e.target.value }),
+      harFisEkle: () => set('har', { fis: true }), harFisKaldir: () => set('har', { fis: false }), harGonder,
+      ava: s.ava, aerr, kurallar, avaOk, avaRed: !avaOk, avaAkis: CFG.aAkis, tkOpts: [1, 2, 3, 4, 5, 6, 8, 12].map((n) => ({ v: String(n), sel: String(n) === s.ava.tk })),
+      avaTutar: (e) => set('ava', { tutar: e.target.value }), avaTk: (e) => set('ava', { tk: e.target.value }), avaAck: (e) => set('ava', { ack: e.target.value }), avaGonder,
+      bel: s.bel, berr, belKurum, belDonem, belAckN: s.bel.ack.length, belDonemler: BEL_DONEM.map((d) => ({ v: d, sel: s.bel.donem === d })), belDonemSet: (e) => set('bel', { donem: e.target.value }), belAkis: BEL_AKIS,
+      belTurler: BELGELER.map((b) => ({ ad: b.ad, ac: b.ac, sure: b.sure, on: s.bel.tur === b.ad ? 'on' : '', sel: s.bel.tur === b.ad, dolgu: s.bel.tur === b.ad ? '#315f97' : 'transparent', pick: () => set('bel', { tur: b.ad }) })),
+      belKurumSet: (e) => set('bel', { kurum: e.target.value }), belAck: (e) => set('bel', { ack: e.target.value }), belGonder,
+      mes: s.mes, merr, mesSure: hm(mSure), mesAkis: MES_AKIS,
+      saatOpts: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => ({ v: String(n), sel: String(n) === s.mes.saat })), dkOpts: [0, 15, 30, 45].map((n) => ({ v: String(n), sel: String(n) === s.mes.dk })),
+      mesTarih: (e) => set('mes', { tarih: e.target.value }), mesSaat: (e) => set('mes', { saat: e.target.value }), mesDk: (e) => set('mes', { dk: e.target.value }), mesNeden: (e) => set('mes', { neden: e.target.value }), mesGonder,
+      gir: { ...s.gir, mod: MK.mod, lok: MK.lok, merkez: String(MK.lat).replace('.', ',') + ' ; ' + String(MK.lng).replace('.', ','), r: MK.r, px: kn.px, py: kn.py, renk: icerde ? '#1f7a4d' : '#a12a2a', ic: icerde ? IK_ICON.tamam : IK_ICON.ret, durum: kn.ad + ' · merkeze ' + kn.m + ' m (izinli yarıçap ' + MK.r + ' m)', harita: 'Konum haritası: ' + kn.ad.toLowerCase() },
+      konumlar: [['ic', 'Alan içinde'], ['dis', 'Alan dışında']].map((k) => ({ ad: k[1], on: s.gir.konum === k[0] ? 'on' : '', sel: s.gir.konum === k[0], pick: () => set('gir', { konum: k[0] }) })),
+      girIc: icerde, girDis: !icerde, girSira: icerde && !bitti, girBitti: icerde && bitti, girBtn, gerr, girAkis: GIR_AKIS, girAck: (e) => set('gir', { ack: e.target.value }), girKayit, girTalep, kayitlar: s.kayitlar,
+      talepler, listeBos: s.reqs.length === 0, notice: s.notice,
+      det, amirKural: 'Birim amiri A-102 kuralıyla belirlenir: kişinin biriminin başı. ' + ME.birim + ' birim başı boş olduğundan ' + ME.yer + ' başı atanır.', detGeri: () => this.setState({ det: null, notice: '' }),
+      detGeriCek: () => this.setState({ cf: true }), cfGeri: s.cf && !!dr, cfIptal: () => this.setState({ cf: false }),
+      cfOnay: () => this.setState({ cf: false, det: null, notice: 'TLP-' + s.det + ' geri çekildi · yöneticiye bildirim gitti', reqs: s.reqs.map((r) => (r.id === s.det ? Object.assign({}, r, { durum: 'Geri çekildi' }) : r)) })
+    };
+  }
+}
+</script>
+</body>
+</html>

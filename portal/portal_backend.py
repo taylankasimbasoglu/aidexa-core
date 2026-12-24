@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, studio_identity, belge_kocan
+import page_paths, studio_identity, belge_kocan, insan_kaynaklari
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -163,6 +163,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         data['personal_available']=bool(app.extensions.get('aidexa_people_v1'))
         # DS-07 / EXA-64: Tasarim Yonetimi menu ogesi yalniz tema anahtari aciksa gorunur (kullanici karari ce5263b9).
         data['theme_available']=bool(app.extensions.get('aidexa_people_theme'))
+        # EXA-121: prototip modulu aciksa ve kullanici gorebiliyorsa menu Insan Kaynaklari Yonetimi'ni acar.
+        data['hr_available']=ik_acik and insan_kaynaklari.yetkili(roles)
         return protected(jsonify(data))
     def studio_identity_check():
         # Yalniz Nginx auth_request icin: 204 + imzali kimlik, 401 oturum yok, 403 modul yetkisi yok.
@@ -210,6 +212,16 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
         return None
+    # EXA-121: Insan Kaynaklari Yonetimi (onaylanan prototip, ornek veri isaretli). Yetki her durumda once denetlenir.
+    ik_acik=os.environ.get('AIDEXA_IK_ACIK','')=='1'
+    def ik_guard():
+        from werkzeug.exceptions import Forbidden, ServiceUnavailable
+        try:roles=access()
+        except Forbidden:return html_status(403,portal_denied=True)
+        except ServiceUnavailable:return html_status(503)
+        if roles is None:return redirect('/giris')
+        return None if insan_kaynaklari.yetkili(roles) else html_status(403)
+    insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404))
     bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
     belge_kocan.register(app,bky_guard,acik=bky_acik,
                          kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),

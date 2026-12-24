@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Giriş-Çıkış</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#315f97}a:hover{color:#24497a}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px}
+.h2{margin:0;font-size:17px;font-weight:600;color:#243348}
+.mut{color:#44546a}
+.sm12{font-size:12px}
+.b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;font-weight:500;line-height:1.2;transition:background .12s,box-shadow .12s,transform .06s}
+.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bp{background:#315f97;color:#fff;border:1px solid #315f97}
+.bp:hover{background:#2a5283;border-color:#2a5283;box-shadow:0 2px 8px rgba(36,73,122,.35)}
+.bp:active{background:#24497a;transform:translateY(1px);box-shadow:none}
+.bs{background:#fff;color:#243348;border:1px solid #b8c4d2}
+.bs svg{color:#315f97}
+.bs:hover{background:#f0f5fc;border-color:#7a9ac2}
+.bs:active{background:#e1eaf6;transform:translateY(1px)}
+.bd{background:#fff;color:#a12a2a;border:1px solid #c9605f}
+.bd:hover{background:#fbe4e4;border-color:#a12a2a}
+.bd:active{background:#f5cfcf;transform:translateY(1px)}
+.br{background:#b3261e;color:#fff;border:1px solid #b3261e}
+.br:hover{background:#9c1f18;border-color:#9c1f18;box-shadow:0 2px 8px rgba(156,31,24,.35)}
+.br:active{background:#861811;transform:translateY(1px);box-shadow:none}
+.bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
+.b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+.nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
+.nv:hover{background:#2a4263;border-color:#46618a;color:#fff}
+.nv:active{background:#35527a}
+.nv.sel{background:#fff;color:#1b2d45;font-weight:600}
+.nv.sel:hover{background:#eef3f9}
+.inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
+.inp:hover{border-color:#315f97}
+.inp:focus{outline:3px solid #3c6da8;outline-offset:1px;border-color:#315f97}
+.lbl{display:block;font-size:12px;color:#44546a;margin-bottom:4px}
+.ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
+.ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.g{background:#e3f4ea;color:#1f7a4d;border-color:#9fd5b5}
+.a{background:#fcefd8;color:#8a4b00;border-color:#efcf95}
+.r{background:#fbe4e4;color:#a12a2a;border-color:#f0b3b3}
+.i{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.n{background:#eceff3;color:#34475d;border-color:#cbd4de}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.av.sm{width:26px;height:26px;font-size:10.5px}
+.av.lg{width:56px;height:56px;font-size:19px}
+.pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
+.pk:hover{background:#f0f5fc;border-color:#7a9ac2}
+.pk:active{background:#e1eaf6}
+.pk.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
+.pk .n2{font-size:11.5px;color:#44546a;font-weight:500}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#44546a;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
+.tab:hover{color:#1d3f6b;background:#f0f5fc}
+.tab:active{background:#e1eaf6}
+.tab.on{color:#1d3f6b;border-bottom-color:#315f97;font-weight:600}
+.note{font-size:12.5px;color:#44546a;line-height:1.5}
+.tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
+.tbl td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.bar{height:8px;border-radius:999px;background:#e4eaf1;overflow:hidden}
+.bar>i{display:block;height:100%;background:#315f97;border-radius:999px}
+.ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
+.mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
+.err{color:#a12a2a;font-size:12.5px;margin-top:4px}
+.ok{background:#e3f4ea;border:1px solid #9fd5b5;color:#14633a;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;color:#243348}
+.row:hover{background:#f0f5fc;border-color:#b5c9e3}
+.row:active{background:#e1eaf6}
+.row.sel{background:#e3ecf7;border-color:#315f97}
+.fld{min-width:0}
+.fld .v{font-size:14.5px;line-height:1.45;word-break:break-word}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px 24px}
+.xb{all:unset;cursor:pointer;display:inline-flex;align-items:center;border-radius:50%;padding:1px}
+.xb:hover{background:#c9d9ec}.xb:active{background:#b5c9e3}.xb:focus-visible{outline:3px solid #3c6da8}
+.mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
+.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
+.mi.sel{background:#fff;color:#1b2d45}
+.gh{font-size:10.5px;letter-spacing:.8px;color:#a9b9cc;margin:10px 12px 3px;font-weight:600}
+.avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
+.ov2{font-family:'Segoe UI', Arial, sans-serif;color:#243348;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
+.fb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif;min-height:36px}
+.fb:hover{background:#f0f5fc;border-color:#7a9ac2}.fb:active{background:#e1eaf6}.fb:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.fb.open{border-color:#315f97;box-shadow:0 0 0 2px #c9d9ec}
+.fb.on{background:#315f97;border-color:#315f97;color:#fff}.fb.on:hover{background:#2a5283}.fb.on:active{background:#24497a}
+.fb.on b{color:#fff}
+.dp{position:absolute;left:0;top:calc(100% + 6px);width:290px;background:#fff;border:1px solid #9aa6b6;border-radius:10px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:10px;z-index:40}
+.op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:6px;font-size:13.5px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
+.op:hover{background:#f0f5fc}.op:active{background:#e1eaf6}.op:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}
+.op.on{background:#e3ecf7;font-weight:600;color:#1d3f6b}
+.op .ck{width:16px;height:16px;border:1px solid #9aa6b6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;flex:none;color:#fff}
+.op.on .ck{background:#315f97;border-color:#315f97}
+.op .cn{margin-left:auto;font-size:12px;color:#44546a;font-weight:500}
+.ub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;font-size:13px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
+.ub:hover{background:#f0f5fc;border-color:#7a9ac2}.ub:active{background:#e1eaf6}.ub:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.ub svg{color:#315f97;flex:none}.ub .t{flex:1;min-width:0;text-align:left;line-height:1.2}.ub .c{font-size:12px;font-weight:600;color:#44546a;min-width:18px;text-align:right}
+.ub.on{background:#e3ecf7;border-color:#315f97;border-width:2px;font-weight:600;color:#1d3f6b;padding:0 9px}.ub.on .c{color:#1d3f6b}
+.ub.zero{opacity:.55}
+.sg2{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
+.sg2:hover{background:#f0f5fc;border-color:#7a9ac2}.sg2:active{background:#e1eaf6}.sg2:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.sg2.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
+.gt{font-size:12px;font-weight:600;color:#1d3f6b;padding:0 2px 6px;border-bottom:2px solid #c9d9ec;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
+
+.kp{flex:1 1 170px;min-width:150px}.kp .v{font-size:24px;font-weight:600;line-height:1.2;margin-top:2px}.kp .l{font-size:12.5px;color:#44546a}
+.sel2{min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
+.sel2:hover{border-color:#315f97}.sel2:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.tw{overflow-x:auto}
+.tw .tbl{min-width:640px}
+.ib2{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;color:#315f97}
+.ib2:hover{background:#f0f5fc;border-color:#7a9ac2}.ib2:active{background:#e1eaf6}.ib2:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;border:1px solid #b8c4d2;background:#fff;color:#fff;box-sizing:border-box}
+.tg:hover{border-color:#315f97;background:#f0f5fc}.tg:active{background:#e1eaf6}.tg:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tg.on{background:#315f97;border-color:#315f97}.tg.on:hover{background:#2a5283}
+.tg.off svg{opacity:0}
+.mut2{color:#44546a;font-size:12.5px}
+
+.src{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid}
+.s-PDKS{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}.s-Mobil{background:#ece9fb;color:#4a3d9a;border-color:#c9c1f0}.s-Elle{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.s-x{background:#eceff3;color:#34475d;border-color:#cbd4de}
+.wk{min-width:760px}.wk td,.wk th{text-align:center}.wk td:first-child,.wk th:first-child{text-align:left}
+.hb{height:6px;border-radius:999px;background:#e4eaf1;overflow:hidden;margin-top:4px}.hb>i{display:block;height:100%;background:#315f97}
+.fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ta{width:100%;min-height:76px;border:1px solid #9aa6b6;border-radius:8px;padding:8px 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;resize:vertical;box-sizing:border-box}
+.ta:hover{border-color:#315f97}.ta:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+@keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite;display:inline-flex}
+.dotf{width:26px;height:26px;border-radius:50%;background:#e3ecf7;border:2px solid #315f97;color:#1d3f6b;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.mdl2{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:920px;padding:20px 24px}
+.mdl2.sm{max-width:480px}
+.pnl{border:1px solid #dfe5ec;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;line-height:1.5}
+.pnl b.t{display:block;font-size:12.5px;color:#1d3f6b;margin-bottom:4px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.kv span:first-child{color:#44546a}
+.log td{font-size:13px}
+/* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+body{margin:0;font-family:var(--ds-font)}
+a{color:var(--ds-blue)}
+.sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
+.sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
+.sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
+.sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
+.sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
+.sh-mi{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;min-height:38px;padding:9px 8px;border-radius:7px;line-height:1.35;color:var(--ds-nav-text);text-decoration:none;font-size:13px;font-weight:400;transition:none}
+.sh-mi svg{width:18px;height:18px;flex:none}
+.sh-mi:hover{background:var(--ds-nav-hover)}
+.sh-mi.sel{background:var(--ds-nav-active-bg);color:var(--ds-nav-active-text);font-weight:650}
+.sh-mi:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-badge{margin-left:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--ds-unread);color:#fff;font-size:10px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.sh-top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--ds-line);min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:13px/1.45 var(--ds-font);color:var(--ds-text)}
+.sh-ttl{min-width:0}.sh-ttl b{display:block;font-size:13px;font-weight:700}.sh-ttl small{display:block;color:var(--ds-sub);font-size:11px}
+.sh-search{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #d5dfeb;border-radius:7px;color:var(--ds-sub);min-width:220px;width:36%;padding:7px 10px;box-sizing:border-box;margin:0}
+.sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
+.sh-search input::placeholder{color:var(--ds-sub);opacity:1}
+.sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-actions{display:flex;align-items:center;gap:10px;flex:none}
+.sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
+.sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-count{position:absolute;top:-3px;right:-3px;background:var(--ds-unread);color:#fff;font-size:10px;line-height:1;border-radius:10px;padding:3px 5px;font-weight:600}
+.sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
+.sh-user .av{--w:32px;width:32px;height:32px}
+.sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
+.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
+.card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
+@media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
+/* butonlar: Ekle/Yeni = DS birincil, Düzenle/İkincil = DS düzenle; hover/pressed/focus görünür; her butonda SVG */
+.bp,.btn,.bo{background:var(--ds-btn);border:1px solid var(--ds-btn);color:#fff;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bp:hover,.btn:hover,.bo:hover{background:var(--ds-btn-hover);border-color:var(--ds-btn-hover);color:#fff;box-shadow:none;transform:none}
+.bp:active,.btn:active,.bo:active{background:var(--ds-btn-active);border-color:var(--ds-btn-active);color:#fff;box-shadow:none;transform:translateY(1px)}
+.bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bs svg{color:var(--ds-btn)}
+.bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
+.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
+/* ===== /DS-SHELL ===== */
+.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#f0f5fc}.kkr:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}.kkr svg{color:#315f97}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+/*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+</style>
+</helmet>
+<div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
+<div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
+<input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
+<div class="sh-scroll">
+<!--MENU-START--><nav class="sh-nav" aria-label="Ana menü">
+<div class="sh-gh">GENEL</div>
+<a class="sh-mi" href="Panel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Panel</span></a>
+<a class="sh-mi" href="BenimSayfam.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Benim Sayfam</span></a>
+<a class="sh-mi" href="Gorevler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9zM6 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M8 13.500l2.500 2.500 5-5"/></svg><span>Görevler</span></a>
+<a class="sh-mi" href="Bildirimler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span>Bildirimler</span><span style="margin-left: auto; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a>
+<div class="sh-gh">PERSONEL</div>
+<a class="sh-mi" href="YeniPersonel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M19 8v6M16 11h6"/></svg><span>Yeni Personel</span></a>
+<a class="sh-mi" href="IseBaslatma.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 13l2.5 2.5L16 10.5"/></svg><span>İşe Başlatma</span></a>
+<a class="sh-mi" href="PersonelListesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg><span>Personel Listesi</span></a>
+<a class="sh-mi" href="CalisanKarnesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h4M15 13h4"/></svg><span>Çalışan Karnesi</span></a>
+<a class="sh-mi" href="OrganizasyonSemasiTam.dc.html" target="_blank" rel="noopener" title="Yeni sekmede açılır"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2.5" y="16" width="6" height="5" rx="1"/><rect x="15.5" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5.5 16v-4h13v4"/></svg><span>Organizasyon Şeması</span></a>
+<div class="sh-gh">SÜREÇLER</div>
+<a class="sh-mi" href="IzinTakvimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>İzin Takvimi</span></a>
+<a class="sh-mi" href="Vekalet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Vekalet</span></a>
+<a class="sh-mi sel" href="GirisCikis.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Giriş-Çıkış</span></a>
+<a class="sh-mi" href="HarcamaAvans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg><span>Harcama ve Avans</span></a>
+<div class="sh-gh">ÜCRET VE BÜTÇE</div>
+<a class="sh-mi" href="BordroPuantaj.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Bordro ve Puantaj</span></a>
+<a class="sh-mi" href="PersonelBorclari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.800 2.500-1.800s2.500.8 2.500 1.800-1.100 1.600-2.500 2-2.500 1-2.500 2 1.100 1.800 2.500 1.800 2.500-.8 2.500-1.800"/></svg><span>Personel Borçları</span></a>
+<a class="sh-mi" href="IkButcesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 20V11M11 20V6M16 20v-6M21 20V9"/></svg><span>İK Bütçesi</span></a>
+<div class="sh-gh">GELİŞİM</div>
+<a class="sh-mi" href="EgitimAkademisi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg><span>DF Eğitim Akademisi</span></a>
+<a class="sh-mi" href="Performans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Performans</span></a>
+<a class="sh-mi" href="IseAlim.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>İşe Alım</span></a>
+<div class="sh-gh">KURUMSAL</div>
+<a class="sh-mi" href="IsgEgitimleri.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>İSG ve Uyum</span></a>
+<a class="sh-mi" href="ZimmetPaneli.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Zimmet Paneli</span></a>
+<a class="sh-mi" href="DokumanYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Doküman Yönetimi</span></a>
+<a class="sh-mi" href="DijitalTalimatlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M11 18.5h2"/></svg><span>Dijital Talimatlar</span></a>
+<a class="sh-mi" href="Raporlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Raporlar</span></a>
+<div class="sh-gh">YÖNETİM</div>
+<a class="sh-mi" href="OrganizasyonTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v12M6 12h10M6 19h10"/></svg><span>Organizasyon Tanımları</span></a>
+<a class="sh-mi" href="TakvimMesaiTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Takvim ve Mesai Tanımları</span></a>
+<a class="sh-mi" href="BenimSayfamYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M13 13h5M13 16.500h3"/></svg><span>Benim Sayfam Yönetimi</span></a>
+<a class="sh-mi" href="SistemAyarlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Sistem Ayarları</span></a>
+</nav><!--MENU-END-->
+</div>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header class="sh-top"><div class="sh-ttl"><b>Giriş-Çıkış</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div><div class="sh-actions"><dc-import name="UstYardim" ekran="GirisCikis" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av avi" style="{{me.avs}}" aria-hidden="true"></span><div><b>Sakura Ota</b><small>İK Yöneticisi</small></div></div></div><sc-if value="{{kk.acik}}" hint-placeholder-val="{{ false }}"><div role="region" aria-label="Arama sonuçları" style="position:absolute;top:calc(100% + 6px);background:#fff;border:1px solid #b8c4d2;border-radius:10px;box-shadow:0 12px 32px rgba(20,35,60,.25);z-index:30;max-height:60vh;overflow:auto;box-sizing:border-box;font-size:14px;color:#243348;left:20px;right:20px;max-width:560px;margin:0 auto;padding:6px"><sc-for list="{{kk.ekranlar}}" as="o" hint-placeholder-count="0"><a class="kkr" href="{{o.href}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span><b>{{o.ad}}</b><small>Ekran</small></span></a></sc-for><sc-for list="{{kk.kisiler}}" as="o" hint-placeholder-count="0"><button class="kkr" type="button" onClick="{{o.sec}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.5 8 7"/></svg><span><b>{{o.ad}}</b><small>{{o.alt}} · personel kartını açar</small></span></button></sc-for><sc-if value="{{kk.yok}}" hint-placeholder-val="{{ false }}"><div style="padding:10px;color:#44546a">Eşleşen ekran ya da personel yok.</div></sc-if></div></sc-if><sc-if value="{{kk.yar}}" hint-placeholder-val="{{ false }}"><div role="region" aria-label="Yardım" style="position:absolute;top:calc(100% + 6px);background:#fff;border:1px solid #b8c4d2;border-radius:10px;box-shadow:0 12px 32px rgba(20,35,60,.25);z-index:30;max-height:60vh;overflow:auto;box-sizing:border-box;font-size:14px;color:#243348;right:12px;width:min(440px,calc(100% - 24px));padding:16px 18px"><b style="font-size:16px">Bu ekranda neler yapılır?</b><ul style="margin:10px 0 12px;padding-left:18px;line-height:1.55"><sc-for list="{{kk.yardim}}" as="y" hint-placeholder-count="3"><li>{{y.t}}</li></sc-for></ul><button class="b bs bsm" type="button" onClick="{{kk.yarKapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></sc-if></header>
+<main style="padding: 20px; max-width: 1800px; width: 100%; margin: 0 auto">
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px">
+<div><h1 style="margin: 0; font-size: 24px; font-weight: 600">Giriş-Çıkış</h1><p style="margin: 4px 0 0; font-size: 14px; color: #44546a; max-width: 820px">PDKS, mobil uygulama ve elle girilen kayıtlar tek listede toplanır. Bugün: 16 Aralık 2026, Çarşamba · {{mesaiText}}</p></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><div class="fl"><button class="b bs" type="button" onClick="{{openEl}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Elle kayıt</button><button class="b bp" type="button" onClick="{{openOt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Fazla mesai talebi</button></div><div style="font-size: 12px; color: #5b6b7f; text-align: right">Prototip · örnek veri · kaynak: Örnek 1 · A-94 · A-102 madde 19<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;justify-content:flex-end"><sc-if value="{{kk.tmzHayir}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{kk.tmzSor}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Deneme kayıtlarını temizle</button></sc-if><sc-if value="{{kk.tmz}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{kk.tmzVaz}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bd bsm" type="button" onClick="{{kk.tmzEvet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Evet, temizle</button></sc-if></div></div></div>
+</div>
+<sc-if value="{{notice}}" hint-placeholder-val="{{ false }}"><div class="ok" role="status" style="margin-bottom: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>{{notice}}</span></div></sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5"><div class="card kp"><div class="l">{{k.label}}</div><div class="v" style="color:{{k.col}}">{{k.val}}</div><div class="note">{{k.sub}}</div></div></sc-for>
+</div>
+
+<sc-if value="{{hasMissing}}" hint-placeholder-val="{{ true }}"><div role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fcefd8;border:1px solid #efcf95;color:#6e3b00;font-size:13.5px;display:flex;gap:10px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><span><b>Eksik çıkış uyarısı:</b> {{missText}} Düzeltilmezse puantajda eksik gün olarak görünür. Satırdaki Düzeltme talebi düğmesiyle formu açın.</span></div></sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:5 1 760px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Bugünkü giriş-çıkış">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 class="h2">Bugünkü giriş-çıkış</h2>
+<div class="fl"><label class="fl" style="gap:6px"><span class="note">Lokasyon</span><select class="sel2" aria-label="Lokasyon filtresi" onChange="{{setLoc}}"><sc-for list="{{locs}}" as="l" hint-placeholder-count="9"><option value="{{l.v}}" selected="{{l.sel}}">{{l.v}}</option></sc-for></select></label>
+<div class="fl" style="gap:6px" role="group" aria-label="Durum filtresi"><sc-for list="{{dfs}}" as="d" hint-placeholder-count="4"><button class="pk {{d.cls}}" type="button" aria-pressed="{{d.sel}}" onClick="{{d.pick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>{{d.label}} <span class="n2">{{d.n}}</span></button></sc-for></div></div></div>
+<div class="tw"><table class="tbl"><thead><tr><th>Personel</th><th>Lokasyon</th><th>Giriş</th><th>Çıkış</th><th>Kaynak</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td class="sm12">{{r.p.yer}}</td><td><b>{{r.giris}}</b></td><td>{{r.cikis}}</td><td><span class="src {{r.scls}}">{{r.kaynak}}</span></td><td><span class="ch {{r.dcls}}">{{r.durum}}</span><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><div class="sm12" style="color:#8a4b00;margin-top:3px;display:flex;gap:4px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Dün çıkış kaydı yok</div></sc-if></td><td><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.fix}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Düzeltme talebi</button></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Bu filtreyle kayıt yok.</p></sc-if>
+<p class="note" style="margin:10px 0 0">Listede 157 çalışandan 23 örnek kayıt gösterilir. Kayıt kaynakları: PDKS (kapı cihazı), Mobil (konum doğrulamalı), Elle (yönetici girişi, denetim izli).</p>
+</section>
+
+<section class="card" aria-label="Haftalık çizelge">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 class="h2">Haftalık çizelge</h2>
+<div class="fl"><select class="sel2" aria-label="Personel seç" onChange="{{setWp}}"><sc-for list="{{wpeople}}" as="w" hint-placeholder-count="8"><option value="{{w.v}}" selected="{{w.sel}}">{{w.v}}</option></sc-for></select>
+<button class="ib2" type="button" aria-label="Önceki hafta" onClick="{{prevWeek}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><b style="font-size:13.5px;min-width:120px;text-align:center">{{weekLabel}}</b><button class="ib2" type="button" aria-label="Sonraki hafta" onClick="{{nextWeek}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="{{wp.avc}}" style="{{wp.avs}}" aria-hidden="true">{{wp.ini}}</span><span><span style="display:block;font-weight:600;font-size:14px">{{wp.name}}</span><span style="display:block;font-size:12px;color:#44546a">{{wp.unvan}}</span></span></div>
+<div class="tw"><table class="tbl wk"><thead><tr><th>Gün</th><th>Giriş</th><th>Çıkış</th><th>Net süre</th><th>Durum</th></tr></thead><tbody>
+<sc-for list="{{week}}" as="d" hint-placeholder-count="7"><tr style="background:{{d.bg}}"><td><b>{{d.gun}}</b></td><td>{{d.giris}}</td><td>{{d.cikis}}</td><td>{{d.sure}}</td><td><span class="ch {{d.cls}}">{{d.durum}}</span></td></tr></sc-for></tbody></table></div>
+<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Haftalık toplam: <b>{{wtotal}}</b></span><span class="note">Yasal sınır 45 saat · fazla mesai: <b style="color:#4a3d9a">{{wover}}</b></span></div><div class="hb" role="progressbar" aria-valuenow="{{wpct}}" aria-valuemin="0" aria-valuemax="100" aria-label="Haftalık süre"><i style="width:{{wpct}}%"></i></div></div>
+</section>
+</div>
+
+<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<section class="card" aria-label="Fazla mesai talepleri">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 class="h2">Fazla mesai talepleri</h2><span class="fl" style="gap:8px"><span class="ch a">{{otPend}} bekliyor</span><button class="b bs bsm" type="button" onClick="{{openOt}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Talep aç</button></span></div>
+<p class="note" style="margin:0 0 10px">Talep, PDKS kaydıyla eşleşmeden onaylanamaz. Akış: <b>Fazla mesai · birim amiri → İK</b>. Onaylanan süre puantaja ve bordroya geçer.</p>
+<div style="display:flex;flex-direction:column;gap:10px">
+<sc-for list="{{ots}}" as="o" hint-placeholder-count="5"><div style="border:1px solid #dfe5ec;border-radius:10px;padding:10px 12px;background:{{o.bg}}">
+<div style="display:flex;align-items:center;gap:10px"><span class="{{o.p.avc}}" style="{{o.p.avs}}" aria-hidden="true">{{o.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{o.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{o.p.unvan}}</span></span><span class="ch {{o.dcls}}" style="margin-left:auto">{{o.durum}}</span></div>
+<div style="font-size:13px;margin-top:6px"><b>{{o.tarih}}</b> · {{o.sure}} · {{o.neden}}</div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px"><span class="ch {{o.mcls}}">{{o.match}}</span><span class="note">{{o.pdks}}</span></div><div class="note" style="margin-top:4px">{{o.adim}} · talep eden: {{o.by}}</div>
+<sc-if value="{{o.act}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="b bp bsm" type="button" aria-disabled="{{o.block}}" onClick="{{o.approve}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{o.nextLabel}}</button><button class="b bd bsm" type="button" onClick="{{o.reject}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Reddet</button><sc-if value="{{o.mine}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{o.withdraw}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri çek</button></sc-if></div>
+<sc-if value="{{o.block}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:6px;color:#8a4b00">PDKS kaydı olmadan onaylanamaz. Önce düzeltme talebi açın.</div></sc-if></sc-if>
+</div></sc-for></div>
+</section>
+
+<section class="card" aria-label="PDKS eşleşmesi">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 class="h2">PDKS eşleşmesi</h2>
+<button class="b bs bsm" type="button" onClick="{{sync}}"><sc-if value="{{syncing}}" hint-placeholder-val="{{ false }}"><span class="spin"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5"/><path d="M4 18v-5h5"/><path d="M6.5 9A7 7 0 0 1 19 11M17.5 15A7 7 0 0 1 5 13"/></svg></span>Eşleştiriliyor</sc-if><sc-if value="{{notSyncing}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5h-5"/><path d="M4 18v-5h5"/><path d="M6.5 9A7 7 0 0 1 19 11M17.5 15A7 7 0 0 1 5 13"/></svg>Şimdi eşleştir</sc-if></button></div>
+<p class="note" style="margin:0 0 8px">Son eşleştirme: <b style="color:#243348">{{lastSync}}</b></p>
+<div class="tw"><table class="tbl" style="min-width:380px"><thead><tr><th>Lokasyon</th><th>Kayıt</th><th>Eşleşen</th><th>Durum</th></tr></thead><tbody>
+<sc-for list="{{devs}}" as="d" hint-placeholder-count="8"><tr><td style="font-size:13px">{{d.yer}}</td><td>{{d.kayit}}</td><td>{{d.es}}</td><td><span class="ch {{d.cls}}">{{d.durum}}</span></td></tr></sc-for></tbody></table></div>
+</section>
+</div>
+</div>
+
+<section class="card" style="margin-top:16px" aria-label="Düzeltme talebi">
+<h2 class="h2" style="margin-bottom:4px">Giriş-çıkış düzeltme talebi</h2>
+<p class="note" style="margin:0 0 12px">Hatalı ya da eksik kayıt için talep açılır; birim yöneticisi ve İK onayından sonra kayıt düzeltilir ve puantaja işlenir.</p>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:2 1 460px;min-width:0">
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>{{err}}</div></sc-if>
+<div class="grid2">
+<label class="fld"><span class="lbl">Personel</span><select class="sel2" style="width:100%" onChange="{{setWho}}"><sc-for list="{{wpeople}}" as="w" hint-placeholder-count="8"><option value="{{w.v}}" selected="{{w.fsel}}">{{w.v}}</option></sc-for></select></label>
+<label class="fld"><span class="lbl">Tarih</span><input class="inp" type="date" value="{{f.tarih}}" onInput="{{setTarih}}"></label>
+<label class="fld"><span class="lbl">Düzeltme türü</span><select class="sel2" style="width:100%" onChange="{{setTur}}"><sc-for list="{{turler}}" as="t" hint-placeholder-count="5"><option value="{{t.v}}" selected="{{t.sel}}">{{t.v}}</option></sc-for></select></label>
+<label class="fld"><span class="lbl">Doğru saat</span><input class="inp" type="time" value="{{f.saat}}" onInput="{{setSaat}}"></label>
+</div>
+<sc-if value="{{closedNote}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a;display:flex;gap:6px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Seçilen tarih kapanmış bir döneme ait. Bu talepte ek olarak İK Yöneticisi onayı ve Bordro ve Puantaj ekranında dönemin yeniden açılması gerekir.</div></sc-if>
+<label class="fld" style="display:block;margin-top:12px"><span class="lbl">Gerekçe</span><textarea class="ta" placeholder="Örn. Cihaz çıkış kaydını almadı, saat 18:05'te çıktım." value="{{f.neden}}" onInput="{{setNeden}}"></textarea></label>
+<div class="fl" style="margin-top:12px"><button class="b bs" type="button" onClick="{{toggleKanit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg><sc-if value="{{f.kanit}}" hint-placeholder-val="{{ false }}"><span style="overflow-wrap:anywhere">{{f.kanit}} · kaldır</span></sc-if><sc-if value="{{noKanit}}" hint-placeholder-val="{{ true }}">Kanıt ekle (isteğe bağlı)</sc-if></button>
+<div style="flex:1"></div><button class="b bs" type="button" onClick="{{reset}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{submit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Talebi gönder</button></div>
+</div>
+<div style="flex:1 1 260px;min-width:0"><div style="font-weight:600;font-size:13.5px;margin-bottom:8px">Onay akışı</div>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0">
+<sc-for list="{{flow}}" as="s" hint-placeholder-count="4"><li style="display:flex;gap:10px;align-items:flex-start"><span style="display:flex;flex-direction:column;align-items:center"><span class="dotf">{{s.n}}</span><span style="width:2px;height:22px;background:#cbd4de"></span></span><span style="padding-top:3px"><b style="font-size:13.5px;display:block">{{s.t}}</b><span class="note">{{s.d}}</span></span></li></sc-for></ol></div>
+</div>
+<div style="font-weight:600;font-size:14px;margin:16px 0 6px">Düzeltme talepleri</div>
+<div class="tw"><table class="tbl" style="min-width:700px"><thead><tr><th>Personel</th><th>Tarih</th><th>Tür</th><th>Düzeltme</th><th>Akış</th><th></th></tr></thead><tbody>
+<sc-for list="{{reqs}}" as="r" hint-placeholder-count="4"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td>{{r.tarih}}</td><td>{{r.tur}}</td><td>{{r.dz}}</td><td><span class="ch {{r.cls}}">{{r.durum}}</span><div class="note" style="margin-top:3px">{{r.adim}}</div></td><td><sc-if value="{{r.act}}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px"><button class="b bp bsm" type="button" onClick="{{r.next}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{r.nextLabel}}</button><button class="b bd bsm" type="button" onClick="{{r.rej}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Reddet</button></div></sc-if></td></tr></sc-for></tbody></table></div>
+</section>
+
+<section class="card" style="margin-top:16px" aria-label="Elle kayıtlar">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><h2 class="h2">Elle kayıtlar</h2><span class="fl" style="gap:8px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: Birim Yöneticisi, İK</span><button class="b bp bsm" type="button" onClick="{{openEl}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Elle kayıt ekle</button></span></div>
+<p class="note" style="margin:0 0 10px">Elle girilen her kayıt gerekçeli ve denetim izlidir: kaydeden, zaman, eski ve yeni değer saklanır. Kayıt geri alınırsa önceki değer geri yüklenir; iz silinmez.</p>
+<div class="tw"><table class="tbl log" style="min-width:860px"><thead><tr><th>Personel</th><th>Tarih</th><th>Yeni değer</th><th>Eski değer</th><th>Gerekçe</th><th>Kaydeden</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{ems}}" as="e" hint-placeholder-count="3"><tr><td><b>{{e.name}}</b></td><td>{{e.tarih}}</td><td>{{e.yeni}}</td><td>{{e.eski}}</td><td style="max-width:260px">{{e.neden}}</td><td>{{e.by}}<div class="note">{{e.when}}</div></td><td><span class="ch {{e.cls}}">{{e.durum}}</span></td><td><sc-if value="{{e.act}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{e.undo}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri al</button></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{noEms}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Henüz elle kayıt yok.</p></sc-if>
+</section>
+
+<section class="card" style="margin-top:16px" aria-label="Son değişiklikler">
+<h2 class="h2" style="margin-bottom:6px">Son değişiklikler</h2>
+<div class="tw"><table class="tbl log" style="min-width:560px"><thead><tr><th>Kişi</th><th>İşlem</th><th>Kayıt</th><th>Tarih</th></tr></thead><tbody>
+<sc-for list="{{logs}}" as="l" hint-placeholder-count="6"><tr><td><b>{{l.who}}</b></td><td>{{l.op}}</td><td>{{l.name}}</td><td>{{l.when}}</td></tr></sc-for></tbody></table></div>
+</section>
+
+<sc-if value="{{showOt}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2" role="dialog" aria-modal="true" aria-labelledby="otT">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="otT" class="h2">Fazla mesai talebi</h2><div class="note" style="margin-top:2px">Mesai kuralı ve vardiya Takvim ve Mesai Tanımları ekranındaki tanımlardan gelir.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="fl" style="margin-bottom:10px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: personel (kendi talebi), Birim Yöneticisi</span><span class="ch i">Akış: Fazla mesai · birim amiri → İK</span></div>
+<sc-if value="{{oSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{oSum}}</span></div></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:3 1 420px;min-width:0">
+<div class="grid2">
+<label class="fld"><span class="lbl">Personel</span><select class="sel2" style="width:100%" onChange="{{oWho}}"><sc-for list="{{wpeople}}" as="w" hint-placeholder-count="8"><option value="{{w.v}}" selected="{{w.osel}}">{{w.v}}</option></sc-for></select><sc-if value="{{oe.who}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.who}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Tarih</span><input class="inp" type="date" value="{{ofm.tarih}}" onInput="{{oTarih}}"><sc-if value="{{oe.tarih}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.tarih}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Vardiya</span><select class="sel2" style="width:100%" onChange="{{oVd}}"><sc-for list="{{vdOpts}}" as="v" hint-placeholder-count="4"><option value="{{v.id}}" selected="{{v.osel}}">{{v.t}}</option></sc-for></select></label>
+<div class="fld"><span class="lbl">Süre</span><div class="fl" style="gap:6px"><select class="sel2" aria-label="Saat" onChange="{{oSaat}}"><sc-for list="{{saatOpts}}" as="h" hint-placeholder-count="9"><option value="{{h.v}}" selected="{{h.osel}}">{{h.v}} sa</option></sc-for></select><select class="sel2" aria-label="Dakika" onChange="{{oDk}}"><sc-for list="{{dkOpts}}" as="h" hint-placeholder-count="4"><option value="{{h.v}}" selected="{{h.osel}}">{{h.v}} dk</option></sc-for></select></div><sc-if value="{{oe.sure}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.sure}}</div></sc-if></div>
+</div>
+<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{otRule}}<br>{{otDef}}</span></div>
+<label class="fld" style="display:block;margin-top:12px"><span class="lbl">Neden</span><textarea class="ta" placeholder="Örn. Yıl sonu bağış raporu teslimi" value="{{ofm.neden}}" onInput="{{oNeden}}"></textarea><sc-if value="{{oe.neden}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.neden}}</div></sc-if></label>
+<div class="fl" style="margin-top:12px"><button class="b bs" type="button" onClick="{{oEk}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg><sc-if value="{{ofm.ek}}" hint-placeholder-val="{{ false }}"><span style="overflow-wrap:anywhere">{{ofm.ek}} · kaldır</span></sc-if><sc-if value="{{oNoEk}}" hint-placeholder-val="{{ true }}">Görev emri / belge ekle (isteğe bağlı)</sc-if></button></div>
+</div>
+<div style="flex:2 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div class="pnl"><b class="t">PDKS eşleşmesi</b><span class="ch {{pk.cls}}">{{pk.durum}}</span><div class="note" style="margin-top:6px">{{pk.txt}}</div></div>
+<div class="pnl"><b class="t">Onay akışı · {{flowTitle}}</b><ol style="list-style:none;margin:0;padding:0">
+<sc-for list="{{flow2}}" as="s" hint-placeholder-count="4"><li style="display:flex;gap:10px;align-items:flex-start"><span style="display:flex;flex-direction:column;align-items:center"><span class="dotf">{{s.n}}</span><span style="width:2px;height:16px;background:#cbd4de"></span></span><span style="padding-top:3px"><b style="font-size:13px;display:block">{{s.t}}</b><span class="note">{{s.d}}</span></span></li></sc-for></ol></div>
+</div></div>
+<div class="fl" style="margin-top:16px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{saveOt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 11l18-8-8 18-2-8z"/></svg>Talebi gönder</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{showEl}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2" role="dialog" aria-modal="true" aria-labelledby="elT">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="elT" class="h2">Elle giriş-çıkış kaydı</h2><div class="note" style="margin-top:2px">PDKS ve mobil kaydın bulunmadığı ya da hatalı olduğu durumda kullanılır. Gerekçe zorunludur; kayıt denetim izine yazılır.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="fl" style="margin-bottom:10px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: Birim Yöneticisi, İK</span></div>
+<sc-if value="{{eSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{eSum}}</span></div></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:3 1 420px;min-width:0">
+<div class="grid2">
+<label class="fld"><span class="lbl">Personel</span><select class="sel2" style="width:100%" onChange="{{eWho}}"><sc-for list="{{wpeople}}" as="w" hint-placeholder-count="8"><option value="{{w.v}}" selected="{{w.esel}}">{{w.v}}</option></sc-for></select><sc-if value="{{ee.who}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.who}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Tarih</span><input class="inp" type="date" value="{{efm.tarih}}" onInput="{{eTarih}}"><sc-if value="{{ee.tarih}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.tarih}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Giriş saati</span><input class="inp" type="time" value="{{efm.giris}}" onInput="{{eGiris}}"><sc-if value="{{ee.giris}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.giris}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Çıkış saati</span><input class="inp" type="time" value="{{efm.cikis}}" onInput="{{eCikis}}"><sc-if value="{{ee.cikis}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.cikis}}</div></sc-if></label>
+<label class="fld"><span class="lbl">Vardiya</span><select class="sel2" style="width:100%" onChange="{{eVd}}"><sc-for list="{{vdOpts}}" as="v" hint-placeholder-count="4"><option value="{{v.id}}" selected="{{v.esel}}">{{v.t}}</option></sc-for></select></label>
+</div>
+<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{elRule}}<br>{{otDef}}</span></div>
+<label class="fld" style="display:block;margin-top:12px"><span class="lbl">Gerekçe (zorunlu)</span><textarea class="ta" placeholder="Örn. Parmak izi cihazı okumadı; giriş yönetici tarafından doğrulandı." value="{{efm.neden}}" onInput="{{eNeden}}"></textarea><sc-if value="{{ee.neden}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.neden}}</div></sc-if></label>
+<sc-if value="{{elOw}}" hint-placeholder-val="{{ false }}"><label class="fld" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 12px;border-radius:8px;background:#fcefd8;color:#6e3b00"><input type="checkbox" checked="{{efm.ow}}" onChange="{{eOw}}" style="margin-top:3px;width:16px;height:16px;accent-color:#315f97"><span style="font-size:13px">{{elOwText}}</span></label><sc-if value="{{ee.ow}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.ow}}</div></sc-if></sc-if>
+<div class="fl" style="margin-top:12px"><button class="b bs" type="button" onClick="{{eEk}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg><sc-if value="{{efm.ek}}" hint-placeholder-val="{{ false }}"><span style="overflow-wrap:anywhere">{{efm.ek}} · kaldır</span></sc-if><sc-if value="{{eNoEk}}" hint-placeholder-val="{{ true }}">Destekleyici belge ekle (isteğe bağlı)</sc-if></button></div>
+</div>
+<div style="flex:2 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<div class="pnl"><b class="t">Mevcut kayıt</b><div>{{elEx}}</div></div>
+<div class="pnl"><b class="t">Denetim izi (kayıtta yazılacak)</b>
+<div class="kv"><span>Kaydeden</span><b>Sakura Ota · İK Yöneticisi</b></div>
+<div class="kv"><span>Zaman</span><b>{{elWhen}}</b></div>
+<div class="kv"><span>Kaynak</span><b>Elle</b></div>
+<div class="kv"><span>Eski değer</span><b>{{elOld}}</b></div>
+<div class="kv"><span>Yeni değer</span><b>{{elNew}}</b></div>
+<div class="kv"><span>Durum</span><span class="ch {{elSt.cls}}">{{elSt.d}}</span></div></div>
+</div></div>
+<div class="fl" style="margin-top:16px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{saveEl}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Kaydı ekle</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{showCf}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2 sm" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
+<h2 id="cfT" class="h2">{{cf.title}}</h2><p class="note" style="margin:8px 0 14px">{{cf.text}}</p>
+<div class="fl" style="justify-content:flex-end"><button class="b bs" type="button" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{cf.ok}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{cf.okLabel}}</button></div>
+</div></div></sc-if>
+
+</main>
+</div>
+</div>
+
+<sc-if value="{{kk.kartAcik}}" hint-placeholder-val="{{ false }}"><dc-import name="PersonelListesi" kisiAd="{{kk.kart}}" ac="kart" kapat="{{kk.kartKapat}}" hint-size="100%,900px"></dc-import></sc-if>
+<sc-if value="{{kk.dAcik}}" hint-placeholder-val="{{ false }}"><div class="kkov" role="dialog" aria-modal="true" aria-label="Dosya içeriği"><div class="kkm"><h2 style="margin:0 0 6px;font-size:17px">{{kk.dAd}}</h2><p role="status" style="margin:0 0 10px;font-size:13.5px;color:#44546a">{{kk.dMsg}}</p><textarea id="kk-ic" readonly rows="10" aria-label="Dosya içeriği" value="{{kk.dIc}}" style="width:100%;box-sizing:border-box;border:1px solid #b8c4d2;border-radius:8px;padding:10px;font:12.5px/1.5 Consolas,monospace;color:#243348"></textarea><div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:12px"><button class="b bs bsm" type="button" onClick="{{kk.dKapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button><button class="b bs bsm" type="button" onClick="{{kk.dKopya}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>Kopyala</button><button class="b bp bsm" type="button" onClick="{{kk.dYine}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M4 20h16"/></svg>Yeniden indir</button></div></div></div></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2700}}'>
+/*KK-ORTAK-START*/
+/* Ortak personel kaynağı: Personel Listesi'nde eklenen ve değiştirilen kişiler (aynı tarayıcı). */
+const poOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || bos; } catch (e) { return bos; } };
+const poKisi = (p, org, x) => ({ ad: org[0], unvan: p.unvan, birim: p.birim, alt: p.alt, lok: p.lok, sehir: p.sehir, fonk: (p.fonk || [])[0] || '', sicil: p.sicil || '', giris: p.g || null, durum: p.durum, cins: p.cins, org, eposta: (x || {}).eposta || '', tel: (x || {}).tel || '' });
+/* yeni eklenenler */
+/* Boş kadrolara eklenen demo personel; bütün ekranlar buradan okur. */
+const DEMOP = [{"ad":"Sakura Ohno","unvan":"Genel Başkan","birim":"Yönetim Kurulu","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1149","giris":[2012,3,5],"durum":0,"cins":"Kadın","org":["Sakura Ohno","Genel Başkan","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kazuki Kubo","unvan":"Şube Başkanı","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1150","giris":[2015,6,1],"durum":0,"cins":"Erkek","org":["Kazuki Kubo","Şube Başkanı","Ankara Şube","sbk",""],"eposta":"","tel":"","demo":true},{"ad":"Mio Kato","unvan":"Şube Müdürü","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1151","giris":[2016,2,15],"durum":0,"cins":"Kadın","org":["Mio Kato","Şube Müdürü","Ankara Şube","sb",""],"eposta":"","tel":"","demo":true},{"ad":"Ryo Hasegawa","unvan":"Genel Müdür","birim":"Genel Müdürlük","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1152","giris":[2013,1,7],"durum":0,"cins":"Erkek","org":["Ryo Hasegawa","Genel Müdür","Genel Merkez","gm",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Murata","unvan":"Kaynak Geliştirme Kıdemli Uzmanı","birim":"Kaynak Geliştirme ve İletişim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Bağışçı İlişkileri","sicil":"P-1153","giris":[2017,9,11],"durum":0,"cins":"Kadın","org":["Megumi Murata","Kaynak Geliştirme Kıdemli Uzmanı","Genel Merkez","d_kg",""],"eposta":"","tel":"","demo":true},{"ad":"Kosuke Nomura","unvan":"Uluslararası İlişkiler Direktörü","birim":"Uluslararası İlişkiler","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Uluslararası Faaliyetler","sicil":"P-1154","giris":[2014,10,20],"durum":0,"cins":"Erkek","org":["Kosuke Nomura","Uluslararası İlişkiler Direktörü","Genel Merkez","d_ul",""],"eposta":"","tel":"","demo":true},{"ad":"Noriko Ueno","unvan":"Rehberlik ve Denetim Koordinatörü","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1155","giris":[2016,5,9],"durum":0,"cins":"Kadın","org":["Noriko Ueno","Rehberlik ve Denetim Koordinatörü","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Uchida","unvan":"İç Denetçi","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1156","giris":[2019,4,1],"durum":0,"cins":"Kadın","org":["Megumi Uchida","İç Denetçi","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kaori Hayashi","unvan":"Muhasebe ve Finans Uzmanı","birim":"Mali İşler ve Finans","alt":"Muhasebe","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Mali İşler ve Finans","sicil":"P-1157","giris":[2026,9,21],"durum":0,"cins":"Kadın","org":["Kaori Hayashi","Muhasebe ve Finans Uzmanı","Genel Merkez","mali","Mali İşler ve Finans"],"eposta":"","tel":"","demo":true},{"ad":"Tatsuya Endo","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Güneydoğu Anadolu Temsilciliği","sehir":"Gaziantep","fonk":"Bağışçı İlişkileri","sicil":"P-1158","giris":[2026,11,16],"durum":1,"cins":"Erkek","org":["Tatsuya Endo","Bağışçı İlişkileri Uzmanı","Güneydoğu Anadolu Temsilciliği","t3:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Satoshi Kuroda","unvan":"İdari İşler Uzmanı","birim":"İdari İşler","alt":"Temsilcilik alt birimi","lok":"Kastamonu Temsilciliği","sehir":"Kastamonu","fonk":"İdari İşler","sicil":"P-1159","giris":[2026,9,22],"durum":0,"cins":"Erkek","org":["Satoshi Kuroda","İdari İşler Uzmanı","Kastamonu Temsilciliği","t4:İdari İşler","İdari İşler"],"eposta":"","tel":"","demo":true},{"ad":"Chika Nishimura","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Bağışçı İlişkileri","sicil":"P-1160","giris":[2026,9,1],"durum":0,"cins":"Kadın","org":["Chika Nishimura","Bağışçı İlişkileri Uzmanı","Kocaeli Temsilciliği","t5:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Daichi Hirose","unvan":"Yardım Hizmetleri Uzmanı","birim":"Yardım Hizmetleri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Yardım Hizmetleri","sicil":"P-1161","giris":[2026,12,1],"durum":1,"cins":"Erkek","org":["Daichi Hirose","Yardım Hizmetleri Uzmanı","Kocaeli Temsilciliği","t5:Yardım Hizmetleri","Yardım Hizmetleri"],"eposta":"","tel":"","demo":true}];
+const poYeni = () => DEMOP.concat(poYeniK());
+const poYeniK = () => { const l = poOku('aidexa-prototip-personel-v1', []); return Array.isArray(l) ? l.filter((r) => r && r.p && r.org).map((r) => poKisi(r.p, r.org, r.x)) : []; };
+/* mevcut kişilerde görev/birim/iletişim değişikliği */
+const poDegisen = () => { const d = poOku('aidexa-prototip-personel-ek-v1', {}); return Object.keys(d).map((n) => d[n]).filter((o) => o && o.p && o.org).map((o) => poKisi(o.p, o.org, o.x)); };
+/* Ortak yardımcılar: tarayıcı kaydı (bellek yedekli), dosya indirme, üst arama ve yardım */
+const KKB = {};
+const kkOku = (k, b) => { try { const t = window.localStorage.getItem(k); if (t != null) return JSON.parse(t) || b; return KKB[k] ? JSON.parse(KKB[k]) : b; } catch (e) { return KKB[k] ? JSON.parse(KKB[k]) : b; } };
+const kkYaz = (k, v) => { const t = JSON.stringify(v); KKB[k] = t; try { window.localStorage.setItem(k, t); return true; } catch (e) { return false; } };
+const kkSil = (k) => { delete KKB[k]; try { window.localStorage.removeItem(k); } catch (e) { /* tarayıcı kayda izin vermiyor */ } };
+const kkSakla = (C, k, al) => { const o = {}; al.forEach((a) => { o[a] = C.state[a]; }); const t = JSON.stringify(o); if (C._kkS === t) return; const ilk = C._kkS === undefined; C._kkS = t; if (!ilk) kkYaz(k, o); };
+const kkYukle = (st, k, al) => { const d = kkOku(k, {}); al.forEach((a) => { if (d[a] !== undefined && d[a] !== null) st[a] = d[a]; }); return st; };
+const kkIndir = (ad, icerik, tur) => { try { const u = URL.createObjectURL(icerik instanceof Blob ? icerik : new Blob([icerik], { type: tur || 'text/csv;charset=utf-8' })); const a = document.createElement('a'); a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000); return true; } catch (e) { return false; } };
+const kkCsv = (l) => '\ufeff' + l.map((r) => r.map((h) => { const t = String(h == null ? '' : h); return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\r\n');
+const KK0 = { q: '', yar: false, kart: '', tmz: false, dAd: '', dIc: '', dMsg: '' };
+const kkVer = (C, ad, satirlar) => { const ic = kkCsv(satirlar); const ok = kkIndir(ad, ic); C.setState({ kk: { ...KK0, dAd: ad, dIc: ic.slice(1), dMsg: ok ? 'İndirme başlatıldı. Başlamadıysa içeriği buradan kopyalayabilirsiniz.' : 'Tarayıcı indirmeye izin vermedi; içeriği buradan kopyalayın.' } }); };
+const kkVals = (C, kisiler, yardim, temizle) => {
+  const k = { ...KK0, ...(C.state.kk || {}) }, koy = (p) => C.setState({ kk: { ...KK0, ...(C.state.kk || {}), ...p } });
+  const lc = (t) => String(t).toLocaleLowerCase('tr'), q = lc(k.q.trim()), acik = q.length > 1; let ek = [], ki = [];
+  if (acik) {
+    try { const g = {}; ek = [].slice.call(document.querySelectorAll('.sh-scroll a[href], .sh-side a[href]')).map((a) => ({ ad: (a.querySelector('span') || a).textContent.trim(), href: a.getAttribute('href') })).filter((o) => o.ad && lc(o.ad).indexOf(q) >= 0 && !g[o.href] && (g[o.href] = 1)).slice(0, 6); } catch (e) { ek = []; }
+    ki = kisiler().filter((o) => lc(o.ad + ' ' + o.alt).indexOf(q) >= 0).slice(0, 7).map((o) => ({ ad: o.ad, alt: o.alt, sec: () => koy({ kart: o.ad, q: '' }) }));
+  }
+  return { q: k.q, set: (e) => koy({ q: e.target.value, yar: false }), tus: (e) => { if (e.key === 'Escape') koy({ q: '' }); else if (e.key === 'Enter') { if (ek[0]) window.location.href = ek[0].href; else if (ki[0]) ki[0].sec(); } },
+    acik, ekranlar: ek, kisiler: ki, yok: acik && !ek.length && !ki.length, yar: k.yar, yarAc: () => koy({ yar: !k.yar, q: '' }), yarKapat: () => koy({ yar: false }), yardim: yardim.map((t) => ({ t })),
+    kart: k.kart, kartAcik: !!k.kart, kartKapat: () => koy({ kart: '' }),
+    tmzHayir: !k.tmz, tmz: k.tmz, tmzSor: () => koy({ tmz: true }), tmzVaz: () => koy({ tmz: false }), tmzEvet: () => { koy({ tmz: false }); temizle(); },
+    dAcik: !!k.dAd, dAd: k.dAd, dIc: k.dIc, dMsg: k.dMsg, dKapat: () => koy({ dAd: '', dIc: '' }), dYine: () => koy({ dMsg: kkIndir(k.dAd, '\ufeff' + k.dIc) ? 'İndirme yeniden başlatıldı.' : 'Tarayıcı indirmeye izin vermedi; içeriği kopyalayın.' }),
+    dKopya: () => { const el = document.getElementById('kk-ic'); let ok = false; try { el.focus(); el.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; } koy({ dMsg: ok ? 'İçerik panoya kopyalandı.' : 'Kopyalanamadı; metni seçip elle kopyalayın.' }); } };
+};
+/*KK-ORTAK-END*/
+/*IV-ORTAK-START*/
+/* İzin ve vekalet ortak kaydı: Çalışan Karnesi, İzin Takvimi, Vekalet ve Benim Sayfam aynı kaydı okur ve yazar (yalnız bu tarayıcıda). */
+const IVK = 'aidexa-prototip-izin-vekalet-v1', IVBUGUN = '2026-12-16';
+const ivOku = () => { const d = kkOku(IVK, {}); return { izin: Array.isArray(d.izin) ? d.izin : [], vek: Array.isArray(d.vek) ? d.vek : [] }; };
+const IZT0 = [
+  { id: 'IZ0377', no: 'İZ-0377', name: 'Kenta Sugiyama', yer: 'Genel Merkez', birim: 'Kurumsal İletişim Müdürlüğü', tur: 'ya', s: '2026-12-01', e: '2026-12-11', st: 'approved' },
+  { id: 'IZ0412', no: 'İZ-0412', name: 'Mei Ota', yer: 'Genel Merkez', birim: 'İnsan Kaynakları Müdürlüğü', tur: 'ya', s: '2026-12-14', e: '2026-12-23', st: 'approved' },
+  { id: 'IZ0431', no: 'İZ-0431', name: 'Ren Ishikawa', yer: 'Ankara Şube', birim: 'İK ve İdari İşler', tur: 'ya', s: '2026-12-16', e: '2026-12-18', st: 'approved' },
+  { id: 'IZ0438', no: 'İZ-0438', name: 'Tomoko Kimura', yer: 'Akdeniz Temsilciliği', birim: 'İnsan Kaynakları', tur: 'ya', s: '2026-12-17', e: '2026-12-18', st: 'approved' },
+  { id: 'IZ0446', no: 'İZ-0446', name: 'Makoto Harada', yer: 'Genel Merkez', birim: 'İdari İşler Müdürlüğü', tur: 'ya', s: '2026-12-28', e: '2027-01-08', st: 'pending' },
+  { id: 'IZ0449', no: 'İZ-0449', name: 'Kaito Murata', yer: 'Ege Temsilciliği', birim: 'Lojistik ve Dağıtım', tur: 'ya', s: '2026-12-28', e: '2026-12-31', st: 'pending' },
+  { id: 'IZ0452', no: 'İZ-0452', name: 'Chihiro Kikuchi', yer: 'Genel Merkez', birim: 'Proje ve Etkinlikler Müdürlüğü', tur: 'ya', s: '2027-01-05', e: '2027-01-12', st: 'approved' },
+  { id: 'IZ0455', no: 'İZ-0455', name: 'Sakura Ota', yer: 'Genel Merkez', birim: 'İnsan Kaynakları Müdürlüğü', tur: 'ya', s: '2026-12-22', e: '2026-12-24', st: 'pending', talep: '2026-12-14', not: 'Yıl sonu tatili için yıllık izin talebi. İzin süresince Makoto Harada vekil olarak görevlendirildi.' }
+];
+const VKS0 = [{ id: 12, eden: 'Sakura Ota', vekil: 'Makoto Harada', yetki: ['Günlük görev devri'], bas: '2026-12-22', bit: '2026-12-24', neden: 'İzin', kaynak: 'izin', izinId: 'IZ0455', ref: 'İzin talebi İZ-0455', amir: 'bekliyor', ik: 'onayli', not: 'İK ataması' }];
+const ivBir = (temel, ek) => { const m = {}; ek.forEach((a) => { m[a.id] = a; }); const t = {}; temel.forEach((b) => { t[b.id] = 1; }); return temel.map((b) => m[b.id] || b).concat(ek.filter((a) => !t[a.id])); };
+const ivIzinler = (iv) => ivBir(IZT0, iv.izin);
+const ivVekler = (iv) => ivBir(ORG.VK0.concat(VKS0), iv.vek);
+const ivNo = (iv) => { const n = Math.max(460, ...ivIzinler(iv).map((x) => parseInt(String(x.no || '').slice(3), 10) || 0)) + 1; return 'İZ-' + String(n).padStart(4, '0'); };
+const ivVkNo = (iv) => Math.max(12, ...ivVekler(iv).map((x) => Number(x.id) || 0)) + 1;
+/* alan: 'izin' ya da 'vek'; aynı kimlikli satır yenilenir */
+const ivKoy = (iv, alan, r) => ({ ...iv, [alan]: iv[alan].some((x) => x.id === r.id) ? iv[alan].map((x) => (x.id === r.id ? r : x)) : iv[alan].concat([r]) });
+const ivYaz = (C, iv, ek) => { kkYaz(IVK, iv); C.setState({ iv, ...(ek || {}) }); };
+const ivBagli = (iv, l) => ivVekler(iv).filter((a) => a.kaynak === 'izin' && !a.iptal && (a.izinId === l.id || (l.no && String(a.ref).indexOf(l.no) >= 0)))[0] || null;
+/* vekil bu tarihlerde kendisi izinliyse uyarı metni, değilse '' */
+const ivMesgul = (iv, n, a, b) => { const x = ivIzinler(iv).find((q) => q.name === n && q.st === 'approved' && q.s <= b && q.e >= a); return x ? n + ' bu tarihlerde izinli (' + (x.no || x.id) + ', ' + x.s.split('-').reverse().join('.') + ' – ' + x.e.split('-').reverse().join('.') + '); başka vekil seçin.' : ''; };
+/* izin kararı: bağlı vekalet onayla açılır, retle iptal olur */
+const ivKarar = (iv, l, st, ned) => { let y = ivKoy(iv, 'izin', { ...l, st, karar: st === 'pending' ? '' : 'Sakura Ota · 16.12.2026', ...(ned ? { ned } : {}) }); const b = ivBagli(iv, l); if (b) y = ivKoy(y, 'vek', st === 'approved' ? { ...b, amir: 'onayli' } : { ...b, iptal: true, iptalNed: ned || 'İzin talebi reddedildi' }); return y; };
+const ivDinle = (C) => { const f = () => { const n = ivOku(); if (JSON.stringify(n) !== JSON.stringify(C.state.iv)) C.setState({ iv: n }); }; window.addEventListener('storage', f); window.addEventListener('focus', f); return () => { window.removeEventListener('storage', f); window.removeEventListener('focus', f); }; };
+/* Personel Listesi'nde eklenen ve birimi değişen kişiler birim ağacına işlenir */
+const poOrg = () => { try { poDegisen().forEach((o) => ORG.setP(o.ad, o.org)); poYeni().forEach((o) => { if (ORG.title(o.ad)) ORG.setP(o.ad, o.org); else ORG.addP(o.org); }); } catch (e) { /* kayıt okunamadı */ } };
+/* vekil adayı kuralı: Vekalet › Kurallar kaydı */
+const krK = () => ({ kapsam: 'bir', grup: 'esit', azami: 60, azamiIk: true, ...(kkOku('aidexa-prototip-vekalet-v1', {}).kr || {}) });
+/*IV-ORTAK-END*/
+/* bütün personel: [ad, unvan, lokasyon, fotoğraf sırası]; Personel Listesi'nde eklenen ve değişen kişiler buna işlenir */
+const PERS = [["Sakura Ohno","Genel Başkan","Genel Merkez",120],["Kazuki Kubo","Şube Başkanı","Ankara Şube",67],["Mio Kato","Şube Müdürü","Ankara Şube",89],["Ryo Hasegawa","Genel Müdür","Genel Merkez",114],["Noriko Ueno","Rehberlik ve Denetim Koordinatörü","Genel Merkez",101],["Megumi Uchida","İç Denetçi","Genel Merkez",83],["Megumi Murata","Kaynak Geliştirme Kıdemli Uzmanı","Genel Merkez",82],["Kosuke Nomura","Uluslararası İlişkiler Direktörü","Genel Merkez",75],["Mei Ota","İnsan Kaynakları ve İdari İşler Müdürü","Genel Merkez",85],["Sakura Ota","İnsan Kaynakları Yöneticisi","Genel Merkez",121],["Makoto Harada","İdari İşler Yöneticisi","Genel Merkez",81],["Koharu Suzuki","İdari İşler Kıdemli Uzmanı","Genel Merkez",70],["Yoko Nomura","Satın Alma Yöneticisi","Genel Merkez",140],["Rin Kobayashi","Satın Alma Uzmanı","Genel Merkez",111],["Hiroshi Imai","Satın Alma Uzman Yardımcısı","Genel Merkez",54],["Shota Saito","Kalite Yönetim Sistemi Uzmanı","Genel Merkez",124],["Nozomi Ikeda","Kalite Yönetim Sistemi Uzman Yardımcısı","Genel Merkez",102],["Tsubasa Takeda","Halkla İlişkiler Uzman Yardımcısı","Genel Merkez",138],["Akira Abe","Destek Hizmetleri Personeli","Genel Merkez",4],["Hayato Ishii","Mali İşler ve Finans Müdürü","Genel Merkez",46],["Asuka Murata","Muhasebe ve Finans Yöneticisi","Genel Merkez",12],["Emi Kimura","Muhasebe Uzmanı","Genel Merkez",32],["Minato Matsuo","Muhasebe Uzman Yardımcısı","Genel Merkez",88],["Minato Maruyama","Muhasebe ve Finans Uzman Yardımcısı","Genel Merkez",87],["Yui Kudo","Kurumsal Gelişim Müdürü","Genel Merkez",null],["Takumi Hirano","Kurumsal Gelişim Uzmanı","Genel Merkez",null],["Sota Hayashi","Bilgi Teknolojileri Müdürü","Genel Merkez",null],["Misaki Sugawara","Bilgi Teknolojileri Uzmanı","Genel Merkez",null],["Ayaka Takeuchi","Bağışçı İlişkileri Müdürü","Genel Merkez",19],["Hiroshi Yokoyama","Bağışçı İlişkileri Yöneticisi","Genel Merkez",55],["Yuka Masuda","Bağışçı İlişkileri Uzmanı","Genel Merkez",141],["Naoki Watanabe","Bağışçı İlişkileri Uzman Yardımcısı","Genel Merkez",96],["Naoki Fujimoto","Ayni Bağış Yöneticisi","Genel Merkez",94],["Asahi Kinoshita","Bağış Kayıt ve İletişim Uzmanı","Genel Merkez",10],["Hinata Suzuki","Bağış Kayıt ve İletişim Uzman Yardımcısı","Genel Merkez",51],["Hikari Matsumoto","Yetim Birimi Yöneticisi","Genel Merkez",47],["Rin Inoue","Yetim İlişkileri Uzmanı","Genel Merkez",110],["Akari Ishii","Yetim İlişkileri Uzman Yardımcısı","Genel Merkez",0],["Kenta Sugiyama","Kurumsal İletişim Müdürü","Genel Merkez",69],["Ayaka Matsui","Kurumsal İletişim Uzmanı","Genel Merkez",16],["Aoi Kato","Kurumsal İletişim Uzman Yardımcısı","Genel Merkez",8],["Kaito Otsuka","Sosyal Medya Kıdemli Uzmanı","Genel Merkez",61],["Riku Ishikawa","Sosyal Medya Uzmanı","Genel Merkez",106],["Shota Hara","Sosyal Medya Uzman Yardımcısı","Genel Merkez",123],["Aya Shimizu","Grafik Tasarım Uzmanı","Genel Merkez",15],["Riko Sakai","Grafik Uzman Yardımcısı","Genel Merkez",105],["Tomoko Nakayama","Dijital Medya ve Analiz Uzmanı","Genel Merkez",134],["Takeshi Yamazaki","Kamera Kurgu Uzmanı","Genel Merkez",129],["Kanon Yamamoto","Halkla İlişkiler Uzmanı","Genel Merkez",66],["Chihiro Kikuchi","Proje ve Etkinlikler Müdürü","Genel Merkez",21],["Itsuki Noguchi","Proje ve Etkinlikler Uzmanı","Genel Merkez",58],["Sora Inoue","Proje ve Etkinlikler Uzman Yardımcısı","Genel Merkez",128],["Keiko Suzuki","Proje ve Etkinlikler Personeli","Genel Merkez",68],["Ryota Ishida","Gönüllü İlişkileri Yöneticisi","Genel Merkez",115],["Erika Okamoto","Kurumsal Bağışçı İletişim Müdürü","Genel Merkez",36],["Mai Sakamoto","Yardım Hizmetleri Müdürü","Genel Merkez",79],["Mio Taniguchi","Yardım Hizmetleri Yöneticisi","Genel Merkez",90],["Tomoko Hashimoto","Yardım Hizmetleri Uzmanı","Genel Merkez",132],["Kosuke Nakayama","Yardım Hizmetleri Uzman Yardımcısı","Genel Merkez",74],["Akira Tanaka","Sosyal Hizmet Uzmanı","Genel Merkez",7],["Kanon Okamoto","Sosyal İnceleme Uzmanı","Genel Merkez",64],["Ema Takeuchi","Sosyal Yardım Kayıt Uzmanı","Genel Merkez",29],["Kanon Shibata","Çağrı Merkezi Personeli","Genel Merkez",65],["Ema Maruyama","Lojistik ve Dağıtım Müdürü","Genel Merkez",28],["Minato Fujii","Lojistik ve Dağıtım Yöneticisi","Genel Merkez",86],["Ema Hara","Lojistik ve Dağıtım Uzmanı","Genel Merkez",27],["Saki Ogawa","Lojistik ve Dağıtım Uzman Yardımcısı","Genel Merkez",118],["Ren Arai","Lojistik ve Dağıtım Personeli","Genel Merkez",103],["Daiki Ishida","Ulus İrtibat Yöneticisi","Genel Merkez",23],["Yamato Ito","Arama Kurtarma Müdürü","Genel Merkez",null],["Nanami Fujita","Arama Kurtarma Uzmanı","Genel Merkez",null],["Noriko Suzuki","Mağaza Sorumlusu","Genel Merkez",100],["Yuki Sakai","Uluslararası Faaliyetler / İlişkiler Müdürü","Genel Merkez",145],["Hinata Yamada","Uluslararası İlişkiler Yöneticisi","Genel Merkez",52],["Mei Ikeda","Uluslararası İlişkiler Uzmanı","Genel Merkez",84],["Haruka Kobayashi","Uluslararası İlişkiler Personeli","Genel Merkez",39],["Erika Sato","Uluslararası İlişkiler Operasyon Yöneticisi","Genel Merkez",37],["Daiki Wada","Uluslararası Faaliyetler Kıdemli Uzmanı","Genel Merkez",26],["Yuna Ando","Uluslararası Faaliyetler Uzmanı","Genel Merkez",147],["Akari Ota","Uluslararası Faaliyetler Uzman Yardımcısı","Genel Merkez",2],["Haruka Ono","Uluslararası Faaliyetler Personeli","Genel Merkez",40],["Akari Nomura","Yardım Hizmetleri Yöneticisi","Ankara Şube",1],["Akari Otsuka","Lojistik ve Dağıtım Yöneticisi","Ankara Şube",3],["Aoi Morita","Bağışçı İlişkileri Yöneticisi","Ankara Şube",9],["Ren Ishikawa","İnsan Kaynakları ve İdari İşler Yöneticisi","Ankara Şube",104],["Yuka Matsumoto","Muhasebe ve Finans Yöneticisi","Ankara Şube",142],["Rin Takada","Uluslararası İlişkiler Yöneticisi","Ankara Şube",113],["Tsubasa Ishikawa","Ulus İrtibat Yöneticisi","Ankara Şube",135],["Haruto Fujimoto","Yetim Birimi Yöneticisi","Ankara Şube",43],["Ema Yamaguchi","Temsilci · Akdeniz (Antalya)","Akdeniz Temsilciliği",30],["Tomoko Kimura","İnsan Kaynakları Uzmanı","Akdeniz Temsilciliği",133],["Mai Fukuda","İdari İşler Uzmanı","Akdeniz Temsilciliği",78],["Sayaka Chiba","Muhasebe ve Finans Uzmanı","Akdeniz Temsilciliği",122],["Mitsuki Murata","Bağışçı İlişkileri Uzmanı","Akdeniz Temsilciliği",91],["Chihiro Aoki","Yetim İlişkileri Uzmanı","Akdeniz Temsilciliği",20],["Akira Okada","Kurumsal İletişim Uzmanı","Akdeniz Temsilciliği",6],["Emi Nakagawa","Proje ve Etkinlikler Uzmanı","Akdeniz Temsilciliği",33],["Tatsuya Kawabata","Yardım Hizmetleri Uzmanı","Akdeniz Temsilciliği",null],["Erika Hara","Lojistik ve Dağıtım Uzmanı","Akdeniz Temsilciliği",35],["Kanon Morita","Lojistik ve Dağıtım Personeli","Akdeniz Temsilciliği",63],["Yuki Sakurai","Temsilci · Doğu Anadolu (Erzurum)","Doğu Anadolu Temsilciliği",146],["Yuto Matsuda","İnsan Kaynakları Uzmanı","Doğu Anadolu Temsilciliği",148],["Yoko Kinoshita","İdari İşler Uzmanı","Doğu Anadolu Temsilciliği",139],["Shun Kato","Muhasebe ve Finans Uzmanı","Doğu Anadolu Temsilciliği",125],["Riku Sakamoto","Bağışçı İlişkileri Uzmanı","Doğu Anadolu Temsilciliği",108],["Asuka Goto","Yetim İlişkileri Uzmanı","Doğu Anadolu Temsilciliği",11],["Erika Fukuda","Kurumsal İletişim Uzmanı","Doğu Anadolu Temsilciliği",34],["Riku Watanabe","Proje ve Etkinlikler Uzmanı","Doğu Anadolu Temsilciliği",109],["Haruka Sato","Yardım Hizmetleri Uzmanı","Doğu Anadolu Temsilciliği",42],["Kumiko Taniguchi","Lojistik ve Dağıtım Uzmanı","Doğu Anadolu Temsilciliği",77],["Riku Nomura","Lojistik ve Dağıtım Personeli","Doğu Anadolu Temsilciliği",107],["Koharu Uchida","Temsilci · Ege (İzmir)","Ege Temsilciliği",72],["Kana Sakai","İnsan Kaynakları Uzmanı","Ege Temsilciliği",62],["Saki Nakano","İdari İşler Uzmanı","Ege Temsilciliği",117],["Kosuke Suzuki","Muhasebe ve Finans Uzmanı","Ege Temsilciliği",76],["Takumi Maruyama","Bağışçı İlişkileri Uzmanı","Ege Temsilciliği",130],["Daiki Mori","Yetim İlişkileri Uzmanı","Ege Temsilciliği",25],["Shun Noguchi","Kurumsal İletişim Uzmanı","Ege Temsilciliği",127],["Kaito Ikeda","Proje ve Etkinlikler Uzmanı","Ege Temsilciliği",59],["Haruka Ota","Yardım Hizmetleri Uzmanı","Ege Temsilciliği",41],["Kaito Murata","Lojistik ve Dağıtım Uzmanı","Ege Temsilciliği",60],["Akira Nakano","Lojistik ve Dağıtım Personeli","Ege Temsilciliği",5],["Yuka Takada","Temsilci · Güneydoğu Anadolu (Gaziantep)","Güneydoğu Anadolu Temsilciliği",144],["Tsubasa Ota","İnsan Kaynakları Uzmanı","Güneydoğu Anadolu Temsilciliği",136],["Chihiro Yokoyama","İdari İşler Uzmanı","Güneydoğu Anadolu Temsilciliği",22],["Natsuki Masuda","Muhasebe ve Finans Uzmanı","Güneydoğu Anadolu Temsilciliği",99],["Sakura Goto","Yetim İlişkileri Uzmanı","Güneydoğu Anadolu Temsilciliği",119],["Ryota Sakamoto","Kurumsal İletişim Uzmanı","Güneydoğu Anadolu Temsilciliği",116],["Mitsuki Takahashi","Proje ve Etkinlikler Uzmanı","Güneydoğu Anadolu Temsilciliği",92],["Natsuki Kinoshita","Yardım Hizmetleri Uzmanı","Güneydoğu Anadolu Temsilciliği",98],["Koharu Takeuchi","Lojistik ve Dağıtım Uzmanı","Güneydoğu Anadolu Temsilciliği",71],["Haruto Nomura","Lojistik ve Dağıtım Personeli","Güneydoğu Anadolu Temsilciliği",44],["Naoki Wada","Temsilci · Kastamonu (Kastamonu)","Kastamonu Temsilciliği",95],["Hikari Shibata","İnsan Kaynakları Uzmanı","Kastamonu Temsilciliği",48],["Hiroshi Ando","Muhasebe ve Finans Uzmanı","Kastamonu Temsilciliği",53],["Kosuke Matsuda","Bağışçı İlişkileri Uzmanı","Kastamonu Temsilciliği",73],["Takumi Okamoto","Yetim İlişkileri Uzmanı","Kastamonu Temsilciliği",131],["Erika Takagi","Kurumsal İletişim Uzmanı","Kastamonu Temsilciliği",38],["Yuka Ogawa","Proje ve Etkinlikler Uzmanı","Kastamonu Temsilciliği",143],["Ayaka Sasaki","Yardım Hizmetleri Uzmanı","Kastamonu Temsilciliği",18],["Itsuki Abe","Lojistik ve Dağıtım Uzmanı","Kastamonu Temsilciliği",56],["Shun Kikuchi","Lojistik ve Dağıtım Personeli","Kastamonu Temsilciliği",126],["Hina Takagi","Temsilci · Kocaeli (Kocaeli)","Kocaeli Temsilciliği",49],["Itsuki Ishii","İnsan Kaynakları Uzmanı","Kocaeli Temsilciliği",57],["Nanami Masuda","İdari İşler Uzmanı","Kocaeli Temsilciliği",93],["Rin Okamoto","Muhasebe ve Finans Uzmanı","Kocaeli Temsilciliği",112],["Aya Kobayashi","Yetim İlişkileri Uzmanı","Kocaeli Temsilciliği",14],["Emi Kikuchi","Kurumsal İletişim Uzmanı","Kocaeli Temsilciliği",31],["Hayato Ando","Proje ve Etkinlikler Uzmanı","Kocaeli Temsilciliği",45],["Makoto Aoki","Lojistik ve Dağıtım Uzmanı","Kocaeli Temsilciliği",80],["Daiki Kudo","Lojistik ve Dağıtım Personeli","Kocaeli Temsilciliği",24]];
+(() => { try { poDegisen().forEach((o) => { const r = PERS.find((x) => x[0] === o.ad); if (r) { r[1] = o.unvan || r[1]; r[2] = o.lok || r[2]; } }); poYeni().forEach((o) => { if (!PERS.some((x) => x[0] === o.ad)) PERS.push([o.ad, o.unvan, o.lok, null, o.giris]); }); } catch (e) { /* kayıt okunamadı */ } })();
+/* ---- Giriş-Çıkış ek işlevleri ---- */
+const GCK='aidexa-prototip-giriscikis-v1',GCAL=['ot','td','dun','em','log','rq','lastSync'];
+const GCYAR=['Günün kayıtları: lokasyon ve duruma göre süzün; "Düzelt" ile eksik çıkış için form dolar.','Fazla mesai talebi açın; birim amiri ve İK onayından sonra puantaja işlenir.','Elle kayıt: PDKS ya da mobil kaydı olmayan gün için saat girin; kayıt geri alınabilir.','Düzeltme talebi iki onaydan geçince kayıt gerçekten düzelir ve haftalık çizelgeye yansır.','Mesai ve vardiya saatleri Takvim ve Mesai Tanımları, izinler İzin Takvimi ekranından gelir.'];
+const GTEMEL=()=>{const d=kkOku('aidexa-prototip-takvimmesai-v1',{});const a=(l,t)=>Array.isArray(l)&&l.filter((x)=>x.aktif!==false).length?l.filter((x)=>x.aktif!==false):t;return{ms:(t)=>a(d.ms,t),vd:(t)=>a(d.vd,t)};};
+const izinliMi=(iv,ad,iso)=>ivIzinler(iv).find((x)=>x.name===ad&&x.st==='approved'&&x.s<=iso&&x.e>=iso)||null;
+/* kanıt dosyası: yalnız adı saklanır, dosya bu bilgisayardan çıkmaz */
+const dosyaSec=(cb,hata)=>{const i=document.createElement('input');i.type='file';i.accept='.pdf,.png,.jpg,.jpeg';i.onchange=()=>{const d=i.files&&i.files[0];if(!d)return;if(d.size>5*1048576){hata('Dosya en fazla 5 MB olabilir.');return;}cb(d.name);};i.click();};
+/* elle kayıt ve sonuçlanan düzeltmelerden o günün geçerli saatleri */
+const duzOf=(s,ad,iso)=>{const o={g:'',c:''};
+  s.rq.slice().reverse().filter((r)=>r.wf>=3&&r.wf!==9&&r.name===ad&&r.iso===iso&&r.saat).forEach((r)=>{if(/Giriş|kaydı yok/.test(r.tur))o.g=r.saat;else o.c=r.saat;});
+  s.em.slice().reverse().filter((e)=>!e.undone&&e.name===ad&&e.iso===iso).forEach((e)=>{if(e.giris)o.g=e.giris;if(e.cikis)o.c=e.cikis;});
+  return o;};
+const PP=[["Sakura Ota", "İnsan Kaynakları Yöneticisi", "Genel Merkez", 121], ["Mei Ota", "İnsan Kaynakları ve İdari İşler Müdürü", "Genel Merkez", 85], ["Ren Ishikawa", "İnsan Kaynakları ve İdari İşler Yöneticisi", "Ankara Şube", 104], ["Yuka Matsumoto", "Muhasebe ve Finans Yöneticisi", "Ankara Şube", 142], ["Tatsuya Kawabata", "Yardım Hizmetleri Uzmanı", "Akdeniz Temsilciliği", null], ["Sayaka Chiba", "Muhasebe ve Finans Uzmanı", "Akdeniz Temsilciliği", 122], ["Shun Kato", "Muhasebe ve Finans Uzmanı", "Doğu Anadolu Temsilciliği", 125], ["Kosuke Suzuki", "Muhasebe ve Finans Uzmanı", "Ege Temsilciliği", 76], ["Natsuki Masuda", "Muhasebe ve Finans Uzmanı", "Güneydoğu Anadolu Temsilciliği", 99], ["Hiroshi Ando", "Muhasebe ve Finans Uzmanı", "Kastamonu Temsilciliği", 53], ["Rin Okamoto", "Muhasebe ve Finans Uzmanı", "Kocaeli Temsilciliği", 112], ["Akari Nomura", "Yardım Hizmetleri Yöneticisi", "Ankara Şube", 1], ["Akari Otsuka", "Lojistik ve Dağıtım Yöneticisi", "Ankara Şube", 3], ["Aoi Morita", "Bağışçı İlişkileri Yöneticisi", "Ankara Şube", 9], ["Makoto Harada", "İdari İşler Yöneticisi", "Genel Merkez", 81], ["Hayato Ishii", "Mali İşler ve Finans Müdürü", "Genel Merkez", 46], ["Kenta Sugiyama", "Kurumsal İletişim Müdürü", "Genel Merkez", 69], ["Chihiro Kikuchi", "Proje ve Etkinlikler Müdürü", "Genel Merkez", 21], ["Mai Sakamoto", "Yardım Hizmetleri Müdürü", "Genel Merkez", 79], ["Mio Taniguchi", "Yardım Hizmetleri Yöneticisi", "Genel Merkez", 90], ["Itsuki Noguchi", "Proje ve Etkinlikler Uzmanı", "Genel Merkez", 58], ["Asuka Murata", "Muhasebe ve Finans Yöneticisi", "Genel Merkez", 12], ["Ayaka Matsui", "Kurumsal İletişim Uzmanı", "Genel Merkez", 16]];
+PERS.forEach((r)=>{const p=PP.find((x)=>x[0]===r[0]);if(p){p[1]=r[1];p[2]=r[2];}else PP.push(r);});PP.sort((a,b)=>a[0].localeCompare(b[0],'tr'));
+const IDX={};PP.forEach((p)=>{IDX[p[0]]=p;});
+const sq=(idx,W)=>(idx==null?'width:'+W+'px;height:'+W+'px;font-size:'+Math.round(W*0.36)+'px':'width:'+W+'px;height:'+W+'px;background-size:'+(12*W)+'px auto;background-position:-'+((idx%12)*W)+'px -'+(Math.floor(idx/12)*W*1.2+W*0.05)+'px');
+const ini=(n)=>{const p=n.split(' ');return p[0][0]+p[p.length-1][0];};
+const pc=(n,W)=>{const p=IDX[n];const i=p?p[3]:null;return{name:n,unvan:p?p[1]:'',yer:p?p[2]:'',avc:i==null?'av':'av avi',avs:sq(i,W),ini:i==null?ini(n):''};};
+const fmt=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const TL=(n)=>'\u20ba '+fmt(n);
+const ME='Sakura Ota';
+// Takvim ve Mesai Tanımları (TakvimMesaiTanimlari.dc.html) ile aynı varsayılan şablon ve vardiya değerleri
+const MS=GTEMEL().ms([{id:'M1',ad:'Standart mesai (Pzt–Cum)',bas:'09:00',bit:'18:00',mola:60,tol:10,gun:5,vars:true},{id:'M2',ad:'Temsilcilik erken mesai (Pzt–Cum)',bas:'08:30',bit:'17:30',mola:60,tol:10,gun:5,vars:false},{id:'M3',ad:'Altı gün çalışma (Pzt–Cmt)',bas:'08:00',bit:'16:00',mola:30,tol:5,gun:6,vars:false},{id:'M4',ad:'Kısmi süreli (yarım gün)',bas:'09:00',bit:'14:00',mola:30,tol:10,gun:5,vars:false}]);
+const VD=GTEMEL().vd([{id:'V1',ad:'Sabah',bas:'07:00',bit:'15:00',mola:30,ms:'M3'},{id:'V2',ad:'Gündüz',bas:'09:00',bit:'18:00',mola:60,ms:'M1'},{id:'V3',ad:'Akşam',bas:'15:00',bit:'23:00',mola:30,ms:'M3'},{id:'V4',ad:'Gece (nöbet)',bas:'23:00',bit:'07:00',mola:30,ms:'M3'}]);
+const MSD=MS.find((m)=>m.vars)||MS[0];
+const TODAY='2026-12-16',NOW='14:21',NOWL='16.12.2026 14:21';
+const AY=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const GN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const dlab=(iso)=>{const d=new Date(iso+'T00:00:00Z');return d.getUTCDate()+' '+AY[d.getUTCMonth()]+', '+GN[d.getUTCDay()];};
+const dtr=(iso)=>iso.split('-').reverse().join('.');
+const hh=(m)=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+const dur=(m)=>{const h=Math.floor(m/60),k=m%60;return h&&k?h+' sa '+k+' dk':h?h+' sa':k+' dk';};
+const hsh=(q)=>{let h=7;for(let i=0;i<q.length;i++)h=(h*31+q.charCodeAt(i))%9973;return h;};
+const msOf=(vdId)=>{const v=VD.find((x)=>x.id===vdId)||VD[1]||VD[0];return{v:v,m:MS.find((x)=>x.id===v.ms)||MSD};};
+const ruleTxt=(vdId)=>{const o=msOf(vdId);return o.m.ad+' · '+o.m.bas+'–'+o.m.bit+' · mola '+o.m.mola+' dk · tolerans '+o.m.tol+' dk · vardiya '+o.v.ad+' '+o.v.bas+'–'+o.v.bit;};
+const DEFTXT='Varsayılan şablon: '+MSD.ad+' '+MSD.bas+'–'+MSD.bit+' (Takvim ve Mesai Tanımları)';
+const pdksFor=(name,iso,sure,vdId)=>{
+  const o=msOf(vdId);const vd=o.v,ms=o.m;
+  if(!name||!iso)return{k:'bos',cls:'n',durum:'Bekleniyor',txt:'Personel ve tarih seçilince PDKS kaydı aranır.',match:false,pd:''};
+  if(iso>TODAY)return{k:'yok',cls:'a',durum:'Kayıt yok',txt:'Gelecek tarih için PDKS kaydı olmaz.',match:false,pd:'PDKS kaydı bulunamadı'};
+  if(iso===TODAY)return{k:'bek',cls:'i',durum:'Gün sonunda eşleşir',txt:'Bugünkü çıkış kaydı gün sonunda gelir; onay aşamasında eşleşme yeniden denenir.',match:false,pd:'PDKS çıkışı bekleniyor'};
+  const dow=new Date(iso+'T00:00:00Z').getUTCDay();
+  const off=dow===0||(dow===6&&ms.gun<6);
+  const bas=mm(vd.bas);let bit=mm(vd.bit);if(bit<=bas)bit+=1440;
+  const base=off?bas:bit;const h=hsh(name+iso);
+  if(h%7===0)return{k:'yok',cls:'a',durum:'PDKS kaydı yok',txt:dtr(iso)+' için PDKS kaydı bulunamadı. Talep açılabilir ancak eşleşmeden onaylanamaz; önce düzeltme talebi ya da elle kayıt gerekir.',match:false,pd:'PDKS kaydı bulunamadı'};
+  let real=sure+((h%9)-3);if(h%5===0)real=Math.max(15,sure-30);
+  const gi=off?bas+(h%9)-3:bas+(h%15)-8;const out=base+real;
+  const ok=real>=sure-5;
+  const pd='PDKS: '+hh(gi)+'–'+hh(out);
+  return ok?{k:'ok',cls:'g',durum:'PDKS ile eşleşti',txt:pd+' · kayıtlı fazla süre '+dur(real)+(off?' (hafta sonu, tüm süre fazla mesai)':'')+'.',match:true,pd:pd}:{k:'kis',cls:'a',durum:'Kısmi eşleşme',txt:pd+' · kayıtlı fazla süre '+dur(real)+', talep edilen '+dur(sure)+'. Süreyi düzeltin ya da eşleşmeden onaylanamaz.',match:false,pd:pd};
+};
+
+const TD=[
+['Sakura Ota','08:52',null,'PDKS'],['Mei Ota','08:47','13:05','PDKS'],['Ren Ishikawa','09:34',null,'PDKS'],['Yuka Matsumoto','08:58',null,'PDKS'],['Tatsuya Kawabata','08:40',null,'Mobil'],['Sayaka Chiba','09:22',null,'Mobil'],['Shun Kato','08:55',null,'PDKS'],['Kosuke Suzuki',null,null,'-','İzinde'],['Natsuki Masuda','09:03',null,'Elle'],['Hiroshi Ando','08:49',null,'PDKS'],['Rin Okamoto','09:15',null,'Mobil'],['Akari Nomura','08:44',null,'PDKS'],['Akari Otsuka','08:51',null,'PDKS'],['Aoi Morita',null,null,'-','Gelmedi'],['Makoto Harada','08:36',null,'PDKS'],['Hayato Ishii',null,null,'-','İzinde'],['Kenta Sugiyama','08:59',null,'PDKS'],['Chihiro Kikuchi',null,null,'-','Raporlu'],['Mai Sakamoto','08:46',null,'PDKS'],['Mio Taniguchi','09:41',null,'Elle'],['Itsuki Noguchi','08:50',null,'Mobil'],['Asuka Murata','08:57',null,'PDKS'],['Ayaka Matsui','08:53',null,'PDKS']];
+const DUN=['Natsuki Masuda','Rin Okamoto','Mio Taniguchi'];
+const mm=(t)=>{const p=t.split(':');return (+p[0])*60+(+p[1]);};
+const hm=(m)=>{const a=Math.abs(m);return Math.floor(a/60)+' sa '+(a%60<10?'0':'')+(a%60)+' dk';};
+const LOCS=['Tümü','Genel Merkez','Ankara Şube','Akdeniz Temsilciliği','Doğu Anadolu Temsilciliği','Ege Temsilciliği','Güneydoğu Anadolu Temsilciliği','Kastamonu Temsilciliği','Kocaeli Temsilciliği'];
+PERS.forEach((p)=>{if(p[2]&&LOCS.indexOf(p[2])<0)LOCS.push(p[2]);});
+const DEV=[['Genel Merkez',71,70,'g','Eşleşti'],['Ankara Şube',9,9,'g','Eşleşti'],['Akdeniz Temsilciliği',10,10,'g','Eşleşti'],['Doğu Anadolu Temsilciliği',9,9,'g','Eşleşti'],['Ege Temsilciliği',10,9,'a','1 kayıt incelemede'],['Güneydoğu Anadolu Temsilciliği',9,9,'g','Eşleşti'],['Kastamonu Temsilciliği',8,8,'g','Eşleşti'],['Kocaeli Temsilciliği',0,0,'r','Cihaz çevrimdışı']];
+const GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+const DM=['Ara'];
+const TURLER=['Eksik çıkış','Giriş saati yanlış','Çıkış saati yanlış','PDKS kaydı yok','Fazla mesai saati'];
+const stat=(t)=>{
+  if(t[4])return{d:t[4],c:t[4]==='Gelmedi'?'r':'i'};
+  if(mm(t[1])>mm(MSD.bas)+MSD.tol)return{d:'Geç kaldı +'+(mm(t[1])-mm(MSD.bas))+' dk',c:'a'};
+  if(t[2])return{d:'Erken çıktı',c:'n'};
+  return{d:'Zamanında',c:'g'};
+};
+class Component extends DCLogic{
+  constructor(props){
+    super(props);
+    this.state={kk:{...KK0},iv:ivOku(),loc:'Tümü',df:'tum',wp:'Sakura Ota',wk:0,notice:'',syncing:false,lastSync:'16 Aralık 14:05 · 5 cihaz sağlıklı, 1 çevrimdışı',err:'',
+      ot:[{id:1,name:'Makoto Harada',iso:'2026-12-10',tarih:'10 Aralık, Perşembe',dk:120,sure:'2 sa',neden:'Yıl sonu bağış raporu',pdks:'PDKS: 17:00–19:05',match:true,d:'b',wf:1,by:'Makoto Harada'},{id:2,name:'Akari Otsuka',iso:'2026-12-11',tarih:'11 Aralık, Cuma',dk:180,sure:'3 sa',neden:'Dağıtım yükleme',pdks:'PDKS: 18:00–21:10',match:true,d:'b',wf:2,by:'Akari Otsuka'},{id:3,name:'Mio Taniguchi',iso:'2026-12-12',tarih:'12 Aralık, Cumartesi',dk:240,sure:'4 sa',neden:'Etkinlik hazırlığı',pdks:'PDKS kaydı bulunamadı',match:false,d:'b',wf:1,by:'Mio Taniguchi'},{id:4,name:'Ayaka Matsui',iso:'2026-12-09',tarih:'9 Aralık, Çarşamba',dk:120,sure:'2 sa',neden:'Bağışçı toplantısı',pdks:'PDKS: 18:00–20:04',match:true,d:'o',wf:3,by:'Ayaka Matsui'},{id:5,name:'Asuka Murata',iso:'2026-12-08',tarih:'8 Aralık, Salı',dk:90,sure:'1 sa 30 dk',neden:'Ay sonu kapanış',pdks:'PDKS: 18:00–19:25',match:true,d:'r',wf:1,by:'Asuka Murata'}],
+      td:TD.map((t)=>t.slice()),dun:DUN.slice(),m:null,cf:null,oTry:false,eTry:false,
+      ofm:{who:'Natsuki Masuda',tarih:'2026-12-15',vd:'V2',saat:'2',dk:'0',neden:'',ek:''},
+      efm:{who:'Natsuki Masuda',tarih:'2026-12-16',vd:'V2',giris:'',cikis:'',neden:'',ek:'',ow:false},
+      em:[{id:1,name:'Natsuki Masuda',iso:'2026-12-16',giris:'09:03',cikis:'',prev:['Natsuki Masuda',null,null,'-','Gelmedi'],neden:'Parmak izi cihazı okumadı; giriş yönetici tarafından doğrulandı.',by:'Mei Ota',when:'16.12.2026 09:20',undone:false},{id:2,name:'Mio Taniguchi',iso:'2026-12-16',giris:'09:41',cikis:'',prev:['Mio Taniguchi',null,null,'-','Gelmedi'],neden:'Mobil uygulama konum alamadı; saha amiri teyit etti.',by:'Mei Ota',when:'16.12.2026 09:52',undone:false}],
+      log:[{who:'Mei Ota',op:'Elle kayıt eklendi',name:'Mio Taniguchi · 16.12.2026 · giriş 09:41',when:'16.12.2026 09:52'},{who:'Mei Ota',op:'Elle kayıt eklendi',name:'Natsuki Masuda · 16.12.2026 · giriş 09:03',when:'16.12.2026 09:20'},{who:'Sakura Ota',op:'Fazla mesai talebi İK onayına geçti',name:'Akari Otsuka · 11 Aralık',when:'14.12.2026 10:15'}],
+      f:{who:'Natsuki Masuda',tarih:'2026-12-15',tur:'Eksik çıkış',saat:'18:05',neden:'',kanit:''},
+      rq:[{id:1,name:'Ren Ishikawa',tarih:'11.12.2026',iso:'2026-12-11',saat:'08:48',tur:'Giriş saati yanlış',dz:'09:34 → 08:48',wf:1},{id:2,name:'Hiroshi Ando',tarih:'09.12.2026',iso:'2026-12-09',saat:'18:10',tur:'Eksik çıkış',dz:'çıkış 18:10',wf:2},{id:3,name:'Aoi Morita',tarih:'02.12.2026',iso:'2026-12-02',saat:'08:55',tur:'PDKS kaydı yok',dz:'giriş 08:55',wf:3}]};
+    this.state0=this.state;this.state=kkYukle({...this.state},GCK,GCAL);
+    this.nid=Math.max(9,...this.state.ot.concat(this.state.rq).map((x)=>x.id))+1;this.mid=Math.max(9,...this.state.em.map((x)=>x.id))+1;
+  }
+  componentDidMount(){kkSakla(this,GCK,GCAL);this._iv=ivDinle(this);}
+  componentDidUpdate(){kkSakla(this,GCK,GCAL);}
+  componentWillUnmount(){this._iv();}
+  temizle(){kkSil(GCK);this.setState({...this.state0,iv:ivOku(),kk:{...KK0},notice:'Bu tarayıcıdaki giriş-çıkış denemeleri temizlendi.'});}
+  renderVals(){
+    const s=this.state;
+    const TDI=s.td.map((t)=>izinliMi(s.iv,t[0],TODAY)?[t[0],null,null,'-','İzinde']:t);const DUNS=s.dun.filter((n)=>!izinliMi(s.iv,n,'2026-12-15'));const all=TDI.map((t,i)=>{const st=stat(t);return{t:t,i:i,st:st,name:t[0],yer:IDX[t[0]][2]};});
+    const byLoc=all.filter((x)=>s.loc==='Tümü'||x.yer===s.loc);
+    const cnt=(f)=>byLoc.filter(f).length;
+    const isLate=(x)=>x.st.c==='a'&&x.st.d.indexOf('Geç')===0;
+    const dfs=[['tum','Tümü',byLoc.length,()=>true],['gec','Geç kalan',cnt(isLate),isLate],['eks','Eksik çıkış',cnt((x)=>DUNS.indexOf(x.name)>=0),(x)=>DUNS.indexOf(x.name)>=0],['izin','İzinde / gelmedi',cnt((x)=>!!x.t[4]),(x)=>!!x.t[4]]];
+    const cur=dfs.find((d)=>d[0]===s.df)||dfs[0];
+    const list=byLoc.filter(cur[3]);
+    const rows=list.map((x)=>{const dm=DUNS.indexOf(x.name)>=0;return{p:pc(x.name,36),giris:x.t[1]||'—',cikis:x.t[2]||(x.t[1]?'İçeride':'—'),kaynak:x.t[3]==='-'?'Kayıt yok':x.t[3],scls:x.t[3]==='-'?'s-x':'s-'+x.t[3],durum:x.st.d,dcls:x.st.c,dunMissing:dm,
+      fix:()=>this.setState({f:Object.assign({},s.f,{who:x.name,tarih:'2026-12-15',tur:'Eksik çıkış'}),notice:'Düzeltme formu '+x.name+' için dolduruldu; aşağıda saati girip gönderin.'})};});
+    const inside=cnt((x)=>x.t[1]&&!x.t[2]);const late=cnt(isLate);const miss=cnt((x)=>DUNS.indexOf(x.name)>=0);const away=cnt((x)=>!!x.t[4]);
+    const withIn=byLoc.filter((x)=>x.t[1]);const pd=withIn.filter((x)=>x.t[3]==='PDKS').length;
+    const missNames=byLoc.filter((x)=>DUNS.indexOf(x.name)>=0).map((x)=>x.name);
+    // weekly
+    const pad2=(n)=>(n<10?'0':'')+n;
+    const wpi=Math.max(0,PP.findIndex((p)=>p[0]===s.wp));
+    const base=s.wk===0?14:7;const todayD=16;
+    const week=GUN.map((g,k)=>{
+      const d=base+k;const we=k>=5;const fut=d>todayD;
+      if(we)return{gun:g+' '+d+' Ara',giris:'—',cikis:'—',sure:'—',durum:'Hafta sonu',cls:'n',bg:'#f7f8fa',m:0};
+      if(fut)return{gun:g+' '+d+' Ara',giris:'—',cikis:'—',sure:'—',durum:'Planlı',cls:'n',bg:'transparent',m:0};
+      const iso='2026-12-'+pad2(d),iz=izinliMi(s.iv,s.wp,iso),dz=duzOf(s,s.wp,iso),gt=(PP[wpi]||[])[4];
+      if(iz)return{gun:g+' '+d+' Ara'+(d===todayD?' (bugün)':''),giris:'—',cikis:'—',sure:'—',durum:'İzinli',cls:'i',bg:'#f2f8fe',m:0};
+      if(gt&&iso<gt[0]+'-'+pad2(gt[1])+'-'+pad2(gt[2]))return{gun:g+' '+d+' Ara',giris:'—',cikis:'—',sure:'—',durum:'İşe başlamadı',cls:'n',bg:'transparent',m:0};
+      const gi=dz.g?mm(dz.g):525+((wpi*7+d*3)%20);const co=dz.c?mm(dz.c):1045+((wpi*5+d*7)%45)+(((d+wpi)%5===0)?90:0);
+      if(d===todayD){const gg=s.td.find((t)=>t[0]===s.wp);if(!gg||!gg[1])return{gun:g+' '+d+' Ara (bugün)',giris:'—',cikis:'—',sure:'—',durum:gg&&gg[4]?gg[4]:'Kayıt yok',cls:gg&&gg[4]!=='Gelmedi'?'i':'n',bg:'transparent',m:0};const gs=gg[1];if(gg[2]){const nt=Math.max(0,mm(gg[2])-mm(gs)-(mm(gg[2])-mm(gs)>300?60:0));return{gun:g+' '+d+' Ara (bugün)',giris:gs,cikis:gg[2],sure:hm(nt),durum:'Çıktı',cls:'g',bg:'#f5faf7',m:nt};}return{gun:g+' '+d+' Ara (bugün)',giris:gs,cikis:'devam ediyor',sure:'—',durum:'İçeride',cls:'g',bg:'#f5faf7',m:0};}
+      if(d===15&&DUNS.indexOf(s.wp)>=0)return{gun:g+' '+d+' Ara',giris:hh(gi),cikis:'—',sure:'—',durum:'Çıkış eksik',cls:'r',bg:'#fdf6f6',m:0};
+      const net=co-gi-60;
+      return{gun:g+' '+d+' Ara',giris:(Math.floor(gi/60)+'').padStart(2,'0')+':'+(gi%60+'').padStart(2,'0'),cikis:(Math.floor(co/60)+'').padStart(2,'0')+':'+(co%60+'').padStart(2,'0'),sure:hm(net),durum:(net>480?'Fazla mesai':'Normal')+(dz.g||dz.c?' · düzeltildi':''),cls:net>480?'i':'g',bg:'transparent',m:net};
+    });
+    const tot=week.reduce((a,d)=>a+d.m,0);const over=Math.max(0,tot-45*60);
+        // overtime
+    const addLog=(op,name)=>({who:ME,op:op,name:name,when:NOWL});
+    const ots=s.ot.map((o0)=>{const dz=duzOf(s,o0.name,o0.iso);const o=!o0.match&&dz.c?Object.assign({},o0,{match:true,pdks:'Elle / düzeltilmiş kayıt: çıkış '+dz.c}):o0;const pend=o.d==='b';const stp=o.wf===1?'Birim amiri onayı bekleniyor (1/2)':o.wf===2?'İK onayı bekleniyor (2/2)':o.d==='o'?'Akış tamamlandı · puantaja işlendi':'Talep reddedildi';return{p:pc(o.name,34),tarih:o.tarih,sure:o.sure,neden:o.neden+(o.ek?' · ek: '+o.ek:''),pdks:o.pdks,adim:stp,by:o.by===ME?'siz':o.by,match:o.match?'PDKS ile eşleşti':'Eşleşmedi',mcls:o.match?'g':'a',durum:o.d==='b'?'Bekliyor':o.d==='o'?'Onaylandı':'Reddedildi',dcls:o.d==='b'?'a':o.d==='o'?'g':'r',bg:o.d==='o'?'#f5faf7':o.d==='r'?'#fdf6f6':'#fff',act:pend,block:!o.match,nextLabel:o.wf===1?'Birim amiri onayı':'İK onayı',mine:pend&&o.by===ME&&o.wf===1,
+      approve:()=>{if(!o.match)return;const fin=o.wf===2;this.setState({ot:s.ot.map((z)=>z.id===o.id?Object.assign({},z,fin?{d:'o',wf:3,match:true,pdks:o.pdks}:{wf:2}):z),log:[addLog(fin?'Fazla mesai İK onayı':'Fazla mesai birim amiri onayı',o.name+' · '+o.tarih)].concat(s.log),notice:fin?o.name+' fazla mesai talebi İK tarafından onaylandı · puantaja işlendi.':o.name+' fazla mesai talebi birim amirince onaylandı; İK onayına geçti.'});},
+      reject:()=>this.setState({ot:s.ot.map((z)=>z.id===o.id?Object.assign({},z,{d:'r'}):z),log:[addLog('Fazla mesai talebi reddedildi',o.name+' · '+o.tarih)].concat(s.log),notice:o.name+' fazla mesai talebi reddedildi.'}),
+      withdraw:()=>this.setState({m:'cf',cf:{k:'otw',id:o.id}})};});
+    const f=s.f;
+    const closedNote=f.tarih&&f.tarih.slice(0,7)!=='2026-12';
+    const wf=['Talep açıldı','Birim yöneticisi onayı','İK onayı','Kayıt düzeltildi'];
+    const reqs=s.rq.map((r)=>{const stt=r.wf===0?3:r.wf;const done=r.wf>=3;return{p:pc(r.name,34),tarih:r.tarih,tur:r.tur,dz:r.dz,durum:r.wf===9?'Reddedildi':done?'Düzeltildi · puantaja işlendi':'Onay bekliyor',cls:r.wf===9?'r':done?'g':'a',adim:r.wf===9?'Talep reddedildi':done?'Akış tamamlandı (3/3)':(r.wf===1?'Birim yöneticisi onayı bekleniyor (1/3)':'İK onayı bekleniyor (2/3)')+(r.ek?' · kanıt: '+r.ek:''),act:r.wf===1||r.wf===2,nextLabel:r.wf===1?'Yönetici onayı':'İK onayı',
+      next:()=>{
+        if(r.wf===1){this.setState({rq:s.rq.map((z)=>z.id===r.id?Object.assign({},z,{wf:2}):z),log:[addLog('Düzeltme talebi birim yöneticisi onayı',r.name+' · '+r.tarih)].concat(s.log),notice:'Birim yöneticisi onayladı; talep İK onayına geçti.'});return;}
+        const g=/Giriş|kaydı yok/.test(r.tur);let td=s.td,dun=s.dun;
+        if(r.iso===TODAY&&r.saat){const v=s.td.find((t)=>t[0]===r.name)||[r.name,null,null,'Elle'];const nr=[r.name,g?r.saat:v[1],g?v[2]:r.saat,'Elle'];td=s.td.some((t)=>t[0]===r.name)?s.td.map((t)=>t[0]===r.name?nr:t):s.td.concat([nr]);}
+        if(r.iso==='2026-12-15'&&!g)dun=s.dun.filter((q)=>q!==r.name);
+        this.setState({td:td,dun:dun,rq:s.rq.map((z)=>z.id===r.id?Object.assign({},z,{wf:3}):z),log:[addLog('Kayıt düzeltildi (İK onayı)',r.name+' · '+r.tarih+' · '+r.dz)].concat(s.log),notice:'İK onayladı; '+r.name+' için '+r.tarih+' kaydı düzeltildi ('+r.dz+').'});},
+      rej:()=>this.setState({rq:s.rq.map((z)=>z.id===r.id?Object.assign({},z,{wf:9}):z),log:[addLog('Düzeltme talebi reddedildi',r.name+' · '+r.tarih)].concat(s.log),notice:r.name+' düzeltme talebi reddedildi; kayıt değişmedi.'})};});
+    // ---------- fazla mesai talebi penceresi ----------
+    const fo=s.ofm;const foSure=(+fo.saat)*60+(+fo.dk);
+    const pk=pdksFor(fo.who,fo.tarih,foSure,fo.vd);
+    const valOt=()=>{const e={who:'',tarih:'',sure:'',neden:''};
+      if(!fo.who)e.who='Personel seçin.';
+      if(!fo.tarih)e.tarih='Tarih seçin.';
+      else if(fo.tarih>TODAY)e.tarih='Gelecek tarih için talep açılamaz.';
+      else if(fo.tarih.slice(0,7)!=='2026-12')e.tarih='Önceki dönem puantajı kapalı; İK\'ya düzeltme talebiyle başvurun.';
+      else if(s.ot.some((z)=>z.name===fo.who&&z.iso===fo.tarih&&z.d!=='r'))e.tarih='Bu personel için bu tarihte açık ya da onaylı talep var.';
+      if(foSure<30)e.sure='Süre en az 30 dakika olmalı.';else if(foSure>480)e.sure='Süre en fazla 8 saat olabilir (örnek üst sınır; yasal sınır Takvim ve Mesai Tanımları\'ndadır).';
+      if(fo.neden.trim().length<10)e.neden='Neden en az 10 karakter olmalı.';
+      return e;};
+    const oe=s.oTry?valOt():{who:'',tarih:'',sure:'',neden:''};
+    const oSum=s.oTry&&Object.keys(oe).some((q)=>oe[q])?'Formda düzeltilecek alanlar var; işaretli alanlara bakın.':'';
+    // ---------- elle kayıt penceresi ----------
+    const fe=s.efm;const eo=msOf(fe.vd);
+    const exRow=fe.tarih===TODAY?TDI.find((t)=>t[0]===fe.who):null;
+    const exGi=exRow&&exRow[1]?exRow[1]:'';const exCo=exRow&&exRow[2]?exRow[2]:'';
+    const isDunRec=fe.tarih==='2026-12-15'&&DUNS.indexOf(fe.who)>=0;
+    const needOw=(!!fe.giris&&!!exGi&&fe.giris!==exGi)||(!!fe.cikis&&!!exCo&&fe.cikis!==exCo);
+    const nGi=fe.giris||exGi,nCo=fe.cikis||exCo;
+    const night=mm(eo.v.bit)<=mm(eo.v.bas);
+    const valEl=()=>{const e={who:'',tarih:'',giris:'',cikis:'',neden:'',ow:''};
+      if(!fe.who)e.who='Personel seçin.';
+      if(!fe.tarih)e.tarih='Tarih seçin.';
+      else if(fe.tarih>TODAY)e.tarih='Gelecek tarih için kayıt girilemez.';
+      else if(fe.tarih.slice(0,7)!=='2026-12')e.tarih='Önceki dönem puantajı kapalı; düzeltme talebi açın.';
+      if(exRow&&exRow[4]&&(exRow[4]==='İzinde'||exRow[4]==='Raporlu'))e.who=fe.who+' bugün '+exRow[4].toLowerCase()+' görünüyor; önce izin kaydını düzeltin.';
+      if(!fe.giris&&!fe.cikis)e.giris='Giriş ya da çıkış saatinden en az biri girilmeli.';
+      if(fe.tarih===TODAY){if(fe.giris&&fe.giris>NOW)e.giris='Giriş saati şu andan ('+NOW+') sonra olamaz.';if(fe.cikis&&fe.cikis>NOW)e.cikis='Çıkış saati şu andan ('+NOW+') sonra olamaz.';}
+      if(!e.giris&&!e.cikis&&nGi&&nCo&&!night&&nCo<=nGi)e.cikis='Çıkış, girişten sonra olmalı ('+nGi+').';
+      if(fe.neden.trim().length<10)e.neden='Gerekçe zorunlu; en az 10 karakter yazın.';
+      if(needOw&&!fe.ow)e.ow='Mevcut kaydın yerine geçmesini onaylayın.';
+      return e;};
+    const ee=s.eTry?valEl():{who:'',tarih:'',giris:'',cikis:'',neden:'',ow:''};
+    const eSum=s.eTry&&Object.keys(ee).some((q)=>ee[q])?'Formda düzeltilecek alanlar var; işaretli alanlara bakın.':'';
+    let elSt={cls:'n',d:'Saat girilince hesaplanır'};
+    if(nGi){const lateM=mm(nGi)-mm(eo.m.bas);elSt=lateM>eo.m.tol?{cls:'a',d:'Geç kaldı +'+lateM+' dk'}:{cls:'g',d:'Zamanında'};
+      if(nCo&&(night||nCo>nGi)){let net=mm(nCo)-mm(nGi);if(net<0)net+=1440;net-=eo.m.mola;elSt={cls:elSt.cls,d:elSt.d+' · net '+dur(Math.max(net,0))};}}
+    const elEx=exRow?(exRow[4]?exRow[4]+' · kayıt yok':'Giriş '+(exRow[1]||'—')+' · Çıkış '+(exRow[2]||'—')+' · kaynak '+exRow[3]):(isDunRec?'15.12.2026 girişi kayıtlı, çıkış kaydı yok (düzeltme bekliyor).':(fe.tarih===TODAY?'Bu personel için bugün kayıt yok.':'Bu tarih için kayıt örnek veride gösterilmiyor; kayıt puantaja eklenir.'));
+    const elOldTxt=exRow?(exRow[4]?exRow[4]:(exRow[1]||'—')+' / '+(exRow[2]||'—')):(isDunRec?'çıkış yok':'kayıt yok');
+    // ---------- listeler ----------
+    const ems=s.em.map((e)=>({name:e.name,tarih:dtr(e.iso),yeni:'Giriş '+(e.giris||'—')+' · Çıkış '+(e.cikis||'—'),eski:e.prev?(e.prev[4]?e.prev[4]:(e.prev[1]||'—')+' / '+(e.prev[2]||'—')):'kayıt yok',neden:e.neden,by:e.by,when:e.when,cls:e.undone?'n':'i',durum:e.undone?'Geri alındı':'Etkin',act:!e.undone,undo:()=>this.setState({m:'cf',cf:{k:'ema',id:e.id}})}));
+    const cfv=s.cf||{k:''};
+    const cfo=cfv.k==='ema'?{title:'Elle kayıt geri alınsın mı?',text:'Önceki değer geri yüklenir; elle kayıt ve geri alma denetim izinde kalır.',okLabel:'Geri al'}:{title:'Talep geri çekilsin mi?',text:'Birim amiri onayı beklenen talep iptal edilir; talep geçmişte "Reddedildi" olarak kalır.',okLabel:'Geri çek'};
+    cfo.ok=()=>{
+      if(cfv.k==='ema'){const e=s.em.find((z)=>z.id===cfv.id);if(!e)return;
+        const tdn=e.iso===TODAY?(e.prev?s.td.map((t)=>t[0]===e.name?e.prev.slice():t):s.td.filter((t)=>t[0]!==e.name)):s.td;
+        this.setState({m:null,cf:null,td:tdn,dun:e.dunVar&&s.dun.indexOf(e.name)<0?s.dun.concat([e.name]):s.dun,em:s.em.map((z)=>z.id===e.id?Object.assign({},z,{undone:true}):z),log:[addLog('Elle kayıt geri alındı',e.name+' · '+dtr(e.iso))].concat(s.log),notice:e.name+' elle kaydı geri alındı; önceki değer geri yüklendi.'});}
+      else{const o=s.ot.find((z)=>z.id===cfv.id);if(!o)return;
+        this.setState({m:null,cf:null,ot:s.ot.map((z)=>z.id===o.id?Object.assign({},z,{d:'r'}):z),log:[addLog('Fazla mesai talebi geri çekildi',o.name+' · '+o.tarih)].concat(s.log),notice:'Talebiniz geri çekildi.'});}
+    };
+    return{
+      kk:kkVals(this,()=>PP.map((p)=>({ad:p[0],alt:p[1]})),GCYAR,()=>this.temizle()),
+      me:{avs:sq(IDX[ME][3],32)},notice:s.notice,
+      kpis:[{label:'İçeride',val:String(inside),sub:'Şu an 14:20 · '+byLoc.length+' kayıt',col:'#1f7a4d'},{label:'Geç kalan',val:String(late),sub:hh(mm(MSD.bas)+MSD.tol)+' sonrası giriş',col:'#8a4b00'},{label:'Dün çıkış eksik',val:String(miss),sub:'Düzeltme bekliyor',col:miss?'#a12a2a':'#243348'},{label:'İzinde / gelmedi',val:String(away),sub:'İzin, rapor ve bildirimsiz',col:'#1d4f7a'},{label:'PDKS ile eşleşen',val:withIn.length?('%'+Math.round(pd*100/withIn.length)):'—',sub:pd+' / '+withIn.length+' giriş kaydı',col:'#243348'}],
+      hasMissing:miss>0,missText:missNames.join(', ')+(missNames.length>1?' için':' için')+' 15 Aralık çıkış kaydı yok.',
+      locs:LOCS.map((v)=>({v:v,sel:v===s.loc})),setLoc:(e)=>this.setState({loc:e.target.value}),
+      dfs:dfs.map((d)=>({label:d[1],n:d[2],sel:s.df===d[0],cls:s.df===d[0]?'on':'',pick:()=>this.setState({df:d[0]})})),
+      rows:rows,noRows:rows.length===0,
+      wpeople:PP.map((p)=>({v:p[0],sel:p[0]===s.wp,fsel:p[0]===s.f.who,osel:p[0]===fo.who,esel:p[0]===fe.who})),setWp:(e)=>this.setState({wp:e.target.value}),wp:pc(s.wp,40),
+      weekLabel:s.wk===0?'14–20 Aralık 2026':'7–13 Aralık 2026',prevWeek:()=>this.setState({wk:1}),nextWeek:()=>this.setState({wk:0}),
+      week:week,wtotal:hm(tot),wover:over?hm(over):'Yok',wpct:Math.min(100,Math.round(tot*100/(45*60))),
+mesaiText:'mesai '+MSD.bas+'–'+MSD.bit+', geç kalma toleransı '+MSD.tol+' dakika ('+MSD.ad+').',
+      openOt:()=>this.setState({m:'ot',oTry:false,ofm:{who:ME,tarih:'2026-12-15',vd:'V2',saat:'2',dk:'0',neden:'',ek:''}}),
+      openEl:()=>this.setState({m:'el',eTry:false,efm:{who:'Natsuki Masuda',tarih:TODAY,vd:'V2',giris:'',cikis:'',neden:'',ek:'',ow:false}}),
+      closeM:()=>this.setState({m:null,cf:null}),onKey:(e)=>{if(e.key==='Escape')this.setState({m:null,cf:null});},
+      showOt:s.m==='ot',showEl:s.m==='el',showCf:s.m==='cf',cf:cfo,
+      ofm:fo,oe:oe,oSum:oSum,pk:pk,oNoEk:!fo.ek,
+      vdOpts:VD.map((v)=>({id:v.id,t:v.ad+' ('+v.bas+'–'+v.bit+')',osel:v.id===fo.vd,esel:v.id===fe.vd})),
+      saatOpts:['0','1','2','3','4','5','6','7','8'].map((v)=>({v:v,osel:v===fo.saat})),dkOpts:['0','15','30','45'].map((v)=>({v:v,osel:v===fo.dk})),
+      otRule:ruleTxt(fo.vd),otDef:DEFTXT,elRule:ruleTxt(fe.vd),
+      oWho:(e)=>this.setState({ofm:Object.assign({},fo,{who:e.target.value})}),oTarih:(e)=>this.setState({ofm:Object.assign({},fo,{tarih:e.target.value})}),oVd:(e)=>this.setState({ofm:Object.assign({},fo,{vd:e.target.value})}),
+      oSaat:(e)=>this.setState({ofm:Object.assign({},fo,{saat:e.target.value})}),oDk:(e)=>this.setState({ofm:Object.assign({},fo,{dk:e.target.value})}),oNeden:(e)=>this.setState({ofm:Object.assign({},fo,{neden:e.target.value})}),oEk:()=>fo.ek?this.setState({ofm:Object.assign({},fo,{ek:''})}):dosyaSec((ad)=>this.setState({ofm:Object.assign({},this.state.ofm,{ek:ad})}),(h)=>this.setState({notice:h})),
+      flowTitle:'Fazla mesai · birim amiri → İK',
+      flow2:[['Talep açıldı','Personel ya da birim yöneticisi talebi açar'],['Birim amiri onayı','Fazla mesainin gerçekten yapıldığını onaylar'],['İK onayı','PDKS eşleşmesi ve yasal süreleri denetler'],['Puantaja işlenir','Süre puantaja ve bordroya geçer, bildirim gider']].map((x,i)=>({n:i+1,t:x[0],d:x[1]})),
+      saveOt:()=>{
+        const er=valOt();if(Object.keys(er).some((q)=>er[q])){this.setState({oTry:true});return;}
+        const id=this.nid++;const sureL=dur(foSure);
+        this.setState({m:null,oTry:false,ot:[{id:id,name:fo.who,iso:fo.tarih,tarih:dlab(fo.tarih),dk:foSure,sure:sureL,neden:fo.neden.trim(),pdks:pk.pd,match:pk.match,d:'b',wf:1,by:ME,ek:fo.ek||''},...s.ot],log:[addLog('Fazla mesai talebi açıldı',fo.who+' · '+dlab(fo.tarih)+' · '+sureL)].concat(s.log),notice:'Fazla mesai talebi kaydedildi; birim amiri onayı bekleniyor.'+(pk.match?'':' PDKS eşleşmesi yok: eşleşmeden onaylanamaz.')});
+      },
+      efm:fe,ee:ee,eSum:eSum,elOw:needOw,elOwText:'Mevcut PDKS/Mobil kaydı ('+exGi+(exCo?' – '+exCo:'')+') bu elle kayıtla değiştirilecek; eski değer denetim izinde saklanır.',eNoEk:!fe.ek,elEx:elEx,elWhen:NOWL,elOld:elOldTxt,elNew:'Giriş '+(nGi||'—')+' · Çıkış '+(nCo||'—'),elSt:elSt,
+      eWho:(e)=>this.setState({efm:Object.assign({},fe,{who:e.target.value,ow:false})}),eTarih:(e)=>this.setState({efm:Object.assign({},fe,{tarih:e.target.value,ow:false})}),eVd:(e)=>this.setState({efm:Object.assign({},fe,{vd:e.target.value})}),
+      eGiris:(e)=>this.setState({efm:Object.assign({},fe,{giris:e.target.value})}),eCikis:(e)=>this.setState({efm:Object.assign({},fe,{cikis:e.target.value})}),eNeden:(e)=>this.setState({efm:Object.assign({},fe,{neden:e.target.value})}),eEk:()=>fe.ek?this.setState({efm:Object.assign({},fe,{ek:''})}):dosyaSec((ad)=>this.setState({efm:Object.assign({},this.state.efm,{ek:ad})}),(h)=>this.setState({notice:h})),eOw:()=>this.setState({efm:Object.assign({},fe,{ow:!fe.ow})}),
+      saveEl:()=>{
+        const er=valEl();if(Object.keys(er).some((q)=>er[q])){this.setState({eTry:true});return;}
+        const id=this.mid++;const prev=exRow?exRow.slice():null;
+        let td=s.td,dun=s.dun;
+        if(fe.tarih===TODAY){const nr=[fe.who,nGi||null,nCo||null,'Elle'];td=exRow?s.td.map((t)=>t[0]===fe.who?nr:t):s.td.concat([nr]);}
+        if(isDunRec&&fe.cikis)dun=s.dun.filter((q)=>q!==fe.who);
+        this.setState({m:null,eTry:false,td:td,dun:dun,em:[{id:id,name:fe.who,iso:fe.tarih,giris:fe.giris||'',cikis:fe.cikis||'',prev:prev,neden:fe.neden.trim()+(fe.ek?' · ek: '+fe.ek:''),dunVar:isDunRec&&!!fe.cikis,by:ME,when:NOWL,undone:false},...s.em],log:[addLog('Elle kayıt eklendi',fe.who+' · '+dtr(fe.tarih)+' · '+(fe.giris?'giriş '+fe.giris:'')+(fe.giris&&fe.cikis?' / ':'')+(fe.cikis?'çıkış '+fe.cikis:''))].concat(s.log),notice:'Elle kayıt eklendi ve denetim izine yazıldı. '+fe.who+(fe.tarih===TODAY?' için listedeki kayıt güncellendi.':' için kayıt puantaja işlendi.')+(isDunRec&&fe.cikis?' Dünkü eksik çıkış uyarısı kapandı.':'')});
+      },
+      ems:ems,noEms:ems.length===0,logs:s.log.slice(0,8),
+      ots:ots,otPend:s.ot.filter((o)=>o.d==='b').length,
+      lastSync:s.lastSync,syncing:s.syncing,notSyncing:!s.syncing,
+      sync:()=>{const tp=DEV.reduce((a,d)=>a+d[1],0),es=DEV.reduce((a,d)=>a+d[2],0),kp=DEV.filter((d)=>d[3]==='r').map((d)=>d[0]);let yeni=0;const ot=s.ot.map((o)=>{if(o.match||o.d!=='b')return o;const z=duzOf(s,o.name,o.iso);if(!z.c)return o;yeni++;return Object.assign({},o,{match:true,pdks:'Elle / düzeltilmiş kayıt: çıkış '+z.c});});
+        this.setState({ot:ot,lastSync:'16 Aralık 14:21 · '+(DEV.length-kp.length)+' lokasyon eşleşti, '+kp.length+' çevrimdışı',log:[addLog('Kayıtlar yeniden eşleştirildi',es+' / '+tp+' kayıt')].concat(s.log),notice:'Kayıtlar yeniden eşleştirildi: '+es+' / '+tp+' cihaz kaydı eşleşti, '+(tp-es)+' kayıt incelemede; '+(yeni?yeni+' fazla mesai talebi elle kayıtla eşleşti. ':'')+(kp.length?kp.join(', ')+' cihazı çevrimdışı. ':'')+'Örnek cihaz verisi kullanılır; canlıda PDKS cihazlarına bağlanacak.'});},
+      devs:DEV.map((d)=>({yer:d[0],kayit:d[1],es:d[2],cls:d[3],durum:d[4]})),
+      err:s.err,f:f,turler:TURLER.map((v)=>({v:v,sel:v===f.tur})),closedNote:closedNote,
+      setWho:(e)=>this.setState({f:Object.assign({},s.f,{who:e.target.value}),err:''}),setTarih:(e)=>this.setState({f:Object.assign({},s.f,{tarih:e.target.value}),err:''}),setTur:(e)=>this.setState({f:Object.assign({},s.f,{tur:e.target.value})}),setSaat:(e)=>this.setState({f:Object.assign({},s.f,{saat:e.target.value}),err:''}),setNeden:(e)=>this.setState({f:Object.assign({},s.f,{neden:e.target.value}),err:''}),
+      toggleKanit:()=>s.f.kanit?this.setState({f:Object.assign({},s.f,{kanit:''})}):dosyaSec((ad)=>this.setState({f:Object.assign({},this.state.f,{kanit:ad}),err:''}),(h)=>this.setState({err:h})),noKanit:!f.kanit,
+      reset:()=>this.setState({f:{who:'Natsuki Masuda',tarih:'2026-12-15',tur:'Eksik çıkış',saat:'18:05',neden:'',kanit:''},err:''}),
+      submit:()=>{
+        if(!f.tarih){this.setState({err:'Tarih seçin.'});return;}
+        if(!f.saat){this.setState({err:'Doğru saati girin.'});return;}
+        if(f.neden.trim().length<10){this.setState({err:'Gerekçe en az 10 karakter olmalı.'});return;}
+        if(f.tarih>TODAY){this.setState({err:'Gelecek tarih için düzeltme talebi açılamaz.'});return;}
+        const g=/Giriş|kaydı yok/.test(f.tur);if(f.tarih===TODAY&&f.saat>NOW){this.setState({err:'Doğru saat şu andan ('+NOW+') sonra olamaz.'});return;}
+        const var_=TDI.find((t)=>t[0]===f.who);if(f.tarih===TODAY&&var_&&!g&&var_[1]&&f.saat<=var_[1]){this.setState({err:'Çıkış, girişten ('+var_[1]+') sonra olmalı.'});return;}
+        if(f.tarih===TODAY&&!g&&(!var_||!var_[1])){this.setState({err:f.who+' için bugün giriş kaydı yok; önce giriş saatini düzeltin.'});return;}
+        if(izinliMi(s.iv,f.who,f.tarih)){this.setState({err:f.who+' bu tarihte izinli; önce İzin Takvimi kaydını düzeltin.'});return;}
+        if(s.rq.some((r)=>r.name===f.who&&r.iso===f.tarih&&r.tur===f.tur&&(r.wf===1||r.wf===2))){this.setState({err:'Bu kişi, tarih ve tür için açık bir düzeltme talebi var.'});return;}
+        const id=this.nid++;const p=f.tarih.split('-');
+        this.setState({rq:[{id:id,name:f.who,tarih:p[2]+'.'+p[1]+'.'+p[0],iso:f.tarih,saat:f.saat,ek:f.kanit||'',tur:f.tur,dz:(g?'giriş ':'çıkış ')+f.saat,wf:1},...s.rq],f:{who:f.who,tarih:'2026-12-15',tur:'Eksik çıkış',saat:'',neden:'',kanit:''},log:[addLog('Düzeltme talebi açıldı',f.who+' · '+p[2]+'.'+p[1]+'.'+p[0]+' · '+f.saat)].concat(s.log),err:'',notice:'Düzeltme talebi kaydedildi; birim yöneticisi onayı bekleniyor.'});
+      },
+      flow:[['Talep','Personel ya da yönetici formu doldurur'],['Birim yöneticisi','Kaydın doğruluğunu onaylar'],['İK','Dönem ve yasal süreleri denetler'],['Puantaja işlenir','Kayıt düzeltilir, bildirim gider']].map((x,i)=>({n:i+1,t:x[0],d:x[1]})),
+      reqs:reqs
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İSG Eğitimleri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#315f97}
+.mn{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.mg{font-size:11px;letter-spacing:.8px;font-weight:600;color:#9db3cc;padding:14px 12px 6px}
+.mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px}
+.mi:hover{background:rgba(255,255,255,.12)}.mi:active{background:rgba(255,255,255,.22)}
+.mi:focus-visible{outline:3px solid #9ec1ee;outline-offset:1px}
+.mi.on{background:#fff;color:#1b2d45;font-weight:600}
+.b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid transparent;line-height:1.2}
+.b:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bp{background:#315f97;color:#fff}.bp:hover{background:#2a5283}.bp:active{background:#24497a}
+.bs{background:#fff;border-color:#c5cfdb;color:#243348}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
+.bx{background:#fff;border-color:#a12a2a;color:#a12a2a}.bx:hover{background:#fbe4e4}.bx:active{background:#f4d0d0}
+.bsm{padding:6px 10px;font-size:13px}
+.f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#243348;max-width:100%}
+.f:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#44546a}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:12px}
+.ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#34475d}
+.ok{background:#e3f4ea;color:#1f7a4d;border-color:#bfe3cc}.wn{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.er{background:#fbe4e4;color:#a12a2a;border-color:#f0bcbc}.in{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#1b2d45;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(27,45,69,.35);max-width:360px}
+
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;color:#243348}
+.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab.on{background:#fff;color:#315f97;box-shadow:0 1px 3px rgba(27,45,69,.2)}
+.lt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#243348}
+.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.lt.on{background:#e3f0fb;border-color:#315f97;color:#1d4f7a;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:600;font-size:12px;color:#44546a;padding:8px 10px;border-bottom:1px solid #dfe5ec}
+.tbl td{padding:8px 10px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
+.md2{background:#fff;border-radius:14px;max-width:880px;width:100%;box-shadow:0 12px 40px rgba(27,45,69,.35);padding:20px 22px}
+.rp{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;font-size:12.5px;line-height:1.3}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.sm2{font-size:11.5px;color:#44546a;line-height:1.3}
+.fm{border:1px solid #c5d6ea;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.lt[disabled]{opacity:.55;cursor:default}.f:disabled{background:#eef2f7;color:#5b6b80;cursor:not-allowed}
+
+.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;background-size:calc(var(--w,30px)*12) auto;background-position:calc(var(--w,30px)*var(--c)*-1) calc(var(--w,30px)*(var(--r)*-1.2 - .05));font-size:0!important;color:transparent!important}
+.av.avi{--w:30px}
+/* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+body{margin:0;font-family:var(--ds-font)}
+a{color:var(--ds-blue)}
+.sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
+.sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
+.sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
+.sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
+.sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
+.sh-mi{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;min-height:38px;padding:9px 8px;border-radius:7px;line-height:1.35;color:var(--ds-nav-text);text-decoration:none;font-size:13px;font-weight:400;transition:none}
+.sh-mi svg{width:18px;height:18px;flex:none}
+.sh-mi:hover{background:var(--ds-nav-hover)}
+.sh-mi.sel{background:var(--ds-nav-active-bg);color:var(--ds-nav-active-text);font-weight:650}
+.sh-mi:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-badge{margin-left:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--ds-unread);color:#fff;font-size:10px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.sh-top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--ds-line);min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:13px/1.45 var(--ds-font);color:var(--ds-text)}
+.sh-ttl{min-width:0}.sh-ttl b{display:block;font-size:13px;font-weight:700}.sh-ttl small{display:block;color:var(--ds-sub);font-size:11px}
+.sh-search{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #d5dfeb;border-radius:7px;color:var(--ds-sub);min-width:220px;width:36%;padding:7px 10px;box-sizing:border-box;margin:0}
+.sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
+.sh-search input::placeholder{color:var(--ds-sub);opacity:1}
+.sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-actions{display:flex;align-items:center;gap:10px;flex:none}
+.sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
+.sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-count{position:absolute;top:-3px;right:-3px;background:var(--ds-unread);color:#fff;font-size:10px;line-height:1;border-radius:10px;padding:3px 5px;font-weight:600}
+.sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
+.sh-user .av{--w:32px;width:32px;height:32px}
+.sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
+.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
+.card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
+@media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
+/* butonlar: Ekle/Yeni = DS birincil, Düzenle/İkincil = DS düzenle; hover/pressed/focus görünür; her butonda SVG */
+.bp,.btn,.bo{background:var(--ds-btn);border:1px solid var(--ds-btn);color:#fff;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bp:hover,.btn:hover,.bo:hover{background:var(--ds-btn-hover);border-color:var(--ds-btn-hover);color:#fff;box-shadow:none;transform:none}
+.bp:active,.btn:active,.bo:active{background:var(--ds-btn-active);border-color:var(--ds-btn-active);color:#fff;box-shadow:none;transform:translateY(1px)}
+.bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bs svg{color:var(--ds-btn)}
+.bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
+.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
+/* ===== /DS-SHELL ===== */
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+/*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348">
+<!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
+<div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
+<input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
+<div class="sh-scroll">
+<!--MENU-START--><nav class="sh-nav" aria-label="Ana menü">
+<div class="sh-gh">GENEL</div>
+<a class="sh-mi" href="Panel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Panel</span></a>
+<a class="sh-mi" href="BenimSayfam.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Benim Sayfam</span></a>
+<a class="sh-mi" href="Gorevler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9zM6 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M8 13.500l2.500 2.500 5-5"/></svg><span>Görevler</span></a>
+<a class="sh-mi" href="Bildirimler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span>Bildirimler</span><span style="margin-left: auto; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a>
+<div class="sh-gh">PERSONEL</div>
+<a class="sh-mi" href="YeniPersonel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M19 8v6M16 11h6"/></svg><span>Yeni Personel</span></a>
+<a class="sh-mi" href="IseBaslatma.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 13l2.5 2.5L16 10.5"/></svg><span>İşe Başlatma</span></a>
+<a class="sh-mi" href="PersonelListesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg><span>Personel Listesi</span></a>
+<a class="sh-mi" href="CalisanKarnesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h4M15 13h4"/></svg><span>Çalışan Karnesi</span></a>
+<a class="sh-mi" href="OrganizasyonSemasiTam.dc.html" target="_blank" rel="noopener" title="Yeni sekmede açılır"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2.5" y="16" width="6" height="5" rx="1"/><rect x="15.5" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5.5 16v-4h13v4"/></svg><span>Organizasyon Şeması</span></a>
+<div class="sh-gh">SÜREÇLER</div>
+<a class="sh-mi" href="IzinTakvimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>İzin Takvimi</span></a>
+<a class="sh-mi" href="Vekalet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Vekalet</span></a>
+<a class="sh-mi" href="GirisCikis.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Giriş-Çıkış</span></a>
+<a class="sh-mi" href="HarcamaAvans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg><span>Harcama ve Avans</span></a>
+<div class="sh-gh">ÜCRET VE BÜTÇE</div>
+<a class="sh-mi" href="BordroPuantaj.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Bordro ve Puantaj</span></a>
+<a class="sh-mi" href="PersonelBorclari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.800 2.500-1.800s2.500.8 2.500 1.800-1.100 1.600-2.500 2-2.500 1-2.500 2 1.100 1.800 2.500 1.800 2.500-.8 2.500-1.800"/></svg><span>Personel Borçları</span></a>
+<a class="sh-mi" href="IkButcesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 20V11M11 20V6M16 20v-6M21 20V9"/></svg><span>İK Bütçesi</span></a>
+<div class="sh-gh">GELİŞİM</div>
+<a class="sh-mi" href="EgitimAkademisi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg><span>DF Eğitim Akademisi</span></a>
+<a class="sh-mi" href="Performans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Performans</span></a>
+<a class="sh-mi" href="IseAlim.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>İşe Alım</span></a>
+<div class="sh-gh">KURUMSAL</div>
+<a class="sh-mi sel" href="IsgEgitimleri.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>İSG ve Uyum</span></a>
+<a class="sh-mi" href="ZimmetPaneli.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Zimmet Paneli</span></a>
+<a class="sh-mi" href="DokumanYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Doküman Yönetimi</span></a>
+<a class="sh-mi" href="DijitalTalimatlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M11 18.5h2"/></svg><span>Dijital Talimatlar</span></a>
+<a class="sh-mi" href="Raporlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Raporlar</span></a>
+<div class="sh-gh">YÖNETİM</div>
+<a class="sh-mi" href="OrganizasyonTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v12M6 12h10M6 19h10"/></svg><span>Organizasyon Tanımları</span></a>
+<a class="sh-mi" href="TakvimMesaiTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Takvim ve Mesai Tanımları</span></a>
+<a class="sh-mi" href="BenimSayfamYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M13 13h5M13 16.500h3"/></svg><span>Benim Sayfam Yönetimi</span></a>
+<a class="sh-mi" href="SistemAyarlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Sistem Ayarları</span></a>
+</nav><!--MENU-END-->
+</div>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header class="sh-top"><div class="sh-ttl"><b>İSG ve Uyum</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div><div class="sh-actions"><dc-import name="UstYardim" ekran="IsgEgitimleri" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av avi" style="--c:1;--r:10;" aria-hidden="true"></span><div><b>Sakura Ota</b><small>İK Yöneticisi</small></div></div></div></header>
+<main style="padding: 20px; max-width: 1800px; width: 100%">
+<div style="text-align: right; font-size: 11.5px; color: #5b6b80; margin-bottom: 6px">Prototip · örnek veri · kaynak: Örnek 5 / A-94 / A-41 / A-48 – A-58 / A-102</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">İSG Eğitimleri</h1><span class="ch in">2026 programı</span></div><sc-if value="{{kk.v}}" hint-placeholder-val="{{ false }}"><div class="note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px;color:#44546a;"><span>{{kk.t}}</span><button class="b bs bsm" type="button" onClick="{{kk.a}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>{{kk.l}}</button></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="b bs" type="button" onClick="{{toggleProg}}" aria-expanded="{{progOpen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Program</button><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{toggleReg}}" aria-expanded="{{regOpen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 5v14M5 12h14"/></svg>Eğitim kaydı</button></sc-if></div></div>
+
+<div class="card" style="padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span class="sm2" style="font-weight: 600">Rol önizleme</span>
+<div role="group" aria-label="Rol önizleme" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{roleOpts}}" as="r" hint-placeholder-count="4"><button class="lt {{r.cls}}" type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>{{r.label}}</button></sc-for></div>
+<span class="sm2" style="flex: 1 1 320px">{{roleNote}}</span></div>
+
+<sc-if value="{{cfOpen}}" hint-placeholder-val="{{ false }}"><div class="ov" role="presentation"><div class="md2" role="alertdialog" aria-modal="true" aria-label="Onay" style="max-width: 460px">
+<h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">{{cfTitle}}</h2><p style="margin: 0 0 14px; font-size: 13.5px; color: #44546a; line-height: 1.5">{{cfMsg}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><button class="b bx" type="button" onClick="{{cfYes}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button><button class="b bs" type="button" onClick="{{cfNo}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></div></div></sc-if>
+
+<sc-if value="{{progOpen}}" hint-placeholder-val="{{ false }}"><div class="ov" role="presentation"><div class="md2" role="dialog" aria-modal="true" aria-label="2026 eğitim programı">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">2026 eğitim programı</h2><button class="b bs bsm" type="button" onClick="{{toggleProg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a">Yıl boyunca planlanan İSG eğitimleri, hedef kitle ve durum. Hatırlatma günleri Ayarlar ve Tanımlar › Yasal süre uyarıları’ndan gelir ({{egitGunTxt}}).</p>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Ay</th><th>Eğitim</th><th>Hedef kitle</th><th>Kişi</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{progRows}}" as="p" hint-placeholder-count="5"><tr><td><span class="ch in">{{p.ay}}</span></td><td style="font-weight: 600">{{p.ad}}</td><td>{{p.hedef}}</td><td>{{p.kisi}}</td><td><span class="{{p.chip}}">{{p.durum}}</span></td>
+<td style="text-align: right"><sc-if value="{{p.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{p.takvim}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Takvime ekle</button></sc-if><sc-if value="{{p.added}}" hint-placeholder-val="{{ false }}"><span class="ch ok">Takvimde</span></sc-if></td></tr></sc-for></tbody></table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{progBildir}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21a2 2 0 004 0"/></svg>Programı personele bildir</button><button class="b bs" type="button" onClick="{{progDuzenle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Programı düzenle</button></sc-if><button class="b bs" type="button" onClick="{{toggleProg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></div></div></sc-if>
+
+<sc-if value="{{regOpen}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveReg}}" aria-label="Eğitim kaydı formu"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Eğitim kaydı ekle</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 260px">Personel<select class="f" value="{{reg.p}}" onChange="{{setRegP}}"><sc-for list="{{regPeople}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 220px">Eğitim<select class="f" value="{{reg.t}}" onChange="{{setRegT}}"><sc-for list="{{regTrains}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 0 1 170px">Eğitim tarihi<input class="f" type="date" value="{{reg.d}}" onChange="{{setRegD}}"></label>
+<label class="fl" style="flex: 0 1 170px">Geçerlilik bitişi<input class="f" type="date" value="{{reg.e}}" onChange="{{setRegE}}"></label></div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #44546a">Geçerlilik bitişi, İSG › Ayarlar ve Tanımlar’daki eğitim türü periyoduna ve kişinin tehlike sınıfına göre önerilir; gerekirse elle değiştirilir.</p>
+<sc-if value="{{regErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{regErr}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{toggleReg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+
+<div role="tablist" aria-label="İSG bölümleri" style="display: flex; flex-wrap: wrap; gap: 4px; background: #e6ebf1; padding: 4px; border-radius: 10px; margin-bottom: 16px; width: fit-content; max-width: 100%">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="6"><button class="tab {{t.cls}}" type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.d}}"></path></svg>{{t.label}}</button></sc-for></div>
+<sc-if value="{{isEgitim}}" hint-placeholder-val="{{ true }}"><div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="4"><div class="card" style="padding: 14px 16px"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 13px; color: #44546a">{{k.label}}</span><span class="{{k.chip}}">{{k.tag}}</span></div><div style="font-size: 30px; font-weight: 600; margin: 6px 0 2px; line-height: 1.15">{{k.big}}</div><div style="font-size: 12.5px; color: #44546a">{{k.sub}}</div></div></sc-for></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section class="card" style="flex: 999 1 640px; min-width: 0; padding: 16px 18px" aria-label="Eğitim geçerlilikleri">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 14px; margin-bottom: 12px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Eğitim geçerlilikleri</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px">
+<div role="group" aria-label="Durum süzgeci" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{stOpts}}" as="s" hint-placeholder-count="5"><button class="lt {{s.cls}}" type="button" aria-pressed="{{s.on}}" onClick="{{s.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>{{s.label}}</button></sc-for></div>
+<label class="fl">Lokasyon<select class="f" value="{{lok}}" onChange="{{setLok}}"><sc-for list="{{lokOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label></div></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 700px"><thead><tr><th>Personel</th><th>Eğitim</th><th>Lokasyon</th><th>Geçerlilik</th><th>Kalan gün</th><th>Durum</th></tr></thead><tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.title}}</span></span></span></td><td>{{r.train}}</td><td>{{r.loc}}</td><td>{{r.end}}</td><td>{{r.days}}</td><td><span class="{{r.chip}}">{{r.state}}</span></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #44546a">Bu süzgece uyan kayıt yok.</div></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px"><span style="font-size: 12.5px; color: #44546a">{{shownTxt}}</span>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{more}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 9l6 6 6-6"/></svg>Daha fazla göster</button></sc-if></div>
+<p style="margin: 10px 0 0; font-size: 12px; color: #44546a; line-height: 1.5">Temel İSG: az tehlikeli 5 yılda bir, tehlikeli 3 yılda bir (A-56); tehlike sınıfı birime veya personele elle atanır, kişi ataması birimi geçersiz kılar. Diğer eğitimlerin periyotları Ayarlar ve Tanımlar › Eğitim türleri’nden gelir.</p></section>
+
+<div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 16px 18px" aria-label="Bu ay"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Bu ay · Aralık 2026</h2><div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{thisMonth}}" as="m" hint-placeholder-count="4"><div class="rp" style="align-items: flex-start"><span class="{{m.chip}}" style="flex: none">{{m.type}}</span><span style="min-width: 0"><b style="display: block">{{m.title}}</b><span class="sm2">{{m.date}} · {{m.where}}</span></span></div></sc-for></div></section>
+<section class="card" style="padding: 16px 18px" aria-label="KKD teslimleri"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">KKD teslimleri</h2><div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{kkd}}" as="k" hint-placeholder-count="3"><div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px"><span>{{k.name}}</span><b>{{k.done}} / {{k.total}} · %{{k.pct}}</b></div><div style="height: 10px; border-radius: 5px; background: #e6ebf1; overflow: hidden" role="img" aria-label="{{k.aria}}"><div style="{{k.bar}}"></div></div></div></sc-for></div></section></div></div></div></sc-if>
+
+<sc-if value="{{isPano}}" hint-placeholder-val="{{ false }}"><div><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px"><sc-for list="{{panoKpis}}" as="k" hint-placeholder-count="4"><div class="card" style="padding: 14px 16px"><div style="font-size: 13px; color: #44546a">{{k.label}}</div><div style="font-size: 30px; font-weight: 600; margin: 6px 0 2px">{{k.big}}</div><div style="font-size: 12.5px; color: #44546a">{{k.sub}}</div></div></sc-for></div>
+<section class="card" style="padding: 16px 18px"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Yasal süre uyarıları</h2><div class="rg"><sc-for list="{{uyarilar}}" as="u" hint-placeholder-count="4"><div class="rp" style="align-items: flex-start"><span class="{{u.chip}}" style="flex: none">{{u.tag}}</span><span style="min-width: 0"><b style="display: block">{{u.title}}</b><span class="sm2">{{u.sub}}</span></span></div></sc-for></div></section></div></sc-if>
+
+<sc-if value="{{isSaglik}}" hint-placeholder-val="{{ false }}"><div>
+<sc-if value="{{sagNo}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Sağlık gözetimi erişimi"><h2 style="margin: 0 0 6px; font-size: 17px; font-weight: 600">Sağlık Gözetimi</h2><div class="rp" style="align-items: flex-start"><span class="ch wn" style="flex: none">Erişim yok</span><span class="sm2" style="font-size: 13px">Sistem Yöneticisi sağlık gözetimi kaydını görmez (A-53). Bu kayıtlar yalnız İSG Sorumlusu ve İK tarafından, durum rengi olarak da Birim Yöneticisi tarafından görülür.</span></div></section></sc-if>
+<sc-if value="{{sagOn}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Sağlık gözetimi">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Sağlık Gözetimi</h2>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newSg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Muayene kaydı ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">{{sagInfo}}</p>
+<sc-if value="{{edSg}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Muayene kaydı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 260px">Personel<select class="f" value="{{ed.f.pi}}" onChange="{{fh.pi}}"><sc-for list="{{regPeople}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 220px">Muayene türü<select class="f" value="{{ed.f.tip}}" onChange="{{fh.tip}}"><sc-for list="{{mtOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 0 1 180px">Özel durum<select class="f" value="{{ed.f.ozel}}" onChange="{{fh.ozel}}"><option value="yok">Yok</option><option value="gebe">Gebe</option><option value="k18">18 yaş altı</option></select></label>
+<label class="fl" style="flex: 0 1 170px">Muayene tarihi<input class="f" type="date" value="{{ed.f.taken}}" onChange="{{fh.taken}}"></label>
+<label class="fl" style="flex: 0 1 170px">Geçerlilik bitişi<input class="f" type="date" value="{{ed.f.renew}}" onChange="{{fh.renew}}"></label>
+<label class="fl" style="flex: 0 1 200px">Sonuç durumu<select class="f" value="{{ed.f.sonuc}}" onChange="{{fh.sonuc}}"><option value="Uygun">Uygun</option><option value="Şartlı uygun">Şartlı uygun</option><option value="Uygun değil">Uygun değil</option><option value="Rapor bekleniyor">Rapor bekleniyor</option></select></label></div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #44546a; line-height: 1.5">Geçerlilik bitişi tarih, muayene türü, tehlike sınıfı ve özel duruma göre önerilir. Teşhis, ölçüm değeri ve rapor içeriği için alan yoktur; bu bilgiler sisteme girilmez (A-53, A-58).</p>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<sc-if value="{{sagFull}}" hint-placeholder-val="{{ true }}"><div style="overflow-x: auto"><table class="tbl" style="min-width: 900px"><thead><tr><th>Personel</th><th>Muayene</th><th>Rapor alınış</th><th>Geçerlilik</th><th>Yeniden alınacak</th><th>Kalan</th><th>Sonuç</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{saglik}}" as="r" hint-placeholder-count="6"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.loc}}</span></span></span></td><td>{{r.type}}</td><td>{{r.taken}}</td><td>{{r.valid}}</td><td>{{r.renew}}</td><td>{{r.days}}</td><td>{{r.sonuc}}</td><td><span class="{{r.chip}}">{{r.state}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}" aria-label="Düzenle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bx bsm" type="button" onClick="{{r.del}}" aria-label="Sil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></sc-if>
+<sc-if value="{{sagColor}}" hint-placeholder-val="{{ false }}"><div style="overflow-x: auto"><table class="tbl" style="min-width: 420px"><thead><tr><th>Personel</th><th>Durum rengi</th></tr></thead><tbody>
+<sc-for list="{{saglik}}" as="r" hint-placeholder-count="6"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.loc}}</span></span></span></td><td><span class="{{r.chip}}">{{r.state}}</span></td></tr></sc-for></tbody></table></div></sc-if>
+<sc-if value="{{sagEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #44546a">Bu lokasyonda muayene kaydı yok.</div></sc-if></section></sc-if>
+<sc-if value="{{sagFull}}" hint-placeholder-val="{{ true }}"><section class="card" style="padding: 16px 18px; margin-top: 16px" aria-label="Rapor ve test talepleri">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Rapor ve test talepleri</h2><span class="ch wn">Bekleyen {{rtBek}}</span><span class="ch er">Geciken {{rtGec}}</span></div>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newRt}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Rapor / test iste</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">İSG'nin personelden istediği periyodik muayene raporu ve testler. Personel talebi ve son tarihi Benim Sayfam › İSG'nin talep ettiği rapor ve testler bölümünde görür, bildirim alır. Sağlık sonucu ayrıntısı personel tarafına gitmez ve sisteme girilmez; yalnız teslim durumu tutulur (A-53, A-58).</p>
+<sc-if value="{{edRt}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Rapor ve test talebi formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 260px">Personel<select class="f" value="{{ed.f.pi}}" onChange="{{fh.pi}}" disabled="{{ed.lockAd}}"><sc-for list="{{regPeople}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 240px">Test seti<select class="f" value="{{ed.f.tsid}}" onChange="{{fh.tsid}}"><sc-for list="{{tsOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 0 1 170px">Son tarih<input class="f" type="date" value="{{ed.f.son}}" onChange="{{fh.son}}"></label>
+<label class="fl" style="flex: 1 1 100%">Personele not <span class="sm2">(isteğe bağlı; sağlık bilgisi yazmayın)</span><input class="f" type="text" maxlength="120" value="{{ed.f.not}}" onInput="{{fh.not}}" placeholder="Örnek: İşyeri hekimi randevusu için aranacaksınız"></label></div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #44546a; line-height: 1.5">Seçilen setteki rapor ve testlerin tümü istenir. Kaydedilince personele bildirim gider.</p>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg> Talebi gönder</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6L6 18M6 6l12 12"/></svg> Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 900px"><thead><tr><th>Personel</th><th>Test seti</th><th>İstenme</th><th>Son tarih</th><th>Kalan</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{rtRows}}" as="r" hint-placeholder-count="4"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.loc}}</span></span></span></td><td><b style="font-weight: 600">{{r.set}}</b><span class="sm2" style="display: block">{{r.testler}}</span></td><td>{{r.ist}}</td><td>{{r.son}}</td><td>{{r.kalan}}</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Düzenle</button> <button class="b bs bsm" type="button" onClick="{{r.hat}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg> Hatırlat</button> <button class="b bs bsm" type="button" onClick="{{r.teslim}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg> Teslim alındı</button> <button class="b bx bsm" type="button" onClick="{{r.iptal}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6L6 18M6 6l12 12"/></svg> İptal et</button></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{rtEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #44546a">Bu lokasyonda rapor veya test talebi yok.</div></sc-if></section></sc-if>
+</div></sc-if>
+
+<sc-if value="{{isKaza}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Kaza ve ramak kala">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Kaza / Ramak Kala</h2>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newKz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Olay kaydı ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">{{kazaInfo}}</p>
+<sc-if value="{{edKz}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Olay kaydı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<sc-if value="{{edKzOlay}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 0 1 180px">Olay türü<select class="f" value="{{ed.f.tur}}" onChange="{{fh.tur}}"><option value="Ramak kala">Ramak kala</option><option value="İş kazası">İş kazası</option></select></label>
+<label class="fl" style="flex: 0 1 170px">Olay tarihi<input class="f" type="date" value="{{ed.f.d}}" onChange="{{fh.d}}"></label>
+<label class="fl" style="flex: 1 1 200px">Yer (lokasyon)<select class="f" value="{{ed.f.loc}}" onChange="{{fh.loc}}"><sc-for list="{{lokOnly}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 220px">Yer ayrıntısı<input class="f" type="text" maxlength="60" value="{{ed.f.yer}}" onInput="{{fh.yer}}" placeholder="Örnek: yükleme rampası"></label>
+<label class="fl" style="flex: 1 1 100%">Kısa olay tanımı<input class="f" type="text" maxlength="140" value="{{ed.f.t}}" onInput="{{fh.t}}" placeholder="Ne oldu, nerede; sağlık bilgisi yazmayın"></label>
+<sc-if value="{{edKzKaza}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex: 0 1 220px">SGK bildirim tarihi<input class="f" type="date" value="{{ed.f.sgk}}" onChange="{{fh.sgk}}"></label></sc-if></div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #44546a">{{kzHint}}</p></sc-if>
+<div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #c5d6ea"><b style="font-size: 13.5px">DÖF (düzeltici ve önleyici faaliyet)</b>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 8px">
+<label class="fl" style="flex: 0 1 190px">DÖF durumu<select class="f" value="{{ed.f.ddur}}" onChange="{{fh.ddur}}"><option value="Yok">DÖF açılmadı</option><option value="Açık">Açık</option><option value="Devam ediyor">Devam ediyor</option><option value="Kapandı">Kapandı</option></select></label>
+<label class="fl" style="flex: 1 1 260px">Sorumlu<select class="f" value="{{ed.f.dsor}}" onChange="{{fh.dsor}}"><sc-for list="{{regPeople}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 0 1 170px">Termin<input class="f" type="date" value="{{ed.f.dter}}" onChange="{{fh.dter}}"></label>
+<label class="fl" style="flex: 1 1 100%">Yapılacak iş<input class="f" type="text" maxlength="140" value="{{ed.f.dakt}}" onInput="{{fh.dakt}}" placeholder="Örnek: araç takozu zorunlu hale getirilecek"></label></div></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div class="rg"><sc-for list="{{olaylar}}" as="o" hint-placeholder-count="3"><div class="rp" style="align-items: flex-start; flex-wrap: wrap"><span class="{{o.chip}}" style="flex: none">{{o.type}}</span><span style="min-width: 0; flex: 1 1 160px"><b style="display: block">{{o.title}}</b><span class="sm2">{{o.date}} · {{o.where}} · DÖF: {{o.dof}}</span><span class="sm2" style="display: block">{{o.sgk}}</span></span>
+<sc-if value="{{o.can}}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%"><button class="b bs bsm" type="button" onClick="{{o.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button><button class="b bs bsm" type="button" onClick="{{o.dofEdit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>DÖF güncelle</button><button class="b bx bsm" type="button" onClick="{{o.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></span></sc-if></div></sc-for></div>
+<sc-if value="{{kazaEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #44546a">Bu lokasyonda olay kaydı yok.</div></sc-if></section></sc-if>
+
+<sc-if value="{{isKkd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<section class="card" style="flex: 999 1 600px; min-width: 0; padding: 16px 18px" aria-label="KKD teslim listesi"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">KKD teslim listesi</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Görev ve risk değerlendirmesine göre gereken koruyucu donanım (Ayarlar ve Tanımlar › KKD ve görev-risk). Teslim edilince kayıt işlenir; Zimmet Paneli'ne de yansır.</p>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Personel</th><sc-for list="{{kkdCols}}" as="c" hint-placeholder-count="3"><th>{{c.ad}}</th></sc-for></tr></thead><tbody>
+<sc-for list="{{kkdRows}}" as="r" hint-placeholder-count="8"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.title}} · {{r.loc}}</span></span></span></td>
+<sc-for list="{{r.items}}" as="i" hint-placeholder-count="3"><td><sc-if value="{{i.ok}}" hint-placeholder-val="{{ true }}"><span class="ch ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Teslim edildi</span></sc-if><sc-if value="{{i.eksik}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{i.ver}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Teslim et</button></sc-if><sc-if value="{{i.bekl}}" hint-placeholder-val="{{ false }}"><span class="ch wn">Teslim bekliyor</span></sc-if><sc-if value="{{i.yok}}" hint-placeholder-val="{{ false }}"><span class="sm2">Gerekmiyor</span></sc-if></td></sc-for></tr></sc-for></tbody></table></div>
+<sc-if value="{{kkdEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #44546a">Görev-risk eşleşmesinde KKD kalemi tanımlı kişi yok.</div></sc-if></section>
+<section class="card" style="flex: 1 1 300px; max-width: 420px; padding: 16px 18px" aria-label="KKD özeti"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">KKD teslimleri</h2><div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{kkd}}" as="k" hint-placeholder-count="3"><div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px"><span>{{k.name}}</span><b>{{k.done}} / {{k.total}} · %{{k.pct}}</b></div><div style="height: 10px; border-radius: 5px; background: #e6ebf1; overflow: hidden" role="img" aria-label="{{k.aria}}"><div style="{{k.bar}}"></div></div></div></sc-for></div></section></div></sc-if>
+<sc-if value="{{isAyar}}" hint-placeholder-val="{{ false }}"><div>
+<div class="card" style="padding: 12px 16px; margin-bottom: 14px"><b style="font-size: 15px">Ayarlar ve Tanımlar</b><p class="sm2" style="margin: 4px 0 0; font-size: 12.5px; line-height: 1.5">İSG ekranlarındaki eğitim, muayene, KKD, uyarı ve program verisi buradaki tanımlardan beslenir. Kullanan: İSG Sorumlusu (düzenler); İK görür. Yasal ve karardan gelen değerler kilitlidir; “örnek” etiketli değerler onaylanana kadar örnektir.</p></div>
+<div role="group" aria-label="Ayar bölümleri" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px"><sc-for list="{{subs}}" as="u" hint-placeholder-count="6"><button class="lt {{u.cls}}" type="button" aria-pressed="{{u.on}}" onClick="{{u.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{u.d}}"></path></svg>{{u.label}}</button></sc-for></div>
+
+<sc-if value="{{subTt}}" hint-placeholder-val="{{ true }}"><section class="card" style="padding: 16px 18px" aria-label="Eğitim türleri">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Eğitim türleri</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newTt}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Eğitim türü ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Ad, geçerlilik periyodu, zorunluluk ve hedef kitle. Hedef kitleye giren herkes Eğitimler listesinde bu eğitimle görünür; kayıt girilene kadar “Kayıt yok” olur.</p>
+<sc-if value="{{edTt}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Eğitim türü formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Eğitim adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}" disabled="{{ed.lockAd}}"></label>
+<label class="fl" style="flex: 0 1 190px">Geçerlilik periyodu (ay)<input class="f" type="number" min="1" max="120" value="{{ed.f.ay}}" onInput="{{fh.ay}}" disabled="{{ed.lockPer}}"></label>
+<label class="fl" style="flex: 1 1 240px">Hedef kitle<select class="f" value="{{ed.f.hedef}}" onChange="{{fh.hedef}}"><sc-for list="{{hkOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<div class="fl" style="flex: 0 1 200px">Zorunluluk<button class="lt {{ed.zorCls}}" type="button" aria-pressed="{{ed.f.zor}}" onClick="{{tg.zor}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{ed.zorTxt}}</button></div></div>
+<p style="margin: 8px 0 0; font-size: 12px; color: #44546a; line-height: 1.5">{{ttHint}}</p>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 760px"><thead><tr><th>Eğitim</th><th>Periyot / geçerlilik</th><th>Zorunluluk</th><th>Hedef kitle</th><th>Kişi</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{ttRows}}" as="r" hint-placeholder-count="4"><tr><td style="font-weight: 600">{{r.ad}}</td><td>{{r.per}} <sc-if value="{{r.ornek}}" hint-placeholder-val="{{ false }}"><span class="ch wn">örnek</span></sc-if><sc-if value="{{r.kilit}}" hint-placeholder-val="{{ false }}"><span class="ch in">karar A-56</span></sc-if></td><td>{{r.zor}}</td><td>{{r.hedef}}</td><td>{{r.kisi}}</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bs bsm" type="button" onClick="{{r.tog}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>{{r.togTxt}}</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></sc-if>
+
+<sc-if value="{{subTk}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 16px 18px" aria-label="Tehlike sınıfı kuralı"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Tehlike sınıfı ataması</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Yalnız iki değer vardır: az tehlikeli ve tehlikeli. Sınıf birime veya personele elle atanır; kişi ataması birimi geçersiz kılar (A-56). Aşağıdaki periyotlar karardan gelir ve bu ekrandan değiştirilmez.</p>
+<div class="rg" style="margin-bottom: 12px"><sc-for list="{{tkPer}}" as="p" hint-placeholder-count="3"><div class="rp"><span class="ch in" style="flex: none">{{p.tag}}</span><span style="min-width: 0"><b style="display: block">{{p.ad}}</b><span class="sm2">{{p.sub}}</span></span></div></sc-for></div>
+<div style="font-size: 13px; color: #44546a">{{tkSum}}</div></section>
+
+<section class="card" style="padding: 16px 18px" aria-label="Birim ataması"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Birime atama</h2>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 560px"><thead><tr><th>Birim</th><th>Personel</th><th>Kişi ataması</th><th>Tehlike sınıfı</th></tr></thead><tbody>
+<sc-for list="{{buRows}}" as="b" hint-placeholder-count="6"><tr><td style="font-weight: 600">{{b.ad}}</td><td>{{b.n}}</td><td>{{b.ov}}</td><td><select class="f" aria-label="Tehlike sınıfı" value="{{b.v}}" onChange="{{b.set}}" disabled="{{b.dis}}"><option value="az">Az tehlikeli</option><option value="tehlikeli">Tehlikeli</option></select></td></tr></sc-for></tbody></table></div></section>
+
+<section class="card" style="padding: 16px 18px" aria-label="Kişi ataması"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Kişiye atama (birimi geçersiz kılar)</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newKp}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Kişi ataması ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a">Birimden farklı sınıfta çalışan kişiler için. Gerekçe zorunludur.</p>
+<sc-if value="{{edKp}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Kişi ataması formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 280px">Personel<select class="f" value="{{ed.f.pi}}" onChange="{{fh.pi}}" disabled="{{ed.lockAd}}"><sc-for list="{{regPeople}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 0 1 200px">Tehlike sınıfı<select class="f" value="{{ed.f.sinif}}" onChange="{{fh.sinif}}"><option value="az">Az tehlikeli</option><option value="tehlikeli">Tehlikeli</option></select></label>
+<label class="fl" style="flex: 1 1 100%">Gerekçe<input class="f" type="text" maxlength="140" value="{{ed.f.gerekce}}" onInput="{{fh.gerekce}}" placeholder="Örnek: depo ve sevkiyat sahasında görev yapıyor"></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 700px"><thead><tr><th>Personel</th><th>Birim</th><th>Birim sınıfı</th><th>Kişi sınıfı</th><th>Gerekçe</th><th></th></tr></thead><tbody>
+<sc-for list="{{kpRows}}" as="r" hint-placeholder-count="2"><tr><td style="font-weight: 600">{{r.name}}</td><td>{{r.unit}}</td><td>{{r.ucls}}</td><td><span class="{{r.chip}}">{{r.cls}}</span></td><td>{{r.gerekce}}</td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Kaldır</button></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{kpEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 12px 4px; font-size: 13px; color: #44546a">Kişi ataması yok; herkes birim sınıfına göre.</div></sc-if></section>
+
+<section class="card" style="padding: 16px 18px" aria-label="İşyeri NACE"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">İşyeri NACE ve resmî tehlike sınıfı</h2>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">İşyerinin resmî sınıfı ayrı bir alandır; yukarıdaki birim ve kişi atamasını değiştirmez. Değerler resmî kayıttan (İSG-KATİP) girilir.</p>
+<sc-if value="{{edIy}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="İşyeri formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 0 1 220px">NACE kodu<input class="f" type="text" maxlength="10" value="{{ed.f.nace}}" onInput="{{fh.nace}}" placeholder="00.00.00"></label>
+<label class="fl" style="flex: 0 1 240px">Resmî tehlike sınıfı<select class="f" value="{{ed.f.resmi}}" onChange="{{fh.resmi}}"><option value="">Girilmedi</option><option value="Az tehlikeli">Az tehlikeli</option><option value="Tehlikeli">Tehlikeli</option><option value="Çok tehlikeli">Çok tehlikeli</option></select></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 560px"><thead><tr><th>İşyeri (lokasyon)</th><th>NACE kodu</th><th>Resmî sınıf</th><th></th></tr></thead><tbody>
+<sc-for list="{{iyRows}}" as="r" hint-placeholder-count="4"><tr><td style="font-weight: 600">{{r.loc}}</td><td>{{r.nace}}</td><td><span class="{{r.chip}}">{{r.resmi}}</span></td>
+<td style="text-align: right"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button></sc-if></td></tr></sc-for></tbody></table></div></section></div></sc-if>
+
+<sc-if value="{{subMt}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Muayene türleri">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Muayene türleri ve periyotları</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newMt}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Muayene türü ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Yalnız tür ve periyot tanımlanır; muayene içeriği tutulmaz (A-53, A-58). Periyodik muayene periyodu tehlike sınıfına göre gelir: az tehlikeli 5 yıl, tehlikeli 3 yıl; gebe ve 18 yaş altı 6 ay (A-56).</p>
+<sc-if value="{{edMt}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Muayene türü formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Muayene türü adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}" disabled="{{ed.lockAd}}"></label>
+<label class="fl" style="flex: 1 1 260px">Periyot kaynağı<select class="f" value="{{ed.f.kay}}" onChange="{{fh.kay}}" disabled="{{ed.lockPer}}"><option value="sinif">Tehlike sınıfına göre (5 / 3 yıl)</option><option value="sabit">Sabit süre (ay)</option><option value="tek">Tek seferlik (periyot yok)</option></select></label>
+<label class="fl" style="flex: 0 1 170px">Sabit süre (ay)<input class="f" type="number" min="1" max="120" value="{{ed.f.ay}}" onInput="{{fh.ay}}" disabled="{{ed.noAy}}"></label>
+<div class="fl" style="flex: 0 1 260px">Gebe ve 18 yaş altı<button class="lt {{ed.ozelCls}}" type="button" aria-pressed="{{ed.f.ozel6}}" onClick="{{tg.ozel6}}" disabled="{{ed.lockPer}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{ed.ozelTxt}}</button></div></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 700px"><thead><tr><th>Muayene türü</th><th>Periyot</th><th>Gebe / 18 yaş altı</th><th>Kayıt</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{mtRows}}" as="r" hint-placeholder-count="3"><tr><td style="font-weight: 600">{{r.ad}}</td><td>{{r.per}} <sc-if value="{{r.ornek}}" hint-placeholder-val="{{ false }}"><span class="ch wn">örnek</span></sc-if><sc-if value="{{r.kilit}}" hint-placeholder-val="{{ false }}"><span class="ch in">karar A-56</span></sc-if></td><td>{{r.ozel}}</td><td>{{r.kisi}}</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bs bsm" type="button" onClick="{{r.tog}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>{{r.togTxt}}</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></sc-if>
+<sc-if value="{{subKk}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 16px">
+<section class="card" style="padding: 16px 18px" aria-label="KKD kalemleri">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">KKD kalemleri</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newKk}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>KKD kalemi ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Teslim edilen kalemler Zimmet Paneli’ne KKD kategorisinde yansır. Değişim periyotları örnektir.</p>
+<sc-if value="{{edKk}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="KKD kalemi formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Kalem adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}"></label>
+<label class="fl" style="flex: 0 1 200px">Değişim periyodu (ay)<input class="f" type="number" min="1" max="120" value="{{ed.f.ay}}" onInput="{{fh.ay}}"></label>
+<label class="fl" style="flex: 1 1 200px">Kategori<select class="f" value="{{ed.f.kat}}" onChange="{{fh.kat}}"><sc-for list="{{kkKatOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 200px">Standart <span class="ch wn">örnek</span><input class="f" type="text" maxlength="40" value="{{ed.f.std}}" onInput="{{fh.std}}" placeholder="İsteğe bağlı; örnek standart adı"></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 600px"><thead><tr><th>KKD kalemi</th><th>Kategori</th><th>Standart <span class="ch wn">örnek</span></th><th>Yenileme periyodu</th><th>Eşleşen görev</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{kkRows}}" as="r" hint-placeholder-count="3"><tr><td style="font-weight: 600">{{r.ad}}</td><td>{{r.kat}}</td><td>{{r.std}}</td><td>{{r.per}} <span class="ch wn">örnek</span></td><td>{{r.gr}}</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bs bsm" type="button" onClick="{{r.tog}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>{{r.togTxt}}</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section>
+
+<section class="card" style="padding: 16px 18px" aria-label="Görev-risk eşleşmesi">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Görev-risk eşleşmesi</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newGr}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Görev ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Her görev için riskler ve gereken KKD kalemleri. Kalem düğmeleri tıklanınca eşleşme hemen değişir; KKD sekmesindeki teslim listesi buradan oluşur.</p>
+<sc-if value="{{edGr}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Görev formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Görev adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}"></label>
+<label class="fl" style="flex: 1 1 240px">Hedef kişiler<select class="f" value="{{ed.f.hedef}}" onChange="{{fh.hedef}}"><sc-for list="{{hkOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 100%">Riskler<input class="f" type="text" maxlength="140" value="{{ed.f.risk}}" onInput="{{fh.risk}}" placeholder="Örnek: düşen cisim, forklift trafiği, gürültü"></label></div>
+<div style="margin-top: 12px"><div style="font-size: 13.5px; font-weight: 600; margin-bottom: 2px">Görev için zorunlu KKD'ler</div><p class="sm2" style="margin: 0 0 8px">KKD kataloğundan seçin; seçilen kalemler bu görevdeki herkesin teslim listesine ve Zimmet Paneli › KKD eksiklerine girer. Yenileme periyodunu bu görev için değiştirmek isterseniz ay girin; boş bırakırsanız katalog değeri geçerlidir. Hiç kalem seçilmezse görev KKD gerektirmez.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{grKkOpts}}" as="o" hint-placeholder-count="5"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border: 1px solid #dfe5ec; border-radius: 8px; padding: 6px 10px"><button class="lt {{o.cls}}" type="button" aria-pressed="{{o.on}}" onClick="{{o.pick}}" style="min-width: 190px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{o.ad}}</button><span class="sm2">{{o.kat}} · {{o.std}} <span class="ch wn">örnek</span> · katalog periyodu {{o.katPer}}</span>
+<sc-if value="{{o.on}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex: 0 1 190px; margin-left: auto">Bu görev için yenileme (ay)<input class="f" type="number" min="1" max="120" value="{{o.per}}" onInput="{{o.setPer}}" placeholder="{{o.ph}}"></label></sc-if></div></sc-for></div></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 720px"><thead><tr><th>Görev</th><th>Riskler</th><th>Kişi</th><sc-for list="{{grCols}}" as="c" hint-placeholder-count="3"><th>{{c.ad}}</th></sc-for><th></th></tr></thead><tbody>
+<sc-for list="{{grRows}}" as="r" hint-placeholder-count="2"><tr><td style="font-weight: 600">{{r.ad}}<span class="sm2" style="display: block">{{r.hedef}}</span><span class="sm2" style="display: block; font-weight: 400">Zorunlu KKD: {{r.kkTxt}}</span></td><td>{{r.risk}}</td><td>{{r.kisi}}</td>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="3"><td><button class="lt {{c.cls}}" type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}" disabled="{{c.dis}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{c.txt}}</button></td></sc-for>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></div></sc-if>
+
+<sc-if value="{{subTs}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Rapor ve test setleri">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Rapor ve test setleri</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newTs}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Test seti ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Sağlık Gözetimi › "Rapor / test iste" bu setlerden beslenir. Set yalnız istenecek rapor ve testlerin adını tutar; sonuç ayrıntısı sisteme girilmez (A-53, A-58).</p>
+<sc-if value="{{edTs}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Test seti formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Test seti adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}"></label>
+<label class="fl" style="flex: 2 1 360px">Rapor ve testler <span class="sm2">(virgülle ayırın, en çok 8)</span><input class="f" type="text" maxlength="200" value="{{ed.f.testler}}" onInput="{{fh.testler}}" placeholder="Örnek: Periyodik muayene raporu, Odyometri (işitme) testi"></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg> Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M18 6L6 18M6 6l12 12"/></svg> Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Test seti</th><th>Rapor ve testler</th><th>Talep</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{tsRows}}" as="r" hint-placeholder-count="4"><tr><td style="font-weight: 600">{{r.ad}}</td><td>{{r.testler}}</td><td>{{r.kul}} talep</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Düzenle</button> <button class="b bs bsm" type="button" onClick="{{r.tog}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg> {{r.togTxt}}</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></sc-if>
+<sc-if value="{{subUa}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Yasal süre uyarı kuralları">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Yasal süre uyarı kuralları</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newUa}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Uyarı kuralı ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Süre dolmadan kaç gün önce kime, hangi kanaldan uyarı gideceği. Eğitim ve muayene kuralındaki en erken gün, listelerde “Dolmak üzere” eşiğini belirler. Yasal zorunlu kurallar kapatılamaz ve silinemez. Birim yöneticisi sağlık uyarısında yalnız durum bilgisi alır.</p>
+<sc-if value="{{edUa}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Uyarı kuralı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 1 1 240px">Kural adı<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}" disabled="{{ed.lockAd}}"></label>
+<label class="fl" style="flex: 1 1 280px">Yasal süre / dayanak<input class="f" type="text" maxlength="100" value="{{ed.f.yasal}}" onInput="{{fh.yasal}}" placeholder="Örnek: olaydan itibaren 3 iş günü"></label>
+<label class="fl" style="flex: 0 1 200px">Uyarı günleri<input class="f" type="text" maxlength="30" value="{{ed.f.gun}}" onInput="{{fh.gun}}" placeholder="30, 7, 0"></label></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 10px"><div class="fl">Alıcılar<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{uaRoles}}" as="r" hint-placeholder-count="4"><button class="lt {{r.cls}}" type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{r.label}}</button></sc-for></div></div>
+<div class="fl">Kanal<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{uaChans}}" as="r" hint-placeholder-count="2"><button class="lt {{r.cls}}" type="button" aria-pressed="{{r.on}}" onClick="{{r.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{r.label}}</button></sc-for><span class="ch in" title="SMTP dış servis bağlantısı için ayrı onay bekleniyor (A-40)">E-posta · onay bekliyor</span></div></div></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 860px"><thead><tr><th>Kural</th><th>Yasal süre / dayanak</th><th>Uyarı günleri</th><th>Alıcı</th><th>Kanal</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{uaRows}}" as="r" hint-placeholder-count="4"><tr><td style="font-weight: 600">{{r.ad}} <sc-if value="{{r.zorunlu}}" hint-placeholder-val="{{ false }}"><span class="ch in">yasal zorunlu</span></sc-if></td><td>{{r.yasal}}</td><td>{{r.gun}} <sc-if value="{{r.ornek}}" hint-placeholder-val="{{ false }}"><span class="ch wn">örnek</span></sc-if></td><td>{{r.roller}}</td><td>{{r.kanal}}</td><td><span class="{{r.chip}}">{{r.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{r.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button></sc-if><sc-if value="{{r.canTog}}" hint-placeholder-val="{{ true }}"> <button class="b bs bsm" type="button" onClick="{{r.tog}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>{{r.togTxt}}</button> <button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></sc-if>
+
+<sc-if value="{{subPr}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Yıllık program">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">2026 yıllık eğitim programı</h2><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newPr}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Program satırı ekle</button></sc-if></div>
+<p style="margin: 0 0 12px; font-size: 13px; color: #44546a; line-height: 1.5">Program penceresi ve takvim bu satırlardan beslenir. Eğitim türü bağlanırsa başlık ve hedef kitle türden önerilir.</p>
+<sc-if value="{{edPr}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Program satırı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 0 1 160px">Ay<select class="f" value="{{ed.f.ay}}" onChange="{{fh.ay}}"><sc-for list="{{ayOpts}}" as="o" hint-placeholder-count="12"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 240px">Eğitim türü<select class="f" value="{{ed.f.egt}}" onChange="{{fh.egt}}"><sc-for list="{{prTypeOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+<label class="fl" style="flex: 1 1 240px">Başlık<input class="f" type="text" maxlength="60" value="{{ed.f.ad}}" onInput="{{fh.ad}}"></label>
+<label class="fl" style="flex: 1 1 280px">Hedef kitle<input class="f" type="text" maxlength="80" value="{{ed.f.hedef}}" onInput="{{fh.hedef}}"></label>
+<label class="fl" style="flex: 0 1 130px">Kişi<input class="f" type="number" min="0" max="9999" value="{{ed.f.kisi}}" onInput="{{fh.kisi}}"></label>
+<label class="fl" style="flex: 0 1 170px">Durum<select class="f" value="{{ed.f.dur}}" onChange="{{fh.dur}}"><option value="Planlandı">Planlandı</option><option value="Sürüyor">Sürüyor</option><option value="Tamamlandı">Tamamlandı</option><option value="İptal">İptal</option></select></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #a12a2a; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 720px"><thead><tr><th>Ay</th><th>Eğitim</th><th>Hedef kitle</th><th>Kişi</th><th>Durum</th><th></th></tr></thead><tbody>
+<sc-for list="{{prRows2}}" as="p" hint-placeholder-count="5"><tr><td><span class="ch in">{{p.ay}}</span></td><td style="font-weight: 600">{{p.ad}}</td><td>{{p.hedef}}</td><td>{{p.kisi}}</td><td><span class="{{p.chip}}">{{p.durum}}</span></td>
+<td style="text-align: right; white-space: nowrap"><sc-if value="{{p.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{p.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button> <button class="b bx bsm" type="button" onClick="{{p.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if></td></tr></sc-for></tbody></table></div></section></sc-if>
+</div></sc-if>
+
+<sc-if value="{{logOn}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 14px 18px; margin-top: 16px" aria-label="Son değişiklikler"><h2 style="margin: 0 0 8px; font-size: 15px; font-weight: 600">Son değişiklikler</h2>
+<div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{logRows}}" as="l" hint-placeholder-count="4"><div class="rp" style="align-items: flex-start"><span class="ch in" style="flex: none">{{l.tarih}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{l.islem}}</b><span class="sm2">{{l.kisi}}</span></span></div></sc-for></div>
+<sc-if value="{{logEmpty}}" hint-placeholder-val="{{ false }}"><div class="sm2" style="padding: 4px 0">Henüz değişiklik yok.</div></sc-if></section></sc-if>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="tt" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12l5 5 9-10"/></svg><span>{{toast}}</span></div></sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+const D = {"PE":[["Akari Nomura","Yardım Hizmetleri Yöneticisi","Ankara Şube",0,0,0],["Akari Otsuka","Lojistik ve Dağıtım Yöneticisi","Ankara Şube",1,1,1],["Aoi Morita","Bağışçı İlişkileri Yöneticisi","Ankara Şube",0,0,0],["Ren Ishikawa","İnsan Kaynakları ve İdari İşler Yöneticisi","Ankara Şube",0,0,0],["Yuka Matsumoto","Muhasebe ve Finans Yöneticisi","Ankara Şube",0,0,0],["Rin Takada","Uluslararası İlişkiler Yöneticisi","Ankara Şube",0,0,0],["Tsubasa Ishikawa","Ulus İrtibat Yöneticisi","Ankara Şube",1,1,1],["Haruto Fujimoto","Yetim Birimi Yöneticisi","Ankara Şube",0,0,0],["Hikari Matsumoto","Yetim Birimi Yöneticisi","Genel Merkez",0,0,0],["Rin Inoue","Yetim İlişkileri Uzmanı","Genel Merkez",0,0,0],["Akari Ishii","Yetim İlişkileri Uzman Yardımcısı","Genel Merkez",0,0,0],["Mei Ota","İnsan Kaynakları ve İdari İşler Müdürü","Genel Merkez",0,0,0],["Sakura Ota","İnsan Kaynakları Yöneticisi","Genel Merkez",0,0,0],["Makoto Harada","İdari İşler Yöneticisi","Genel Merkez",0,0,0],["Koharu Suzuki","İdari İşler Kıdemli Uzmanı","Genel Merkez",0,0,0],["Yoko Nomura","Satın Alma Yöneticisi","Genel Merkez",0,0,0],["Rin Kobayashi","Satın Alma Uzmanı","Genel Merkez",0,0,0],["Hiroshi Imai","Satın Alma Uzman Yardımcısı","Genel Merkez",0,0,0],["Shota Saito","Kalite Yönetim Sistemi Uzmanı","Genel Merkez",0,0,0],["Nozomi Ikeda","Kalite Yönetim Sistemi Uzman Yardımcısı","Genel Merkez",0,0,0],["Tsubasa Takeda","Halkla İlişkiler Uzman Yardımcısı","Genel Merkez",0,0,0],["Akira Abe","Destek Hizmetleri Personeli","Genel Merkez",0,1,1],["Hayato Ishii","Mali İşler ve Finans Müdürü","Genel Merkez",0,0,0],["Asuka Murata","Muhasebe ve Finans Yöneticisi","Genel Merkez",0,0,0],["Emi Kimura","Muhasebe Uzmanı","Genel Merkez",0,0,0],["Minato Matsuo","Muhasebe Uzman Yardımcısı","Genel Merkez",0,0,0],["Asuka Yamazaki","Muhasebe ve Finans Uzmanı","Genel Merkez",0,0,0],["Minato Maruyama","Muhasebe ve Finans Uzman Yardımcısı","Genel Merkez",0,0,0],["Ayaka Takeuchi","Bağışçı İlişkileri Müdürü","Genel Merkez",0,0,0],["Hiroshi Yokoyama","Bağışçı İlişkileri Yöneticisi","Genel Merkez",0,0,0],["Yuka Masuda","Bağışçı İlişkileri Uzmanı","Genel Merkez",0,0,0],["Naoki Watanabe","Bağışçı İlişkileri Uzman Yardımcısı","Genel Merkez",0,0,0],["Naoki Fujimoto","Ayni Bağış Yöneticisi","Genel Merkez",0,0,0],["Asahi Kinoshita","Bağış Kayıt ve İletişim Uzmanı","Genel Merkez",0,0,0],["Hinata Suzuki","Bağış Kayıt ve İletişim Uzman Yardımcısı","Genel Merkez",0,0,0],["Kenta Sugiyama","Kurumsal İletişim Müdürü","Genel Merkez",0,0,0],["Ayaka Matsui","Kurumsal İletişim Uzmanı","Genel Merkez",0,0,0],["Aoi Kato","Kurumsal İletişim Uzman Yardımcısı","Genel Merkez",0,0,0],["Kaito Otsuka","Sosyal Medya Kıdemli Uzmanı","Genel Merkez",0,0,0],["Riku Ishikawa","Sosyal Medya Uzmanı","Genel Merkez",0,0,0],["Shota Hara","Sosyal Medya Uzman Yardımcısı","Genel Merkez",0,0,0],["Aya Shimizu","Grafik Tasarım Uzmanı","Genel Merkez",0,0,0],["Riko Sakai","Grafik Uzman Yardımcısı","Genel Merkez",0,0,0],["Tomoko Nakayama","Dijital Medya ve Analiz Uzmanı","Genel Merkez",0,0,0],["Takeshi Yamazaki","Kamera Kurgu Uzmanı","Genel Merkez",0,0,0],["Kanon Yamamoto","Halkla İlişkiler Uzmanı","Genel Merkez",0,0,0],["Chihiro Kikuchi","Proje ve Etkinlikler Müdürü","Genel Merkez",0,0,0],["Itsuki Noguchi","Proje ve Etkinlikler Uzmanı","Genel Merkez",0,0,0],["Sora Inoue","Proje ve Etkinlikler Uzman Yardımcısı","Genel Merkez",0,0,0],["Keiko Suzuki","Proje ve Etkinlikler Personeli","Genel Merkez",0,0,0],["Ryota Ishida","Gönüllü İlişkileri Yöneticisi","Genel Merkez",0,0,0],["Erika Okamoto","Kurumsal Bağışçı İletişim Müdürü","Genel Merkez",0,0,0],["Mai Sakamoto","Yardım Hizmetleri Müdürü","Genel Merkez",0,0,0],["Mio Taniguchi","Yardım Hizmetleri Yöneticisi","Genel Merkez",0,0,0],["Tomoko Hashimoto","Yardım Hizmetleri Uzmanı","Genel Merkez",0,0,0],["Kosuke Nakayama","Yardım Hizmetleri Uzman Yardımcısı","Genel Merkez",0,0,0],["Akira Tanaka","Sosyal Hizmet Uzmanı","Genel Merkez",0,0,0],["Kanon Okamoto","Sosyal İnceleme Uzmanı","Genel Merkez",0,0,0],["Ema Takeuchi","Sosyal Yardım Kayıt Uzmanı","Genel Merkez",0,0,0],["Kanon Shibata","Çağrı Merkezi Personeli","Genel Merkez",0,0,0],["Ema Maruyama","Lojistik ve Dağıtım Müdürü","Genel Merkez",1,1,1],["Minato Fujii","Lojistik ve Dağıtım Yöneticisi","Genel Merkez",1,1,1],["Ema Hara","Lojistik ve Dağıtım Uzmanı","Genel Merkez",1,1,1],["Saki Ogawa","Lojistik ve Dağıtım Uzman Yardımcısı","Genel Merkez",1,1,1],["Ren Arai","Lojistik ve Dağıtım Personeli","Genel Merkez",1,1,1],["Daiki Ishida","Ulus İrtibat Yöneticisi","Genel Merkez",1,1,1],["Noriko Suzuki","Mağaza Sorumlusu","Genel Merkez",0,0,1],["Yuki Sakai","Uluslararası Faaliyetler / İlişkiler Müdürü","Genel Merkez",0,0,0],["Hinata Yamada","Uluslararası İlişkiler Yöneticisi","Genel Merkez",0,0,0],["Mei Ikeda","Uluslararası İlişkiler Uzmanı","Genel Merkez",0,0,0],["Haruka Kobayashi","Uluslararası İlişkiler Personeli","Genel Merkez",0,0,0],["Erika Sato","Uluslararası İlişkiler Operasyon Yöneticisi","Genel Merkez",0,0,0],["Daiki Wada","Uluslararası Faaliyetler Kıdemli Uzmanı","Genel Merkez",0,0,0],["Yuna Ando","Uluslararası Faaliyetler Uzmanı","Genel Merkez",0,0,0],["Akari Ota","Uluslararası Faaliyetler Uzman Yardımcısı","Genel Merkez",0,0,0],["Haruka Ono","Uluslararası Faaliyetler Personeli","Genel Merkez",0,0,0],["Ema Yamaguchi","Temsilci · Akdeniz (Antalya)","Akdeniz",0,1,0],["Yuki Sakurai","Temsilci · Doğu Anadolu (Erzurum)","Doğu Anadolu",0,1,0],["Koharu Uchida","Temsilci · Ege (İzmir)","Ege",0,1,0],["Yuka Takada","Temsilci · Güneydoğu Anadolu (Gaziantep)","Güneydoğu Anadolu",0,1,0],["Naoki Wada","Temsilci · Kastamonu (Kastamonu)","Kastamonu",0,1,0],["Hina Takagi","Temsilci · Kocaeli (Kocaeli)","Kocaeli",0,1,0],["Tomoko Kimura","İnsan Kaynakları Uzmanı","Akdeniz",0,0,0],["Mai Fukuda","İdari İşler Uzmanı","Akdeniz",0,0,0],["Sayaka Chiba","Muhasebe ve Finans Uzmanı","Akdeniz",0,0,0],["Mitsuki Murata","Bağışçı İlişkileri Uzmanı","Akdeniz",0,0,0],["Chihiro Aoki","Yetim İlişkileri Uzmanı","Akdeniz",0,0,0],["Akira Okada","Kurumsal İletişim Uzmanı","Akdeniz",0,0,0],["Emi Nakagawa","Proje ve Etkinlikler Uzmanı","Akdeniz",0,0,0],["Tatsuya Kawabata","Yardım Hizmetleri Uzmanı","Akdeniz",0,0,0],["Erika Hara","Lojistik ve Dağıtım Uzmanı","Akdeniz",1,1,1],["Kanon Morita","Lojistik ve Dağıtım Personeli","Akdeniz",1,1,1],["Yuto Matsuda","İnsan Kaynakları Uzmanı","Doğu Anadolu",0,0,0],["Yoko Kinoshita","İdari İşler Uzmanı","Doğu Anadolu",0,0,0],["Shun Kato","Muhasebe ve Finans Uzmanı","Doğu Anadolu",0,0,0],["Riku Sakamoto","Bağışçı İlişkileri Uzmanı","Doğu Anadolu",0,0,0],["Asuka Goto","Yetim İlişkileri Uzmanı","Doğu Anadolu",0,0,0],["Erika Fukuda","Kurumsal İletişim Uzmanı","Doğu Anadolu",0,0,0],["Riku Watanabe","Proje ve Etkinlikler Uzmanı","Doğu Anadolu",0,0,0],["Haruka Sato","Yardım Hizmetleri Uzmanı","Doğu Anadolu",0,0,0],["Kumiko Taniguchi","Lojistik ve Dağıtım Uzmanı","Doğu Anadolu",1,1,1],["Riku Nomura","Lojistik ve Dağıtım Personeli","Doğu Anadolu",1,1,1],["Kana Sakai","İnsan Kaynakları Uzmanı","Ege",0,0,0],["Saki Nakano","İdari İşler Uzmanı","Ege",0,0,0],["Kosuke Suzuki","Muhasebe ve Finans Uzmanı","Ege",0,0,0],["Takumi Maruyama","Bağışçı İlişkileri Uzmanı","Ege",0,0,0],["Daiki Mori","Yetim İlişkileri Uzmanı","Ege",0,0,0],["Shun Noguchi","Kurumsal İletişim Uzmanı","Ege",0,0,0],["Kaito Ikeda","Proje ve Etkinlikler Uzmanı","Ege",0,0,0],["Haruka Ota","Yardım Hizmetleri Uzmanı","Ege",0,0,0],["Kaito Murata","Lojistik ve Dağıtım Uzmanı","Ege",1,1,1],["Akira Nakano","Lojistik ve Dağıtım Personeli","Ege",1,1,1],["Tsubasa Ota","İnsan Kaynakları Uzmanı","Güneydoğu Anadolu",0,0,0],["Chihiro Yokoyama","İdari İşler Uzmanı","Güneydoğu Anadolu",0,0,0],["Natsuki Masuda","Muhasebe ve Finans Uzmanı","Güneydoğu Anadolu",0,0,0],["Ayaka Ono","Bağışçı İlişkileri Uzmanı","Güneydoğu Anadolu",0,0,0],["Sakura Goto","Yetim İlişkileri Uzmanı","Güneydoğu Anadolu",0,0,0],["Ryota Sakamoto","Kurumsal İletişim Uzmanı","Güneydoğu Anadolu",0,0,0],["Mitsuki Takahashi","Proje ve Etkinlikler Uzmanı","Güneydoğu Anadolu",0,0,0],["Natsuki Kinoshita","Yardım Hizmetleri Uzmanı","Güneydoğu Anadolu",0,0,0],["Koharu Takeuchi","Lojistik ve Dağıtım Uzmanı","Güneydoğu Anadolu",1,1,1],["Haruto Nomura","Lojistik ve Dağıtım Personeli","Güneydoğu Anadolu",1,1,1],["Hikari Shibata","İnsan Kaynakları Uzmanı","Kastamonu",0,0,0],["Hinata Kaneko","İdari İşler Uzmanı","Kastamonu",0,0,0],["Hiroshi Ando","Muhasebe ve Finans Uzmanı","Kastamonu",0,0,0],["Kosuke Matsuda","Bağışçı İlişkileri Uzmanı","Kastamonu",0,0,0],["Takumi Okamoto","Yetim İlişkileri Uzmanı","Kastamonu",0,0,0],["Erika Takagi","Kurumsal İletişim Uzmanı","Kastamonu",0,0,0],["Yuka Ogawa","Proje ve Etkinlikler Uzmanı","Kastamonu",0,0,0],["Ayaka Sasaki","Yardım Hizmetleri Uzmanı","Kastamonu",0,0,0],["Itsuki Abe","Lojistik ve Dağıtım Uzmanı","Kastamonu",1,1,1],["Shun Kikuchi","Lojistik ve Dağıtım Personeli","Kastamonu",1,1,1],["Itsuki Ishii","İnsan Kaynakları Uzmanı","Kocaeli",0,0,0],["Nanami Masuda","İdari İşler Uzmanı","Kocaeli",0,0,0],["Rin Okamoto","Muhasebe ve Finans Uzmanı","Kocaeli",0,0,0],["Naomi Goto","Bağışçı İlişkileri Uzmanı","Kocaeli",0,0,0],["Aya Kobayashi","Yetim İlişkileri Uzmanı","Kocaeli",0,0,0],["Emi Kikuchi","Kurumsal İletişim Uzmanı","Kocaeli",0,0,0],["Hayato Ando","Proje ve Etkinlikler Uzmanı","Kocaeli",0,0,0],["Tsubasa Takahashi","Yardım Hizmetleri Uzmanı","Kocaeli",0,0,0],["Makoto Aoki","Lojistik ve Dağıtım Uzmanı","Kocaeli",1,1,1],["Daiki Kudo","Lojistik ve Dağıtım Personeli","Kocaeli",1,1,1]],"LOCS":["Genel Merkez","Ankara Şube","Akdeniz","Doğu Anadolu","Ege","Güneydoğu Anadolu","Kastamonu","Kocaeli"]};
+/* Ortak personel kaynağı: Personel Listesi'nde eklenen ve değiştirilen kişiler (aynı tarayıcı). */
+const poOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || bos; } catch (e) { return bos; } };
+const poKisi = (p, org, x) => ({ ad: org[0], unvan: p.unvan, birim: p.birim, alt: p.alt, lok: p.lok, sehir: p.sehir, fonk: (p.fonk || [])[0] || '', sicil: p.sicil || '', giris: p.g || null, durum: p.durum, cins: p.cins, org, eposta: (x || {}).eposta || '', tel: (x || {}).tel || '' });
+/* yeni eklenenler */
+/* Boş kadrolara eklenen demo personel; bütün ekranlar buradan okur. */
+const DEMOP = [{"ad":"Sakura Ohno","unvan":"Genel Başkan","birim":"Yönetim Kurulu","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1149","giris":[2012,3,5],"durum":0,"cins":"Kadın","org":["Sakura Ohno","Genel Başkan","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kazuki Kubo","unvan":"Şube Başkanı","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1150","giris":[2015,6,1],"durum":0,"cins":"Erkek","org":["Kazuki Kubo","Şube Başkanı","Ankara Şube","sbk",""],"eposta":"","tel":"","demo":true},{"ad":"Mio Kato","unvan":"Şube Müdürü","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1151","giris":[2016,2,15],"durum":0,"cins":"Kadın","org":["Mio Kato","Şube Müdürü","Ankara Şube","sb",""],"eposta":"","tel":"","demo":true},{"ad":"Ryo Hasegawa","unvan":"Genel Müdür","birim":"Genel Müdürlük","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1152","giris":[2013,1,7],"durum":0,"cins":"Erkek","org":["Ryo Hasegawa","Genel Müdür","Genel Merkez","gm",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Murata","unvan":"Kaynak Geliştirme Kıdemli Uzmanı","birim":"Kaynak Geliştirme ve İletişim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Bağışçı İlişkileri","sicil":"P-1153","giris":[2017,9,11],"durum":0,"cins":"Kadın","org":["Megumi Murata","Kaynak Geliştirme Kıdemli Uzmanı","Genel Merkez","d_kg",""],"eposta":"","tel":"","demo":true},{"ad":"Kosuke Nomura","unvan":"Uluslararası İlişkiler Direktörü","birim":"Uluslararası İlişkiler","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Uluslararası Faaliyetler","sicil":"P-1154","giris":[2014,10,20],"durum":0,"cins":"Erkek","org":["Kosuke Nomura","Uluslararası İlişkiler Direktörü","Genel Merkez","d_ul",""],"eposta":"","tel":"","demo":true},{"ad":"Noriko Ueno","unvan":"Rehberlik ve Denetim Koordinatörü","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1155","giris":[2016,5,9],"durum":0,"cins":"Kadın","org":["Noriko Ueno","Rehberlik ve Denetim Koordinatörü","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Uchida","unvan":"İç Denetçi","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1156","giris":[2019,4,1],"durum":0,"cins":"Kadın","org":["Megumi Uchida","İç Denetçi","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kaori Hayashi","unvan":"Muhasebe ve Finans Uzmanı","birim":"Mali İşler ve Finans","alt":"Muhasebe","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Mali İşler ve Finans","sicil":"P-1157","giris":[2026,9,21],"durum":0,"cins":"Kadın","org":["Kaori Hayashi","Muhasebe ve Finans Uzmanı","Genel Merkez","mali","Mali İşler ve Finans"],"eposta":"","tel":"","demo":true},{"ad":"Tatsuya Endo","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Güneydoğu Anadolu Temsilciliği","sehir":"Gaziantep","fonk":"Bağışçı İlişkileri","sicil":"P-1158","giris":[2026,11,16],"durum":1,"cins":"Erkek","org":["Tatsuya Endo","Bağışçı İlişkileri Uzmanı","Güneydoğu Anadolu Temsilciliği","t3:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Satoshi Kuroda","unvan":"İdari İşler Uzmanı","birim":"İdari İşler","alt":"Temsilcilik alt birimi","lok":"Kastamonu Temsilciliği","sehir":"Kastamonu","fonk":"İdari İşler","sicil":"P-1159","giris":[2026,9,22],"durum":0,"cins":"Erkek","org":["Satoshi Kuroda","İdari İşler Uzmanı","Kastamonu Temsilciliği","t4:İdari İşler","İdari İşler"],"eposta":"","tel":"","demo":true},{"ad":"Chika Nishimura","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Bağışçı İlişkileri","sicil":"P-1160","giris":[2026,9,1],"durum":0,"cins":"Kadın","org":["Chika Nishimura","Bağışçı İlişkileri Uzmanı","Kocaeli Temsilciliği","t5:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Daichi Hirose","unvan":"Yardım Hizmetleri Uzmanı","birim":"Yardım Hizmetleri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Yardım Hizmetleri","sicil":"P-1161","giris":[2026,12,1],"durum":1,"cins":"Erkek","org":["Daichi Hirose","Yardım Hizmetleri Uzmanı","Kocaeli Temsilciliği","t5:Yardım Hizmetleri","Yardım Hizmetleri"],"eposta":"","tel":"","demo":true}];
+const poYeni = () => DEMOP.concat(poYeniK());
+const poYeniK = () => { const l = poOku('aidexa-prototip-personel-v1', []); return Array.isArray(l) ? l.filter((r) => r && r.p && r.org).map((r) => poKisi(r.p, r.org, r.x)) : []; };
+/* mevcut kişilerde görev/birim/iletişim değişikliği */
+const poDegisen = () => { const d = poOku('aidexa-prototip-personel-ek-v1', {}); return Object.keys(d).map((n) => d[n]).filter((o) => o && o.p && o.org).map((o) => poKisi(o.p, o.org, o.x)); };
+/* Organizasyon kaydı: Organizasyon Tanımları'nda eklenen, değişen ve kapatılan lokasyon, birim, unvan ve kadro (aynı tarayıcı). */
+const OOKEY = 'aidexa-prototip-organizasyon-v1';
+const ooOku = () => { try { const d = JSON.parse(window.localStorage.getItem(OOKEY) || 'null'); return d && d.v === 1 && Array.isArray(d.units) && Array.isArray(d.kadro) && Array.isArray(d.titles) && Array.isArray(d.locs) ? d : null; } catch (e) { return null; } };
+/* birleştirilen unvanın yerine geçen unvan */
+const ooHedef = (titles, t) => { let x = titles.find((o) => o.id === t), n = 0; while (x && x.into && n++ < 20) { const k = x.into; x = titles.find((o) => o.id === k); } return x ? x.id : t; };
+/* KD = {locs, units, titles, kadro}: kaydı yerinde uygular. Kayıtta bulunmayan taban kişiler eski kadrosuna döner. */
+const ooUygula = (KD) => {
+  const d = ooOku(); if (!d) return KD;
+  const taban = KD.kadro; ['locs', 'units', 'titles', 'types'].forEach((k) => { if (d[k]) KD[k] = d[k].map((o) => Object.assign({}, o)); });
+  KD.kadro = d.kadro.map((r) => ({ u: r.u, t: r.t, n: r.n, f: (r.f || []).slice() }));
+  const var_ = {}; KD.kadro.forEach((r) => r.f.forEach((n) => { var_[n] = 1; }));
+  taban.forEach((r) => r.f.forEach((n) => { if (var_[n] || !KD.units.some((u) => u.k === r.u)) return; const t = ooHedef(KD.titles, r.t); let k = KD.kadro.find((x) => x.u === r.u && x.t === t); if (!k) { k = { u: r.u, t, n: 0, f: [] }; KD.kadro.push(k); } k.f.push(n); k.n = Math.max(k.n, k.f.length); }));
+  return KD;
+};
+/* Personel Listesi'nde eklenen ve taşınan kişilerin ham kaydı: {ad, u, t, p, org, yeni} */
+const ooKisiler = () => {
+  const al = (k, bos) => { try { return JSON.parse(window.localStorage.getItem(k) || 'null') || bos; } catch (e) { return bos; } };
+  const y = al('aidexa-prototip-personel-v1', []), d = al('aidexa-prototip-personel-ek-v1', {});
+  return Object.keys(d).map((k) => d[k]).filter((o) => o && o.p && o.org && o.unit).map((o) => ({ ad: o.org[0], u: o.unit, t: o.row, p: o.p, org: o.org, yeni: false })).concat((Array.isArray(y) ? y : []).filter((o) => o && o.p && o.org && o.unit).map((o) => ({ ad: o.org[0], u: o.unit, t: o.row, p: o.p, org: o.org, yeni: true })));
+};
+/* Bu kişileri kadro satırlarına yerleştirir (Personel Listesi bunu kendi içinde zaten yapıyor). */
+const ooYerlestir = (KD) => {
+  ooKisiler().forEach((o) => {
+    if (!KD.units.some((u) => u.k === o.u)) return; const t = ooHedef(KD.titles, o.t), eski = KD.kadro.find((r) => r.f.indexOf(o.ad) >= 0);
+    if (eski && eski.u === o.u && eski.t === t) return; if (eski) eski.f = eski.f.filter((n) => n !== o.ad);
+    let k = KD.kadro.find((r) => r.u === o.u && r.t === t); if (!k) { k = { u: o.u, t, n: 0, f: [] }; KD.kadro.push(k); } k.f = k.f.concat([o.ad]); k.n = Math.max(k.n, k.f.length);
+  });
+  return KD;
+};
+/* Ad değişikliği: tabandaki unvan / lokasyon adı -> güncel ad. Sabit listesi olan her ekran kullanabilir. */
+const ooUnvan = (ad) => { const d = ooOku(); if (!d || !d.esk) return ad; const id = d.esk.unvan[ad]; const t = id && d.titles.find((x) => x.id === ooHedef(d.titles, id)); return t ? t.ad : ad; };
+const ooLok = (ad) => { const d = ooOku(); if (!d || !d.esk) return ad; const id = d.esk.lok[ad]; const l = id && d.locs.find((x) => x.id === id); return l ? l.ad : ad; };
+/* Kısa kişi listesi (ilk alan ad) olan ekranlar: değişeni işler, yeniyi ekler. satir(o, eski) yeni satırı verir. */
+const RKAYR = ["Asuka Yamazaki", "Ayaka Ono", "Hinata Kaneko", "Naomi Goto", "Tsubasa Takahashi"];
+const rkIsle = (L, satir) => { poDegisen().forEach((o) => { const i = L.findIndex((p) => p[0] === o.ad); if (i >= 0) L[i] = satir(o, L[i]); }); poYeni().forEach((o) => { if (!L.some((p) => p[0] === o.ad)) L.push(satir(o, null)); }); return L; };
+/* Ekran kaydı: seçilen durum alanları bu tarayıcıda saklanır; ekran değişince kaybolmaz. */
+const kkKur = (c, key, alan, sayac) => {
+  const sy = sayac || [], al = (s) => { const o = {}; alan.forEach((k) => { o[k] = s[k] === undefined ? null : s[k]; }); return JSON.stringify(o); };
+  const say = () => { const o = {}; sy.forEach((k) => { o[k] = c[k]; }); return o; };
+  c._kk = { key, al, say, ilk: al(c.state), ilkSay: say(), son: '' }; let d = null; try { d = JSON.parse(window.localStorage.getItem(key) || 'null'); } catch (e) { d = null; }
+  if (d && typeof d === 'object') { alan.forEach((k) => { if (d[k] !== undefined && d[k] !== null) c.state[k] = d[k]; }); sy.forEach((k) => { if (d._say && typeof d._say[k] === 'number') c[k] = d._say[k]; }); } c._kk.son = al(c.state);
+};
+const kkSakla = (c) => { const k = c._kk, j = k.al(c.state); if (j === k.son) return; k.son = j; try { if (j === k.ilk) window.localStorage.removeItem(k.key); else window.localStorage.setItem(k.key, JSON.stringify(Object.assign(JSON.parse(j), { _say: k.say() }))); } catch (e) { /* tarayıcı kayda izin vermiyor */ } };
+const kkVar = (c) => c._kk.al(c.state) !== c._kk.ilk;
+const kkTemizle = (c) => { Object.assign(c, c._kk.ilkSay); c.setState(Object.assign(JSON.parse(c._kk.ilk), { kkSor: false })); };
+const DAY = 86400000, TODAY = Date.UTC(2026, 11, 16);
+const ini = (n) => { const t = n.split(' '); return (t[0][0] + t[t.length - 1][0]).toUpperCase(); };
+const pad = (n) => (n < 10 ? '0' + n : '' + n);
+const fmt = (k) => { const d = new Date(TODAY + k * DAY); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); };
+const fromIso = (iso) => { const a = String(iso).split('-').map(Number); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - TODAY) / DAY); };
+const toIso = (k) => { const d = new Date(TODAY + k * DAY); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+const addM = (k, m) => { const d = new Date(TODAY + k * DAY); const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, 1)); const dim = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); return Math.round((Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), Math.min(d.getUTCDate(), dim)) - TODAY) / DAY); };
+const perTxt = (m) => (m % 12 === 0 ? (m / 12) + ' yıl' : m + ' ay');
+const isWd = (k) => { const g = new Date(TODAY + k * DAY).getUTCDay(); return g !== 0 && g !== 6; };
+const bizAdd = (k, n) => { let c = 0, x = k; while (c < n) { x++; if (isWd(x)) c++; } return x; };
+const trim = (x) => String(x == null ? '' : x).trim();
+const PAT = [820, 365, 1210, 95, 22, 640, 410, 1500, 180, 300, 950, 730, 260, 1100, 48, 560, 390, 880, 150, 1320, 64, 700, 225, 505, 12, 330, 1040, 470, -14, 610, 980, 135, 27, 790, -32, 545, 415, 1250, 8, 340];
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const HK = [['all', 'Tüm personel'], ['loj', 'Lojistik ve Dağıtım (saha)'], ['arac', 'Araç kullananlar'], ['tasima', 'Elle taşıma yapanlar']];
+const hkOk = (k, p) => !p[6] && (k === 'all' || (k === 'loj' && !!p[3]) || (k === 'arac' && !!p[4]) || (k === 'tasima' && !!p[5]));
+const hkLabel = (k) => (HK.find((x) => x[0] === k) || [0, k])[1];
+const ROLES = [['isg', 'İSG Sorumlusu'], ['ik', 'İK'], ['by', 'Birim Yöneticisi'], ['sy', 'Sistem Yöneticisi']];
+const ROLE_NOTE = {
+  isg: 'İSG Sorumlusu: tanımları ve kayıt formlarını kullanır; ekleme, düzenleme ve silme yapar. Ekranda “Kullanan” rolü budur.',
+  ik: 'İK: tüm İSG ekranlarını ve tanımları görür, değişiklik yapamaz (salt okunur).',
+  by: 'Birim Yöneticisi: eğitim, KKD ve olay durumlarını görür; sağlık gözetiminde yalnız durum rengini görür; tanımlar kapalıdır.',
+  sy: 'Sistem Yöneticisi: sağlık gözetimi kaydını görmez; diğer ekranları ve tanımları salt okunur görür.'
+};
+const UN = ['Yardım Hizmetleri', 'Lojistik ve Dağıtım', 'Bağışçı İlişkileri', 'İnsan Kaynakları', 'Mali İşler ve Finans', 'Uluslararası İlişkiler', 'Ulus İrtibat', 'Yetim Birimi', 'İdari İşler', 'Kurumsal İletişim', 'Proje ve Etkinlikler', 'Kurumsal Bağışçı İletişim', 'Esenler Giyim Mağazası', 'Temsilcilikler', 'Arama Kurtarma', 'Kurumsal Gelişim', 'Bilgi Teknolojileri'];
+const BRI = [0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 2, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 10, 10, 10, 10, 10, 11, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 12, 5, 5, 5, 5, 5, 5, 5, 5, 5, 13, 13, 13, 13, 13, 13, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1, 3, 8, 4, 2, 7, 9, 10, 0, 1, 1];
+/* Personel Listesi ile eşitleme: eksik 6 kişi, ayrılanlar ([6]) ve bu tarayıcıda eklenen / değişen kişiler ([7] = kaydı henüz yok) */
+[["Yamato Ito", "Arama Kurtarma Müdürü", 14], ["Nanami Fujita", "Arama Kurtarma Uzmanı", 14], ["Yui Kudo", "Kurumsal Gelişim Müdürü", 15], ["Takumi Hirano", "Kurumsal Gelişim Uzmanı", 15], ["Sota Hayashi", "Bilgi Teknolojileri Müdürü", 16], ["Misaki Sugawara", "Bilgi Teknolojileri Uzmanı", 16]].forEach((x) => { D.PE.push([x[0], x[1], 'Genel Merkez', 0, 0, 0]); BRI.push(x[2]); });
+D.PE.forEach((p) => { p[1] = ooUnvan(p[1]); if (RKAYR.indexOf(p[0]) >= 0) p[6] = 1; });
+rkIsle(D.PE, (o, e) => { const l = String(o.lok).replace(' Temsilciliği', ''), loj = o.birim === 'Lojistik ve Dağıtım' ? 1 : 0; if (UN.indexOf(o.birim) < 0) UN.push(o.birim); if (D.LOCS.indexOf(l) < 0) D.LOCS.push(l); const r = [o.ad, o.unvan, l, loj, e ? e[4] : 0, e ? e[5] : loj]; r[6] = o.durum === 2 ? 1 : 0; r[7] = e ? e[7] : 1; const i = D.PE.findIndex((p) => p[0] === o.ad); BRI[i < 0 ? D.PE.length : i] = UN.indexOf(o.birim); return r; });
+
+const TT0 = [
+  { id: 't0', ad: 'Temel İSG', per: 'sinif', ay: 0, zor: true, hedef: 'all', aktif: true, seed: true, kilit: true },
+  { id: 't1', ad: 'Acil durum', per: 'sabit', ay: 12, zor: true, hedef: 'all', aktif: true, seed: true, ornek: true },
+  { id: 't2', ad: 'Güvenli sürüş', per: 'sabit', ay: 36, zor: true, hedef: 'arac', aktif: true, seed: true, ornek: true },
+  { id: 't3', ad: 'Elle taşıma', per: 'sabit', ay: 12, zor: true, hedef: 'tasima', aktif: true, seed: true, ornek: true }
+];
+const MT0 = [
+  { id: 'm1', ad: 'Periyodik muayene', kay: 'sinif', ay: 0, ozel6: true, aktif: true, seed: true, kilit: true },
+  { id: 'm2', ad: 'İşe giriş muayenesi', kay: 'tek', ay: 0, ozel6: false, aktif: true },
+  { id: 'm3', ad: 'İşe dönüş muayenesi', kay: 'tek', ay: 0, ozel6: false, aktif: true }
+];
+const KKAT = ['Baş koruma', 'Ayak koruma', 'El koruma', 'Görünürlük', 'Kulak koruma', 'Göz ve yüz koruma', 'Solunum koruma', 'Düşmeye karşı koruma', 'Vücut koruma', 'Diğer'];
+const KK0 = [{ id: 'k0', ad: 'Baret', ay: 60, kat: 'Baş koruma', std: 'EN 397', aktif: true, oran: 0.9 }, { id: 'k1', ad: 'İş ayakkabısı', ay: 12, kat: 'Ayak koruma', std: 'EN ISO 20345', aktif: true, oran: 0.85 }, { id: 'k2', ad: 'Kulaklık', ay: 24, kat: 'Kulak koruma', std: 'EN 352', aktif: true, oran: 0.55 },
+  { id: 'k3', ad: 'Reflektif yelek', ay: 12, kat: 'Görünürlük', std: 'EN ISO 20471', aktif: true, oran: 0.7 }, { id: 'k4', ad: 'İş eldiveni', ay: 3, kat: 'El koruma', std: 'EN 388', aktif: true, oran: 0.6 }];
+const GR0 = [{ id: 'g1', ad: 'Lojistik ve Dağıtım sahası', risk: 'Düşen cisim, forklift trafiği, gürültü, kayma', hedef: 'loj', items: ['k0', 'k1', 'k3', 'k4', 'k2'], per: {} }];
+const TS0 = [{ id: 'ts1', ad: 'Periyodik muayene seti', testler: ['Periyodik muayene raporu'], aktif: true }, { id: 'ts2', ad: 'Lojistik saha seti', testler: ['Periyodik muayene raporu', 'Odyometri (işitme) testi', 'Solunum fonksiyon testi'], aktif: true }, { id: 'ts3', ad: 'Sürücü seti', testler: ['Periyodik muayene raporu', 'Görme testi'], aktif: true }, { id: 'ts4', ad: 'Gürültü maruziyeti seti', testler: ['Odyometri (işitme) testi'], aktif: false }];
+const UA_ROLES = [['isg', 'İSG Sorumlusu'], ['ik', 'İK'], ['by', 'Birim Yöneticisi'], ['kisi', 'Personelin kendisi'], ['sorumlu', 'DÖF sorumlusu']];
+const UA_CHANS = [['portal', 'Portal'], ['mobil', 'Mobil']];
+const UA0 = [
+  { id: 'u1', ad: 'Eğitim geçerlilik bitişi', key: 'egit', yasal: 'Temel İSG: az tehlikeli 5 yıl, tehlikeli 3 yıl (A-56); diğerleri tür tanımından', gun: [30, 7, 0], birim: 'gün', roller: ['isg', 'by', 'kisi'], kanal: ['portal', 'mobil'], aktif: true, core: true },
+  { id: 'u2', ad: 'Periyodik muayene yenileme', key: 'saglik', yasal: 'Periyot tehlike sınıfına göre; gebe ve 18 yaş altı 6 ay (A-56)', gun: [30, 7, 0], birim: 'gün', roller: ['isg', 'ik', 'by', 'kisi'], kanal: ['portal', 'mobil'], aktif: true, core: true },
+  { id: 'u3', ad: 'İş kazası SGK bildirimi', key: 'sgk', yasal: 'Olaydan itibaren 3 iş günü (A-39)', gun: [2, 1, 0], birim: 'iş günü', roller: ['isg', 'ik'], kanal: ['portal', 'mobil'], aktif: true, core: true, ornek: true },
+  { id: 'u4', ad: 'KKD teslim ve değişim', key: 'kkd', yasal: 'İç kural', gun: [30, 7, 0], birim: 'gün', roller: ['isg', 'kisi'], kanal: ['portal'], aktif: true, ornek: true },
+  { id: 'u5', ad: 'DÖF termini', key: 'dof', yasal: 'İç kural', gun: [7, 3, 0], birim: 'gün', roller: ['isg', 'sorumlu'], kanal: ['portal', 'mobil'], aktif: true, ornek: true },
+  { id: 'u6', ad: 'Ekipman periyodik kontrolü', key: 'ekip', yasal: 'Forklift, yük asansörü, jeneratör', gun: [30, 7, 0], birim: 'gün', roller: ['isg'], kanal: ['portal'], aktif: true, ornek: true }
+];
+const PR0 = [
+  { id: 'r1', ay: 0, egt: 't0', ad: 'Temel İSG', hedef: 'Yeni başlayan personel', kisi: 18, dur: 'Tamamlandı' },
+  { id: 'r2', ay: 2, egt: 't3', ad: 'Elle taşıma', hedef: 'Lojistik ve Dağıtım', kisi: 12, dur: 'Tamamlandı' },
+  { id: 'r3', ay: 4, egt: 't2', ad: 'Güvenli sürüş', hedef: 'Şoförler ve temsilcilik personeli', kisi: 24, dur: 'Tamamlandı' },
+  { id: 'r4', ay: 8, egt: 't1', ad: 'Acil durum ve tahliye', hedef: 'Tüm işyerleri', kisi: 142, dur: 'Tamamlandı' },
+  { id: 'r5', ay: 10, egt: '', ad: 'Yenileme ve telafi', hedef: 'Süresi dolan veya dolmak üzere olanlar', kisi: 30, dur: 'Sürüyor' },
+  { id: 'r6', ay: 11, egt: '', ad: 'Tahliye tatbikatı', hedef: 'Genel Merkez ve Ege', kisi: 60, dur: 'Planlandı' }
+];
+const SG0 = [[3, 14], [20, 12], [60, 5], [90, -9], [120, -12], [4, 3], [100, 220], [41, 400]];
+const OZ0 = [
+  { id: 'o1', d: -13, loc: 'Genel Merkez', yer: 'Yükleme rampası', type: 'Ramak kala', t: 'Yükleme rampasında araç takozlanmadan yükleme', sgk: null, dof: { dur: 'Açık', sor: 'Minato Fujii', ter: 9, akt: 'Araç takozu kontrolü yükleme prosedürüne eklenecek' } },
+  { id: 'o2', d: -5, loc: 'Genel Merkez', yer: 'Depo rafları', type: 'Ramak kala', t: 'Raf ayağına forklift teması (hasar yok)', sgk: null, dof: { dur: 'Devam ediyor', sor: 'Ema Maruyama', ter: 20, akt: 'Raf ayaklarına çarpma koruyucu takılacak' } },
+  { id: 'o3', d: -20, loc: 'Kocaeli', yer: 'Depo girişi', type: 'Ramak kala', t: 'Islak zeminde kayma tehlikesi', sgk: null, dof: { dur: 'Kapandı', sor: 'Makoto Aoki', ter: -6, akt: 'Kaymaz zemin kaplaması uygulandı' } },
+  { id: 'o4', d: -63, loc: 'Genel Merkez', yer: 'Depo içi', type: 'İş kazası', t: 'Depo içi araç-yaya olayı', sgk: -61, dof: { dur: 'Kapandı', sor: 'Ema Maruyama', ter: -30, akt: 'Yaya yolu ayrımı ve uyarı levhaları yapıldı' } },
+  { id: 'o5', d: -105, loc: 'Ege', yer: 'Depo koridoru', type: 'Ramak kala', t: 'Yangın tüpü erişim yolu kapalı', sgk: null, dof: { dur: 'Kapandı', sor: 'Kaito Murata', ter: -80, akt: 'Erişim yolu işaretlendi' } },
+  { id: 'o6', d: -40, loc: 'Ankara Şube', yer: 'Merdiven', type: 'Ramak kala', t: 'Merdiven korkuluğu gevşek', sgk: null, dof: { dur: 'Açık', sor: 'Akari Otsuka', ter: -4, akt: 'Korkuluk sabitlenecek' } },
+  { id: 'o7', d: -72, loc: 'Akdeniz', yer: 'Depo', type: 'Ramak kala', t: 'Geçici uzatma kablosu yürüme yolunda', sgk: null, dof: { dur: 'Devam ediyor', sor: 'Erika Hara', ter: 12, akt: 'Sabit priz hattı çekilecek' } },
+  { id: 'o8', d: -130, loc: 'Doğu Anadolu', yer: 'Ofis', type: 'Ramak kala', t: 'İlk yardım dolabında eksik malzeme', sgk: null, dof: { dur: 'Kapandı', sor: 'Kumiko Taniguchi', ter: -110, akt: 'Malzeme tamamlandı, aylık kontrol listesi eklendi' } },
+  { id: 'o9', d: -190, loc: 'Güneydoğu Anadolu', yer: 'Depo', type: 'Ramak kala', t: 'Forklift sürüşünde yayaya yaklaşma', sgk: null, dof: { dur: 'Kapandı', sor: 'Koharu Takeuchi', ter: -170, akt: 'Hız sınırı ve yaya geçidi işaretlendi' } },
+  { id: 'o10', d: -260, loc: 'Kastamonu', yer: 'Depo', type: 'Ramak kala', t: 'Palet istifinde devrilme riski', sgk: null, dof: { dur: 'Kapandı', sor: 'Itsuki Abe', ter: -240, akt: 'İstif yüksekliği sınırlandı' } }
+];
+const LOG0 = [
+  { tarih: '02.12.2026 10:14', kisi: 'Sakura Ota', islem: 'Yıllık program: Tahliye tatbikatı satırı eklendi', mod: 'ayar' },
+  { tarih: '28.11.2026 15:40', kisi: 'Sakura Ota', islem: 'Tehlike sınıfı: Lojistik ve Dağıtım birimi Tehlikeli olarak atandı', mod: 'ayar' },
+  { tarih: '20.11.2026 09:05', kisi: 'Sakura Ota', islem: 'Uyarı kuralı: Eğitim geçerlilik bitişi günleri 30 / 7 / 0 olarak ayarlandı', mod: 'ayar' }
+];
+const TAT = [{ d: 6, loc: 'Genel Merkez', t: 'Tahliye tatbikatı' }, { d: 2, loc: 'Ege', t: 'Yangın söndürme uygulaması' }];
+const AVMAP = {"Yamato Ito":149,"Nanami Fujita":150,"Yui Kudo":151,"Takumi Hirano":152,"Sota Hayashi":153,"Misaki Sugawara":154,"Kaori Hayashi":155,"Tatsuya Endo":156,"Satoshi Kuroda":157,"Chika Nishimura":158,"Daichi Hirose":159,"Akari Ishii":0,"Akari Nomura":1,"Akari Ota":2,"Akari Otsuka":3,"Akira Abe":4,"Akira Nakano":5,"Akira Okada":6,"Akira Tanaka":7,"Aoi Kato":8,"Aoi Morita":9,"Asahi Kinoshita":10,"Asuka Goto":11,"Asuka Murata":12,"Asuka Yamazaki":13,"Aya Kobayashi":14,"Aya Shimizu":15,"Ayaka Matsui":16,"Ayaka Ono":17,"Ayaka Sasaki":18,"Ayaka Takeuchi":19,"Chihiro Aoki":20,"Chihiro Kikuchi":21,"Chihiro Yokoyama":22,"Daiki Ishida":23,"Daiki Kudo":24,"Daiki Mori":25,"Daiki Wada":26,"Ema Hara":27,"Ema Maruyama":28,"Ema Takeuchi":29,"Ema Yamaguchi":30,"Emi Kikuchi":31,"Emi Kimura":32,"Emi Nakagawa":33,"Erika Fukuda":34,"Erika Hara":35,"Erika Okamoto":36,"Erika Sato":37,"Erika Takagi":38,"Haruka Kobayashi":39,"Haruka Ono":40,"Haruka Ota":41,"Haruka Sato":42,"Haruto Fujimoto":43,"Haruto Nomura":44,"Hayato Ando":45,"Hayato Ishii":46,"Hikari Matsumoto":47,"Hikari Shibata":48,"Hina Takagi":49,"Hinata Kaneko":50,"Hinata Suzuki":51,"Hinata Yamada":52,"Hiroshi Ando":53,"Hiroshi Imai":54,"Hiroshi Yokoyama":55,"Itsuki Abe":56,"Itsuki Ishii":57,"Itsuki Noguchi":58,"Kaito Ikeda":59,"Kaito Murata":60,"Kaito Otsuka":61,"Kana Sakai":62,"Kanon Morita":63,"Kanon Okamoto":64,"Kanon Shibata":65,"Kanon Yamamoto":66,"Kazuki Kubo":67,"Keiko Suzuki":68,"Kenta Sugiyama":69,"Koharu Suzuki":70,"Koharu Takeuchi":71,"Koharu Uchida":72,"Kosuke Matsuda":73,"Kosuke Nakayama":74,"Kosuke Nomura":75,"Kosuke Suzuki":76,"Kumiko Taniguchi":77,"Mai Fukuda":78,"Mai Sakamoto":79,"Makoto Aoki":80,"Makoto Harada":81,"Megumi Murata":82,"Megumi Uchida":83,"Mei Ikeda":84,"Mei Ota":85,"Minato Fujii":86,"Minato Maruyama":87,"Minato Matsuo":88,"Mio Kato":89,"Mio Taniguchi":90,"Mitsuki Murata":91,"Mitsuki Takahashi":92,"Nanami Masuda":93,"Naoki Fujimoto":94,"Naoki Wada":95,"Naoki Watanabe":96,"Naomi Goto":97,"Natsuki Kinoshita":98,"Natsuki Masuda":99,"Noriko Suzuki":100,"Noriko Ueno":101,"Nozomi Ikeda":102,"Ren Arai":103,"Ren Ishikawa":104,"Riko Sakai":105,"Riku Ishikawa":106,"Riku Nomura":107,"Riku Sakamoto":108,"Riku Watanabe":109,"Rin Inoue":110,"Rin Kobayashi":111,"Rin Okamoto":112,"Rin Takada":113,"Ryo Hasegawa":114,"Ryota Ishida":115,"Ryota Sakamoto":116,"Saki Nakano":117,"Saki Ogawa":118,"Sakura Goto":119,"Sakura Ohno":120,"Sakura Ota":121,"Sayaka Chiba":122,"Shota Hara":123,"Shota Saito":124,"Shun Kato":125,"Shun Kikuchi":126,"Shun Noguchi":127,"Sora Inoue":128,"Takeshi Yamazaki":129,"Takumi Maruyama":130,"Takumi Okamoto":131,"Tomoko Hashimoto":132,"Tomoko Kimura":133,"Tomoko Nakayama":134,"Tsubasa Ishikawa":135,"Tsubasa Ota":136,"Tsubasa Takahashi":137,"Tsubasa Takeda":138,"Yoko Kinoshita":139,"Yoko Nomura":140,"Yuka Masuda":141,"Yuka Matsumoto":142,"Yuka Ogawa":143,"Yuka Takada":144,"Yuki Sakai":145,"Yuki Sakurai":146,"Yuna Ando":147,"Yuto Matsuda":148};
+const _ini = (n) => String(n).split(' ').map((x) => x[0]).join('').slice(0, 2);
+const avi = (n) => { const i = AVMAP[n]; return i === undefined ? { ini: _ini(n), avc: '', avs: '' } : { ini: '', avc: 'avi', avs: '--c:' + (i % 12) + ';--r:' + Math.floor(i / 12) + ';' }; };
+const KEYS = ['kat', 'std', 'tsid', 'son', 'not', 'testler', 'ad', 'ay', 'hedef', 'pi', 'sinif', 'gerekce', 'nace', 'resmi', 'kay', 'tip', 'ozel', 'taken', 'renew', 'sonuc', 'tur', 'd', 'loc', 'yer', 't', 'sgk', 'ddur', 'dsor', 'dter', 'dakt', 'risk', 'yasal', 'gun', 'egt', 'kisi', 'dur'];
+const TITLES = { tt: 'Eğitim türü', kp: 'Kişi ataması', iy: 'İşyeri', mt: 'Muayene türü', kk: 'KKD kalemi', gr: 'Görev-risk eşleşmesi', rt: 'Rapor / test talebi', ts: 'Rapor ve test seti', ua: 'Uyarı kuralı', pr: 'Program satırı', sg: 'Muayene kaydı', kz: 'Olay kaydı' };
+const val = (e) => (e && e.target ? e.target.value : '');
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const bu = {}; UN.forEach((u) => { bu[u] = u === 'Lojistik ve Dağıtım' ? 'tehlikeli' : 'az'; });
+    const kp = [{ pi: D.PE.findIndex((p) => p[0] === 'Tsubasa Ishikawa'), sinif: 'tehlikeli', gerekce: 'Ulus İrtibat biriminde olmasına rağmen depo ve sevkiyat sahasında görev yapıyor' }];
+    const sg = SG0.map((x, i) => { const p = D.PE[x[0]]; const cls = kp.some((q) => q.pi === x[0]) ? 'tehlikeli' : (bu[UN[BRI[x[0]]]] || 'az'); const m = cls === 'tehlikeli' ? 36 : 60; return { id: 's' + (i + 1), pi: x[0], tip: 'm1', taken: addM(x[1], -m), renew: x[1], perM: m, sonuc: ['Uygun', 'Uygun', 'Şartlı uygun', 'Uygun', 'Uygun', 'Uygun', 'Uygun', 'Uygun'][i], ozel: 'yok' }; });
+    this.state = {
+      tab: 'egitim', sub: 'tt', role: 'isg', lok: 'Tümü', st: '', n: 15, progOpen: false, regOpen: false, regErr: '',
+      reg: { p: '', t: 't0', d: '2026-12-16', e: '' }, over: {}, kkdOv: {}, progAdd: {}, toast: '',
+      tt: TT0, bu, kp, iy: D.LOCS.map((l) => ({ loc: l, nace: '', resmi: '' })), mt: MT0, kk: KK0, gr: GR0, ts: TS0, rt: this.rt0(), ua: UA0, pr: PR0, sg, oz: OZ0, log: LOG0,
+      ed: null, cf: null, kkSor: false
+    };
+    kkKur(this, 'aidexa-prototip-isgegitimleri-v1', ['over', 'kkdOv', 'progAdd', 'tt', 'bu', 'kp', 'iy', 'mt', 'kk', 'gr', 'ts', 'rt', 'ua', 'pr', 'sg', 'oz', 'log']);
+    UN.forEach((u) => { if (!this.state.bu[u]) this.state.bu[u] = 'az'; });
+  }
+  rt0() { const ix = (n) => D.PE.findIndex((p) => p[0] === n); return [
+    { id: 'q1', pi: ix('Riku Nomura'), tsid: 'ts2', ist: -6, son: 8, durum: 'Bekliyor', not: '', hat: null },
+    { id: 'q2', pi: ix('Kanon Morita'), tsid: 'ts2', ist: -20, son: -2, durum: 'Bekliyor', not: 'İşyeri hekimi randevusu için aranacaksınız', hat: -3 },
+    { id: 'q3', pi: ix('Ren Arai'), tsid: 'ts3', ist: -14, son: -5, durum: 'Teslim alındı', not: '', hat: null },
+    { id: 'q4', pi: ix('Ema Hara'), tsid: 'ts1', ist: -2, son: 21, durum: 'Bekliyor', not: '', hat: null }]; }
+  toast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3600); }
+  lg(msg, mod) { const d = new Date(); return [{ tarih: fmt(0) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()), kisi: 'Sakura Ota · İSG Sorumlusu', islem: msg, mod }].concat(this.state.log).slice(0, 40); }
+  componentDidUpdate() { kkSakla(this); }
+  clsOf(pi, st) { const s = st || this.state; const o = s.kp.find((x) => x.pi === pi); return o ? o.sinif : (s.bu[UN[BRI[pi]]] || 'az'); }
+  nid(list, pre) { let m = 0; list.forEach((x) => { const n = parseInt(String(x.id).replace(/\D/g, ''), 10); if (n > m) m = n; }); return pre + (m + 1); }
+  fail(m) { this.setState({ ed: Object.assign({}, this.state.ed, { err: m }) }); }
+  ask(title, msg, fn) { this._cf = fn; this.setState({ cf: { title, msg } }); }
+  closeEd() { this.setState({ ed: null }); }
+  openEd(k, id, extra) {
+    const s = this.state; let f = {}, ex = {};
+    if (k === 'tt') { const x = id ? s.tt.find((q) => q.id === id) : null; f = x ? { ad: x.ad, ay: x.ay ? String(x.ay) : '', zor: x.zor, hedef: x.hedef } : { ad: '', ay: '12', zor: true, hedef: 'all' }; ex = { lockAd: !!(x && x.kilit), lockPer: !!(x && x.kilit) }; }
+    if (k === 'kp') { const x = id !== undefined && id !== '' ? s.kp.find((q) => String(q.pi) === String(id)) : null; f = x ? { pi: String(x.pi), sinif: x.sinif, gerekce: x.gerekce } : { pi: '', sinif: 'tehlikeli', gerekce: '' }; ex = { lockAd: !!x }; }
+    if (k === 'iy') { const x = s.iy.find((q) => q.loc === id); f = { nace: x.nace, resmi: x.resmi }; }
+    if (k === 'mt') { const x = id ? s.mt.find((q) => q.id === id) : null; f = x ? { ad: x.ad, kay: x.kay, ay: x.ay ? String(x.ay) : '', ozel6: x.ozel6 } : { ad: '', kay: 'sabit', ay: '12', ozel6: false }; ex = { lockAd: !!(x && x.kilit), lockPer: !!(x && x.kilit) }; }
+    if (k === 'kk') { const x = id ? s.kk.find((q) => q.id === id) : null; f = x ? { ad: x.ad, ay: String(x.ay), kat: x.kat || 'Diğer', std: x.std || '' } : { ad: '', ay: '12', kat: 'Baş koruma', std: '' }; }
+    if (k === 'gr') { const x = id ? s.gr.find((q) => q.id === id) : null; f = x ? { ad: x.ad, risk: x.risk, hedef: x.hedef, items: x.items.slice(), per: Object.assign({}, x.per || {}) } : { ad: '', risk: '', hedef: 'loj', items: [], per: {} }; }
+    if (k === 'rt') { const x = id ? s.rt.find((q) => q.id === id) : null; f = x ? { pi: String(x.pi), tsid: x.tsid, son: toIso(x.son), not: x.not } : { pi: '', tsid: (s.ts.find((q) => q.aktif) || { id: '' }).id, son: toIso(14), not: '' }; ex = { lockAd: !!x }; }
+    if (k === 'ts') { const x = id ? s.ts.find((q) => q.id === id) : null; f = x ? { ad: x.ad, testler: x.testler.join(', ') } : { ad: '', testler: '' }; }
+    if (k === 'ua') { const x = id ? s.ua.find((q) => q.id === id) : null; f = x ? { ad: x.ad, yasal: x.yasal, gun: x.gun.join(', '), roller: x.roller.slice(), kanal: x.kanal.slice() } : { ad: '', yasal: '', gun: '30, 7, 0', roller: ['isg'], kanal: ['portal'] }; ex = { lockAd: !!(x && x.core) }; }
+    if (k === 'pr') { const x = id ? s.pr.find((q) => q.id === id) : null; f = x ? { ay: String(x.ay), egt: x.egt, ad: x.ad, hedef: x.hedef, kisi: String(x.kisi), dur: x.dur } : { ay: '11', egt: '', ad: '', hedef: '', kisi: '', dur: 'Planlandı' }; }
+    if (k === 'sg') { const x = id ? s.sg.find((q) => q.id === id) : null; f = x ? { pi: String(x.pi), tip: x.tip, ozel: x.ozel, taken: toIso(x.taken), renew: x.renew == null ? '' : toIso(x.renew), sonuc: x.sonuc } : { pi: '', tip: (s.mt.find((q) => q.aktif) || { id: '' }).id, ozel: 'yok', taken: '2026-12-16', renew: '', sonuc: 'Uygun' }; }
+    if (k === 'kz') { const x = id ? s.oz.find((q) => q.id === id) : null; f = x ? { tur: x.type, d: toIso(x.d), loc: x.loc, yer: x.yer, t: x.t, sgk: x.sgk == null ? '' : toIso(x.sgk), ddur: x.dof.dur, dsor: x.dof.sor ? String(D.PE.findIndex((p) => p[0] === x.dof.sor)) : '', dter: x.dof.ter == null ? '' : toIso(x.dof.ter), dakt: x.dof.akt } : { tur: 'Ramak kala', d: '2026-12-16', loc: 'Genel Merkez', yer: '', t: '', sgk: '', ddur: 'Açık', dsor: '', dter: '', dakt: '' }; if (f.dsor === '-1') f.dsor = ''; ex = { dofOnly: !!(extra && extra.dofOnly) }; }
+    if (k === 'sg' && !id) { f.renew = this.sugRenew(f); }
+    this.setState({ ed: Object.assign({ k, id: id || '', f, err: '' }, ex) });
+  }
+  sugRenew(f) {
+    const s = this.state, t = s.mt.find((x) => x.id === f.tip);
+    if (!t || !f.taken || t.kay === 'tek') return t && t.kay === 'tek' ? '' : f.renew;
+    let m = 0;
+    if (t.kay === 'sabit') m = t.ay; else if (f.pi !== '') m = this.clsOf(parseInt(f.pi, 10)) === 'tehlikeli' ? 36 : 60;
+    if (t.ozel6 && f.ozel !== 'yok') m = 6;
+    return m ? toIso(addM(fromIso(f.taken), m)) : f.renew;
+  }
+  setF(key, e) {
+    const ed = this.state.ed; if (!ed) return;
+    let f = Object.assign({}, ed.f, { [key]: val(e) });
+    if (ed.k === 'sg' && (key === 'tip' || key === 'ozel' || key === 'taken' || key === 'pi')) f.renew = this.sugRenew(f);
+    if (ed.k === 'pr' && key === 'egt') {
+      const old = this.state.tt.find((x) => x.id === ed.f.egt), t = this.state.tt.find((x) => x.id === f.egt);
+      if (t) {
+        if (!f.ad || (old && f.ad === old.ad)) f.ad = t.ad;
+        if (!f.hedef || (old && f.hedef === hkLabel(old.hedef))) f.hedef = hkLabel(t.hedef);
+        if (f.kisi === '' || (old && f.kisi === String(D.PE.filter((p) => hkOk(old.hedef, p)).length))) f.kisi = String(D.PE.filter((p) => hkOk(t.hedef, p)).length);
+      }
+    }
+    this.setState({ ed: Object.assign({}, ed, { err: '', f }) });
+  }
+  tgF(key) { const ed = this.state.ed; if (!ed) return; this.setState({ ed: Object.assign({}, ed, { err: '', f: Object.assign({}, ed.f, { [key]: !ed.f[key] }) }) }); }
+  tgIn(arr, item) { const ed = this.state.ed; if (!ed) return; const a = ed.f[arr].slice(), i = a.indexOf(item); if (i >= 0) a.splice(i, 1); else a.push(item); this.setState({ ed: Object.assign({}, ed, { err: '', f: Object.assign({}, ed.f, { [arr]: a }) }) }); }
+  saveEd(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    const s = this.state, ed = s.ed; if (!ed || s.role !== 'isg') return;
+    const f = ed.f, k = ed.k, fail = (m) => this.fail(m), same = (a, b) => String(a).toLocaleLowerCase('tr') === String(b).toLocaleLowerCase('tr');
+    const closeAnd = (patch, msg, mod) => { this.setState(Object.assign({ ed: null, log: this.lg(msg, mod) }, patch)); this.toast(msg); };
+    if (k === 'tt') {
+      const ad = trim(f.ad), old = ed.id ? s.tt.find((x) => x.id === ed.id) : null;
+      if (!ad) return fail('Eğitim adı gerekli');
+      if (s.tt.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu adla bir eğitim türü zaten var');
+      let ay = old && old.kilit ? 0 : parseInt(f.ay, 10);
+      if (!(old && old.kilit) && !(ay >= 1 && ay <= 120)) return fail('Geçerlilik periyodu 1 ile 120 ay arasında olmalı');
+      if (!HK.some((x) => x[0] === f.hedef)) return fail('Hedef kitle seçin');
+      const rec = old ? Object.assign({}, old, { ad, ay, zor: !!f.zor, hedef: f.hedef }) : { id: this.nid(s.tt, 't'), ad, per: 'sabit', ay, zor: !!f.zor, hedef: f.hedef, aktif: true, ornek: true };
+      const list = old ? s.tt.map((x) => (x.id === old.id ? rec : x)) : s.tt.concat([rec]);
+      return closeAnd({ tt: list }, 'Eğitim türü ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad, 'ayar');
+    }
+    if (k === 'kp') {
+      if (ed.id === '' && f.pi === '') return fail('Personel seçin');
+      const pi = parseInt(f.pi, 10);
+      if (ed.id === '' && s.kp.some((x) => x.pi === pi)) return fail('Bu kişi için atama zaten var; düzenleyin');
+      if (trim(f.gerekce).length < 5) return fail('Gerekçe en az 5 karakter olmalı');
+      const rec = { pi, sinif: f.sinif, gerekce: trim(f.gerekce) };
+      const list = ed.id === '' ? s.kp.concat([rec]) : s.kp.map((x) => (x.pi === pi ? rec : x));
+      return closeAnd({ kp: list }, 'Tehlike sınıfı kişiye atandı: ' + D.PE[pi][0] + ' · ' + (f.sinif === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli'), 'ayar');
+    }
+    if (k === 'iy') {
+      const nace = trim(f.nace);
+      if (nace && !/^\d{2}\.\d{2}(\.\d{2})?$/.test(nace)) return fail('NACE kodu 00.00 veya 00.00.00 biçiminde olmalı');
+      if (nace && !f.resmi) return fail('NACE kodu girildiyse resmî tehlike sınıfını da seçin');
+      if (!nace && f.resmi) return fail('Resmî sınıf seçildiyse NACE kodunu da girin');
+      return closeAnd({ iy: s.iy.map((x) => (x.loc === ed.id ? { loc: x.loc, nace, resmi: f.resmi } : x)) }, 'İşyeri NACE bilgisi güncellendi: ' + ed.id, 'ayar');
+    }
+    if (k === 'mt') {
+      const ad = trim(f.ad), old = ed.id ? s.mt.find((x) => x.id === ed.id) : null;
+      if (!ad) return fail('Muayene türü adı gerekli');
+      if (s.mt.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu adla bir muayene türü zaten var');
+      let ay = 0;
+      if (!(old && old.kilit) && f.kay === 'sabit') { ay = parseInt(f.ay, 10); if (!(ay >= 1 && ay <= 120)) return fail('Sabit süre 1 ile 120 ay arasında olmalı'); }
+      const rec = old ? Object.assign({}, old, { ad, kay: old.kilit ? old.kay : f.kay, ay: old.kilit ? old.ay : ay, ozel6: old.kilit ? old.ozel6 : !!f.ozel6 }) : { id: this.nid(s.mt, 'm'), ad, kay: f.kay, ay, ozel6: f.kay === 'tek' ? false : !!f.ozel6, aktif: true };
+      const list = old ? s.mt.map((x) => (x.id === old.id ? rec : x)) : s.mt.concat([rec]);
+      return closeAnd({ mt: list }, 'Muayene türü ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad, 'ayar');
+    }
+    if (k === 'kk') {
+      const ad = trim(f.ad), ay = parseInt(f.ay, 10);
+      if (!ad) return fail('Kalem adı gerekli');
+      if (s.kk.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu adla bir KKD kalemi zaten var');
+      if (!(ay >= 1 && ay <= 120)) return fail('Değişim periyodu 1 ile 120 ay arasında olmalı');
+      if (KKAT.indexOf(f.kat) < 0) return fail('KKD kategorisini seçin');
+      if (trim(f.std).length > 40) return fail('Standart en fazla 40 karakter olabilir');
+      const old = ed.id ? s.kk.find((x) => x.id === ed.id) : null;
+      const rec = old ? Object.assign({}, old, { ad, ay, kat: f.kat, std: trim(f.std) }) : { id: this.nid(s.kk, 'k'), ad, ay, kat: f.kat, std: trim(f.std), aktif: true, oran: 0 };
+      const list = old ? s.kk.map((x) => (x.id === old.id ? rec : x)) : s.kk.concat([rec]);
+      return closeAnd({ kk: list }, 'KKD kalemi ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad, 'kkd');
+    }
+    if (k === 'gr') {
+      const ad = trim(f.ad);
+      if (!ad) return fail('Görev adı gerekli');
+      if (s.gr.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu görev zaten tanımlı');
+      if (trim(f.risk).length < 3) return fail('Riskleri yazın');
+      const old = ed.id ? s.gr.find((x) => x.id === ed.id) : null;
+      const items = (f.items || []).filter((i) => s.kk.some((q) => q.id === i)), per = {};
+      for (const i of items) { const v = trim((f.per || {})[i]); if (v === '') continue; const n = parseInt(v, 10); if (!(n >= 1 && n <= 120) || String(n) !== v) return fail((s.kk.find((q) => q.id === i) || {}).ad + ' için yenileme periyodu 1 ile 120 ay arasında tam sayı olmalı'); per[i] = n; }
+      const rec = old ? Object.assign({}, old, { ad, risk: trim(f.risk), hedef: f.hedef, items, per }) : { id: this.nid(s.gr, 'g'), ad, risk: trim(f.risk), hedef: f.hedef, items, per };
+      const list = old ? s.gr.map((x) => (x.id === old.id ? rec : x)) : s.gr.concat([rec]);
+      return closeAnd({ gr: list }, 'Görev-risk eşleşmesi ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad, 'kkd');
+    }
+    if (k === 'rt') {
+      const old = ed.id ? s.rt.find((x) => x.id === ed.id) : null;
+      if (f.pi === '') return fail('Personel seçin');
+      const set = s.ts.find((x) => x.id === f.tsid);
+      if (!set || (!set.aktif && !(old && old.tsid === set.id))) return fail('Etkin bir test seti seçin');
+      if (!f.son) return fail('Son tarihi seçin');
+      const son = fromIso(f.son);
+      if (son < 0) return fail('Son tarih bugünden (16.12.2026) önce olamaz');
+      if (son > 365) return fail('Son tarih en fazla 1 yıl sonrası olabilir');
+      if (trim(f.not).length > 120) return fail('Not en fazla 120 karakter olabilir');
+      const pi = parseInt(f.pi, 10);
+      if (s.rt.some((x) => x.id !== ed.id && x.pi === pi && x.tsid === f.tsid && x.durum === 'Bekliyor')) return fail('Bu personel için aynı test seti zaten bekliyor; mevcut talebi düzenleyin');
+      const rec = old ? Object.assign({}, old, { tsid: f.tsid, son, not: trim(f.not) }) : { id: this.nid(s.rt, 'q'), pi, tsid: f.tsid, ist: 0, son, durum: 'Bekliyor', not: trim(f.not), hat: null };
+      const list = old ? s.rt.map((x) => (x.id === old.id ? rec : x)) : s.rt.concat([rec]);
+      return closeAnd({ rt: list }, (old ? 'Rapor/test talebi güncellendi: ' : 'Rapor/test istendi: ') + D.PE[pi][0] + ' · ' + set.ad + ' · son ' + fmt(son) + ' · personele bildirim canlıda iletilecek', 'sag');
+    }
+    if (k === 'ts') {
+      const old = ed.id ? s.ts.find((x) => x.id === ed.id) : null, ad = trim(f.ad);
+      if (!ad) return fail('Test seti adı gerekli');
+      if (s.ts.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu adla bir test seti zaten var');
+      const tl = trim(f.testler).split(/[,;\n]+/).map(trim).filter((x) => x !== '').filter((x, i, a) => a.findIndex((y) => same(x, y)) === i);
+      if (!tl.length) return fail('En az bir rapor veya test adı yazın');
+      if (tl.length > 8) return fail('Bir sette en çok 8 rapor veya test olabilir');
+      if (tl.some((x) => x.length < 2 || x.length > 60)) return fail('Her rapor/test adı 2 ile 60 karakter olmalı');
+      const rec = old ? Object.assign({}, old, { ad, testler: tl }) : { id: this.nid(s.ts, 'ts'), ad, testler: tl, aktif: true };
+      const list = old ? s.ts.map((x) => (x.id === old.id ? rec : x)) : s.ts.concat([rec]);
+      return closeAnd({ ts: list }, 'Rapor ve test seti ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad, 'ayar');
+    }
+    if (k === 'ua') {
+      const old = ed.id ? s.ua.find((x) => x.id === ed.id) : null, ad = old && old.core ? old.ad : trim(f.ad);
+      if (!ad) return fail('Kural adı gerekli');
+      if (s.ua.some((x) => x.id !== ed.id && same(x.ad, ad))) return fail('Bu adla bir kural zaten var');
+      const parts = trim(f.gun).split(/[\s,;]+/).filter((x) => x !== '');
+      if (!parts.length || parts.some((x) => !/^\d{1,3}$/.test(x))) return fail('Uyarı günleri sayı olmalı; örnek: 30, 7, 0');
+      const nums = parts.map(Number).filter((x, i, a) => a.indexOf(x) === i).sort((a, b) => b - a);
+      if (nums.length !== parts.length) return fail('Aynı gün birden fazla yazılmış');
+      if (nums[0] > 365) return fail('En erken uyarı günü 365’i aşamaz');
+      if (!f.roller.length) return fail('En az bir alıcı seçin');
+      if (!f.kanal.length) return fail('En az bir kanal seçin');
+      const rec = old ? Object.assign({}, old, { ad, yasal: trim(f.yasal), gun: nums, roller: f.roller.slice(), kanal: f.kanal.slice() }) : { id: this.nid(s.ua, 'u'), ad, key: 'ozel', yasal: trim(f.yasal) || 'İç kural', gun: nums, birim: 'gün', roller: f.roller.slice(), kanal: f.kanal.slice(), aktif: true, ornek: true };
+      const list = old ? s.ua.map((x) => (x.id === old.id ? rec : x)) : s.ua.concat([rec]);
+      return closeAnd({ ua: list }, 'Uyarı kuralı ' + (old ? 'güncellendi' : 'eklendi') + ': ' + ad + ' (' + nums.join(' / ') + ')', 'ayar');
+    }
+    if (k === 'pr') {
+      const ad = trim(f.ad), kisi = parseInt(f.kisi, 10);
+      if (!ad) return fail('Başlık gerekli');
+      if (!trim(f.hedef)) return fail('Hedef kitleyi yazın');
+      if (!(kisi >= 0 && kisi <= 9999)) return fail('Kişi sayısı 0 ile 9999 arasında olmalı');
+      const old = ed.id ? s.pr.find((x) => x.id === ed.id) : null;
+      const rec = { id: old ? old.id : this.nid(s.pr, 'r'), ay: parseInt(f.ay, 10), egt: f.egt, ad, hedef: trim(f.hedef), kisi, dur: f.dur };
+      const list = old ? s.pr.map((x) => (x.id === old.id ? rec : x)) : s.pr.concat([rec]);
+      return closeAnd({ pr: list }, 'Yıllık program: ' + AYLAR[rec.ay] + ' · ' + ad + (old ? ' güncellendi' : ' eklendi'), 'ayar');
+    }
+    if (k === 'sg') {
+      const t = s.mt.find((x) => x.id === f.tip);
+      if (f.pi === '') return fail('Personel seçin');
+      if (!t) return fail('Muayene türü seçin');
+      if (!f.taken) return fail('Muayene tarihi gerekli');
+      const pi = parseInt(f.pi, 10), tk = fromIso(f.taken);
+      if (tk > 0) return fail('Muayene tarihi bugünden sonra olamaz');
+      let rn = null;
+      if (t.kay !== 'tek') { if (!f.renew) return fail('Geçerlilik bitişi gerekli'); rn = fromIso(f.renew); if (rn <= tk) return fail('Geçerlilik bitişi muayene tarihinden sonra olmalı'); }
+      if (s.sg.some((x) => x.id !== ed.id && x.pi === pi && x.tip === t.id && x.taken === tk)) return fail('Aynı kişi, tür ve tarih için kayıt zaten var');
+      const rec = { id: ed.id || this.nid(s.sg, 's'), pi, tip: t.id, taken: tk, renew: rn, perM: rn == null ? 0 : Math.round((rn - tk) / 30.4375), sonuc: f.sonuc, ozel: f.ozel };
+      const list = ed.id ? s.sg.map((x) => (x.id === ed.id ? rec : x)) : s.sg.concat([rec]);
+      return closeAnd({ sg: list, lok: 'Tümü' }, 'Muayene kaydı ' + (ed.id ? 'güncellendi' : 'eklendi') + ': ' + D.PE[pi][0] + ' · ' + t.ad, 'sag');
+    }
+    if (k === 'kz') {
+      const old = ed.id ? s.oz.find((x) => x.id === ed.id) : null;
+      let d = old ? old.d : 0, sgk = old ? old.sgk : null, loc = old ? old.loc : f.loc, yer = old ? old.yer : '', t = old ? old.t : '', type = old ? old.type : f.tur;
+      if (!ed.dofOnly) {
+        if (!f.d) return fail('Olay tarihi gerekli');
+        d = fromIso(f.d); if (d > 0) return fail('Olay tarihi bugünden sonra olamaz');
+        if (!f.loc) return fail('Yer (lokasyon) seçin');
+        if (trim(f.t).length < 5) return fail('Kısa olay tanımı en az 5 karakter olmalı');
+        type = f.tur; loc = f.loc; yer = trim(f.yer); t = trim(f.t); sgk = null;
+        if (type === 'İş kazası' && f.sgk) { sgk = fromIso(f.sgk); if (sgk < d) return fail('SGK bildirim tarihi olay tarihinden önce olamaz'); if (sgk > 0) return fail('SGK bildirim tarihi bugünden sonra olamaz'); }
+      }
+      let dof = { dur: 'Yok', sor: '', ter: null, akt: '' };
+      if (type === 'İş kazası' && f.ddur === 'Yok') return fail('İş kazası için DÖF açılmalı');
+      if (f.ddur !== 'Yok') {
+        if (f.dsor === '') return fail('DÖF sorumlusunu seçin');
+        if (!f.dter) return fail('DÖF termini girin');
+        const ter = fromIso(f.dter); if (ter < d) return fail('DÖF termini olay tarihinden önce olamaz');
+        if (trim(f.dakt).length < 3) return fail('DÖF için yapılacak işi yazın');
+        dof = { dur: f.ddur, sor: D.PE[parseInt(f.dsor, 10)][0], ter, akt: trim(f.dakt) };
+      }
+      const rec = { id: old ? old.id : this.nid(s.oz, 'o'), d, loc, yer, type, t, sgk: type === 'İş kazası' ? sgk : null, dof };
+      const list = old ? s.oz.map((x) => (x.id === old.id ? rec : x)) : s.oz.concat([rec]);
+      return closeAnd({ oz: list, lok: 'Tümü' }, (ed.dofOnly ? 'DÖF güncellendi: ' : (old ? 'Olay kaydı güncellendi: ' : 'Olay kaydı eklendi: ')) + type + ' · ' + fmt(d) + ' · ' + loc, 'kaza');
+    }
+  }
+  renderVals() {
+    const s = this.state, role = s.role, canEdit = role === 'isg', E = s.ed && s.ed.k;
+    const inLok = (loc) => s.lok === 'Tümü' || loc === s.lok;
+    const showSag = role === 'isg' || role === 'ik';
+    const ruleOf = (key) => s.ua.find((x) => x.key === key);
+    const thr = (key) => { const r = ruleOf(key); return r && r.gun.length ? Math.max.apply(null, r.gun) : 30; };
+    const thrE = thr('egit'), thrS = thr('saglik');
+    const stf = (k, th) => (k === undefined || k === null ? { c: 'ch in', s: 'Kayıt yok', t: 'na' } : k < 0 ? { c: 'ch er', s: 'Süresi geçti', t: 'er' } : k <= th ? { c: 'ch wn', s: 'Dolmak üzere', t: 'wn' } : { c: 'ch ok', s: 'Geçerli', t: 'ok' });
+    const clsOf = (pi) => this.clsOf(pi, s);
+    const trainsOf = (pi) => s.tt.filter((t) => t.aktif && hkOk(t.hedef, D.PE[pi])).map((t) => ({ t, name: t.per === 'sinif' ? t.ad + (clsOf(pi) === 'tehlikeli' ? ' (tehlikeli)' : ' (az tehlikeli)') : t.ad }));
+    const nameOfTrain = (id) => (s.tt.find((x) => x.id === id) || { ad: id }).ad;
+    // eğitim kayıtları
+    const all = [];
+    D.PE.forEach((p, pi) => { trainsOf(pi).forEach((x, k) => { const key = pi + '|' + x.t.id, ov = s.over[key]; const days = ov !== undefined ? ov : (x.t.seed && !p[7] ? PAT[(pi * 7 + k * 3) % PAT.length] : undefined); all.push({ pi, p, key, train: x.name, zor: x.t.zor, days, st: stf(days, thrE) }); }); });
+    const scope = all.filter((r) => inLok(r.p[2]));
+    const persons = new Set(scope.map((r) => r.pi));
+    const okP = new Set(Array.from(persons).filter((pi) => scope.filter((r) => r.pi === pi && r.zor).every((r) => r.st.t === 'ok')));
+    const wn = scope.filter((r) => r.st.t === 'wn'), er = scope.filter((r) => r.st.t === 'er'), na = scope.filter((r) => r.st.t === 'na');
+    const sag = s.sg.map((x) => ({ x, p: D.PE[x.pi], t: s.mt.find((q) => q.id === x.tip) || { ad: '?' }, k: x.renew == null ? null : x.renew })).filter((r) => inLok(r.p[2])).sort((a, b) => (a.k === null ? 99999 : a.k) - (b.k === null ? 99999 : b.k));
+    const sagMonth = sag.filter((r) => r.k !== null && r.k >= -15 && r.k <= 15);
+    const olay = s.oz.filter((o) => inLok(o.loc)).sort((a, b) => b.d - a.d), olayDec = olay.filter((o) => o.d >= -15);
+    const pct = persons.size ? Math.round((okP.size / persons.size) * 100) : 0;
+    const egitGunTxt = ruleOf('egit') ? ruleOf('egit').gun.join(' / ') + ' gün kala' : '30 / 7 / 0 gün kala';
+    const kpis = [
+      { label: 'Eğitimi geçerli', tag: 'kişi', chip: 'ch ok', big: '%' + pct, sub: okP.size + ' / ' + persons.size + ' kişi · zorunlu eğitimleri geçerli' },
+      { label: 'Süresi dolmak üzere', tag: thrE + ' gün', chip: 'ch wn', big: String(wn.length), sub: 'kayıt · süresi geçen ' + er.length + ' · kayıt yok ' + na.length }
+    ];
+    if (showSag) kpis.push({ label: 'Periyodik muayene', tag: 'bu ay', chip: 'ch in', big: String(sagMonth.length), sub: 'kişi · yalnız tarih ve durum izlenir' });
+    kpis.push({ label: 'Ramak kala', tag: 'bu ay', chip: 'ch er', big: String(olayDec.filter((o) => o.type === 'Ramak kala').length), sub: 'bildirilen iç kayıt' });
+    const sc = { '': scope.length, er: er.length, wn: wn.length, na: na.length, ok: scope.length - er.length - wn.length - na.length };
+    const stOpts = [['', 'Tümü'], ['er', 'Süresi geçti'], ['wn', 'Dolmak üzere'], ['na', 'Kayıt yok'], ['ok', 'Geçerli']].map((o) => ({ label: o[1] + ' (' + sc[o[0]] + ')', on: s.st === o[0], cls: s.st === o[0] ? 'on' : '', pick: () => this.setState({ st: o[0], n: 15 }) }));
+    const dk = (r) => (r.days === undefined ? 99999 : r.days);
+    const list = scope.filter((r) => !s.st || r.st.t === s.st).sort((a, b) => dk(a) - dk(b) || a.p[0].localeCompare(b.p[0], 'tr'));
+    const shown = list.slice(0, s.n);
+    const rows = shown.map((r) => ({ ...avi(r.p[0]), name: r.p[0], title: r.p[1], train: r.train, loc: r.p[2], end: r.days === undefined ? '—' : fmt(r.days), days: r.days === undefined ? '—' : (r.days < 0 ? Math.abs(r.days) + ' gün geçti' : r.days + ' gün'), chip: r.st.c, state: r.st.s }));
+    const month = [];
+    if (sagMonth.length && showSag) month.push({ chip: 'ch in', type: 'Muayene', title: 'Periyodik muayene · ' + sagMonth.length + ' personel', date: 'Aralık 2026', where: 'işyeri hekimi takvimi' });
+    TAT.filter((t) => inLok(t.loc)).forEach((t) => month.push({ chip: 'ch ok', type: 'Tatbikat', title: t.t, date: fmt(t.d), where: t.loc }));
+    olayDec.forEach((o) => month.push({ chip: o.type === 'Ramak kala' ? 'ch wn' : 'ch er', type: o.type, title: o.t, date: fmt(o.d), where: o.loc }));
+    // KKD
+    const kkIdx = {}; s.kk.forEach((x, i) => { kkIdx[x.id] = i; });
+    const needOf = (pi) => { const set = {}; s.gr.forEach((g) => { if (hkOk(g.hedef, D.PE[pi])) g.items.forEach((id) => { set[id] = true; }); }); return set; };
+    const has = (pi, id) => ((pi * 7 + kkIdx[id] * 5) % 20 < Math.round(20 * s.kk[kkIdx[id]].oran)) || !!s.kkdOv[pi + '|' + id];
+    const needs = D.PE.map((p, pi) => needOf(pi));
+    const kkCols = s.kk.filter((x) => x.aktif && needs.some((n) => n[x.id]));
+    const kkPis = D.PE.map((p, pi) => pi).filter((pi) => kkCols.some((c) => needs[pi][c.id]));
+    const kkd = kkCols.map((c) => { const tot = kkPis.filter((pi) => needs[pi][c.id]); const done = tot.filter((pi) => has(pi, c.id)).length, total = tot.length, pc = total ? Math.round((done / total) * 100) : 0; return { name: c.ad, done, total, pct: pc, bar: 'height: 100%; border-radius: 5px; width: ' + pc + '%; background: ' + (pc >= 80 ? '#1f7a4d' : '#c46a00'), aria: c.ad + ' teslim yüzde ' + pc }; });
+    const kkdRows = kkPis.map((pi) => { const p = D.PE[pi]; return { ...avi(p[0]), name: p[0], title: p[1], loc: p[2], items: kkCols.map((c) => { const need = !!needs[pi][c.id], ok = need && has(pi, c.id); return { ok, eksik: need && !ok && canEdit, bekl: need && !ok && !canEdit, yok: !need, ver: () => { if (!canEdit) return; this.setState({ kkdOv: Object.assign({}, this.state.kkdOv, { [pi + '|' + c.id]: true }), log: this.lg('KKD teslim edildi: ' + p[0] + ' · ' + c.ad, 'kkd') }); this.toast(p[0] + ' · ' + c.ad + ' teslim edildi, zimmete yansıdı'); } }; }) }; });
+    // program
+    const prSorted = s.pr.slice().sort((a, b) => a.ay - b.ay);
+    const progRows = prSorted.map((q) => { const done = q.dur === 'Tamamlandı' || q.dur === 'İptal'; return { ay: AYLAR[q.ay], ad: q.ad, hedef: q.hedef, kisi: q.kisi + ' kişi', durum: q.dur, chip: q.dur === 'Tamamlandı' ? 'ch ok' : q.dur === 'Sürüyor' ? 'ch wn' : q.dur === 'İptal' ? 'ch er' : 'ch in', can: !done && !s.progAdd[q.id], added: !done && !!s.progAdd[q.id], takvim: () => this.setState({ progAdd: Object.assign({}, this.state.progAdd, { [q.id]: true }) }) }; });
+    const prRows2 = prSorted.map((q) => ({ ay: AYLAR[q.ay], ad: q.ad, hedef: q.hedef, kisi: q.kisi + ' kişi', durum: q.dur, chip: q.dur === 'Tamamlandı' ? 'ch ok' : q.dur === 'Sürüyor' ? 'ch wn' : q.dur === 'İptal' ? 'ch er' : 'ch in', can: canEdit, edit: () => this.openEd('pr', q.id), del: () => this.ask('Program satırını sil', AYLAR[q.ay] + ' · ' + q.ad + ' satırı yıllık programdan silinecek.', () => { this.setState({ pr: this.state.pr.filter((x) => x.id !== q.id), log: this.lg('Yıllık program satırı silindi: ' + AYLAR[q.ay] + ' · ' + q.ad, 'ayar') }); this.toast('Program satırı silindi'); }) }));
+    // sekmeler
+    const ICP = { pano: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z', egitim: 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z', saglik: 'M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z', kaza: 'M12 3l10 18H2zM12 10v5M12 18h.01', kkd: 'M4 16a8 8 0 0 1 16 0zM2 16h20v3H2zM12 8V5', ayar: 'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6' };
+    const tabDefs = [['pano', 'İSG Panosu'], ['egitim', 'Eğitimler'], ['saglik', 'Sağlık Gözetimi'], ['kaza', 'Kaza / Ramak Kala'], ['kkd', 'KKD'], ['ayar', 'Ayarlar ve Tanımlar']].filter((t) => !(t[0] === 'ayar' && role === 'by'));
+    const tabs = tabDefs.map((t) => ({ d: ICP[t[0]], label: t[1], on: s.tab === t[0], cls: s.tab === t[0] ? 'on' : '', pick: () => this.setState({ tab: t[0], ed: null, regOpen: false }) }));
+    const SUBS = [['tt', 'Eğitim türleri', 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z'], ['tk', 'Tehlike sınıfı', 'M12 3l10 18H2zM12 10v5M12 18h.01'], ['mt', 'Muayene türleri', 'M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z'], ['kk', 'KKD ve görev-risk', 'M4 16a8 8 0 0 1 16 0zM2 16h20v3H2zM12 8V5'], ['ua', 'Yasal süre uyarıları', 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21a2 2 0 004 0'], ['ts', 'Rapor ve test setleri', 'M9 3h6v3H9zM6 5H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2h-1M8 12h8M8 16h5'], ['pr', 'Yıllık program', 'M3 6h18v15H3zM3 10h18M8 3v4M16 3v4']];
+    const subs = SUBS.map((u) => ({ d: u[2], label: u[1], on: s.sub === u[0], cls: s.sub === u[0] ? 'on' : '', pick: () => this.setState({ sub: u[0], ed: null }) }));
+    // sağlık tablosu
+    const saglik = sag.map((r) => { const x = r.x, q = r.k === null ? { c: 'ch ok', s: 'Tek seferlik' } : stf(r.k, thrS); return { ...avi(r.p[0]), name: r.p[0], loc: r.p[2] + ' · ' + r.p[1], type: r.t.ad + (x.ozel !== 'yok' ? ' · ' + (x.ozel === 'gebe' ? 'gebe' : '18 yaş altı') : ''), taken: fmt(x.taken), valid: r.k === null ? '—' : perTxt(x.perM), renew: r.k === null ? '—' : fmt(r.k), days: r.k === null ? '—' : (r.k < 0 ? Math.abs(r.k) + ' gün geçti' : r.k + ' gün'), sonuc: x.sonuc, chip: q.c, state: q.s, can: canEdit, edit: () => this.openEd('sg', x.id), del: () => this.ask('Muayene kaydını sil', r.p[0] + ' · ' + r.t.ad + ' kaydı silinecek.', () => { this.setState({ sg: this.state.sg.filter((y) => y.id !== x.id), log: this.lg('Muayene kaydı silindi: ' + r.p[0] + ' · ' + r.t.ad, 'sag') }); this.toast('Muayene kaydı silindi'); }) }; });
+    // olaylar
+    const dofOpen = s.oz.filter((o) => o.dof.dur === 'Açık' || o.dof.dur === 'Devam ediyor'), dofLate = dofOpen.filter((o) => o.dof.ter < 0);
+    const yilBas = -349, kazaYil = s.oz.filter((o) => o.type === 'İş kazası' && o.d >= yilBas).length, rkYil = s.oz.filter((o) => o.type === 'Ramak kala' && o.d >= yilBas).length;
+    const sgkBekleyen = s.oz.filter((o) => o.type === 'İş kazası' && o.sgk === null);
+    const olaylar = olay.map((o) => {
+      const dl = o.type === 'İş kazası' ? bizAdd(o.d, 3) : null;
+      const sgkTxt = o.type !== 'İş kazası' ? '' : (o.sgk !== null ? 'SGK bildirimi yapıldı · ' + fmt(o.sgk) + (o.sgk > dl ? ' · 3 iş günü süresi aşıldı' : '') : 'SGK bildirimi bekliyor · son gün ' + fmt(dl) + (dl < 0 ? ' (süresi geçti)' : ''));
+      const dofTxt = o.dof.dur === 'Yok' ? 'açılmadı' : o.dof.dur + ' · ' + o.dof.sor + ' · termin ' + fmt(o.dof.ter) + ((o.dof.dur === 'Açık' || o.dof.dur === 'Devam ediyor') && o.dof.ter < 0 ? ' (termin geçti)' : '');
+      return { chip: o.type === 'Ramak kala' ? 'ch wn' : 'ch er', type: o.type, title: o.t, date: fmt(o.d), where: o.loc + (o.yer ? ' · ' + o.yer : ''), dof: dofTxt, sgk: sgkTxt, can: canEdit, edit: () => this.openEd('kz', o.id), dofEdit: () => this.openEd('kz', o.id, { dofOnly: true }), del: () => this.ask('Olay kaydını sil', o.type + ' · ' + fmt(o.d) + ' · ' + o.loc + ' kaydı ve DÖF bilgisi silinecek.', () => { this.setState({ oz: this.state.oz.filter((y) => y.id !== o.id), log: this.lg('Olay kaydı silindi: ' + o.type + ' · ' + fmt(o.d) + ' · ' + o.loc, 'kaza') }); this.toast('Olay kaydı silindi'); }) };
+    });
+    const panoKpis = [
+      { label: 'Açık DÖF', big: String(dofOpen.length), sub: 'termini geçen ' + dofLate.length },
+      { label: 'Bu yıl kaza / ramak kala', big: kazaYil + ' / ' + rkYil, sub: sgkBekleyen.length ? 'SGK bildirimi bekleyen ' + sgkBekleyen.length : 'iş kazası SGK bildirimi yapıldı' },
+      { label: 'Eğitimi süresi dolan', big: String(er.length), sub: 'kayıt · dolmak üzere ' + wn.length },
+      { label: 'Kontrolü yaklaşan ekipman', big: '3', sub: 'forklift · yük asansörü · jeneratör' }
+    ];
+    const uyarilar = [
+      sgkBekleyen.length ? { chip: 'ch er', tag: 'SGK', title: sgkBekleyen.length + ' iş kazasının SGK bildirimi bekliyor', sub: '3 iş günü içinde bildirilmeli' } : { chip: 'ch ok', tag: 'Güncel', title: 'Açık iş kazası bildirimi yok', sub: 'SGK bildirimi 3 iş günü sayıcısı işlemiyor' },
+      { chip: 'ch wn', tag: thrE + ' gün', title: wn.length + ' eğitim kaydının süresi ' + thrE + ' gün içinde doluyor', sub: 'Hatırlatma ' + egitGunTxt + ' ve otomatik görev' }
+    ];
+    if (showSag) uyarilar.push({ chip: 'ch wn', tag: 'Bu ay', title: sagMonth.length + ' periyodik muayene bu ay yenilenecek', sub: 'İSG sorumlusu takip eder' });
+    uyarilar.push({ chip: 'ch in', tag: 'Onay bekliyor', title: 'E-posta bildirimi', sub: 'SMTP dış servis bağlantısı için ayrı onay bekleniyor (A-40)' });
+    // kayıt formu
+    const regPeople = [{ v: '', l: 'Personel seçin' }].concat(D.PE.map((p, i) => ({ v: String(i), l: p[0] + ' — ' + p[1] + ' (' + p[2] + ')', a: p[6] })).filter((o) => !o.a));
+    const regTrains = s.tt.filter((t) => t.aktif).map((t) => ({ v: t.id, l: t.ad }));
+    const regSug = (r) => { const t = s.tt.find((x) => x.id === r.t); if (!t || !r.d) return r.e; let m = t.per === 'sinif' ? (r.p === '' ? 0 : (this.clsOf(parseInt(r.p, 10)) === 'tehlikeli' ? 36 : 60)) : t.ay; return m ? toIso(addM(fromIso(r.d), m)) : r.e; };
+    const upReg = (patch) => { const r = Object.assign({}, this.state.reg, patch); if (!('e' in patch)) r.e = regSug(r); this.setState({ reg: r, regErr: '' }); };
+    const saveReg = (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!canEdit) return;
+      const r = this.state.reg;
+      if (r.p === '' || !r.e || !r.d) { this.setState({ regErr: 'Personel, eğitim tarihi ve geçerlilik bitişini girin' }); return; }
+      const pi = parseInt(r.p, 10), t = s.tt.find((x) => x.id === r.t);
+      if (!t || !trainsOf(pi).some((x) => x.t.id === t.id)) { this.setState({ regErr: D.PE[pi][0] + ' için ' + (t ? t.ad : 'bu') + ' eğitimi gerekmiyor (hedef kitle dışı)' }); return; }
+      if (fromIso(r.e) <= fromIso(r.d)) { this.setState({ regErr: 'Geçerlilik bitişi eğitim tarihinden sonra olmalı' }); return; }
+      this.setState({ over: Object.assign({}, this.state.over, { [pi + '|' + t.id]: fromIso(r.e) }), regOpen: false, regErr: '', reg: { p: '', t: 't0', d: '2026-12-16', e: '' }, log: this.lg('Eğitim kaydı eklendi: ' + D.PE[pi][0] + ' · ' + t.ad, 'egit') });
+      this.toast(D.PE[pi][0] + ' · ' + t.ad + ' kaydı eklendi, geçerlilik güncellendi');
+    };
+    // ayarlar: eğitim türleri
+    const ttInUse = (t) => t.seed || Object.keys(s.over).some((k) => k.split('|')[1] === t.id) || s.pr.some((x) => x.egt === t.id);
+    const ttRows = s.tt.map((t) => ({ ad: t.ad, per: t.per === 'sinif' ? 'Az tehlikeli 5 yıl · tehlikeli 3 yıl' : perTxt(t.ay), ornek: !!t.ornek && t.per !== 'sinif', kilit: t.per === 'sinif', zor: t.zor ? 'Zorunlu' : 'Zorunlu değil', hedef: hkLabel(t.hedef), kisi: D.PE.filter((p) => hkOk(t.hedef, p)).length + ' kişi', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', can: canEdit, togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('tt', t.id),
+      tog: () => { if (t.kilit && t.aktif) { this.toast('Temel İSG yasal zorunludur, pasife alınamaz'); return; } this.setState({ tt: this.state.tt.map((x) => (x.id === t.id ? Object.assign({}, x, { aktif: !t.aktif }) : x)), log: this.lg('Eğitim türü ' + (t.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + t.ad, 'ayar') }); this.toast(t.ad + (t.aktif ? ' pasife alındı; listelerde görünmez' : ' yeniden etkin')); },
+      del: () => { if (ttInUse(t)) { this.toast(t.ad + ' kullanımda (kayıt veya program satırı var); silinemez, pasife alın'); return; } this.ask('Eğitim türünü sil', t.ad + ' eğitim türü silinecek. Kayıt ve program satırı yok.', () => { this.setState({ tt: this.state.tt.filter((x) => x.id !== t.id), log: this.lg('Eğitim türü silindi: ' + t.ad, 'ayar') }); this.toast('Eğitim türü silindi'); }); } }));
+    // tehlike sınıfı
+    const kpRows = s.kp.map((x) => { const p = D.PE[x.pi], u = UN[BRI[x.pi]], uc = s.bu[u] || 'az'; return { name: p[0], unit: u, ucls: uc === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli', cls: x.sinif === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli', chip: x.sinif === 'tehlikeli' ? 'ch wn' : 'ch ok', gerekce: x.gerekce, can: canEdit, edit: () => this.openEd('kp', String(x.pi)), del: () => this.ask('Kişi atamasını kaldır', p[0] + ' için kişi ataması kaldırılacak; ' + u + ' biriminin sınıfı (' + (uc === 'tehlikeli' ? 'tehlikeli' : 'az tehlikeli') + ') geçerli olur.', () => { this.setState({ kp: this.state.kp.filter((y) => y.pi !== x.pi), log: this.lg('Kişi ataması kaldırıldı: ' + p[0], 'ayar') }); this.toast('Kişi ataması kaldırıldı'); }) }; });
+    const buRows = UN.map((u) => ({ ad: u, n: D.PE.filter((p, i) => !p[6] && UN[BRI[i]] === u).length + ' kişi', ov: s.kp.filter((x) => UN[BRI[x.pi]] === u).length ? s.kp.filter((x) => UN[BRI[x.pi]] === u).length + ' kişi farklı' : '—', v: s.bu[u] || 'az', dis: !canEdit, set: (e) => { if (!canEdit) return; const v = val(e); this.setState({ bu: Object.assign({}, this.state.bu, { [u]: v }), log: this.lg('Tehlike sınıfı: ' + u + ' birimi ' + (v === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli') + ' olarak atandı', 'ayar') }); this.toast(u + ' birimi: ' + (v === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli')); } }));
+    const effCnt = { az: 0, tehlikeli: 0 }; D.PE.forEach((p, pi) => { if (!p[6]) effCnt[clsOf(pi)]++; });
+    const iyRows = s.iy.map((x) => ({ loc: x.loc, nace: x.nace || '—', resmi: x.resmi || 'Girilmedi', chip: x.resmi === 'Çok tehlikeli' ? 'ch er' : x.resmi === 'Tehlikeli' ? 'ch wn' : x.resmi ? 'ch ok' : 'ch in', can: canEdit, edit: () => this.openEd('iy', x.loc) }));
+    // muayene türleri
+    const mtRows = s.mt.map((t) => ({ ad: t.ad, per: t.kay === 'sinif' ? 'Az tehlikeli 5 yıl · tehlikeli 3 yıl' : t.kay === 'sabit' ? perTxt(t.ay) : 'Tek seferlik (periyot yok)', ornek: t.kay === 'sabit', kilit: t.kay === 'sinif', ozel: t.ozel6 ? '6 ay' : '—', kisi: s.sg.filter((x) => x.tip === t.id).length + ' kayıt', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', can: canEdit, edit: () => this.openEd('mt', t.id),
+      tog: () => { if (t.kilit && t.aktif) { this.toast('Periyodik muayene yasal zorunludur, pasife alınamaz'); return; } this.setState({ mt: this.state.mt.map((x) => (x.id === t.id ? Object.assign({}, x, { aktif: !t.aktif }) : x)), log: this.lg('Muayene türü ' + (t.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + t.ad, 'ayar') }); this.toast(t.ad + (t.aktif ? ' pasife alındı' : ' yeniden etkin')); },
+      del: () => { if (t.seed || s.sg.some((x) => x.tip === t.id)) { this.toast(t.ad + ' kullanımda (muayene kaydı var); silinemez, pasife alın'); return; } this.ask('Muayene türünü sil', t.ad + ' muayene türü silinecek.', () => { this.setState({ mt: this.state.mt.filter((x) => x.id !== t.id), log: this.lg('Muayene türü silindi: ' + t.ad, 'ayar') }); this.toast('Muayene türü silindi'); }); } }));
+    const mtOpts = s.mt.filter((t) => t.aktif || (s.ed && s.ed.f && s.ed.f.tip === t.id)).map((t) => ({ v: t.id, l: t.ad }));
+    // KKD ayarları
+    const kkRows = s.kk.map((x) => ({ ad: x.ad, kat: x.kat || '—', std: x.std || '—', per: perTxt(x.ay), gr: s.gr.filter((g) => g.items.includes(x.id)).length + ' görev', chip: x.aktif ? 'ch ok' : 'ch er', durum: x.aktif ? 'Aktif' : 'Pasif', togTxt: x.aktif ? 'Pasife al' : 'Etkinleştir', can: canEdit, edit: () => this.openEd('kk', x.id),
+      tog: () => { this.setState({ kk: this.state.kk.map((y) => (y.id === x.id ? Object.assign({}, y, { aktif: !x.aktif }) : y)), log: this.lg('KKD kalemi ' + (x.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + x.ad, 'kkd') }); this.toast(x.ad + (x.aktif ? ' pasife alındı; teslim listesinde görünmez' : ' yeniden etkin')); },
+      del: () => { if (s.gr.some((g) => g.items.includes(x.id)) || Object.keys(s.kkdOv).some((k) => k.split('|')[1] === x.id) || x.oran > 0) { this.toast(x.ad + ' kullanımda (görev eşleşmesi veya teslim kaydı var); silinemez, pasife alın'); return; } this.ask('KKD kalemini sil', x.ad + ' kalemi silinecek.', () => { this.setState({ kk: this.state.kk.filter((y) => y.id !== x.id), log: this.lg('KKD kalemi silindi: ' + x.ad, 'kkd') }); this.toast('KKD kalemi silindi'); }); } }));
+    const kkActive = s.kk.filter((x) => x.aktif);
+    const grCols = kkActive.map((x) => ({ ad: x.ad }));
+    const grRows = s.gr.map((g) => ({ ad: g.ad, risk: g.risk, kkTxt: g.items.map((id) => s.kk.find((q) => q.id === id)).filter((q) => q).map((q) => q.ad + ' (' + perTxt((g.per && g.per[q.id]) || q.ay) + ')').join(', ') || 'yok', hedef: hkLabel(g.hedef), kisi: D.PE.filter((p) => hkOk(g.hedef, p)).length + ' kişi', can: canEdit, edit: () => this.openEd('gr', g.id),
+      cells: kkActive.map((x) => { const on = g.items.includes(x.id); return { on, cls: on ? 'on' : '', txt: on ? 'Gerekli' : 'Yok', dis: !canEdit, pick: () => { if (!canEdit) return; const items = on ? g.items.filter((i) => i !== x.id) : g.items.concat([x.id]); this.setState({ gr: this.state.gr.map((y) => (y.id === g.id ? Object.assign({}, y, { items }) : y)), log: this.lg('Görev-risk eşleşmesi: ' + g.ad + ' · ' + x.ad + (on ? ' kaldırıldı' : ' eklendi'), 'kkd') }); this.toast(g.ad + ' · ' + x.ad + (on ? ' kaldırıldı' : ' gerekli olarak eklendi')); } }; }),
+      del: () => this.ask('Görev eşleşmesini sil', g.ad + ' görevinin risk ve KKD eşleşmesi silinecek; bu kişilerin KKD gereksinimi kalkar.', () => { this.setState({ gr: this.state.gr.filter((y) => y.id !== g.id), log: this.lg('Görev-risk eşleşmesi silindi: ' + g.ad, 'kkd') }); this.toast('Görev eşleşmesi silindi'); }) }));
+    const edfK = (s.ed && s.ed.f) || {};
+    const kkKatOpts = KKAT.map((k) => ({ v: k, l: k }));
+    const grKkOpts = s.ed && s.ed.k === 'gr' ? s.kk.filter((x) => x.aktif || (edfK.items || []).includes(x.id)).map((x) => { const on = (edfK.items || []).includes(x.id); return { ad: x.ad, kat: x.kat || '—', std: x.std || '—', katPer: perTxt(x.ay), on, cls: on ? 'on' : '', pick: () => this.tgIn('items', x.id), per: (edfK.per || {})[x.id] || '', ph: String(x.ay), setPer: (e) => { const ed = this.state.ed; if (!ed) return; this.setState({ ed: Object.assign({}, ed, { err: '', f: Object.assign({}, ed.f, { per: Object.assign({}, ed.f.per || {}, { [x.id]: val(e) }) }) }) }); } }; }) : [];
+    // rapor ve test talepleri
+    const rtRows = s.rt.map((x) => { const p = D.PE[x.pi], t = s.ts.find((q) => q.id === x.tsid) || { ad: '?', testler: [] }, open = x.durum === 'Bekliyor', late = open && x.son < 0; return { ...avi(p[0]), name: p[0], loc: p[2] + ' · ' + p[1], set: t.ad, testler: t.testler.join(', '), ist: fmt(x.ist), son: fmt(x.son), kalan: open ? (x.son < 0 ? Math.abs(x.son) + ' gün geçti' : x.son + ' gün') : '—', chip: x.durum === 'Teslim alındı' ? 'ch ok' : x.durum === 'İptal' ? 'ch er' : late ? 'ch er' : 'ch wn', durum: late ? 'Gecikti' : x.durum, can: canEdit && open, _loc: p[2],
+      edit: () => this.openEd('rt', x.id),
+      hat: () => { if (x.hat === 0) { this.toast(p[0] + ' için bugün zaten hatırlatma kaydedildi; günde en fazla bir hatırlatma gider'); return; } this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { hat: 0 }) : q)), log: this.lg('Rapor/test hatırlatması: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast(p[0] + ' kişisine hatırlatma bildirimi canlıda iletilecek'); },
+      teslim: () => this.ask('Teslim alındı olarak işaretle', p[0] + ' · ' + t.ad + ' teslim alındı olarak işaretlenecek. Rapor içeriği sisteme girilmez; yalnız teslim durumu tutulur.', () => { this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { durum: 'Teslim alındı' }) : q)), log: this.lg('Rapor/test teslim alındı: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast(p[0] + ' · ' + t.ad + ' teslim alındı'); }),
+      iptal: () => this.ask('Talebi iptal et', p[0] + ' · ' + t.ad + ' talebi iptal edilecek; personele iptal bildirimi gider.', () => { this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { durum: 'İptal' }) : q)), log: this.lg('Rapor/test talebi iptal edildi: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast('Talep iptal edildi; personele bildirim canlıda iletilecek'); }) }; }).filter((r) => inLok(r._loc)).sort((a, b) => (a.durum === 'Gecikti' ? 0 : 1) - (b.durum === 'Gecikti' ? 0 : 1));
+    const rtBek = rtRows.filter((r) => r.durum === 'Bekliyor' || r.durum === 'Gecikti').length, rtGec = rtRows.filter((r) => r.durum === 'Gecikti').length;
+    const tsOpts = s.ts.filter((x) => x.aktif || (edfK.tsid === x.id)).map((x) => ({ v: x.id, l: x.ad + ' — ' + x.testler.join(', ') }));
+    const tsRows = s.ts.map((x) => { const kul = s.rt.filter((q) => q.tsid === x.id).length; return { ad: x.ad, testler: x.testler.join(', '), kul, chip: x.aktif ? 'ch ok' : 'ch er', durum: x.aktif ? 'Aktif' : 'Pasif', togTxt: x.aktif ? 'Pasife al' : 'Etkinleştir', can: canEdit,
+      edit: () => this.openEd('ts', x.id),
+      tog: () => { this.setState({ ts: this.state.ts.map((q) => (q.id === x.id ? Object.assign({}, q, { aktif: !x.aktif }) : q)), log: this.lg('Rapor ve test seti ' + (x.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + x.ad, 'ayar') }); this.toast(x.ad + (x.aktif ? ' pasife alındı; yeni talepte seçilemez' : ' yeniden etkin')); },
+      del: () => { if (kul > 0) { this.toast(x.ad + ' kullanımda (' + kul + ' talep var); silinemez, pasife alın'); return; } this.ask('Test setini sil', x.ad + ' test seti silinecek.', () => { this.setState({ ts: this.state.ts.filter((q) => q.id !== x.id), log: this.lg('Rapor ve test seti silindi: ' + x.ad, 'ayar') }); this.toast('Test seti silindi'); }); } }; });
+    // uyarı kuralları
+    const roleTxt = (a) => a.map((k) => (UA_ROLES.find((x) => x[0] === k) || [0, k])[1]).join(', ');
+    const chanTxt = (a) => a.map((k) => (UA_CHANS.find((x) => x[0] === k) || [0, k])[1]).join(' + ');
+    const uaRows = s.ua.map((u) => ({ ad: u.ad, yasal: u.yasal, gun: u.gun.join(' / ') + ' ' + u.birim + ' kala', ornek: !!u.ornek, zorunlu: !!u.core, roller: roleTxt(u.roller), kanal: chanTxt(u.kanal), chip: u.aktif ? 'ch ok' : 'ch er', durum: u.aktif ? 'Aktif' : 'Pasif', can: canEdit, canTog: canEdit && !u.core, togTxt: u.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('ua', u.id),
+      tog: () => { this.setState({ ua: this.state.ua.map((x) => (x.id === u.id ? Object.assign({}, x, { aktif: !u.aktif }) : x)), log: this.lg('Uyarı kuralı ' + (u.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + u.ad, 'ayar') }); this.toast(u.ad + (u.aktif ? ' pasife alındı' : ' yeniden etkin')); },
+      del: () => this.ask('Uyarı kuralını sil', u.ad + ' kuralı silinecek; bu konuda uyarı gitmez.', () => { this.setState({ ua: this.state.ua.filter((x) => x.id !== u.id), log: this.lg('Uyarı kuralı silindi: ' + u.ad, 'ayar') }); this.toast('Uyarı kuralı silindi'); }) }));
+    const edf = (s.ed && s.ed.f) || {};
+    const uaRoles = UA_ROLES.map((r) => { const on = !!(edf.roller && edf.roller.includes(r[0])); return { label: r[1], on, cls: on ? 'on' : '', pick: () => this.tgIn('roller', r[0]) }; });
+    const uaChans = UA_CHANS.map((r) => { const on = !!(edf.kanal && edf.kanal.includes(r[0])); return { label: r[1], on, cls: on ? 'on' : '', pick: () => this.tgIn('kanal', r[0]) }; });
+    const prTypeOpts = [{ v: '', l: 'Tür bağlantısı yok (tatbikat, telafi vb.)' }].concat(s.tt.filter((t) => t.aktif || edf.egt === t.id).map((t) => ({ v: t.id, l: t.ad })));
+    // log
+    const MODS = { egitim: ['egit'], saglik: ['sag'], kaza: ['kaza'], kkd: ['kkd'], ayar: null, pano: [] };
+    const lm = MODS[s.tab];
+    const logAll = s.log.filter((l) => (lm === null || lm.includes(l.mod)) && !((role === 'by' || role === 'sy') && l.mod === 'sag'));
+    const logOn = s.tab !== 'pano' && !(s.tab === 'saglik' && role === 'sy');
+    // ed vals
+    const f0 = {}; KEYS.forEach((k) => { f0[k] = ''; }); Object.assign(f0, { zor: false, ozel6: false });
+    const edv = Object.assign({ lockAd: false, lockPer: false, err: '', id: '', dofOnly: false }, s.ed || {}, { f: Object.assign({}, f0, edf) });
+    Object.assign(edv, { zorCls: edv.f.zor ? 'on' : '', zorTxt: edv.f.zor ? 'Zorunlu' : 'Zorunlu değil', ozelCls: edv.f.ozel6 ? 'on' : '', ozelTxt: edv.f.ozel6 ? 'Kısa periyot uygulanır (6 ay)' : 'Uygulanmaz', noAy: edv.f.kay !== 'sabit' || !!edv.lockPer });
+    const fh = {}; KEYS.forEach((k) => { fh[k] = (e) => this.setF(k, e); });
+    const tg = { zor: () => this.tgF('zor'), ozel6: () => this.tgF('ozel6') };
+    const edTitle = s.ed ? (s.ed.dofOnly ? 'DÖF güncelle' : TITLES[s.ed.k] + (s.ed.k === 'iy' || s.ed.id ? ' düzenle' : ' ekle')) : '';
+    const kzTur = edf.tur;
+    const lokOnly = D.LOCS.map((l) => ({ v: l, l }));
+    const sagInfo = role === 'by' ? 'Birim yöneticisi olarak yalnız durum rengini görürsünüz; tarih, muayene türü ve sonuç görünmez (A-53).' : 'Sistemde yalnız muayene türü, tarih, geçerlilik ve sonuç durumu tutulur. Rapor içeriği, teşhis ve ölçüm değeri tutulmaz (A-53, A-58). Birim yöneticisi yalnız durum rengini görür; sistem yöneticisi sağlık kaydını görmez.';
+    return {
+      toggleProg: () => this.setState({ progOpen: !this.state.progOpen }), progOpen: s.progOpen, egitGunTxt, canEdit,
+      progRows, kkdRows, progBildir: () => { this.setState({ progOpen: false }); this.toast('2026 programı personele bildirildi · portal ve mobil bildirim canlıda iletilecek'); },
+      progDuzenle: () => this.setState({ progOpen: false, tab: 'ayar', sub: 'pr', ed: null }),
+      toggleReg: () => this.setState({ regOpen: !this.state.regOpen, regErr: '' }), regOpen: s.regOpen, reg: s.reg, regErr: s.regErr, regPeople, regTrains, saveReg,
+      setRegP: (e) => upReg({ p: val(e) }), setRegT: (e) => upReg({ t: val(e) }), setRegD: (e) => upReg({ d: val(e) }), setRegE: (e) => upReg({ e: val(e) }),
+      roleOpts: ROLES.map((r) => ({ label: r[1], on: role === r[0], cls: role === r[0] ? 'on' : '', pick: () => this.setState({ role: r[0], ed: null, regOpen: false, cf: null, tab: r[0] === 'by' && s.tab === 'ayar' ? 'pano' : s.tab }) })), roleNote: ROLE_NOTE[role],
+      cfOpen: !!s.cf, cfTitle: s.cf ? s.cf.title : '', cfMsg: s.cf ? s.cf.msg : '', cfYes: () => { const f = this._cf; this._cf = null; this.setState({ cf: null }); if (f) f(); }, cfNo: () => { this._cf = null; this.setState({ cf: null }); },
+      tabs, isEgitim: s.tab === 'egitim', isPano: s.tab === 'pano', isSaglik: s.tab === 'saglik', isKaza: s.tab === 'kaza', isKkd: s.tab === 'kkd', isAyar: s.tab === 'ayar',
+      kk: { v: kkVar(this), t: 'Yaptığınız değişiklikler bu tarayıcıda saklanıyor.', l: this.state.kkSor ? 'Emin misiniz? Temizle' : 'Deneme kayıtlarını temizle', a: () => (this.state.kkSor ? kkTemizle(this) : this.setState({ kkSor: true })) },
+      kpis, stOpts, lok: s.lok, lokOpts: [{ v: 'Tümü', l: 'Tümü' }].concat(D.LOCS.map((l) => ({ v: l, l }))), setLok: (e) => this.setState({ lok: val(e), n: 15 }), lokOnly,
+      rows, noRows: rows.length === 0, shownTxt: list.length + ' kayıttan ' + shown.length + ' gösteriliyor · en acil olan üstte', hasMore: list.length > shown.length,
+      more: () => this.setState({ n: this.state.n + 15 }), thisMonth: month, kkd, panoKpis, uyarilar,
+      // sağlık
+      sagNo: role === 'sy', sagOn: role !== 'sy', sagFull: showSag, sagColor: role === 'by', sagEmpty: saglik.length === 0, saglik, sagInfo, mtOpts, newSg: () => this.openEd('sg', ''), edSg: E === 'sg',
+      // kaza
+      olaylar, kazaEmpty: olaylar.length === 0, newKz: () => this.openEd('kz', ''), edKz: E === 'kz', edKzOlay: !(s.ed && s.ed.dofOnly), edKzKaza: kzTur === 'İş kazası',
+      kazaInfo: 'İş kazasında SGK bildirimi 3 iş günü içinde yapılır; ramak kala yalnız iç kayıttır (A-39). Bu yıl: ' + kazaYil + ' iş kazası, ' + rkYil + ' ramak kala. Olay kaydına sağlık bilgisi yazılmaz.',
+      kzHint: kzTur === 'İş kazası' ? 'İş kazasında SGK bildirim tarihi girilir; olaydan sonraki 3 iş günü içinde olmalıdır. DÖF zorunludur.' : 'Ramak kala yalnız iç kayıttır; SGK bildirimi yoktur. DÖF isteğe bağlıdır.',
+      // KKD
+      kkdCols: kkCols.map((c) => ({ ad: c.ad })), kkdEmpty: kkdRows.length === 0,
+      // ayarlar
+      subs, subTt: s.sub === 'tt', subTk: s.sub === 'tk', subMt: s.sub === 'mt', subKk: s.sub === 'kk', subTs: s.sub === 'ts', subUa: s.sub === 'ua', subPr: s.sub === 'pr',
+      ttRows, newTt: () => this.openEd('tt', ''), edTt: E === 'tt', hkOpts: HK.map((x) => ({ v: x[0], l: x[1] })), ttHint: edv.lockPer ? 'Temel İSG periyodu tehlike sınıfına göre otomatik gelir (A-56); ad ve periyot değiştirilemez.' : 'Periyot ay olarak girilir; yasal süre onaylanana kadar değer örnektir.',
+      tkPer: [{ tag: 'Az tehlikeli', ad: '5 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Tehlikeli', ad: '3 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Özel durum', ad: 'Gebe ve 18 yaş altı: 6 ay', sub: 'Periyodik muayene için kısaltılmış periyot (A-56)' }],
+      tkSum: 'Etkili dağılım: ' + effCnt.az + ' kişi az tehlikeli, ' + effCnt.tehlikeli + ' kişi tehlikeli · ' + s.kp.length + ' kişi ataması birimi geçersiz kılıyor.',
+      buRows, kpRows, kpEmpty: kpRows.length === 0, newKp: () => this.openEd('kp', ''), edKp: E === 'kp', iyRows, edIy: E === 'iy',
+      mtRows, newMt: () => this.openEd('mt', ''), edMt: E === 'mt',
+      kkRows, kkKatOpts, grKkOpts, rtRows, rtBek, rtGec, rtEmpty: rtRows.length === 0, tsOpts, tsRows, newRt: () => this.openEd('rt', ''), edRt: E === 'rt', newTs: () => this.openEd('ts', ''), edTs: E === 'ts', newKk: () => this.openEd('kk', ''), edKk: E === 'kk', grCols, grRows, newGr: () => this.openEd('gr', ''), edGr: E === 'gr',
+      uaRows, newUa: () => this.openEd('ua', ''), edUa: E === 'ua', uaRoles, uaChans,
+      prRows2, newPr: () => this.openEd('pr', ''), edPr: E === 'pr', ayOpts: AYLAR.map((a, i) => ({ v: String(i), l: a })), prTypeOpts,
+      ed: edv, edTitle, fh, tg, closeEd: () => this.closeEd(), saveEd: (e) => this.saveEd(e),
+      logOn, logRows: logAll.slice(0, 8), logEmpty: logAll.length === 0, toast: s.toast
+    };
+  }
+}
+
+
+</script>
+</body>
+</html>

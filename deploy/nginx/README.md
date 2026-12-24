@@ -140,3 +140,13 @@ cp -a "$Y/aidexa-portal-alt-menu.conf" /etc/nginx/snippets/aidexa-portal-alt-men
 rm /etc/nginx/snippets/aidexa-portal-belge-kocan.conf
 nginx -t && systemctl reload nginx
 ```
+
+---
+
+# EXA-121 eki: İnsan Kaynakları Yönetimi ekran adresleri (hazırlık; uygulama ayrı onay ister)
+
+`aidexa-portal-insan-kaynaklari.conf` üç blok ekler: `/insan-kaynaklari`, 35 ekran adresi ve prototip bağlantı adresleri (`/insan-kaynaklari/<Ekran>.dc.html`, portal kısa adrese yönlendirir). Mevcut hiçbir blok değişmez. Modül `AIDEXA_IK_ACIK=1` olmadıkça bu adresler Türkçe 404 verir ve sol menü değişmez.
+
+Sıra: yedek, dosya, `sites-enabled/aidexa-canli.conf` içinde `include snippets/aidexa-portal-alt-menu.conf;` satırından sonra `include snippets/aidexa-portal-insan-kaynaklari.conf;`, `nginx -t`, reload. Portalda `AIDEXA_IK_ACIK=1` Nginx eklendikten **sonra** verilir; aksi halde menü geçmeyen bir adrese gider.
+
+Geri dönüş: önce `AIDEXA_IK_ACIK` kaldırılır (eski menü geri gelir); gerekirse `aidexa-canli.conf` yedekten geri konur, ek dosya silinir, `nginx -t`, reload.

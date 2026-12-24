@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Bildirim sayısı</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.urz{min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:#9b3b4e;color:#fff;font:600 10px/1 "Segoe UI",Arial,sans-serif;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<sc-if value="{{var}}" hint-placeholder-val="{{ true }}"><span class="urz">{{n}}</span></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+const ILK = ["n1","n2","n3","n6","n7"];
+const oku = (k) => { try { return JSON.parse(window.localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { t: 0 }; this._y = () => this.setState({ t: this.state.t + 1 }); }
+  componentDidMount() { window.addEventListener('storage', this._y); window.addEventListener('focus', this._y); this._z = setInterval(this._y, 3000); }
+  componentWillUnmount() { window.removeEventListener('storage', this._y); window.removeEventListener('focus', this._y); clearInterval(this._z); }
+  renderVals() {
+    const b = oku('aidexa-prototip-bildirimler-v1'), r = (b && b.s && b.s.read) || {}, d = oku('aidexa-prototip-isebaslatma-v1');
+    let n = ILK.filter((i) => !r[i]).length; ((d && d.p) || []).forEach((p) => (p.log || []).forEach((l) => { if (!r['ib-' + p.id + '-' + l.id]) n += 1; }));
+    const tl = oku('aidexa-prototip-talepler-v1'); if (Array.isArray(tl)) n += tl.filter((t) => !r['tal-' + t.id]).length;
+    return { n: String(n), var: n > 0 };
+  }
+}
+</script>
+</body>
+</html>

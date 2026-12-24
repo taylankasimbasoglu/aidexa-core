@@ -201,14 +201,6 @@ class Store:
                 if d['version'] is not None: raise Conflict('Birim mevcut değil')
                 r=c.execute('INSERT INTO aidexa_people.units(id,code,name,parent_id,active,unit_type_id,manager_title,manager_subject,functional_unit_id,city_code,hazard_class) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,version',(ident,code,name,parent,active,*vals)).fetchone()
             c.execute('UPDATE aidexa_people.org_revision SET revision=revision+1 WHERE id=1');self.audit(c,actor,str(ident),'unit.upsert');return r
-    def put_family(self,sub,ident,d):
-        shape(d,('version','record')); vals=family(d['record']); ident=uuid(ident)
-        with self.tx() as c:
-            self.lock(c,sub,d['version'],staff=True)
-            if c.execute('SELECT 1 FROM aidexa_people.family_day WHERE id=%s AND source=%s',(ident,'hr')).fetchone(): raise Forbidden('İK kaydı personel tarafından değiştirilemez')
-            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'self')).fetchone()
-            if not r: raise Missing('Özel gün bulunamadı')
-            self.audit(c,sub,sub,'family.upsert');return {'id':str(ident),'version':self.bump(c,sub)}
     def vehicle_notice_settings(self):
         with self.tx() as c: r=c.execute('SELECT warn_days,near_days,expire_days,version FROM aidexa_people.vehicle_notice_settings WHERE id=1').fetchone()
         return dict(r)
@@ -240,13 +232,6 @@ class Store:
             r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day,source=EXCLUDED.source WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'hr')).fetchone()
             if not r: raise Missing('Özel gün bulunamadı')
             self.audit(c,actor,sub,'family.hr_upsert');return {'id':str(ident)}
-    def delete_family(self,sub,ident,d):
-        shape(d,('version',)); ident=uuid(ident)
-        with self.tx() as c:
-            self.lock(c,sub,d['version'],staff=True)
-            if c.execute('SELECT 1 FROM aidexa_people.family_day WHERE id=%s AND subject=%s AND source=%s',(ident,sub,'hr')).fetchone(): raise Forbidden('İK kaydı personel tarafından silinemez')
-            if not c.execute('DELETE FROM aidexa_people.family_day WHERE subject=%s AND id=%s RETURNING id',(sub,ident)).fetchone(): raise Missing('Özel gün bulunamadı')
-            self.audit(c,sub,sub,'family.delete');return {'version':self.bump(c,sub)}
     def put_prefs(self,sub,d):
         from psycopg.types.json import Jsonb
         shape(d,('version','settings')); settings=prefs(d['settings'])

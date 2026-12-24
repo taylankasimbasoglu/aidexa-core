@@ -34,6 +34,18 @@
     }));
   });
 
+  // 1b) Bölünmüş düğme (EXA-120): ana işlem + ok menüsü.
+  function ornek(ad) { return async function () { say('Örnek seçim: ' + ad + ' (veri değişmedi).'); await wait(200); }; }
+  document.getElementById('bolunmus-alani').append(U.splitButton({
+    label: 'Talep', menuLabel: 'Diğer talep türleri', onClick: ornek('Talep'),
+    items: [
+      { group: 'Örnek seçenekler' },
+      { label: 'Zimmet talebi', icon: 'save', onClick: ornek('Zimmet talebi') },
+      { label: 'Bordro talebi', icon: 'download', onClick: ornek('Bordro talebi') },
+      { label: 'Diğer talep', icon: 'pencil', onClick: ornek('Diğer talep') }
+    ]
+  }));
+
   // 2) Durumlar: yükleniyor, boş, hata, temiz.
   var kontrol = document.getElementById('durum-kontrol');
   var alan = document.getElementById('durum-alani');

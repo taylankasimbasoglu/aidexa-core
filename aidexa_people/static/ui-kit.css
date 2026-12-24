@@ -211,3 +211,21 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 :root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}
 /* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir; metin >= 4,5:1 (kendi zemini ve beyaz uzerinde). */
 :root{--aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;--aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;--aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;--aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1}
+
+/* EXA-120: bölünmüş düğme (ana işlem + ok menüsü); iki parça tek düğme gibi görünür, arada 2px boşluk vardır. */
+.ui-split{position:relative;display:inline-flex;gap:2px;vertical-align:middle}
+.ui-split[hidden],.ui-split-menu[hidden]{display:none}
+.ui-split>button.ui-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:38px;margin:0;font-weight:var(--ui-weight-semibold);cursor:pointer}
+.ui-split>button.ui-split-main{padding:0 16px 0 18px;border-radius:19px 4px 4px 19px}
+.ui-split>button.ui-split-arrow{padding:0 14px 0 12px;border-radius:4px 19px 19px 4px}
+.ui-split>button.ui-split-arrow[aria-expanded=true]{background:var(--ui-blue-hover);border-color:var(--ui-blue-hover)}
+.ui-split>button.ui-split-arrow[aria-expanded=true] .ui-ico{transform:rotate(180deg)}
+.ui-split>button.ui-btn:disabled{opacity:.6;cursor:not-allowed}
+.ui-split-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:60;box-sizing:border-box;width:max-content;min-width:220px;max-width:min(320px,calc(100vw - 24px));max-height:min(420px,70vh);overflow-y:auto;padding:6px;background:var(--ui-surface);color:var(--ui-text);border:1px solid var(--ui-line);border-radius:12px;box-shadow:var(--ui-shadow-16)}
+.ui-split-menu.ui-split-right{left:auto;right:0}
+.ui-split-group{padding:8px 12px 3px;font-weight:var(--ui-weight-semibold);color:var(--ui-subtle-text)}
+.ui-split-menu button[role=menuitem]{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:100%;min-height:38px;margin:0;padding:8px 12px;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--ui-text);font:inherit;text-align:left;cursor:pointer}
+.ui-split-menu button[role=menuitem] .ui-ico{color:var(--ui-blue)}
+.ui-split-menu button[role=menuitem]:hover:not(:disabled),.ui-split-menu button[role=menuitem]:focus{background:var(--ui-surface-hover)}
+.ui-split-menu button[role=menuitem]:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-3px}
+.ui-split-menu button[role=menuitem]:disabled{opacity:.6;cursor:not-allowed}

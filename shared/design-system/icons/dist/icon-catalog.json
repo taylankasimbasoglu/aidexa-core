@@ -1061,12 +1061,20 @@
    "sha256": "7dfade717e6ba433880b5f154326bc5f4651de3f765d6a21e46f2924f598934d",
    "usages": [
     {
+     "source": "portal/portal.js:70",
+     "context": "icon()"
+    },
+    {
      "source": "portal/portal.js:96",
      "context": "kpis() kartı"
     },
     {
      "source": "portal/portal.js:66",
      "context": "görev satırı"
+    },
+    {
+     "source": "portal/index.html:1",
+     "context": "data-icon"
     }
    ]
   },

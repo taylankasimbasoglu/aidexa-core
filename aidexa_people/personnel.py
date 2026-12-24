@@ -134,7 +134,7 @@ class Personnel:
         with self.store.tx() as c:
             now = today()
             leave = c.execute("SELECT r.subject,r.starts,r.ends FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject WHERE p.active AND r.status IN ('approved','completed') AND %s BETWEEN r.starts AND r.ends ORDER BY r.ends LIMIT 200", (now,)).fetchall()
-            pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at FROM aidexa_people.leave_request r WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
+            pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
             ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
         return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n']}
 

@@ -1,0 +1,12 @@
+/* EXA-109: Görevler sayfası yerleşimi. Renkler ve bileşenler self-leave.css ile ui-kit.css'ten gelir. */
+#taskForm{display:grid;grid-template-columns:2fr 3fr 1fr 1fr;gap:14px;align-items:end}
+#taskForm label{min-width:0}
+#taskForm input,#taskForm select,#taskForm .ss-trigger,#filter{height:40px}
+#taskForm label:has(textarea){grid-column:1/-2}
+#taskForm textarea{min-height:64px}
+#taskForm button[type=submit]{justify-self:end}
+main .card>.row>.ui-field{flex:0 1 260px}
+#mine .card h2,#given .card h2{margin:0;overflow-wrap:anywhere}
+#mine .card p,#given .card p{margin:6px 0;overflow-wrap:anywhere}
+#mine .card .row:last-child,#given .card .row:last-child{justify-content:flex-start;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:760px){#taskForm{grid-template-columns:minmax(0,1fr)}#taskForm label:has(textarea){grid-column:auto}}

@@ -39,6 +39,16 @@ def run():
                     assert page.evaluate(MEASURE)['side'] == 64
                     page.close()
                     print(f'PASS mobil-cekmece {width} collapsed={collapsed}')
+            # EXA-109: üst çubuk hiçbir genişlikte yana veya alta taşmaz.
+            page = browser.new_page()
+            page.route(fx.BASE + '/**', fx.make_handler(ctx, []))
+            for width in (320, 390, 760, 768, 900, 1024, 1440):
+                page.set_viewport_size({'width': width, 'height': 900})
+                page.goto(fx.BASE + '/panel')
+                page.wait_for_selector('#nav .navbutton')
+                got = page.evaluate(MEASURE)
+                assert got['scroll'] <= width and got['inner'] <= got['barBottom'], (width, got)
+            print('PASS ust-cubuk tasmasi yok')
         finally:
             browser.close()
 

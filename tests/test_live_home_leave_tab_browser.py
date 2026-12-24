@@ -13,7 +13,7 @@ window.approvals=[{id:'55555555-5555-4555-8555-555555555555',version:1,kind:'mar
 window.fetch=async(u,o={})=>{const m=(o.method||'GET');if(m!=='GET')calls.push([m,u,JSON.parse(o.body)]);
  if(u.endsWith('/context'))return {ok:true,status:200,json:async()=>({csrf:'x'})};
  if(u.endsWith('/me/leave-requests'))return {ok:true,status:200,json:async()=>({items:structuredClone(items)})};
- if(u.endsWith('/me/leave-types'))return {ok:true,status:200,json:async()=>({items:[{code:'annual',name:'Yıllık izin',uses_balance:true,fixed_days:null,hint:'Yıllık izin bakiyenizden düşer.'},{code:'marriage',name:'Evlilik izni',uses_balance:false,fixed_days:3,hint:'3 gün ücretli izin.'},{code:'unpaid',name:'Ücretsiz izin',uses_balance:false,fixed_days:null,hint:'Süreyi İK onaylar.'}]})};
+ if(u.endsWith('/me/leave-types'))return {ok:true,status:200,json:async()=>({items:[{code:'annual',name:'Yıllık izin',uses_balance:true,fixed_days:null,hint:'Yıllık izin bakiyenizden düşer.'},{code:'marriage',name:'Evlilik izni',uses_balance:false,fixed_days:3,hint:'3 gün ücretli izin.'},{code:'unpaid',name:'Ücretsiz izin',uses_balance:false,fixed_days:null,hint:'Süreyi İK onaylar.'},{code:'sick',name:'Hastalık / rapor izni',uses_balance:false,fixed_days:null,backdate_days:30,hint:'Rapor tarihlerini giriniz.'},{code:'child_care',name:'Çocuk tedavi izni',uses_balance:false,fixed_days:null,yearly_days:10,hint:'Raporla.'}]})};
  if(u.endsWith('/me/leave-deputies'))return {ok:true,status:200,json:async()=>({items:[{ref:'a'.repeat(32),name:'Vekil Kişi',title:'Uzman'}]})};
  if(u.endsWith('/me/leave-approvals'))return {ok:true,status:200,json:async()=>({items:structuredClone(approvals),manager:{name:'Sentetik Test',title:'Görev'}})};
  if(m==='PATCH'&&u.includes('/me/leave-approvals/')){approvals.shift();testData.revision++;return {ok:true,status:200,json:async()=>({})}}
@@ -99,7 +99,7 @@ def main():
         act.click()
         p.locator('#drawer[open] form').wait_for()
         assert p.locator('#dialogTitle').inner_text() == 'İzin talebi'
-        assert p.locator('#dialogBody select').nth(0).locator('option').all_inner_texts() == ['Yıllık izin', 'Evlilik izni', 'Ücretsiz izin']
+        assert p.locator('#dialogBody select').nth(0).locator('option').all_inner_texts() == ['Yıllık izin', 'Evlilik izni', 'Ücretsiz izin', 'Hastalık / rapor izni', 'Çocuk tedavi izni']
         assert p.locator('#dialogBody select').nth(1).locator('option').all_inner_texts() == ['Vekil seçilmedi', 'Vekil Kişi · Uzman']
         assert 'Kullanılabilir bakiye: 12 gün' in p.locator('#dialogBody .lvTypeHint').inner_text()
         p.locator('#dialogBody button[type=submit]').click()
@@ -123,6 +123,13 @@ def main():
         # 5b) Sabit süreli tür: bitiş ve gün kendiliğinden dolar (salt okunur); Cuma dönüşte işe başlama Pazartesi önerilir; vekil gönderilir.
         p.locator('#bs-panel-izin .lvPrimary').first.click()
         p.locator('#drawer[open] form').wait_for()
+        # Rapor izni en çok 30 gün geriye girilebilir; diğer türlerde başlangıç bugünden önce olamaz.
+        gap = "()=>{const f=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'});return Math.round((Date.parse(f.format(new Date()))-Date.parse(document.querySelector('#dialogBody input[type=date]').min))/864e5)}"
+        assert p.evaluate(gap) == 0
+        p.locator('#dialogBody select').nth(0).select_option('sick')
+        assert p.evaluate(gap) == 30 and 'en çok 30 gün geriye' in p.locator('.lvTypeHint').inner_text()
+        p.locator('#dialogBody select').nth(0).select_option('child_care')
+        assert 'Yılda en çok 10 gün' in p.locator('.lvTypeHint').inner_text() and p.evaluate(gap) == 0
         p.locator('#dialogBody select').nth(0).select_option('marriage')
         inputs = p.locator('#dialogBody input')
         inputs.nth(0).fill('2027-02-10'); inputs.nth(0).dispatch_event('change')

@@ -1,6 +1,6 @@
 """EXA-105: izin türleri, amir onayı, vekil ve bildirim; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
 import os, unittest
-from datetime import timedelta
+from datetime import date, timedelta
 from uuid import uuid4
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Invalid, Missing, today
@@ -25,8 +25,8 @@ class LeaveChainPostgres(unittest.TestCase):
 
     def test_types(self):
         t = {r['code']: r for r in self.l.types()['items']}
-        self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'unpaid', 'sick'})
-        self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 5, 3))
+        self.assertEqual(set(t), {'annual', 'marriage', 'paternity', 'bereavement', 'child_care', 'unpaid', 'sick'})
+        self.assertEqual((t['marriage']['fixed_days'], t['paternity']['fixed_days'], t['bereavement']['fixed_days']), (3, 10, 3))
         self.assertTrue(t['annual']['uses_balance']); self.assertFalse(t['unpaid']['paid'])
 
     def test_chain_manager_then_hr(self):
@@ -38,6 +38,8 @@ class LeaveChainPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(other))
         with self.assertRaises(Conflict): self.ask(emp, 'annual', 10, 2)  # yıllık izin doğrulanmış bakiye ister
         r = self.ask(emp, 'marriage', 10, 3, deputy=deputy_ref(dep)); self.assertEqual(r['manager_status'], 'pending')
+        seen = next(x for x in self.l.list() if x['id'] == r['id']); self.assertEqual((seen['kind_name'], seen['manager_first'], seen['manager_status']), ('Evlilik izni', 'T', 'pending'))
+        seen = next(x for x in self.p.summary()['pending'] if x['id'] == r['id']); self.assertEqual((seen['kind_name'], seen['manager_status']), ('Evlilik izni', 'pending'))
         self.assertIn('leave_manager', self.inbox(boss)); self.assertIn('leave_deputy', self.inbox(dep))
         mine = next(x for x in self.l.list(emp) if x['id'] == r['id'])
         self.assertFalse({'subject', 'manager', 'deputy'} & set(mine)); self.assertEqual((mine['kind_name'], mine['manager_title'], mine['deputy_title']), ('Evlilik izni', 'Uzman', 'Uzman'))
@@ -48,6 +50,25 @@ class LeaveChainPostgres(unittest.TestCase):
         self.assertEqual(self.l.approvals(boss)['items'], [])
         with self.assertRaises(Conflict): self.l.manager_decide(boss, r['id'], dict(version=2, action='approve'))
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')  # bakiye gerekmez
+
+    def test_backdated_sick(self):
+        boss, emp = self.person(), self.person()
+        self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))
+        with self.assertRaises(Invalid): self.ask(emp, 'unpaid', -1, 2)
+        with self.assertRaises(Invalid): self.ask(emp, 'sick', -31, 2)
+        r = self.ask(emp, 'sick', -10, 3)
+        self.l.manager_decide(boss, r['id'], dict(version=1, action='approve'))
+        self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')
+        self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=3, action='complete'))['status'], 'completed')
+
+    def test_child_care_yearly_limit(self):
+        emp = self.person(); a = date(today().year + 1, 3, 1)
+        def ask(day, days): return self.l.create(emp, str(uuid4()), dict(version=self.rev(emp), kind='child_care', start=(a + timedelta(days=day)).isoformat(), end=(a + timedelta(days=day + days - 1)).isoformat(), days=days))
+        ask(0, 6)
+        with self.assertRaises(Invalid): ask(20, 5)
+        ask(20, 4)
+        with self.assertRaises(Invalid): ask(40, 1)
+        a = date(a.year + 1, 3, 1); ask(0, 10)
 
     def test_manager_reject_and_no_manager(self):
         boss, emp = self.person(), self.person()

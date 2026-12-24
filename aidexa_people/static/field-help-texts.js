@@ -272,6 +272,14 @@ H.retention={
  read:T('Okunmuş bildirimlerin silinmeden önce saklanacağı gün sayısı (31–3650). Bu ekran yalnızca önizleme yapar, veri silmez.','90',true),
  unread:T('Okunmamış bildirimlerin saklanacağı gün sayısı (31–3650).','180',true)
 };
+H['self-tasks']={
+ to:T('Görevi kimin yapacağı. Kendinize ya da başka bir personele görev verebilirsiniz.',null,false),
+ title:T('Yapılacak işin kısa adı. En fazla 160 karakter.','Aylık raporu hazırla',true),
+ due:T('Görevin en geç biteceği gün. Boş bırakabilirsiniz.',null,false),
+ priority:T('Görevin ne kadar ivedi olduğu.',null,true),
+ description:T('Görevin ayrıntısı. En fazla 1000 karakter.',null,false),
+ filter:T('Listede hangi görevlerin görüneceği.',null,false)
+};
 H['self-leave']={
  start:T('İznin ilk günü.',null,true),
  end:T('İznin son günü (bu gün dahil).',null,true),

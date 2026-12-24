@@ -75,6 +75,10 @@ a.navbutton{text-decoration:none}
 .navsub .fly-sections{border-left-color:#e0e0e0}
 /* KAR-033 (23.12.2026, EXA-103): profil düğmelerinde baş harf korunur, sağda aşağı ok SVG; daraltılmış menüde .chev kuralıyla gizlenir. */
 .profilechev{display:inline-flex;align-items:center;flex:none;margin-left:auto;color:#5e6b7d}.profilechev svg{width:16px;height:16px}
+/* EXA-109: üst çubuğa Görev ekle düğmesi eklenince telefonda sayfa adı alt satıra taşmasın. */
+@media(max-width:760px){.topbar{gap:8px}.topbar>div:first-child{min-width:0}.topbar>div:first-child>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topactions{flex:none}.topbar .searchbox{flex:none}}
+@media(min-width:761px) and (max-width:1100px){.topbar{gap:12px}.topbar>div:first-child{min-width:0;flex:0 1 auto}.topbar>div:first-child>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topactions{flex:none;gap:4px}.topbar .searchbox{flex:1 1 160px;min-width:0;width:auto}.searchbox span:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.searchbox kbd{display:none}}
+@media(max-width:359px){.topbar>div:first-child{display:none}.topactions{gap:0}}
 /* A-18 (25.12.2026): ana modul satirinda "Yeni sekmede ac" simgesi; okun solunda, yalniz genis menude. */
 .grouprow{position:relative}.grouprow>.groupbutton .navtext,.grouprow>.navbutton .navtext{padding-right:30px}.grouprow>.grouptab{position:absolute;top:50%;right:34px;transform:translateY(-50%);margin:0;color:#7b8794}.grouprow.hrrow>.grouptab{right:6px}.grouprow>.grouptab:hover{background:#e7eef7;color:#315f97}
 .collapsed .grouptab{display:none}@media(max-width:760px){.shell:not(.mobileExpanded) .grouptab{display:none}}

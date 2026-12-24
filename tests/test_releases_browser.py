@@ -225,7 +225,7 @@ def test_v8_menu_and_dot(b):
     html = (S / 'live-home.html').read_text(); js = (S / 'live-home.js').read_text()
     assert 'update-notice.js' in html and 'navReleasesDot' in html
     items = p.evaluate("h=>{const d=new DOMParser().parseFromString(h,'text/html');return [...d.querySelectorAll('#mainNav nav .navItem')].map(b=>[b.getAttribute('aria-label'),b.dataset.open||b.dataset.page])}", html)
-    assert items == [['Benim Sayfam', 'personal'], ['Çalışma Sayfam', 'work'], ['Bildirimler', 'notifications'], ['Yenilikler', 'releases']], items
+    assert items == [['Benim Sayfam', 'personal'], ['Görevler', 'tasks'], ['Çalışma Sayfam', 'work'], ['Bildirimler', 'notifications'], ['Yenilikler', 'releases']], items
     assert "location.assign('/yenilikler')" in js and "aidexa:release-status" in js
     p.goto(BASE + '/shell'); p.set_content(html)
     p.evaluate("()=>{window.dispatchEvent(new CustomEvent('aidexa:release-status',{detail:{unread:0}}))}")

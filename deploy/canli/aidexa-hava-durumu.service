@@ -1,0 +1,13 @@
+[Unit]
+Description=AIDEXA hava durumu yenileme (canli portal konteyneri)
+After=docker.service network-online.target
+Requires=docker.service
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aidexa/hava-durumu.env
+ExecStart=/opt/aidexa/canli/hava-durumu.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

@@ -141,7 +141,7 @@ def security_headers(response):
     response.headers["Referrer-Policy"] = "same-origin"
 
     if not (page_paths.people_path(request.path) and response.headers.get("Content-Security-Policy")):
-        response.headers["Content-Security-Policy"] = APP_CSP
+        response.headers["Content-Security-Policy"] = page_paths.own_csp(request.path, APP_CSP)
 
     return response
 

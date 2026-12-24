@@ -43,7 +43,9 @@ def run():
 
             # 2) Enter ile flyout açılır (aria-expanded true), ok aşağı ile flyout içine odak gider.
             # EXA-61 karar cd52fe0f: Enter ana modul sayfasini acar (yeni sekme); flyout ok tusu ile acilir.
-            want = '/' + (fx.CATALOG[0].get('path') or fx.CATALOG[0]['id'])
+            shown = set(page.eval_on_selector_all('.groupbutton[data-group]', 'bs=>bs.map(b=>b.dataset.group)'))
+            first = min((g for g in fx.CATALOG if g['id'] in shown), key=lambda g: g['order'])  # EXA-118: menudeki ilk modul
+            want = '/' + first['path']
             with page.context.expect_page() as popup_info:
                 page.keyboard.press('Enter')
             popup = popup_info.value

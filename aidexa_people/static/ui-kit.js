@@ -22,9 +22,14 @@ const ICONS={
  send:'<path d="M21 3 10 14"/><path d="m21 3-7 18-4-7-7-4z"/>',
  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  chevronLeft:'<path d="m15 5-7 7 7 7"/>',
+ chevronDown:'<path d="M6 9l6 6 6-6"/>',
  chevronRight:'<path d="m9 5 7 7-7 7"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/>',
- clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>'
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
+ // KAR-032 (23.12.2026, EXA-102): tablo sıralama simgesi SVG; sıralanmamış çift ok, sıralı tek ok (yön değişir).
+ sortNone:'<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+ sortUp:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+ sortDown:'<path d="M12 5v14M6 13l6 6 6-6"/>'
 };
 function icon(name){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','ui-ico');s.setAttribute('aria-hidden','true');s.setAttribute('focusable','false');s.innerHTML=ICONS[name]||'';return s}
 const DEFAULT_MODULE_NAME='Personel Yönetimi',DEFAULT_MODULE_URL='/personel',HOME_URL='/panel';
@@ -260,6 +265,47 @@ function button(kind,{label=null,onClick=null,onError=null,confirm=undefined,all
  if(!allowed)permit(b,false,{mode:deniedMode,reason:deniedReason});
  return b;
 }
+/* EXA-120: bölünmüş düğme. Sol parça ana işlemi yapar; sağdaki ok diğer seçenekleri açar (menü düğmesi deseni).
+   items: [{label, icon, onClick, disabled}] ya da {group:'Başlık'}. Dönen kapta open() ve close() vardır. */
+function splitButton({label,icon:ico='plus',onClick=null,items=[],menuLabel='Diğer seçenekler',onError=null,busyText=null,allowed=true,deniedMode='hide',deniedReason=TEXT.denied}={}){
+ if(!label)throw new Error('Düğme metni gerekli');
+ const w=document.createElement('div');w.className='ui-split';
+ const make=()=>{const b=document.createElement('button');b.type='button';b.dataset.ui='split';b.className='ui-btn btn-primary';return b};
+ const main=make(),arrow=make(),menu=document.createElement('div');
+ main.append(icon(ico),document.createTextNode(label));main.classList.add('ui-split-main');
+ arrow.append(icon('chevronDown'));arrow.classList.add('ui-split-arrow');arrow.setAttribute('aria-label',menuLabel);arrow.title=menuLabel;
+ menu.className='ui-split-menu';menu.id='ui-split-'+(++seq);menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label',menuLabel);
+ arrow.setAttribute('aria-haspopup','menu');arrow.setAttribute('aria-expanded','false');arrow.setAttribute('aria-controls',menu.id);
+ const run=(b,fn,ev)=>guard(b,async()=>fn(ev),{busyText:b===main?busyText:null,lock:[main,arrow]}).catch(e=>report(b,e,onError));
+ const list=()=>[...menu.querySelectorAll('[role=menuitem]:not(:disabled)')];
+ const outside=e=>{if(!w.contains(e.target))close(false)};
+ function close(focus=true){if(menu.hidden)return;menu.hidden=true;arrow.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',outside,true);if(focus)arrow.focus()}
+ function open(last=false){
+  if(arrow.disabled||isDenied(w))return;
+  menu.hidden=false;arrow.setAttribute('aria-expanded','true');document.addEventListener('pointerdown',outside,true);
+  // Düğmenin solundan hizalı açılır; sağda yer yoksa sağa yaslanır (üst çubuk, dar ekran).
+  menu.classList.remove('ui-split-right');if(menu.getBoundingClientRect().right>document.documentElement.clientWidth-8)menu.classList.add('ui-split-right');
+  const l=list();(last?l[l.length-1]:l[0])?.focus();
+ }
+ for(const it of items){
+  if(it.group){const g=document.createElement('div');g.className='ui-split-group';g.setAttribute('role','presentation');g.textContent=it.group;menu.append(g);continue}
+  const b=document.createElement('button');b.type='button';b.dataset.ui='split';b.setAttribute('role','menuitem');b.tabIndex=-1;b.disabled=!!it.disabled;
+  b.append(icon(it.icon||'chevronRight'),document.createTextNode(it.label));
+  b.addEventListener('click',ev=>{close();if(it.onClick)run(arrow,it.onClick,ev)});menu.append(b);
+ }
+ if(onClick)main.addEventListener('click',ev=>{close(false);run(main,onClick,ev)});
+ arrow.addEventListener('click',()=>menu.hidden?open():close());
+ arrow.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(e.key==='ArrowUp')}});
+ menu.addEventListener('keydown',e=>{
+  const l=list(),i=l.indexOf(document.activeElement),go={ArrowDown:(i+1)%l.length,ArrowUp:(i-1+l.length)%l.length,Home:0,End:l.length-1}[e.key];
+  if(go!==undefined){e.preventDefault();l[go]?.focus()}
+  else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}
+  else if(e.key==='Tab')close(false);
+ });
+ w.append(main,arrow,menu);w.open=()=>open();w.close=()=>close();
+ if(!allowed){permit(w,false,{mode:deniedMode,reason:deniedReason});if(deniedMode==='disable')for(const b of [main,arrow])permit(b,false,{mode:'disable',reason:deniedReason})}
+ return w;
+}
 /* Durum alanı: loading | empty | error | clear. Hata role=alert, diğerleri role=status (canlı bölge). */
 function state(target,kind,{text=null,onRetry=null,region=null}={}){
  target.classList.add('ui-state');
@@ -328,13 +374,13 @@ function table({caption,captionHidden=false,columns=[],rows=[],empty=null,sort=n
   const cl=[c.actions?'col-actions':'',alignCls(c)].filter(Boolean).join(' ');if(cl)th.className=cl;
   if(c.sortable&&!c.actions){
    const b=document.createElement('button');b.type='button';b.className='ui-sort';b.dataset.ui='sort';
-   const ico=document.createElement('span');ico.className='ui-sort-ico';ico.setAttribute('aria-hidden','true');
+   const ico=document.createElement('span');ico.className='ui-sort-ico';ico.setAttribute('aria-hidden','true');ico.append(icon('sortNone'));
    b.append(document.createTextNode(c.label??''),ico);b.addEventListener('click',()=>sortBy(c.key,b));th.append(b);sortBtns.push(b);
   }else th.textContent=c.label??'';
   ths.set(c.key,th);hr.append(th);
  }
  thead.append(hr);t.append(cap,thead,tbody);wrap.append(t);
- const drawSort=()=>{for(const [k,th] of ths){if(st.sort&&st.sort.key===k)th.setAttribute('aria-sort',st.sort.dir==='desc'?'descending':'ascending');else th.removeAttribute('aria-sort')}};
+ const drawSort=()=>{for(const [k,th] of ths){const on=st.sort&&st.sort.key===k,ico=th.querySelector('.ui-sort-ico');if(on)th.setAttribute('aria-sort',st.sort.dir==='desc'?'descending':'ascending');else th.removeAttribute('aria-sort');if(ico)ico.replaceChildren(icon(on?(st.sort.dir==='desc'?'sortDown':'sortUp'):'sortNone'))}};
  const sorted=()=>{
   if(!st.sort||onSort)return st.rows;
   const c=columns.find(x=>x.key===st.sort.key);if(!c)return st.rows;
@@ -497,6 +543,6 @@ function start(){
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
+window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,splitButton,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

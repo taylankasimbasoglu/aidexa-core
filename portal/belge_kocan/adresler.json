@@ -1,0 +1,398 @@
+[
+ {
+  "dosya": "YOP_Giris",
+  "adres": "yop-giris",
+  "ad": "YOP girişi",
+  "grup": "Giriş"
+ },
+ {
+  "dosya": "Baslangic_Belge_Yoneticisi",
+  "adres": "gorevlerim-belge-yoneticisi",
+  "ad": "Görevlerim · Belge Yöneticisi",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_GM_Mudur",
+  "adres": "gorevlerim-mudurluk-muduru",
+  "ad": "Görevlerim · İlgili müdürlük müdürü",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Birim_Personeli",
+  "adres": "gorevlerim-alt-birim-personeli",
+  "ad": "Görevlerim · Alt birim personeli",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Denetmen",
+  "adres": "gorevlerim-denetmen",
+  "ad": "Görevlerim · Denetmen",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Admin",
+  "adres": "gorevlerim-admin",
+  "ad": "Görevlerim · Admin",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Sube_Belge_Yoneticisi",
+  "adres": "gorevlerim-sube-belge-yoneticisi",
+  "ad": "Görevlerim · Şube Belge Yöneticisi",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Sube_Birim_Muduru",
+  "adres": "gorevlerim-sube-birim-muduru",
+  "ad": "Görevlerim · Şube birim müdürü",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Sube_Mudur",
+  "adres": "gorevlerim-sube-muduru",
+  "ad": "Görevlerim · Şube Müdürü",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Sube_Alt_Birim",
+  "adres": "gorevlerim-sube-alt-birim-personeli",
+  "ad": "Görevlerim · Şube alt birim personeli",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Belge_Sorumlusu",
+  "adres": "gorevlerim-belge-sorumlusu",
+  "ad": "Görevlerim · Belge Sorumlusu",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Temsilci",
+  "adres": "gorevlerim-temsilci",
+  "ad": "Görevlerim · Temsilci",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Baslangic_Tem_Alt_Birim",
+  "adres": "gorevlerim-temsilcilik-alt-birim-personeli",
+  "ad": "Görevlerim · Temsilcilik alt birim personeli",
+  "grup": "Görevlerim"
+ },
+ {
+  "dosya": "Rapor_Dashboard",
+  "adres": "genel-durum",
+  "ad": "Genel Durum",
+  "grup": "Genel Durum"
+ },
+ {
+  "dosya": "Talep_Ekrani",
+  "adres": "yeni-talep",
+  "ad": "Yeni talep",
+  "grup": "Talep"
+ },
+ {
+  "dosya": "Taleplerim",
+  "adres": "taleplerim",
+  "ad": "Taleplerim",
+  "grup": "Talep"
+ },
+ {
+  "dosya": "Gelen_Talepler",
+  "adres": "gelen-talepler",
+  "ad": "Gelen talepler",
+  "grup": "Talep"
+ },
+ {
+  "dosya": "Talep_Detay",
+  "adres": "talep-detayi",
+  "ad": "Talep detayı",
+  "grup": "Talep"
+ },
+ {
+  "dosya": "Kocan_Listesi",
+  "adres": "kocan-belge-listesi",
+  "ad": "Koçan Belge Listesi",
+  "grup": "Belge Stoğu"
+ },
+ {
+  "dosya": "Zimmet_Stoklar",
+  "adres": "zimmetli",
+  "ad": "Zimmetli",
+  "grup": "Belge Stoğu"
+ },
+ {
+  "dosya": "Zimmetsiz",
+  "adres": "zimmetsiz",
+  "ad": "Zimmetsiz",
+  "grup": "Belge Stoğu"
+ },
+ {
+  "dosya": "Main",
+  "adres": "stok-girisi",
+  "ad": "Stok girişi",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Kullanimlar",
+  "adres": "kullanimlar",
+  "ad": "Kullanımlar",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Iade_Islemleri",
+  "adres": "iade-islemleri",
+  "ad": "İade işlemleri",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Transfer_Gelen",
+  "adres": "gelen-transferler",
+  "ad": "Gelen transferler · GM ve Şube",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Transfer_Ekrani",
+  "adres": "giden-transferler",
+  "ad": "Giden transferler · GM ve Şube",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Transfer_Gelen_Tem",
+  "adres": "gelen-transferler-temsilcilik",
+  "ad": "Gelen transferler · Temsilcilik",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Transfer_Giden_Tem",
+  "adres": "giden-transferler-temsilcilik",
+  "ad": "Giden transferler · Temsilcilik",
+  "grup": "İşlemler"
+ },
+ {
+  "dosya": "Klasor_Islemleri",
+  "adres": "klasor-islemleri",
+  "ad": "Klasör işlemleri",
+  "grup": "Klasör İşlemleri"
+ },
+ {
+  "dosya": "Rapor_Birim_Stok",
+  "adres": "rapor-birim-bazli-stok",
+  "ad": "Birim bazlı stok",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Kullanim",
+  "adres": "rapor-belge-kocan-kullanimi",
+  "ad": "Belge koçan kullanımı",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Celiski",
+  "adres": "rapor-celiski",
+  "ad": "Çelişki raporu",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Stok_Giris",
+  "adres": "rapor-stok-girisleri",
+  "ad": "Stok girişleri",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Stok_Cikis",
+  "adres": "rapor-stok-cikislari",
+  "ad": "Stok çıkışları",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Transfer",
+  "adres": "rapor-transfer",
+  "ad": "Transfer raporu",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Iade_Zimmet",
+  "adres": "rapor-iade-edilen-zimmetler",
+  "ad": "İade edilen zimmetler",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Alinan_Zimmet",
+  "adres": "rapor-alinan-zimmetler",
+  "ad": "Alınan zimmetler",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Kocan",
+  "adres": "rapor-kocan-takip-listesi",
+  "ad": "Koçan Takip Listesi",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Iptal_Zayi",
+  "adres": "rapor-iptal-ve-zayi",
+  "ad": "İptal ve zayi raporu",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Zimmet_Tutanaklari",
+  "adres": "rapor-zimmet-tutanaklari",
+  "ad": "Zimmet tutanakları",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Rapor_Klasor",
+  "adres": "rapor-klasor",
+  "ad": "Klasör raporu",
+  "grup": "Raporlar"
+ },
+ {
+  "dosya": "Tanimlar",
+  "adres": "tanimlar",
+  "ad": "Tanımlar",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Ayarlar",
+  "adres": "ayarlar",
+  "ad": "Ayarlar",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Formlar",
+  "adres": "formlar",
+  "ad": "Formlar",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Gorunum",
+  "adres": "gorunum",
+  "ad": "Görünüm",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Rol_Yetkileri",
+  "adres": "rol-yetkileri",
+  "ad": "Rol yetkileri",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Arayuz_Tasarimi",
+  "adres": "arayuz-tasarimi",
+  "ad": "Arayüz tasarımı",
+  "grup": "Ayarlar ve Tanımlar"
+ },
+ {
+  "dosya": "Islem_Yeni_Talep",
+  "adres": "adim-yeni-talep",
+  "ad": "Yeni talep · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Talep_Onayi",
+  "adres": "adim-talep-onayi",
+  "ad": "Talep onayı ve reddi · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Stok_Girisi",
+  "adres": "adim-stok-girisi",
+  "ad": "Stok girişi · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Kullanim_Kaydi",
+  "adres": "adim-kullanim-kaydi",
+  "ad": "Kullanım, iptal, zayi kaydı · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Celiski",
+  "adres": "adim-celiski",
+  "ad": "Çelişki ara · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Iade_Et",
+  "adres": "adim-iade-et",
+  "ad": "İade et · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Iade_Al",
+  "adres": "adim-iade-teslim-alma",
+  "ad": "İade teslim alma · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Teslim_Alma",
+  "adres": "adim-teslim-alma",
+  "ad": "Teslim alma · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Transfer_Hazirlama",
+  "adres": "adim-dis-transfer-hazirlama",
+  "ad": "Dış transfer hazırlama · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Ic_Transfer",
+  "adres": "adim-ic-transfer",
+  "ad": "İç transfer · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Teslim_Alma_Tem",
+  "adres": "adim-teslim-alma-temsilcilik",
+  "ad": "Teslim alma (Temsilcilik) · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Tem_Dis_Transfer",
+  "adres": "adim-temsilcilik-dis-transferi",
+  "ad": "Temsilcilik dış transferi · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Onay_Akisi_Duzenleme",
+  "adres": "adim-onay-akisi-duzenleme",
+  "ad": "Onay akışı düzenleme · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Islem_Rol_Yetkileri_Duzenleme",
+  "adres": "adim-rol-yetkileri-duzenleme",
+  "ad": "Rol yetkileri düzenleme · adım ekranları",
+  "grup": "Adım ekranları"
+ },
+ {
+  "dosya": "Tutanak_Iade",
+  "adres": "tutanak-kalibi",
+  "ad": "Zimmet / transfer tutanak kalıbı · A4",
+  "grup": "Ortak parçalar"
+ },
+ {
+  "dosya": "Sol_Menu",
+  "adres": "sol-menu",
+  "ad": "Sol menü düzeni",
+  "grup": "Ortak parçalar"
+ },
+ {
+  "dosya": "Ust_Cubuk",
+  "adres": "ust-cubuk",
+  "ad": "Üst çubuk",
+  "grup": "Ortak parçalar"
+ },
+ {
+  "dosya": "Ust_Cubuk_Paneller",
+  "adres": "ust-cubuk-panelleri",
+  "ad": "Üst çubuk · açılır paneller",
+  "grup": "Ortak parçalar"
+ },
+ {
+  "dosya": "Tarih_Secici",
+  "adres": "tarih-secici",
+  "ad": "Tarih seçici",
+  "grup": "Ortak parçalar"
+ }
+]

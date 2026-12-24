@@ -114,7 +114,8 @@
     "asset": "icon-kuresel-arastirma-ve-kaynak-gelistirme.svg",
     "illustration": "art-kuresel-arastirma-ve-kaynak-gelistirme.png",
     "description": "Uluslararası hibe, iş birliği, eğitim ve kapasite geliştirme fırsatlarını araştırın.",
-    "code": "MOD-01"
+    "code": "MOD-01",
+    "order": 11
   },
   {
     "id": "proje-ve-kurumsal-gelisim",
@@ -177,12 +178,13 @@
     "asset": "icon-proje-ve-kurumsal-gelisim.svg",
     "illustration": "art-proje-ve-kurumsal-gelisim.png",
     "description": "Kurumsal proje ve önerilerin geliştirilmesi, değerlendirilmesi ve izlenmesi için çalışma alanı.",
-    "code": "MOD-02"
+    "code": "MOD-02",
+    "order": 12
   },
   {
     "id": "sosyal-yardim-hizmetleri",
     "path": "sosyal-yardim",
-    "title": "Sosyal Yardım Hizmetleri",
+    "title": "Sosyal Yardım Yönetimi",
     "icon": "heart",
     "apps": [
       {
@@ -493,12 +495,13 @@
     "asset": "icon-sosyal-yardim-hizmetleri.svg",
     "illustration": "art-sosyal-yardim-hizmetleri.png",
     "description": "Sosyal yardım başvuruları, sosyal inceleme, hane analizi ve yardım kararlarına yönelik çalışma alanları.",
-    "code": "MOD-03"
+    "code": "MOD-03",
+    "order": 3
   },
   {
     "id": "giyim-yardimi-ve-magaza-operasyonlari",
     "path": "giyim-yardimi",
-    "title": "Giyim Yardımı ve Mağaza Operasyonları",
+    "title": "Lojistik ve Dağıtım Yönetimi",
     "icon": "shirt",
     "apps": [
       {
@@ -665,66 +668,15 @@
     "asset": "icon-giyim-yardimi-ve-magaza-operasyonlari.svg",
     "illustration": "art-giyim-yardimi-ve-magaza-operasyonlari.png",
     "description": "Giyim yardımı talepleri, hedef ve performans takibi ile mağaza randevuları.",
-    "code": "MOD-04"
+    "code": "MOD-04",
+    "order": 4
   },
   {
     "id": "kurumsal-uyum-kalite-ve-denetim",
     "path": "uyum-kalite",
-    "title": "Kurumsal Uyum, Kalite ve Denetim",
+    "title": "Kalite ve Denetim Yönetimi",
     "icon": "shield",
     "apps": [
-      {
-        "slug": "occupational-safety",
-        "id": "isg",
-        "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
-        "short": "İSG Yönetimi",
-        "description": "İş sağlığı ve güvenliği süreçleri.",
-        "icon": "helmet",
-        "code": "MOD-05.01",
-        "asset": "icon-isg.svg",
-        "features": [
-          "Risk değerlendirme",
-          "İSG kayıtları",
-          "Kontroller"
-        ],
-        "workspace": {
-          "sections": [
-            {
-              "title": "Risk değerlendirme",
-              "path": "risk-degerlendirme",
-              "columns": [
-                "Risk no",
-                "İş alanı",
-                "Tehlike",
-                "Öncelik",
-                "Durum"
-              ]
-            },
-            {
-              "title": "İSG kayıtları",
-              "path": "isg-kayitlari",
-              "columns": [
-                "Kayıt no",
-                "Kayıt türü",
-                "Tarih",
-                "Sorumlu",
-                "Durum"
-              ]
-            },
-            {
-              "title": "Kontroller",
-              "path": "kontroller",
-              "columns": [
-                "Ekipman",
-                "Kontrol tarihi",
-                "Sonraki kontrol",
-                "Sonuç"
-              ]
-            }
-          ],
-          "publication": "unpublished"
-        }
-      },
       {
         "slug": "data-protection",
         "id": "kvkk",
@@ -882,8 +834,9 @@
     ],
     "asset": "icon-kurumsal-uyum-kalite-ve-denetim.svg",
     "illustration": "art-kurumsal-uyum-kalite-ve-denetim.png",
-    "description": "Kurumsal uyum, iş sağlığı ve güvenliği, kalite ve memnuniyet süreçlerine yönelik çalışma alanları.",
-    "code": "MOD-05"
+    "description": "Kurumsal uyum, kişisel verilerin korunması, kalite, denetim ve memnuniyet süreçlerine yönelik çalışma alanları.",
+    "code": "MOD-05",
+    "order": 9
   },
   {
     "id": "kurumsal-bilgi-belge-ve-arsiv-yonetimi",
@@ -891,109 +844,6 @@
     "title": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
     "icon": "file",
     "apps": [
-      {
-        "slug": "serial-document-control",
-        "id": "belge-kocan",
-        "title": "Seri Numaralı Belge ve Koçan Yönetim Sistemi",
-        "short": "Belge Koçan Yönetimi",
-        "description": "Seri numaralı belgelerin zimmet ve kullanım takibi.",
-        "icon": "doc",
-        "code": "MOD-06.01",
-        "asset": "icon-belge-kocan.svg",
-        "features": [
-          "Seri numarası",
-          "Koçan",
-          "Zimmet"
-        ],
-        "workspace": {
-          "sections": [
-            {
-              "title": "Seri numarası",
-              "path": "seri-numarasi",
-              "columns": [
-                "Belge türü",
-                "Seri",
-                "İlk numara",
-                "Son numara",
-                "Durum"
-              ]
-            },
-            {
-              "title": "Koçan",
-              "path": "kocan",
-              "columns": [
-                "Koçan no",
-                "Belge türü",
-                "Numara aralığı",
-                "Kalan adet",
-                "Durum"
-              ]
-            },
-            {
-              "title": "Zimmet",
-              "path": "zimmet",
-              "columns": [
-                "Zimmet no",
-                "Koçan no",
-                "Teslim tarihi",
-                "Teslim durumu"
-              ]
-            }
-          ],
-          "publication": "unpublished"
-        }
-      },
-      {
-        "slug": "corporate-archive",
-        "id": "arsiv",
-        "title": "Kurumsal Arşiv Yönetim Sistemi",
-        "short": "Kurumsal Arşiv",
-        "description": "Kurumsal arşiv ve erişim yönetimi.",
-        "icon": "archive",
-        "code": "MOD-06.02",
-        "asset": "icon-arsiv.svg",
-        "features": [
-          "Arşiv kayıtları",
-          "Sınıflandırma",
-          "Arama"
-        ],
-        "workspace": {
-          "sections": [
-            {
-              "title": "Arşiv kayıtları",
-              "path": "arsiv-kayitlari",
-              "columns": [
-                "Kayıt no",
-                "Belge adı",
-                "Kategori",
-                "Tarih",
-                "Konum"
-              ]
-            },
-            {
-              "title": "Sınıflandırma",
-              "path": "siniflandirma",
-              "columns": [
-                "Sınıf kodu",
-                "Sınıf adı",
-                "Saklama süresi",
-                "Durum"
-              ]
-            },
-            {
-              "title": "Arama",
-              "path": "arama",
-              "columns": [
-                "Belge no",
-                "Belge adı",
-                "Anahtar kelime",
-                "Arşiv konumu"
-              ]
-            }
-          ],
-          "publication": "unpublished"
-        }
-      },
       {
         "slug": "digital-instruction-notice",
         "id": "talimat-teblig",
@@ -1101,13 +951,14 @@
     ],
     "asset": "icon-kurumsal-bilgi-belge-ve-arsiv-yonetimi.svg",
     "illustration": "art-kurumsal-bilgi-belge-ve-arsiv-yonetimi.png",
-    "description": "Seri numaralı belgeler, kurumsal arşiv, talimat ve dokümantasyon süreçleri.",
-    "code": "MOD-06"
+    "description": "Talimat ve dokümantasyon süreçleri.",
+    "code": "MOD-06",
+    "menu": false
   },
   {
     "id": "idari-isler-ve-kurumsal-varlik-yonetimi",
     "path": "idari-isler",
-    "title": "İdari İşler ve Kurumsal Varlık Yönetimi",
+    "title": "İdari İşler Yönetimi",
     "icon": "building",
     "apps": [
       {
@@ -1322,12 +1173,13 @@
     "asset": "icon-idari-isler-ve-kurumsal-varlik-yonetimi.svg",
     "illustration": "art-idari-isler-ve-kurumsal-varlik-yonetimi.png",
     "description": "Bina, tesis, demirbaş, zimmet ve araç yönetimine yönelik çalışma alanları.",
-    "code": "MOD-07"
+    "code": "MOD-07",
+    "order": 8
   },
   {
     "id": "afet-acil-durum-ve-saglik-operasyonlari",
     "path": "afet-acil-durum",
-    "title": "Afet, Acil Durum ve Sağlık Operasyonları",
+    "title": "Afet Acil Durum Yönetimi",
     "icon": "alert",
     "apps": [
       {
@@ -1387,19 +1239,20 @@
     "asset": "icon-afet-acil-durum-ve-saglik-operasyonlari.svg",
     "illustration": "art-afet-acil-durum-ve-saglik-operasyonlari.png",
     "description": "Afet ve acil durum hazırlığı, planlama ve koordinasyon süreçlerine yönelik çalışma alanı.",
-    "code": "MOD-08"
+    "code": "MOD-08",
+    "order": 10
   },
   {
     "id": "egitim-ve-kurumsal-yetkinlik-gelistirme",
     "path": "egitim",
-    "title": "Eğitim ve Kurumsal Yetkinlik Geliştirme",
+    "title": "Eğitim Akademisi",
     "icon": "book",
     "apps": [
       {
         "slug": "training-competency",
         "id": "akademi",
         "title": "AIDEXA CORE Kurumsal Eğitim ve Yetkinlik Akademisi",
-        "short": "Kurumsal Eğitim Akademisi",
+        "short": "Eğitim Akademisi",
         "description": "Eğitim ve kurumsal yetkinlik geliştirme.",
         "icon": "cap",
         "code": "MOD-09.01",
@@ -1450,12 +1303,13 @@
     "asset": "icon-egitim-ve-kurumsal-yetkinlik-gelistirme.svg",
     "illustration": "art-egitim-ve-kurumsal-yetkinlik-gelistirme.png",
     "description": "Kurumsal eğitim, yetkinlik geliştirme ve öğrenme süreçleri.",
-    "code": "MOD-09"
+    "code": "MOD-09",
+    "order": 1
   },
   {
     "id": "mali-isler-bagis-ve-finansal-kontrol",
     "path": "mali-isler",
-    "title": "Mali İşler, Bağış ve Finansal Kontrol",
+    "title": "Mali İşlem ve Kontrol Yönetimi",
     "icon": "wallet",
     "apps": [
       {
@@ -1617,6 +1471,212 @@
     "asset": "icon-mali-isler-bagis-ve-finansal-kontrol.svg",
     "illustration": "art-mali-isler-bagis-ve-finansal-kontrol.png",
     "description": "Şartlı bağış, kumbara ve fatura ödeme süreçlerine yönelik bağımsız çalışma alanları.",
-    "code": "MOD-10"
+    "code": "MOD-10",
+    "order": 5
+  },
+  {
+    "id": "isg-yonetimi",
+    "path": "isg",
+    "title": "İSG Yönetimi",
+    "icon": "helmet",
+    "apps": [
+      {
+        "slug": "occupational-safety",
+        "id": "isg",
+        "title": "İş Sağlığı ve Güvenliği Yönetim Sistemi",
+        "short": "İSG Yönetimi",
+        "description": "İş sağlığı ve güvenliği süreçleri.",
+        "icon": "helmet",
+        "code": "MOD-05.01",
+        "asset": "icon-isg.svg",
+        "features": [
+          "Risk değerlendirme",
+          "İSG kayıtları",
+          "Kontroller"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Risk değerlendirme",
+              "path": "risk-degerlendirme",
+              "columns": [
+                "Risk no",
+                "İş alanı",
+                "Tehlike",
+                "Öncelik",
+                "Durum"
+              ]
+            },
+            {
+              "title": "İSG kayıtları",
+              "path": "isg-kayitlari",
+              "columns": [
+                "Kayıt no",
+                "Kayıt türü",
+                "Tarih",
+                "Sorumlu",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Kontroller",
+              "path": "kontroller",
+              "columns": [
+                "Ekipman",
+                "Kontrol tarihi",
+                "Sonraki kontrol",
+                "Sonuç"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-isg.svg",
+    "illustration": "art-kurumsal-uyum-kalite-ve-denetim.png",
+    "description": "İş sağlığı ve güvenliği risk, kayıt ve kontrol süreçleri.",
+    "code": "MOD-11",
+    "single": true,
+    "order": 2
+  },
+  {
+    "id": "belge-kocan-yonetimi",
+    "path": "belge-kocan",
+    "title": "Belge Koçan Yönetimi",
+    "icon": "table",
+    "apps": [
+      {
+        "slug": "serial-document-control",
+        "id": "belge-kocan",
+        "title": "Seri Numaralı Belge ve Koçan Yönetim Sistemi",
+        "short": "Belge Koçan Yönetimi",
+        "description": "Seri numaralı belgelerin zimmet ve kullanım takibi.",
+        "icon": "doc",
+        "code": "MOD-06.01",
+        "asset": "icon-belge-kocan.svg",
+        "features": [
+          "Seri numarası",
+          "Koçan",
+          "Zimmet"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Görevlerim",
+              "path": "gorevlerim",
+              "columns": []
+            },
+            {
+              "title": "Genel Durum",
+              "path": "genel-durum",
+              "columns": []
+            },
+            {
+              "title": "Talep",
+              "path": "talep",
+              "columns": []
+            },
+            {
+              "title": "Belge Stoğu",
+              "path": "belge-stogu",
+              "columns": []
+            },
+            {
+              "title": "İşlemler",
+              "path": "islemler",
+              "columns": []
+            },
+            {
+              "title": "Klasör İşlemleri",
+              "path": "klasor-islemleri",
+              "columns": []
+            },
+            {
+              "title": "Raporlar",
+              "path": "raporlar",
+              "columns": []
+            },
+            {
+              "title": "Ayarlar ve Tanımlar",
+              "path": "ayarlar-ve-tanimlar",
+              "columns": []
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-belge-kocan.svg",
+    "illustration": "art-kurumsal-bilgi-belge-ve-arsiv-yonetimi.png",
+    "description": "Seri numaralı belge ve koçanların talep, stok ve zimmet takibi.",
+    "code": "MOD-12",
+    "single": true,
+    "order": 6
+  },
+  {
+    "id": "arsiv-yonetimi",
+    "path": "arsiv",
+    "title": "Arşiv Yönetimi",
+    "icon": "archive",
+    "apps": [
+      {
+        "slug": "corporate-archive",
+        "id": "arsiv",
+        "title": "Kurumsal Arşiv Yönetim Sistemi",
+        "short": "Arşiv Yönetimi",
+        "description": "Kurumsal arşiv ve erişim yönetimi.",
+        "icon": "archive",
+        "code": "MOD-06.02",
+        "asset": "icon-arsiv.svg",
+        "features": [
+          "Arşiv kayıtları",
+          "Sınıflandırma",
+          "Arama"
+        ],
+        "workspace": {
+          "sections": [
+            {
+              "title": "Arşiv kayıtları",
+              "path": "arsiv-kayitlari",
+              "columns": [
+                "Kayıt no",
+                "Belge adı",
+                "Kategori",
+                "Tarih",
+                "Konum"
+              ]
+            },
+            {
+              "title": "Sınıflandırma",
+              "path": "siniflandirma",
+              "columns": [
+                "Sınıf kodu",
+                "Sınıf adı",
+                "Saklama süresi",
+                "Durum"
+              ]
+            },
+            {
+              "title": "Arama",
+              "path": "arama",
+              "columns": [
+                "Belge no",
+                "Belge adı",
+                "Anahtar kelime",
+                "Arşiv konumu"
+              ]
+            }
+          ],
+          "publication": "unpublished"
+        }
+      }
+    ],
+    "asset": "icon-arsiv.svg",
+    "illustration": "art-kurumsal-bilgi-belge-ve-arsiv-yonetimi.png",
+    "description": "Kurumsal arşiv kayıtları, sınıflandırma ve arama.",
+    "code": "MOD-13",
+    "single": true,
+    "order": 7
   }
 ]

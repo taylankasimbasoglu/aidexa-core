@@ -28,7 +28,7 @@ def main():
     grants = fx.default_grants()
     ctx = fx.make_context(grants, publication={fx.CATALOG[2]['apps'][0]['slug']: 'in_development'})
     permitted_groups = [fx.CATALOG[i] for i in (0, 2, 3)]
-    denied_groups = [fx.CATALOG[i] for i in (1, 4, 5, 6, 7, 8, 9)]
+    denied_groups = [fx.CATALOG[i] for i in (1, 4, 5, 6, 7, 8, 9, 10, 11, 12)]
     permitted_apps = [a for g in permitted_groups for a in g['apps'] if a['slug'] in grants]
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
@@ -38,7 +38,7 @@ def main():
         p, errors, posts = run(b, ctx, '/panel', people_me=me)
         assert p.locator('[data-group]').count() == 3, p.locator('[data-group]').count()
         names = p.eval_on_selector_all('[data-group]', 'bs=>bs.map(b=>b.title)')
-        assert names == [g['title'] for g in permitted_groups], names
+        assert names == [g['title'] for g in sorted(permitted_groups, key=lambda g: g['order'])], names  # EXA-118: sira catalog.json order
         text = p.inner_text('body')
         for g in denied_groups:
             assert g['title'] not in text, g['title']
@@ -296,7 +296,7 @@ def main():
         bc.close()
 
         # 3c) A-17 (yenilendi) / A-20: Personel ve Organizasyon bir MODULDUR (MODULLER'in ilk ogesi, yalniz yonetici); Ayarlar ve YONETIM menunun altinda.
-        PEOPLE_URLS = ['/personel', '/personel/icerik', '/organizasyon-yonetimi', '/kurumsal-bilgi-yonetimi', '/personel/sehir', '/personel/takvim', '/personel/gelisim', '/personel/destek', '/personel/geri-bildirim', '/personel/saklama']
+        PEOPLE_URLS = ['/personel', '/personel/icerik', '/organizasyon-yonetimi', '/kurumsal-bilgi-yonetimi', '/personel/sehir', '/personel/gelisim', '/personel/destek', '/personel/geri-bildirim']  # EXA-118: Saklama menuden Ayarlar penceresine tasindi
         # (kw, personel modulu gorunur mu, Kullanicilar ve Roller gorunur mu)
         for kw, expect_people, expect_users in (
                 (dict(admin=True), True, True), (dict(admin=True, personal=False), False, True),
@@ -306,12 +306,12 @@ def main():
             labels = pa.eval_on_selector_all('#nav .navlabel', 'bs=>bs.map(b=>b.textContent)')
             assert labels == ['MODÜLLER'], (kw, labels)
             groups = pa.eval_on_selector_all('#nav [data-group]', 'bs=>bs.map(b=>b.dataset.group)')
-            assert groups == (['personel'] if expect_people else []) + [g['id'] for g in permitted_groups], (kw, groups)
+            assert groups == (['personel'] if expect_people else []) + [g['id'] for g in sorted(permitted_groups, key=lambda g: g['order'])], (kw, groups)
             assert pa.locator('#nav [data-go^="/personel"]').count() == 0, kw  # personel ekranlari ana menude dogrudan yok; flyout'ta
             # Alt katman: Ayarlar her zaman; YONETIM yalniz yonetici servisi acikken (Kullanicilar ve Roller), aksi halde bolum gizli.
             bottom = pa.eval_on_selector_all('#navBottom > *', 'bs=>bs.map(b=>b.textContent.trim())')
             # EXA-96: YONETIM > Yenilikler sol menuden kaldirildi; yonetici yonetim ekranina /yenilikler sayfasindaki baglantidan girer.
-            assert bottom == ['Ayarlar'] + (['YÖNETİM'] if expect_users else []) + (['Kullanıcılar ve Roller'] if expect_users else []), (kw, bottom)
+            assert bottom == (['YÖNETİM', 'Kullanıcılar ve Roller'] if expect_users else []) + ['Ayarlar'], (kw, bottom)  # EXA-118: Ayarlar YONETIM altinda; yonetici olmayan basliksiz gorur
             assert (pa.locator('#navBottom [data-go="/admin"]').count() == 1) == expect_users, kw
             assert 'YÖNETİM' not in pa.inner_text('#nav') and 'Ortak Tanımlar' not in pa.inner_text('body'), kw
             if not (expect_users or expect_people):
@@ -325,7 +325,7 @@ def main():
             assert st['y'] > lastgrp['y'] + lastgrp['height'] and st['y'] + st['height'] <= prof['y'], (kw, st, lastgrp, prof)
             if expect_users:
                 yl, yb = pa.locator('#navBottom .navlabel').bounding_box(), pa.locator('#navBottom [data-go="/admin"]').bounding_box()
-                assert yl['y'] > st['y'] and yb['y'] > yl['y'] and yb['y'] + yb['height'] <= prof['y'], (yl, yb, st, prof)
+                assert yl['y'] > lastgrp['y'] and yb['y'] > yl['y'] and st['y'] > yb['y'] and yb['y'] + yb['height'] <= prof['y'], (yl, yb, st, prof)
             if expect_people:
                 # Personel ve Organizasyon MODULLER'in ILK ogesi; diger moduller gibi hover flyout'u acar ve tum ekranlari listeler.
                 assert pa.locator('#nav [data-group]').first.get_attribute('data-group') == 'personel'
@@ -338,12 +338,12 @@ def main():
                 assert pa.locator('#nav .navsub').count() == 0
                 pa.click('#toggle')  # A-16 flyout daraltilmis menude
                 pa.hover('[data-group="personel"]')
-                assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'Kaynak Yönetimi'
+                assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'İnsan Kaynakları Yönetimi'
                 assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/kaynak-yonetimi'
                 urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
                 assert urls == PEOPLE_URLS, urls
                 titles = pa.eval_on_selector_all('#moduleFlyout [data-fly-url] span', 'bs=>bs.map(b=>b.textContent)')
-                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Takvim', 'Gelişim', 'Destek', 'Geri bildirim', 'Saklama'], titles
+                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim'], titles
                 pa.hover('[data-group="' + fx.CATALOG[0]['id'] + '"]')  # moduller arasi gecis: personel flyout'u hemen kapanir
                 assert pa.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title'] and pa.locator('.groupbutton.fly-active').count() == 1
                 # Alt menu ogesine gelmek acik flyout'u kapatir.
@@ -432,6 +432,12 @@ def main():
 
         # 6) Profil menusu ve cikis onay penceresi (A-11).
         p, errors, posts = run(b, ctx, '/panel')
+        # KAR-033 (EXA-103): iki profil dugmesinde bas harf korunur ve sagda tek asagi ok SVG (aria-hidden) vardir.
+        for sel in ('#profileBtn', '.staff'):
+            assert p.locator(sel + ' .avatar').count() == 1
+            assert p.locator(sel + ' > .profilechev svg[aria-hidden=true]').count() == 1, sel
+        assert p.locator('#profileBtn .profilechev').is_visible() and p.locator('.staff .profilechev').is_visible()
+        assert p.get_attribute('#profileBtn', 'aria-haspopup') == 'menu'
         p.click('#profileBtn')
         assert p.locator('#profileMenu').is_visible()
         p.click('#menuLogout')

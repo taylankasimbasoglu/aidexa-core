@@ -5,15 +5,17 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, studio_identity
+import page_paths, studio_identity, belge_kocan
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
-assert len(CATALOG)==10 and sum(len(g['apps']) for g in CATALOG)==29
+assert len(CATALOG)==13 and sum(len(g['apps']) for g in CATALOG)==29
 
 PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
 assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
+# Tek uygulamali modul (single): modulun adresi uygulamanin mevcut adresidir (yeni Nginx adresi gerekmez).
+assert all(len(g['apps'])==1 and g['path']==g['apps'][0]['id'] for g in CATALOG if g.get('single'))
 
 def portal_context(session, roles, publication=None):
     name = session.get("name")
@@ -134,6 +136,13 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if status==302:return redirect('/giris')
         if status!=200:return html_status(status)
         return protected(send_from_directory(ROOT,'index.html'))
+    def isg_page():
+        # EXA-117: giris ve yetki karari diger uygulama sayfalariyla ayni; yalniz izinliyse sayfa ve kendi CSP'si verilir.
+        import isg_modulu
+        response=route_page(app_id=isg_modulu.APP_ID)
+        if getattr(response,'status_code',None)!=200:return response
+        response=protected(make_response(isg_modulu.HTML));response.headers['Content-Security-Policy']=isg_modulu.CSP
+        return response
     def page():return route_page()
     def group_page(group):return route_page(group=group)
     def old_group(group):
@@ -188,14 +197,33 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     app.view_functions['panel']=page
+    # EXA-74 (T-26): Belge Koçan kendi sayfalarını kaydeder (tam sayfa, prototip birebir). Demo veri canlıya
+    # aktarılmaz: AIDEXA_BELGE_KOCAN_ACIK=1 olmadıkça kök ve 8 menü grubu bugünkü portal sayfasını gösterir,
+    # diğer modül adresleri Türkçe 404 verir (Aşama 2 / EXA-114'te açılır). Yetki denetimi her durumda önce yapılır.
+    bky_acik=os.environ.get('AIDEXA_BELGE_KOCAN_ACIK','')=='1'
+    def bky_guard():
+        from werkzeug.exceptions import Forbidden, ServiceUnavailable
+        try:roles=access()
+        except Forbidden:return html_status(403,portal_denied=True)
+        except ServiceUnavailable:return html_status(503)
+        status=route_status(roles,app_id=belge_kocan.APP_ID)
+        if status==302:return redirect('/giris')
+        if status!=200:return html_status(status)
+        return None
+    bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
+    belge_kocan.register(app,bky_guard,acik=bky_acik,
+                         kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),
+                         menu_gruplari={s['path'] for s in bky_app['workspace']['sections']})
     for g in CATALOG:
         for a in g['apps']:
+            if a['id']==belge_kocan.APP_ID:continue
             route=page_paths.app_path(a)
             # Adresi ilk alt menusuyle ayni olan uygulamada (path) kok kural asagidaki alt menu kuralidir.
             if 'path' not in a:app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
             # A-69 eki: alt menu adresleri ayni sayfayi, ayni yetki denetimiyle acar; alt ekrani portal.js secer.
             for s in a['workspace']['sections']:
                 app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id']})
+        if g.get('single'):continue
         app.add_url_rule(page_paths.group_path(g),'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
         # A-69 ek 2: eski uzun modul adresi kisa adrese yonlenir.
         app.add_url_rule('/'+g['id'],'portal_v127_group_old_'+g['id'],old_group,defaults={'group':g['id']})
@@ -211,3 +239,4 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/studio-shell.js','portal_v127_studio_shell',studio_shell)
     app.add_url_rule('/portal-v127/aidx-icons.js','portal_v127_aidx_icons',aidx_icons)
     app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)
+    app.add_url_rule(page_paths.ISG_PAGE,'portal_v127_isg',isg_page)

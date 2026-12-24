@@ -11,8 +11,10 @@ class CityRulesTests(unittest.TestCase):
     def test_matching_and_order(self):
         self.assertEqual([r['slot'] for r in choose_images(self.rows,self.w,self.now)],[1,2])
         self.assertEqual([r['slot'] for r in choose_images(self.rows,dict(self.w,is_day=False),self.now)],[1,3])
+    def test_hourly_data_is_fresh(self):
+        self.assertTrue(fresh(dict(self.w,fetched_at=self.now-timedelta(minutes=65),observed_at=self.now-timedelta(minutes=80)),self.now))
     def test_unknown_and_stale(self):
-        for w in (None,dict(self.w,fetched_at=self.now-timedelta(minutes=21)),dict(self.w,observed_at=self.now+timedelta(hours=1))):
+        for w in (None,dict(self.w,fetched_at=self.now-timedelta(minutes=76)),dict(self.w,observed_at=self.now+timedelta(hours=1))):
             self.assertFalse(fresh(w,self.now));self.assertEqual(choose_images(self.rows,w,self.now),self.rows[:1])
     def test_tags(self):
         self.assertEqual(tags({}),('any','any'))

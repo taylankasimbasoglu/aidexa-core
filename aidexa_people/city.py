@@ -120,7 +120,7 @@ class CityService:
                 row=c.execute('SELECT * FROM aidexa_people.city WHERE code=%s AND active',(chosen['code'],)).fetchone()
                 if row:
                     images=c.execute('SELECT slot,title,note,attribution,version,light,condition FROM aidexa_people.city_image WHERE city_code=%s AND active AND data IS NOT NULL ORDER BY slot',(row['code'],)).fetchall()
-                    if prefs.get('weather',True):weather=c.execute('SELECT temperature,code,is_day,observed_at,fetched_at FROM aidexa_people.city_weather WHERE city_code=%s AND latitude=%s AND longitude=%s AND fetched_at>now()-interval \'60 minutes\' AND observed_at>now()-interval \'2 hours\'',(row['code'],row['latitude'],row['longitude'])).fetchone()
+                    if prefs.get('weather',True):weather=c.execute('SELECT temperature,code,is_day,observed_at,fetched_at FROM aidexa_people.city_weather WHERE city_code=%s AND latitude=%s AND longitude=%s AND fetched_at>now()-interval \'150 minutes\' AND observed_at>now()-interval \'150 minutes\'',(row['code'],row['latitude'],row['longitude'])).fetchone()
                     if prefs.get('weather',True):status=c.execute('SELECT ok,attempted_at FROM aidexa_people.city_weather_status WHERE city_code=%s AND latitude=%s AND longitude=%s',(row['code'],row['latitude'],row['longitude'])).fetchone()
             images=choose_images(images,weather if not status or status['ok'] else None)
             if not images:

@@ -1,0 +1,177 @@
+[
+ {
+  "dosya": "Panel",
+  "adres": "ik-paneli",
+  "ad": "İK Paneli"
+ },
+ {
+  "dosya": "BenimSayfam",
+  "adres": "benim-sayfam",
+  "ad": "Benim Sayfam"
+ },
+ {
+  "dosya": "BenimSayfamYonetimi",
+  "adres": "benim-sayfam-yonetimi",
+  "ad": "Benim Sayfam Yönetimi"
+ },
+ {
+  "dosya": "Bildirimler",
+  "adres": "bildirimler",
+  "ad": "Bildirimler"
+ },
+ {
+  "dosya": "BordroPuantaj",
+  "adres": "bordro-ve-puantaj",
+  "ad": "Bordro ve Puantaj"
+ },
+ {
+  "dosya": "CalisanKarnesi",
+  "adres": "calisan-karnesi",
+  "ad": "Çalışan Karnesi"
+ },
+ {
+  "dosya": "DijitalTalimatlar",
+  "adres": "dijital-talimatlar",
+  "ad": "Dijital Talimatlar"
+ },
+ {
+  "dosya": "DokumanYonetimi",
+  "adres": "dokuman-yonetimi",
+  "ad": "Doküman Yönetimi"
+ },
+ {
+  "dosya": "EgitimAkademisi",
+  "adres": "df-egitim-akademisi",
+  "ad": "DF Eğitim Akademisi"
+ },
+ {
+  "dosya": "GirisCikis",
+  "adres": "giris-cikis",
+  "ad": "Giriş-Çıkış"
+ },
+ {
+  "dosya": "Gorevler",
+  "adres": "gorevler",
+  "ad": "Görevler"
+ },
+ {
+  "dosya": "HarcamaAvans",
+  "adres": "harcama-ve-avans",
+  "ad": "Harcama ve Avans"
+ },
+ {
+  "dosya": "IkButcesi",
+  "adres": "ik-butcesi",
+  "ad": "İK Bütçesi"
+ },
+ {
+  "dosya": "IseAlim",
+  "adres": "ise-alim",
+  "ad": "İşe Alım"
+ },
+ {
+  "dosya": "IseBaslatma",
+  "adres": "ise-baslatma",
+  "ad": "İşe Başlatma"
+ },
+ {
+  "dosya": "IsgEgitimleri",
+  "adres": "isg-ve-uyum",
+  "ad": "İSG ve Uyum"
+ },
+ {
+  "dosya": "IzinTakvimi",
+  "adres": "izin-takvimi",
+  "ad": "İzin Takvimi"
+ },
+ {
+  "dosya": "MobilAnaSayfa",
+  "adres": "mobil-ana-sayfa",
+  "ad": "Mobil Ana Sayfa"
+ },
+ {
+  "dosya": "MobilIzinTalebi",
+  "adres": "mobil-izin-talebi",
+  "ad": "Mobil İzin Talebi"
+ },
+ {
+  "dosya": "MobilOnay",
+  "adres": "mobil-onaylar",
+  "ad": "Mobil Onaylar"
+ },
+ {
+  "dosya": "MobilTalepler",
+  "adres": "mobil-talepler",
+  "ad": "Mobil Talepler"
+ },
+ {
+  "dosya": "OrganizasyonSemasi",
+  "adres": "organizasyon-semasi",
+  "ad": "Organizasyon Şeması"
+ },
+ {
+  "dosya": "OrganizasyonSemasiTam",
+  "adres": "organizasyon-semasi-tam-sayfa",
+  "ad": "Organizasyon Şeması (tam sayfa)"
+ },
+ {
+  "dosya": "OrganizasyonTanimlari",
+  "adres": "organizasyon-tanimlari",
+  "ad": "Organizasyon Tanımları"
+ },
+ {
+  "dosya": "OryantasyonTakip",
+  "adres": "oryantasyon-takibi",
+  "ad": "Oryantasyon Takibi"
+ },
+ {
+  "dosya": "Performans",
+  "adres": "performans",
+  "ad": "Performans"
+ },
+ {
+  "dosya": "PersonelBorclari",
+  "adres": "personel-borclari",
+  "ad": "Personel Borçları"
+ },
+ {
+  "dosya": "PersonelKarti",
+  "adres": "personel-karti",
+  "ad": "Personel Kartı"
+ },
+ {
+  "dosya": "PersonelListesi",
+  "adres": "personel-listesi",
+  "ad": "Personel Listesi"
+ },
+ {
+  "dosya": "Raporlar",
+  "adres": "raporlar",
+  "ad": "Raporlar"
+ },
+ {
+  "dosya": "SistemAyarlari",
+  "adres": "sistem-ayarlari",
+  "ad": "Sistem Ayarları"
+ },
+ {
+  "dosya": "TakvimMesaiTanimlari",
+  "adres": "takvim-ve-mesai-tanimlari",
+  "ad": "Takvim ve Mesai Tanımları"
+ },
+ {
+  "dosya": "Vekalet",
+  "adres": "vekalet",
+  "ad": "Vekalet"
+ },
+ {
+  "dosya": "YeniPersonel",
+  "adres": "yeni-personel",
+  "ad": "Yeni Personel"
+ },
+ {
+  "dosya": "ZimmetPaneli",
+  "adres": "zimmet-paneli",
+  "ad": "Zimmet Paneli"
+ }
+]

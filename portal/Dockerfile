@@ -9,6 +9,8 @@ COPY --chmod=755 portal/assets/ /app/assets/
 COPY --chmod=755 portal/vendor/ /app/vendor/
 # EXA-74 (T-26): Belge Koçan Yönetimi modülü (66 ekran, motor, Inter yazı tipi); canlıda AIDEXA_BELGE_KOCAN_ACIK=1 ile açılır.
 COPY --chmod=755 portal/belge_kocan/ /app/belge_kocan/
+# EXA-121: Insan Kaynaklari Yonetimi modulu (onaylanan prototip); canlida AIDEXA_IK_ACIK=1 ile acilir. Motor belge_kocan ile ortaktir.
+COPY --chmod=755 portal/insan_kaynaklari/ /app/insan_kaynaklari/
 COPY --chmod=755 aidexa_people/ /app/aidexa_people/
 # EXA-117: ISG modulu sayfasi (/idari-isler/isg)
 COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/

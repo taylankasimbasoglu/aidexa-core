@@ -1,5 +1,5 @@
 """Mount into existing verified portal Flask app. No independent login or token parsing."""
-import hmac, re
+import hmac, os, re
 from datetime import date, datetime
 from uuid import UUID
 from decimal import Decimal
@@ -510,6 +510,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return call
     # /personel?ekran=izin: izin bakiyesi, izin talebi ve aile kayitlari Paket 2'ye kadar eski formda; ayni yol oldugu icin giris ve MFA yonlendirmesi aynen calisir.
     files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'personel.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
+    # EXA-121: Insan Kaynaklari modulu aciksa bu sayfa 'Bilgi ve Haber Tanimlari' adini tasir.
+    if os.environ.get('AIDEXA_IK_ACIK','')=='1':files['/admin/resources-home-ui']='bilgi-haber-home.html'
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'

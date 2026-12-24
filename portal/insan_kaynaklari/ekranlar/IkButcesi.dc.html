@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>İK Bütçesi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+a{color:#315f97}
+.mn{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.mg{font-size:11px;letter-spacing:.8px;font-weight:600;color:#9db3cc;padding:14px 12px 6px}
+.mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px}
+.mi:hover{background:rgba(255,255,255,.12)}.mi:active{background:rgba(255,255,255,.22)}
+.mi:focus-visible{outline:3px solid #9ec1ee;outline-offset:1px}
+.mi.on{background:#fff;color:#1b2d45;font-weight:600}
+.b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid transparent;line-height:1.2}
+.b:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bp{background:#315f97;color:#fff}.bp:hover{background:#2a5283}.bp:active{background:#24497a}
+.bs{background:#fff;border-color:#c5cfdb;color:#243348}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
+.bx{background:#fff;border-color:#a12a2a;color:#a12a2a}.bx:hover{background:#fbe4e4}.bx:active{background:#f4d0d0}
+.bsm{padding:6px 10px;font-size:13px}
+.f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#243348;max-width:100%}
+.f:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#44546a}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.card{background:#fff;border:1px solid #dfe5ec;border-radius:12px}
+.ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#34475d}
+.ok{background:#e3f4ea;color:#1f7a4d;border-color:#bfe3cc}.wn{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.er{background:#fbe4e4;color:#a12a2a;border-color:#f0bcbc}.in{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#1b2d45;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(27,45,69,.35);max-width:360px}
+
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;color:#243348}
+.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.tab.on{background:#fff;color:#315f97;box-shadow:0 1px 3px rgba(27,45,69,.2)}
+.lt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#243348}
+.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.lt.on{background:#e3f0fb;border-color:#315f97;color:#1d4f7a;font-weight:600}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:600;font-size:12px;color:#44546a;padding:8px 10px;border-bottom:1px solid #dfe5ec}
+.tbl td{padding:8px 10px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
+.md2{background:#fff;border-radius:14px;max-width:880px;width:100%;box-shadow:0 12px 40px rgba(27,45,69,.35);padding:20px 22px}
+.rp{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;font-size:12.5px;line-height:1.3}
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.sm2{font-size:11.5px;color:#44546a;line-height:1.3}
+.fm{border:1px solid #c5d6ea;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+
+.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;background-size:calc(var(--w,30px)*12) auto;background-position:calc(var(--w,30px)*var(--c)*-1) calc(var(--w,30px)*(var(--r)*-1.2 - .05));font-size:0!important;color:transparent!important}
+.av.avi{--w:30px}
+
+.mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
+.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
+.mi.sel{background:#fff;color:#1b2d45}
+.gh{font-size:10.5px;letter-spacing:.8px;color:#a9b9cc;margin:10px 12px 3px;font-weight:600}
+.avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
+.bar{height:10px;border-radius:6px;background:#e6ebf1;position:relative}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:24px;border-radius:12px;background:#5f7088;position:relative;flex:none}
+.sw.on{background:#315f97}
+.sw .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#315f97}
+.sw.on .kn{left:21px}
+.sw:hover{filter:brightness(.92)}.sw:active{filter:brightness(.82)}.sw:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.sw[disabled]{opacity:.55;cursor:not-allowed}
+.kc{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:14px 16px}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
+.cl{all:unset;box-sizing:border-box;cursor:pointer}
+.cl:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.a-btn{text-decoration:none}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid #c5cfdb;background:#fff;color:#315f97}
+.ib:hover{background:#f0f5fc;border-color:#7a9ac2}.ib:active{background:#e1eaf6}.ib:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}.ib[disabled]{opacity:.4;cursor:not-allowed}
+.f[disabled]{background:#eef1f5;cursor:not-allowed}
+.sel2{box-shadow:0 0 0 2px #315f97}
+/* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+body{margin:0;font-family:var(--ds-font)}
+a{color:var(--ds-blue)}
+.sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
+.sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
+.sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
+.sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
+.sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
+.sh-mi{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:9px;min-height:38px;padding:9px 8px;border-radius:7px;line-height:1.35;color:var(--ds-nav-text);text-decoration:none;font-size:13px;font-weight:400;transition:none}
+.sh-mi svg{width:18px;height:18px;flex:none}
+.sh-mi:hover{background:var(--ds-nav-hover)}
+.sh-mi.sel{background:var(--ds-nav-active-bg);color:var(--ds-nav-active-text);font-weight:650}
+.sh-mi:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-badge{margin-left:auto;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:999px;background:var(--ds-unread);color:#fff;font-size:10px;font-weight:600;line-height:1;display:flex;align-items:center;justify-content:center}
+.sh-top{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--ds-line);min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;display:flex;align-items:center;justify-content:space-between;gap:18px;font:13px/1.45 var(--ds-font);color:var(--ds-text)}
+.sh-ttl{min-width:0}.sh-ttl b{display:block;font-size:13px;font-weight:700}.sh-ttl small{display:block;color:var(--ds-sub);font-size:11px}
+.sh-search{display:flex;align-items:center;gap:10px;background:#f8fafc;border:1px solid #d5dfeb;border-radius:7px;color:var(--ds-sub);min-width:220px;width:36%;padding:7px 10px;box-sizing:border-box;margin:0}
+.sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
+.sh-search input::placeholder{color:var(--ds-sub);opacity:1}
+.sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-actions{display:flex;align-items:center;gap:10px;flex:none}
+.sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
+.sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.sh-count{position:absolute;top:-3px;right:-3px;background:var(--ds-unread);color:#fff;font-size:10px;line-height:1;border-radius:10px;padding:3px 5px;font-weight:600}
+.sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
+.sh-user .av{--w:32px;width:32px;height:32px}
+.sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
+.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
+.card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
+@media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
+/* butonlar: Ekle/Yeni = DS birincil, Düzenle/İkincil = DS düzenle; hover/pressed/focus görünür; her butonda SVG */
+.bp,.btn,.bo{background:var(--ds-btn);border:1px solid var(--ds-btn);color:#fff;transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bp:hover,.btn:hover,.bo:hover{background:var(--ds-btn-hover);border-color:var(--ds-btn-hover);color:#fff;box-shadow:none;transform:none}
+.bp:active,.btn:active,.bo:active{background:var(--ds-btn-active);border-color:var(--ds-btn-active);color:#fff;box-shadow:none;transform:translateY(1px)}
+.bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
+.bs svg{color:var(--ds-btn)}
+.bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
+.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
+/* ===== /DS-SHELL ===== */
+/*KYC*/.kyb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;font:500 13px/1.2 'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid #b8c4d2;color:#243348}.kyb svg{color:#315f97;flex:none}.kyb:hover{background:#f0f5fc;border-color:#7a9ac2}.kyb:active{background:#e1eaf6}.kyb:focus-visible,.kysn a:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.kyb.p{background:#315f97;border-color:#315f97;color:#fff}.kyb.p svg{color:#fff}.kyb.p:hover{background:#2a5283}.kyb.r{color:#a12a2a;border-color:#c9605f}.kyb.r svg{color:#a12a2a}.kyb.r:hover{background:#fbe4e4}
+.kybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kybar>span{color:#44546a;font-size:12.5px;margin-right:auto}
+.kyst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#e3f4ea;border:1px solid #9fd5b5;color:#14573a;border-radius:8px;padding:8px 12px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kyst>span{flex:1 1 220px}
+.kyov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 24px;z-index:80;overflow:auto;font-family:'Segoe UI',Arial,sans-serif;color:#243348}.kymd{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:560px;padding:18px 20px;box-sizing:border-box;font-size:14px;line-height:1.5}.kymd h2{margin:0;font-size:17px;font-weight:600}.kyhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kyft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.kyta{width:100%;box-sizing:border-box;border:1px solid #9aa6b6;border-radius:8px;padding:8px 10px;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#243348;background:#fff;min-height:40px}.kyta:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}.kylb{display:block;font-size:12.5px;color:#44546a;margin:8px 0 3px}.kyer{background:#fbe4e4;color:#a12a2a;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+.kyara{position:relative;width:36%;min-width:220px}.kyara .sh-search{width:100%}.kysn{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9aa6b6;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:6px;z-index:70;max-height:340px;overflow:auto}.kysn a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;color:#243348;text-decoration:none;font-size:13px}.kysn a:hover{background:#f0f5fc}.kysn small{color:#44546a;font-size:12px;white-space:nowrap}.kysn p{margin:0;padding:8px 10px;color:#44546a;font-size:13px}
+@media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+/*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+</style>
+</helmet>
+<div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
+<div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
+<input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
+<div class="sh-scroll">
+<!--MENU-START--><nav class="sh-nav" aria-label="Ana menü">
+<div class="sh-gh">GENEL</div>
+<a class="sh-mi" href="Panel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Panel</span></a>
+<a class="sh-mi" href="BenimSayfam.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Benim Sayfam</span></a>
+<a class="sh-mi" href="Gorevler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9zM6 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-1M8 13.500l2.500 2.500 5-5"/></svg><span>Görevler</span></a>
+<a class="sh-mi" href="Bildirimler.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span>Bildirimler</span><span style="margin-left: auto; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a>
+<div class="sh-gh">PERSONEL</div>
+<a class="sh-mi" href="YeniPersonel.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6M19 8v6M16 11h6"/></svg><span>Yeni Personel</span></a>
+<a class="sh-mi" href="IseBaslatma.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8 13l2.5 2.5L16 10.5"/></svg><span>İşe Başlatma</span></a>
+<a class="sh-mi" href="PersonelListesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg><span>Personel Listesi</span></a>
+<a class="sh-mi" href="CalisanKarnesi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h4M15 13h4"/></svg><span>Çalışan Karnesi</span></a>
+<a class="sh-mi" href="OrganizasyonSemasiTam.dc.html" target="_blank" rel="noopener" title="Yeni sekmede açılır"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2.5" y="16" width="6" height="5" rx="1"/><rect x="15.5" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5.5 16v-4h13v4"/></svg><span>Organizasyon Şeması</span></a>
+<div class="sh-gh">SÜREÇLER</div>
+<a class="sh-mi" href="IzinTakvimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>İzin Takvimi</span></a>
+<a class="sh-mi" href="Vekalet.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></svg><span>Vekalet</span></a>
+<a class="sh-mi" href="GirisCikis.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg><span>Giriş-Çıkış</span></a>
+<a class="sh-mi" href="HarcamaAvans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg><span>Harcama ve Avans</span></a>
+<div class="sh-gh">ÜCRET VE BÜTÇE</div>
+<a class="sh-mi" href="BordroPuantaj.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span>Bordro ve Puantaj</span></a>
+<a class="sh-mi" href="PersonelBorclari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1.1-1.800 2.500-1.800s2.500.8 2.500 1.800-1.100 1.600-2.500 2-2.500 1-2.500 2 1.100 1.800 2.500 1.800 2.500-.8 2.500-1.800"/></svg><span>Personel Borçları</span></a>
+<a class="sh-mi sel" href="IkButcesi.dc.html" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18M6 20V11M11 20V6M16 20v-6M21 20V9"/></svg><span>İK Bütçesi</span></a>
+<div class="sh-gh">GELİŞİM</div>
+<a class="sh-mi" href="EgitimAkademisi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg><span>DF Eğitim Akademisi</span></a>
+<a class="sh-mi" href="Performans.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Performans</span></a>
+<a class="sh-mi" href="IseAlim.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg><span>İşe Alım</span></a>
+<div class="sh-gh">KURUMSAL</div>
+<a class="sh-mi" href="IsgEgitimleri.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>İSG ve Uyum</span></a>
+<a class="sh-mi" href="ZimmetPaneli.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></svg><span>Zimmet Paneli</span></a>
+<a class="sh-mi" href="DokumanYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Doküman Yönetimi</span></a>
+<a class="sh-mi" href="DijitalTalimatlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M9 7h6M9 11h6M9 15h3"/><path d="M11 18.5h2"/></svg><span>Dijital Talimatlar</span></a>
+<a class="sh-mi" href="Raporlar.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Raporlar</span></a>
+<div class="sh-gh">YÖNETİM</div>
+<a class="sh-mi" href="OrganizasyonTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v12M6 12h10M6 19h10"/></svg><span>Organizasyon Tanımları</span></a>
+<a class="sh-mi" href="TakvimMesaiTanimlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Takvim ve Mesai Tanımları</span></a>
+<a class="sh-mi" href="BenimSayfamYonetimi.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11M13 13h5M13 16.500h3"/></svg><span>Benim Sayfam Yönetimi</span></a>
+<a class="sh-mi" href="SistemAyarlari.dc.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Sistem Ayarları</span></a>
+</nav><!--MENU-END-->
+</div>
+</aside>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header class="sh-top"><div class="sh-ttl"><b>İK Bütçesi</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="kyara"><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div><sc-if value="{{ky.ara}}" hint-placeholder-val="{{ false }}"><div class="kysn"><sc-for list="{{ky.sonuc}}" as="k" hint-placeholder-count="0"><a href="{{k.href}}"><span>{{k.ad}}</span><small>{{k.alt}}</small></a></sc-for><sc-if value="{{ky.yok}}" hint-placeholder-val="{{ false }}"><p>Eşleşen ekran ya da personel yok.</p></sc-if></div></sc-if></div><div class="sh-actions"><dc-import name="UstYardim" ekran="IkButcesi" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av avi" style="--c:1;--r:10;" aria-hidden="true"></span><div><b>Sakura Ota</b><small>İK Yöneticisi</small></div></div></div></header>
+<main style="padding: 20px; max-width: 1800px; width: 100%">
+<div style="text-align: right; font-size: 11.5px; color: #5b6b80; margin-bottom: 6px">Prototip · örnek veri · kaynak: Örnek 1 "İK Bütçesi" / A-94 / A-95</div>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">İK Bütçesi</h1><span class="ch wn">Tutarlar örnek · brüt ücret</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<sc-if value="{{isOv}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex-direction: row; align-items: center; gap: 8px">Yıl<select class="f" value="{{year}}" onChange="{{setYear}}" aria-label="Bütçe yılı"><option value="2026">2026</option><option value="2025">2025</option></select></label></sc-if>
+<button class="b bs" type="button" onClick="{{exportRep}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Raporu indir</button>
+<button class="b bp" type="button" onClick="{{reqRev}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Bütçe revizyonu iste</button></div></div>
+
+<!--KY-BAR--><div class="kybar"><span>Yaptığınız kayıtlar bu tarayıcıda saklanır.</span><button class="kyb" type="button" onClick="{{ky.indir}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Görünen listeyi indir (CSV)</button><sc-if value="{{ky.degis}}" hint-placeholder-val="{{ false }}"><button class="kyb r" type="button" onClick="{{ky.sorAc}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Deneme kayıtlarını temizle</button></sc-if></div>
+<sc-if value="{{ky.msg}}" hint-placeholder-val="{{ false }}"><div class="kyst" role="status"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>{{ky.msg}}</span><sc-if value="{{ky.dosya}}" hint-placeholder-val="{{ false }}"><button class="kyb" type="button" onClick="{{ky.penAc}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>İçeriği göster</button></sc-if><button class="kyb" type="button" onClick="{{ky.msgKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></sc-if><!--/KY-BAR-->
+<div style="display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:#e4eaf1;margin-bottom:14px;flex-wrap:wrap" role="tablist" aria-label="Bölümler">
+<sc-for list="{{tabsTop}}" as="t" hint-placeholder-count="3"><button class="{{t.cls}}" type="button" role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>{{t.l}}<sc-if value="{{t.hasN}}" hint-placeholder-val="{{ false }}"><span class="ch in" style="padding:0 7px">{{t.n}}</span></sc-if></button></sc-for></div>
+
+<sc-if value="{{isOv}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px" role="group" aria-label="Dönem">
+<sc-for list="{{periods}}" as="p" hint-placeholder-count="5"><button class="{{p.cls}}" type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>{{p.l}}</button></sc-for></div>
+
+<div class="kg">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5"><div class="kc"><div class="sm2">{{k.label}}</div><div style="font-size:24px;font-weight:600;margin:4px 0 2px">{{k.big}}</div><div class="sm2"><span class="{{k.chip}}">{{k.tag}}</span> {{k.sub}}</div></div></sc-for></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; align-items: flex-start">
+<section class="card" style="flex: 2 1 520px; padding: 16px 18px" aria-label="Bütçe ve gerçekleşen"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Bütçe ve gerçekleşen</h2><div class="sm2" style="margin-bottom: 12px">{{periodTxt}} · koyu dolgu gerçekleşen, ince çizgi bütçe</div>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{catRows}}" as="r" hint-placeholder-count="5"><div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13.5px; margin-bottom: 5px"><b style="font-weight: 600">{{r.name}}</b><span>{{r.bud}} bütçe · <b>{{r.act}}</b> gerçekleşen · <span class="{{r.chip}}">{{r.dev}}</span></span></div>
+<div class="bar"><div style="{{r.fill}}"></div><div style="{{r.mark}}"></div></div></div></sc-for></div></section>
+<section class="card" style="flex: 1 1 340px; padding: 16px 18px" aria-label="Sapma uyarıları"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Sapma uyarıları</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="5"><div class="rp" style="align-items: flex-start"><span class="{{a.chip}}">{{a.tag}}</span><span><b style="font-weight: 600">{{a.title}}</b><br><span class="sm2">{{a.sub}}</span></span></div></sc-for></div>
+<div style="margin-top: 10px"><a class="b bs bsm a-btn" href="BordroPuantaj.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7a2 2 0 012-2h13v4"/><path d="M3 7v11a2 2 0 002 2h15V9H5a2 2 0 01-2-2z"/><circle cx="16.5" cy="14.5" r="1"/></svg>Bordro ve Puantaj</a></div></section></div>
+
+<section class="card" style="padding: 16px 18px; margin-bottom: 14px" aria-label="Aylık trend"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Aylık trend</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px" role="group" aria-label="Kalem">
+<sc-for list="{{catTabs}}" as="c" hint-placeholder-count="5"><button class="{{c.cls}}" type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>{{c.l}}</button></sc-for></div></div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #44546a; margin-bottom: 8px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #c5d6ea"></span>Bütçe</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #315f97"></span>Gerçekleşen</span><span>* Aralık ayı 16 Aralık'a kadar</span></div>
+<div style="display: flex; align-items: flex-end; gap: 6px; height: 190px; padding: 0 4px; border-bottom: 1px solid #dfe5ec; overflow-x: auto">
+<sc-for list="{{trend}}" as="m" hint-placeholder-count="12"><div title="{{m.tip}}" style="flex: 1 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%"><div style="display: flex; align-items: flex-end; gap: 3px; height: 100%; width: 100%; justify-content: center"><div style="{{m.sb}}"></div><div style="{{m.sa}}"></div></div></div></sc-for></div>
+<div style="display: flex; gap: 6px; padding: 4px 4px 0; overflow-x: auto">
+<sc-for list="{{trend}}" as="m" hint-placeholder-count="12"><div style="flex: 1 0 44px; text-align: center; font-size: 12px; color: #44546a">{{m.l}}<div style="font-size: 11px; color: #243348">{{m.dev}}</div></div></sc-for></div></section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; align-items: flex-start">
+<section class="card" style="flex: 1 1 420px; padding: 16px 18px" aria-label="Lokasyon bazında"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Lokasyon bazında</h2>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{locRows}}" as="r" hint-placeholder-count="8"><div><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; margin-bottom: 4px"><span><b style="font-weight: 600">{{r.name}}</b> <span class="sm2">{{r.cnt}} kişi</span></span><span>{{r.act}} / {{r.bud}} <span class="{{r.chip}}">{{r.dev}}</span></span></div><div class="bar"><div style="{{r.fill}}"></div><div style="{{r.mark}}"></div></div></div></sc-for></div></section>
+<section class="card" style="flex: 1 1 480px; padding: 16px 18px" aria-label="Direktörlük bazında"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Direktörlük (müdürlük) bazında</h2>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{dirRows}}" as="r" hint-placeholder-count="10"><div style="display: flex; gap: 10px; align-items: flex-start"><span class="av {{r.avc}}" aria-hidden="true" style="width: 32px; height: 32px; --w: 32px; {{r.avs}}">{{r.ini}}</span><div style="flex: 1; min-width: 0"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 13px; margin-bottom: 4px"><span><b style="font-weight: 600">{{r.name}}</b><br><span class="sm2">{{r.who}} · {{r.title}}</span></span><span style="text-align: right">{{r.act}} / {{r.bud}}<br><span class="{{r.chip}}">{{r.dev}}</span></span></div><div class="bar"><div style="{{r.fill}}"></div><div style="{{r.mark}}"></div></div></div></div></sc-for></div></section></div>
+
+<section class="card" style="padding: 16px 18px" aria-label="Norm kadro ve mevcut kadro"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px"><div><h2 style="margin: 0; font-size: 17px; font-weight: 600">Norm kadro ve mevcut kadro</h2><div class="sm2">Norm: onaylı kadro planı · mevcut: aktif personel ({{headTxt}})</div></div>
+<a class="b bp a-btn" href="IseAlim.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0116 0M19 8v6M16 11h6"/></svg>Açık pozisyonlar (İşe Alım)</a></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 760px"><thead><tr><th>Direktörlük</th><th>Norm</th><th>Mevcut</th><th>Açık</th><th style="min-width: 180px">Doluluk</th><th>Durum</th></tr></thead><tbody>
+<sc-for list="{{kadroRows}}" as="r" hint-placeholder-count="10"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 30px; height: 30px; --w: 30px; {{r.avs}}">{{r.ini}}</span><span style="line-height: 1.25"><span style="display: block; font-weight: 600">{{r.name}}</span><span class="sm2" style="display: block">{{r.title}}</span></span></span></td><td>{{r.norm}}</td><td><b>{{r.mevcut}}</b></td><td>{{r.open}}</td><td><div class="bar"><div style="{{r.fill}}"></div></div></td><td><span class="{{r.chip}}">{{r.tag}}</span></td></tr></sc-for>
+<tr><td style="font-weight: 600">Toplam</td><td><b>{{kTot.norm}}</b></td><td><b>{{kTot.mevcut}}</b></td><td><b>{{kTot.open}}</b></td><td colspan="2" class="sm2">Norm kadro açığı kadar pozisyon İşe Alım ekranında açıktır.</td></tr></tbody></table></div></section></sc-if>
+
+<sc-if value="{{isPl}}" hint-placeholder-val="{{ false }}"><section aria-label="Bütçe planı">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px"><label class="fl" style="flex-direction:row;align-items:center;gap:8px">Plan yılı<select class="f" onChange="{{setPy}}" aria-label="Plan yılı"><sc-for list="{{planYears}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><span class="{{pDcls}}">{{pDurum}}</span><span class="ch" title="Bu sekmeyi kullanan roller">Kullanan: İK, Mali İşler</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><button class="b bs" type="button" onClick="{{pCopy}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Önceki yıldan kopyala</button><button class="b bs" type="button" onClick="{{pAdd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Kalem ekle</button><button class="b bp" type="button" onClick="{{pApprove}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Planı onayla</button></sc-if>
+<sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><button class="b bp" type="button" onClick="{{pRevReq}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Bütçe revizyonu iste</button></sc-if></div></div>
+<sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><div class="rp" style="margin-bottom:12px;background:#fcefd8;border-color:#efcf95"><span class="sm2" style="color:#8a4b00">Taslak plan: kalemler serbestçe eklenir, düzenlenir, silinir. Onaylandıktan sonra tutar değişiklikleri Bütçe revizyonu ile yapılır.</span></div></sc-if>
+<sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><div class="rp" style="margin-bottom:12px;background:#e3f0fb;border-color:#a9cdee"><span class="sm2" style="color:#1d4f7a">Onaylı plan: tutar değişikliği için kalem satırından “Revizyon iste” kullanılır. Pay dağılımı düzenlenebilir.</span></div></sc-if>
+<sc-if value="{{pClosed}}" hint-placeholder-val="{{ false }}"><div class="rp" style="margin-bottom:12px"><span class="sm2">Kapanmış dönem: plan yalnız görüntülenir.</span></div></sc-if>
+<div class="kg"><div class="kc"><div class="sm2">Plan toplamı (yıllık)</div><div style="font-size:24px;font-weight:600;margin:4px 0 2px">{{pTotal}}</div><div class="sm2"><span class="ch in">Örnek</span> {{py}} · brüt</div></div><div class="kc"><div class="sm2">Kalemler</div><div style="font-size:24px;font-weight:600;margin:4px 0 2px">{{pCount}}</div><div class="sm2">Genel Görünüm bu kalemlerden beslenir</div></div></div>
+
+<div class="card" style="padding:16px 18px;margin-bottom:14px"><h2 style="margin:0 0 4px;font-size:17px;font-weight:600">Bütçe kalemleri</h2><div class="sm2" style="margin-bottom:10px">Sıra, Genel Görünümdeki kalem sırasıdır. Norm kadro bağlantılı kalemlerde tutar kadro sayısından hesaplanır.</div>
+<div style="overflow-x:auto"><table class="tbl" style="min-width:1000px"><thead><tr><th>Sıra</th><th>Kalem</th><th>Tür</th><th>Hesap yöntemi</th><th>Yıllık tutar</th><th>Pay</th><th>Aylık dağılım</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{pItems}}" as="r" hint-placeholder-count="6"><tr><td><sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:4px"><button class="ib" type="button" aria-label="Yukarı al" title="Yukarı al" disabled="{{r.upDis}}" onClick="{{r.up}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button class="ib" type="button" aria-label="Aşağı al" title="Aşağı al" disabled="{{r.dnDis}}" onClick="{{r.down}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></div></sc-if></td>
+<td><b style="font-weight:600">{{r.ad}}</b><div class="sm2">{{r.nrev}}</div></td><td>{{r.tur}}</td><td>{{r.bazTxt}}<div class="sm2">Norm kadro bağlantısı: {{r.bag}}</div></td><td><b>{{r.yil}}</b></td><td>{{r.pay}}</td>
+<td><div style="display:flex;align-items:flex-end;gap:2px;height:24px" title="{{r.dagitTxt}} dağılım"><sc-for list="{{r.spark}}" as="b" hint-placeholder-count="12"><span style="width:6px;background:#8fa6c4;border-radius:2px 2px 0 0;{{b}}"></span></sc-for></div><div class="sm2">{{r.dagitTxt}}</div></td>
+<td><span class="{{r.dcls}}">{{r.durum}}</span></td>
+<td><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Düzenle</button><button class="b bs bsm" type="button" onClick="{{r.pasif}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>{{r.pasifLbl}}</button><button class="b bx bsm" type="button" onClick="{{r.del}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Sil</button></sc-if>
+<sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.rev}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Revizyon iste</button></sc-if></div></td></tr></sc-for></tbody></table></div></div>
+
+<div class="card" style="padding:16px 18px;margin-bottom:14px"><h2 style="margin:0 0 4px;font-size:17px;font-weight:600">Aylık dağılım</h2><div class="sm2" style="margin-bottom:10px">Tutarlar bin ₺ (örnek). Yalnız aktif kalemler.</div>
+<div style="overflow-x:auto"><table class="tbl" style="min-width:980px"><thead><tr><th>Kalem</th><sc-for list="{{monLabels}}" as="m" hint-placeholder-count="12"><th style="text-align:right">{{m.l}}</th></sc-for><th style="text-align:right">Yıl</th></tr></thead><tbody>
+<sc-for list="{{matrix}}" as="r" hint-placeholder-count="6"><tr><td style="white-space:nowrap">{{r.ad}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="12"><td style="text-align:right">{{c.v}}</td></sc-for><td style="text-align:right"><b>{{r.tot}}</b></td></tr></sc-for>
+<tr><td><b>Toplam</b></td><sc-for list="{{colTot}}" as="c" hint-placeholder-count="12"><td style="text-align:right"><b>{{c.v}}</b></td></sc-for><td style="text-align:right"><b>{{grandTot}}</b></td></tr></tbody></table></div></div>
+
+<div class="card" style="padding:16px 18px;margin-bottom:14px"><div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><div><h2 style="margin:0;font-size:17px;font-weight:600">Lokasyon ve direktörlük payı</h2><div class="sm2">Pay yüzdeleri Genel Görünümdeki lokasyon ve direktörlük dağılımını belirler. Her grubun toplamı 100 olmalı. Direktörlük satırlarında norm kadro bağlantısı görünür.</div></div></div>
+<sc-if value="{{sherr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px">{{sherr}}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:1 1 380px;min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="font-weight:600;font-size:14px">Lokasyon payı</b><span style="display:flex;align-items:center;gap:8px"><span class="sm2">Toplam %{{locSum}}</span><button class="b bs bsm" type="button" onClick="{{shLocEq}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Kişi sayısına göre</button></span></div>
+<table class="tbl"><thead><tr><th>Lokasyon</th><th>Kadro</th><th style="width:90px">Pay %</th><th style="text-align:right">Yıllık tutar</th></tr></thead><tbody>
+<sc-for list="{{locSh}}" as="r" hint-placeholder-count="8"><tr><td>{{r.name}}</td><td>{{r.kisi}}</td><td><input class="f" style="width:80px" type="number" min="0" step="0.1" value="{{r.v}}" aria-label="Lokasyon payı" onInput="{{r.set}}"></td><td style="text-align:right">{{r.tutar}}</td></tr></sc-for></tbody></table></div>
+<div style="flex:1.4 1 520px;min-width:0"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px"><b style="font-weight:600;font-size:14px">Direktörlük payı ve norm kadro</b><span style="display:flex;align-items:center;gap:8px"><span class="sm2">Toplam %{{dirSum}}</span><button class="b bs bsm" type="button" onClick="{{shDirEq}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Norm kadroya göre</button></span></div>
+<div style="overflow-x:auto"><table class="tbl" style="min-width:560px"><thead><tr><th>Direktörlük</th><th>Norm</th><th>Mevcut</th><th>Açık</th><th style="width:90px">Pay %</th><th style="text-align:right">Yıllık tutar</th><th style="text-align:right">Norm kişi başı</th></tr></thead><tbody>
+<sc-for list="{{dirSh}}" as="r" hint-placeholder-count="10"><tr><td>{{r.name}}</td><td>{{r.norm}}</td><td>{{r.mevcut}}</td><td>{{r.acik}}</td><td><input class="f" style="width:80px" type="number" min="0" step="0.1" value="{{r.v}}" aria-label="Direktörlük payı" onInput="{{r.set}}"></td><td style="text-align:right">{{r.tutar}}</td><td style="text-align:right">{{r.nk}}</td></tr></sc-for></tbody></table></div></div></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:12px"><sc-if value="{{shDirty}}" hint-placeholder-val="{{ false }}"><span class="sm2" style="margin-right:auto">Kaydedilmemiş değişiklik var</span></sc-if><button class="b bs" type="button" onClick="{{shCancel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{shSave}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Payları kaydet</button></div></div>
+
+<div class="card" style="padding:16px 18px"><h2 style="margin:0 0 8px;font-size:17px;font-weight:600">Son değişiklikler</h2>
+<div style="overflow-x:auto"><table class="tbl" style="min-width:560px"><thead><tr><th>Kişi</th><th>İşlem</th><th>Tarih</th></tr></thead><tbody>
+<sc-for list="{{plog}}" as="l" hint-placeholder-count="3"><tr><td style="white-space:nowrap"><b style="font-weight:600">{{l.kim}}</b></td><td>{{l.islem}}</td><td style="white-space:nowrap">{{l.tarih}}</td></tr></sc-for></tbody></table></div></div>
+</section></sc-if>
+
+<sc-if value="{{isRv}}" hint-placeholder-val="{{ false }}"><section aria-label="Bütçe revizyonları">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><span class="sm2">Revizyonlar onay akışı adımlarıyla ilerler; son adım onaylanınca tutar plana işlenir. Prototipte tüm adımlar bu ekrandan ilerletilir.</span><span class="ch" title="Bu sekmeyi kullanan roller">Kullanan: İK, Mali İşler</span></div>
+<button class="b bp" type="button" onClick="{{reqRev}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Yeni revizyon talebi</button></div>
+<div class="card" style="padding:16px 18px;margin-bottom:14px"><div style="overflow-x:auto"><table class="tbl" style="min-width:1100px"><thead><tr><th>No</th><th>Kalem</th><th>Eski</th><th>Yeni</th><th>Fark</th><th>Gerekçe</th><th>Onay akışı</th><th>Talep eden</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{revRows}}" as="r" hint-placeholder-count="3"><tr><td style="white-space:nowrap"><b style="font-weight:600">{{r.no}}</b><div class="sm2">{{r.tarih}}</div></td><td>{{r.kalem}}<div class="sm2">{{r.yil}} planı</div></td><td>{{r.eski}}</td><td><b>{{r.yeni}}</b></td><td style="white-space:nowrap">{{r.fark}}</td><td style="max-width:240px">{{r.gerek}}</td><td style="max-width:240px" class="sm2">{{r.akis}}</td><td>{{r.kim}}</td><td><span class="{{r.dcls}}">{{r.durum}}</span><div class="sm2" style="margin-top:3px">{{r.sira}}</div></td>
+<td><sc-if value="{{r.bek}}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="b bp bsm" type="button" onClick="{{r.onay}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>{{r.onayLbl}}</button><button class="b bx bsm" type="button" onClick="{{r.red}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Reddet</button><button class="b bs bsm" type="button" onClick="{{r.geri}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri çek</button></div></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{revEmpty}}" hint-placeholder-val="{{ false }}"><p class="sm2" style="margin:10px 0 0">Henüz revizyon talebi yok.</p></sc-if></div>
+<div class="card" style="padding:16px 18px"><h2 style="margin:0 0 8px;font-size:17px;font-weight:600">Son değişiklikler</h2>
+<div style="overflow-x:auto"><table class="tbl" style="min-width:560px"><thead><tr><th>Kişi</th><th>İşlem</th><th>Tarih</th></tr></thead><tbody>
+<sc-for list="{{plog}}" as="l" hint-placeholder-count="3"><tr><td style="white-space:nowrap"><b style="font-weight:600">{{l.kim}}</b></td><td>{{l.islem}}</td><td style="white-space:nowrap">{{l.tarih}}</td></tr></sc-for></tbody></table></div></div>
+</section></sc-if>
+
+<sc-if value="{{hasPm}}" hint-placeholder-val="{{ false }}"><div class="ov" role="dialog" aria-modal="true" aria-label="Bütçe kalemi"><div class="md2" style="max-width:680px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:18px;font-weight:600">{{pmTitle}} · {{py}}</h2><button class="ib" type="button" aria-label="Kapat" onClick="{{pmCancel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<sc-if value="{{pm.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px">{{pm.err}}</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:12px"><label class="fl" style="flex:2 1 240px">Kalem adı<input class="f" type="text" value="{{pm.ad}}" onInput="{{setPmAd}}"></label><label class="fl" style="flex:1 1 160px">Tür<select class="f" onChange="{{setPmTur}}"><sc-for list="{{turOpts}}" as="o" hint-placeholder-count="7"><option value="{{o.v}}" selected="{{o.sel}}">{{o.v}}</option></sc-for></select></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><label class="fl" style="flex:1 1 220px">Hesap yöntemi<select class="f" onChange="{{setPmBaz}}"><sc-for list="{{bazOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<sc-if value="{{pmSabit}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex:1 1 220px">Yıllık tutar (₺, örnek)<input class="f" type="number" min="0" value="{{pm.yillik}}" onInput="{{setPmYillik}}"></label></sc-if>
+<sc-if value="{{pmNorm}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex:1 1 220px">{{pmKisiLbl}}<input class="f" type="number" min="0" value="{{pm.kisi}}" onInput="{{setPmKisi}}"></label></sc-if></div>
+<div class="rp"><span class="sm2">Hesaplanan yıllık tutar: <b style="font-size:14px;color:#243348">{{pmAnn}}</b></span></div>
+<label class="fl" style="max-width:260px">Aylık dağılım<select class="f" onChange="{{setPmDagit}}"><sc-for list="{{dagitOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<sc-if value="{{pmElle}}" hint-placeholder-val="{{ false }}"><div><div class="rg" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"><sc-for list="{{pmW}}" as="m" hint-placeholder-count="12"><label class="fl">{{m.l}} %<input class="f" type="number" min="0" step="0.1" value="{{m.v}}" onInput="{{m.set}}"></label></sc-for></div><div class="sm2" style="margin-top:6px">Toplam %{{pmWsum}} (100 olmalı)</div></div></sc-if>
+<label class="fl">Not<input class="f" type="text" value="{{pm.not}}" onInput="{{setPmNot}}"></label>
+<div style="display:flex;align-items:center;gap:10px"><button class="{{pmAktifCls}}" type="button" role="switch" aria-label="Aktif" onClick="{{togglePmAktif}}"><span class="kn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span></button><span style="font-size:13.5px">Aktif (plan toplamına ve Genel Görünüme dahil)</span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{pmCancel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{pmSave}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button></div>
+</div></div></div></sc-if>
+
+<sc-if value="{{hasPcf}}" hint-placeholder-val="{{ false }}"><div class="ov" role="alertdialog" aria-modal="true" aria-label="Onay"><div class="md2" style="max-width:480px">
+<h2 style="margin:0 0 8px;font-size:18px;font-weight:600">{{pcfTitle}}</h2><p style="margin:0 0 14px;font-size:14px">{{pcfText}}</p>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{pcfCancel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button>
+<sc-if value="{{pcfNorm}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{pcfOk}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Onayla</button></sc-if></div>
+</div></div></sc-if>
+
+<sc-if value="{{hasRv}}" hint-placeholder-val="{{ false }}"><div class="ov" role="dialog" aria-modal="true" aria-label="Bütçe revizyonu"><div class="md2" style="max-width:680px">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0;font-size:18px;font-weight:600">Bütçe revizyonu iste</h2><button class="ib" type="button" aria-label="Kapat" onClick="{{rvCancel}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<sc-if value="{{rv.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px">{{rv.err}}</div></sc-if>
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;flex-wrap:wrap;gap:12px"><label class="fl" style="flex:1 1 120px">Plan yılı<select class="f" onChange="{{setRvYil}}"><sc-for list="{{rvYearOpts}}" as="o" hint-placeholder-count="1"><option value="{{o.v}}" selected="{{o.sel}}">{{o.v}}</option></sc-for></select></label><label class="fl" style="flex:2 1 240px">Bütçe kalemi<select class="f" onChange="{{setRvKalem}}"><sc-for list="{{rvKalemOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><div class="fl" style="flex:1 1 160px">Eski tutar (yıllık)<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#243348">{{rvEski}}</div></div><label class="fl" style="flex:1 1 160px">Yeni tutar (₺, yıllık)<input class="f" type="number" min="0" value="{{rv.yeni}}" onInput="{{setRvYeni}}"></label><div class="fl" style="flex:1 1 200px">Fark<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#243348">{{rvFarkTxt}}</div></div></div>
+<label class="fl">Gerekçe (en az 20 karakter)<textarea class="f" rows="3" style="resize:vertical" value="{{rv.gerek}}" onInput="{{setRvGerek}}"></textarea></label>
+<label class="fl">Onay akışı<select class="f" onChange="{{setRvAkis}}"><sc-for list="{{rvAkisOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.v}}</option></sc-for></select></label>
+<div class="sm2">Akış adımları: <sc-for list="{{rvSteps}}" as="st" hint-placeholder-count="2"><span class="ch" style="margin-right:4px">{{st.n}}. {{st.t}}</span></sc-for></div>
+<sc-if value="{{rvYuksek}}" hint-placeholder-val="{{ false }}"><div class="rp" style="background:#fcefd8;border-color:#efcf95"><span class="sm2" style="color:#8a4b00">Fark %{{rvLim}} (örnek eşik) üzerinde: yüksek tutar akışı seçilmelidir.</span></div></sc-if>
+<div class="sm2">Akış adları Sistem Ayarları › Onay Akışları ile aynıdır; adımlar orada tanımlanır.</div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{rvCancel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{rvSend}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 11l18-8-8 18-2-8z"/></svg>Talebi gönder</button></div>
+</div></div></div></sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="tt" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg><span>{{toast}}</span></div></sc-if>
+<!--KY-ALT--><sc-if value="{{hasRr}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Revizyonu reddet"><div class="kymd"><div class="kyhd"><h2>Revizyonu reddet</h2><button class="kyb" type="button" onClick="{{rrKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div>{{rr.ad}}<label><span class="kylb">Red gerekçesi (zorunlu)</span><textarea class="kyta" rows="3" value="{{rr.txt}}" onInput="{{setRr}}"></textarea></label><sc-if value="{{rr.err}}" hint-placeholder-val="{{ false }}"><div class="kyer" role="alert">{{rr.err}}</div></sc-if><div class="kyft"><button class="kyb" type="button" onClick="{{rrKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="kyb r" type="button" onClick="{{rrOk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Reddet</button></div></div></div></sc-if>
+<sc-if value="{{ky.yar}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Yardım"><div class="kymd"><div class="kyhd"><h2>Yardım</h2><button class="kyb" type="button" onClick="{{ky.yarKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div><b>{{ky.yarAd}}</b><ul style="margin:8px 0 0;padding-left:20px"><sc-for list="{{ky.yarList}}" as="y" hint-placeholder-count="3"><li style="margin-bottom:6px">{{y.t}}</li></sc-for></ul></div></div></sc-if>
+<sc-if value="{{ky.pen}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Dosya içeriği"><div class="kymd" style="max-width:820px"><div class="kyhd"><h2>{{ky.ad}}</h2><button class="kyb" type="button" onClick="{{ky.penKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div><textarea id="ky-metin" class="kyta" rows="14" readonly aria-label="Dosya içeriği" value="{{ky.metin}}"></textarea><div class="kyft"><button class="kyb p" type="button" onClick="{{ky.kopyala}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Kopyala</button></div></div></div></sc-if>
+<sc-if value="{{ky.sor}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="alertdialog" aria-modal="true" aria-label="Deneme kayıtlarını temizle"><div class="kymd"><div class="kyhd"><h2>Deneme kayıtlarını temizle</h2></div>Bu ekranda yaptığınız bütün eklemeler ve değişiklikler silinir, ekran başlangıç hâline döner. Diğer ekranların kayıtlarına dokunulmaz.<div class="kyft"><button class="kyb" type="button" onClick="{{ky.sorKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="kyb r" type="button" onClick="{{ky.temizle}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Temizle</button></div></div></div></sc-if><!--/KY-ALT-->
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2300}}'>
+
+const DAY = 86400000, TODAY = Date.UTC(2026, 11, 16);
+const pad = (n) => (n < 10 ? '0' + n : '' + n);
+const fmt = (k) => { const d = new Date(TODAY + k * DAY); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); };
+const fromIso = (iso) => { const a = iso.split('-').map(Number); return Math.round((Date.UTC(a[0], a[1] - 1, a[2]) - TODAY) / DAY); };
+const toIso = (k) => { const d = new Date(TODAY + k * DAY); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+const val = (e) => (e && e.target ? e.target.value : '');
+const AVMAP = {"Yamato Ito":149,"Nanami Fujita":150,"Yui Kudo":151,"Takumi Hirano":152,"Sota Hayashi":153,"Misaki Sugawara":154,"Kaori Hayashi":155,"Tatsuya Endo":156,"Satoshi Kuroda":157,"Chika Nishimura":158,"Daichi Hirose":159,"Akari Ishii":0,"Akari Nomura":1,"Akari Ota":2,"Akari Otsuka":3,"Akira Abe":4,"Akira Nakano":5,"Akira Okada":6,"Akira Tanaka":7,"Aoi Kato":8,"Aoi Morita":9,"Asahi Kinoshita":10,"Asuka Goto":11,"Asuka Murata":12,"Asuka Yamazaki":13,"Aya Kobayashi":14,"Aya Shimizu":15,"Ayaka Matsui":16,"Ayaka Ono":17,"Ayaka Sasaki":18,"Ayaka Takeuchi":19,"Chihiro Aoki":20,"Chihiro Kikuchi":21,"Chihiro Yokoyama":22,"Daiki Ishida":23,"Daiki Kudo":24,"Daiki Mori":25,"Daiki Wada":26,"Ema Hara":27,"Ema Maruyama":28,"Ema Takeuchi":29,"Ema Yamaguchi":30,"Emi Kikuchi":31,"Emi Kimura":32,"Emi Nakagawa":33,"Erika Fukuda":34,"Erika Hara":35,"Erika Okamoto":36,"Erika Sato":37,"Erika Takagi":38,"Haruka Kobayashi":39,"Haruka Ono":40,"Haruka Ota":41,"Haruka Sato":42,"Haruto Fujimoto":43,"Haruto Nomura":44,"Hayato Ando":45,"Hayato Ishii":46,"Hikari Matsumoto":47,"Hikari Shibata":48,"Hina Takagi":49,"Hinata Kaneko":50,"Hinata Suzuki":51,"Hinata Yamada":52,"Hiroshi Ando":53,"Hiroshi Imai":54,"Hiroshi Yokoyama":55,"Itsuki Abe":56,"Itsuki Ishii":57,"Itsuki Noguchi":58,"Kaito Ikeda":59,"Kaito Murata":60,"Kaito Otsuka":61,"Kana Sakai":62,"Kanon Morita":63,"Kanon Okamoto":64,"Kanon Shibata":65,"Kanon Yamamoto":66,"Kazuki Kubo":67,"Keiko Suzuki":68,"Kenta Sugiyama":69,"Koharu Suzuki":70,"Koharu Takeuchi":71,"Koharu Uchida":72,"Kosuke Matsuda":73,"Kosuke Nakayama":74,"Kosuke Nomura":75,"Kosuke Suzuki":76,"Kumiko Taniguchi":77,"Mai Fukuda":78,"Mai Sakamoto":79,"Makoto Aoki":80,"Makoto Harada":81,"Megumi Murata":82,"Megumi Uchida":83,"Mei Ikeda":84,"Mei Ota":85,"Minato Fujii":86,"Minato Maruyama":87,"Minato Matsuo":88,"Mio Kato":89,"Mio Taniguchi":90,"Mitsuki Murata":91,"Mitsuki Takahashi":92,"Nanami Masuda":93,"Naoki Fujimoto":94,"Naoki Wada":95,"Naoki Watanabe":96,"Naomi Goto":97,"Natsuki Kinoshita":98,"Natsuki Masuda":99,"Noriko Suzuki":100,"Noriko Ueno":101,"Nozomi Ikeda":102,"Ren Arai":103,"Ren Ishikawa":104,"Riko Sakai":105,"Riku Ishikawa":106,"Riku Nomura":107,"Riku Sakamoto":108,"Riku Watanabe":109,"Rin Inoue":110,"Rin Kobayashi":111,"Rin Okamoto":112,"Rin Takada":113,"Ryo Hasegawa":114,"Ryota Ishida":115,"Ryota Sakamoto":116,"Saki Nakano":117,"Saki Ogawa":118,"Sakura Goto":119,"Sakura Ohno":120,"Sakura Ota":121,"Sayaka Chiba":122,"Shota Hara":123,"Shota Saito":124,"Shun Kato":125,"Shun Kikuchi":126,"Shun Noguchi":127,"Sora Inoue":128,"Takeshi Yamazaki":129,"Takumi Maruyama":130,"Takumi Okamoto":131,"Tomoko Hashimoto":132,"Tomoko Kimura":133,"Tomoko Nakayama":134,"Tsubasa Ishikawa":135,"Tsubasa Ota":136,"Tsubasa Takahashi":137,"Tsubasa Takeda":138,"Yoko Kinoshita":139,"Yoko Nomura":140,"Yuka Masuda":141,"Yuka Matsumoto":142,"Yuka Ogawa":143,"Yuka Takada":144,"Yuki Sakai":145,"Yuki Sakurai":146,"Yuna Ando":147,"Yuto Matsuda":148};
+const _ini = (n) => String(n).split(' ').map((x) => x[0]).join('').slice(0, 2);
+const avi = (n) => { const i = AVMAP[n]; return i === undefined ? { ini: _ini(n), avc: '', avs: '' } : { ini: '', avc: 'avi', avs: '--c:' + (i % 12) + ';--r:' + Math.floor(i / 12) + ';' }; };
+const tl = (n) => '₺' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+const MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const DEV = {
+  '2026': { p: [0.002, 0.004, 0.006, 0.012, 0.010, 0.015, 0.020, 0.024, 0.027, 0.031, 0.036, 0.034], e: [-0.30, -0.20, 0.10, -0.10, 0.15, 0.20, -0.25, -0.10, 0.30, 0.05, 0.12, 0.08], i: [0, 0.05, -0.10, 0.20, 0, 0.10, 0.15, 0, 0.18, 0.22, 0.12, 0.10], y: [0.01, 0, 0.02, 0.03, 0.04, 0.02, 0.05, 0.06, 0.05, 0.07, 0.06, 0.05] },
+  '2025': { p: [0.001, 0.003, 0.002, 0.005, 0.004, 0.006, 0.008, 0.007, 0.010, 0.009, 0.012, 0.011], e: [-0.15, -0.05, 0.05, 0, 0.10, 0.05, -0.20, -0.05, 0.10, 0, 0.05, 0.10], i: [0, 0, 0.05, 0.05, 0, 0.1, 0.05, 0, 0.08, 0.1, 0.05, 0.05], y: [0.0, 0.01, 0.01, 0.02, 0.02, 0.01, 0.03, 0.03, 0.02, 0.03, 0.03, 0.03] }
+};
+const HEAD = { '2026': 143, '2025': 131 };
+const wt = (y, m) => (y === '2026' && m === 11 ? 16 / 31 : 1);
+const LOCS = [["Genel Merkez (İstanbul)", 73], ["Ankara Şube", 8], ["Akdeniz (Antalya)", 11], ["Doğu Anadolu (Erzurum)", 11], ["Ege (İzmir)", 11], ["Güneydoğu Anadolu (Gaziantep)", 10], ["Kastamonu", 10], ["Kocaeli", 9]];
+const LCOST = [1.15, 1, 0.9, 0.88, 0.95, 0.88, 0.82, 0.9], LDEV = [-0.012, 0.045, 0.022, 0.0, 0.031, 0.062, -0.058, 0.012];
+const DIRS = [{"n":"Yardım Hizmetleri","m":16,"o":2,"who":"Mai Sakamoto","title":"Yardım Hizmetleri Müdürü"},{"n":"Lojistik ve Dağıtım","m":19,"o":3,"who":"Ema Maruyama","title":"Lojistik ve Dağıtım Müdürü"},{"n":"Bağışçı İlişkileri","m":14,"o":2,"who":"Ayaka Takeuchi","title":"Bağışçı İlişkileri Müdürü"},{"n":"Kurumsal İletişim","m":18,"o":1,"who":"Kenta Sugiyama","title":"Kurumsal İletişim Müdürü"},{"n":"Proje ve Etkinlikler","m":11,"o":2,"who":"Chihiro Kikuchi","title":"Proje ve Etkinlikler Müdürü"},{"n":"Mali İşler ve Finans","m":13,"o":1,"who":"Hayato Ishii","title":"Mali İşler ve Finans Müdürü"},{"n":"İnsan Kaynakları ve İdari İşler","m":25,"o":1,"who":"Mei Ota","title":"İnsan Kaynakları ve İdari İşler Müdürü"},{"n":"Yetim Birimi","m":10,"o":1,"who":"Hikari Matsumoto","title":"Yetim Birimi Yöneticisi"},{"n":"Uluslararası Faaliyetler","m":11,"o":0,"who":"Yuki Sakai","title":"Uluslararası Faaliyetler / İlişkiler Müdürü"},{"n":"Temsilcilikler","m":6,"o":0,"who":"Temsilcilikler","title":"6 temsilci (bölge sorumluları)"}];
+const DCOST = [1.0, 0.85, 1.05, 1.0, 1.0, 1.2, 1.1, 1.0, 1.1, 0.9], DDEV = [0.021, 0.071, -0.01, 0.015, 0.043, -0.062, 0.0, 0.012, 0.028, -0.004];
+const ZERO = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+DEV['2026'].m = [0.02, 0.05, -0.04, 0.08, 0.06, 0.10, 0.12, 0.09, 0.14, 0.11, 0.16, 0.13];
+DEV['2025'].m = [0.01, 0.02, 0.0, 0.04, 0.03, 0.05, 0.06, 0.04, 0.07, 0.05, 0.08, 0.07];
+DEV['2026'].h = [0, 0, -0.10, 0.05, 0.12, -0.08, 0.20, 0.10, 0.0, 0.15, 0.05, 0.0];
+DEV['2025'].h = [0, 0, 0.05, 0.0, 0.08, -0.05, 0.10, 0.05, 0.0, 0.05, 0.0, 0.0];
+const TURLER = ['Ücret', 'Fazla mesai', 'Eğitim', 'İSG', 'İşe alım', 'Yan haklar', 'Diğer'];
+const BAZ = [['sabit', 'Sabit yıllık tutar'], ['norm', 'Norm kadro × kişi başı'], ['acik', 'Açık kadro × kişi başı']];
+const RAKIS = ['Bütçe revizyonu · İK Müdürü → Mali İşler ve Finans Müdürü', 'Bütçe revizyonu (yüksek tutar) · İK Müdürü → Mali İşler ve Finans Müdürü → Genel Müdür'];
+const RSTEP = {}; RSTEP[RAKIS[0]] = ['İK Müdürü (Mei Ota)', 'Mali İşler ve Finans Müdürü (Hayato Ishii)']; RSTEP[RAKIS[1]] = ['İK Müdürü (Mei Ota)', 'Mali İşler ve Finans Müdürü (Hayato Ishii)', 'Genel Müdür'];
+const RLIM = 10;
+const EQW = () => ZERO.map(() => 100 / 12);
+const shortOf = (ad) => (ad.length > 16 ? ad.slice(0, 15) + '…' : ad);
+const annualOf = (it) => (it.baz === 'norm' ? it.kisi * NORMK : it.baz === 'acik' ? it.kisi * ACIKK : it.yillik);
+const moOf = (it) => { const a = annualOf(it); return it.w.map((p) => a * p / 100); };
+const mkItem = (id, ad, kisa, tur, k, baz, yillik, kisi, w, gercek) => ({ id, ad, kisa, tur, k, baz, yillik, kisi, w: w || EQW(), dagit: w ? 'elle' : 'esit', aktif: true, gercek: !!gercek, not: '' });
+const mkPlan = (sc) => [
+  mkItem(1, 'Personel gideri (brüt ücret)', 'Personel', 'Ücret', 'p', 'sabit', Math.round(106800000 * sc), 0, null, true),
+  mkItem(2, 'Fazla mesai', 'Fazla mesai', 'Fazla mesai', 'm', 'sabit', Math.round(1560000 * sc), 0, null, true),
+  mkItem(3, 'Eğitim', 'Eğitim', 'Eğitim', 'e', 'sabit', Math.round(3120000 * sc), 0, null, true),
+  mkItem(4, 'İSG', 'İSG', 'İSG', 'i', 'sabit', Math.round(1680000 * sc), 0, null, true),
+  mkItem(5, 'İşe alım', 'İşe alım', 'İşe alım', 'h', 'acik', 0, Math.round(38000 * sc), [0, 0, 15, 15, 15, 10, 10, 10, 10, 5, 5, 5], true),
+  mkItem(6, 'Yan haklar', 'Yan haklar', 'Yan haklar', 'y', 'sabit', Math.round(17400000 * sc), 0, null, true)];
+const shares = (w) => { const sw = w.reduce((a, b) => a + b, 0); const p = w.map((x) => Math.round(x / sw * 1000) / 10); p[p.length - 1] = Math.round((100 - p.slice(0, -1).reduce((a, b) => a + b, 0)) * 10) / 10; return p; };
+const mkSh = () => ({ loc: shares(LOCS.map((l, i) => l[1] * LCOST[i])), dir: shares(DIRS.map((d, i) => d.m * DCOST[i])) });
+const mkPlans = () => ({ '2025': { durum: 'Kapalı', items: mkPlan(0.74) }, '2026': { durum: 'Onaylı', items: mkPlan(1) }, '2027': { durum: 'Taslak', items: mkPlan(1.3).map((x) => (x.baz === 'sabit' ? Object.assign(x, { yillik: Math.round(x.yillik / 1000) * 1000 }) : x)) } });
+const PEMPTY = { id: null, ad: '', tur: 'Diğer', baz: 'sabit', yillik: '', kisi: '', dagit: 'esit', w: ZERO.map(() => '8.33'), aktif: true, not: '', err: '' };
+const f1 = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+const bn = (n) => String(Math.round(n / 1000)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const PER = [{ k: 'y', l: 'Yıllık', m: [0, 11] }, { k: 'q1', l: '1. Çeyrek', m: [0, 2] }, { k: 'q2', l: '2. Çeyrek', m: [3, 5] }, { k: 'q3', l: '3. Çeyrek', m: [6, 8] }, { k: 'q4', l: '4. Çeyrek', m: [9, 11] }];
+const pc = (d) => (d >= 0 ? '+' : '−') + Math.abs(d * 100).toFixed(1).replace('.', ',') + '%';
+const mm = (n) => '₺' + (n / 1e6).toFixed(2).replace('.', ',') + ' M';
+const stt = (d) => (d >= 0.04 ? { chip: 'ch er', tag: 'Aşım', col: '#b83a3a' } : d >= 0.015 ? { chip: 'ch wn', tag: 'Dikkat', col: '#d98a1c' } : d <= -0.05 ? { chip: 'ch in', tag: 'Düşük', col: '#2c6aa8' } : { chip: 'ch ok', tag: 'Hedefte', col: '#2f7d57' });
+/*KY-START*/
+/* --- Kalıcı kayıt, dışa aktarma, arama ve yardım (bu ekran grubu için ortak) --- */
+/* Ortak personel kaynağı: Personel Listesi'nde eklenen ve değiştirilen kişiler (aynı tarayıcı). */
+const poOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || bos; } catch (e) { return bos; } };
+const poKisi = (p, org, x) => ({ ad: org[0], unvan: p.unvan, birim: p.birim, alt: p.alt, lok: p.lok, sehir: p.sehir, fonk: (p.fonk || [])[0] || '', sicil: p.sicil || '', giris: p.g || null, durum: p.durum, cins: p.cins, org, eposta: (x || {}).eposta || '', tel: (x || {}).tel || '' });
+/* yeni eklenenler */
+/* Boş kadrolara eklenen demo personel; bütün ekranlar buradan okur. */
+const DEMOP = [{"ad":"Sakura Ohno","unvan":"Genel Başkan","birim":"Yönetim Kurulu","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1149","giris":[2012,3,5],"durum":0,"cins":"Kadın","org":["Sakura Ohno","Genel Başkan","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kazuki Kubo","unvan":"Şube Başkanı","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1150","giris":[2015,6,1],"durum":0,"cins":"Erkek","org":["Kazuki Kubo","Şube Başkanı","Ankara Şube","sbk",""],"eposta":"","tel":"","demo":true},{"ad":"Mio Kato","unvan":"Şube Müdürü","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1151","giris":[2016,2,15],"durum":0,"cins":"Kadın","org":["Mio Kato","Şube Müdürü","Ankara Şube","sb",""],"eposta":"","tel":"","demo":true},{"ad":"Ryo Hasegawa","unvan":"Genel Müdür","birim":"Genel Müdürlük","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1152","giris":[2013,1,7],"durum":0,"cins":"Erkek","org":["Ryo Hasegawa","Genel Müdür","Genel Merkez","gm",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Murata","unvan":"Kaynak Geliştirme Kıdemli Uzmanı","birim":"Kaynak Geliştirme ve İletişim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Bağışçı İlişkileri","sicil":"P-1153","giris":[2017,9,11],"durum":0,"cins":"Kadın","org":["Megumi Murata","Kaynak Geliştirme Kıdemli Uzmanı","Genel Merkez","d_kg",""],"eposta":"","tel":"","demo":true},{"ad":"Kosuke Nomura","unvan":"Uluslararası İlişkiler Direktörü","birim":"Uluslararası İlişkiler","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Uluslararası Faaliyetler","sicil":"P-1154","giris":[2014,10,20],"durum":0,"cins":"Erkek","org":["Kosuke Nomura","Uluslararası İlişkiler Direktörü","Genel Merkez","d_ul",""],"eposta":"","tel":"","demo":true},{"ad":"Noriko Ueno","unvan":"Rehberlik ve Denetim Koordinatörü","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1155","giris":[2016,5,9],"durum":0,"cins":"Kadın","org":["Noriko Ueno","Rehberlik ve Denetim Koordinatörü","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Uchida","unvan":"İç Denetçi","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1156","giris":[2019,4,1],"durum":0,"cins":"Kadın","org":["Megumi Uchida","İç Denetçi","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kaori Hayashi","unvan":"Muhasebe ve Finans Uzmanı","birim":"Mali İşler ve Finans","alt":"Muhasebe","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Mali İşler ve Finans","sicil":"P-1157","giris":[2026,9,21],"durum":0,"cins":"Kadın","org":["Kaori Hayashi","Muhasebe ve Finans Uzmanı","Genel Merkez","mali","Mali İşler ve Finans"],"eposta":"","tel":"","demo":true},{"ad":"Tatsuya Endo","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Güneydoğu Anadolu Temsilciliği","sehir":"Gaziantep","fonk":"Bağışçı İlişkileri","sicil":"P-1158","giris":[2026,11,16],"durum":1,"cins":"Erkek","org":["Tatsuya Endo","Bağışçı İlişkileri Uzmanı","Güneydoğu Anadolu Temsilciliği","t3:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Satoshi Kuroda","unvan":"İdari İşler Uzmanı","birim":"İdari İşler","alt":"Temsilcilik alt birimi","lok":"Kastamonu Temsilciliği","sehir":"Kastamonu","fonk":"İdari İşler","sicil":"P-1159","giris":[2026,9,22],"durum":0,"cins":"Erkek","org":["Satoshi Kuroda","İdari İşler Uzmanı","Kastamonu Temsilciliği","t4:İdari İşler","İdari İşler"],"eposta":"","tel":"","demo":true},{"ad":"Chika Nishimura","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Bağışçı İlişkileri","sicil":"P-1160","giris":[2026,9,1],"durum":0,"cins":"Kadın","org":["Chika Nishimura","Bağışçı İlişkileri Uzmanı","Kocaeli Temsilciliği","t5:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Daichi Hirose","unvan":"Yardım Hizmetleri Uzmanı","birim":"Yardım Hizmetleri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Yardım Hizmetleri","sicil":"P-1161","giris":[2026,12,1],"durum":1,"cins":"Erkek","org":["Daichi Hirose","Yardım Hizmetleri Uzmanı","Kocaeli Temsilciliği","t5:Yardım Hizmetleri","Yardım Hizmetleri"],"eposta":"","tel":"","demo":true}];
+const poYeni = () => DEMOP.concat(poYeniK());
+const poYeniK = () => { const l = poOku('aidexa-prototip-personel-v1', []); return Array.isArray(l) ? l.filter((r) => r && r.p && r.org).map((r) => poKisi(r.p, r.org, r.x)) : []; };
+/* mevcut kişilerde görev/birim/iletişim değişikliği */
+const poDegisen = () => { const d = poOku('aidexa-prototip-personel-ek-v1', {}); return Object.keys(d).map((n) => d[n]).filter((o) => o && o.p && o.org).map((o) => poKisi(o.p, o.org, o.x)); };
+const kyBel = {};
+const kyOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || kyBel[k] || bos; } catch (e) { return kyBel[k] || bos; } };
+const kyYaz = (k, v) => { kyBel[k] = v; try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* tarayıcı kayda izin vermiyor: açık kaldığı sürece bellekte */ } };
+const kySil = (k) => { delete kyBel[k]; try { window.localStorage.removeItem(k); } catch (e) { /* yok */ } };
+/* Kişi listesi: [ad, unvan, lokasyon, …] satırları. Unvan/birim değişikliği yansır, yeni kişi eklenir. Tekrar çağrılabilir. */
+const kyKisi = (liste, dizin, satir) => {
+  poDegisen().forEach((k) => { const p = liste.find((x) => x[0] === k.ad); if (p) { p[1] = k.unvan; p[2] = k.lok; } });
+  poYeni().forEach((k) => { let p = liste.find((x) => x[0] === k.ad); if (!p) { p = satir ? satir(k) : [k.ad, k.unvan, k.lok, null]; liste.push(p); } else { p[1] = k.unvan; p[2] = k.lok; } if (dizin) dizin[k.ad] = p; });
+};
+const kyHucre = (v) => { let t = String(v == null ? '' : v); if (/^[=+@\-]/.test(t) && !/^[+\-]?[\d.,% ₺]+$/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+const kyCsv = (rows) => rows.map((r) => r.map(kyHucre).join(';')).join('\r\n');
+/* Seçilen dosyayı okur: 200 KB'a kadar içerik de saklanır, büyüğünde yalnız adı tutulur. */
+const kyDosyaOku = (e, cb) => { const f = e.target.files && e.target.files[0]; if (!f) return; const son = { ad: f.name, veri: '' }; try { e.target.value = ''; } catch (h) { /* yok */ } if (f.size > 200000) { cb(son); return; } const o = new FileReader(); o.onload = () => cb({ ad: f.name, veri: String(o.result) }); o.onerror = () => cb(son); o.readAsDataURL(f); };
+const KY_EKRAN = [['Panel', 'Panel'], ['Benim Sayfam', 'BenimSayfam'], ['Görevler', 'Gorevler'], ['Bildirimler', 'Bildirimler'], ['Yeni Personel', 'YeniPersonel'], ['Personel Listesi', 'PersonelListesi'], ['Çalışan Karnesi', 'CalisanKarnesi'], ['İzin Takvimi', 'IzinTakvimi'], ['Vekalet', 'Vekalet'], ['Giriş-Çıkış', 'GirisCikis'], ['Harcama ve Avans', 'HarcamaAvans'], ['Bordro ve Puantaj', 'BordroPuantaj'], ['Personel Borçları', 'PersonelBorclari'], ['İK Bütçesi', 'IkButcesi'], ['DF Eğitim Akademisi', 'EgitimAkademisi'], ['Performans', 'Performans'], ['İşe Alım', 'IseAlim'], ['İSG ve Uyum', 'IsgEgitimleri'], ['Zimmet Paneli', 'ZimmetPaneli'], ['Doküman Yönetimi', 'DokumanYonetimi'], ['Raporlar', 'Raporlar'], ['Organizasyon Tanımları', 'OrganizasyonTanimlari'], ['Takvim ve Mesai Tanımları', 'TakvimMesaiTanimlari'], ['Sistem Ayarları', 'SistemAyarlari']];
+class Kalici extends DCLogic {
+  kyBasla(o) {
+    this._ky = o; const al = () => { const v = {}; o.alan.forEach((k) => { v[k] = this.state[k]; }); return v; }; this._kyAl = al;
+    this._kySy = () => (o.sayac || []).map((k) => this[k]); this._kySy0 = this._kySy().map((x) => JSON.parse(JSON.stringify(x === undefined ? null : x)));
+    this._ky0 = JSON.stringify(al()); this._kyD = this._ky0;
+    const d = kyOku(o.key, null);
+    if (d && d.s) { o.alan.forEach((k) => { if (d.s[k] !== undefined) this.state[k] = d.s[k]; }); (o.sayac || []).forEach((k, i) => { if (d.n && d.n[i] != null) this[k] = d.n[i]; }); this._kyD = JSON.stringify(al()); }
+    this.state.ky = { q: '', yar: false, pen: false, sor: false, ad: '', metin: '', msg: '' };
+  }
+  kyKaydet() { if (!this._ky) return; const j = JSON.stringify(this._kyAl()); if (j === this._kyD) return; this._kyD = j; if (j === this._ky0) kySil(this._ky.key); else kyYaz(this._ky.key, { s: JSON.parse(j), n: this._kySy() }); }
+  componentDidUpdate() { this.kyKaydet(); }
+  kySet(p) { this.setState({ ky: Object.assign({}, this.state.ky, p) }); }
+  kyDosya(ad, metin, tip) {
+    try { const b = new Blob(['\ufeff' + metin], { type: tip || 'text/csv;charset=utf-8' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch (e) { /* indirme engelli: içerik penceresi kullanılır */ }
+    this.kySet({ ad, metin, msg: ad + ' indirme klasörüne gönderildi. İnmediyse içeriği açıp kopyalayın.', dosya: true });
+  }
+  kyIndir(ad, rows) { this.kyDosya(ad + '.csv', kyCsv(rows)); }
+  kyVals(tablo) {
+    const k = this.state.ky, o = this._ky, lc = (x) => String(x).toLocaleLowerCase('tr'), q = lc(k.q.trim());
+    const r = q.length < 2 ? [] : KY_EKRAN.filter((x) => lc(x[0]).indexOf(q) >= 0).map((x) => ({ ad: x[0], alt: 'Ekran', href: x[1] + '.dc.html' })).concat(Array.from(new Set(o.kisiler().concat(poYeni().map((x) => x.ad)))).filter((n) => lc(n).indexOf(q) >= 0).slice(0, 6).map((n) => ({ ad: n, alt: 'Personel kartı', href: 'PersonelListesi.dc.html#kart=' + encodeURIComponent(n) }))).slice(0, 10);
+    return { ky: {
+      q: k.q, setQ: (e) => this.kySet({ q: e.target.value }), tus: (e) => { if (e.key === 'Escape') this.kySet({ q: '' }); if (e.key === 'Enter' && r[0]) { const a = document.querySelector('.kysn a'); if (a) a.click(); } }, sonuc: r, ara: q.length >= 2, yok: q.length >= 2 && !r.length,
+      yar: k.yar, yarAc: () => this.kySet({ yar: true }), yarKapat: () => this.kySet({ yar: false }), yarAd: o.ad, yarList: o.yardim.map((t) => ({ t })),
+      degis: this._kyD !== this._ky0 || JSON.stringify(this._kyAl()) !== this._ky0,
+      indir: () => { const t = tablo(); this.kyIndir(t[0], t[1]); },
+      msg: k.msg, dosya: !!k.msg && !!k.dosya, msgKapat: () => this.kySet({ msg: '' }), pen: k.pen, ad: k.ad, metin: k.metin, penAc: () => this.kySet({ pen: true }), penKapat: () => this.kySet({ pen: false }),
+      kopyala: () => { const t = document.getElementById('ky-metin'); const ok = () => this.kySet({ pen: false, msg: 'İçerik panoya kopyalandı.', dosya: false }); const el = () => { t.focus(); t.select(); let y = false; try { y = document.execCommand('copy'); } catch (e) { y = false; } if (y) ok(); }; try { navigator.clipboard.writeText(k.metin).then(ok, el); } catch (e) { el(); } },
+      sor: k.sor, sorAc: () => this.kySet({ sor: true }), sorKapat: () => this.kySet({ sor: false }),
+      temizle: () => { kySil(o.key); this._kyD = this._ky0; (o.sayac || []).forEach((s, i) => { this[s] = JSON.parse(JSON.stringify(this._kySy0[i])); }); this.setState(Object.assign(JSON.parse(this._ky0), o.sifir || {}, { ky: Object.assign({}, k, { sor: false, msg: 'Deneme kayıtları temizlendi; ekran başlangıç hâline döndü.', dosya: false }) }), () => { if (o.sonra) o.sonra(); }); }
+    } };
+  }
+}
+/*KY-END*/
+const NORMK = DIRS.reduce((t, d) => t + d.m + d.o, 0), ACIKK = DIRS.reduce((t, d) => t + d.o, 0);
+/* Bütçe tutarları plan yapıldığı andaki kadroya göredir, sonradan değişmez. Yeni Personel ekranından eklenen kişiler direktörlük, lokasyon ve toplam sayılarına yansır */
+let _kadroYansidi = false;
+const kadroYansit = () => {
+  if (_kadroYansidi) return; _kadroYansidi = true;
+  const lc = (x) => String(x || '').toLocaleLowerCase('tr');
+  poYeni().forEach((k) => {
+    HEAD['2026']++;
+    const l = LOCS.find((x) => lc(x[0]).indexOf(lc(String(k.lok).split(' Temsilciliği')[0])) === 0); if (l) l[1]++;
+    const ara = [k.birim, k.fonk].map((x) => (/^(İnsan Kaynakları|İdari İşler|İK)/.test(x) ? 'İnsan Kaynakları ve İdari İşler' : /^Uluslararası/.test(x) ? 'Uluslararası Faaliyetler' : /^Yetim/.test(x) ? 'Yetim Birimi' : /^Muhasebe/.test(x) ? 'Mali İşler ve Finans' : x));
+    const d = DIRS.find((x) => ara.some((a) => a && lc(a).indexOf(lc(x.n)) === 0)); if (d) { d.m++; if (d.o > 0) d.o--; }
+  });
+};
+class Component extends Kalici {
+  constructor(props) {
+    super(props); this.nidP = 100; this.rn = 4; this.pn = 0; kadroYansit();
+    const sh0 = mkSh();
+    this.state = { year: '2026', per: 'y', cat: 't', toast: '', tab: 'ov', py: '2026', plan: mkPlans(), sh: { '2025': sh0, '2026': { loc: sh0.loc.slice(), dir: sh0.dir.slice() }, '2027': { loc: sh0.loc.slice(), dir: sh0.dir.slice() } }, shd: null, sherr: '', pm: null, pcf: null, rv: null,
+      revs: [
+        { no: 'REV-2026-03', yil: '2026', kalem: 2, kalemAd: 'Fazla mesai', eski: 1560000, yeni: 2100000, gerek: 'Kış dönemi dağıtım yoğunluğu için ek mesai ihtiyacı öngörüldü.', akis: RAKIS[1], adim: 1, durum: 'Reddedildi', kim: 'Akari Otsuka', tarih: '02.12.2026', not: 'Mali İşler ve Finans Müdürü reddetti' },
+        { no: 'REV-2026-02', yil: '2026', kalem: 4, kalemAd: 'İSG', eski: 1680000, yeni: 1850000, gerek: 'Yeni mevzuat kapsamında ek periyodik muayene ve KKD alımı gerekiyor.', akis: RAKIS[0], adim: 1, durum: 'Onay bekliyor', kim: 'Mei Ota', tarih: '12.12.2026', not: '' },
+        { no: 'REV-2026-01', yil: '2026', kalem: 3, kalemAd: 'Eğitim', eski: 2880000, yeni: 3120000, gerek: 'DF Eğitim Akademisi ek kontenjanları için bütçe artırıldı.', akis: RAKIS[0], adim: 1, durum: 'Onaylandı', kim: 'Mei Ota', tarih: '18.11.2026', not: 'Plana işlendi' }],
+      plog: [{ kim: 'Mei Ota', islem: 'REV-2026-02 revizyon talebi: İSG ₺1.680.000 → ₺1.850.000', tarih: '12.12.2026 09:40' }, { kim: 'Hayato Ishii', islem: '2027 planı taslağı oluşturuldu (örnek artış)', tarih: '05.12.2026 16:05' }, { kim: 'Hayato Ishii', islem: 'REV-2026-01 onaylandı ve 2026 planına işlendi: Eğitim', tarih: '18.11.2026 11:20' }] };
+    this.kyBasla({ key: 'aidexa-prototip-ikbutce-v1', alan: ['plan', 'sh', 'revs', 'plog'], sayac: ['nidP', 'rn', 'pn'], ad: 'İK Bütçesi', kisiler: () => Object.keys(AVMAP),
+      sifir: { pm: null, pcf: null, rv: null, rr: null, shd: null, sherr: '', toast: '', py: '2026', year: '2026', cat: 't' },
+      yardim: ['Genel Görünüm: yıl ve dönem seçilir; bütçe, gerçekleşen ve sapma kalem, lokasyon ve direktörlük bazında görünür.', 'Bütçe Planı: taslak yılda kalem eklenir, düzenlenir, pasife alınır, silinir; plan onaylanınca tutarlar yalnız revizyonla değişir.', 'Revizyonlar: talep onay adımlarından geçer; son adım onaylanınca tutar plana işlenir. Reddederken gerekçe istenir.', 'Raporu indir, açık olan sekmenin tablosunu CSV dosyası olarak verir (Excel ile açılır).', 'Yeni Personel ekranından eklenen kişiler mevcut kadro ve açık kadro sayılarına yansır.'] });
+    this.state.rr = null;
+  }
+  plogAdd(t) { this.pn = (this.pn || 0) + 1; const m = 20 + this.pn; return [{ kim: 'Sakura Ota', islem: t, tarih: '16.12.2026 14:' + (m < 10 ? '0' + m : m) }].concat(this.state.plog).slice(0, 12); }
+  openRev(kalem, yil) {
+    const s = this.state; const ys = Object.keys(s.plan).filter((k) => s.plan[k].durum === 'Onaylı' && +k >= 2026);
+    if (!ys.length) { this.toast('Onaylı bir yıl planı yok; revizyon yalnız onaylı planlar için istenir.'); return; }
+    const y = yil && ys.indexOf(yil) >= 0 ? yil : ys[0]; const its = s.plan[y].items.filter((x) => x.aktif);
+    this.setState({ rv: { yil: y, kalem: kalem && its.some((x) => x.id === kalem) ? kalem : its[0].id, yeni: '', gerek: '', akis: RAKIS[0], err: '' } });
+  }
+  toast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
+  renderVals() {
+    const s = this.state, y = s.year, per = PER.find((p) => p.k === s.per);
+    const shY = s.sh[y];
+    const cats = s.plan[y].items.filter((x) => x.aktif).map((x) => ({ k: x.k, n: x.ad, s: x.kisa, tur: x.tur, mo: moOf(x), yil: annualOf(x) }));
+    const catSel = s.cat === 't' || cats.some((c) => c.k === s.cat) ? s.cat : 't';
+    const months = []; for (let i = per.m[0]; i <= per.m[1]; i++) months.push(i);
+    const cell = (m, c) => { const b = c.mo[m] * wt(y, m); return { b, a: b * (1 + (DEV[y][c.k] || ZERO)[m]) }; };
+    const agg = (c) => months.reduce((t, m) => { const x = cell(m, c); return { b: t.b + x.b, a: t.a + x.a }; }, { b: 0, a: 0 });
+    const bars = (rows) => { const mx = Math.max.apply(null, rows.map((r) => Math.max(r.b, r.a))); return rows.map((r) => { const d = r.a / r.b - 1, t = stt(d); return { name: r.name, cnt: r.cnt, who: r.who, title: r.title, bud: mm(r.b), act: mm(r.a), dev: pc(d), chip: t.chip, d, tag: t.tag, ...avi(r.who || r.name), fill: 'height:10px;border-radius:6px;width:' + (r.a / mx * 100).toFixed(1) + '%;background:' + t.col, mark: 'position:absolute;top:-3px;bottom:-3px;width:2px;background:#243348;left:' + (r.b / mx * 100).toFixed(1) + '%' }; }); };
+    const cr = cats.map((c) => { const x = agg(c); return { name: c.n, tur: c.tur, b: x.b, a: x.a }; });
+    const tb = cr.reduce((t, r) => t + r.b, 0), ta = cr.reduce((t, r) => t + r.a, 0);
+    const catRows = bars(cr);
+    const dist = (items, cost, dev) => { const w = cost.slice(), sw = w.reduce((a, b) => a + b, 0); let raw = items.map((x, i) => ta * w[i] / sw * (1 + dev[i])); const rs = raw.reduce((a, b) => a + b, 0); return items.map((x, i) => ({ ...x, b: tb * w[i] / sw, a: raw[i] * ta / rs })); };
+    const locRows = bars(dist(LOCS.map((l) => ({ name: l[0], cnt: l[1] })), shY.loc, LDEV));
+    const dirRows = bars(dist(DIRS.map((d) => ({ name: d.n, cnt: d.m, who: d.who, title: d.title })), shY.dir, DDEV));
+    const dev = ta / tb - 1, sap = ta - tb, kt = stt(dev);
+    const wm = months.reduce((t, m) => t + wt(y, m), 0), pers = (cr.find((r) => r.tur === 'Ücret') || { a: 0 }).a;
+    const kpis = [
+      { label: 'Dönem bütçesi', big: mm(tb), chip: 'ch in', tag: 'Örnek', sub: months.length + ' ay' },
+      { label: 'Gerçekleşen', big: mm(ta), chip: kt.chip, tag: kt.tag, sub: 'bütçeye göre ' + pc(dev) },
+      { label: 'Sapma', big: (sap >= 0 ? '+' : '−') + mm(Math.abs(sap)), chip: kt.chip, tag: pc(dev), sub: sap >= 0 ? 'bütçe üstü' : 'bütçe altı' },
+      { label: 'Yıllık bütçe kullanımı', big: '%' + (ta / (cats.reduce((t, c) => t + c.yil, 0)) * 100).toFixed(1).replace('.', ','), chip: 'ch in', tag: y, sub: 'yıllık bütçenin payı' },
+      { label: 'Kişi başı aylık brüt', big: tl(pers / wm / HEAD[y]), chip: 'ch wn', tag: 'Örnek', sub: HEAD[y] + ' kişi ortalaması' }
+    ];
+    const mxm = Math.max.apply(null, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((m) => { const cs = catSel === 't' ? cats : cats.filter((c) => c.k === catSel); return cs.reduce((t, c) => { const x = cell(m, c); return t + Math.max(x.a, x.b); }, 0); }));
+    const trend = MON.map((l, m) => { const cs = catSel === 't' ? cats : cats.filter((c) => c.k === catSel); const x = cs.reduce((t, c) => { const q = cell(m, c); return { b: t.b + q.b, a: t.a + q.a }; }, { b: 0, a: 0 }); const d = x.a / x.b - 1, inP = m >= per.m[0] && m <= per.m[1], t = stt(d); return { l: l + (y === '2026' && m === 11 ? '*' : ''), dev: pc(d), tip: l + ' · bütçe ' + tl(x.b) + ' · gerçekleşen ' + tl(x.a) + ' (örnek)', sb: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:#c5d6ea;height:' + (x.b / mxm * 100).toFixed(1) + '%', sa: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:' + (inP ? '#315f97' : '#8fa6c4') + ';height:' + (x.a / mxm * 100).toFixed(1) + '%' }; });
+    // uyarilar
+    const all = [].concat(catRows.map((r) => ({ ...r, kind: 'Kalem' })), locRows.map((r) => ({ ...r, kind: 'Lokasyon' })), dirRows.map((r) => ({ ...r, kind: 'Direktörlük' })));
+    const alerts = all.filter((r) => r.d >= 0.04 || r.d <= -0.055).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6).map((r) => ({ chip: r.chip, tag: r.tag, title: r.kind + ': ' + r.name + ' ' + pc(r.d), sub: r.d > 0 ? 'Bütçe ' + r.bud + ', gerçekleşen ' + r.act + '. Revizyon veya önlem değerlendirilmeli.' : 'Gerçekleşme düşük (' + r.act + ' / ' + r.bud + '). Boş kadro veya ertelenen harcama olabilir.' }));
+    const plan = s.plan, py = s.py, PL = plan[py], draft = PL.durum === 'Taslak';
+    const planYears = ['2027', '2026', '2025'];
+    const shSaved = s.sh[py], shv = s.shd || { loc: shSaved.loc.map(String), dir: shSaved.dir.map(String) };
+    const plAnn = PL.items.filter((x) => x.aktif).reduce((t, x) => t + annualOf(x), 0);
+    const pend = (id) => s.revs.some((r) => r.kalem === id && r.yil === py && r.durum === 'Onay bekliyor');
+    const items = PL.items.map((x, i) => {
+      const a = annualOf(x), mo = moOf(x), mx = Math.max.apply(null, mo) || 1;
+      return {
+        ad: x.ad, tur: x.tur, bazTxt: x.baz === 'sabit' ? 'Sabit tutar' : (x.baz === 'norm' ? 'Norm kadro ' + NORMK + ' × ' + tl(x.kisi) : 'Açık kadro ' + ACIKK + ' × ' + tl(x.kisi)), yil: tl(a), pay: '%' + f1(plAnn ? a / plAnn * 100 : 0),
+        spark: mo.map((v) => 'height:' + Math.max(2, v / mx * 22).toFixed(0) + 'px'), dagitTxt: x.dagit === 'esit' ? 'Eşit' : 'Elle',
+        bag: x.baz === 'sabit' ? 'Yok' : (x.baz === 'norm' ? 'Norm kadro (' + NORMK + ')' : 'Açık kadro (' + ACIKK + ')'), durum: x.aktif ? 'Aktif' : 'Pasif', dcls: x.aktif ? 'ch ok' : 'ch', pasifLbl: x.aktif ? 'Pasife al' : 'Etkinleştir',
+        upDis: i === 0, dnDis: i === PL.items.length - 1, nrev: s.revs.filter((r) => r.kalem === x.id && r.yil === py).length + ' revizyon',
+        up: () => { if (i === 0) return; const a2 = PL.items.slice(); const t = a2[i - 1]; a2[i - 1] = a2[i]; a2[i] = t; this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: a2 }) }), plog: this.plogAdd(py + ' planı: ' + x.ad + ' yukarı alındı') }); },
+        down: () => { if (i === PL.items.length - 1) return; const a2 = PL.items.slice(); const t = a2[i + 1]; a2[i + 1] = a2[i]; a2[i] = t; this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: a2 }) }), plog: this.plogAdd(py + ' planı: ' + x.ad + ' aşağı alındı') }); },
+        edit: () => this.setState({ pm: { id: x.id, ad: x.ad, tur: x.tur, baz: x.baz, yillik: x.baz === 'sabit' ? String(x.yillik) : '', kisi: x.baz === 'sabit' ? '' : String(x.kisi), dagit: x.dagit, w: x.w.map((p) => String(Math.round(p * 100) / 100)), aktif: x.aktif, not: x.not || '', err: '' } }),
+        pasif: () => { if (x.aktif && PL.items.filter((z) => z.aktif).length <= 1) { this.toast('En az bir aktif kalem kalmalıdır.'); return; } this.setState({ pcf: { tip: x.aktif ? 'pasif' : 'aktif', id: x.id } }); },
+        del: () => this.setState({ pcf: { tip: (x.gercek || s.revs.some((r) => r.kalem === x.id && r.yil === py) || pend(x.id)) ? 'engel' : 'sil', id: x.id } }),
+        rev: () => this.openRev(x.id, py)
+      };
+    });
+    const matrix = PL.items.filter((x) => x.aktif).map((x) => ({ ad: x.ad, cells: moOf(x).map((v) => ({ v: bn(v) })), tot: bn(annualOf(x)) }));
+    const colTot = MON.map((l, m) => ({ v: bn(PL.items.filter((x) => x.aktif).reduce((t, x) => t + moOf(x)[m], 0)) }));
+    const shSum = (a) => a.reduce((t, v) => t + (Number(v) || 0), 0);
+    const mkShRows = (names, arr, key, extra) => names.map((nm, i) => Object.assign({ name: nm, v: arr[i], tutar: tl(plAnn * (Number(arr[i]) || 0) / 100), set: (e) => { const nv = { loc: shv.loc.slice(), dir: shv.dir.slice() }; nv[key][i] = val(e); this.setState({ shd: nv, sherr: '' }); } }, extra ? extra(i) : {}));
+    const locSh = mkShRows(LOCS.map((l) => l[0]), shv.loc, 'loc', (i) => ({ kisi: LOCS[i][1] + ' kişi' }));
+    const dirSh = mkShRows(DIRS.map((d) => d.n), shv.dir, 'dir', (i) => ({ norm: DIRS[i].m + DIRS[i].o, mevcut: DIRS[i].m, acik: DIRS[i].o, nk: tl(plAnn * (Number(shv.dir[i]) || 0) / 100 / (DIRS[i].m + DIRS[i].o)) }));
+    const shDirty = !!s.shd;
+    const pm = s.pm, pcf = s.pcf, rv = s.rv;
+    const pmAnn = pm ? (pm.baz === 'sabit' ? Number(pm.yillik) || 0 : (Number(pm.kisi) || 0) * (pm.baz === 'norm' ? NORMK : ACIKK)) : 0;
+    const pmWsum = pm ? shSum(pm.w) : 0;
+    const pcfItem = pcf ? PL.items.find((z) => z.id === pcf.id) : null;
+    const rvYears = Object.keys(plan).filter((k) => plan[k].durum === 'Onaylı' && +k >= 2026);
+    const rvItems = rv ? plan[rv.yil].items.filter((x) => x.aktif) : [];
+    const rvItem = rv ? rvItems.find((x) => x.id === Number(rv.kalem)) : null;
+    const rvEski = rvItem ? annualOf(rvItem) : 0, rvYeni = rv ? Number(rv.yeni) || 0 : 0, rvFark = rvYeni - rvEski, rvPct = rvEski ? rvFark / rvEski * 100 : 0;
+    const revRows = s.revs.map((r) => {
+      const steps = RSTEP[r.akis], bek = r.durum === 'Onay bekliyor';
+      return {
+        no: r.no, kalem: r.kalemAd, yil: r.yil, eski: tl(r.eski), yeni: tl(r.yeni), fark: (r.yeni - r.eski >= 0 ? '+' : '−') + tl(Math.abs(r.yeni - r.eski)) + ' (' + pc((r.yeni - r.eski) / r.eski) + ')', gerek: r.gerek, akis: r.akis, kim: r.kim, tarih: r.tarih,
+        durum: bek ? 'Onay bekliyor · adım ' + (r.adim + 1) + '/' + steps.length : r.durum, dcls: r.durum === 'Onaylandı' ? 'ch ok' : r.durum === 'Reddedildi' ? 'ch er' : r.durum === 'Geri çekildi' ? 'ch' : 'ch wn',
+        bek: bek, sira: bek ? steps[r.adim] + ' onayında' : (r.not || ''), onayLbl: bek ? 'Onayla · ' + (r.adim + 1) + '. adım' : '',
+        onay: () => {
+          const last = r.adim + 1 >= steps.length;
+          const nr = s.revs.map((z) => (z.no === r.no ? Object.assign({}, z, last ? { durum: 'Onaylandı', not: 'Plana işlendi' } : { adim: z.adim + 1 }) : z));
+          if (!last) { this.setState({ revs: nr, plog: this.plogAdd(r.no + ' ' + steps[r.adim] + ' tarafından onaylandı') }); this.toast(r.no + ' · ' + steps[r.adim] + ' onayladı; sıradaki: ' + steps[r.adim + 1]); return; }
+          const P = plan[r.yil];
+          const upd = P.items.map((z) => { if (z.id !== r.kalem) return z; return z.baz === 'sabit' ? Object.assign({}, z, { yillik: r.yeni }) : Object.assign({}, z, { kisi: Math.round(r.yeni / (z.baz === 'norm' ? NORMK : ACIKK)) }); });
+          this.setState({ revs: nr, plan: Object.assign({}, plan, { [r.yil]: Object.assign({}, P, { items: upd }) }), plog: this.plogAdd(r.no + ' onaylandı ve ' + r.yil + ' planına işlendi: ' + r.kalemAd + ' ' + tl(r.eski) + ' → ' + tl(r.yeni)) });
+          this.toast(r.no + ' onaylandı · ' + r.kalemAd + ' planı ve genel görünüm güncellendi');
+        },
+        red: () => this.setState({ rr: { no: r.no, kim: steps[r.adim], ad: r.no + ' · ' + r.kalemAd + ' ' + tl(r.eski) + ' → ' + tl(r.yeni), txt: '', err: '' } }),
+        geri: () => { this.setState({ revs: s.revs.map((z) => (z.no === r.no ? Object.assign({}, z, { durum: 'Geri çekildi', not: 'Talep eden geri çekti' }) : z)), plog: this.plogAdd(r.no + ' geri çekildi') }); this.toast(r.no + ' geri çekildi'); }
+      };
+    });
+    const kadroRows = DIRS.map((d) => { const norm = d.m + d.o, pct = d.m / norm * 100; return { name: d.n, title: d.who === 'Temsilcilikler' ? d.title : d.who + ' · ' + d.title, ...avi(d.who), norm, mevcut: d.m, open: d.o, fill: 'height:10px;border-radius:6px;background:' + (d.o > 1 ? '#d98a1c' : d.o === 1 ? '#315f97' : '#2f7d57') + ';width:' + pct.toFixed(1) + '%', chip: d.o > 1 ? 'ch wn' : d.o === 1 ? 'ch in' : 'ch ok', tag: d.o > 1 ? d.o + ' açık · öncelikli' : d.o === 1 ? '1 açık' : 'Dolu' }; });
+    const kTot = { norm: DIRS.reduce((t, d) => t + d.m + d.o, 0), mevcut: DIRS.reduce((t, d) => t + d.m, 0), open: DIRS.reduce((t, d) => t + d.o, 0) };
+    const tablo = () => {
+      const R = Math.round;
+      if (s.tab === 'plan') return ['IK_Butce_Plani_' + py, [['Kalem', 'Tür', 'Durum'].concat(MON, ['Yıl'])].concat(PL.items.map((x) => [x.ad, x.tur, x.aktif ? 'Aktif' : 'Pasif'].concat(moOf(x).map(R), [R(annualOf(x))])), [['Toplam (aktif)', '', ''].concat(MON.map((l, m) => R(PL.items.filter((x) => x.aktif).reduce((t, x) => t + moOf(x)[m], 0))), [R(plAnn)])])];
+      if (s.tab === 'rev') return ['IK_Butce_Revizyonlari', [['No', 'Yıl', 'Kalem', 'Eski', 'Yeni', 'Gerekçe', 'Onay akışı', 'Talep eden', 'Tarih', 'Durum', 'Not']].concat(s.revs.map((x) => [x.no, x.yil, x.kalemAd, R(x.eski), R(x.yeni), x.gerek, x.akis, x.kim, x.tarih, x.durum, x.not]))];
+      const satir = (b, l) => l.map((x) => [b, x.name, R(x.b), R(x.a), R(x.a - x.b), pc(x.a / x.b - 1).replace('−', '-')]);
+      return ['IK_Butce_Raporu_' + y + '_' + per.k.toUpperCase(), [['Rapor', y + ' ' + per.l + ' (örnek veri)', '', '', '', ''], ['Kırılım', 'Ad', 'Bütçe (₺)', 'Gerçekleşen (₺)', 'Fark (₺)', 'Sapma']].concat(satir('Kalem', cr), satir('Lokasyon', dist(LOCS.map((l) => ({ name: l[0] })), shY.loc, LDEV)), satir('Direktörlük', dist(DIRS.map((q) => ({ name: q.n })), shY.dir, DDEV)), [['Toplam', '', R(tb), R(ta), R(ta - tb), pc(dev).replace('−', '-')], [], ['Kadro', 'Norm', 'Mevcut', 'Açık', '', '']], DIRS.map((q) => [q.n, q.m + q.o, q.m, q.o, '', '']))];
+    };
+    return {
+      year: y, setYear: (e) => this.setState({ year: val(e) }),
+      periods: PER.map((p) => ({ l: p.l, on: p.k === s.per, cls: 'lt' + (p.k === s.per ? ' on' : ''), pick: () => this.setState({ per: p.k }) })),
+      catTabs: [{ k: 't', l: 'Toplam' }].concat(cats.map((c) => ({ k: c.k, l: c.s }))).map((c) => ({ l: c.l, on: c.k === catSel, cls: 'lt' + (c.k === catSel ? ' on' : ''), pick: () => this.setState({ cat: c.k }) })),
+      periodTxt: y + ' · ' + per.l + (y === '2026' && per.m[1] === 11 ? ' (Aralık 16. güne kadar)' : ''),
+      kpis, catRows, locRows, dirRows, trend, alerts, kadroRows, kTot, headTxt: HEAD[y] + ' kişi · ' + y + ' sonu',
+      exportRep: () => { const t = tablo(); this.kyIndir(t[0], t[1]); this.toast('Rapor dosyası: ' + t[0] + '.csv'); },
+      ...this.kyVals(tablo),
+      hasRr: !!s.rr, rr: s.rr || { ad: '', txt: '', err: '' }, setRr: (e) => this.setState({ rr: Object.assign({}, s.rr, { txt: val(e), err: '' }) }), rrKapat: () => this.setState({ rr: null }),
+      rrOk: () => { const q = s.rr, g = q.txt.trim(); if (g.length < 5) { this.setState({ rr: Object.assign({}, q, { err: 'Red gerekçesini yazın (en az 5 karakter).' }) }); return; } this.setState({ rr: null, revs: s.revs.map((z) => (z.no === q.no ? Object.assign({}, z, { durum: 'Reddedildi', not: q.kim + ' reddetti: ' + g }) : z)), plog: this.plogAdd(q.no + ' reddedildi: ' + g) }); this.toast(q.no + ' reddedildi'); },
+      tabsTop: [['ov', 'Genel Görünüm', ''], ['plan', 'Bütçe Planı', String(PL.items.length)], ['rev', 'Revizyonlar', String(s.revs.length)]].map((t) => ({ l: t[1], n: t[2], hasN: t[2] !== '', cls: 'tab' + (s.tab === t[0] ? ' on' : ''), on: s.tab === t[0], pick: () => this.setState({ tab: t[0] }) })),
+      isOv: s.tab === 'ov', isPl: s.tab === 'plan', isRv: s.tab === 'rev',
+      py, planYears: planYears.map((v) => ({ v, l: v + ' · ' + plan[v].durum, sel: v === py })), setPy: (e) => this.setState({ py: val(e), shd: null, sherr: '' }),
+      pDurum: PL.durum, pDcls: PL.durum === 'Onaylı' ? 'ch ok' : PL.durum === 'Taslak' ? 'ch wn' : 'ch', pDraft: draft, pAppr: PL.durum === 'Onaylı', pClosed: PL.durum === 'Kapalı',
+      pTotal: tl(plAnn), pCount: PL.items.filter((x) => x.aktif).length + ' aktif / ' + PL.items.length + ' kalem',
+      pItems: items, matrix, colTot, grandTot: bn(plAnn), monLabels: MON.map((l) => ({ l })),
+      pAdd: () => this.setState({ pm: Object.assign({}, PEMPTY, { w: ZERO.map(() => '8.33') }) }),
+      pCopy: () => this.setState({ pcf: { tip: 'kopya', id: 0 } }),
+      pApprove: () => this.setState({ pcf: { tip: 'planOnay', id: 0 } }),
+      pRevReq: () => this.openRev(null, py),
+      locSh, dirSh, locSum: f1(shSum(shv.loc)), dirSum: f1(shSum(shv.dir)), locOk: Math.abs(shSum(shv.loc) - 100) <= 0.05, dirOk: Math.abs(shSum(shv.dir) - 100) <= 0.05, shDirty, sherr: s.sherr,
+      shLocEq: () => this.setState({ shd: { loc: shares(LOCS.map((l) => l[1])).map(String), dir: shv.dir } , sherr: '' }),
+      shDirEq: () => this.setState({ shd: { loc: shv.loc, dir: shares(DIRS.map((d) => d.m + d.o)).map(String) }, sherr: '' }),
+      shCancel: () => this.setState({ shd: null, sherr: '' }),
+      shSave: () => {
+        const chk = (a, nm) => { if (a.some((v) => !(Number(v) >= 0.1))) return nm + ' paylarının her biri en az 0,1 olmalı.'; if (Math.abs(shSum(a) - 100) > 0.05) return nm + ' paylarının toplamı 100 olmalı (şu an ' + f1(shSum(a)) + ').'; return ''; };
+        const e = chk(shv.loc, 'Lokasyon') || chk(shv.dir, 'Direktörlük');
+        if (e) { this.setState({ sherr: e }); return; }
+        this.setState({ sh: Object.assign({}, s.sh, { [py]: { loc: shv.loc.map(Number), dir: shv.dir.map(Number) } }), shd: null, sherr: '', plog: this.plogAdd(py + ' planı: lokasyon ve direktörlük payları güncellendi') });
+        this.toast('Paylar kaydedildi · Genel Görünüm lokasyon ve direktörlük dağılımı bu paylardan beslenir');
+      },
+      plog: s.plog,
+      /* kalem penceresi */
+      hasPm: !!pm, pm: pm || PEMPTY, pmTitle: pm && pm.id ? 'Bütçe kalemini düzenle' : 'Bütçe kalemi ekle', pmSabit: !!pm && pm.baz === 'sabit', pmNorm: !!pm && pm.baz !== 'sabit', pmElle: !!pm && pm.dagit === 'elle',
+      pmKisiLbl: pm && pm.baz === 'acik' ? 'Açık kadro başına tutar (₺, örnek) · açık kadro ' + ACIKK : 'Norm kadro başına yıllık tutar (₺, örnek) · norm kadro ' + NORMK,
+      pmAnn: tl(pmAnn), pmWsum: f1(pmWsum), pmWok: Math.abs(pmWsum - 100) <= 0.05, pmAktifCls: pm && pm.aktif ? 'sw on' : 'sw',
+      turOpts: TURLER.map((v) => ({ v, sel: !!pm && pm.tur === v })), bazOpts: BAZ.map((b) => ({ v: b[0], l: b[1], sel: !!pm && pm.baz === b[0] })),
+      dagitOpts: [['esit', 'Eşit (aylık 1/12)'], ['elle', 'Elle (aylık yüzde)']].map((d) => ({ v: d[0], l: d[1], sel: !!pm && pm.dagit === d[0] })),
+      pmW: MON.map((l, i) => ({ l, v: pm ? pm.w[i] : '', set: (e) => { const w = s.pm.w.slice(); w[i] = val(e); this.setState({ pm: Object.assign({}, s.pm, { w, err: '' }) }); } })),
+      setPmAd: (e) => this.setState({ pm: Object.assign({}, s.pm, { ad: val(e), err: '' }) }), setPmTur: (e) => this.setState({ pm: Object.assign({}, s.pm, { tur: val(e), err: '' }) }),
+      setPmBaz: (e) => this.setState({ pm: Object.assign({}, s.pm, { baz: val(e), err: '' }) }), setPmYillik: (e) => this.setState({ pm: Object.assign({}, s.pm, { yillik: val(e), err: '' }) }),
+      setPmKisi: (e) => this.setState({ pm: Object.assign({}, s.pm, { kisi: val(e), err: '' }) }), setPmNot: (e) => this.setState({ pm: Object.assign({}, s.pm, { not: val(e) }) }),
+      setPmDagit: (e) => { const d = val(e); this.setState({ pm: Object.assign({}, s.pm, { dagit: d, w: d === 'esit' ? ZERO.map(() => '8.33') : s.pm.w, err: '' }) }); },
+      togglePmAktif: () => this.setState({ pm: Object.assign({}, s.pm, { aktif: !s.pm.aktif }) }),
+      pmCancel: () => this.setState({ pm: null }),
+      pmSave: () => {
+        const m = s.pm, ad = m.ad.trim(), e = (t) => this.setState({ pm: Object.assign({}, m, { err: t }) });
+        if (!ad) { e('Kalem adını yazın.'); return; }
+        if (PL.items.some((z) => z.id !== m.id && z.ad.toLowerCase() === ad.toLowerCase())) { e('Bu planda aynı adla başka bir kalem var.'); return; }
+        let yillik = 0, kisi = 0;
+        if (m.baz === 'sabit') { yillik = Number(m.yillik); if (!(yillik > 0)) { e('Yıllık tutarı girin (sıfırdan büyük).'); return; } }
+        else { kisi = Number(m.kisi); if (!(kisi > 0)) { e('Kadro başına tutarı girin (sıfırdan büyük).'); return; } }
+        let w;
+        if (m.dagit === 'esit') w = EQW();
+        else { w = m.w.map(Number); if (w.some((v) => !(v >= 0))) { e('Aylık yüzdeler sıfır ya da büyük olmalı.'); return; } if (Math.abs(shSum(w) - 100) > 0.05) { e('Aylık yüzdelerin toplamı 100 olmalı (şu an ' + f1(shSum(w)) + ').'); return; } }
+        if (m.id && !m.aktif && PL.items.find((z) => z.id === m.id).aktif && PL.items.filter((z) => z.aktif).length <= 1) { e('En az bir aktif kalem kalmalıdır.'); return; }
+        const old = m.id ? PL.items.find((z) => z.id === m.id) : null;
+        const rec = { id: m.id || this.nidP++, ad, kisa: old && old.tur === m.tur ? (old.ad === ad ? old.kisa : shortOf(ad)) : shortOf(ad), tur: m.tur, k: old ? old.k : 'n' + this.nidP, baz: m.baz, yillik, kisi, w, dagit: m.dagit, aktif: m.aktif, gercek: old ? old.gercek : false, not: m.not.trim() };
+        const list = m.id ? PL.items.map((z) => (z.id === m.id ? rec : z)) : PL.items.concat([rec]);
+        const rn = old && old.ad !== ad ? s.revs.map((r) => (r.kalem === old.id ? Object.assign({}, r, { kalemAd: ad }) : r)) : s.revs;
+        this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: list }) }), revs: rn, pm: null, plog: this.plogAdd(py + ' planı: kalem ' + (m.id ? 'düzenlendi' : 'eklendi') + ' · ' + ad + ' ' + tl(annualOf(rec))) });
+        this.toast('Bütçe kalemi kaydedildi · plan toplamı ve Genel Görünüm güncellendi');
+      },
+      /* onay penceresi */
+      hasPcf: !!pcf, pcfEngel: !!pcf && pcf.tip === 'engel', pcfNorm: !!pcf && pcf.tip !== 'engel', pcfAd: pcfItem ? pcfItem.ad : '',
+      pcfTitle: pcf ? ({ sil: 'Kalemi sil', pasif: 'Kalemi pasife al', aktif: 'Kalemi etkinleştir', engel: 'Kalem kullanımda', kopya: 'Önceki yıldan kopyala', planOnay: py + ' planını onayla' })[pcf.tip] : '',
+      pcfText: pcf ? ({
+        sil: (pcfItem ? pcfItem.ad : '') + ' kalemi bu plandan kalıcı olarak silinecek.',
+        pasif: (pcfItem ? pcfItem.ad : '') + ' pasife alınacak; plan toplamından ve Genel Görünümden çıkar, kayıt korunur.',
+        aktif: (pcfItem ? pcfItem.ad : '') + ' yeniden etkinleştirilecek.',
+        engel: (pcfItem ? pcfItem.ad : '') + ' gerçekleşme verisi ya da revizyon kaydı olduğu için silinemez. Pasife alabilirsiniz; kayıtlar korunur.',
+        kopya: py + ' planındaki tüm kalemler ' + (+py - 1) + ' planının aynısıyla değiştirilecek. Tutarları sonra düzenleyebilirsiniz.',
+        planOnay: py + ' planı onaylanacak. Onaydan sonra tutar değişiklikleri yalnız Bütçe revizyonu ile yapılır; kalem ekleme, silme ve pasife alma kapanır.'
+      })[pcf.tip] : '',
+      pcfCancel: () => this.setState({ pcf: null }),
+      pcfOk: () => {
+        const c = pcf;
+        if (c.tip === 'sil') { this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: PL.items.filter((z) => z.id !== c.id) }) }), pcf: null, plog: this.plogAdd(py + ' planı: kalem silindi · ' + pcfItem.ad) }); this.toast(pcfItem.ad + ' silindi'); }
+        else if (c.tip === 'pasif' || c.tip === 'aktif') { this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: PL.items.map((z) => (z.id === c.id ? Object.assign({}, z, { aktif: c.tip === 'aktif' }) : z)) }) }), pcf: null, plog: this.plogAdd(py + ' planı: ' + pcfItem.ad + (c.tip === 'aktif' ? ' etkinleştirildi' : ' pasife alındı')) }); this.toast(pcfItem.ad + (c.tip === 'aktif' ? ' etkinleştirildi' : ' pasife alındı')); }
+        else if (c.tip === 'kopya') { const src = plan[String(+py - 1)]; this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { items: src.items.map((z) => Object.assign({}, z, { w: z.w.slice(), gercek: false })) }) }), pcf: null, plog: this.plogAdd(py + ' planı ' + (+py - 1) + ' planından kopyalandı') }); this.toast(py + ' planı ' + (+py - 1) + ' planından kopyalandı'); }
+        else if (c.tip === 'planOnay') {
+          if (!PL.items.some((z) => z.aktif) || plAnn <= 0) { this.setState({ pcf: null }); this.toast('Onay için en az bir aktif kalem ve sıfırdan büyük toplam gerekir.'); return; }
+          this.setState({ plan: Object.assign({}, plan, { [py]: Object.assign({}, PL, { durum: 'Onaylı' }) }), pcf: null, plog: this.plogAdd(py + ' planı onaylandı · toplam ' + tl(plAnn)) }); this.toast(py + ' planı onaylandı');
+        }
+      },
+      /* revizyon */
+      revRows, revEmpty: revRows.length === 0,
+      reqRev: () => this.openRev(null, null),
+      hasRv: !!rv, rv: rv || { yil: '', kalem: '', yeni: '', gerek: '', akis: '', err: '' },
+      rvYearOpts: rvYears.map((v) => ({ v, sel: !!rv && rv.yil === v })), rvKalemOpts: rvItems.map((x) => ({ v: String(x.id), l: x.ad, sel: !!rv && Number(rv.kalem) === x.id })),
+      rvAkisOpts: RAKIS.map((v) => ({ v, sel: !!rv && rv.akis === v })), rvSteps: rv ? RSTEP[rv.akis].map((n, i) => ({ n: i + 1, t: n })) : [],
+      rvEski: tl(rvEski), rvFarkTxt: rvYeni ? (rvFark >= 0 ? '+' : '−') + tl(Math.abs(rvFark)) + ' (' + pc(rvEski ? rvFark / rvEski : 0) + ')' : '—', rvYuksek: !!rv && Math.abs(rvPct) > RLIM, rvLim: RLIM,
+      setRvYil: (e) => { const y = val(e), its = plan[y].items.filter((x) => x.aktif); this.setState({ rv: Object.assign({}, s.rv, { yil: y, kalem: its[0].id, err: '' }) }); },
+      setRvKalem: (e) => this.setState({ rv: Object.assign({}, s.rv, { kalem: val(e), err: '' }) }), setRvYeni: (e) => this.setState({ rv: Object.assign({}, s.rv, { yeni: val(e), err: '' }) }),
+      setRvGerek: (e) => this.setState({ rv: Object.assign({}, s.rv, { gerek: val(e), err: '' }) }), setRvAkis: (e) => this.setState({ rv: Object.assign({}, s.rv, { akis: val(e), err: '' }) }),
+      rvCancel: () => this.setState({ rv: null }),
+      rvSend: () => {
+        const e = (t) => this.setState({ rv: Object.assign({}, rv, { err: t }) });
+        if (!rvItem) { e('Revizyon kalemini seçin.'); return; }
+        if (!(rvYeni > 0)) { e('Yeni tutarı girin (sıfırdan büyük).'); return; }
+        if (rvYeni === rvEski) { e('Yeni tutar eski tutardan farklı olmalı.'); return; }
+        if (rv.gerek.trim().length < 20) { e('Gerekçe en az 20 karakter olmalı.'); return; }
+        if (s.revs.some((r) => r.kalem === rvItem.id && r.yil === rv.yil && r.durum === 'Onay bekliyor')) { e('Bu kalem için onay bekleyen bir revizyon var; önce o sonuçlanmalı.'); return; }
+        if (Math.abs(rvPct) > RLIM && rv.akis === RAKIS[0]) { e('Fark %' + RLIM + ' üzerinde (örnek eşik): “yüksek tutar” onay akışını seçin.'); return; }
+        const no = 'REV-' + rv.yil + '-' + pad(this.rn++);
+        this.setState({ revs: [{ no, yil: rv.yil, kalem: rvItem.id, kalemAd: rvItem.ad, eski: rvEski, yeni: rvYeni, gerek: rv.gerek.trim(), akis: rv.akis, adim: 0, durum: 'Onay bekliyor', kim: 'Sakura Ota', tarih: '16.12.2026', not: '' }].concat(s.revs), rv: null, tab: 'rev', plog: this.plogAdd(no + ' revizyon talebi: ' + rvItem.ad + ' ' + tl(rvEski) + ' → ' + tl(rvYeni)) });
+        this.toast(no + ' oluşturuldu · ' + RSTEP[rv.akis][0] + ' onayına gönderildi');
+      },
+      toast: s.toast
+    };
+  }
+}
+
+</script>
+</body>
+</html>

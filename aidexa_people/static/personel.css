@@ -70,3 +70,6 @@ dialog h2{margin-bottom:12px}
 canvas{width:200px;height:240px;border:1px solid #b8c4d2;border-radius:8px;background:#fff}
 @media(max-width:1000px){.split,.karne{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}#menu{border-right:0;border-bottom:1px solid #e0e0e0;display:flex;gap:4px;overflow-x:auto}#menu p{display:none}#menu a{flex:none;white-space:nowrap}main{padding:14px}header{padding:12px 14px}}
+fieldset{border:1px solid #dfe5ec;border-radius:8px;margin:0;padding:8px 12px;min-width:0}
+fieldset .bar{justify-content:flex-start;margin:6px 0;flex-wrap:wrap}
+fieldset .bar>input,fieldset .bar>select,fieldset .bar>.ss{width:170px;flex:none}

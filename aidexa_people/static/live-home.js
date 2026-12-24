@@ -161,10 +161,8 @@ function drawLeave(){const p=homeTabPanel('izin');if(!p)return;const l=snapshot?
  card.append(list);p.replaceChildren(card)}
 async function loadLeave(force){if(snapshot?.profile?.type!=='staff')return;const sig=JSON.stringify([snapshot.revision,snapshot.leave]);if(!force&&sig===leaveSig)return;leaveSig=sig;
  try{const r=await fetch('/panel/people-v1/me/leave-requests',{credentials:'same-origin',cache:'no-store'});if(r.ok)leaveItems=(await r.json()).items||[]}catch{}drawLeave()}
-function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;
+function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);loadVehicle(staff);
  if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false);registerHomeTab('belge','Belgelerim','lvCard');setHomeTabOn('belge',true);loadDocs(false)}else{setHomeTabOn('belge',false);docItems=[];docSig=null;docNotice='';setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
-function homeSnapshot(s){const staff=s?.profile?.type==='staff';$('bsAct').hidden=!staff;loadTeam(staff);
- if(staff){registerHomeTab('izin','İzin','tabLeave');setHomeTabOn('izin',true);loadLeave(false)}else{setHomeTabOn('izin',false);leaveItems=[];leaveSig=null;leaveNotice=''}
  if(staff&&s.development){registerHomeTab('egitim','Eğitim ve İSG','tabTraining');setHomeTabOn('egitim',true);loadLearning(false)}else{setHomeTabOn('egitim',false);learnItems=[];learnSig=null}}
 $('bsAct').append(leaveButton('İzin talep et','calendar','lvPrimary',leaveForm));
 // EXA-101 PR3 (A-109 "Eğitimlerim"; kullanıcı kararı 23.12.2026: "PR3 yalnız Eğitim; araç ayrı iş"): İK doğrulamalı eğitim kayıtları (/me/development/learning).
@@ -236,3 +234,14 @@ function drawTeam(){let c=$('teamCard');if(!teamData){c?.remove();return}
  cols.append(up,down);c.replaceChildren(t,cols)}
 async function loadTeam(staff){if(!staff){teamSig=null;teamData=null;teamAll=false;drawTeam();return}const sig=JSON.stringify([snapshot.revision,snapshot.orgRevision]);if(sig===teamSig)return;teamSig=sig;
  try{const r=await fetch('/panel/people-v1/me/team',{credentials:'same-origin',cache:'no-store'}),d=r.ok?await r.json():null;if(snapshot?.profile?.type!=='staff')return;if(d&&Array.isArray(d.team)&&Array.isArray(d.line)){teamData=d;drawTeam()}else if(!r.ok)teamSig=null}catch{teamSig=null}}
+// EXA-112 (prototip "Kurum aracı yetkim"): yalnız araç kullanan ya da yetkisi tanımlı personelde görünür. Psikoteknik sonucu gösterilmez.
+Object.assign(paths,{tabCar:'<path d="M3 16v-4l2-5h11l3 5h2v4h-2M9 16h6M5 16H3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'});
+let vehSig=null;const vehStates={aktif:['Aktif','lgOk'],suresi_yaklasiyor:['Süre yaklaşıyor','lgWait'],pasif:['Pasif','lgOff']},vehDocs={license:'Ehliyet',src:'SRC belgesi',psycho:'Psikoteknik'},vehDocStates={gecerli:['Geçerli','lgOk'],yaklasiyor:['Süre yaklaşıyor','lgWait'],pasif:['Geçersiz veya eksik','lgOff'],gerekmez:['Gerekli değil','lgOff']};
+function drawVehicle(d){registerHomeTab('arac','Kurum aracı','tabCar');setHomeTabOn('arac',true);const p=homeTabPanel('arac'),card=el('article',null,'card lvCard');card.setAttribute('aria-label','Kurum aracı yetkim');const head=el('div',null,'lvHead'),t=el('div',null,'cardTitle'),tt=el('div'),st=vehStates[d.status]||['Bilinmiyor','lgOff'];
+ t.append(svgIcon('tabCar','tile lvTile'));tt.append(el('h3','Kurum aracı yetkim'),el('p','Kayıtları İK tutar'));t.append(tt);head.append(t,el('span','Durum: '+st[0],'lgTag '+st[1]));card.append(head);
+ const bad=d.documents.filter(x=>x.state==='pasif').map(x=>vehDocs[x.kind]);card.append(el('p',d.manual?'İK açıklaması: '+d.reason:bad.length?'Eksik veya süresi dolmuş: '+bad.join(', ')+'. Belgenizi yenileyip İK’ya bildirin.':'Belgeleriniz geçerli.','muted'));
+ const extra={license:d.classes.join(', '),src:d.src.join(', '),psycho:''};
+ for(const x of d.documents){const s=vehDocStates[x.state]||['Bilinmiyor','lgOff'],row=el('div',null,'lgRow'),main=el('div',null,'lgMain');main.append(el('b',vehDocs[x.kind]+(extra[x.kind]?' · '+extra[x.kind]:'')),el('span',x.until?'Son tarih: '+fmt(x.until)+(x.daysLeft>=0?' · '+x.daysLeft+' gün kaldı':' · süresi doldu'):'Geçerli kayıt yok','muted'));row.append(main,el('span',s[0],'lgTag '+s[1]));card.append(row)}
+ p.replaceChildren(card)}
+async function loadVehicle(staff){if(!staff){vehSig=null;setHomeTabOn('arac',false);return}const sig=JSON.stringify([snapshot.revision,snapshot.orgRevision]);if(sig===vehSig)return;vehSig=sig;
+ try{const r=await fetch('/panel/people-v1/me/vehicle',{credentials:'same-origin',cache:'no-store'}),d=r.ok?await r.json():null;if(!d){vehSig=null;return}if(snapshot?.profile?.type!=='staff')return;if(d.applies===true&&Array.isArray(d.documents))drawVehicle(d);else setHomeTabOn('arac',false)}catch{vehSig=null}}

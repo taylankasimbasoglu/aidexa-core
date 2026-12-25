@@ -25,7 +25,7 @@ def home_form_action(public_origin,env=None):
     return "'self'" if origin==public_origin else "'self' "+origin
 
 def register(app,store,verified_roles,verified_claims,verified_subject_exists,expected_acr,public_origin=None,verified_directory_users=None,catalog=None,running_version=None):
-    from flask import request, session, jsonify, abort
+    from flask import request, session, jsonify, abort, g
     import psycopg
     if app.extensions.get('aidexa_people_v1'): raise RuntimeError('Already mounted')
     if not all(callable(fn) for fn in (verified_roles,verified_claims,verified_subject_exists)): raise ValueError('Verified identity callbacks required')
@@ -74,6 +74,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from envconfig import public_origin as _origin  # portal/envconfig.py, AIDEXA_PUBLIC_ORIGIN; varsayilan canli origin
         public_origin=_origin()
     prefix='/panel/people-v1'
+    from . import ik_erisim
+    ik_acik=os.environ.get('AIDEXA_IK_ACIK','')=='1'
     home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
     def admin_window():
         """Kayan MFA tazelik penceresi: portal guvenlik katmani (security.mount) sunar; yoksa varsayilan 120 dk."""
@@ -87,7 +89,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         if not s or not session.get('access_token'): abort(401)
         try:
             roles=verified_roles()
-            claims=verified_claims() if admin and roles and 'portal-admin' in roles else None
+            # EXA-121: IK yoneticisi yalniz ik_erisim.IZINLI uclarinda, ayni MFA ve tazelik kuraliyla; sayfalarda ve portal-admin'de gecersiz.
+            hr=bool(ik_acik and admin and not page and roles and 'portal-admin' not in roles and ik_erisim.ROL_IK in roles and request.url_rule and ik_erisim.izinli(request.method,request.url_rule.rule,prefix))
+            claims=verified_claims() if admin and roles and ('portal-admin' in roles or hr) else None
         except Exception: abort(503)
         if roles is None: abort(401)
         if page and (('portal-access' not in roles) or (admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window()))):
@@ -96,7 +100,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             response=gate(roles,claims,expected_acr,s,request.path) if gate else None
             if response is not None: abort(response)
         if 'portal-access' not in roles: abort(403)
-        if admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window()): abort(403)
+        if admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window(),role=ik_erisim.ROL_IK if hr else 'portal-admin'): abort(403)
+        g.aidexa_ik_rolu=hr
+        if hr and request.method!='GET' and str((request.view_args or {}).get('sub','')).casefold()==s.casefold(): raise Forbidden(ik_erisim.KENDI_KAYDI)
         if admin: admin_touch()  # yalniz yetki gectikten sonra: kayan pencere uzar
         return (subject(s),set(roles)) if with_roles else subject(s)
     def body(limit=32768):
@@ -164,9 +170,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def document_create(ident): return documents.create(actor(),ident,body())
     def document_cancel(ident): return documents.cancel(actor(),ident,body())
     def document_queue(): actor(True);return documents.queue()
-    def document_decide(ident): a=actor(True);return documents.decide(a,ident,body())
+    def document_decide(ident): a=actor(True);return documents.decide(a,ident,body(),own=not g.aidexa_ik_rolu)
     def admin_family_requests(): actor(True);return family_requests.pending()
-    def admin_family_decide(ident): a=actor(True);return family_requests.decide(a,ident,body())
+    def admin_family_decide(ident): a=actor(True);return family_requests.decide(a,ident,body(),own=not g.aidexa_ik_rolu)
     def admin_family_put(sub,ident): a=actor(True); return store.put_family_hr(a,subject(sub),ident,body())
     def admin_family_list(sub): actor(True);return store.family_hr_list(subject(sub))
     def vehicle_notice_get(): actor(True);return store.vehicle_notice_settings()
@@ -223,7 +229,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
     routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('GET','/me/leave-types',leave_types),('GET','/me/leave-deputies',leave_deputies),('GET','/me/leave-approvals',leave_approvals),('PATCH','/me/leave-approvals/<ident>',leave_approval_decide),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
-    # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin + taze MFA; yazmalar Origin + CSRF.
+    # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin (EXA-121: IK yoneticisi, ik_erisim.py) + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
     def hr_summary(): actor(True);return personnel.summary()
     def hr_card(sub): actor(True);return personnel.card(subject(sub))
@@ -524,7 +530,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     # /personel?ekran=izin: izin bakiyesi, izin talebi ve aile kayitlari Paket 2'ye kadar eski formda; ayni yol oldugu icin giris ve MFA yonlendirmesi aynen calisir.
     files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'personel.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
     # EXA-121: Insan Kaynaklari modulu aciksa bu sayfa 'Bilgi ve Haber Tanimlari' adini tasir.
-    if os.environ.get('AIDEXA_IK_ACIK','')=='1':files['/admin/resources-home-ui']='bilgi-haber-home.html'
+    if ik_acik:files['/admin/resources-home-ui']='bilgi-haber-home.html'
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
         for old,new in pages.items():
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'

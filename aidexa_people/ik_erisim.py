@@ -1,0 +1,37 @@
+"""EXA-121: İK yöneticisinin (access-human-resources) erişebildiği yönetim uçları.
+
+Açık izin listesidir: burada (yöntem, adres kuralı) olarak yazmayan her yönetim ucu, sayfa ve dosya yalnız portal-admin'indir.
+Yeni uç eklendiğinde tests/test_ik_erisim.py bilinçli bir karar ister. Rol yalnız AIDEXA_IK_ACIK=1 iken geçerlidir;
+MFA düzeyi (acr) ve oturum tazeliği portal-admin ile aynıdır. İK yöneticisi yönetim yolundan kendi kaydını değiştiremez,
+kendi talebini sonuçlandıramaz; portal-admin'in kuralı değişmez.
+"""
+ROL_IK = 'access-human-resources'  # portal/insan_kaynaklari ile aynı ad (paket bağımsızlığı için kopya; test eşitliği doğrular)
+KENDI_KAYDI = 'Kendi kaydınızı buradan değiştiremezsiniz; işlemi başka bir İK yöneticisi veya portal yöneticisi yapmalıdır'
+KENDI_TALEBI = 'Kendi talebinizi sonuçlandıramazsınız; işlemi başka bir İK yöneticisi veya portal yöneticisi yapmalıdır'
+
+IZINLI = frozenset({
+    ('GET', '/admin/context'),
+    # Personel kaydı ve formu
+    ('GET', '/admin/people'), ('PUT', '/admin/people/<sub>'),
+    ('GET', '/admin/directory-users'), ('GET', '/admin/registry-no/suggest'),
+    ('GET', '/admin/units'), ('GET', '/admin/unit-types'), ('GET', '/admin/titles'),  # yalnız okuma
+    # Personel kartı
+    ('GET', '/admin/hr/people'), ('GET', '/admin/hr/summary'), ('GET', '/admin/hr/people/<sub>'),
+    ('PUT', '/admin/hr/people/<sub>/detail'),
+    ('GET', '/admin/hr/people/<sub>/photo'), ('PUT', '/admin/hr/people/<sub>/photo'),
+    ('PUT', '/admin/hr/people/<sub>/movements/<ident>'),
+    ('PUT', '/admin/hr/people/<sub>/experience/<ident>'), ('DELETE', '/admin/hr/people/<sub>/experience/<ident>'),
+    ('PUT', '/admin/hr/people/<sub>/manager'),
+    ('GET', '/admin/hr/people/<sub>/vehicle'), ('PUT', '/admin/hr/people/<sub>/vehicle'),
+    # İzin, aile ve belge
+    ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
+    ('GET', '/admin/leave/<sub>'), ('PUT', '/admin/leave/<sub>'),
+    ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
+    ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),
+    ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),
+})
+
+
+def izinli(method, rule, prefix):
+    """rule: Flask'ın eşleştirdiği adres kuralı (istek yolu değil). Eşleşme yoksa ret."""
+    return isinstance(rule, str) and rule.startswith(prefix + '/') and (method, rule[len(prefix):]) in IZINLI

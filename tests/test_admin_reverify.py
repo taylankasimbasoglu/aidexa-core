@@ -287,6 +287,42 @@ class ReverifyTests(unittest.TestCase):
         r = anon.get('/giris/yeniden-dogrula?next=/admin', **KW)
         self.assertEqual(r.status_code, 302); self.assertTrue(r.headers['Location'].endswith('/giris'))
 
+    # --- EXA-121: Insan Kaynaklari modulu ---
+    IK_ROLES = ['portal-access', 'access-human-resources']
+    IK_PAGE = '/insan-kaynaklari/personel-listesi'
+
+    def test_hr_reverify_only_for_module_pages_and_open_switch(self):
+        url = '/giris/yeniden-dogrula?next='
+        self.login(self.IK_ROLES, auth_time=time.time() - 7201)
+        self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 400)  # modul kapali
+        with mock.patch.dict(os.environ, {'AIDEXA_IK_ACIK': '1'}):
+            r = self.c.get(url + self.IK_PAGE, **KW); q = parse_qs(urlsplit(r.headers['Location']).query)
+            self.assertEqual((r.status_code, q['acr_values'], q['max_age']), (302, [ACR], ['0']))
+            self.assertEqual(self.session()['reverify'], {'next': self.IK_PAGE, 'sub': 'u1'})
+            for path in ('/admin', '/personel'): self.assertEqual(self.c.get(url + path, **KW).status_code, 403, path)
+            for bad in ('/insan-kaynaklari/yok', '/insan-kaynaklari//x', '//insan-kaynaklari', self.IK_PAGE + '/', self.IK_PAGE + '%3Fa=1', '/insan-kaynaklari/Panel.dc.html'):
+                self.assertEqual(self.c.get(url + bad, **KW).status_code, 400, bad)
+            self.login(['portal-access']); self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 403)
+            self.login(['access-human-resources']); self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 403)
+
+    def test_hr_callback_returns_to_module_page(self):
+        with mock.patch.dict(os.environ, {'AIDEXA_IK_ACIK': '1'}):
+            for roles in (self.IK_ROLES, ADMIN_ROLES):
+                r = self.reverify_callback(new_claims=claims(roles), next_path=self.IK_PAGE)
+                self.assertEqual((r.status_code, r.headers['Location']), (302, self.IK_PAGE))
+
+    def test_hr_login_requires_mfa_only_when_module_is_open(self):
+        decide = self.mod.app.extensions['aidexa_mfa_stepup_v1']['decide']
+        def outcome(roles, acr):
+            self.fake.introspect['at'] = claims(roles, acr=acr)
+            with self.mod.app.test_request_context():
+                from flask import session
+                session['access_token'] = 'at'; session['sub'] = 'u1'; return decide(0)
+        self.assertEqual(outcome(self.IK_ROLES, 'pwd'), 'proceed')
+        with mock.patch.dict(os.environ, {'AIDEXA_IK_ACIK': '1'}):
+            self.assertEqual(outcome(self.IK_ROLES, 'pwd'), 'retry'); self.assertEqual(outcome(self.IK_ROLES, ACR), 'proceed')
+            self.assertEqual(outcome(['portal-access'], 'pwd'), 'proceed'); self.assertEqual(outcome(ADMIN_ROLES, 'pwd'), 'retry')
+
     # --- callback ---
     def reverify_callback(self, token_sub='u1', new_claims=None, next_path='/admin'):
         self.login(auth_time=time.time() - 7201)

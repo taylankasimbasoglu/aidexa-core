@@ -5,6 +5,7 @@ Belge dosyası, kimlik numarası ve ücret bilgisi tutulmaz; yalnız talep, duru
 import re
 from .db import uuid
 from .domain import *
+from .ik_erisim import KENDI_TALEBI
 
 NEEDS={'employment':'','payslip':'period','sgk':'','salary':'institution'}
 DELIVERY=('pdf','signed','post')
@@ -64,7 +65,8 @@ class DocumentRequests:
         with self.store.tx() as c:
             rows=c.execute(f"SELECT {cols},r.subject,p.first_name,p.last_name,u.name AS unit FROM aidexa_people.document_request r JOIN aidexa_people.person p ON p.subject=r.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE r.status IN ('received','preparing') OR (r.status IN ('delivered','rejected') AND r.updated_at>clock_timestamp()-interval '30 days') ORDER BY (r.status IN ('received','preparing')) DESC,CASE WHEN r.status IN ('received','preparing') THEN r.created_at END,r.updated_at DESC LIMIT 500").fetchall()
         return {'items':[out(r) for r in rows]}
-    def decide(self,actor,ident,d):
+    def decide(self,actor,ident,d,own=True):
+        # own=False: İK yöneticisi kendi talebini sonuçlandıramaz (EXA-121).
         shape(d,('version','action','delivery','note'));v=version(d['version']);ident=uuid(ident);act=d['action']
         if not isinstance(act,str) or act not in TO: raise Invalid('Geçersiz işlem')
         if (act=='deliver')!=(d['delivery'] is not None) or (act=='deliver' and d['delivery'] not in DELIVERY): raise Invalid('Teslim şeklini seçin')
@@ -74,7 +76,9 @@ class DocumentRequests:
             # Kilit sırası personel yollarıyla aynıdır: önce kişi, sonra talep.
             r=c.execute('SELECT subject FROM aidexa_people.document_request WHERE id=%s',(ident,)).fetchone()
             if not r: raise Missing('Belge talebi bulunamadı')
-            sub=r['subject'];c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,))  # ayrılan personelin belgesi de karşılanır
+            sub=r['subject']
+            if not own and sub==actor: raise Forbidden(KENDI_TALEBI)
+            c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,))  # ayrılan personelin belgesi de karşılanır
             r=c.execute('SELECT status,version FROM aidexa_people.document_request WHERE id=%s FOR UPDATE',(ident,)).fetchone()
             if r['version']!=v or r['status'] not in FROM[act]: raise Conflict('Talep güncellendi')
             c.execute('UPDATE aidexa_people.document_request SET status=%s,delivery=%s,note=%s,decided_by=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(TO[act],d['delivery'],note,actor,ident))

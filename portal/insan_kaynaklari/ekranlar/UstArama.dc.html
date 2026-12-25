@@ -43,7 +43,7 @@ class Component extends DCLogic {
     const s = this.state, q = kucuk(s.q.trim()), acik = s.o && q.length > 0; let gr = [];
     if (acik && G) {
       const v = G.arama(), l = (a, n) => a.filter((r) => kucuk(r[0]).indexOf(q) >= 0 || (a === v.kisi && kucuk(r[1]).indexOf(q) >= 0)).slice(0, n).map((r) => ({ ad: r[0], alt: r[1], href: r[2] + '.dc.html', sec: () => {} }));
-      gr = [{ ad: 'Ekranlar', l: l(EKRAN.map((r) => [r[0], r[2], r[1]]), 6) }, { ad: 'Personel', l: l(v.kisi, 8) }, { ad: 'Birimler', l: l(v.birim, 5) }].filter((g) => g.l.length);
+      gr = [{ ad: 'Ekranlar', l: l(EKRAN.filter((r) => !G.gorCalisan || ['BenimSayfam', 'Gorevler', 'Bildirimler'].indexOf(r[1]) >= 0).map((r) => [r[0], r[2], r[1]]), 6) }, { ad: 'Personel', l: l(v.kisi, 8) }, { ad: 'Birimler', l: l(v.birim, 5) }].filter((g) => g.l.length);
     } else if (acik) {
       const dg = {}; poDegisen().forEach((k) => { dg[k.ad] = [k.ad, k.unvan, k.birim, k.lok]; });
       const kl = KISI.map((k) => dg[k[0]] || k).concat(poYeni().filter((k) => !KISI.some((q) => q[0] === k.ad)).map((k) => [k.ad, k.unvan, k.birim, k.lok]));

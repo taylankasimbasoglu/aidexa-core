@@ -390,6 +390,7 @@
   function kisa(href) {
     var m = DC.exec(href || '');
     if (!m || !ADRES[m[1]]) return null;
+    if (ADRES[m[1]].charAt(0) === '/') return ADRES[m[1]]; /* modül dışındaki portal sayfası */
     return TABAN + ADRES[m[1]] + (m[2] || '') + (m[3] || '');
   }
   document.addEventListener('click', function (e) {
@@ -401,6 +402,11 @@
     e.preventDefault();
     if (a.target === '_blank' || e.ctrlKey || e.metaKey || e.shiftKey) window.open(to, '_blank', 'noopener');
     else location.assign(to);
+  }, true);
+  /* Orta ve sağ tık: tarayıcı bağlantının kendisini açar; adres önce gerçek yola çevrilir. */
+  document.addEventListener('pointerdown', function (e) {
+    var a = e.button !== 0 && e.target && e.target.closest ? e.target.closest('a[href]') : null, to = a && kisa(a.getAttribute('href'));
+    if (to) a.setAttribute('href', to);
   }, true);
   window.BKY_KISA = kisa;
 

@@ -26,6 +26,13 @@
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
   var kisisel = istenen.indexOf('oturum') >= 0;
   if (!kisisel) istenen.unshift('baglam');
+  /* Girişte açılan /benim-sayfam: bağlantılar portalın kendi sayfalarına gider. İK yetkisi olmayan personelde (data-gor)
+     modül ekranları aranmaz, yönetici uçları çağrılmaz. */
+  var gorCalisan = el.getAttribute('data-gor') === 'calisan', okunmamis = 0, ADR = window.BKY_ADRES || {};
+  if (location.pathname.indexOf('/benim-sayfam') === 0) ADR.BenimSayfam = '/benim-sayfam';
+  if (gorCalisan) { ADR.Gorevler = '/benim-sayfam?ekran=gorevler'; ADR.Bildirimler = '/benim-sayfam#kurum'; ADR.EgitimAkademisi = '/benim-sayfam/gelisimim'; }
+  /* Çalışanın kendi okunmamış duyuru sayısı; üst çubuktaki ve menüdeki rozet bunu gösterir. */
+  function okunmamisYaz(n) { if (n === okunmamis) return; okunmamis = n; document.dispatchEvent(new Event('bky-yenilendi')); }
   var gerekli = el.getAttribute('data-bky-gerekli') || '';
   var KAYITSIZ = 'Henüz sunucuya kaydedilmiyor';
   var veri = {}, alindi = null;
@@ -422,7 +429,7 @@
   }
   /* Üst bardaki rozet: ekran bu listeleri zaten aldıysa oradan, almadıysa bir kez sunucudan. */
   function bekleyenAl() {
-    if (kisisel) return Promise.resolve(0); // yönetici ucu kullanmayan ekran (Görevler) onay listelerini istemez
+    if (kisisel) return Promise.resolve(okunmamis); // yönetici ucu kullanmayan ekran (Görevler) onay listelerini istemez
     var k = ['izintalep', 'ailetalep', 'belgetalep'];
     return Promise.all(k.map(function (x) { return veri[x] || istek('GET', KAYNAK[x][0]).then(KAYNAK[x][1]); })).then(function (l) {
       return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2] }).toplam;
@@ -454,7 +461,7 @@
   function tanimSil(tur, kayit) { return yaz('DELETE', '/admin/hr/definitions/' + tur + '/' + kayit.id, { version: kayit.version }); }
 
   /* ---------- Ekranların kullandığı yüz ---------- */
-  window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
+  window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, tl: tl,

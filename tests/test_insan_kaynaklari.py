@@ -73,7 +73,14 @@ class InsanKaynaklariTests(unittest.TestCase):
     def test_connected_screens_use_only_server_records(self):
         js = self.get(fx.make_app(fx.YONETICI), '/portal-v127/insan-kaynaklari/gercek.js')
         self.assertEqual((js.status_code, js.mimetype), (200, 'text/javascript'))
-        self.assertEqual(self.get(fx.make_app({'portal-access'}), '/portal-v127/insan-kaynaklari/gercek.js').status_code, 403)
+        # Benim Sayfam bütün personele açık (kullanıcı kararı 25.12.2026): yalnız onun dosyaları verilir, diğer ekranlar kapalı kalır.
+        calisan = fx.make_app({'portal-access'})
+        self.assertEqual(self.get(calisan, '/portal-v127/insan-kaynaklari/gercek.js').status_code, 200)
+        for dosya in sorted(ik.DOSYALAR):
+            beklenen = 200 if dosya in {'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'} else 403
+            for tur in ('html', 'js', 'css'):
+                self.assertEqual(self.get(calisan, '/portal-v127/insan-kaynaklari/ekran/%s.%s' % (dosya, tur)).status_code, beklenen, (dosya, tur))
+        self.assertEqual(self.get(fx.make_app(set()), '/portal-v127/insan-kaynaklari/gercek.js').status_code, 403)
         kaynak = js.get_data(as_text=True)
         self.assertNotRegex(kaynak, r'(local|session)Storage[.\[]|innerHTML|eval\(|new Function')
         for dosya, (gerekenler, bos) in ik.BAGLI.items():

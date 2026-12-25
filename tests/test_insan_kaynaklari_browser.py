@@ -8,13 +8,18 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import ik_benim_fixture as bf  # noqa: E402
+from ik_giris_cikis_fixture import GirisCikisApi  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 
 def main():
-    handle = bf.BenimApi().handler(fx.handler(fx.make_app(fx.YONETICI)))
+    class Api(bf.BenimApi, GirisCikisApi):
+        pass
+    api = Api().oryantasyon('kisi-3')
+    api.hassas = dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True)
+    handle = api.handler(fx.handler(fx.make_app(fx.YONETICI)))
     bad = []
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])

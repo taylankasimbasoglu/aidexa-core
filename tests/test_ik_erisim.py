@@ -44,6 +44,16 @@ PUT /admin/hr/people/<sub>/hassas/<alan>
 PUT /admin/hr/people/<sub>/hassas/belge/<ident>
 GET /admin/hr/people/<sub>/hassas/belge/<ident>
 DELETE /admin/hr/people/<sub>/hassas/belge/<ident>
+GET /admin/hr/records/performans
+PUT /admin/hr/records/performans
+GET /admin/hr/records/zimmet
+PUT /admin/hr/records/zimmet
+GET /admin/hr/records/isg
+PUT /admin/hr/records/isg
+GET /admin/hr/records/egitim
+PUT /admin/hr/records/egitim
+GET /admin/hr/learning
+PUT /admin/hr/people/<sub>/learning/<ident>
 GET /admin/leave-requests
 PATCH /admin/leave-requests/<sub>/<ident>
 GET /admin/leave-overview
@@ -59,6 +69,27 @@ PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
 PUT /admin/hr/definitions/<kind>/<ident>
 DELETE /admin/hr/definitions/<kind>/<ident>
+GET /admin/recruitment
+PUT /admin/recruitment/definitions/<ident>
+PATCH /admin/recruitment/definitions/<ident>
+DELETE /admin/recruitment/definitions/<ident>
+PUT /admin/recruitment/positions/<ident>
+PATCH /admin/recruitment/positions/<ident>
+DELETE /admin/recruitment/positions/<ident>
+PUT /admin/recruitment/candidates/<ident>
+PATCH /admin/recruitment/candidates/<ident>
+DELETE /admin/recruitment/candidates/<ident>
+GET /admin/onboarding
+PUT /admin/onboarding/<sub>
+DELETE /admin/onboarding/<sub>
+GET /admin/attendance
+GET /admin/attendance/<sub>/week/<first>
+PUT /admin/attendance/entries/<ident>
+PATCH /admin/attendance/entries/<ident>
+PUT /admin/attendance/corrections/<ident>
+PATCH /admin/attendance/corrections/<ident>
+PUT /admin/attendance/overtime/<ident>
+PATCH /admin/attendance/overtime/<ident>
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''

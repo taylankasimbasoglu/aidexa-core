@@ -54,12 +54,29 @@ BAGLI = {
     'BenimSayfam': ('oturum', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
+    'Performans': ('birim tur unvan sehir kisi performans', ''),
+    'ZimmetPaneli': ('birim tur unvan sehir kisi zimmet', ''),
+    'IsgEgitimleri': ('birim tur unvan sehir kisi isg isgegitim', ''),
+    'EgitimAkademisi': ('birim tur unvan sehir kisi egitim', ''),
     'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet', ''),
     'Vekalet': ('birim tur unvan sehir kisi vekalet iktanim', ''),
     'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
     'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),
     'SistemAyarlari': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
+    'IseAlim': ('birim tur unvan sehir kisi isealim', ''),
+    'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'GirisCikis': ('birim unvan sehir kisi iktanim giriscikis', ''),
 }
+# Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
+ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}
+
+
+def kaynaklar(dosya):
+    k, gerekli = BAGLI.get(dosya, ('', ''))
+    ek = BAGLI.get(ICINDE.get(dosya), ('', ''))[0]
+    return ' '.join(dict.fromkeys((k + ' ' + ek).split())), gerekli
+
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))
 DOSYA_ADRES = {e['dosya']: e['adres'] for e in ADRESLER}
@@ -124,7 +141,7 @@ def giris_sayfasi(roles):
 
 
 def kabuk(dosya, giris=False, calisan=False):
-    kaynak, gerekli = BAGLI.get(dosya, ('', ''))
+    kaynak, gerekli = kaynaklar(dosya)
     return ('<!doctype html>\n<html lang="tr" data-bky-ekran="' + escape(dosya) + '" data-bky-taban="' + TABAN + '/"'
             ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '')
             + (' data-gor="calisan"' if calisan else '') + '>\n<head>\n<meta charset="utf-8">\n'

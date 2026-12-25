@@ -15,7 +15,7 @@ import ik_personel_fixture as pf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 from aidexa_people import tasks  # noqa: E402
 from aidexa_people.personnel import FIELDS  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import expect, sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 KARNE, GOREV, LISTE, TAM = ('/insan-kaynaklari/' + a for a in ('calisan-karnesi', 'gorevler', 'personel-listesi', 'organizasyon-semasi-tam-sayfa'))
@@ -166,7 +166,7 @@ def karne_yazma(t):
     a.kisi('kisi-1')['detay'].update(version=9, extension='412')
     d.get_by_role('button', name='Kaydet').click()
     p.wait_for_selector('text=Güncel kayıt alındı')
-    p.wait_for_function("document.querySelector('#ck-extension').value==='412'")
+    expect(p.locator('#ck-extension')).to_have_value('412')
     assert p.locator('#ck-mobile').input_value() == '0500 222 00 00'
     d.get_by_role('button', name='Kaydet').click()
     p.wait_for_selector('.ok:has-text("İletişim bilgileri kaydedildi")')

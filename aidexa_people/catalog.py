@@ -146,3 +146,30 @@ class Catalog:
         r=c.execute(f'INSERT INTO {self.I}(id,name,name_key,group_id,created_by) VALUES(%s,%s,%s,%s,%s) RETURNING id,name',(uuid4(),name,key,g['id'],actor)).fetchone()
         self.store.audit(c,actor,str(r['id']),self.audit_name+'.create')
         return r['id'],r['name']
+
+    # ---- İnsan Kaynakları ekranları (hr_records.save ayni islem icinde cagirir) ----
+    def adlar(self,c,idler):
+        """{kimlik: (geçerli kimlik, ad)}; birlestirilmis ogede hedefi doner (merge zinciri tek adimda tutulur)."""
+        rows=c.execute(f'SELECT s.id,t.id AS hedef,t.name FROM {self.I} s JOIN {self.I} t ON t.id=COALESCE(s.merged_into,s.id) WHERE s.id=ANY(%s::uuid[])',(list(set(idler)),)).fetchall()
+        return {str(r['id']):(str(r['hedef']),r['name']) for r in rows}
+
+    def ata(self,c,actor,item_id,name,group):
+        """Kimlik yoksa ada uyan mevcut ogeyi, o da yoksa verilen grupta yeni ogeyi doner; kimlik varsa ad degisikligini kataloga isler."""
+        name=clean_name(name,180);key=title_key(name)
+        c.execute('SELECT pg_advisory_xact_lock(%s)',(self.lock_id,))
+        ex=self._resolve(c,key)
+        if item_id is None:
+            if ex:
+                if not ex['active']: raise Conflict(f'Bu {self.word} katalogda pasif durumda; önce katalogdan etkinleştirilmeli')
+                return str(ex['id'])
+            g=c.execute(f'SELECT id FROM {self.G} WHERE active ORDER BY (name_key=%s) DESC,sort_order,name LIMIT 1',(title_key(group),)).fetchone()
+            if not g: raise Invalid(f'{self.Word} grubu bulunamadı')
+            r=c.execute(f'INSERT INTO {self.I}(id,name,name_key,group_id,created_by) VALUES(%s,%s,%s,%s,%s) RETURNING id',(uuid4(),name,key,g['id'],actor)).fetchone()
+            self.store.audit(c,actor,str(r['id']),self.audit_name+'.create');return str(r['id'])
+        old=c.execute(f'SELECT name FROM {self.I} WHERE id=%s FOR UPDATE',(uuid(item_id),)).fetchone()
+        if not old: raise Missing(f'{self.Word} bulunamadı')
+        if old['name']!=name:
+            if c.execute(f'SELECT 1 FROM {self.I} WHERE name_key=%s AND id<>%s',(key,uuid(item_id))).fetchone(): raise Conflict(f'Bu adla katalogda başka bir {self.word} zaten var')
+            c.execute(f'UPDATE {self.I} SET name=%s,name_key=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(name,key,uuid(item_id)))
+            self._touch_records(c,uuid(item_id),name);self.store.audit(c,actor,str(item_id),self.audit_name+'.update')
+        return str(item_id)

@@ -14,7 +14,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import ik_gercek_fixture as gf  # noqa: E402
 import ik_personel_fixture as pf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
-from playwright.sync_api import sync_playwright  # noqa: E402
+from playwright.sync_api import expect, sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 LISTE, YENI, KART = ('/insan-kaynaklari/' + a for a in ('personel-listesi', 'yeni-personel', 'personel-karti'))
@@ -79,7 +79,7 @@ def bos_ve_ilk_kisi(t):
     p.wait_for_selector('text=Kaydedilmedi. Eksik veya hatalı alan var: Kimlik, İletişim ve acil durum, Görev.')
     assert not a.yazmalar
     kisi_doldur(p, a)
-    p.wait_for_function("document.querySelector('#np-sicil').value==='P0034001'")
+    expect(p.locator('#np-sicil')).to_have_value('P0034001')
     doldur(p, ctype='deneme')
     assert p.input_value('#np-denemeBitis') == '2026-03-05'
     doldur(p, arac='evet', yer='ofis')
@@ -167,7 +167,7 @@ def kismi_hata(t):
     p.get_by_role('button', name='Kapat').click()
     p.get_by_role('button', name='Yeni personel').click()
     kisi_doldur(p, a, 'yeni-2')
-    p.wait_for_function("document.querySelector('#np-sicil').value.length===8")
+    expect(p.locator('#np-sicil')).to_have_value(re.compile(r'^.{8}$'))
     doldur(p, sicil='P0034001')
     kaydet(p)
     p.wait_for_selector('[data-sonuc] >> text=Bu sicil numarası daha önce kullanıldı')

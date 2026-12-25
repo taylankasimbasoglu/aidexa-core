@@ -76,10 +76,12 @@ class Tasks:
         who,allowed,status=ACTIONS[d['action']]
         if d['note'] is not None and d['action']!='finish': raise Invalid('Not yalnız görevi tamamlarken yazılır')
         note=text(d['note'],500) if d['note'] else ''
+        from .onboarding import task_changed,task_plan  # EXA-121: işe başlatma adımına bağlı görev
         with self.store.tx() as c:
-            self.store.lock(c,sub,staff=True)
+            self.store.lock(c,sub,staff=True);link=task_plan(c,ident)
             r=c.execute(f'SELECT assignee,status,version FROM aidexa_people.staff_task WHERE id=%s AND {who}=%s FOR UPDATE',(ident,sub)).fetchone()
             if not r: raise Missing('Görev bulunamadı')
             if r['version']!=v or r['status'] not in allowed: raise Conflict('Görev güncellendi. Liste yenilendi, tekrar deneyin.')
             c.execute('UPDATE aidexa_people.staff_task SET status=%s,note=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(status,note,ident))
+            task_changed(c,self.store,sub,link,status)
             self.store.audit(c,sub,r['assignee'],'task.'+d['action']);return {'id':str(ident),'status':status,'version':v+1}

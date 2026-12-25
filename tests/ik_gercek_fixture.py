@@ -23,6 +23,7 @@ from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
 CSRF = 'csrf-test-token-0123456789abcdef'
+PORTAL = '/portal-admin-v128/api/'
 TURLER = [('KURUL', 'Kurul', 'Başkan', 10), ('GENEL_MUDURLUK', 'Genel Müdürlük', 'Genel Müdür', 30), ('KOORDINATORLUK', 'Koordinatörlük', 'Koordinatör', 40),
           ('DIREKTORLUK', 'Direktörlük', 'Direktör', 50), ('MUDURLUK', 'Müdürlük', 'Müdür', 60), ('MERKEZ', 'Merkez', 'Merkez Müdürü', 70),
           ('BIRIM', 'Birim', 'Birim Sorumlusu', 80), ('TEMSILCILIK', 'Temsilcilik', 'Temsilci', 90), ('SUBE', 'Şube', 'Şube Başkanı', 100)]
@@ -349,11 +350,22 @@ class Api:
         t.update(name=d.get('name', t['name']), group_id=d.get('groupId', t['group_id']), active=d.get('active', t['active']), version=t['version'] + 1)
         return 200, {'id': ident, 'version': t['version']}
 
+    def portal(self, yontem, islem, d):
+        """Portal Yönetimi API'si (Sistem Ayarları): (durum, yanıt); kayıtsız başlangıç durumu."""
+        return {('GET', 'session_view'): (200, {'session': {k: {'minutes': 120, 'default': 120, 'min': 15, 'max': 480, 'version': 0} for k in ('portal_session_idle_minutes', 'admin_reverify_idle_minutes')}}),
+                ('GET', 'audit'): (200, [])}[yontem, islem]
+
     def handler(self, sonraki):
         """Playwright yönlendirmesi: yönetici API'si burada, kalan her şey sonraki(route) ile Flask test uygulamasında."""
         def handle(route):
             r = route.request
             yol = r.url[len(fx.BASE):]
+            if r.url.startswith(fx.BASE + PORTAL):
+                assert r.method == 'GET' or r.headers.get('x-csrf-token') == CSRF
+                kod, j = self.portal(r.method, r.url[len(fx.BASE + PORTAL):], json.loads(r.post_data) if r.method != 'GET' else None)
+                if kod == 'kes':
+                    return route.abort()
+                return route.fulfill(status=kod, content_type='text/html' if kod == 403 else 'application/json', body='<!doctype html><title>x</title>' if kod == 403 else json.dumps(j))
             if not r.url.startswith(fx.BASE + KOK):
                 return sonraki(route)
             yol = yol[len(KOK):]

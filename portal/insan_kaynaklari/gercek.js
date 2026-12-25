@@ -37,11 +37,11 @@
     if (durum === 0) return 'Sunucuya ulaşılamadı.';
     return 'Sunucu isteği tamamlayamadı (' + durum + ').';
   }
-  function istek(yontem, yol, govde) {
+  function istek(yontem, yol, govde, kok) {
     var kes = new AbortController(), t = setTimeout(function () { kes.abort(); }, SURE);
     var o = { method: yontem, credentials: 'same-origin', cache: 'no-store', signal: kes.signal, headers: { Accept: 'application/json' } };
     if (yontem !== 'GET') { o.headers['Content-Type'] = 'application/json'; o.headers['X-CSRF-Token'] = veri.baglam.csrf; o.body = JSON.stringify(govde); }
-    return fetch(KOK + yol, o).then(function (r) {
+    return fetch((kok || KOK) + yol, o).then(function (r) {
       return r.json().catch(function () { return null; }).then(function (j) {
         if (!r.ok) throw hata(r.status, j && typeof j.error === 'string' && j.error ? j.error : varsayilan(r.status));
         if (!j || typeof j !== 'object') throw hata(502, 'Sunucudan beklenmeyen bir yanıt geldi.');
@@ -397,10 +397,13 @@
   /* Çalışan: aktif ve ayrılış tarihi geçmemiş (sunucudaki tanımla aynı) */
   function calisan(p) { return p.active && !(p.leave_date && p.leave_date < veri.izinozet.today); }
 
+  /* Portal Yönetimi'nin kaydı (oturum süreleri, denetim): sunucu yalnız portal yöneticisine açar; İK yöneticisi 403 alır. */
+  function yonetim(yontem, islem, govde) { return istek(yontem, islem, govde, '/portal-admin-v128/api/'); }
+
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
-    oku: oku, gonder: gonder, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
+    oku: oku, gonder: gonder, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

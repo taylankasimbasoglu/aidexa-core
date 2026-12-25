@@ -46,6 +46,8 @@ BAGLI = {
     'Gorevler': ('oturum', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
+    'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet', ''),
+    'SistemAyarlari': ('kisi izintalep izinozet ailetalep belgetalep', ''),
 }
 
 # Portalda gerçek ve bütün personele açık sayfası olan ekranlar: modülde ikinci kopya tutulmaz, adres oraya yönlenir.

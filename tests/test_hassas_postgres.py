@@ -42,7 +42,9 @@ class HassasPostgres(unittest.TestCase):
         self.assertEqual(self.h.yaz(self.ik, self.u, 'tc_kimlik_no', dict(version=1, deger=t))['version'], 2); self.assertEqual(self.h.goster(self.ik, self.u, 'tc_kimlik_no')['deger'], t)
         with self.s.tx() as c:
             r = c.execute('SELECT veri,anahtar_no FROM aidexa_people.hassas_deger WHERE subject=%s', (self.u,)).fetchone(); self.assertNotIn(t.encode(), bytes(r['veri']))
-            self.assertEqual([x['action'] for x in c.execute("SELECT action FROM aidexa_people.audit WHERE target=%s AND action LIKE 'hassas%%'", (self.u,)).fetchall()], ['hassas.yaz:tc_kimlik_no'] * 2)
+        import psycopg
+        with psycopg.connect(self.owner) as c:  # uygulama rolü denetim kaydını okuyamaz, yalnız ekler
+            self.assertEqual([x[0] for x in c.execute("SELECT action FROM aidexa_people.audit WHERE target=%s AND action LIKE 'hassas%%'", (self.u,)).fetchall()], ['hassas.yaz:tc_kimlik_no'] * 2)
         k = self.h.goruntulemeler(self.u)['items']; self.assertEqual([(x['actor'], x['alan'], x['actor_ad']) for x in k], [(self.ik, 'tc_kimlik_no', 'T P')]); self.assertEqual(self.h.goruntulemeler(self.u, str(k[0]['id']))['items'], [])
         self.h.yaz(self.ik, self.u, 'tc_kimlik_no', dict(version=2, deger=None))
         with self.assertRaises(Missing): self.h.goster(self.ik, self.u, 'tc_kimlik_no')

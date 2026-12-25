@@ -68,8 +68,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
-    from .hr_records import ALANLAR, HrRecords
-    hr_records=HrRecords(store)
+    from .hr_records import ALANLAR, HrRecords, IsgEgitim
+    hr_records=HrRecords(store);isg_egitim=IsgEgitim(store,development)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:
@@ -262,6 +262,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             return hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu)
         for method,fn in (('GET',oku),('PUT',yaz)): app.add_url_rule(prefix+'/admin/hr/records/'+area,'people_v1_hr_records_'+area+'_'+method.lower(),wrap(fn),methods=[method])
     for area in ALANLAR: hr_record_routes(area)
+    # EXA-121: ISG ekraninin egitim gecerliligi; kayit ortak egitim kaydidir (development ile ayni tablo ve kurallar).
+    def hr_learning(): actor(True);return isg_egitim.listing()
+    def hr_learning_put(sub,ident): return isg_egitim.put(actor(True),subject(sub),ident,body())
+    for method,path,fn in [('GET','/admin/hr/learning',hr_learning),('PUT','/admin/hr/people/<sub>/learning/<ident>',hr_learning_put)]: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
                            ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),

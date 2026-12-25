@@ -75,7 +75,8 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/calisan-karnesi',
                       '/insan-kaynaklari/gorevler',
                       '/insan-kaynaklari/sistem-ayarlari', '/insan-kaynaklari/ik-paneli', '/insan-kaynaklari/bildirimler',
-                      '/insan-kaynaklari/performans', '/insan-kaynaklari/zimmet-paneli'})
+                      '/insan-kaynaklari/performans', '/insan-kaynaklari/zimmet-paneli',
+                      '/insan-kaynaklari/isg-ve-uyum', '/insan-kaynaklari/df-egitim-akademisi'})
 
 
 def admin_page_path(path):

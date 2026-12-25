@@ -1,13 +1,15 @@
-"""EXA-121: Performans ve Zimmet Paneli ekranlarının sunucuda karşılığı olmayan kayıtları (migrations/053).
+"""EXA-121: Performans, Zimmet Paneli, İSG ve Uyum, DF Eğitim Akademisi ekranlarının sunucuda karşılığı olmayan kayıtları (migrations/053, 057).
 
 Tek tablo, tür başına kapalı alan listesi: burada tanımlı olmayan tür veya alan kabul edilmez. Bir ekranın işlemi birden çok
 kaydı birlikte değiştirir (demirbaş + servis kaydı gibi); hepsi tek işlemde, tek kilit altında ve kayıt sürümüyle yazılır.
 Kurallar değişiklik uygulandıktan SONRAKİ duruma bakar; biri tutmazsa hiçbiri yazılmaz.
 Sağlık raporu, muayene ve test sonucu, belge dosyası için tür YOKTUR; bu yoldan kaydedilemez.
+Karşılığı olan bilgi burada çoğaltılmaz: eğitim ve yetkinlik ADI katalogdadır (KATALOG), kişinin tehlike sınıfı person kaydındadır.
 """
 import re
 from psycopg.types.json import Jsonb
 from . import ik_erisim
+from .catalog import Catalog
 from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, day, shape, subject, text, today, version
 
@@ -123,10 +125,40 @@ ZIMMET = {
     'kkt': (Nesne(no=Tam(1, 9999999), k=Kimlik, teslim=Gun, yen=Gun, tut=Sec('İmza bekliyor', 'İmzalı', 'Eksik'), tpl=Bos(Kimlik), durum=Sec('Aktif', 'Yenilendi', 'İptal')), True),
     **KKDLER,
 }
-ALANLAR = {'performans': PERFORMANS, 'zimmet': ZIMMET}
+SINIF = ('az_tehlikeli', 'tehlikeli')
+KKD_TESLIM = {'kkt': ZIMMET['kkt']}
+ISG = {
+    # ad ve kid eğitim kataloğundandır; kid yeni kayıtta null gelir, sunucu katalogdan bulur veya ekler.
+    'egturu': (Nesne(kid=Bos(Kimlik), ad=T(180), per=Sec('sinif', 'sabit'), ay=Tam(0, 120), zor=Bool, hedef=Sec('all', 'loj', 'arac', 'tasima'), aktif=Bool), None),
+    'tehlike': (Nesne(sinif=Bos(Sec(*SINIF)), gerekce=T(140, False)), True),
+    'isyeri': (Nesne(birim=Kimlik, nace=T(10, False), resmi=Sec('', 'Az tehlikeli', 'Tehlikeli', 'Çok tehlikeli')), None),
+    'mturu': (Nesne(ad=T(60), kay=Sec('sinif', 'sabit', 'tek'), ay=Tam(0, 120), ozel6=Bool, aktif=Bool), None),
+    'testset': (Nesne(ad=T(60), testler=Liste(T(60), 8, 1), aktif=Bool), None),
+    'uyari': (Nesne(ad=T(60), key=Sec('egit', 'saglik', 'sgk', 'ozel'), yasal=T(100, False), gun=Liste(Tam(0, 365), 12, 1), birim=Sec('gün', 'iş günü'), roller=Liste(Sec('isg', 'ik', 'by', 'kisi', 'sorumlu'), 5, 1),
+                    kanal=Liste(Sec('portal', 'mobil'), 2, 1), aktif=Bool), None),
+    'program': (Nesne(yil=Tam(2020, 2100), ay=Tam(0, 11), egt=Bos(Kimlik), ad=T(60), hedef=T(80), kisi=Tam(0, 9999), dur=Sec('Planlandı', 'Sürüyor', 'Tamamlandı', 'İptal')), None),
+    # Kişi: DÖF sorumlusu. Olay kaydında yaralanan kişi ve sağlık bilgisi için alan yoktur.
+    'olay': (Nesne(tur=Sec('Ramak kala', 'İş kazası'), d=Gun, loc=Kimlik, yer=T(60, False), t=T(140), sgk=Bos(Gun), dof=Sec('Yok', 'Açık', 'Devam ediyor', 'Kapandı'), ter=Bos(Gun), akt=T(140, False)), False),
+    **KKDLER, **KKD_TESLIM,
+}
+SINAV = Nesne(tarih=Gun, gecme=Tam(0, 100))
+EGITIM = {
+    'egtalan': (Nesne(ad=T(120), acik=T(300, False), aktif=Bool), None),
+    'egtyetkinlik': (Nesne(kid=Bos(Kimlik), ad=T(180), acik=T(300, False), alan=Bos(Kimlik), aktif=Bool), None),
+    'egtseviye': (Nesne(ad=T(80), acik=T(300, False)), None),
+    'egtayar': (Nesne(hedef=Kimlik), None),
+    'egtadim': (Nesne(ad=T(80), acik=T(300, False), hafta=Tam(1, 52)), None),
+    'egticerik': (Nesne(kid=Bos(Kimlik), ad=T(180), sure=Tam(1, 200), alan=Bos(Kimlik), egitmen=Kisi, adim=Bos(Kimlik), aktif=Bool), None),
+    'egtdonem': (Nesne(ad=T(80), bas=Gun, bit=Gun, sinav=Liste(SINAV, 2, 2), alanlar=Liste(Kimlik, 60, 1), norm=Liste(Nesne(b=Kimlik, a=Kimlik, n=Tam(0, 99)), 3000)), None),
+    'egtesle': (Nesne(donem=Kimlik, mentor=Kisi, yet=Liste(Kimlik, 60, 1), adim=Kimlik, bas=Gun), True),
+    'egtsonuc': (Nesne(donem=Kimlik, sinav=Sec(1, 2), puan=Tam(0, 100)), True),
+}
+ALANLAR = {'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM}
+# Adı katalogda duran türler: (katalog türü, yeni öğenin grubu). Kayıtta yalnız kid saklanır, ad okunurken katalogdan gelir.
+KATALOG = {'egturu': ('training', 'İş Sağlığı, Güvenlik ve İlk Yardım'), 'egticerik': ('training', 'Kurumsal Uyum ve Oryantasyon'), 'egtyetkinlik': ('competency', 'Kurumsal (Temel) Yetkinlikler')}
 # KKD kalemi ve görev tanımı İSG ve Uyum ekranında yapılır; Zimmet Paneli yalnız okur.
 OKUNAN = {'zimmet': set(KKDLER)}
-TEKIL = {'skala', 'kalibrasyon', 'sayi360'}
+TEKIL = {'skala', 'kalibrasyon', 'sayi360', 'egtayar'}
 
 
 def kucuk(s): return s.strip().replace('İ', 'i').replace('I', 'ı').casefold()
@@ -307,16 +339,123 @@ def zimmet(D, degisen):
         if len(v) > 1 or any(not d['on'] for d in v) or (not v and any(d['on'] for d in l)): raise Conflict('Her türde bir etkin varsayılan şablon bulunur')
 
 
-KURAL = {'performans': performans, 'zimmet': zimmet}
+def katalog_kurali(degisen):
+    for tur, _, eski, yeni in degisen:
+        if tur in KATALOG and yeni and yeni['data']['kid'] != (eski['data']['kid'] if eski else None): raise Invalid('Katalog bağlantısı değişmez')
+
+
+def isg(D, degisen):
+    kk, gr, et = D['kk'], D['gr'], D['egturu']; bugun = today().isoformat()
+    katalog_kurali(degisen)
+    for tur, ident, eski, yeni in degisen:
+        e = eski and eski['data']; y = yeni and yeni['data']
+        if tur == 'egturu':
+            if (y or e)['per'] == 'sinif' or (e and e['per'] == 'sinif'):  # Temel İSG: periyot tehlike sınıfına göre, yasal zorunlu
+                if not e or not y or any(e[k] != y[k] for k in ('per', 'ay', 'ad')) or not y['aktif']: raise Conflict('Tehlike sınıfına bağlı temel İSG eğitiminin adı ve periyodu değişmez; pasife alınamaz ve silinemez')
+            elif y and y['ay'] < 1: raise Invalid('Geçerlilik periyodu 1 ile 120 ay arasında olmalı')
+        elif tur == 'mturu':
+            if (y or e)['kay'] == 'sinif' or (e and e['kay'] == 'sinif'):
+                if not e or not y or any(e[k] != y[k] for k in ('kay', 'ay', 'ad', 'ozel6')) or not y['aktif']: raise Conflict('Periyodik muayene yasal zorunludur; değiştirilemez, pasife alınamaz ve silinemez')
+            elif y and ((y['kay'] == 'sabit') != (y['ay'] > 0) or (y['kay'] == 'tek' and y['ozel6'])): raise Invalid('Sabit süre 1 ile 120 ay arasında olmalı')
+        elif tur == 'uyari':
+            if (e or y)['key'] != 'ozel':
+                if not e or not y or e['key'] != y['key'] or e['ad'] != y['ad'] or e['birim'] != y['birim'] or not y['aktif']: raise Conflict('Yasal zorunlu uyarı kuralı kapatılamaz, silinemez ve adı değişmez')
+            elif y and (y['key'] != 'ozel' or y['birim'] != 'gün'): raise Invalid('Geçersiz uyarı kuralı')
+            if y:
+                if y['gun'] != sorted(set(y['gun']), reverse=True): raise Invalid('Aynı gün birden fazla yazılmış')
+                if any(len(set(y[k])) != len(y[k]) for k in ('roller', 'kanal')): raise Invalid('Bir alıcı veya kanal birden fazla yazılmış')
+        elif tur == 'tehlike':
+            if y is None: raise Conflict('Kişi ataması silinmez; sınıf kaldırılarak kapatılır')
+            if e and eski['subject'] != yeni['subject']: raise Conflict('Atamanın kişisi değişmez')
+            if y['sinif'] and len(y['gerekce']) < 5: raise Invalid('Gerekçe en az 5 karakter olmalı')
+        elif tur == 'isyeri' and y:
+            if y['nace'] and not re.fullmatch(r'[0-9]{2}\.[0-9]{2}(\.[0-9]{2})?', y['nace']): raise Invalid('NACE kodu 00.00 veya 00.00.00 biçiminde olmalı')
+            if bool(y['nace']) != bool(y['resmi']): raise Invalid('NACE kodu ile resmî tehlike sınıfı birlikte girilir')
+        elif tur == 'testset' and y: tekil_ad(y['testler'], lambda x: x, 'Bir rapor veya test birden fazla yazılmış')
+        elif tur == 'program' and y:
+            if y['egt'] and y['egt'] not in et: raise Invalid('Eğitim türü bulunamadı')
+        elif tur == 'gr' and y:
+            if len(set(y['items'])) != len(y['items']) or any(k not in kk for k in y['items']): raise Invalid('KKD kalemi bulunamadı')
+            if len({p['k'] for p in y['per']}) != len(y['per']) or not {p['k'] for p in y['per']} <= set(y['items']): raise Invalid('Yenileme periyodu yalnız seçilen kalemler için girilir')
+        elif tur == 'olay' and y:
+            if y['d'] > bugun: raise Invalid('Olay tarihi bugünden sonra olamaz')
+            if len(y['t']) < 5: raise Invalid('Kısa olay tanımı en az 5 karakter olmalı')
+            if y['sgk'] and (y['tur'] != 'İş kazası' or not y['d'] <= y['sgk'] <= bugun): raise Invalid('SGK bildirim tarihi geçersiz')
+            if y['dof'] == 'Yok':
+                if y['tur'] == 'İş kazası': raise Invalid('İş kazası için DÖF açılmalı')
+                if yeni['subject'] or y['ter'] or y['akt']: raise Invalid('DÖF açılmadıysa sorumlu ve termin bulunmaz')
+            elif not yeni['subject'] or not y['ter'] or y['ter'] < y['d'] or len(y['akt']) < 3: raise Invalid('DÖF sorumlusu, termini ve yapılacak iş gerekli')
+    kkt_kurali(D, degisen)
+    for t, m in (('egturu', 'eğitim türü'), ('mturu', 'muayene türü'), ('testset', 'test seti'), ('uyari', 'kural'), ('kk', 'KKD kalemi'), ('gr', 'görev')): tekil_ad(D[t].values(), lambda r: r['data']['ad'], f'Bu adla bir {m} zaten var')
+    if any(r['data']['egt'] and r['data']['egt'] not in et for r in D['program'].values()): raise Conflict('Programda kullanılan eğitim türü silinemez; pasife alın')
+    if any(k not in kk for r in gr.values() for k in r['data']['items']) or any(r['data']['k'] not in kk for r in D['kkt'].values()): raise Conflict('Görev eşleşmesi veya teslim kaydı olan KKD kalemi silinemez; pasife alın')
+    if len({r['data']['birim'] for r in D['isyeri'].values()}) != len(D['isyeri']): raise Conflict('Bu işyerinin NACE kaydı zaten var')
+    if len({r['subject'] for r in D['tehlike'].values()}) != len(D['tehlike']): raise Conflict('Bu kişi için atama zaten var')
+
+
+def egitim(D, degisen):
+    al, yt, sv, ad, ic, don, es, so = (D[k] for k in ('egtalan', 'egtyetkinlik', 'egtseviye', 'egtadim', 'egticerik', 'egtdonem', 'egtesle', 'egtsonuc'))
+    bugun = today().isoformat()
+    katalog_kurali(degisen)
+
+    def donem(i, acik=False):
+        d = don.get(i)
+        if not d: raise Invalid('Dönem bulunamadı')
+        if d['data']['bit'] < bugun: raise Conflict('Kapanmış dönem değiştirilemez')
+        if acik and d['data']['bas'] > bugun: raise Conflict('Planlanan dönemde sonuç girilemez')
+        return d['data']
+    for tur, ident, eski, yeni in degisen:
+        e = eski and eski['data']; y = yeni and yeni['data']
+        if tur == 'egtdonem':
+            if y is None: raise Conflict('Dönem silinmez')
+            if e and e['bit'] < bugun: raise Conflict('Kapanmış dönem değiştirilemez')
+            if y['bit'] <= y['bas']: raise Invalid('Bitiş tarihi başlangıçtan sonra olmalı')
+            if y['bit'] < bugun: raise Invalid('Dönem bitişi bugünden önce olamaz')
+            a, b = (s['tarih'] for s in y['sinav'])
+            if not y['bas'] <= a < b <= y['bit']: raise Invalid('Sınav tarihleri dönem aralığında olmalı; 2. sınav 1. sınavdan sonra olmalı')
+            if len(set(y['alanlar'])) != len(y['alanlar']) or (not e and any(k not in al for k in y['alanlar'])): raise Invalid('Geçersiz alan seçimi')
+            if len({(n['b'], n['a']) for n in y['norm']}) != len(y['norm']): raise Invalid('Norm birden fazla yazılmış')
+        elif tur == 'egtesle':
+            if y is None: raise Conflict('Mentor eşleşmesi silinmez')
+            d = donem(y['donem'])
+            if e: raise Conflict('Mentor eşleşmesi değiştirilemez')
+            if y['mentor'].casefold() == yeni['subject'].casefold(): raise Invalid('Kişi kendisinin mentoru olamaz')
+            if len(set(y['yet'])) != len(y['yet']) or any(k not in yt for k in y['yet']): raise Invalid('Hedef yetkinlik bulunamadı')
+            if y['adim'] not in ad: raise Invalid('Gelişim adımı bulunamadı')
+            if y['bas'] > d['bit']: raise Invalid('Başlangıç tarihi dönem bitişinden sonra olamaz')
+        elif tur == 'egtsonuc':
+            if e and y and (eski['subject'] != yeni['subject'] or any(e[k] != y[k] for k in ('donem', 'sinav'))): raise Conflict('Sınav sonucunun kişisi ve sınavı değişmez')
+            donem((y or e)['donem'], True)
+            if y and not any(r['subject'] == yeni['subject'] and r['data']['donem'] == y['donem'] for r in es.values()): raise Invalid('Sonuç yalnız mentor eşleşmesi olan çalışana girilir')
+        elif tur == 'egticerik' and y and any(y[k] and y[k] not in D[t] for k, t in (('alan', 'egtalan'), ('adim', 'egtadim'))): raise Invalid('Alan veya gelişim adımı bulunamadı')
+        elif tur == 'egtyetkinlik' and y and y['alan'] and y['alan'] not in al: raise Invalid('Alan bulunamadı')
+    for t, m in (('egtalan', 'alan'), ('egtyetkinlik', 'yetkinlik'), ('egtseviye', 'seviye'), ('egtadim', 'adım'), ('egticerik', 'eğitim içeriği'), ('egtdonem', 'dönem')): tekil_ad(D[t].values(), lambda r: r['data']['ad'], f'Bu adla başka bir {m} var')
+    silinen = {t for t, _, e, y in degisen if y is None}
+    if {'egtalan'} & {t for t, *_ in degisen} and al and not any(r['data']['aktif'] for r in al.values()): raise Conflict('En az bir etkin alan kalmalı')
+    for t, m in (('egtseviye', 'seviye'), ('egtadim', 'gelişim adımı')):
+        if t in silinen and len(D[t]) < 2: raise Conflict(f'En az iki {m} kalmalı')
+    if any(r['data']['hedef'] not in sv for r in D['egtayar'].values()): raise Conflict('Hedef seviye silinemez; önce başka bir seviyeyi hedef yapın')
+    if any(r['data']['alan'] and r['data']['alan'] not in al for t in (yt, ic) for r in t.values()): raise Conflict('Eğitim içeriği veya yetkinliği olan alan silinemez; pasife alın')
+    if any(k not in yt for r in es.values() for k in r['data']['yet']): raise Conflict('Mentor eşleşmesinde seçilmiş yetkinlik silinemez; pasife alın')
+    if any(r['data']['adim'] not in ad for r in es.values()) or any(r['data']['adim'] and r['data']['adim'] not in ad for r in ic.values()): raise Conflict('Eşleşmede veya eğitim içeriğinde kullanılan adım silinemez')
+    dl = sorted((r['data'] for r in don.values()), key=lambda d: d['bas'])
+    if any(a['bit'] >= b['bas'] for a, b in zip(dl, dl[1:])): raise Conflict('Dönem tarihleri başka bir dönemle çakışıyor')
+    if len({(r['subject'], r['data']['donem']) for r in es.values()}) != len(es): raise Conflict('Bu çalışanın bu dönemde mentoru var')
+    if len({(r['subject'], r['data']['donem'], r['data']['sinav']) for r in so.values()}) != len(so): raise Conflict('Bu sınav sonucu zaten girilmiş')
+
+
+KURAL = {'performans': performans, 'zimmet': zimmet, 'isg': isg, 'egitim': egitim}
 
 
 def birimler(tur, d):
     """Kayıttaki birim kimlikleri: gerçek birim kaydı olmalı."""
-    alan = {'amir360': ('birim',), 'hedef': ('birim',), 'zdemirbas': ('loc',)}.get(tur, ())
-    return {d[k] for k in alan if d[k]}
+    alan = {'amir360': ('birim',), 'hedef': ('birim',), 'zdemirbas': ('loc',), 'isyeri': ('birim',), 'olay': ('loc',)}.get(tur, ())
+    return {d[k] for k in alan if d[k]} | ({n['b'] for n in d['norm']} if tur == 'egtdonem' else set())
 
 
-def kisiler(tur, d): return {k['s'] for k in d['kisiler']} if tur == 'geri360' else set()
+def kisiler(tur, d):
+    if tur == 'geri360': return {k['s'] for k in d['kisiler']}
+    return {d[k] for k in {'egtesle': ('mentor',), 'egticerik': ('egitmen',)}.get(tur, ())}
 
 
 def alan(area):
@@ -367,11 +506,14 @@ def uygula(area, hepsi, istek, actor, ik=False):
 class HrRecords:
     def __init__(self, store): self.store = store
 
-    @staticmethod
-    def _oku(c, turler, kilit=False):
+    def _oku(self, c, turler, kilit=False):
         rows = c.execute('SELECT id,kind,subject,sort,data,version,created_at,updated_at FROM aidexa_people.hr_record WHERE kind=ANY(%s) ORDER BY kind,sort,created_at,id LIMIT %s' + (' FOR UPDATE' if kilit else ''), (list(turler), EN_COK_KAYIT + 1)).fetchall()
         if len(rows) > EN_COK_KAYIT: raise Conflict('Kayıt sayısı sınırı aşıldı')
         for r in rows: r['id'] = str(r['id'])
+        for tur in KATALOG.keys() & set(turler):  # ad katalogdan gelir; birleştirilmiş öğede hedefin adı ve kimliği görünür
+            l = [r for r in rows if r['kind'] == tur]
+            ad = Catalog(self.store, KATALOG[tur][0]).adlar(c, [r['data']['kid'] for r in l]) if l else {}
+            for r in l: r['data']['kid'], r['data']['ad'] = ad[r['data']['kid']]
         return rows
 
     def listing(self, area):
@@ -390,6 +532,13 @@ class HrRecords:
             degisen = uygula(area, hepsi, istek, actor, ik)
             self._baglar(c, degisen)
             for tur, ident, eski, yeni in degisen:
+                if yeni and tur in KATALOG:
+                    ek, grup = KATALOG[tur]
+                    kid = Catalog(self.store, ek).ata(c, actor, yeni['data']['kid'], yeni['data']['ad'], grup)
+                    if eski is None and any(r['id'] != ident and r['kind'] == tur and r['data']['kid'] == kid for r in hepsi.values()): raise Conflict('Bu katalog öğesi listede zaten var')
+                    yeni['data'] = {**{k: v for k, v in yeni['data'].items() if k != 'ad'}, 'kid': kid}
+                elif yeni and tur == 'tehlike':  # sınıfın asıl yeri kişinin kaydıdır; burada gerekçesi ve geçmişi durur
+                    c.execute('UPDATE aidexa_people.person SET hazard_class=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s', (yeni['data']['sinif'], yeni['subject']))
                 if yeni is None: c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (ident,)); islem = 'delete'
                 elif eski is None:
                     if c.execute('INSERT INTO aidexa_people.hr_record(id,kind,subject,sort,data,updated_by) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id', (ident, tur, yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor)).fetchone() is None: raise Conflict('Bu kayıt zaten mevcut')
@@ -411,3 +560,27 @@ class HrRecords:
         kisi.discard(None)
         if kisi and c.execute("SELECT count(*) AS n FROM aidexa_people.person WHERE subject=ANY(%s) AND account_type='staff' AND active", (list(kisi),)).fetchone()['n'] != len(kisi): raise Invalid('Seçilen kişi çalışan personel kaydında yok')
         if birim and c.execute('SELECT count(*) AS n FROM aidexa_people.units WHERE id=ANY(%s::uuid[])', (list(birim),)).fetchone()['n'] != len(birim): raise Invalid('Seçilen birim bulunamadı')
+
+
+FIRMA = 'Belirtilmedi'
+
+
+class IsgEgitim:
+    """İSG eğitim geçerliliği: ortak eğitim kaydı (learning_record). İSG ekranı ayrı bir kopya tutmaz."""
+    def __init__(self, store, development): self.store, self.development = store, development
+
+    def listing(self):
+        """İSG ekranında tanımlı eğitimlerin kişi başına en son tamamlanmış kaydı; başka eğitimler ve belge bilgisi dönmez."""
+        with self.store.tx() as c:
+            return {'items': c.execute("""SELECT DISTINCT ON (r.subject,r.training_id) r.id,r.subject,r.training_id,r.completed,r.expires FROM aidexa_people.learning_record r
+              WHERE r.active AND r.status='completed' AND r.training_id IN (SELECT COALESCE(t.merged_into,t.id) FROM aidexa_people.hr_record h JOIN aidexa_people.trainings t ON t.id=(h.data->>'kid')::uuid WHERE h.kind='egturu')
+              ORDER BY r.subject,r.training_id,r.completed DESC,r.updated_at DESC,r.id""").fetchall()}
+
+    def put(self, actor, sub, ident, d):
+        """Ekran yalnız tarih ve geçerlilik bitişi sorar; eğitim kaydının zorunlu diğer alanları neyin bilinmediğini açıkça yazar."""
+        shape(d, ('trainingId', 'completed', 'expires')); bas, son = Gun(d['completed']), Gun(d['expires'])
+        if son <= bas: raise Invalid('Geçerlilik bitişi eğitim tarihinden sonra olmalı')
+        with self.store.tx() as c:
+            if not c.execute("SELECT 1 FROM aidexa_people.hr_record h JOIN aidexa_people.trainings t ON t.id=(h.data->>'kid')::uuid WHERE h.kind='egturu' AND COALESCE(t.merged_into,t.id)=%s LIMIT 1", (Kimlik(d['trainingId']),)).fetchone(): raise Invalid('Eğitim, İSG eğitim türleri arasında değil')
+        return self.development.put(actor, sub, 'learning', ident, dict(title='İSG eğitimi', trainingId=Kimlik(d['trainingId']), provider=FIRMA, status='completed', started=bas, completed=bas, minutes=0,
+                                    certificate_ref='Belge no girilmedi', expires=son, evidence='İSG ve Uyum ekranından girildi', active=True, version=None))

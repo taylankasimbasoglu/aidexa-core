@@ -4,7 +4,9 @@ from uuid import uuid4
 import psycopg
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, today
-from aidexa_people.hr_records import HrRecords
+from aidexa_people.catalog import Catalog
+from aidexa_people.development import Development
+from aidexa_people.hr_records import HrRecords, IsgEgitim
 
 
 @unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
@@ -44,6 +46,36 @@ class HrRecordsPostgres(unittest.TestCase):
         p = self.h.listing('performans'); self.assertLessEqual({'all', 'yer', 'birim'}, {r['data']['tur'] for r in p['items'] if r['kind'] == 'hkategori'})
         self.assertFalse([r for r in p['items'] if r['kind'].startswith('z')])
         with self.assertRaises(Invalid): self.yaz(('zkat', str(uuid4()), None, None, dict(ad='x', ac='', on=True)), area='performans')
+
+    def test_isg_seed_and_catalog(self):
+        p = self.h.listing('isg')['items']; temel = next(r for r in p if r['kind'] == 'egturu' and r['data']['per'] == 'sinif')
+        self.assertEqual({r['data']['key'] for r in p if r['kind'] == 'uyari'} & {'egit', 'saglik', 'sgk'}, {'egit', 'saglik', 'sgk'}); self.assertEqual(temel['data']['ad'], 'İş Sağlığı ve Güvenliği Temel Eğitimi')
+        katalog = lambda: {str(i['id']): i['name'] for i in Catalog(self.s, 'training').catalog(True)['items']}  # noqa: E731
+        d = dict(kid=None, ad='Sürüş ' + self.x, per='sabit', ay=36, zor=True, hedef='arac', aktif=True); i = str(uuid4())
+        self.yaz(('egturu', i, None, None, d), area='isg'); r = self.kayit(i, 'isg'); kid = r['data']['kid']; self.assertEqual(katalog()[kid], d['ad'])
+        # Ad değişikliği aynı katalog öğesine işlenir; aynı ada ikinci tür açılamaz.
+        self.yaz(('egturu', i, 1, None, dict(r['data'], ad='Güvenli sürüş ' + self.x)), area='isg'); self.assertEqual(katalog()[kid], 'Güvenli sürüş ' + self.x)
+        self.assertEqual(self.kayit(i, 'isg')['data']['ad'], 'Güvenli sürüş ' + self.x)
+        with self.assertRaises(Conflict): self.yaz(('egturu', str(uuid4()), None, None, dict(d, ad='GÜVENLİ SÜRÜŞ ' + self.x.upper())), area='isg')
+        # Akademideki eğitim içeriği aynı adla açılınca aynı katalog öğesini kullanır.
+        a = str(uuid4()); self.yaz(('egticerik', a, None, None, dict(kid=None, ad='Güvenli sürüş ' + self.x, sure=4, alan=None, egitmen=self.person(), adim=None, aktif=True)), area='egitim')
+        self.assertEqual(self.kayit(a, 'egitim')['data']['kid'], kid)
+
+    def test_isg_learning_is_shared_record(self):
+        dev = Development(self.s); e = IsgEgitim(self.s, dev); a = self.person(); i = str(uuid4()); bugun = today().isoformat()
+        kid = next(r for r in self.h.listing('isg')['items'] if r['kind'] == 'egturu' and r['data']['per'] == 'sinif')['data']['kid']
+        e.put('test-admin', a, i, dict(trainingId=kid, completed='2026-01-05', expires='2031-01-05'))
+        k = next(r for r in e.listing()['items'] if r['subject'] == a); self.assertEqual((str(k['id']), str(k['training_id']), k['expires'].isoformat()), (i, kid, '2031-01-05'))
+        self.assertEqual([str(x['id']) for x in dev.list(a, 'learning', admin=True)['items']], [i])
+        baska = next(str(t['id']) for t in Catalog(self.s, 'training').catalog()['items'] if t['name'] == 'Ergonomi')
+        for x in (dict(trainingId=baska, completed='2026-01-05', expires='2031-01-05'), dict(trainingId=kid, completed='2026-01-05', expires='2026-01-05'), dict(trainingId=kid, completed=bugun)):
+            with self.assertRaises(Invalid): e.put('test-admin', a, str(uuid4()), x)
+
+    def test_hazard_goes_to_person(self):
+        a, i = self.person(), str(uuid4()); sinif = lambda: next(p for p in self.s.list_people() if p['subject'] == a)['hazard_class']  # noqa: E731
+        self.yaz(('tehlike', i, None, a, dict(sinif='tehlikeli', gerekce='Depoda çalışıyor')), area='isg'); self.assertEqual(sinif(), 'tehlikeli')
+        with self.assertRaises(Forbidden): self.yaz(('tehlike', i, 1, a, dict(sinif=None, gerekce='')), area='isg', actor=a, ik=True)
+        self.yaz(('tehlike', i, 1, a, dict(sinif=None, gerekce='')), area='isg'); self.assertIsNone(sinif())
 
 
 if __name__ == '__main__': unittest.main()

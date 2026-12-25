@@ -8,6 +8,7 @@ import json
 import re
 from contextlib import contextmanager
 from datetime import date, timedelta
+from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 import insan_kaynaklari_fixture as fx
@@ -62,6 +63,10 @@ def dogrula(fn, *args):
     raise AssertionError('doğrulayıcı veritabanı adımına ulaşmadı')
 
 
+TEMEL_ISG = str(uuid5(NAMESPACE_URL, 'katalog/temel-isg'))
+KOKDIZIN = Path(__file__).resolve().parents[1]
+
+
 class Api:
     """Sentetik sunucu. bos=True: hiç birim yok. zorla[yol] = durum kodu, 'kes' ya da (kod, metin): o istek öyle yanıtlanır."""
 
@@ -73,6 +78,11 @@ class Api:
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.gunluk = {a: [] for a in hr_records.ALANLAR}
+        # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
+        self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
+        self.kayit('isg', 'egturu', dict(kid=TEMEL_ISG, ad='İş Sağlığı ve Güvenliği Temel Eğitimi', per='sinif', ay=0, zor=True, hedef='all', aktif=True))
+        for i, (tur, d) in enumerate(re.findall(r"'(mturu|uyari)',\d,'(\{.*?\})'", (KOKDIZIN / 'migrations' / '057_isg_egitim.sql').read_text(encoding='utf-8'))):
+            self.kayit('isg', tur, json.loads(d), sort=i, ad=str(i))
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
@@ -121,6 +131,12 @@ class Api:
             if y is None:
                 del self.defter[alan][ident]
             else:
+                if tur in hr_records.KATALOG:  # Catalog.ata: ada uyan öğe kullanılır, yoksa eklenir; ad değişikliği aynı öğeye işlenir
+                    kid = y['data']['kid'] or self.katalog.get(y['data']['ad']) or kimlik('katalog', y['data']['ad'])
+                    self.katalog = {**{a: k for a, k in self.katalog.items() if k != kid}, y['data']['ad']: kid}
+                    y['data']['kid'] = kid
+                if tur == 'tehlike':
+                    next(p for p in self.kisiler if p['subject'] == y['subject'])['hazard_class'] = y['data']['sinif']
                 self.defter[alan][ident] = dict(y, version=e['version'] + 1 if e else 1, created_at=e['created_at'] if e else '2026-12-20T09:00:00+03:00', updated_at='2026-12-20T09:00:00+03:00')
         if ozet:
             self.gunluk[alan].insert(0, dict(topic=konu, summary=ozet, actor='kisi-0', created_at='2026-12-20T09:00:00+03:00'))
@@ -255,6 +271,8 @@ class Api:
         return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
 
     def oku(self, yol):
+        if yol == '/admin/hr/learning':
+            return {'items': self.egitimler}
         if yol == '/admin/duties':
             return self.yetki_liste()
         if yol.startswith('/admin/hr/records/'):
@@ -314,7 +332,7 @@ class Api:
                 b = self.b(p['birim'])
                 out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
                                 unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date=p.get('basla', '2020-01-06'), account_type='staff', active=p['active'], version=1,
-                                **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date')},
+                                **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date', 'hazard_class', 'vehicle_use')},
                                 titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=None))
             return {'items': out}
         return None
@@ -332,6 +350,11 @@ class Api:
         ident = bol[3] if len(bol) > 3 else None
         if bol[2:4] == ['hr', 'records']:
             return self.kayit_yaz(bol[4], d)
+        if bol[2:4] == ['hr', 'people'] and bol[5] == 'learning':
+            hr_records.shape(d, ('trainingId', 'completed', 'expires'))
+            assert d['trainingId'] in {x['data']['kid'] for x in self.defter['isg'].values() if x['kind'] == 'egturu'} and d['expires'] > d['completed'] <= today().isoformat()
+            self.egitimler = [e for e in self.egitimler if (e['subject'], e['training_id']) != (bol[4], d['trainingId'])] + [dict(id=bol[6], subject=bol[4], training_id=d['trainingId'], completed=d['completed'], expires=d['expires'])]
+            return 200, {'id': bol[6]}
         if bol[1:3] == ['me', 'tasks']:
             return self.gorev_yaz(yontem, ident, d)
         if bol[2] in ('duties', 'duty-assignments'):
@@ -385,7 +408,7 @@ class Api:
             o.update(code=d['code'], name=d['name'], parent=p['code'] if p else None, active=d['active'], version=o['version'] + 1)
             if 'typeId' in d:
                 o['tur'] = next((t['code'] for t in self.turler if t['id'] == d['typeId']), None)
-            for a, k in (('managerTitle', 'mt'), ('functionalUnitId', 'fb'), ('cityCode', 'city')):
+            for a, k in (('managerTitle', 'mt'), ('functionalUnitId', 'fb'), ('cityCode', 'city'), ('hazardClass', 'hazard')):
                 if a in d:
                     o[k] = d[a]
             return 200, {'id': ident, 'version': o['version']}

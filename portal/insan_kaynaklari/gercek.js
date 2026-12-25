@@ -20,6 +20,7 @@
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
+    isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
@@ -421,7 +422,7 @@
     T.units.forEach(function (u) { U[u.id] = u; kod[u.k] = u; say[u.ad] = (say[u.ad] || 0) + 1; });
     return sirala(veri.kisi.map(function (p) {
       var a = adi(p), u = U[p.unit_id], y = u ? Y.birimden(u.k) : null;
-      return { sub: p.subject, ad: kac[a] > 1 ? a + ' (' + (p.registry_no || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
+      return { sub: p.subject, tehlike: p.hazard_class || '', ad: kac[a] > 1 ? a + ' (' + (p.registry_no || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
         birimAd: u ? (say[u.ad] > 1 && y ? u.ad + ' (' + y.kisa + ')' : u.ad) : 'Birimi yok', yer: y ? y.ad : '—', yerId: y ? y.id : '', bas: !!u && u.yon === p.subject, amir: p.manager || '', loj: !!u && lojistik(u.k), arac: p.vehicle_use == null ? (p.titles || []).some(function (t) { return t.vehicle_use; }) : !!p.vehicle_use };
     }), function (k) { return k.ad; });
   }

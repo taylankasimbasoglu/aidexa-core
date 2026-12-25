@@ -125,4 +125,101 @@ class Performans(unittest.TestCase):
         with self.assertRaises(Invalid): p.yaz(p.degis('geri360', g, i, 'kisi-1'))  # verilmiş yanıt geri alınmaz
 
 
+class Isg(unittest.TestCase):
+    def setUp(self):
+        self.z = z = Defter('isg')
+        # Sunucuda göçle gelen kilitli tanımlar (057); ad katalogdan.
+        for tur, d in (('egturu', dict(kid=str(uuid4()), ad='Temel', per='sinif', ay=0, zor=True, hedef='all', aktif=True)), ('mturu', dict(ad='Periyodik', kay='sinif', ay=0, ozel6=True, aktif=True)),
+                       ('uyari', dict(ad='SGK', key='sgk', yasal='', gun=[2, 1, 0], birim='iş günü', roller=['isg'], kanal=['portal'], aktif=True))):
+            i = str(uuid4()); z.d[i] = dict(id=i, kind=tur, subject=None, sort=0, data=d, version=1); setattr(self, tur, i)
+        self.kk = z.koy('kk', dict(ad='Baret', kat='Baş koruma', ay=60, std='', aktif=True))
+    def olay(self, **k): return dict(dict(tur='Ramak kala', d=gun(-3), loc=str(uuid4()), yer='', t='Islak zemin', sgk=None, dof='Yok', ter=None, akt=''), **k)
+
+    def test_locked(self):
+        z = self.z
+        for i, d in ((self.egturu, dict(aktif=False)), (self.egturu, dict(ad='Başka')), (self.egturu, dict(per='sabit', ay=12)), (self.mturu, dict(aktif=False)), (self.uyari, dict(aktif=False)), (self.uyari, dict(ad='Başka')), (self.uyari, None)):
+            with self.assertRaises(Conflict): z.yaz(z.degis(z.d[i]['kind'], None if d is None else dict(z.al(i), **d), i))
+        z.yaz(z.degis('uyari', dict(z.al(self.uyari), gun=[3, 1]), self.uyari)); z.yaz(z.degis('egturu', dict(z.al(self.egturu), hedef='loj'), self.egturu))
+        with self.assertRaises(Conflict): z.koy('egturu', dict(kid=None, ad='İkinci temel', per='sinif', ay=0, zor=True, hedef='all', aktif=True))
+        with self.assertRaises(Conflict): z.koy('uyari', dict(z.al(self.uyari), ad='Sahte yasal'))
+        with self.assertRaises(Invalid): z.koy('egturu', dict(kid=str(uuid4()), ad='x', per='sabit', ay=12, zor=True, hedef='all', aktif=True))
+
+    def test_event(self):
+        z = self.z; z.koy('olay', self.olay())
+        dof = dict(dof='Açık', ter=gun(5), akt='Kaplama')
+        for sub, k in ((None, dict(tur='İş kazası')), (None, dict(d=gun(1))), (None, dict(sgk=gun(-1))), (None, dof), ('kisi-1', {}), ('kisi-1', dict(dof, ter=gun(-9))), ('kisi-1', dict(dof, tur='İş kazası', sgk=gun(-5)))):
+            with self.assertRaises(Invalid): z.koy('olay', self.olay(**k), sub)
+        z.koy('olay', self.olay(**dof, tur='İş kazası', sgk=gun(-2)), 'kisi-1')
+
+    def test_hazard_and_workplace(self):
+        z = self.z; i = z.koy('tehlike', dict(sinif='tehlikeli', gerekce='Depoda çalışıyor'), 'kisi-1')
+        with self.assertRaises(Invalid): z.yaz(z.degis('tehlike', dict(sinif='tehlikeli', gerekce='x'), i, 'kisi-1'))
+        with self.assertRaises(Conflict): z.yaz(z.degis('tehlike', None, i))
+        with self.assertRaises(Conflict): z.koy('tehlike', dict(sinif='az_tehlikeli', gerekce='Ofiste çalışıyor'), 'kisi-1')
+        with self.assertRaises(Forbidden): z.yaz(z.degis('tehlike', dict(sinif=None, gerekce=''), i, 'kisi-1'), actor='kisi-1', ik=True)
+        z.yaz(z.degis('tehlike', dict(sinif=None, gerekce=''), i, 'kisi-1'))
+        b = str(uuid4()); z.koy('isyeri', dict(birim=b, nace='88.99.07', resmi='Az tehlikeli'))
+        for n, r, x in ((b, 'Tehlikeli', '88.99'), (str(uuid4()), '', '88.99'), (str(uuid4()), 'Tehlikeli', '8899')):
+            with self.assertRaises((Conflict, Invalid)): z.koy('isyeri', dict(birim=n, nace=x, resmi=r))
+
+    def test_ppe_and_programme(self):
+        z = self.z; z.koy('gr', dict(ad='Saha', risk='Düşen cisim', hedef='loj', items=[self.kk], per=[dict(k=self.kk, ay=6)]))
+        with self.assertRaises(Conflict): z.yaz(z.degis('kk', None, self.kk))
+        with self.assertRaises(Invalid): z.koy('gr', dict(ad='Ofis', risk='Yok', hedef='all', items=[], per=[dict(k=self.kk, ay=6)]))
+        z.koy('kkt', dict(no=1, k=self.kk, teslim=gun(0), yen=gun(30), tut='İmza bekliyor', tpl=None, durum='Aktif'), 'kisi-1')
+        t = z.koy('egturu', dict(kid=None, ad='Sürüş', per='sabit', ay=36, zor=True, hedef='arac', aktif=True))
+        z.koy('program', dict(yil=2027, ay=2, egt=t, ad='Sürüş', hedef='Şoförler', kisi=5, dur='Planlandı'))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egturu', None, t))
+
+    def test_no_health_records(self):
+        """Muayene kaydı ve rapor/test talebi için tür yoktur; olay kaydında yaralanan için alan yoktur."""
+        for tur in ('muayene', 'sg', 'rt', 'rapor', 'talep'): self.assertFalse(any(tur == k for a in H.ALANLAR.values() for k in a))
+
+
+class Egitim(unittest.TestCase):
+    def setUp(self):
+        self.z = z = Defter('egitim')
+        self.al = z.koy('egtalan', dict(ad='İdari İşler', acik='', aktif=True))
+        self.yt = z.koy('egtyetkinlik', dict(kid=None, ad='Raporlama', acik='', alan=self.al, aktif=True))
+        self.sv = [z.koy('egtseviye', dict(ad=a, acik='')) for a in ('Başlangıç', 'Yetkin', 'Usta')]
+        self.ad = [z.koy('egtadim', dict(ad=a, acik='', hafta=2)) for a in ('Uyum', 'Uygulama', 'Belge')]
+        self.don = z.koy('egtdonem', self.d())
+    def d(self, **k): return dict(dict(ad='Güz', bas=gun(-30), bit=gun(60), sinav=[dict(tarih=gun(-5), gecme=70), dict(tarih=gun(30), gecme=70)], alanlar=[self.al], norm=[dict(b=str(uuid4()), a=self.al, n=3)]), **k)
+    def esle(self, sub='kisi-1', **k): return self.z.koy('egtesle', dict(dict(donem=self.don, mentor='kisi-2', yet=[self.yt], adim=self.ad[0], bas=gun(-20)), **k), sub)
+
+    def test_period(self):
+        z = self.z
+        for k in (dict(bit=gun(-31)), dict(sinav=[dict(tarih=gun(30), gecme=70), dict(tarih=gun(-5), gecme=70)]), dict(alanlar=[str(uuid4())]), dict(bas=gun(-90), bit=gun(-1), sinav=[dict(tarih=gun(-80), gecme=70), dict(tarih=gun(-20), gecme=70)])):
+            with self.assertRaises(Invalid): z.koy('egtdonem', self.d(ad='Başka', **k))
+        with self.assertRaises(Conflict): z.koy('egtdonem', self.d(ad='Çakışan', bas=gun(50), bit=gun(90), sinav=[dict(tarih=gun(55), gecme=70), dict(tarih=gun(70), gecme=70)]))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtdonem', None, self.don))
+        z.d[self.don]['data'].update(bas=gun(-90), bit=gun(-1), sinav=[dict(tarih=gun(-80), gecme=70), dict(tarih=gun(-20), gecme=70)])
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtdonem', self.d(), self.don))
+        with self.assertRaises(Conflict): self.esle()
+
+    def test_match_and_result(self):
+        z = self.z; sonuc = dict(donem=self.don, sinav=1, puan=80)
+        with self.assertRaises(Invalid): z.koy('egtsonuc', sonuc, 'kisi-1')
+        with self.assertRaises(Invalid): self.esle(mentor='kisi-1')
+        self.esle(); r = z.koy('egtsonuc', sonuc, 'kisi-1')
+        with self.assertRaises(Conflict): self.esle(mentor='kisi-3')
+        with self.assertRaises(Conflict): z.koy('egtsonuc', sonuc, 'kisi-1')
+        with self.assertRaises(Forbidden): z.yaz(z.degis('egtsonuc', dict(sonuc, puan=100), r, 'kisi-1'), actor='kisi-1', ik=True)
+        with self.assertRaises(Invalid): z.yaz(z.degis('egtsonuc', dict(sonuc, puan=101), r, 'kisi-1'))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtyetkinlik', None, self.yt))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtadim', None, self.ad[0]))
+        z.yaz(z.degis('egtsonuc', None, r))
+
+    def test_catalogs(self):
+        z = self.z
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtalan', None, self.al))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtalan', dict(ad='İdari İşler', acik='', aktif=False), self.al))
+        with self.assertRaises(Conflict): z.koy('egtseviye', dict(ad='USTA', acik=''))
+        z.koy('egtayar', dict(hedef=self.sv[1]))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtseviye', None, self.sv[1]))
+        z.yaz(z.degis('egtseviye', None, self.sv[0]))
+        with self.assertRaises(Conflict): z.yaz(z.degis('egtseviye', None, self.sv[2]))
+        with self.assertRaises(Invalid): z.yaz(z.degis('egtyetkinlik', dict(z.al(self.yt), kid=str(uuid4())), self.yt))
+
+
 if __name__ == '__main__': unittest.main()

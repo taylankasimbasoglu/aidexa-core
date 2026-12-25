@@ -39,6 +39,7 @@ GET /admin/hr/people/<sub>/vehicle
 PUT /admin/hr/people/<sub>/vehicle
 GET /admin/leave-requests
 PATCH /admin/leave-requests/<sub>/<ident>
+GET /admin/leave-overview
 GET /admin/leave/<sub>
 PUT /admin/leave/<sub>
 GET /admin/family-requests

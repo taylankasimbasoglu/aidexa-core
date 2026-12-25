@@ -112,6 +112,23 @@ class LeaveWorkflow:
     def types(self):
         with self.store.tx() as c:
             return {'items':c.execute('SELECT code,name,paid,uses_balance,fixed_days,backdate_days,yearly_days,legal_ref,hint FROM aidexa_people.leave_type WHERE active ORDER BY sort_order,code').fetchall()}
+    def overview(self):
+        """EXA-121 Izin Takvimi (IK): sunucu gunu, izin turleri, onceki yildan gelecek yila resmi tatiller ve aktif personelin bakiyesi.
+
+        Surum ve bakiye ayni sorgudan gelir; bakiye formu bu surumle kaydeder. total: talep listesi 1000 kayitla sinirli oldugu icin."""
+        from datetime import date
+        from .calendar_service import CalendarService
+        now=today(); cal=CalendarService(self.store)
+        old,cur=cal.snapshot(now=date(now.year-1,1,1)),cal.snapshot(now=date(now.year,1,1))
+        holidays=[h for h in old['holidays'] if h['starts'].year<now.year]+[h for h in cur['holidays'] if h['starts'].year>=now.year]
+        with self.store.tx() as c:
+            people=c.execute("SELECT p.subject,p.version,b.carry,b.earned,b.used,b.pending,b.as_of,b.reference,COALESCE(s.reserved,0) AS reserved,COALESCE(s.requested,0) AS requested"
+                " FROM aidexa_people.person p LEFT JOIN aidexa_people.leave_balance b ON b.subject=p.subject"
+                " LEFT JOIN (SELECT r.subject,SUM(r.charged) FILTER(WHERE r.status='approved') AS reserved,SUM(r.requested) FILTER(WHERE r.status='pending') AS requested"
+                " FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE t.uses_balance GROUP BY r.subject) s ON s.subject=p.subject"
+                " WHERE p.active AND p.account_type='staff' LIMIT 5000").fetchall()
+            total=c.execute('SELECT count(*) AS n FROM aidexa_people.leave_request').fetchone()['n']
+        return {'today':now,'types':self.types()['items'],'holidays':[{k:h[k] for k in ('title','starts','ends','half_day')} for h in holidays],'notice':cur['notice'],'people':people,'total':total}
     def _deputies(self,c,sub):
         from .personnel import WORKING
         me=c.execute('SELECT unit_id FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone()

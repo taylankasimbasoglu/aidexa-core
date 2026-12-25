@@ -70,7 +70,8 @@ _ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin'}
 # sayfa ve API yetkisi değişmez (insan_kaynaklari.BAGLI ile aynı olduğu testlidir).
 HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynaklari/organizasyon-semasi',
                       '/insan-kaynaklari/organizasyon-semasi-tam-sayfa',
-                      '/insan-kaynaklari/personel-listesi', '/insan-kaynaklari/yeni-personel', '/insan-kaynaklari/personel-karti'})
+                      '/insan-kaynaklari/personel-listesi', '/insan-kaynaklari/yeni-personel', '/insan-kaynaklari/personel-karti',
+                      '/insan-kaynaklari/izin-takvimi'})
 
 
 def admin_page_path(path):

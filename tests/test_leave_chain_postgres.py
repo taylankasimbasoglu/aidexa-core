@@ -51,6 +51,19 @@ class LeaveChainPostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.l.manager_decide(boss, r['id'], dict(version=2, action='approve'))
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')  # bakiye gerekmez
 
+    def test_overview(self):
+        """EXA-121 İzin Takvimi: bakiye yalnız yıllık izin rezerviyle, sürüm ve üç yılın resmî tatilleriyle gelir."""
+        emp, other = self.person(), self.person()
+        self.s.put_leave(self.a, emp, dict(version=self.rev(emp), carry=2, earned=14, used=1, pending=0, asOf=today().isoformat(), reference='Deneme'))
+        r = self.ask(emp, 'annual', 10, 3); m = self.ask(emp, 'marriage', 20, 3); self.ask(emp, 'annual', 30, 2)
+        for x in (r, m): self.l.decide(self.a, emp, x['id'], dict(version=1, action='approve', charged=3))
+        o = self.l.overview(); p = {x['subject']: x for x in o['people']}
+        self.assertEqual((p[emp]['carry'], p[emp]['earned'], p[emp]['used'], p[emp]['reserved'], p[emp]['requested'], p[emp]['version']), (2, 14, 1, 3, 2, self.rev(emp)))
+        self.assertIsNone(p[other]['as_of']); self.assertEqual((p[other]['reserved'], p[other]['requested']), (0, 0))
+        self.assertGreaterEqual(o['total'], 3); self.assertEqual(o['today'], today()); self.assertEqual({t['code'] for t in o['types']}, {t['code'] for t in self.l.types()['items']})
+        y = today().year; nisan = [h['starts'] for h in o['holidays'] if h['starts'].month == 4 and h['starts'].day == 23 and h['title'].startswith('Ulusal')]
+        self.assertEqual(nisan, [date(y + i, 4, 23) for i in (-1, 0, 1)])
+
     def test_backdated_sick(self):
         boss, emp = self.person(), self.person()
         self.p.put_manager(self.a, emp, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme'))

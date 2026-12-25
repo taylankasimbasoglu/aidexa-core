@@ -8,7 +8,7 @@ Karşılığı olan bilgi burada çoğaltılmaz: eğitim ve yetkinlik ADI katalo
 """
 import re
 from psycopg.types.json import Jsonb
-from . import ik_erisim
+from . import ik_erisim, onboarding
 from .catalog import Catalog
 from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, day, shape, subject, text, today, version
@@ -555,6 +555,11 @@ def uygula(area, hepsi, istek, actor, ik=False):
     return degisen
 
 
+def zimmet_ek(rows, istekler):
+    """İşe başlatma planlarından gelen istekler ve hangi kalem tanımının hangi isteği karşıladığı."""
+    return {'istekler': istekler, 'kalemKodu': {r['id']: onboarding.item_code(r['data']['ad']) for r in rows if r['kind'] == 'zkalem'}}
+
+
 class HrRecords:
     def __init__(self, store): self.store = store
 
@@ -573,7 +578,8 @@ class HrRecords:
         with self.store.tx() as c:
             rows = self._oku(c, turler)
             log = c.execute('SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area=%s ORDER BY id DESC LIMIT 40', (area,)).fetchall()
-        return {'items': rows, 'log': log, 'today': today()}
+            ek = zimmet_ek(rows, onboarding.asset_wanted(c)) if area == 'zimmet' else {}
+        return {'items': rows, 'log': log, 'today': today(), **ek}
 
     def save(self, actor, area, d, ik=False, sonra=None):
         """ik: isteği İK yöneticisi rolüyle yapan kişi; kendisine ait kaydı yazamaz. sonra(c, degisen): aynı işlemde ek denetim ve yazma."""
@@ -599,7 +605,16 @@ class HrRecords:
                 self.store.audit(c, actor, (yeni or eski)['subject'] or ident, 'hr.' + tur + '.' + islem)
             if sonra: sonra(c, degisen)
             if ozet: c.execute('INSERT INTO aidexa_people.hr_record_log(area,actor,topic,summary) VALUES(%s,%s,%s,%s)', (area, actor, konu, ozet))
+            self._ise_baslatma(c, actor, degisen, hepsi)
         return {'saved': len(degisen)}
+
+    def _ise_baslatma(self, c, actor, degisen, hepsi):
+        """Zimmet verilince ya da iade alınınca kişinin işe başlatma planındaki istek de aynı işlemde yazılır."""
+        ad = {**{i: r['data']['ad'] for i, r in hepsi.items() if r['kind'] == 'zkalem'}, **{i: y['data']['ad'] for t, i, _, y in degisen if t == 'zkalem' and y}}
+        for tur, ident, eski, yeni in degisen:
+            if tur != 'zdemirbas' or not yeni or not eski or eski['subject'] == yeni['subject']: continue
+            for r, verildi in ((eski, ''), (yeni, yeni['data']['d'])):
+                if r['subject']: onboarding.asset_changed(c, self.store, actor, r['subject'], ident, ad[r['data']['k']], r['data']['seri'], verildi)
 
     @staticmethod
     def _baglar(c, degisen):

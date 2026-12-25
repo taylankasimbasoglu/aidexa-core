@@ -419,7 +419,7 @@
   /* Onay zinciri: talep eden, amir (varsa), İK. tarih: sunucu zamanı ya da boş. */
   function izinZinciri(r) {
     var bek = r.status === 'pending', amirde = bek && r.manager_status === 'pending', ad = adi(r), p = kisiBul(r.subject), m = r.manager && kisiBul(r.manager), ms = r.manager_status;
-    var Y = '#1f7a4d', K = '#a12a2a', T = '#8a4b00', N = '#44546a';
+    var Y = '#0e6b2f', K = '#b10e1c', T = '#8a4500', N = '#44546a';
     function Z(o) { return Object.assign({ not: '', done: false, rej: false, wait: false, next: true, fg: N, tarih: '' }, o); }
     var l = [Z({ ini: harf(ad), ad: ad, unvan: p && p.title || 'Unvan girilmemiş', rol: 'Talep eden', durum: 'Talep etti', tarih: r.created_at, done: true, fg: Y })];
     if (ms !== 'none') {

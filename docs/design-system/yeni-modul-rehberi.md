@@ -28,6 +28,8 @@ Yeni modülde dosyalar `aidexa_people/static/` altında modül adıyla açılır
 - Gövde yazı tipi V10 ile aynıdır: `font:14px/20px 'Segoe UI',Arial,sans-serif`. Test, bunu `portal/v10.css` ile karşılaştırır.
 - **Metin boyutu en az 12px.** Yeni modüllerde hiçbir rol 12px'in altına inmez (KAR-024 D3). Mevcut ekranlardaki 11px istisnası yeni modüllere taşınmaz.
 - Birincil renk `#315F97`. Odak göstergesi `#3C6DA8`, 3px kalınlıkta (KAR-024 D2, D8).
+- Canlı renkler (KAR-036): prototipten alınan ekranlarda ana renk ve odak `#0F6CBD`. Referans `shared/design-system/central-tokens.json` · KAR-036; aynı liste "Bileşen kataloğu" ekranında "Canlı renkler" başlığındadır.
+- Yeni gelen prototipin renkleri otomatik çevrilir (KAR-037): `python shared/design-system/renk_cevir.py --yaz DOSYA...`. Sonra modülün klasörü bu betikteki `KAPSAM` listesine eklenir; eski renk kalırsa `tests/test_kar036_canli_renkler.py` GitHub kontrolünü durdurur.
 - Gece temasında odak `#8AB4EC` olur (KAR-024). Şablon şimdilik açık temayla çalışır.
 - Kenarlık ve yüzey: zemin `#F3F5F7`, kart `#FFFFFF`, kenarlık `#DFE5EC`. Ana metin `#243348`, ikincil metin `#44546A`.
 - Kart ve düğme köşe yarıçapı 8px (KAR-024 bileşen tablosu).

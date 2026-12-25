@@ -11,26 +11,26 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#315f97}a:hover{color:#24497a}
+a{color:#0f6cbd}a:hover{color:#0f548c}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px}
 .h2{margin:0;font-size:17px;font-weight:600;color:#243348}
 .mut{color:#44546a}
 .sm12{font-size:12px}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;font-weight:500;line-height:1.2;transition:background .12s,box-shadow .12s,transform .06s}
-.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.bp{background:#315f97;color:#fff;border:1px solid #315f97}
-.bp:hover{background:#2a5283;border-color:#2a5283;box-shadow:0 2px 8px rgba(36,73,122,.35)}
-.bp:active{background:#24497a;transform:translateY(1px);box-shadow:none}
+.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{background:#0f6cbd;color:#fff;border:1px solid #0f6cbd}
+.bp:hover{background:#115ea3;border-color:#115ea3;box-shadow:0 2px 8px rgba(15,84,140,.35)}
+.bp:active{background:#0f548c;transform:translateY(1px);box-shadow:none}
 .bs{background:#fff;color:#243348;border:1px solid #b8c4d2}
-.bs svg{color:#315f97}
-.bs:hover{background:#f0f5fc;border-color:#7a9ac2}
-.bs:active{background:#e1eaf6;transform:translateY(1px)}
-.bd{background:#fff;color:#a12a2a;border:1px solid #c9605f}
-.bd:hover{background:#fbe4e4;border-color:#a12a2a}
-.bd:active{background:#f5cfcf;transform:translateY(1px)}
-.br{background:#b3261e;color:#fff;border:1px solid #b3261e}
-.br:hover{background:#9c1f18;border-color:#9c1f18;box-shadow:0 2px 8px rgba(156,31,24,.35)}
-.br:active{background:#861811;transform:translateY(1px);box-shadow:none}
+.bs svg{color:#0f6cbd}
+.bs:hover{background:#ebf3fc;border-color:#479ef5}
+.bs:active{background:#dcecfb;transform:translateY(1px)}
+.bd{background:#fff;color:#b10e1c;border:1px solid #d13438}
+.bd:hover{background:#fde0e1;border-color:#b10e1c}
+.bd:active{background:#f1a0a4;transform:translateY(1px)}
+.br{background:#b10e1c;color:#fff;border:1px solid #b10e1c}
+.br:hover{background:#960b18;border-color:#960b18;box-shadow:0 2px 8px rgba(150,11,24,.35)}
+.br:active{background:#960b18;transform:translateY(1px);box-shadow:none}
 .bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
 .b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
@@ -39,53 +39,53 @@ a{color:#315f97}a:hover{color:#24497a}
 .nv.sel{background:#fff;color:#1b2d45;font-weight:600}
 .nv.sel:hover{background:#eef3f9}
 .inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.inp:hover{border-color:#315f97}
-.inp:focus{outline:3px solid #3c6da8;outline-offset:1px;border-color:#315f97}
+.inp:hover{border-color:#0f6cbd}
+.inp:focus{outline:3px solid #0f6cbd;outline-offset:1px;border-color:#0f6cbd}
 .lbl{display:block;font-size:12px;color:#44546a;margin-bottom:4px}
 .ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.g{background:#e3f4ea;color:#1f7a4d;border-color:#9fd5b5}
-.a{background:#fcefd8;color:#8a4b00;border-color:#efcf95}
-.r{background:#fbe4e4;color:#a12a2a;border-color:#f0b3b3}
-.i{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}
+.a{background:#ffedcc;color:#8a4500;border-color:#f7b955}
+.r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}
+.i{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .n{background:#eceff3;color:#34475d;border-color:#cbd4de}
 .av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .av.sm{width:26px;height:26px;font-size:10.5px}
 .av.lg{width:56px;height:56px;font-size:19px}
 .pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.pk:hover{background:#f0f5fc;border-color:#7a9ac2}
-.pk:active{background:#e1eaf6}
-.pk.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
+.pk:hover{background:#ebf3fc;border-color:#479ef5}
+.pk:active{background:#dcecfb}
+.pk.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
 .pk .n2{font-size:11.5px;color:#44546a;font-weight:500}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#44546a;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
-.tab:hover{color:#1d3f6b;background:#f0f5fc}
-.tab:active{background:#e1eaf6}
-.tab.on{color:#1d3f6b;border-bottom-color:#315f97;font-weight:600}
+.tab:hover{color:#0f548c;background:#ebf3fc}
+.tab:active{background:#dcecfb}
+.tab.on{color:#0f548c;border-bottom-color:#0f6cbd;font-weight:600}
 .note{font-size:12.5px;color:#44546a;line-height:1.5}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .bar{height:8px;border-radius:999px;background:#e4eaf1;overflow:hidden}
-.bar>i{display:block;height:100%;background:#315f97;border-radius:999px}
+.bar>i{display:block;height:100%;background:#0f6cbd;border-radius:999px}
 .ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
 .mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
-.err{color:#a12a2a;font-size:12.5px;margin-top:4px}
-.ok{background:#e3f4ea;border:1px solid #9fd5b5;color:#14633a;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.err{color:#b10e1c;font-size:12.5px;margin-top:4px}
+.ok{background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 .lbl2{font-size:12px;color:#44546a;margin-bottom:2px}
 .gv{font-size:14.5px;line-height:1.4;word-break:break-word}
 .tl{position:relative;margin:0;padding:0 0 0 22px;list-style:none}
 .tl::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;border-left:2px solid #c3d1e3}
 .tl li{position:relative;padding:0 0 16px}
 .tl li:last-child{padding-bottom:0}
-.tl li::before{content:'';position:absolute;left:-22px;top:4px;width:8px;height:8px;border-radius:50%;background:#fff;border:3px solid #315f97}
-.tl li.cur::before{background:#315f97}
+.tl li::before{content:'';position:absolute;left:-22px;top:4px;width:8px;height:8px;border-radius:50%;background:#fff;border:3px solid #0f6cbd}
+.tl li.cur::before{background:#0f6cbd}
 .mn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;font-size:14px;color:#243348;font-family:'Segoe UI', Arial, sans-serif;text-decoration:none}
-.mn:hover{background:#e3ecf7}.mn:active{background:#d2e0f1}.mn:focus-visible{outline:3px solid #3c6da8;outline-offset:-3px}
-.mn svg{color:#315f97}
+.mn:hover{background:#dcecfb}.mn:active{background:#d2e0f1}.mn:focus-visible{outline:3px solid #0f6cbd;outline-offset:-3px}
+.mn svg{color:#0f6cbd}
 .mn[disabled]{opacity:.6;cursor:not-allowed}.mn[disabled]:hover{background:none}.mn small{display:block;font-size:11.5px;color:#44546a}
-.av{background-repeat:no-repeat}.spl.ak a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px 0 18px;border-radius:19px 4px 4px 19px;background:#fff;color:#243348;font:500 14px/1 'Segoe UI',Arial,sans-serif}.spl.ak a:hover{background:#e4ecf6}.spl.ak a:active{background:#d3dfee}.spl.ak a:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.kl{color:#1d3f6b;text-decoration:none}.kl:hover{text-decoration:underline}.kl:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.av{background-repeat:no-repeat}.spl.ak a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;padding:0 16px 0 18px;border-radius:19px 4px 4px 19px;background:#fff;color:#243348;font:500 14px/1 'Segoe UI',Arial,sans-serif}.spl.ak a:hover{background:#dcecfb}.spl.ak a:active{background:#d3dfee}.spl.ak a:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.kl{color:#0f548c;text-decoration:none}.kl:hover{text-decoration:underline}.kl:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .wb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;color:#fff;border:1px solid rgba(255,255,255,.7);font-family:'Segoe UI', Arial, sans-serif;text-decoration:none}
 .wb:hover{background:rgba(255,255,255,.18);border-color:#fff}.wb:active{background:rgba(255,255,255,.3)}.wb:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
@@ -95,21 +95,21 @@ a{color:#315f97}a:hover{color:#24497a}
 .avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
 .ov2{font-family:'Segoe UI', Arial, sans-serif;color:#243348;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
 .cbx{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:5px 4px;border-radius:6px;font-size:13px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.cbx:hover{background:#f0f5fc}.cbx:active{background:#e1eaf6}.cbx:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.cbx:hover{background:#ebf3fc}.cbx:active{background:#dcecfb}.cbx:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 .cbm{flex:none;width:18px;height:18px;border-radius:4px;border:1.5px solid #5b6b7f;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:#fff}
-.cbx[aria-checked=true] .cbm{background:#315f97;border-color:#315f97}
-.cl{border:1px solid #efcf95;background:#fff;border-radius:8px;padding:10px 12px}
+.cbx[aria-checked=true] .cbm{background:#0f6cbd;border-color:#0f6cbd}
+.cl{border:1px solid #f7b955;background:#fff;border-radius:8px;padding:10px 12px}
 .clh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:13.5px}
 .row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;font-size:13.5px;color:#243348}
-.row:hover{background:#f0f5fc}.row:active{background:#e1eaf6}.row.sel{background:#e3ecf7;border-color:#315f97}
+.row:hover{background:#ebf3fc}.row:active{background:#dcecfb}.row.sel{background:#dcecfb;border-color:#0f6cbd}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -133,7 +133,7 @@ a{color:var(--ds-blue)}
 .sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
 .sh-user .av{--w:32px;width:32px;height:32px}
 .sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
-.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+.sh-user small.sh-acting{color:#8a4500;font-weight:600}
 main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
 @media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
@@ -144,16 +144,16 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#f0f5fc}.kkr:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}.kkr svg{color:#315f97}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.pk[aria-pressed=false] .tik{display:none}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#ebf3fc}.kkr:focus-visible{outline:3px solid #0f6cbd;outline-offset:-2px}.kkr svg{color:#0f6cbd}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.pk[aria-pressed=false] .tik{display:none}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
-.spl{display:inline-flex;gap:2px}.spl button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;background:#315f97;color:#fff;font:500 14px/1 'Segoe UI',Arial,sans-serif;transition:background-color .15s ease}
-.spl button:hover{background:#2a5283}.spl button:active,.spl button[aria-expanded=true]{background:#24497a}.spl button:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.spl{display:inline-flex;gap:2px}.spl button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;background:#0f6cbd;color:#fff;font:500 14px/1 'Segoe UI',Arial,sans-serif;transition:background-color .15s ease}
+.spl button:hover{background:#115ea3}.spl button:active,.spl button[aria-expanded=true]{background:#0f548c}.spl button:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .spl button:first-child{padding:0 16px 0 18px;border-radius:19px 4px 4px 19px}.spl button:last-child{padding:0 14px 0 12px;border-radius:4px 19px 19px 4px}.spl button[aria-expanded=true] svg{transform:rotate(180deg)}
-.spl.ak button{background:#fff;color:#243348}.spl.ak button:hover{background:#e4ecf6}.spl.ak button:active,.spl.ak button[aria-expanded=true]{background:#d3dfee}
+.spl.ak button{background:#fff;color:#243348}.spl.ak button:hover{background:#dcecfb}.spl.ak button:active,.spl.ak button[aria-expanded=true]{background:#d3dfee}
 </style>
 </helmet>
 <div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
@@ -208,13 +208,13 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="flex: 0 1 380px; min-width: 0"><label class="lbl" for="ck-kisi">Personel</label><select id="ck-kisi" class="inp" onChange="{{sec}}"><sc-for list="{{secenek}}" as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></div>
 </div>
 <sc-if value="{{notice}}"><div class="ok" role="status" style="margin-bottom: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>{{notice}}</span></div></sc-if>
-<sc-if value="{{uyari}}"><div role="alert" style="margin-bottom: 14px; background: #fcefd8; border: 1px solid #efcf95; color: #5c3200; border-radius: 8px; padding: 10px 14px; font-size: 13.5px">{{uyari}}</div></sc-if>
+<sc-if value="{{uyari}}"><div role="alert" style="margin-bottom: 14px; background: #ffedcc; border: 1px solid #f7b955; color: #5c3200; border-radius: 8px; padding: 10px 14px; font-size: 13.5px">{{uyari}}</div></sc-if>
 <sc-if value="{{bosListe}}"><section class="card"><p style="margin: 0; font-size: 14.5px">Henüz personel kaydı yok. İlk kişiyi <a href="PersonelListesi.dc.html#yeni-personel">Personel Listesi</a> ekranından ekleyin.</p></section></sc-if>
 <sc-if value="{{secilmedi}}"><section class="card"><p style="margin: 0; font-size: 14.5px">Karnesini görmek istediğiniz personeli seçin.</p></section></sc-if>
 <sc-if value="{{bekle}}"><p role="status" class="mut" style="font-size: 14px">Personel kaydı alınıyor…</p></sc-if>
-<sc-if value="{{hata}}"><section class="card" role="alert" style="color: #a12a2a; font-size: 14px">Karne açılamadı: {{hata}} <button class="b bs bsm" type="button" onClick="{{tekrar}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Yeniden dene</button></section></sc-if>
+<sc-if value="{{hata}}"><section class="card" role="alert" style="color: #b10e1c; font-size: 14px">Karne açılamadı: {{hata}} <button class="b bs bsm" type="button" onClick="{{tekrar}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Yeniden dene</button></section></sc-if>
 <sc-if value="{{var}}"><div style="background: #fff; border: 1px solid #dfe5ec; border-radius: 12px; overflow: visible">
-<div style="background: #315f97; color: #fff; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px 12px 0 0; position: relative">
+<div style="background: #0f6cbd; color: #fff; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px 12px 0 0; position: relative">
 <div><a class="wb" href="PersonelListesi.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Geri Dön</a></div>
 <h2 style="margin: 0; font-size: 18px; font-weight: 600; text-align: center">Çalışan Karnesi</h2>
 <div data-kkmenu="1" style="display: flex; justify-content: flex-end; position: relative"><div class="spl ak"><a href="{{kartHref}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 17c.5-2 2-3 3.5-3s3 1 3.5 3M15 9h3M15 13h3"/></svg>Kartı aç</a><button type="button" aria-label="Diğer işlemler" title="Diğer işlemler" aria-haspopup="menu" aria-expanded="{{menuOpen}}" onClick="{{toggleMenu}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -252,7 +252,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px 24px">
 <div><div class="lbl2">Amiri</div><sc-if value="{{bag.hasAmir}}"><div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><span class="{{bag.amir.avc}}" style="{{bag.amir.avs}}" aria-hidden="true">{{bag.amir.ini}}</span><span style="line-height: 1.3; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600"><a class="kl" href="{{bag.amir.href}}">{{bag.amir.name}}</a></span><span style="display: block; font-size: 12.5px; color: #243348">{{bag.amir.unvan}}</span></span></div></sc-if>
 <sc-if value="{{bag.noAmir}}"><div class="gv">Tanımlı amir yok</div></sc-if>
-<sc-if value="{{bag.manual}}"><div style="margin-top: 6px; background: #fcefd8; border: 1px solid #efcf95; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #5c3200"><b>Elle atanmış doğrudan amir</b> · {{bag.manualTxt}}<div style="margin-top: 2px">Gerekçe: {{bag.manualGer}}</div><sc-if value="{{bag.silIlk}}"><button class="b bd bsm" type="button" onClick="{{bag.silAc}}" style="margin-top: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Elle atamayı kaldır</button></sc-if><sc-if value="{{bag.silSor}}"><div role="alertdialog" aria-label="Elle atamayı kaldır" style="margin-top: 6px"><div>Elle atama kaldırılsın mı? Amir birim ağacından hesaplanır.</div><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><button class="b bs bsm" type="button" onClick="{{bag.silVaz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bd bsm" type="button" onClick="{{bag.sil}}" disabled="{{mesgul}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Evet, kaldır</button></div></div></sc-if><sc-if value="{{bag.silHata}}"><div class="err" role="alert">{{bag.silHata}}</div></sc-if></div></sc-if>
+<sc-if value="{{bag.manual}}"><div style="margin-top: 6px; background: #ffedcc; border: 1px solid #f7b955; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: #5c3200"><b>Elle atanmış doğrudan amir</b> · {{bag.manualTxt}}<div style="margin-top: 2px">Gerekçe: {{bag.manualGer}}</div><sc-if value="{{bag.silIlk}}"><button class="b bd bsm" type="button" onClick="{{bag.silAc}}" style="margin-top: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Elle atamayı kaldır</button></sc-if><sc-if value="{{bag.silSor}}"><div role="alertdialog" aria-label="Elle atamayı kaldır" style="margin-top: 6px"><div>Elle atama kaldırılsın mı? Amir birim ağacından hesaplanır.</div><div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px"><button class="b bs bsm" type="button" onClick="{{bag.silVaz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bd bsm" type="button" onClick="{{bag.sil}}" disabled="{{mesgul}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Evet, kaldır</button></div></div></sc-if><sc-if value="{{bag.silHata}}"><div class="err" role="alert">{{bag.silHata}}</div></sc-if></div></sc-if>
 <sc-if value="{{bag.auto}}"><div class="note" style="margin-top: 4px">Birim ağacından hesaplandı.</div></sc-if></div>
 <div><div class="lbl2">Mesleki amiri</div><sc-if value="{{bag.hasMes}}"><div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><span class="{{bag.mes.avc}}" style="{{bag.mes.avs}}" aria-hidden="true">{{bag.mes.ini}}</span><span style="line-height: 1.3; min-width: 0"><span style="display: block; font-size: 14px; font-weight: 600"><a class="kl" href="{{bag.mes.href}}">{{bag.mes.name}}</a></span><span style="display: block; font-size: 12.5px; color: #243348">{{bag.mes.unvan}}</span></span></div><div class="note" style="margin-top: 4px">Genel Merkez'deki ilgili müdürlük başı.</div></sc-if><sc-if value="{{bag.noMes}}"><div class="gv">Yok</div><div class="note">Birimin fonksiyonel bağı tanımlı değil.</div></sc-if></div>
 <div><div class="lbl2">Amir zinciri</div><div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px"><sc-for list="{{bag.zincir}}" as="z"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="color: #6b7c93; display: inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><b><a class="kl" href="{{z.href}}">{{z.name}}</a></b><span class="mut">{{z.unvan}}</span></div></sc-for><sc-if value="{{bag.noZincir}}"><span class="gv">Zincir yok</span></sc-if></div></div>
@@ -305,11 +305,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <ul class="tl"><sc-for list="{{dis}}" as="k"><li><div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px"><div style="font-weight: 600; font-size: 14.5px">{{k.unvan}}</div><sc-if value="{{edit}}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-if value="{{k.ilk}}"><button class="b bs bsm" type="button" onClick="{{k.duzen}}" aria-label="{{k.dAria}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{k.remove}}" aria-label="{{k.aria}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Sil</button></sc-if><sc-if value="{{k.sor}}"><span style="align-self: center; font-size: 13px">Satır silinsin mi?</span><button class="b bs bsm" type="button" onClick="{{k.vaz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bd bsm" type="button" onClick="{{k.sil}}" disabled="{{mesgul}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Evet, sil</button></sc-if></div></sc-if></div><div style="font-size: 13px; color: #44546a">{{k.firma}} · {{k.sektor}}</div><div style="font-size: 12.5px; margin-top: 2px">{{k.tarih}} · <b>{{k.sure}}</b></div></li></sc-for></ul>
 <sc-if value="{{edit}}"><form style="margin-top: 16px; background: #f8fafc; border: 1px solid #cbd4de; border-radius: 10px; padding: 14px" onSubmit="{{noSubmit}}"><div style="font-weight: 600; font-size: 14px; margin-bottom: 10px">{{fmBaslik}}</div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px">
-<div><label class="lbl" for="d-unvan">Unvan <span style="color:#a12a2a">*</span></label><input id="d-unvan" class="inp" type="text" value="{{fm.unvan}}" onInput="{{setUnvan}}"></div>
-<div><label class="lbl" for="d-firma">Firma adı <span style="color:#a12a2a">*</span></label><input id="d-firma" class="inp" type="text" value="{{fm.firma}}" onInput="{{setFirma}}"></div>
+<div><label class="lbl" for="d-unvan">Unvan <span style="color:#b10e1c">*</span></label><input id="d-unvan" class="inp" type="text" value="{{fm.unvan}}" onInput="{{setUnvan}}"></div>
+<div><label class="lbl" for="d-firma">Firma adı <span style="color:#b10e1c">*</span></label><input id="d-firma" class="inp" type="text" value="{{fm.firma}}" onInput="{{setFirma}}"></div>
 <div><label class="lbl" for="d-sektor">Sektör</label><input id="d-sektor" class="inp" type="text" value="{{fm.sektor}}" onInput="{{setSektor}}"></div>
-<div><label class="lbl" for="d-bas">Başlangıç <span style="color:#a12a2a">*</span></label><input id="d-bas" class="inp" type="date" max="{{bugun}}" value="{{fm.bas}}" onInput="{{setBas}}"></div>
-<div><label class="lbl" for="d-bit">Bitiş <span style="color:#a12a2a">*</span></label><input id="d-bit" class="inp" type="date" max="{{bugun}}" value="{{fm.bit}}" onInput="{{setBit}}"></div></div>
+<div><label class="lbl" for="d-bas">Başlangıç <span style="color:#b10e1c">*</span></label><input id="d-bas" class="inp" type="date" max="{{bugun}}" value="{{fm.bas}}" onInput="{{setBas}}"></div>
+<div><label class="lbl" for="d-bit">Bitiş <span style="color:#b10e1c">*</span></label><input id="d-bit" class="inp" type="date" max="{{bugun}}" value="{{fm.bit}}" onInput="{{setBit}}"></div></div>
 <sc-if value="{{formErr}}"><div class="err" role="alert">{{formErr}}</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="button" onClick="{{addRow}}" disabled="{{mesgul}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{fmDugme}}</button><button class="b bs" type="button" onClick="{{cancelForm}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button></div></form></sc-if>
 </section>
@@ -322,10 +322,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{am.open}}"><div class="ov2" role="dialog" aria-modal="true" aria-label="Doğrudan amir ata"><div class="mdl" style="max-width: 560px">
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px"><h2 class="h2" style="font-size: 19px">Doğrudan amir ata</h2></div>
 <p class="note" style="margin: 0 0 12px">{{am.who}} için birim ağacındaki amir yerine elle doğrudan amir atanır. Başlangıç tarihi ve gerekçe zorunludur; işlem denetim kaydına işlenir.</p>
-<div style="position: relative"><label class="lbl" for="am-q">Doğrudan amir <span style="color:#a12a2a">*</span></label><input id="am-q" class="inp" type="text" autocomplete="off" placeholder="Ad yazın" value="{{am.q}}" onInput="{{am.setQ}}">
+<div style="position: relative"><label class="lbl" for="am-q">Doğrudan amir <span style="color:#b10e1c">*</span></label><input id="am-q" class="inp" type="text" autocomplete="off" placeholder="Ad yazın" value="{{am.q}}" onInput="{{am.setQ}}">
 <sc-if value="{{am.sugOpen}}"><div style="margin-top: 4px; border: 1px solid #b8c4d2; border-radius: 8px; max-height: 190px; overflow-y: auto"><sc-for list="{{am.sug}}" as="s"><button class="row" type="button" onClick="{{s.pick}}" style="width: 100%"><span class="{{s.avc}}" style="{{s.avs}}" aria-hidden="true">{{s.ini}}</span><span style="flex: 1; min-width: 0; text-align: left"><b style="font-size: 13.5px">{{s.name}}</b> <span class="mut">· {{s.unvan}}</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></button></sc-for></div></sc-if><sc-if value="{{am.yok}}"><div class="note" style="margin-top: 4px">Eşleşen personel yok. Kişinin kendisi ve ekibindekiler amir seçilemez.</div></sc-if></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px"><div><label class="lbl" for="am-bas">Başlangıç tarihi <span style="color:#a12a2a">*</span></label><input id="am-bas" class="inp" type="date" value="{{am.bas}}" onInput="{{am.setBas}}"></div></div>
-<div style="margin-top: 12px"><label class="lbl" for="am-ger">Gerekçe <span style="color:#a12a2a">*</span></label><textarea id="am-ger" class="inp" rows="3" style="min-height: 70px; padding: 8px 12px; resize: vertical" value="{{am.ger}}" onInput="{{am.setGer}}" placeholder="Örn. proje süresince doğrudan bağlılık"></textarea></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px"><div><label class="lbl" for="am-bas">Başlangıç tarihi <span style="color:#b10e1c">*</span></label><input id="am-bas" class="inp" type="date" value="{{am.bas}}" onInput="{{am.setBas}}"></div></div>
+<div style="margin-top: 12px"><label class="lbl" for="am-ger">Gerekçe <span style="color:#b10e1c">*</span></label><textarea id="am-ger" class="inp" rows="3" style="min-height: 70px; padding: 8px 12px; resize: vertical" value="{{am.ger}}" onInput="{{am.setGer}}" placeholder="Örn. proje süresince doğrudan bağlılık"></textarea></div>
 <sc-if value="{{am.err}}"><div class="err" role="alert">{{am.err}}</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px"><button class="b bs" type="button" onClick="{{am.close}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{am.save}}" disabled="{{mesgul}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Kaydet</button></div>
 </div></div></sc-if>
@@ -335,12 +335,12 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
 <div style="flex: 0 0 240px">
 <div style="position: relative; width: 240px; height: 288px; border-radius: 6px; overflow: hidden; background: #dbe4ef; border: 1px solid #9aa6b6"><sc-if value="{{pm.bos}}"><div style="position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 12.5px; color: #34475d">Dosya seçilmedi</div></sc-if><sc-if value="{{pm.dosya}}"><img src="{{pm.url}}" alt="Seçilen fotoğraf" style="width:240px;height:288px;display:block"></sc-if>
-<svg width="240" height="288" viewBox="0 0 240 288" style="position: absolute; left: 0; top: 0" aria-hidden="true"><rect x="1.5" y="1.5" width="237" height="285" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 5"/><rect x="1.5" y="1.5" width="237" height="285" fill="none" stroke="#315f97" stroke-width="1.5" stroke-dasharray="8 5" stroke-dashoffset="6.500"/><ellipse cx="120" cy="124" rx="62" ry="82" fill="none" stroke="#fff" stroke-width="2.500"/><ellipse cx="120" cy="124" rx="62" ry="82" fill="none" stroke="#315f97" stroke-width="1.200"/><line x1="14" y1="108" x2="226" y2="108" stroke="#fff" stroke-width="2.500"/><line x1="14" y1="108" x2="226" y2="108" stroke="#c0392b" stroke-width="1.200"/><line x1="120" y1="18" x2="120" y2="270" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/></svg></div>
+<svg width="240" height="288" viewBox="0 0 240 288" style="position: absolute; left: 0; top: 0" aria-hidden="true"><rect x="1.5" y="1.5" width="237" height="285" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 5"/><rect x="1.5" y="1.5" width="237" height="285" fill="none" stroke="#0f6cbd" stroke-width="1.5" stroke-dasharray="8 5" stroke-dashoffset="6.500"/><ellipse cx="120" cy="124" rx="62" ry="82" fill="none" stroke="#fff" stroke-width="2.500"/><ellipse cx="120" cy="124" rx="62" ry="82" fill="none" stroke="#0f6cbd" stroke-width="1.200"/><line x1="14" y1="108" x2="226" y2="108" stroke="#fff" stroke-width="2.500"/><line x1="14" y1="108" x2="226" y2="108" stroke="#c0392b" stroke-width="1.200"/><line x1="120" y1="18" x2="120" y2="270" stroke="#fff" stroke-width="1" stroke-dasharray="3 4" opacity=".8"/></svg></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center"><button class="b bs bsm" type="button" onClick="{{pm.zoomOut}}" aria-label="Uzaklaştır"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>Uzaklaştır</button><button class="b bs bsm" type="button" onClick="{{pm.zoomIn}}" aria-label="Yakınlaştır"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yakınlaştır</button></div>
 <div class="note" style="margin-top: 6px">Kırmızı çizgi: göz hizası · Mavi oval: baş ve yüz alanı · Çerçeve: 50×60 mm (5:6)</div>
 </div>
 <div style="flex: 1 1 260px; min-width: 0">
-<div style="font-weight: 600; font-size: 14px; margin-bottom: 6px">Fotoğraf dosyası</div><div style="border: 1px dashed #7a9ac2; border-radius: 10px; background: #f4f8fd; padding: 12px 14px; margin-bottom: 12px"><input id="kk-foto" type="file" accept="image/*" onChange="{{pm.sec}}" aria-label="Fotoğraf dosyası seç" class="inp"><div class="note" style="margin-top: 6px">JPG veya PNG, en çok 15 MB. En az 600×720 piksel. Kaydet'e basınca kırpılmış fotoğraf sunucuya yazılır.</div><sc-if value="{{pm.hata}}"><div class="err" role="alert">{{pm.hata}}</div></sc-if><sc-if value="{{pm.dosya}}"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px"><label class="lbl">Sağa / sola<input type="range" min="0" max="100" value="{{pm.x}}" onInput="{{pm.setX}}" style="width: 100%; accent-color: #315f97"></label><label class="lbl">Yukarı / aşağı<input type="range" min="0" max="100" value="{{pm.y}}" onInput="{{pm.setY}}" style="width: 100%; accent-color: #315f97"></label></div><div class="note">{{pm.bilgi}}</div></sc-if></div>
+<div style="font-weight: 600; font-size: 14px; margin-bottom: 6px">Fotoğraf dosyası</div><div style="border: 1px dashed #479ef5; border-radius: 10px; background: #f4f8fd; padding: 12px 14px; margin-bottom: 12px"><input id="kk-foto" type="file" accept="image/*" onChange="{{pm.sec}}" aria-label="Fotoğraf dosyası seç" class="inp"><div class="note" style="margin-top: 6px">JPG veya PNG, en çok 15 MB. En az 600×720 piksel. Kaydet'e basınca kırpılmış fotoğraf sunucuya yazılır.</div><sc-if value="{{pm.hata}}"><div class="err" role="alert">{{pm.hata}}</div></sc-if><sc-if value="{{pm.dosya}}"><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px"><label class="lbl">Sağa / sola<input type="range" min="0" max="100" value="{{pm.x}}" onInput="{{pm.setX}}" style="width: 100%; accent-color: #0f6cbd"></label><label class="lbl">Yukarı / aşağı<input type="range" min="0" max="100" value="{{pm.y}}" onInput="{{pm.setY}}" style="width: 100%; accent-color: #0f6cbd"></label></div><div class="note">{{pm.bilgi}}</div></sc-if></div>
 <div style="font-weight: 600; font-size: 14px; margin: 14px 0 6px">Fotoğraf kuralları</div>
 <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #243348"><li>Açık ve düz renkli zemin; gölge ve desen yok.</li><li>Son 6 ay içinde çekilmiş güncel fotoğraf.</li><li>Gözler açık, doğrudan kameraya bakış; yüz ifadesi nötr.</li><li>Aksesuarsız: gözlük camı yansımasız, şapka, maske ve filtre yok.</li><li>Baş, çerçeve yüksekliğinin yaklaşık %70-80'ini kaplar; göz çizgisi üstten ortalama %40 hizasında.</li><li>Oran 50×60 mm (5:6); en az 600×720 piksel.</li></ul>
 </div></div>
@@ -351,7 +351,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p class="note" style="margin: 0 0 12px">{{mv.who}}. Kaydedince kariyer geçmişine ve kartın görev bilgisine yansır; birim değişirse elle atanmamış doğrudan amir birim ağacından yeniden hesaplanır. İşlem denetim kaydına işlenir.</p>
 <div class="lbl2">Hareket türü</div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px"><sc-for list="{{mv.turler}}" as="o"><button class="pk {{o.cls}}" type="button" aria-pressed="{{o.sel}}" onClick="{{o.pick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>{{o.label}}</button></sc-for></div>
-<div style="max-width: 260px; margin-bottom: 12px"><label class="lbl" for="mv-tarih">Geçerlilik tarihi <span style="color:#a12a2a">*</span></label><input id="mv-tarih" class="inp" type="date" min="{{mv.minT}}" max="{{mv.maxT}}" value="{{mv.tarih}}" onInput="{{mv.setTarih}}"></div>
+<div style="max-width: 260px; margin-bottom: 12px"><label class="lbl" for="mv-tarih">Geçerlilik tarihi <span style="color:#b10e1c">*</span></label><input id="mv-tarih" class="inp" type="date" min="{{mv.minT}}" max="{{mv.maxT}}" value="{{mv.tarih}}" onInput="{{mv.setTarih}}"></div>
 <div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th style="width: 90px">Alan</th><th>Eski</th><th>Yeni</th></tr></thead><tbody>
 <tr><td><b>Unvan</b></td><td>{{mv.eskiUnvan}}</td><td><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{mv.unvanlar}}" as="u"><div style="display: flex; gap: 6px; align-items: center"><select class="inp" aria-label="{{u.ad}}" onChange="{{u.set}}"><sc-for list="{{u.opts}}" as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select><sc-if value="{{u.cok}}"><button class="b bs bsm" type="button" onClick="{{u.kaldir}}" aria-label="{{u.sil}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kaldır</button></sc-if></div></sc-for><div><button class="b bs bsm" type="button" onClick="{{mv.unvanEkle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Unvan ekle</button></div></div></td></tr>
 <tr><td><b>Birim</b></td><td>{{mv.eskiBirim}}</td><td><select class="inp" aria-label="Yeni birim" disabled="{{mv.birimDis}}" onChange="{{mv.setBirim}}"><sc-for list="{{mv.birimOpts}}" as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></td></tr>
@@ -359,7 +359,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <tr><td><b>Kadro</b></td><td>—</td><td>{{kayitsiz}}</td></tr>
 </tbody></table></div>
 <div class="note" style="margin-top: 4px">Birim ve unvan listesi Organizasyon Tanımları ile aynı kayıttır; şehir birimden gelir. Unvan değişikliğinde birim kilitlidir.</div>
-<div style="margin-top: 12px"><label class="lbl" for="mv-ger">Gerekçe <span style="color:#a12a2a">*</span></label><textarea id="mv-ger" class="inp" rows="2" style="min-height: 60px; padding: 8px 12px; resize: vertical" value="{{mv.ger}}" onInput="{{mv.setGer}}" placeholder="Hareketin gerekçesini yazın"></textarea></div>
+<div style="margin-top: 12px"><label class="lbl" for="mv-ger">Gerekçe <span style="color:#b10e1c">*</span></label><textarea id="mv-ger" class="inp" rows="2" style="min-height: 60px; padding: 8px 12px; resize: vertical" value="{{mv.ger}}" onInput="{{mv.setGer}}" placeholder="Hareketin gerekçesini yazın"></textarea></div>
 <div style="margin-top: 12px; max-width: 360px"><label class="lbl" for="mv-belge">Onay belgesi / karar no</label><input id="mv-belge" class="inp" type="text" value="{{mv.belge}}" onInput="{{mv.setBelge}}" placeholder="Örn. karar numarası"></div>
 <div class="note" style="margin-top: 8px">Onaya gönderme ve ileri tarihli hareket: {{kayitsiz}}.</div>
 <sc-if value="{{mv.err}}"><div class="err" role="alert" style="margin-top: 10px">{{mv.err}}</div></sc-if>
@@ -465,13 +465,13 @@ const karneCiz = (v, im) => {
   const W = 1240, Hh = 1754, K = 84, SAG = W - K, sy = []; let c, g, y;
   const F = (b, s) => { g.font = (b ? '600 ' : '400 ') + s + 'px "Segoe UI", Arial, sans-serif'; }, yaz = (t, x, yy, b, s, r) => { F(b, s); g.fillStyle = r || '#243348'; g.fillText(t, x, yy); };
   const sar = (t, w) => { const o = []; let l = ''; String(t).split(/\s+/).forEach((k) => { const d = l ? l + ' ' + k : k; if (g.measureText(d).width > w && l) { o.push(l); l = k; } else l = d; }); o.push(l); return o; };
-  const yeni = () => { c = document.createElement('canvas'); c.width = W; c.height = Hh; g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#315f97'; g.fillRect(0, 0, W, 96); yaz('Çalışan Karnesi', K, 60, 1, 34, '#fff'); F(0, 20); g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText('AIDEXA CORE', SAG, 58); g.textAlign = 'left'; sy.push(c); y = 150; };
+  const yeni = () => { c = document.createElement('canvas'); c.width = W; c.height = Hh; g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#0f6cbd'; g.fillRect(0, 0, W, 96); yaz('Çalışan Karnesi', K, 60, 1, 34, '#fff'); F(0, 20); g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText('AIDEXA CORE', SAG, 58); g.textAlign = 'left'; sy.push(c); y = 150; };
   const yerAc = (h) => { if (y + h > Hh - 110) yeni(); };
-  const baslik = (t) => { yerAc(190); y += 22; yaz(t, K, y + 22, 1, 25, '#1d3f6a'); g.fillStyle = '#315f97'; g.fillRect(K, y + 34, SAG - K, 2); y += 58; };
+  const baslik = (t) => { yerAc(190); y += 22; yaz(t, K, y + 22, 1, 25, '#1d3f6a'); g.fillStyle = '#0f6cbd'; g.fillRect(K, y + 34, SAG - K, 2); y += 58; };
   const izgara = (l, sut) => { const w = (SAG - K) / sut; for (let i = 0; i < l.length; i += sut) { const s = l.slice(i, i + sut); F(0, 21); const st = s.map((r) => sar(r[1], w - 24)), h = 28 + Math.max(...st.map((a) => a.length)) * 28 + 14; yerAc(h); s.forEach((r, k) => { yaz(r[0], K + k * w, y + 18, 0, 17, '#44546a'); st[k].forEach((t, m) => yaz(t, K + k * w, y + 46 + m * 28, 0, 21)); }); y += h; } };
   const tablo = (bs, l, gen) => { const T = SAG - K, xs = []; let a = K; gen.forEach((q) => { xs.push(a); a += q * T; }); const bas = () => { g.fillStyle = '#eef3f9'; g.fillRect(K, y, T, 38); bs.forEach((t, i) => yaz(t, xs[i] + 10, y + 26, 1, 18, '#44546a')); y += 38; }; yerAc(90); bas(); l.forEach((r) => { F(0, 19); const s = r.map((t, i) => sar(t, gen[i] * T - 20)), h = Math.max(...s.map((q) => q.length)) * 25 + 16; if (y + h > Hh - 110) { yeni(); bas(); } s.forEach((q, i) => q.forEach((t, m) => yaz(t, xs[i] + 10, y + 26 + m * 25, 0, 19))); y += h; g.fillStyle = '#dfe5ec'; g.fillRect(K, y - 1, T, 1); }); y += 14; };
   yeni();
-  const fx = K, fw = 180, fh = 216; if (im) g.drawImage(im, fx, y, fw, fh); else { g.fillStyle = '#dbe8f7'; g.fillRect(fx, y, fw, fh); g.textAlign = 'center'; yaz(v.ini, fx + fw / 2, y + 128, 1, 56, '#1d4f7a'); g.textAlign = 'left'; }
+  const fx = K, fw = 180, fh = 216; if (im) g.drawImage(im, fx, y, fw, fh); else { g.fillStyle = '#dbe8f7'; g.fillRect(fx, y, fw, fh); g.textAlign = 'center'; yaz(v.ini, fx + fw / 2, y + 128, 1, 56, '#0f548c'); g.textAlign = 'left'; }
   yaz(v.ad, K + 214, y + 40, 1, 38); yaz(v.unvan, K + 214, y + 80, 0, 24, '#44546a'); const oy = y; y += 104; v.ust.forEach((r, i) => { const x = K + 214 + (i % 2) * 420, yy = y + Math.floor(i / 2) * 58; yaz(r[0], x, yy + 14, 0, 17, '#44546a'); yaz(r[1], x, yy + 40, 0, 21); }); y = oy + fh + 16 + (v.ust.length > 4 ? 6 : 0);
   v.bolum.forEach((b) => { baslik(b.t); if (b.g) izgara(b.g, b.s || 3); if (b.l) { if (b.l.length) tablo(b.b, b.l, b.w); else { yaz(b.bos, K, y + 18, 0, 20, '#44546a'); y += 40; } } if (b.n) { F(0, 18); sar(b.n, SAG - K).forEach((t) => { yerAc(28); yaz(t, K, y + 16, 0, 18, '#44546a'); y += 26; }); } });
   sy.forEach((q, i) => { g = q.getContext('2d'); g.fillStyle = '#dfe5ec'; g.fillRect(K, Hh - 82, SAG - K, 2); yaz('Hazırlayan: ' + G.ben().ad + ' · ' + tar(bugun()) + ' · TC kimlik, IBAN, ücret ve sağlık bilgisi içermez.', K, Hh - 48, 0, 17, '#44546a'); g.textAlign = 'right'; yaz('Sayfa ' + (i + 1) + ' / ' + sy.length, SAG, Hh - 48, 0, 17, '#44546a'); g.textAlign = 'left'; });

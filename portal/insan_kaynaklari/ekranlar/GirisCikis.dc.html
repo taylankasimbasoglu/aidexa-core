@@ -11,26 +11,26 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#315f97}a:hover{color:#24497a}
+a{color:#0f6cbd}a:hover{color:#0f548c}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px}
 .h2{margin:0;font-size:17px;font-weight:600;color:#243348}
 .mut{color:#44546a}
 .sm12{font-size:12px}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;font-weight:500;line-height:1.2;transition:background .12s,box-shadow .12s,transform .06s}
-.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.bp{background:#315f97;color:#fff;border:1px solid #315f97}
-.bp:hover{background:#2a5283;border-color:#2a5283;box-shadow:0 2px 8px rgba(36,73,122,.35)}
-.bp:active{background:#24497a;transform:translateY(1px);box-shadow:none}
+.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{background:#0f6cbd;color:#fff;border:1px solid #0f6cbd}
+.bp:hover{background:#115ea3;border-color:#115ea3;box-shadow:0 2px 8px rgba(15,84,140,.35)}
+.bp:active{background:#0f548c;transform:translateY(1px);box-shadow:none}
 .bs{background:#fff;color:#243348;border:1px solid #b8c4d2}
-.bs svg{color:#315f97}
-.bs:hover{background:#f0f5fc;border-color:#7a9ac2}
-.bs:active{background:#e1eaf6;transform:translateY(1px)}
-.bd{background:#fff;color:#a12a2a;border:1px solid #c9605f}
-.bd:hover{background:#fbe4e4;border-color:#a12a2a}
-.bd:active{background:#f5cfcf;transform:translateY(1px)}
-.br{background:#b3261e;color:#fff;border:1px solid #b3261e}
-.br:hover{background:#9c1f18;border-color:#9c1f18;box-shadow:0 2px 8px rgba(156,31,24,.35)}
-.br:active{background:#861811;transform:translateY(1px);box-shadow:none}
+.bs svg{color:#0f6cbd}
+.bs:hover{background:#ebf3fc;border-color:#479ef5}
+.bs:active{background:#dcecfb;transform:translateY(1px)}
+.bd{background:#fff;color:#b10e1c;border:1px solid #d13438}
+.bd:hover{background:#fde0e1;border-color:#b10e1c}
+.bd:active{background:#f1a0a4;transform:translateY(1px)}
+.br{background:#b10e1c;color:#fff;border:1px solid #b10e1c}
+.br:hover{background:#960b18;border-color:#960b18;box-shadow:0 2px 8px rgba(150,11,24,.35)}
+.br:active{background:#960b18;transform:translateY(1px);box-shadow:none}
 .bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
 .b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
@@ -39,48 +39,48 @@ a{color:#315f97}a:hover{color:#24497a}
 .nv.sel{background:#fff;color:#1b2d45;font-weight:600}
 .nv.sel:hover{background:#eef3f9}
 .inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.inp:hover{border-color:#315f97}
-.inp:focus{outline:3px solid #3c6da8;outline-offset:1px;border-color:#315f97}
+.inp:hover{border-color:#0f6cbd}
+.inp:focus{outline:3px solid #0f6cbd;outline-offset:1px;border-color:#0f6cbd}
 .lbl{display:block;font-size:12px;color:#44546a;margin-bottom:4px}
 .ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.g{background:#e3f4ea;color:#1f7a4d;border-color:#9fd5b5}
-.a{background:#fcefd8;color:#8a4b00;border-color:#efcf95}
-.r{background:#fbe4e4;color:#a12a2a;border-color:#f0b3b3}
-.i{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}
+.a{background:#ffedcc;color:#8a4500;border-color:#f7b955}
+.r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}
+.i{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .n{background:#eceff3;color:#34475d;border-color:#cbd4de}
 .av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .av.sm{width:26px;height:26px;font-size:10.5px}
 .av.lg{width:56px;height:56px;font-size:19px}
 .pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.pk:hover{background:#f0f5fc;border-color:#7a9ac2}
-.pk:active{background:#e1eaf6}
-.pk.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
+.pk:hover{background:#ebf3fc;border-color:#479ef5}
+.pk:active{background:#dcecfb}
+.pk.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
 .pk .n2{font-size:11.5px;color:#44546a;font-weight:500}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#44546a;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
-.tab:hover{color:#1d3f6b;background:#f0f5fc}
-.tab:active{background:#e1eaf6}
-.tab.on{color:#1d3f6b;border-bottom-color:#315f97;font-weight:600}
+.tab:hover{color:#0f548c;background:#ebf3fc}
+.tab:active{background:#dcecfb}
+.tab.on{color:#0f548c;border-bottom-color:#0f6cbd;font-weight:600}
 .note{font-size:12.5px;color:#44546a;line-height:1.5}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .bar{height:8px;border-radius:999px;background:#e4eaf1;overflow:hidden}
-.bar>i{display:block;height:100%;background:#315f97;border-radius:999px}
+.bar>i{display:block;height:100%;background:#0f6cbd;border-radius:999px}
 .ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
 .mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
-.err{color:#a12a2a;font-size:12.5px;margin-top:4px}
-.ok{background:#e3f4ea;border:1px solid #9fd5b5;color:#14633a;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.err{color:#b10e1c;font-size:12.5px;margin-top:4px}
+.ok{background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 .row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;color:#243348}
-.row:hover{background:#f0f5fc;border-color:#b5c9e3}
-.row:active{background:#e1eaf6}
-.row.sel{background:#e3ecf7;border-color:#315f97}
+.row:hover{background:#ebf3fc;border-color:#b4d6fa}
+.row:active{background:#dcecfb}
+.row.sel{background:#dcecfb;border-color:#0f6cbd}
 .fld{min-width:0}
 .fld .v{font-size:14.5px;line-height:1.45;word-break:break-word}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px 24px}
 .xb{all:unset;cursor:pointer;display:inline-flex;align-items:center;border-radius:50%;padding:1px}
-.xb:hover{background:#c9d9ec}.xb:active{background:#b5c9e3}.xb:focus-visible{outline:3px solid #3c6da8}
+.xb:hover{background:#cfe4fa}.xb:active{background:#b4d6fa}.xb:focus-visible{outline:3px solid #0f6cbd}
 .mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
 .mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
 .mi.sel{background:#fff;color:#1b2d45}
@@ -88,63 +88,63 @@ a{color:#315f97}a:hover{color:#24497a}
 .avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
 .ov2{font-family:'Segoe UI', Arial, sans-serif;color:#243348;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
 .fb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif;min-height:36px}
-.fb:hover{background:#f0f5fc;border-color:#7a9ac2}.fb:active{background:#e1eaf6}.fb:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.fb.open{border-color:#315f97;box-shadow:0 0 0 2px #c9d9ec}
-.fb.on{background:#315f97;border-color:#315f97;color:#fff}.fb.on:hover{background:#2a5283}.fb.on:active{background:#24497a}
+.fb:hover{background:#ebf3fc;border-color:#479ef5}.fb:active{background:#dcecfb}.fb:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.fb.open{border-color:#0f6cbd;box-shadow:0 0 0 2px #cfe4fa}
+.fb.on{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.fb.on:hover{background:#115ea3}.fb.on:active{background:#0f548c}
 .fb.on b{color:#fff}
 .dp{position:absolute;left:0;top:calc(100% + 6px);width:290px;background:#fff;border:1px solid #9aa6b6;border-radius:10px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:10px;z-index:40}
 .op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:6px;font-size:13.5px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.op:hover{background:#f0f5fc}.op:active{background:#e1eaf6}.op:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}
-.op.on{background:#e3ecf7;font-weight:600;color:#1d3f6b}
+.op:hover{background:#ebf3fc}.op:active{background:#dcecfb}.op:focus-visible{outline:3px solid #0f6cbd;outline-offset:-2px}
+.op.on{background:#dcecfb;font-weight:600;color:#0f548c}
 .op .ck{width:16px;height:16px;border:1px solid #9aa6b6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;flex:none;color:#fff}
-.op.on .ck{background:#315f97;border-color:#315f97}
+.op.on .ck{background:#0f6cbd;border-color:#0f6cbd}
 .op .cn{margin-left:auto;font-size:12px;color:#44546a;font-weight:500}
 .ub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;font-size:13px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.ub:hover{background:#f0f5fc;border-color:#7a9ac2}.ub:active{background:#e1eaf6}.ub:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.ub svg{color:#315f97;flex:none}.ub .t{flex:1;min-width:0;text-align:left;line-height:1.2}.ub .c{font-size:12px;font-weight:600;color:#44546a;min-width:18px;text-align:right}
-.ub.on{background:#e3ecf7;border-color:#315f97;border-width:2px;font-weight:600;color:#1d3f6b;padding:0 9px}.ub.on .c{color:#1d3f6b}
+.ub:hover{background:#ebf3fc;border-color:#479ef5}.ub:active{background:#dcecfb}.ub:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.ub svg{color:#0f6cbd;flex:none}.ub .t{flex:1;min-width:0;text-align:left;line-height:1.2}.ub .c{font-size:12px;font-weight:600;color:#44546a;min-width:18px;text-align:right}
+.ub.on{background:#dcecfb;border-color:#0f6cbd;border-width:2px;font-weight:600;color:#0f548c;padding:0 9px}.ub.on .c{color:#0f548c}
 .ub.zero{opacity:.55}
 .sg2{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.sg2:hover{background:#f0f5fc;border-color:#7a9ac2}.sg2:active{background:#e1eaf6}.sg2:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.sg2.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
-.gt{font-size:12px;font-weight:600;color:#1d3f6b;padding:0 2px 6px;border-bottom:2px solid #c9d9ec;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
+.sg2:hover{background:#ebf3fc;border-color:#479ef5}.sg2:active{background:#dcecfb}.sg2:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.sg2.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
+.gt{font-size:12px;font-weight:600;color:#0f548c;padding:0 2px 6px;border-bottom:2px solid #cfe4fa;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
 
 .kp{flex:1 1 170px;min-width:150px}.kp .v{font-size:24px;font-weight:600;line-height:1.2;margin-top:2px}.kp .l{font-size:12.5px;color:#44546a}
 .sel2{min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.sel2:hover{border-color:#315f97}.sel2:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.sel2:hover{border-color:#0f6cbd}.sel2:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 .tw{overflow-x:auto}
 .tw .tbl{min-width:640px}
-.ib2{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;color:#315f97}
-.ib2:hover{background:#f0f5fc;border-color:#7a9ac2}.ib2:active{background:#e1eaf6}.ib2:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.ib2{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;color:#0f6cbd}
+.ib2:hover{background:#ebf3fc;border-color:#479ef5}.ib2:active{background:#dcecfb}.ib2:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;border:1px solid #b8c4d2;background:#fff;color:#fff;box-sizing:border-box}
-.tg:hover{border-color:#315f97;background:#f0f5fc}.tg:active{background:#e1eaf6}.tg:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.tg.on{background:#315f97;border-color:#315f97}.tg.on:hover{background:#2a5283}
+.tg:hover{border-color:#0f6cbd;background:#ebf3fc}.tg:active{background:#dcecfb}.tg:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.tg.on{background:#0f6cbd;border-color:#0f6cbd}.tg.on:hover{background:#115ea3}
 .tg.off svg{opacity:0}
 .mut2{color:#44546a;font-size:12.5px}
 
 .src{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid}
-.s-PDKS{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}.s-Mobil{background:#ece9fb;color:#4a3d9a;border-color:#c9c1f0}.s-Elle{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.s-x{background:#eceff3;color:#34475d;border-color:#cbd4de}
+.s-PDKS{background:#dcecfb;color:#0f548c;border-color:#77b7f7}.s-Mobil{background:#ece9fb;color:#4a3d9a;border-color:#c9c1f0}.s-Elle{background:#ffedcc;color:#8a4500;border-color:#f7b955}.s-x{background:#eceff3;color:#34475d;border-color:#cbd4de}
 .wk{min-width:760px}.wk td,.wk th{text-align:center}.wk td:first-child,.wk th:first-child{text-align:left}
-.hb{height:6px;border-radius:999px;background:#e4eaf1;overflow:hidden;margin-top:4px}.hb>i{display:block;height:100%;background:#315f97}
+.hb{height:6px;border-radius:999px;background:#e4eaf1;overflow:hidden;margin-top:4px}.hb>i{display:block;height:100%;background:#0f6cbd}
 .fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ta{width:100%;min-height:76px;border:1px solid #9aa6b6;border-radius:8px;padding:8px 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;resize:vertical;box-sizing:border-box}
-.ta:hover{border-color:#315f97}.ta:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.ta:hover{border-color:#0f6cbd}.ta:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 @keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite;display:inline-flex}
-.dotf{width:26px;height:26px;border-radius:50%;background:#e3ecf7;border:2px solid #315f97;color:#1d3f6b;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.dotf{width:26px;height:26px;border-radius:50%;background:#dcecfb;border:2px solid #0f6cbd;color:#0f548c;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
 .mdl2{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:920px;padding:20px 24px}
 .mdl2.sm{max-width:480px}
 .pnl{border:1px solid #dfe5ec;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;line-height:1.5}
-.pnl b.t{display:block;font-size:12.5px;color:#1d3f6b;margin-bottom:4px}
+.pnl b.t{display:block;font-size:12.5px;color:#0f548c;margin-bottom:4px}
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:2px 0}.kv span:first-child{color:#44546a}
 .log td{font-size:13px}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -168,7 +168,7 @@ a{color:var(--ds-blue)}
 .sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
 .sh-user .av{--w:32px;width:32px;height:32px}
 .sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
-.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+.sh-user small.sh-acting{color:#8a4500;font-weight:600}
 main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
 @media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
@@ -179,11 +179,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#f0f5fc}.kkr:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}.kkr svg{color:#315f97}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#ebf3fc}.kkr:focus-visible{outline:3px solid #0f6cbd;outline-offset:-2px}.kkr svg{color:#0f6cbd}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
 </style>
 </helmet>
@@ -245,7 +245,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-for list="{{kpis}}" as="k" hint-placeholder-count="5"><div class="card kp"><div class="l">{{k.label}}</div><div class="v" style="color:{{k.col}}">{{k.val}}</div><div class="note">{{k.sub}}</div></div></sc-for>
 </div>
 
-<sc-if value="{{hasMissing}}" hint-placeholder-val="{{ true }}"><div role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fcefd8;border:1px solid #efcf95;color:#6e3b00;font-size:13.5px;display:flex;gap:10px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><span><b>Eksik çıkış uyarısı:</b> {{missText}} Düzeltilmezse puantajda eksik gün olarak görünür. Satırdaki Düzeltme talebi düğmesiyle formu açın.</span></div></sc-if>
+<sc-if value="{{hasMissing}}" hint-placeholder-val="{{ true }}"><div role="alert" style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#ffedcc;border:1px solid #f7b955;color:#6e3b00;font-size:13.5px;display:flex;gap:10px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><span><b>Eksik çıkış uyarısı:</b> {{missText}} Düzeltilmezse puantajda eksik gün olarak görünür. Satırdaki Düzeltme talebi düğmesiyle formu açın.</span></div></sc-if>
 
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
 <div style="flex:5 1 760px;min-width:0;display:flex;flex-direction:column;gap:16px">
@@ -254,7 +254,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div class="fl"><label class="fl" style="gap:6px"><span class="note">Lokasyon</span><select class="sel2" aria-label="Lokasyon filtresi" onChange="{{setLoc}}"><sc-for list="{{locs}}" as="l" hint-placeholder-count="9"><option value="{{l.v}}" selected="{{l.sel}}">{{l.ad}}</option></sc-for></select></label>
 <div class="fl" style="gap:6px" role="group" aria-label="Durum filtresi"><sc-for list="{{dfs}}" as="d" hint-placeholder-count="4"><button class="pk {{d.cls}}" type="button" aria-pressed="{{d.sel}}" onClick="{{d.pick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>{{d.label}} <span class="n2">{{d.n}}</span></button></sc-for></div></div></div>
 <div class="tw"><table class="tbl"><thead><tr><th>Personel</th><th>Lokasyon</th><th>Giriş</th><th>Çıkış</th><th>Kaynak</th><th>Durum</th><th></th></tr></thead><tbody>
-<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td class="sm12">{{r.p.yer}}</td><td><b>{{r.giris}}</b></td><td>{{r.cikis}}</td><td><span class="src {{r.scls}}">{{r.kaynak}}</span></td><td><span class="ch {{r.dcls}}">{{r.durum}}</span><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><div class="sm12" style="color:#8a4b00;margin-top:3px;display:flex;gap:4px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>{{r.dunTxt}}</div></sc-if></td><td><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.fix}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Düzeltme talebi</button></sc-if></td></tr></sc-for></tbody></table></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td class="sm12">{{r.p.yer}}</td><td><b>{{r.giris}}</b></td><td>{{r.cikis}}</td><td><span class="src {{r.scls}}">{{r.kaynak}}</span></td><td><span class="ch {{r.dcls}}">{{r.durum}}</span><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><div class="sm12" style="color:#8a4500;margin-top:3px;display:flex;gap:4px;align-items:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>{{r.dunTxt}}</div></sc-if></td><td><sc-if value="{{r.dunMissing}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.fix}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Düzeltme talebi</button></sc-if></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Bu filtreyle kayıt yok.</p></sc-if>
 <p class="note" style="margin:10px 0 0">{{listeNot}}</p>
 </section>
@@ -280,7 +280,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="font-size:13px;margin-top:6px"><b>{{o.tarih}}</b> · {{o.sure}} · {{o.neden}}</div>
 <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px"><span class="ch {{o.mcls}}">{{o.match}}</span><span class="note">{{o.pdks}}</span></div><div class="note" style="margin-top:4px">{{o.adim}} · talep eden: {{o.by}}</div>
 <sc-if value="{{o.act}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button class="b bp bsm" type="button" aria-disabled="{{o.block}}" onClick="{{o.approve}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{o.nextLabel}}</button><button class="b bd bsm" type="button" onClick="{{o.reject}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Reddet</button><sc-if value="{{o.mine}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{o.withdraw}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri çek</button></sc-if></div>
-<sc-if value="{{o.block}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:6px;color:#8a4b00">{{o.engel}}</div></sc-if></sc-if>
+<sc-if value="{{o.block}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:6px;color:#8a4500">{{o.engel}}</div></sc-if></sc-if>
 </div></sc-for></div>
 </section>
 
@@ -299,14 +299,14 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p class="note" style="margin:0 0 12px">Hatalı ya da eksik kayıt için talep açılır; birim yöneticisi ve İK onayından sonra kayıt düzeltilir. Puantaja aktarım: {{kayitsiz}}.</p>
 <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
 <div style="flex:2 1 460px;min-width:0">
-<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>{{err}}</div></sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fde0e1;color:#b10e1c;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>{{err}}</div></sc-if>
 <div class="grid2">
 <label class="fld"><span class="lbl">Personel</span><select class="sel2" style="width:100%" onChange="{{setWho}}"><sc-for list="{{fpeople}}" as="w" hint-placeholder-count="8"><option value="{{w.v}}" selected="{{w.fsel}}">{{w.ad}}</option></sc-for></select></label>
 <label class="fld"><span class="lbl">Tarih</span><input class="inp" type="date" value="{{f.tarih}}" onInput="{{setTarih}}"></label>
 <label class="fld"><span class="lbl">Düzeltme türü</span><select class="sel2" style="width:100%" onChange="{{setTur}}"><sc-for list="{{turler}}" as="t" hint-placeholder-count="5"><option value="{{t.v}}" selected="{{t.sel}}">{{t.ad}}</option></sc-for></select></label>
 <label class="fld"><span class="lbl">Doğru saat</span><input class="inp" type="time" value="{{f.saat}}" onInput="{{setSaat}}"></label>
 </div>
-<sc-if value="{{closedNote}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a;display:flex;gap:6px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Seçilen tarih önceki bir döneme ait. Onaydan sonra giriş-çıkış kaydı düzeltilir; Bordro ve Puantaj ekranında dönemin yeniden açılması: {{kayitsiz}}.</div></sc-if>
+<sc-if value="{{closedNote}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#dcecfb;color:#0f548c;display:flex;gap:6px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Seçilen tarih önceki bir döneme ait. Onaydan sonra giriş-çıkış kaydı düzeltilir; Bordro ve Puantaj ekranında dönemin yeniden açılması: {{kayitsiz}}.</div></sc-if>
 <label class="fld" style="display:block;margin-top:12px"><span class="lbl">Gerekçe</span><textarea class="ta" placeholder="Örn. Cihaz çıkış kaydını almadı, saat 18:05'te çıktım." value="{{f.neden}}" onInput="{{setNeden}}"></textarea></label>
 <div class="fl" style="margin-top:12px"><button class="b bs" type="button" disabled title="{{kayitsiz}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg>Kanıt ekle (isteğe bağlı) · {{kayitsiz}}</button>
 <div style="flex:1"></div><button class="b bs" type="button" onClick="{{reset}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{submit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg>Talebi gönder</button></div>
@@ -337,7 +337,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{showOt}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2" role="dialog" aria-modal="true" aria-labelledby="otT">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="otT" class="h2">Fazla mesai talebi</h2><div class="note" style="margin-top:2px">Mesai kuralı ve vardiya Takvim ve Mesai Tanımları ekranındaki tanımlardan gelir.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="fl" style="margin-bottom:10px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: personel (kendi talebi), Birim Yöneticisi</span><span class="ch i">Akış: Fazla mesai · birim amiri → İK</span></div>
-<sc-if value="{{oSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{oSum}}</span></div></sc-if>
+<sc-if value="{{oSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fde0e1;color:#b10e1c;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{oSum}}</span></div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
 <div style="flex:3 1 420px;min-width:0">
 <div class="grid2">
@@ -346,7 +346,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fld"><span class="lbl">Vardiya</span><select class="sel2" style="width:100%" onChange="{{oVd}}"><sc-for list="{{vdOpts}}" as="v" hint-placeholder-count="4"><option value="{{v.id}}" selected="{{v.osel}}">{{v.t}}</option></sc-for></select></label>
 <div class="fld"><span class="lbl">Süre</span><div class="fl" style="gap:6px"><select class="sel2" aria-label="Saat" onChange="{{oSaat}}"><sc-for list="{{saatOpts}}" as="h" hint-placeholder-count="9"><option value="{{h.v}}" selected="{{h.osel}}">{{h.v}} sa</option></sc-for></select><select class="sel2" aria-label="Dakika" onChange="{{oDk}}"><sc-for list="{{dkOpts}}" as="h" hint-placeholder-count="4"><option value="{{h.v}}" selected="{{h.osel}}">{{h.v}} dk</option></sc-for></select></div><sc-if value="{{oe.sure}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.sure}}</div></sc-if></div>
 </div>
-<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{otRule}}<br>{{otDef}}</span></div>
+<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#dcecfb;color:#0f548c"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{otRule}}<br>{{otDef}}</span></div>
 <label class="fld" style="display:block;margin-top:12px"><span class="lbl">Neden</span><textarea class="ta" placeholder="Örn. Yıl sonu bağış raporu teslimi" value="{{ofm.neden}}" onInput="{{oNeden}}"></textarea><sc-if value="{{oe.neden}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{oe.neden}}</div></sc-if></label>
 <div class="fl" style="margin-top:12px"><button class="b bs" type="button" disabled title="{{kayitsiz}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg>Görev emri / belge ekle (isteğe bağlı) · {{kayitsiz}}</button></div>
 </div>
@@ -361,7 +361,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{showEl}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2" role="dialog" aria-modal="true" aria-labelledby="elT">
 <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="elT" class="h2">Elle giriş-çıkış kaydı</h2><div class="note" style="margin-top:2px">PDKS ve mobil kaydın bulunmadığı ya da hatalı olduğu durumda kullanılır. Gerekçe zorunludur; kayıt denetim izine yazılır.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="fl" style="margin-bottom:10px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: Birim Yöneticisi, İK</span></div>
-<sc-if value="{{eSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{eSum}}</span></div></sc-if>
+<sc-if value="{{eSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fde0e1;color:#b10e1c;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{eSum}}</span></div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
 <div style="flex:3 1 420px;min-width:0">
 <div class="grid2">
@@ -371,9 +371,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fld"><span class="lbl">Çıkış saati</span><input class="inp" type="time" value="{{efm.cikis}}" onInput="{{eCikis}}"><sc-if value="{{ee.cikis}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.cikis}}</div></sc-if></label>
 <label class="fld"><span class="lbl">Vardiya</span><select class="sel2" style="width:100%" onChange="{{eVd}}"><sc-for list="{{vdOpts}}" as="v" hint-placeholder-count="4"><option value="{{v.id}}" selected="{{v.esel}}">{{v.t}}</option></sc-for></select></label>
 </div>
-<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#e3f0fb;color:#1d4f7a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{elRule}}<br>{{otDef}}</span></div>
+<div class="note" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#dcecfb;color:#0f548c"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span><b>Mesai kuralı:</b> {{elRule}}<br>{{otDef}}</span></div>
 <label class="fld" style="display:block;margin-top:12px"><span class="lbl">Gerekçe (zorunlu)</span><textarea class="ta" placeholder="Örn. Kapı cihazı okumadı; giriş yönetici tarafından doğrulandı." value="{{efm.neden}}" onInput="{{eNeden}}"></textarea><sc-if value="{{ee.neden}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.neden}}</div></sc-if></label>
-<sc-if value="{{elOw}}" hint-placeholder-val="{{ false }}"><label class="fld" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 12px;border-radius:8px;background:#fcefd8;color:#6e3b00"><input type="checkbox" checked="{{efm.ow}}" onChange="{{eOw}}" style="margin-top:3px;width:16px;height:16px;accent-color:#315f97"><span style="font-size:13px">{{elOwText}}</span></label><sc-if value="{{ee.ow}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.ow}}</div></sc-if></sc-if>
+<sc-if value="{{elOw}}" hint-placeholder-val="{{ false }}"><label class="fld" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 12px;border-radius:8px;background:#ffedcc;color:#6e3b00"><input type="checkbox" checked="{{efm.ow}}" onChange="{{eOw}}" style="margin-top:3px;width:16px;height:16px;accent-color:#0f6cbd"><span style="font-size:13px">{{elOwText}}</span></label><sc-if value="{{ee.ow}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ee.ow}}</div></sc-if></sc-if>
 <div class="fl" style="margin-top:12px"><button class="b bs" type="button" disabled title="{{kayitsiz}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V5M7 9l5-5 5 5M4 20h16"/></svg>Destekleyici belge ekle (isteğe bağlı) · {{kayitsiz}}</button></div>
 </div>
 <div style="flex:2 1 280px;min-width:0;display:flex;flex-direction:column;gap:12px">
@@ -544,7 +544,7 @@ class Component extends DCLogic {
     return {
       ben: G.ben(), kaynak: G.neZaman(), kayitsiz: KAYITSIZ, notice: s.notice, bugun: gunAy(TODAY) + ' ' + TODAY.slice(0, 4) + ', ' + GUN[hg(TODAY)],
       mesaiText: 'mesai ' + MSD.bas + '–' + MSD.bit + ', geç kalma toleransı ' + MSD.tol + ' dakika (' + MSD.ad + ').',
-      kpis: [{ label: 'İçeride', val: String(cnt((x) => x.r && x.r.in && !x.r.out)), sub: 'Şu an ' + now + ' · ' + kayitli + ' kayıt', col: '#1f7a4d' }, { label: 'Geç kalan', val: String(cnt((x) => x.st.gec)), sub: hh(tol) + ' sonrası giriş', col: '#8a4b00' }, { label: dunAd + ' çıkış eksik', val: String(miss.length), sub: 'Düzeltme bekliyor', col: miss.length ? '#a12a2a' : '#243348' }, { label: 'İzinde / gelmedi', val: String(cnt(uzak)), sub: 'İzin, rapor ve kaydı olmayan', col: '#1d4f7a' }, { label: 'PDKS ile eşleşen', val: '—', sub: KAYITSIZ, col: '#243348' }],
+      kpis: [{ label: 'İçeride', val: String(cnt((x) => x.r && x.r.in && !x.r.out)), sub: 'Şu an ' + now + ' · ' + kayitli + ' kayıt', col: '#0e6b2f' }, { label: 'Geç kalan', val: String(cnt((x) => x.st.gec)), sub: hh(tol) + ' sonrası giriş', col: '#8a4500' }, { label: dunAd + ' çıkış eksik', val: String(miss.length), sub: 'Düzeltme bekliyor', col: miss.length ? '#b10e1c' : '#243348' }, { label: 'İzinde / gelmedi', val: String(cnt(uzak)), sub: 'İzin, rapor ve kaydı olmayan', col: '#0f548c' }, { label: 'PDKS ile eşleşen', val: '—', sub: KAYITSIZ, col: '#243348' }],
       hasMissing: miss.length > 0, missText: miss.slice(0, 10).join(', ') + (miss.length > 10 ? ' ve ' + (miss.length - 10) + ' kişi daha' : '') + ' için ' + (ek.gun ? gunAy(ek.gun) : '') + ' çıkış kaydı yok.',
       locs: [{ v: '', ad: 'Tümü', sel: !s.loc }].concat(O.locs.map((l) => ({ ...l, sel: l.v === s.loc }))), setLoc: (e) => this.setState({ loc: e.target.value }),
       dfs: dfs.map((d) => ({ label: d[1], n: cnt(d[2]), sel: s.df === d[0], cls: s.df === d[0] ? 'on' : '', pick: () => this.setState({ df: d[0] }) })), rows, noRows: !rows.length,

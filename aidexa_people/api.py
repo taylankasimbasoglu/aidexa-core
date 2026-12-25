@@ -70,6 +70,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     duties=Duties(store)
     from .hr_records import ALANLAR, HrRecords
     hr_records=HrRecords(store)
+    from .hr_definitions import HrDefinitions
+    definitions=HrDefinitions(store)
+    from .delegations import Delegations
+    delegations=Delegations(store)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:
@@ -250,6 +254,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hr_vehicle(sub): actor(True);return vehicle.card(subject(sub))
     def hr_vehicle_put(sub): return vehicle.put(actor(True),subject(sub),body())
     def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
+    # EXA-121 2. asama: IK tanimlari ve izin disi vekalet; vekalet yetki devretmez.
+    def hr_definitions(): actor(True);return definitions.listing()
+    def hr_definition_put(kind,ident): return definitions.put(actor(True),kind,ident,body())
+    def hr_definition_delete(kind,ident): return definitions.delete(actor(True),kind,ident,body())
+    def hr_delegations(): actor(True);return delegations.listing()
+    def hr_delegation_put(ident): a=actor(True);return delegations.create(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def hr_delegation_cancel(ident): a=actor(True);return delegations.cancel(a,ident,body(),own=not g.aidexa_ik_rolu)
     def duty_list(): actor(True);return duties.listing()
     def duty_put(code): return duties.put(actor(True),code,body())
     def duty_assign(ident): return duties.assign(actor(True),ident,body())
@@ -265,7 +276,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
                            ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
-                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
+                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),
+                           ('GET','/admin/hr/definitions',hr_definitions),('PUT','/admin/hr/definitions/<kind>/<ident>',hr_definition_put),('DELETE','/admin/hr/definitions/<kind>/<ident>',hr_definition_delete),
+                           ('GET','/admin/hr/delegations',hr_delegations),('PUT','/admin/hr/delegations/<ident>',hr_delegation_put),('PATCH','/admin/hr/delegations/<ident>',hr_delegation_cancel)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):
         try: data=personnel.photo(subject(sub))
@@ -524,9 +537,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return response
     app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)
     # A-69: kisa Turkce sayfa adresleri (portal/page_paths.py). Eski '-ui' adresleri 301 ile yenisine gider.
-    from flask import redirect
-    try: from page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved
-    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved  # depo kokunden calistirma (testler)
+    try: from page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved
+    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved  # depo kokunden calistirma (testler)
     def page_view(render):
         from functools import wraps
         from werkzeug.exceptions import HTTPException
@@ -539,12 +551,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    # EXA-121: eski /personel ekrani silindi. Yer imleri icin adres kalir: once ayni giris, yetki ve MFA kapisi calisir, sonra yeni ekrana gider.
-    def old_personnel(asset):
-        actor(True,page=True)
-        response=redirect('/insan-kaynaklari/'+('izin-takvimi' if request.args.get('ekran')=='izin' else 'personel-listesi'),301)
-        response.headers['Cache-Control']='no-store'  # tarayici kalici saklamaz; yonlendirme sonradan degisebilir
-        return response
     files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
     # EXA-121: Insan Kaynaklari modulu aciksa bu sayfa 'Bilgi ve Haber Tanimlari' adini tasir.
     if ik_acik:files['/admin/resources-home-ui']='bilgi-haber-home.html'
@@ -554,7 +560,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
             if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
-            if new==ADMIN_HOME: render=old_personnel
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

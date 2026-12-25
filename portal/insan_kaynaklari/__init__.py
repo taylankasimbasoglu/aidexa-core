@@ -44,11 +44,15 @@ BAGLI = {
     'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
     'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
     'Gorevler': ('oturum', ''),
-    'SistemAyarlari': ('birim unvan sehir kisi', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Performans': ('birim tur unvan sehir kisi performans', ''),
     'ZimmetPaneli': ('birim tur unvan sehir kisi zimmet', ''),
+    'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet', ''),
+    'Vekalet': ('birim tur unvan sehir kisi vekalet iktanim', ''),
+    'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
+    'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),
+    'SistemAyarlari': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
 }
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))

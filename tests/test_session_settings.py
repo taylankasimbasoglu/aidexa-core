@@ -27,6 +27,7 @@ KW = {'base_url': ORIGIN}
 ADMIN_ROLES = ['portal-access', 'portal-admin']
 CSRF = 'c' * 32
 PEOPLE_PAGES = ['/personel', '/personel/sehir']
+ACIK = {'/personel': 301}  # EXA-121: eski adres aynı kapıdan geçer, sonra yeni ekrana yönlenir; diğerleri 200
 MIN = 60
 
 
@@ -413,7 +414,8 @@ class HttpTests(unittest.TestCase):
             self.login(seen=now, **extra)
             self.assertEqual(self.c.get('/admin', **KW).status_code, 302, extra)
             self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 403, extra)
-            self.assertEqual(self.c.get('/personel', **KW).status_code, 302, extra)
+            r = self.c.get('/personel', **KW)
+            self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/yeniden-dogrula?next=/personel'), extra)
             self.assertEqual(self.session()['admin_seen'], now)  # basarisiz kontrol seen'i degistirmez
 
     def test_non_admin_never_touches_seen_or_gets_access(self):
@@ -425,7 +427,7 @@ class HttpTests(unittest.TestCase):
         for path in PEOPLE_PAGES:
             old = time.time() - 5 * 3600
             self.login(auth_time=old, seen=time.time() - 119 * MIN)
-            self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
+            self.assertEqual(self.c.get(path, **KW).status_code, ACIK.get(path, 200), path)
             self.assertAlmostEqual(self.session()['admin_seen'], time.time(), delta=5)  # aidexa_people istegi de uzatir
             self.login(auth_time=old, seen=time.time() - 121 * MIN)
             r = self.c.get(path, **KW)
@@ -434,7 +436,7 @@ class HttpTests(unittest.TestCase):
 
     def test_people_and_portal_requests_extend_each_other(self):
         self.login(auth_time=time.time() - 7000)
-        self.assertEqual(self.c.get('/personel', **KW).status_code, 200)
+        self.assertEqual(self.c.get('/personel', **KW).status_code, 301)
         self.fake.introspect['at'] = claims(auth_time=time.time() - 7500)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
 
@@ -444,7 +446,7 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.api_post([{'key': 'admin_reverify_idle_minutes', 'minutes': 15, 'version': 0}]).status_code, 200)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 14 * MIN
-        self.assertEqual(self.c.get('/personel', **KW).status_code, 200)
+        self.assertEqual(self.c.get('/personel', **KW).status_code, 301)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 16 * MIN
         self.fake.introspect['at'] = claims(auth_time=time.time() - 5 * 3600)

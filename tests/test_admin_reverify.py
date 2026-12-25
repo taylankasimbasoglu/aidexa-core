@@ -193,7 +193,7 @@ class ReverifyTests(unittest.TestCase):
     def test_people_pages_fresh_ok_stale_redirects(self):
         for path in PEOPLE_PAGES:
             self.login(auth_time=time.time() - 7199)
-            self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
+            self.assertEqual(self.c.get(path, **KW).status_code, 301 if path == '/personel' else 200, path)  # EXA-121: eski adres kapıdan geçince yeni ekrana gider
             self.login(auth_time=time.time() - 7201)
             r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 302, path)

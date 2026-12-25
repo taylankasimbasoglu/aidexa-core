@@ -23,6 +23,10 @@ GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else '
 ZEHIR = ESKI + "for (const k of ['isealim-v1','isebaslatma-v1','gorevler-v1','aday-aktar-v1','personel-v1']) localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({s:{log:[{who:'Sahte',op:'Sahte kayıt',when:''}]},p:[{id:'x',kisi:{ad:'Sahte Kişi'},adimlar:[],log:[]}],ek:[]}));"
 
 
+# Yavaş sunucu: yazma yanıtı geç gelir. Kayıt sürerken basılan düğme sessizce kaybolmamalı.
+YAVAS = "(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (o && o.method && o.method !== 'GET') await new Promise((t) => setTimeout(t, 600)); return r; }; })();"
+
+
 def cek(p, ad, tam=True):
     if GORSEL:
         p.wait_for_timeout(200)
@@ -287,6 +291,23 @@ def doldur(p, a):
                 al(k, 'Anlatan').nth(n).select_option('kisi-1' if n % 2 else 'kisi-4')
 
 
+def baslatma_yavas(t):
+    """İki adım arka arkaya bitirilir: kayıt sürerken düğme kilitlidir, ikinci tıklama kaybolmaz."""
+    a = baslatma_api()
+    p = t.ac(a, BASLATMA, once=YAVAS)
+    p.wait_for_selector('article[aria-label="Zimmet teslimi"]')
+    doldur(p, a)
+    p.wait_for_timeout(2200)
+    adlar = ('SGK işe giriş bildirgesi ve sözleşme', 'Bilgi Teknolojileri hesabı')
+    for ad in adlar:
+        p.locator('article[aria-label="%s"]' % ad).get_by_role('button', name='Tamamlandı').click()
+    for ad in adlar:
+        p.wait_for_selector('article[aria-label="%s"] >> text=Geri al' % ad, timeout=6000)
+    p.wait_for_timeout(1500)
+    assert [bool(x['bit']) for x in a.planlar['kisi-3']['kayit']['steps'][:2]] == [True, True]
+    assert p.get_by_role('button', name='Kaydet ve bildirimleri gönder').is_enabled()
+
+
 def baslatma_akisi(t):
     a = baslatma_api()
     p = t.ac(a, BASLATMA, once=ZEHIR)
@@ -412,7 +433,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_akisi, oryantasyon_akisi):
+        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_akisi, oryantasyon_akisi):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

@@ -67,6 +67,7 @@ BAGLI = {
     'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'GirisCikis': ('birim unvan sehir kisi iktanim giriscikis', ''),
+    'DokumanYonetimi': ('birim tur unvan sehir kisi dokuman', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
 ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}

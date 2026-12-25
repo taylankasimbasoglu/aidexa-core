@@ -176,6 +176,10 @@ BELGELER = {
 }
 
 
+# Başka modülün aynı kasayla sakladığı belge; görüntüleme kaydında adı okunsun diye
+DIS_BELGE = {'dokuman': 'Personel belgesi (Doküman Yönetimi)'}
+
+
 def belge_coz(v):
     """base64 -> (biçim, bayt). Biçim içerikten bulunur; bildirilen ad ve türe güvenilmez. Virüs taraması yapılmaz."""
     if not isinstance(v, str) or not v: raise Invalid('Dosya boş')
@@ -345,5 +349,5 @@ class Hassas:
             rows = c.execute("SELECT g.id,g.actor,g.subject,g.alan,g.kayit,g.at,btrim(concat(a.first_name,' ',a.last_name)) AS actor_ad,btrim(concat(s.first_name,' ',s.last_name)) AS subject_ad FROM aidexa_people.hassas_goruntuleme g "
                              'LEFT JOIN aidexa_people.person a ON a.subject=g.actor LEFT JOIN aidexa_people.person s ON s.subject=g.subject WHERE (%s::text IS NULL OR g.subject=%s) AND (%s::bigint IS NULL OR g.id<%s) ORDER BY g.id DESC LIMIT 200', (sub, sub, once, once)).fetchall()
         for r in rows:
-            tur, _, belge = r['alan'].partition(':'); r['alan_ad'] = BELGELER[belge][0] if tur == 'belge' and belge in BELGELER else ALANLAR[tur][0] if tur in ALANLAR else r['alan']
+            tur, _, belge = r['alan'].partition(':'); r['alan_ad'] = BELGELER[belge][0] if tur == 'belge' and belge in BELGELER else DIS_BELGE[belge] if tur == 'belge' and belge in DIS_BELGE else ALANLAR[tur][0] if tur in ALANLAR else r['alan']
         return {'items': rows}

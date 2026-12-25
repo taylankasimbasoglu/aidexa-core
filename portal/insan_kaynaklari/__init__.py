@@ -29,7 +29,8 @@ VARLIK = '/portal-v127/insan-kaynaklari/'
 ILK_EKRAN = 'Panel'
 ROL_IK = 'access-human-resources'
 # Başka ekranların içine yerleşen parçalar: dosyaları verilir, kendi sayfa adresleri yoktur.
-PARCALAR = frozenset({'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
+# ...Ornek parçaları: henüz gerçek kayda bağlanmamış ekranların açtığı örnek kişi kartı; son ekran da bağlanınca silinir.
+PARCALAR = frozenset({'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek'})
 
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
@@ -37,6 +38,9 @@ BAGLI = {
     'OrganizasyonTanimlari': ('birim tur unvan sehir kisi', ''),
     'OrganizasyonSemasi': ('birim tur unvan kisi', 'birim'),
     'OrganizasyonSemasiTam': ('birim tur unvan kisi', 'birim'),
+    'PersonelListesi': ('birim tur unvan sehir kisi', ''),
+    'YeniPersonel': ('birim tur unvan sehir kisi', ''),
+    'PersonelKarti': ('birim tur unvan sehir kisi', ''),
 }
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))

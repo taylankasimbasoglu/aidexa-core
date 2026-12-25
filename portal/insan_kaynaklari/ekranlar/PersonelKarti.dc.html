@@ -67,622 +67,120 @@ body{margin:0}
 </style>
 </helmet>
 <div class="pkart" style="min-height: {{k.minH}}; background: #f3f5f7; font-family: var(--pk-font, 'IBM Plex Sans', system-ui, sans-serif); color: #243348">
-<sc-if value="{{k.tek}}" hint-placeholder-val="{{ true }}"><header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #dfe5ec">
+<sc-if value="{{tek}}"><header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 12px 24px; background: #fff; border-bottom: 1px solid #dfe5ec">
 <div style="display: flex; align-items: center; gap: 10px">
 <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="#315f97"></rect><path d="M8 19 L14 8 L20 19 M10.5 15 H17.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
 <div style="font-weight: 600; letter-spacing: .4px">AIDEXA CORE</div>
 </div>
-<nav aria-label="Konum" style="font-size: 13px; color: #44546a">Personel Yönetimi <span aria-hidden="true">›</span> Personel <span aria-hidden="true">›</span> {{k.ad}}</nav>
+<nav aria-label="Konum" style="font-size: 13px; color: #44546a">Personel Yönetimi <span aria-hidden="true">›</span> <a href="PersonelListesi.dc.html">Personel Listesi</a> <span aria-hidden="true">›</span> Personel kartı</nav>
 </header></sc-if>
 <main style="max-width: 1500px; margin: 0 auto; padding: 24px">
-
-<sc-if value="{{k.tek}}" hint-placeholder-val="{{ true }}"><div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px">
-<div>
-<h1 style="margin: 0; font-size: 26px; font-weight: 600">Personel kartı</h1>
-<p style="margin: 4px 0 0; font-size: 14px; color: #44546a">Linear Personel ve İK kararlarına göre (A-24, A-36, A-53 – A-65, A-76 – A-78, 15.12.2026) · örnek kayıt, A-77 kuralları</p>
-</div>
-</div>
-
-<div style="background: #fff; border: 1px dashed #9aa6b6; border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; flex-wrap: wrap; gap: 20px 32px; align-items: center">
-<div style="font-size: 13px; font-weight: 600">Prototip kontrolleri</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="mut" style="font-size: 13px">Kartı gören:</span>
-<button class="b bs sm" type="button" aria-pressed="{{p.ik}}" onClick="{{setIk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>İK</button>
-<button class="b bs sm" type="button" aria-pressed="{{p.kisi}}" onClick="{{setKisi}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Personel (kendi kartı)</button>
-<button class="b bs sm" type="button" aria-pressed="{{p.yon}}" onClick="{{setYon}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Birim yöneticisi</button></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="mut" style="font-size: 13px">Kurum aracı belge durumu:</span>
-<button class="b bs sm" type="button" aria-pressed="{{p.aktif}}" onClick="{{setAktif}}">Aktif</button>
-<button class="b bs sm" type="button" aria-pressed="{{p.yakin}}" onClick="{{setYakin}}">Süre yaklaşıyor</button>
-<button class="b bs sm" type="button" aria-pressed="{{p.pasif}}" onClick="{{setPasif}}">Pasif</button></div>
-</div>
+<sc-if value="{{tek}}"><div>
+<h1 style="margin: 0 0 16px; font-size: 26px; font-weight: 600">Personel kartı</h1>
+<sc-if value="{{bosListe}}"><section class="card"><p style="margin: 0; font-size: 14.5px">Henüz personel kaydı yok. İlk kişiyi <a href="PersonelListesi.dc.html#yeni-personel">Personel Listesi</a> ekranından ekleyin.</p></section></sc-if>
+<div class="card" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 14px 18px"><label for="pk-kisi" style="font-size: 13px; font-weight: 600">Personel</label><select id="pk-kisi" class="inp" style="flex: 1 1 260px; max-width: 460px" onChange="{{sec}}"><sc-for list="{{secenek}}" as="o"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></div>
+<sc-if value="{{secilmedi}}"><p class="note" style="font-size: 14px">Kartını görmek istediğiniz personeli seçin.</p></sc-if>
 </div></sc-if>
-
-<sc-if value="{{hasNotice}}" hint-placeholder-val="{{ false }}">
-<div role="status" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #e4ecf6; border: 1px solid #b5c9e3; border-radius: 10px; padding: 8px 8px 8px 16px; margin-bottom: 20px; font-size: 14px; color: #24497a"><span>{{notice}}</span><button class="b bs sm" type="button" onClick="{{closeNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Kapat</button></div>
-</sc-if>
-
+<sc-if value="{{bekle}}"><p role="status" class="mut" style="font-size: 14px">Personel kaydı alınıyor…</p></sc-if>
+<sc-if value="{{hata}}"><div role="alert" class="card" style="color: #9b1c1c; font-size: 14px">Personel kaydı alınamadı: {{hata}} <button class="b bs sm" type="button" onClick="{{tekrar}}">Yeniden dene</button></div></sc-if>
+<sc-if value="{{var}}"><div>
 <section aria-label="Özet" class="card" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
-<div class="{{k.fotoCls}}" style="{{k.fotoStil}}" role="img" aria-label="{{k.fotoAria}}">{{k.fotoIni}}</div>
+<div class="avatar" style="{{k.fotoStil}}" role="img" aria-label="{{k.fotoAria}}">{{k.fotoIni}}</div>
 <div style="font-size: 12px; color: #44546a; line-height: 1.4">Fotoğraf alanı 50 × 60 mm (5:6)<br>{{k.fotoNot}}</div>
-<sc-if value="{{c.photoUpload}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{photoNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Fotoğraf yükle</button></sc-if>
 </div>
 <div style="flex: 1 1 420px; min-width: 0">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px"><h2 style="margin: 0; font-size: 24px; font-weight: 600">{{k.ad}}</h2><span class="mut" style="font-size: 14px">Sicil No <strong style="color: #243348; font-weight: 600">{{k.sicil}}</strong></span></div>
 <p style="margin: 4px 0 14px; font-size: 15px">{{k.unvan}} · {{k.yer}}</p>
 <div style="display: flex; flex-wrap: wrap; gap: 8px">
 <span class="{{k.durumCls}}">Durum: {{k.durum}}</span>
-<sc-if value="{{arVar}}" hint-placeholder-val="{{ true }}"><a href="#s-arac" onClick="{{gitArac}}" style="text-decoration: none"><span class="{{arac.chipClass}}">Kurum aracı yetkisi: {{arac.label}}</span></a></sc-if>
+<sc-if value="{{k.yetkiVar}}"><span class="{{k.yetkiCls}}">{{k.yetki}}</span></sc-if>
 <span class="ch i">Tehlike sınıfı: {{k.tehlike}}</span>
-<span class="ch i">Araç kullanacak: {{k.aracVar}}</span>
-<span class="{{saglikRenk.cls}}">Sağlık durumu: {{saglikRenk.label}}</span>
+<span class="ch i">Araç kullanacak: {{k.arac}}</span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 24px; margin-top: 18px">
 <div class="f"><span class="l">Dahili</span><div class="v">{{k.dahili}}</div></div>
 <div class="f"><span class="l">Kurumsal hat</span><div class="v">{{k.hat}}</div></div>
-
-<div class="f"><span class="l">İşe giriş</span><div class="v">{{k.giris}} · {{k.kidem}}</div></div>
+<div class="f"><span class="l">İşe giriş</span><div class="v">{{k.giris}}</div></div>
 </div>
 </div>
 </section>
-
-<nav aria-label="Kart bölümleri" class="sek"><sc-for list="{{navList}}" as="n" hint-placeholder-count="13"><button class="{{n.cls}}" type="button" aria-pressed="{{n.sel}}" onClick="{{n.pick}}"><span class="no" aria-hidden="true">{{n.no}}</span>{{n.label}}<sc-if value="{{n.lock}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex" title="Bu rolde görünmez"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></sc-if></button></sc-for></nav>
-<div><div>
-<!-- 1 KIMLIK -->
-<sc-if value="{{v.kimlik}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-kimlik" aria-labelledby="h-kimlik">
-<div class="sh"><h2 id="h-kimlik">Kimlik <span class="ref">A-36 · A-76</span></h2>
-<sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{editNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div>
-<div class="grid">
-<div class="f"><span class="l">Ad<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.adi}}</div></div>
-<div class="f"><span class="l">Soyad<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.soyadi}}</div></div>
-<div class="f"><span class="l">TC Kimlik No<span class="req" aria-label="zorunlu">*</span></span>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span class="v" style="font-variant-numeric: tabular-nums; letter-spacing: 1px">{{tcText}}</span>
-<button class="b bs sm" type="button" onClick="{{toggleTc}}" aria-pressed="{{tcShown}}"><sc-if value="{{tcShown}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>Gizle</sc-if><sc-if value="{{tcHidden}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>Göster</sc-if></button></div>
-<div class="note" style="margin-top: 6px">Açık hali yalnız İK ve personelin kendisi için; her açış denetim kaydına yazılır. Örnek: açıkça geçersiz test numarası.</div></div>
-<div class="f"><span class="l">Doğum tarihi<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.dogum}}</div></div>
-<div class="f"><span class="l">Cinsiyet<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.cins}}</div></div>
-<div class="f"><span class="l">Uyruk<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.uyruk}}</div></div>
-<div class="f"><span class="l">Doğum yeri</span><div class="v">{{k.dogumYeri}}</div></div>
-<div class="f"><span class="l">Medeni durum</span><div class="v">{{k.medeni}}</div></div>
-<div class="f"><span class="l">Askerlik durumu</span><div class="v">{{k.askerlik}}</div></div>
-<div class="f"><span class="l">Engellilik durumu</span><div class="v">{{k.engel}}</div><div class="note" style="margin-top: 4px">Yalnız İK ve kişinin kendisi görür.</div></div>
-<div class="f"><span class="l">Fotoğraf</span><div class="v">{{k.fotoUzun}}</div><div class="note" style="margin-top: 4px">Fotoğrafı yalnız İK yükler ve değiştirir; 50 × 60 mm, 5:6.</div></div>
-</div>
-</section>
-</sc-if>
-<sc-if value="{{l.kimlik}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-kimlik-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Kimlik</strong> Bu bölümü görme yetkiniz yok (A-36 görünürlük kuralı).</div></section></sc-if>
-
-<!-- 2 ILETISIM -->
-<sc-if value="{{v.iletisim}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-iletisim" aria-labelledby="h-iletisim">
-<div class="sh"><h2 id="h-iletisim">İletişim <span class="ref">A-36 · A-23 · A-77</span></h2>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-if value="{{showEditBtnI}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{startEditI}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if>
-<sc-if value="{{editI}}" hint-placeholder-val="{{ false }}"><button class="b bp sm" type="button" onClick="{{saveI}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Kaydet</button><button class="b bs sm" type="button" onClick="{{cancelI}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Vazgeç</button></sc-if>
-</div></div>
-<div class="grid">
-<div class="f"><span class="l">Kurumsal e-posta<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.eposta}}</div><div class="note" style="margin-top: 4px">Giriş hesabından gelir (A-23).</div></div>
-<div class="f"><span class="l">İş telefonu / dahili</span><div class="v">{{k.isTel}}</div></div>
-<div class="f"><span class="l">Cep telefonu</span>
-<sc-if value="{{viewI}}" hint-placeholder-val="{{ true }}"><div class="v">{{cep}}</div></sc-if>
-<sc-if value="{{editI}}" hint-placeholder-val="{{ false }}"><input class="inp" type="text" aria-label="Cep telefonu" value="{{cep}}" onInput="{{setCep}}"></sc-if></div>
-<div class="f"><span class="l">Ev adresi (il, ilçe, açık adres)</span>
-<sc-if value="{{viewI}}" hint-placeholder-val="{{ true }}"><div class="v">{{k.il}}{{adres}}</div></sc-if>
-<sc-if value="{{editI}}" hint-placeholder-val="{{ false }}"><input class="inp" type="text" aria-label="Açık adres" value="{{adres}}" onInput="{{setAdres}}"></sc-if></div>
-<div class="f"><span class="l">Acil durumda aranacak kişiler<span class="req" aria-label="zorunlu">*</span></span><sc-for list="{{k.acilL}}" as="a" hint-placeholder-count="0"><div class="v" style="margin-bottom: 4px">{{a.ad}}<div class="note" style="margin: 1px 0 0">{{a.alt}}</div></div></sc-for>
-<div class="v">{{k.acil}}</div>
-<sc-if value="{{viewI}}" hint-placeholder-val="{{ true }}"><div class="v">{{acilTel}}</div></sc-if>
-<sc-if value="{{editI}}" hint-placeholder-val="{{ false }}"><input class="inp" type="text" aria-label="Acil durum kişisi telefonu" value="{{acilTel}}" onInput="{{setAcil}}" style="margin-top: 6px"></sc-if></div>
-</div>
-<p class="note">Personel kendisi günceller: telefon, adres, acil durum kişisi. Diğer alanları İK günceller. Her değişiklik denetim kaydına yazılır.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.iletisim}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-iletisim-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">İletişim</strong> Bu bölümü görme yetkiniz yok (A-36 görünürlük kuralı).</div></section></sc-if>
-
-<!-- 3 GOREV -->
-<sc-if value="{{v.gorev}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-gorev" aria-labelledby="h-gorev">
-<div class="sh"><h2 id="h-gorev">Görev <span class="ref">A-36 · A-24 · A-32 · A-56 · A-65 · A-78 · A-80</span></h2>
-<sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{dz.gorev}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div>
-<div class="grid">
-<div class="f"><span class="l">Sicil No<span class="req" aria-label="zorunlu">*</span></span><div class="v"><strong>{{k.sicil}}</strong></div><div class="note" style="margin-top: 4px">{{k.sicilNot}}</div></div>
-<div class="f"><span class="l">Unvan(lar)<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.unvan}}</div></div>
-<div class="f"><span class="l">İşe giriş tarihi<span class="req" aria-label="zorunlu">*</span></span><div class="v">{{k.giris}}</div></div>
-<div class="f"><span class="l">Sözleşme türü</span><div class="v">{{k.sozlesme}}</div></div>
-<div class="f"><span class="l">Çalışma şekli</span><div class="v">{{k.calisma}}</div></div>
-<div class="f"><span class="l">Haftalık çalışma süresi</span><div class="v">{{k.haftalik}}</div></div>
-<div class="f"><span class="l">SGK meslek kodu</span><div class="v">{{k.meslek}}</div></div>
-<div class="f"><span class="l">Sigorta türü</span><div class="v">{{k.sgkTur}}</div></div>
-<div class="f"><span class="l">KKD bedeni</span><div class="v">{{k.beden}}</div></div>
-<div class="f"><span class="l">Çalışma yeri</span><div class="v">{{k.calismaYeri}}</div></div>
-<div class="f"><span class="l">Hesap türü<span class="req" aria-label="zorunlu">*</span></span><div class="v">Personel</div></div>
-<div class="f"><span class="l">Durum<span class="req" aria-label="zorunlu">*</span></span><div class="v"><span class="{{k.durumCls}}">{{k.durum}}</span></div></div>
-<div class="f"><span class="l">Tehlike sınıfı</span><div class="v"><span class="ch i">{{k.tehlike}}</span></div><div class="note" style="margin-top: 6px">Birimden atandı; kişiye atama birim atamasını geçersiz kılar. Muayene periyodu {{k.periyot}} yılda bir.</div></div>
-<div class="f"><span class="l">Araç kullanacak mı?</span><div class="v"><span class="ch i">{{k.aracVar}}</span></div><div class="note" style="margin-top: 6px">Görev tanımından varsayılan olarak geldi (A-56, A-59).</div></div>
-</div>
-</section>
-</sc-if>
-<sc-if value="{{l.gorev}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-gorev-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Görev</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 4 AYRILIS -->
-<sc-if value="{{v.ayrilis}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-ayrilis" aria-labelledby="h-ayrilis">
-<div class="sh"><h2 id="h-ayrilis">Ayrılış <span class="ref">A-36</span></h2>
-<sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{editNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div>
-<div class="grid">
-<div class="f"><span class="l">Ayrılış tarihi</span><div class="v mut">{{k.ayrilis}}</div></div>
-<div class="f"><span class="l">Ayrılış nedeni (listeden)</span><div class="v mut">Kayıt yok</div></div>
-</div>
-<p class="note">Yalnız İK girer ve düzenler.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.ayrilis}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-ayrilis-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Ayrılış</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 5 GECMIS -->
-<sc-if value="{{v.gecmis}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-gecmis" aria-labelledby="h-gecmis">
-<div class="sh"><h2 id="h-gecmis">Görev geçmişi <span class="ref">A-36 · A-74</span></h2></div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: 120px 1.2fr 2fr"><div>Tarih</div><div>Değişiklik</div><div>Ayrıntı</div></div>
-<sc-for list="{{gecmis}}" as="g" hint-placeholder-count="3">
-<div class="gr" style="grid-template-columns: 120px 1.2fr 2fr"><div>{{g.tarih}}</div><div>{{g.tur}}</div><div>{{g.ayrinti}}</div></div>
-</sc-for>
-</div></div>
-<p class="note">Sistem kendiliğinden tutar; elle düzenlenmez.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.gecmis}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-gecmis-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Görev geçmişi</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 6 EGITIM -->
-<sc-if value="{{v.egitim}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-egitim" aria-labelledby="h-egitim">
-<div class="sh"><h2 id="h-egitim">Eğitim ve yetkinlik <span class="ref">A-36 · A-30</span></h2>
-<sc-if value="{{c.addEgitim}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{dz.egitim}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Kayıt ekle</button></sc-if></div>
-<div class="grid">
-<div class="f"><span class="l">Öğrenim</span><div class="v">{{k.ogrenim}}</div></div>
-<div class="f"><span class="l">Yabancı diller</span><div class="v">{{k.dil}}</div></div>
-<div class="f"><span class="l">Ehliyet sınıfı</span><div class="v">{{k.ehliyet}} <a href="#s-arac" onClick="{{gitArac}}" style="margin-left: 6px; font-size: 13px">Kurum aracı yetkisi bölümüne git</a></div></div>
-</div>
-<div class="sub">Eğitimler ve yetkinlikler</div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: 2fr 1fr 1.3fr"><div>Eğitim / yetkinlik</div><div>Tarih</div><div>Onay / geçerlilik</div></div>
-<sc-for list="{{egitimler}}" as="e" hint-placeholder-count="3">
-<div class="gr" style="grid-template-columns: 2fr 1fr 1.3fr"><div>{{e.ad}}</div><div>{{e.tarih}}</div><div><span class="{{e.cls}}">{{e.durum}}</span></div></div>
-</sc-for>
-<sc-if value="{{bos.egitim}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">Henüz eğitim veya yetkinlik kaydı yok.</div></sc-if>
-</div></div>
-<p class="note">Personel ekler, İK onaylar; onaya kadar "onay bekliyor" görünür.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.egitim}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-egitim-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Eğitim ve yetkinlik</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 7 SAHA -->
-<sc-if value="{{v.saha}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-saha" aria-labelledby="h-saha">
-<div class="sh"><h2 id="h-saha">Saha ve yurt dışı görev <span class="ref">A-36</span></h2>
-<sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{dz.saha}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div>
-<div class="grid">
-<div class="f"><span class="l">Pasaport no</span><div class="v">{{k.pasaport}}</div></div>
-<div class="f"><span class="l">Pasaport geçerlilik tarihi</span><div class="v">{{k.pasaportTarih}}</div></div>
-<div class="f"><span class="l">Saha görevine uygunluk</span><div class="v"><span class="{{k.sahaCls}}">{{k.saha}}</span></div></div>
-<div class="f"><span class="l">Afet / arama kurtarma ekibi üyeliği</span><div class="v">{{k.afet}}</div></div>
-</div>
-<p class="note">İK ve ilgili direktörlük görür.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.saha}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-saha-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Saha ve yurt dışı görev</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 8 SAGLIK -->
-<sc-if value="{{v.saglik}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-saglik" aria-labelledby="h-saglik">
-<div class="sh"><h2 id="h-saglik">Sağlık ve İSG <span class="ref">A-36 · A-53 · A-54 · A-57 · A-41 · A-51</span></h2>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> İK, İSG sorumlusu ve kişinin kendisi görür</span><sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{dz.saglik}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div></div>
-<div class="sub">Muayene durumu ({{k.tehlikeKucuk}} sınıf: {{k.periyot}} yılda bir)</div>
-<div class="grid">
-<div class="f"><span class="l">Son muayene</span><div class="v">{{muayene.son}}</div></div>
-<div class="f"><span class="l">Geçerlilik</span><div class="v">{{muayene.gecer}}</div></div>
-<div class="f"><span class="l">Yenileme tarihi</span><div class="v">{{muayene.yenile}}</div></div>
-<div class="f"><span class="l">Kalan süre</span><div class="v">{{muayene.kalan}}</div></div>
-<div class="f"><span class="l">Sonuç</span><div class="v"><span class="{{muayene.cls}}">{{muayene.sonuc}}</span></div></div>
-<div class="f"><span class="l">Kan grubu</span><div class="v">{{k.kan}}</div></div>
-</div>
-<div class="sub">Araç kullanımı için yıllık testler <span class="ref">A-57</span></div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr"><div>Test</div><div>Alınış</div><div>Yenileme</div><div>Kalan</div><div>Durum</div></div>
-<sc-for list="{{testler}}" as="t" hint-placeholder-count="2">
-<div class="gr" style="grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr"><div>{{t.ad}}</div><div>{{t.alinis}}</div><div>{{t.yenile}}</div><div>{{t.kalan}} gün</div><div><span class="{{t.cls}}">{{t.durum}}</span></div></div>
-</sc-for>
-<sc-if value="{{bos.test}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">Test kaydı yok.</div></sc-if>
-</div></div>
-<div class="sub">İSG eğitimleri <span class="ref">A-41</span></div>
-<div style="overflow-x: auto"><div style="min-width: 640px">
-<div class="gr h" style="grid-template-columns: 2.2fr .8fr 1fr 1fr 1.2fr"><div>Eğitim</div><div>Süre</div><div>Alınış</div><div>Tekrar</div><div>Durum</div></div>
-<sc-for list="{{isgEgitim}}" as="e" hint-placeholder-count="4">
-<div class="gr" style="grid-template-columns: 2.2fr .8fr 1fr 1fr 1.2fr"><div>{{e.ad}}</div><div>{{e.sure}}</div><div>{{e.alinis}}</div><div>{{e.tekrar}}</div><div><span class="{{e.cls}}">{{e.durum}}</span></div></div>
-</sc-for>
-<sc-if value="{{bos.isg}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">İSG eğitimi kaydı yok; işe başlama eğitimi verilecek.</div></sc-if>
-</div></div>
-<div class="sub">İmzaladığı talimatlar <span class="ref">A-51 · A-43</span></div>
-<div style="overflow-x: auto"><div style="min-width: 640px">
-<div class="gr h" style="grid-template-columns: 2.4fr .6fr 1fr 1.6fr"><div>Talimat</div><div>Sürüm</div><div>Tebliğ tarihi</div><div>Durum</div></div>
-<sc-for list="{{talimatlar}}" as="t" hint-placeholder-count="5">
-<div class="gr" style="grid-template-columns: 2.4fr .6fr 1fr 1.6fr"><div>{{t.ad}}</div><div>v{{t.surum}}</div><div>{{t.tarih}}</div><div><span class="ch g">Tamamlandı · elektronik onay + imzalı belge</span></div></div>
-</sc-for>
-<sc-if value="{{bos.talimat}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">Henüz tebliğ edilmiş talimat yok.</div></sc-if>
-</div></div>
-<p class="note">Sistemde yalnız tarihler, muayene sonucu ve açık rızayla kan grubu tutulur; rapor ve teşhis tutulmaz. Vekalet sağlık kayıtlarını kapsamaz.</p>
-</section>
-</sc-if>
-<sc-if value="{{v.sagRenk}}" hint-placeholder-val="{{ false }}">
-<section class="card" id="s-saglik-r" aria-labelledby="h-saglik-r">
-<div class="sh"><h2 id="h-saglik-r">Sağlık ve İSG <span class="ref">A-53</span></h2></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><span class="{{saglikRenk.cls}}">Sağlık durumu: {{saglikRenk.label}}</span><span class="mut" style="font-size: 13.5px">Birim yöneticisi yalnız durum rengini görür; tarih, sonuç ve kan grubu görünmez.</span></div>
-</section>
-</sc-if>
-<sc-if value="{{l.saglik}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-saglik-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Sağlık ve İSG</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 9 BELGELER -->
-<sc-if value="{{v.belge}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-belge" aria-labelledby="h-belge">
-<div class="sh"><h2 id="h-belge">Belgeler <span class="ref">A-36</span></h2>
-<sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{dz.belge}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Belge yükle</button></sc-if></div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: 2.2fr 1fr 1.4fr"><div>Belge</div><div>Yüklenme</div><div>Durum / virüs taraması</div></div>
-<sc-for list="{{belgeler}}" as="b" hint-placeholder-count="6">
-<div class="gr" style="grid-template-columns: 2.2fr 1fr 1.4fr"><div style="display: flex; align-items: center; gap: 8px"><span style="color: #315f97; display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span>{{b.ad}}</div><div>{{b.tarih}}</div><div><span class="{{b.cls}}">{{b.durum}}</span></div></div>
-</sc-for>
-<sc-if value="{{bos.belge}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">Yüklenmiş belge yok.</div></sc-if>
-</div></div>
-<p class="note">İK yükler; personel kendi belgelerini görür. Belgeler: kimlik, diploma, iş sözleşmesi, SGK işe giriş bildirgesi, İSG eğitim belgeleri, KVKK aydınlatma tebliğ kaydı.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.belge}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-belge-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Belgeler</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 10 IZIN -->
-<sc-if value="{{v.izin}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-izin" aria-labelledby="h-izin">
-<div class="sh"><h2 id="h-izin">İzin <span class="ref">A-36</span></h2><span class="ch n">İzin modülünden otomatik gelir</span></div>
-<div class="grid">
-<div class="f"><span class="l">Yıllık izin hakkı</span><div class="v">{{k.hak}} gün</div></div>
-<div class="f"><span class="l">Kullanılan</span><div class="v">{{k.kul}} gün</div></div>
-<div class="f"><span class="l">Kalan</span><div class="v"><strong>{{k.kalan}} gün</strong></div></div>
-</div>
-<p class="note">Personel ve yöneticisi görür.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.izin}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-izin-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">İzin</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 11 KURUM ARACI -->
-<sc-if value="{{v.arac}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-arac" aria-labelledby="h-arac" style="border-color: #b5c9e3">
-<div class="sh"><h2 id="h-arac">Kurum aracı yetkisi <span class="ref">A-59 · A-60 · A-62 · A-63 · A-64 · A-57</span></h2>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="{{arac.chipClass}}" style="font-size: 14px; padding: 6px 14px">{{arac.label}}</span><sc-if value="{{c.editAll}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{dz.arac}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div></div>
-
-<div style="background: {{arac.boxBg}}; border: 1px solid {{arac.boxBorder}}; border-radius: 10px; padding: 14px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-<div style="min-width: 0; flex: 1 1 320px"><div style="font-size: 14px; font-weight: 600; color: {{arac.boxText}}">{{arac.title}}</div><div style="font-size: 13.5px; color: {{arac.boxText}}; margin-top: 2px">{{arac.cause}}</div></div>
-<sc-if value="{{c.manual}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{openManual}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Durumu elle değiştir</button></sc-if>
-</div>
-
-<sc-if value="{{manOpen}}" hint-placeholder-val="{{ false }}">
-<div style="margin-top: 14px; border: 1px solid #cbd4de; border-radius: 10px; padding: 16px; background: #fafbfc">
-<div style="font-size: 14px; font-weight: 600; margin-bottom: 4px">Yetki durumunu elle değiştir</div><div style="font-size: 12.5px; color: #44546a; margin-bottom: 10px">Onay: Organizasyon › Yetkili onay</div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px" role="group" aria-label="Yeni durum">
-<button class="b bs sm" type="button" aria-pressed="{{man.aktif}}" onClick="{{manAktif}}">Aktif</button>
-<button class="b bs sm" type="button" aria-pressed="{{man.yakin}}" onClick="{{manYakin}}">Süre yaklaşıyor</button>
-<button class="b bs sm" type="button" aria-pressed="{{man.pasif}}" onClick="{{manPasif}}">Pasif</button></div>
-<label for="gerekce" style="display: block; font-size: 12px; color: #44546a; margin-bottom: 4px">Gerekçe<span class="req" aria-label="zorunlu">*</span></label>
-<textarea id="gerekce" class="inp" onInput="{{setWhy}}" value="{{manWhy}}"></textarea>
-<sc-if value="{{manErr}}" hint-placeholder-val="{{ false }}"><div style="color: #9b1c1c; font-size: 13px; margin-top: 6px">Elle değişiklikte gerekçe zorunludur.</div></sc-if>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp sm" type="button" onClick="{{saveManual}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Kaydet</button><button class="b bs sm" type="button" onClick="{{cancelManual}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Vazgeç</button></div>
-</div>
-</sc-if>
-<sc-if value="{{arac.isManual}}" hint-placeholder-val="{{ false }}">
-<div style="margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13.5px"><span class="ch n">Elle değiştirildi</span><span class="mut">Otomatik hesap: {{arac.autoLabel}}</span><button class="b bs sm" type="button" onClick="{{clearManual}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Otomatiğe dön</button></div>
-</sc-if>
-
-<div class="sub">Ehliyet <span class="ref">zorunlu tarih</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px">
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mut" style="font-size: 13px">Bu belge:</span>
-<button class="b bs sm" type="button" aria-pressed="{{req.eY}}" onClick="{{setEY}}">Gerekli</button><button class="b bs sm" type="button" aria-pressed="{{req.eN}}" onClick="{{setEN}}">Gerekli değil</button></div>
-<span class="{{doc.e.cls}}">{{doc.e.label}}</span></div>
-<div style="overflow-x: auto"><div style="min-width: 520px">
-<div class="gr h" style="grid-template-columns: .6fr 1fr 1.3fr 1fr"><div>Sınıf</div><div>Alınış tarihi</div><div>Geçerlilik tarihi<span class="req" aria-label="zorunlu">*</span></div><div>Kalan süre</div></div>
-<sc-for list="{{ehliyetler}}" as="e" hint-placeholder-count="2">
-<div class="gr" style="grid-template-columns: .6fr 1fr 1.3fr 1fr"><div><strong>{{e.sinif}}</strong></div><div>{{e.alinis}}</div><div>{{e.gecer}}</div><div>{{e.kalan}} gün</div></div>
-</sc-for>
-<sc-if value="{{bos.ehl}}" hint-placeholder-val="{{ false }}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">Ehliyet kaydı girilmedi.</div></sc-if>
-</div></div>
-<p class="note">Ehliyet numarası sisteme girilmez. Ehliyet geçerlilik tarihi zorunludur; tarih girilmeden kayıt kaydedilemez.</p>
-
-<div class="sub">SRC belgesi</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px">
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mut" style="font-size: 13px">Bu belge:</span>
-<button class="b bs sm" type="button" aria-pressed="{{req.sY}}" onClick="{{setSY}}">Gerekli</button><button class="b bs sm" type="button" aria-pressed="{{req.sN}}" onClick="{{setSN}}">Gerekli değil</button></div>
-<span class="{{doc.s.cls}}">{{doc.s.label}}</span></div>
-<div class="grid">
-<div class="f"><span class="l">Sınıf</span><div class="v">{{src.sinif}}</div></div>
-<div class="f"><span class="l">Alınış</span><div class="v">{{src.alinis}}</div></div>
-<div class="f"><span class="l">Geçerlilik</span><div class="v">{{src.gecer}}</div></div>
-<div class="f"><span class="l">Kalan süre</span><div class="v">{{doc.s.kalan}}</div></div>
-</div>
-
-<div class="sub">Psikoteknik</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px">
-<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap"><span class="mut" style="font-size: 13px">Bu belge:</span>
-<button class="b bs sm" type="button" aria-pressed="{{req.pY}}" onClick="{{setPY}}">Gerekli</button><button class="b bs sm" type="button" aria-pressed="{{req.pN}}" onClick="{{setPN}}">Gerekli değil</button></div>
-<span class="{{doc.p.cls}}">{{doc.p.label}}</span></div>
-<div class="grid">
-<div class="f"><span class="l">Tarih</span><div class="v">{{psi.tarih}}</div></div>
-<div class="f"><span class="l">Geçerlilik</span><div class="v">{{psi.gecer}}</div></div>
-<div class="f"><span class="l">Sonuç</span><div class="v">{{psi.sonuc}}</div></div>
-<div class="f"><span class="l">Kalan süre</span><div class="v">{{doc.p.kalan}}</div></div>
-</div>
-
-<div class="sub">Gerekli sağlık testleri <span class="ref">A-57</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px">Renk körlüğü ve görme keskinliği testi yılda bir istenir.<a href="#s-saglik" onClick="{{gitSaglik}}">Sağlık ve İSG bölümüne git</a></div>
-
-<p class="note">Yetki durumu yalnızca "Gerekli" işaretli belgelere bakılarak otomatik hesaplanır. Aktif: gerekli belgelerin tümü geçerli. Süre yaklaşıyor: bir belge bildirim süresine ulaştı; yetki aktif kalır, kartta uyarı görünür. Pasif: gerekli belgelerden en az biri yok ya da süresi doldu; neden gösterilir. Hatırlatma 30 gün, 7 gün kala ve süre dolunca (Ayarlar'dan değişir). Tarihleri yalnız İK girer ve düzeltir; personel giremez, kartından hiçbir bilgiyi silemez.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.arac}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-arac-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Kurum aracı yetkisi</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- UCRET -->
-<sc-if value="{{v.ucret}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-ucret" aria-labelledby="h-ucret"><div class="sh"><h2 id="h-ucret">Ücret</h2><div style="display: flex; gap: 8px"><button class="b bs sm" type="button" onClick="{{uc.ac}}" aria-label="Ücret ve IBAN göster veya gizle" style="margin-left: 8px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>{{uc.btn}}</button><sc-if value="{{uc.duz}}" hint-placeholder-val="{{ true }}"><button class="b bs sm" type="button" onClick="{{dz.ucret}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if></div></div><div class="grid"><div class="f"><span class="l">Aylık brüt ücret</span><div class="v">{{uc.brut}}</div></div><div class="f"><span class="l">IBAN</span><div class="v">{{uc.iban}}</div></div><div class="f"><span class="l">Ödeme dönemi</span><div class="v">{{k.odeme}}</div></div></div><p class="note">Tutarlar örnektir. Ücreti yalnız bordro yetkisi olan İK ve kişinin kendisi görür.</p></section></sc-if>
-<sc-if value="{{l.ucret}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-ucret-l"><div class="lock"><strong style="color: #243348">Ücret</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- FOTOGRAF -->
-<sc-if value="{{v.foto}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-foto" aria-labelledby="h-foto"><div class="sh"><h2 id="h-foto">Fotoğraf</h2><sc-if value="{{c.photoUpload}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{dz.foto}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>Fotoğraf yükle / değiştir</button></sc-if></div><div style="display: flex; flex-wrap: wrap; gap: 20px"><div class="{{k.fotoCls}}" style="{{k.fotoStil}}" role="img" aria-label="{{k.fotoAria}}">{{k.fotoIni}}</div><div style="flex: 1 1 260px; font-size: 14px; line-height: 1.6"><b>50 × 60 mm biyometrik fotoğraf</b><ul style="margin: 6px 0 0; padding-left: 18px"><li>Yüz karşıdan, gözler açık ve düz arka plan.</li><li>JPG veya PNG; en az 600 × 720 piksel önerilir.</li><li>Yalnız İK yükler ve değiştirir.</li></ul></div></div></section></sc-if>
-<sc-if value="{{l.foto}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-foto-l"><div class="lock"><strong style="color: #243348">Fotoğraf</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- ZIMMET -->
-<sc-if value="{{v.zimmet}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-zimmet" aria-labelledby="h-zimmet"><div class="sh"><h2 id="h-zimmet">Zimmet</h2><a class="b bs sm" href="ZimmetPaneli.dc.html" style="text-decoration: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"/></svg>Zimmet Paneli</a></div>
-<sc-if value="{{zmVar}}" hint-placeholder-val="{{ true }}"><div style="overflow-x: auto"><div style="min-width: 560px"><div class="gr h" style="grid-template-columns: 2fr 1.4fr 1fr 1fr"><div>Zimmet</div><div>Seri / sicil no</div><div>Tarih</div><div>Durum</div></div><sc-for list="{{k.zimmet}}" as="z" hint-placeholder-count="3"><div class="gr" style="grid-template-columns: 2fr 1.4fr 1fr 1fr; align-items: center"><div>{{z.ad}}</div><div>{{z.seri}}</div><div>{{z.tarih}}</div><div><span class="{{z.cls}}">{{z.durum}}</span></div></div></sc-for></div></div></sc-if><sc-if value="{{zmYok}}" hint-placeholder-val="{{ false }}"><p class="note">Bu personele henüz zimmet verilmedi. Zimmet, işe başlatma planından veya Zimmet Paneli’nden verilir.</p></sc-if></section></sc-if>
-<sc-if value="{{l.zimmet}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-zimmet-l"><div class="lock"><strong style="color: #243348">Zimmet</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 12 METINLER -->
-<sc-if value="{{v.metin}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-metin" aria-labelledby="h-metin">
-<div class="sh"><h2 id="h-metin">Aydınlatma ve rıza metinleri</h2><span class="{{mt.cls}}">{{mt.say}}</span></div>
-<div style="overflow-x: auto"><div style="min-width: 680px">
-<div class="gr h" style="grid-template-columns: 2.4fr .9fr 1fr 1fr 1.6fr"><div>Metin</div><div>Tür</div><div>Durum</div><div>İmza tarihi</div><div>İşlem</div></div>
-<sc-for list="{{mt.rows}}" as="m" hint-placeholder-count="8">
-<div class="gr" style="grid-template-columns: 2.4fr .9fr 1fr 1fr 1.6fr; align-items: center"><div>{{m.ad}}<div class="note" style="margin: 2px 0 0">{{m.oz}}</div></div><div>{{m.tur}}</div><div><span class="{{m.cls}}">{{m.durum}}</span></div>
-<div><sc-if value="{{m.tDuz}}" hint-placeholder-val="{{ false }}"><input class="inp" type="date" aria-label="{{m.ad}} imza tarihi" value="{{m.tarih}}" onChange="{{m.setT}}" style="min-width: 0; width: 100%"></sc-if><sc-if value="{{m.tOku}}" hint-placeholder-val="{{ true }}">{{m.tTxt}}</sc-if></div>
-<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{m.bImza}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{m.imzala}}" aria-label="{{m.ad}}: imzaladı"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>İmzaladı</button></sc-if><sc-if value="{{m.bRed}}" hint-placeholder-val="{{ false }}"><button class="b bs sm" type="button" onClick="{{m.reddet}}" aria-label="{{m.ad}}: rıza vermedi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Rıza vermedi</button></sc-if><sc-if value="{{m.bGeri}}" hint-placeholder-val="{{ false }}"><button class="b bs sm" type="button" onClick="{{m.geri}}" aria-label="{{m.ad}}: imzalamadı"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14l-4-4 4-4M5 10h9a5 5 0 0 1 0 10h-3"/></svg>{{m.geriAd}}</button></sc-if></div></div>
-</sc-for>
-</div></div>
-<p class="note">Aydınlatma metni bilgilendirmedir. Açık rıza isteğe bağlıdır; personel vermeyebilir veya sonradan geri alabilir. Kan grubu rızası geri alınınca kan grubu karttan silinir.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.metin}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-metin-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><strong style="color: #243348">Aydınlatma ve rıza metinleri</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-<!-- 12 AILE -->
-<sc-if value="{{v.aile}}" hint-placeholder-val="{{ true }}">
-<section class="card" id="s-aile" aria-labelledby="h-aile">
-<div class="sh"><h2 id="h-aile">Aile bilgileri ve özel günler <span class="ref">A-60 · A-61</span></h2>
-<div style="display: flex; flex-wrap: wrap; gap: 8px">
-<sc-if value="{{c.addAile}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{addNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Aile kaydı ekle</button></sc-if>
-<sc-if value="{{c.addGun}}" hint-placeholder-val="{{ true }}"><button class="b bp sm" type="button" onClick="{{addNotice}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Özel gün ekle</button></sc-if>
-</div></div>
-<div class="sub" style="margin-top: 0">Aile kayıtları <span class="ref">İK girer ve görür</span></div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: .8fr 1.4fr 1fr 1fr"><div>Yakınlık</div><div>Ad soyad</div><div>Doğum tarihi</div><div>Vefat tarihi</div></div>
-<sc-for list="{{aile}}" as="a" hint-placeholder-count="3">
-<div class="gr" style="grid-template-columns: .8fr 1.4fr 1fr 1fr"><div>{{a.yakin}}</div><div>{{a.ad}}</div><div>{{a.dogum}}</div><div>{{a.vefat}}</div></div>
-</sc-for>
-</div></div>
-<div class="sub">Özel günler</div>
-<div style="overflow-x: auto"><div style="min-width: 560px">
-<div class="gr h" style="grid-template-columns: 1.6fr 1fr 1.6fr"><div>Gün</div><div>Tarih</div><div>Kaynak</div></div>
-<sc-for list="{{gunler}}" as="g" hint-placeholder-count="5">
-<div class="gr" style="grid-template-columns: 1.6fr 1fr 1.6fr"><div>{{g.ad}}</div><div>{{g.tarih}}</div><div><span class="{{g.cls}}">{{g.kaynak}}</span></div></div>
-</sc-for>
-</div></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px"><span style="font-size: 14px">Benim Sayfam'da görünürlük:</span><span class="ch i">Açık</span><span class="mut" style="font-size: 13px">Personel profil ayarlarından "Benim Sayfam'da görünmesin" seçeneğini işaretleyebilir.</span></div>
-<p class="note">İK'nın girdiği aile kayıtları otomatik olarak özel günlere aktarılır; personel bu kayıtları kartından kaldıramaz ve kartındaki hiçbir bilgiyi silemez, yalnız özel gün ekleyebilir. Yönetici bu bölümü görmez.</p>
-</section>
-</sc-if>
-<sc-if value="{{l.aile}}" hint-placeholder-val="{{ false }}"><section class="card" id="s-aile-l"><div class="lock"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><strong style="color: #243348">Aile bilgileri ve özel günler</strong> Bu bölümü görme yetkiniz yok.</div></section></sc-if>
-
-</div>
-</div>
+<nav aria-label="Kart bölümleri" class="sek"><sc-for list="{{nav}}" as="n"><button class="{{n.cls}}" type="button" aria-pressed="{{n.sel}}" onClick="{{n.pick}}"><span class="no" aria-hidden="true">{{n.no}}</span>{{n.label}}</button></sc-for></nav>
+<sc-for list="{{bolum}}" as="b"><section class="card" id="{{b.id}}" aria-labelledby="{{b.hid}}">
+<div class="sh"><h2 id="{{b.hid}}">{{b.baslik}}</h2><sc-if value="{{b.dugme}}"><button class="b bs sm" type="button" onClick="{{b.duzle}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</button></sc-if><sc-if value="{{b.bag}}"><a class="b bs sm" href="{{b.href}}" style="text-decoration: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Düzenle</a></sc-if></div>
+<sc-if value="{{b.kapali}}"><div style="color: #44546a; font-size: 14px; background: #f8fafc; border: 1px dashed #b8c4d2; border-radius: 10px; padding: 16px"><b style="color: #243348">Henüz sunucuya kaydedilmiyor.</b> {{b.kapaliNot}}</div></sc-if>
+<sc-if value="{{b.kutu}}"><div style="{{b.kutuStil}}"><b>{{b.kutuBas}}</b><div style="margin-top: 2px">{{b.kutuNot}}</div></div></sc-if>
+<sc-if value="{{b.foto}}"><div style="display: flex; flex-wrap: wrap; gap: 20px"><div class="avatar" style="{{k.fotoStil}}" role="img" aria-label="{{k.fotoAria}}">{{k.fotoIni}}</div><div style="flex: 1 1 260px; font-size: 14px; line-height: 1.6"><b>50 × 60 mm biyometrik fotoğraf</b><ul style="margin: 6px 0 0; padding-left: 18px"><li>Yüz karşıdan, gözler açık ve düz arka plan.</li><li>JPG veya PNG; en az 600 × 720 piksel.</li><li>Yalnız İK yükler ve değiştirir.</li></ul></div></div></sc-if>
+<sc-if value="{{b.alanVar}}"><div class="grid" style="margin-top: 14px"><sc-for list="{{b.alanlar}}" as="f"><div class="f"><span class="l">{{f.l}}</span><div class="v"><sc-if value="{{f.duz}}"><span>{{f.v}}</span></sc-if><sc-if value="{{f.chip}}"><span class="{{f.cls}}">{{f.v}}</span></sc-if></div><sc-if value="{{f.notVar}}"><div class="note" style="margin-top: 4px">{{f.not}}</div></sc-if></div></sc-for></div></sc-if>
+<sc-for list="{{b.tablolar}}" as="t"><div><sc-if value="{{t.bas}}"><div class="sub">{{t.bas}}</div></sc-if><div style="overflow-x: auto"><div style="min-width: 560px"><div class="gr h" style="{{t.kol}}"><sc-for list="{{t.basliklar}}" as="h"><div>{{h.t}}</div></sc-for></div><sc-for list="{{t.satirlar}}" as="r"><div class="gr" style="{{t.kol}}"><sc-for list="{{r.h}}" as="h"><div>{{h.t}}</div></sc-for></div></sc-for><sc-if value="{{t.bosVar}}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">{{t.bos}}</div></sc-if></div></div></div></sc-for>
+<sc-if value="{{b.notVar}}"><p class="note">{{b.not}}</p></sc-if>
+</section></sc-for>
+</div></sc-if>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"kisi":{"editor":null},"$preview":{"width":1440,"height":6200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"kisi":{"editor":null},"$preview":{"width":1440,"height":1600}}'>
+/* EXA-121 · Personel kartı: Personel Listesi içinde (kisi özelliğiyle) ya da kendi adresinde açılır. Kayıt yalnız sunucudan gelir. */
+const G = window.BKY_GERCEK;
+const pad = (n) => String(n).padStart(2, '0');
+const gun = (v) => (v ? String(v).slice(0, 10) : '');
+const tar = (v) => (v ? gun(v).split('-').reverse().join('.') : '');
+const tarih = (v) => { const a = gun(v).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); };
+const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const kalan = (v) => Math.round((Date.UTC(+gun(v).slice(0, 4), +gun(v).slice(5, 7) - 1, +gun(v).slice(8, 10)) - Date.UTC(+bugun().slice(0, 4), +bugun().slice(5, 7) - 1, +bugun().slice(8, 10))) / 864e5);
+const sure = (a, b) => { let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()); if (b.getDate() < a.getDate()) m -= 1; m = Math.max(0, m); const y = Math.floor(m / 12), r = m % 12; return m < 1 ? '1 aydan az' : (y ? y + ' yıl' : '') + (y && r ? ' ' : '') + (r ? r + ' ay' : ''); };
+const say = (n) => String(Math.round(Number(n) * 10) / 10).replace('.', ',');
+const L = { cins: { kadin: 'Kadın', erkek: 'Erkek' }, medeni: { bekar: 'Bekâr', evli: 'Evli' }, tehlike: { az_tehlikeli: 'Az tehlikeli', tehlikeli: 'Tehlikeli' }, calisma: { tam: 'Tam zamanlı', kismi: 'Yarı zamanlı' }, yer: { ofis: 'Ofis', saha: 'Saha', karma: 'Karma' },
+  hareket: { terfi: 'Terfi', unvan: 'Unvan değişikliği', nakil: 'Nakil', duzeltme: 'Kayıt düzeltme' }, aile: { child: 'Çocuk', spouse: 'Eş', marriage: 'Evlilik yıl dönümü', self: 'Kendi özel günü', other: 'Diğer' }, belge: { ehliyet: 'ehliyet', src: 'SRC belgesi', psikoteknik: 'psikoteknik' } };
+const YETKI = { aktif: { t: 'Aktif', c: 'g', b: '#e3f4ea', k: '#9fd5b5', y: '#14633a', s: 'Gerekli belgelerin tümü geçerli.' }, suresi_yaklasiyor: { t: 'Süre yaklaşıyor', c: 'a', b: '#fdf1d6', k: '#efcf95', y: '#7a4a00', s: 'Bir belgenin süresi yakında doluyor.' }, pasif: { t: 'Pasif', c: 'r', b: '#fde7e7', k: '#f0b3b3', y: '#9b1c1c', s: 'Gerekli belgelerden en az biri yok ya da süresi doldu.' } };
+const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const NAV = ['Kimlik', 'İletişim ve acil durum', 'Görev', 'Ücret', 'Öğrenim ve eğitimler', 'Sağlık ve İSG', 'Ehliyet, SRC ve saha', 'Fotoğraf', 'Özlük belgeleri', 'Aydınlatma ve rıza metinleri', 'Zimmet', 'İzin', 'Görev geçmişi ve ayrılış', 'Aile ve özel günler'];
 class Component extends DCLogic {
-  constructor(props) {
-    super(props);
-    const x = props && props.kisi;
-    this.state = {
-      role: x ? x.rol : 'ik', scen: 'yakin', reqE: x ? x.arac : true, reqS: x ? !!x.srcS : true, reqP: x ? x.arac : true, tc: false,
-      editI: false, cep: x ? x.tel : '0500 000 00 00', adres: x ? x.adres : 'Örnek Mah. Örnek Sk. No: 1', acilTel: x ? x.acilTel : '0500 000 00 01',
-      manual: null, manOpen: false, manDur: 'aktif', manWhy: '', manErr: false, notice: ''
-    };
-    if (x && x.aracAyar) Object.assign(this.state, x.aracAyar);
+  constructor(props) { super(props); this.state = { sek: 0, sub: '', k: null, hata: '', bekle: false }; }
+  componentDidMount() { if (this.props.kisi) return; let s = ''; try { s = decodeURIComponent((/[#&]kisi=([^&]+)/.exec(String(window.location.hash || '')) || [])[1] || ''); } catch (e) { return; } if (s) this.ac(s); }
+  ac(sub) {
+    const no = (this._no = (this._no || 0) + 1); this.setState({ sub, k: null, hata: '', bekle: !!sub }); if (!sub) return;
+    G.kisiKaydi(sub).then((k) => { if (this._no === no) this.setState({ k, bekle: false }); }, (e) => { if (this._no === no) this.setState({ hata: e.message, bekle: false }); });
   }
-  // Personel Listesi'nden açılınca kisi özelliği gelir; tek başına açılınca örnek kart gösterilir.
-  kart() {
-    const x = this.props.kisi; const Y = 'Girilmedi';
-    const KM = {
-      tek: true, minH: '100vh', yeni: false, ad: 'Kaito Murata', adi: 'Kaito', soyadi: 'Murata', sicil: 'P3435010', unvan: 'Lojistik ve Dağıtım Uzmanı', yer: 'Ege Temsilciliği › Lojistik ve Dağıtım',
-      durum: 'Aktif', durumCls: 'ch g', tehlike: 'Tehlikeli', aracVar: 'Evet', dahili: '3510', hat: '0642 00100312', isTel: 'Dahili 3510 · Kurumsal hat 0642 00100312', giris: '15.03.2021', kidem: '5 yıl 9 ay',
-      dogum: '15.03.2001', cins: 'Erkek', uyruk: 'T.C.', dogumYeri: 'İzmir', medeni: 'Bekâr', eposta: 'kaito.murata@aidexa.example', il: 'İzmir, Konak · ', acil: 'Yuki Murata · Anne',
-      sicilNot: 'P + yer kodu 3435 (Ege) + sıra 010. Yalnız yönetici (MFA) değiştirir.', sozlesme: 'Belirsiz süreli', calisma: 'Tam zamanlı', calismaYeri: 'Saha', ayrilis: 'Kayıt yok (aktif personel)',
-      ogrenim: 'Lisans · Lojistik Yönetimi · Dokuz Eylül Üniversitesi · 2020', dil: 'İngilizce (B2) · Japonca (A2)', ehliyet: 'B, C', pasaport: 'U00000000 (test)', pasaportTarih: '19.08.2031', saha: 'Uygun', sahaCls: 'ch g', afet: 'Üye · Lojistik destek ekibi',
-      kan: 'A Rh+ (açık rızayla verildi)', askerlik: 'Yapıldı', engel: 'Yok', meslek: '4321 · Depo ve sevkiyat görevlisi (örnek)', sgkTur: '4/a · Hizmet akdi', haftalik: '45 saat', brut: '₺ 48.000', iban: 'TR00 0000 0000 0000 0000 0000 00', odeme: 'Aylık', zimmet: [{ ad: 'Dizüstü bilgisayar', seri: 'ZM-001-DB', tarih: '18.03.2021', durum: 'Teslim edildi', cls: 'ch g' }], beden: 'Beden L · Ayakkabı 42', acilL: [], hak: 20, kul: 12, kalan: 8, fotoCls: 'avatar', fotoStil: '', fotoIni: 'KM', fotoVar: false
-    };
-    const k = x ? Object.assign({}, KM, {
-      tek: false, minH: '0', dahili: Y, hat: Y, isTel: Y, dogumYeri: Y, medeni: Y, il: '', sicilNot: 'Sistem otomatik verir. Yalnız yönetici (MFA) değiştirir.', calisma: Y, ogrenim: Y, dil: Y,
-      ehliyet: x.ehliyet || Y, pasaport: Y, pasaportTarih: Y, saha: 'Değerlendirilmedi', sahaCls: 'ch n', afet: 'Üye değil', kan: Y,
-      tehlike: x.arac ? 'Tehlikeli' : 'Az tehlikeli', aracVar: x.arac ? 'Evet' : 'Hayır'
-    }, x) : KM;
-    const teh = k.tehlike === 'Tehlikeli';
-    return Object.assign({}, k, {
-      periyot: teh ? 3 : 5, tehlikeKucuk: teh ? 'tehlikeli' : 'az tehlikeli',
-      fotoAria: k.fotoVar ? k.ad + ' fotoğrafı' : 'Fotoğraf yok, baş harfli avatar', fotoNot: k.fotoVar ? 'Biyometrik fotoğraf yüklü' : 'Fotoğraf yok: baş harfli avatar', fotoUzun: k.fotoVar ? 'Yüklendi · biyometrik oran' : 'Yüklenmedi · baş harfli avatar gösteriliyor'
-    });
+  bolumler(k, x, sek) {
+    const p = k.p, c = k.kart, d = c.detail || {}, a = k.arac, v = G.veri(), ad = {}; v.kisi.forEach((q) => { ad[q.subject] = (q.first_name + ' ' + q.last_name).trim(); });
+    const F = (l, t, not) => ({ l, v: t || 'Girilmedi', duz: true, chip: false, cls: '', not: not || '', notVar: !!not }), H = (l, t, cls, not) => ({ ...F(l, t, not), duz: false, chip: true, cls: 'ch ' + cls });
+    const T = (bas, kol, basliklar, satirlar, bos) => ({ bas, kol: 'grid-template-columns:' + kol, basliklar: basliklar.map((t) => ({ t })), satirlar: satirlar.map((h) => ({ h: h.map((t) => ({ t })) })), bos, bosVar: !satirlar.length });
+    const B = (id, baslik, adim, o) => { const git = x && x.duzenle; return Object.assign({ id: 's-' + id, hid: 'h-' + id, baslik, dugme: adim != null && !!git, bag: adim != null && !git, duzle: () => git && git(adim), href: 'PersonelListesi.dc.html#duzenle=' + encodeURIComponent(p.subject) + '&adim=' + adim, alanlar: [], alanVar: false, tablolar: [], kapali: false, kapaliNot: '', kutu: false, foto: false, not: '', notVar: false }, o, { alanVar: !!(o.alanlar && o.alanlar.length), notVar: !!o.not }); };
+    const KP = (id, baslik, not) => B(id, baslik, null, { kapali: true, kapaliNot: not }), kal = (t) => (kalan(t) < 0 ? 'Süresi doldu' : kalan(t) + ' gün');
+    const y = YETKI[a.status] || YETKI.pasif, gerek = (b) => (b ? 'Gerekli' : 'Gerekli değil');
+    switch (sek) {
+      case 0: return [B('kimlik', 'Kimlik', 0, { alanlar: [F('Ad', p.first_name), F('Soyad', p.last_name), F('TC Kimlik No', G.KAYITSIZ), F('Doğum tarihi', tar(d.birth_date)), F('Cinsiyet', L.cins[d.gender]), F('Uyruk', d.nationality), F('Doğum yeri', d.birth_place), F('Medeni durum', L.medeni[d.marital_status]), F('Askerlik durumu', G.KAYITSIZ), F('Engellilik durumu', G.KAYITSIZ)] })];
+      case 1: return [B('iletisim', 'İletişim', 1, { alanlar: [F('Kurumsal e-posta', d.work_email), F('İş telefonu / dahili', d.extension), F('Kurumsal hat', d.corporate_line), F('Cep telefonu', d.mobile), F('Ev adresi', d.address), F('Acil durumda aranacak kişi', [d.emergency_name, d.emergency_relation, d.emergency_phone].filter(Boolean).join(' · '))] })];
+      case 2: return [B('gorev', 'Görev', 2, { alanlar: [F('Sicil No', p.registry_no), F('Unvan(lar)', (p.titles || []).map((t) => t.name).join(', ') || p.title), F('Birim', p.unit), F('Doğrudan amir', ad[c.manager], c.managerSource === 'elle' ? 'Elle atandı' + (c.manual ? ': ' + c.manual.reason : '') : c.manager ? 'Birim ağacından hesaplandı.' : ''), F('Fonksiyonel amir', ad[c.functionalManager] || 'Yok'), F('Ekibi', c.team.length ? c.team.length + ' kişi' : 'Yok'), F('İşe giriş tarihi', tar(p.start_date)), F('Sözleşme türü', d.contract_type === 'belirli' ? 'Belirli süreli · ' + tar(d.contract_end) : d.contract_type ? 'Belirsiz süreli' : ''), F('Deneme süresi bitişi', tar(d.probation_end) || 'Yok'), F('Çalışma şekli', L.calisma[d.work_mode]), F('Çalışma yeri', L.yer[d.work_place]),
+        H('Tehlike sınıfı', L.tehlike[p.hazard_class || p.unit_hazard_class] || 'Girilmedi', 'i', p.hazard_class ? 'Kişiye atandı.' : p.unit_hazard_class ? 'Birimden geldi.' : ''), H('Araç kullanacak mı?', a.uses ? 'Evet' : 'Hayır', 'i', p.vehicle_use == null ? 'Unvandan geldi.' : 'Kişiye atandı.'), F('Haftalık süre, SGK meslek kodu, sigorta türü, KKD bedeni', G.KAYITSIZ)],
+        tablolar: c.duties.length ? [T('Ek görevler', '2fr 1fr 1fr', ['Görev', 'Başlangıç', 'Bitiş'], c.duties.map((q) => [q.name, tar(q.starts), tar(q.ends) || 'Süresiz']), '')] : [] })];
+      case 3: return [KP('ucret', 'Ücret', 'Ücret ve IBAN bilgisi bu kartta gösterilmez.')];
+      case 4: return [B('deneyim', 'Önceki iş deneyimi', 4, { tablolar: [T('', '1.4fr 1.4fr 1fr 1fr 1fr', ['Unvan', 'Firma', 'Sektör', 'Başlangıç', 'Bitiş'], c.experience.map((q) => [q.title, q.company, q.sector || '—', tar(q.starts), tar(q.ends)]), 'Kayıtlı iş deneyimi yok.')] }), KP('egitim', 'Öğrenim, dil ve eğitimler', 'Öğrenim, yabancı dil ve eğitim bilgileri bu kartta gösterilmez.')];
+      case 5: return [KP('saglik', 'Sağlık ve İSG', 'Muayene, test, kan grubu ve İSG eğitimi bilgileri bu kartta gösterilmez.')];
+      case 6: return [B('arac', 'Kurum aracı yetkisi', 6, { kutu: true, kutuStil: 'background:' + y.b + ';border:1px solid ' + y.k + ';color:' + y.y + ';border-radius:10px;padding:14px 16px;font-size:14px', kutuBas: 'Yetki durumu: ' + y.t, kutuNot: a.manual ? 'Elle değiştirildi: ' + a.manual.reason : (a.invalid && a.invalid.length ? 'Eksik veya süresi dolan: ' + a.invalid.map((q) => L.belge[q] || q).join(', ') + '.' : y.s),
+        alanlar: [F('Ehliyet geçerlilik tarihi', a.license && tar(a.license.until), a.license ? 'Kalan: ' + kal(a.license.until) : ''), F('Araç yetkisi için ehliyet', gerek(a.required.license)), F('Araç yetkisi için SRC', gerek(a.required.src)), F('Araç yetkisi için psikoteknik', gerek(a.required.psycho)), F('Psikoteknik', a.psycho && (a.psycho.suitable ? 'Uygun' : 'Uygun değil') + ' · ' + tar(a.psycho.date), a.psycho ? 'Geçerlilik ' + tar(a.psycho.until) + ' · Kalan: ' + kal(a.psycho.until) : '')],
+        tablolar: [T('Ehliyet sınıfları', '1fr 1fr', ['Sınıf', 'Alınış tarihi'], a.license ? a.license.classes.map((q) => [q.class, tar(q.issued)]) : [], 'Ehliyet kaydı girilmedi.'), T('SRC belgeleri', '1fr 1fr 1fr 1fr', ['Tür', 'Alınış', 'Geçerlilik', 'Kalan'], a.src.map((q) => [q.class.replace('C', 'C-'), tar(q.issued), tar(q.until), kal(q.until)]), 'SRC kaydı girilmedi.')], not: 'Yetki durumu sunucuda, "Gerekli" işaretli belgelere bakılarak hesaplanır.' }), KP('saha', 'Saha ve yurt dışı görev', 'Pasaport, saha uygunluğu ve afet ekibi bilgileri bu kartta gösterilmez.')];
+      case 7: return [B('foto', 'Fotoğraf', 7, { foto: true })];
+      case 8: return [KP('belge', 'Özlük belgeleri', 'Özlük belgeleri bu karttan yüklenmez.')];
+      case 9: return [KP('metin', 'Aydınlatma ve rıza metinleri', 'Metinlerin imza durumu bu kartta izlenmez.')];
+      case 10: return [KP('zimmet', 'Zimmet', 'Zimmet kayıtları bu kartta gösterilmez.')];
+      case 11: { const z = c.leave; return [B('izin', 'İzin', null, { alanlar: z ? [F('Devreden', say(z.carry) + ' gün'), F('Hak edilen', say(z.earned) + ' gün'), F('Kullanılan', say(z.used) + ' gün'), F('Onay bekleyen', say(z.pending) + ' gün'), F('Kalan', say(Number(z.carry) + Number(z.earned) - Number(z.used)) + ' gün'), F('Bakiye tarihi', tar(z.as_of))] : [H('Yıllık izin bakiyesi', 'Girilmemiş', 'n')], not: 'İzin modülünden gelir.' })]; }
+      case 12: return [B('gecmis', 'Görev geçmişi', null, { tablolar: [T('', '110px 1fr 1.6fr 1.6fr 1.4fr', ['Tarih', 'Değişiklik', 'Unvan', 'Birim', 'Gerekçe'], c.movements.map((q) => [tar(q.effective), L.hareket[q.kind] || q.kind, q.old_title === q.new_title ? q.new_title || '—' : (q.old_title || '—') + ' → ' + (q.new_title || '—'), q.old_unit === q.new_unit ? q.new_unit || '—' : (q.old_unit || '—') + ' → ' + (q.new_unit || '—'), q.reason + (q.document_no ? ' (' + q.document_no + ')' : '')]), 'Görev değişikliği kaydı yok.')], not: 'Birim veya unvan değiştirildiğinde kendiliğinden yazılır; elle düzenlenmez.' }), B('ayrilis', 'Ayrılış', 2, { alanlar: [F('Kayıt durumu', p.active ? 'Aktif' : 'Pasif'), F('Ayrılış tarihi', tar(d.leave_date) || 'Kayıt yok'), F('Ayrılış nedeni', d.leave_reason || 'Kayıt yok')] })];
+      default: return [B('aile', 'Aile bilgileri ve özel günler', 1, { tablolar: [T('', '1fr 1.6fr 1fr 1fr', ['Yakınlık', 'Ad', 'Gün', 'Kaynak'], k.aile.map((q) => [L.aile[q.kind] || 'Özel gün', q.name, q.day + ' ' + AYLAR[q.month - 1], q.source === 'hr' ? 'İK girdi' : 'Personel girdi']), 'Aile veya özel gün kaydı yok.')], not: 'Yıl saklanmaz; yalnız gün ve ay.' })];
+    }
   }
   renderVals() {
-    const s = this.state;
-    const x = this.props.kisi || null; const k = this.kart();
-    const TODAY = Date.UTC(2026, 11, 15);
-    const P = (d) => { const a = d.split('-'); return Date.UTC(+a[0], +a[1] - 1, +a[2]); };
-    const days = (d) => Math.round((P(d) - TODAY) / 86400000);
-    const F = (d) => { if (!d) return '—'; const a = d.split('-'); return a[2] + '.' + a[1] + '.' + a[0]; };
-    const gun = (n) => n == null ? '—' : n + ' gün';
-    const st = (n) => n == null ? { cls: 'ch r', label: 'Kayıt yok' } : n < 0 ? { cls: 'ch r', label: 'Süresi doldu' } : (n <= 30 ? { cls: 'ch a', label: 'Süre yaklaşıyor' } : { cls: 'ch g', label: 'Geçerli' });
-    const role = s.role;
-    const set = (patch) => () => this.setState(patch);
-
-    // --- belge durumu ---
-    const psiMap = {
-      aktif: { t: '2026-11-02', g: '2031-11-02' },
-      yakin: { t: '2022-01-10', g: '2027-01-10' },
-      pasif: { t: '2021-11-30', g: '2026-11-30' }
-    };
-    const psi = x ? { t: x.psiT || '', g: x.psiG || '' } : psiMap[s.scen];
-    const ehl = x ? x.ehl : [{ sinif: 'B', alinis: '2019-06-14', gecer: '2034-06-14' }, { sinif: 'C', alinis: '2022-03-08', gecer: '2027-03-08' }];
-    const ehlMin = ehl.length ? Math.min.apply(null, ehl.map((e) => days(e.gecer))) : null;
-    const dE = ehlMin, srcG = x ? x.srcG : '2027-05-20', dS = srcG ? days(srcG) : null, dP = psi.g ? days(psi.g) : null;
-    const mk = (n, required) => {
-      if (!required) return { cls: 'ch n', label: 'Gerekli değil', kalan: gun(n) };
-      const x = st(n); return { cls: x.cls, label: x.label, kalan: gun(n) };
-    };
-    const doc = { e: mk(dE, s.reqE), s: mk(dS, s.reqS), p: mk(dP, s.reqP) };
-    const checks = [
-      { ad: 'Ehliyet', n: dE, tarih: F(ehl.map((e) => e.gecer).sort()[0]), req: s.reqE },
-      { ad: 'SRC belgesi', n: dS, tarih: F(srcG), req: s.reqS },
-      { ad: 'Psikoteknik', n: dP, tarih: F(psi.g), req: s.reqP }
-    ].filter((c) => c.req);
-    let auto = { key: 'aktif', cause: checks.length ? 'Gerekli belgelerin tümü geçerli.' : 'Gerekli işaretli belge yok; yetki durumu belgelere bağlı değil.' };
-    const yok = checks.filter((c) => c.n == null);
-    const expired = checks.filter((c) => c.n != null && c.n < 0);
-    const near = checks.filter((c) => c.n != null && c.n >= 0 && c.n <= 30);
-    if (x && !x.arac && !checks.length) auto = { key: 'yok', cause: 'Bu görev için kurum aracı kullanımı tanımlı değil; belge istenmiyor.' };
-    else if (yok.length) auto = { key: 'pasif', cause: yok.map((c) => c.ad + ' kaydı girilmedi').join('; ') + '. Belgeler girilince yetki otomatik hesaplanır.' };
-    else if (expired.length) auto = { key: 'pasif', cause: expired.map((c) => c.ad + ' süresi doldu (' + c.tarih + ')').join('; ') + '.' };
-    else if (near.length) auto = { key: 'yakin', cause: near.map((c) => c.ad + ' ' + c.n + ' gün sonra doluyor (' + c.tarih + ')').join('; ') + '. Yetki aktif kalır.' };
-    const LBL = { aktif: 'Aktif', yakin: 'Süre yaklaşıyor', pasif: 'Pasif', yok: 'Kullanım yok' };
-    const MAP = {
-      aktif: { chipClass: 'ch g', boxBg: '#e3f4ea', boxBorder: '#9fd5b5', boxText: '#14633a', title: 'Yetki aktif' },
-      yakin: { chipClass: 'ch a', boxBg: '#fdf1d6', boxBorder: '#efcf95', boxText: '#7a4a00', title: 'Yetki aktif · süre yaklaşıyor, yenileme gerekli' },
-      pasif: { chipClass: 'ch r', boxBg: '#fde7e7', boxBorder: '#f0b3b3', boxText: '#9b1c1c', title: 'Yetki pasif' },
-      yok: { chipClass: 'ch n', boxBg: '#eceff3', boxBorder: '#cbd4de', boxText: '#34475d', title: 'Kurum aracı kullanımı yok' }
-    };
-    const eff = s.manual ? s.manual.key : auto.key;
-    const cause = s.manual ? 'Elle değiştirildi. Gerekçe: ' + s.manual.why : auto.cause;
-    const arac = Object.assign({}, MAP[eff], { label: LBL[eff], cause: cause, isManual: !!s.manual, autoLabel: LBL[auto.key] });
-
-    // --- saglik ---
-    const sonM = x ? (x.muaSon || '') : '2025-02-10', yenM = x ? (x.muaYen || '') : '2028-02-10';
-    const muayene = { son: F(sonM), gecer: F(yenM), yenile: F(yenM), kalan: gun(yenM ? days(yenM) : null), sonuc: yenM ? 'Uygun' : 'Muayene kaydı yok', cls: yenM ? 'ch g' : 'ch n' };
-    const testler = (x ? [['Renk körlüğü testi', x.renkT], ['Görme keskinliği testi', x.gormeT]].filter((t) => t[1]).map((t) => ({ ad: t[0], a: t[1], y: (Number(t[1].slice(0, 4)) + 1) + t[1].slice(4).replace('02-29', '02-28') })) : [
-      { ad: 'Renk körlüğü testi', a: '2026-03-04', y: '2027-03-04' },
-      { ad: 'Görme keskinliği testi', a: '2026-03-04', y: '2027-03-04' }
-    ]).map((t) => { const n = days(t.y); const x = st(n); return { ad: t.ad, alinis: F(t.a), yenile: F(t.y), kalan: n, cls: x.cls, durum: x.label }; });
-    const isgEgitim = (x ? x.isg : [
-      { ad: 'İşe başlama eğitimi', sure: '2 saat', a: '2021-03-16', y: null },
-      { ad: 'Temel İSG eğitimi (tehlikeli sınıf)', sure: '12 saat', a: '2025-04-08', y: '2027-04-08' },
-      { ad: 'Güvenli sürüş', sure: '8 saat', a: '2026-02-17', y: '2028-02-17' },
-      { ad: 'Elle taşıma', sure: '4 saat', a: '2025-04-09', y: '2027-04-09' },
-      { ad: 'Acil durum bilgilendirmesi', sure: '2 saat', a: '2025-01-05', y: '2027-01-05' }
-    ]).map((e) => {
-      if (!e.y) return { ad: e.ad, sure: e.sure, alinis: F(e.a), tekrar: 'Tek seferlik', cls: 'ch g', durum: 'Tamamlandı' };
-      const x = st(days(e.y)); return { ad: e.ad, sure: e.sure, alinis: F(e.a), tekrar: F(e.y), cls: x.cls, durum: x.label };
-    });
-    const sev = { 'ch g': 0, 'ch a': 1, 'ch r': 2 };
-    let worst = 'ch g';
-    (yenM ? [days(yenM)] : []).concat(testler.map((t) => t.kalan)).forEach((n) => { const c = st(n).cls; if (sev[c] > sev[worst]) worst = c; });
-    const saglikRenk = !yenM ? { cls: 'ch n', label: 'Kayıt yok' } : { cls: worst, label: worst === 'ch g' ? 'Geçerli' : (worst === 'ch a' ? 'Süre yaklaşıyor' : 'Süresi doldu') };
-
-    // --- gorunurluk ---
-    const ik = role === 'ik', kisi = role === 'kisi', yon = role === 'yon';
-    const full = ik || kisi;
-    const v = { kimlik: full, iletisim: full, gorev: true, ayrilis: full, gecmis: full, egitim: true, saha: full, saglik: full, sagRenk: yon, belge: full, izin: true, arac: full, metin: full, ucret: ik ? !x || !!x.ucretGor : kisi, foto: full, zimmet: full };
-    const l = { kimlik: !v.kimlik, iletisim: !v.iletisim, gorev: !v.gorev, ayrilis: !v.ayrilis, gecmis: !v.gecmis, egitim: !v.egitim, saha: !v.saha, saglik: !v.saglik && !v.sagRenk, belge: !v.belge, izin: !v.izin, arac: !v.arac, metin: !v.metin, ucret: !v.ucret, foto: !v.foto, zimmet: !v.zimmet };
-    // Sekmeler Yeni Personel formundaki adımlarla aynı sıradadır; her sekme yalnız kendi bölümlerini açar.
-    const navSrc = [['Kimlik', ['kimlik']], ['İletişim ve acil durum', ['iletisim']], ['Görev', ['gorev']], ['Ücret', ['ucret']], ['Öğrenim ve eğitimler', ['egitim']], ['Sağlık ve İSG', ['saglik']], ['Ehliyet, SRC ve saha', ['arac', 'saha']], ['Fotoğraf', ['foto']], ['Özlük belgeleri', ['belge']], ['Aydınlatma ve rıza metinleri', ['metin']], ['Zimmet', ['zimmet']], ['İzin', ['izin']], ['Görev geçmişi ve ayrılış', ['gecmis', 'ayrilis']]];
-    const sek = s.tab != null ? s.tab : (x && x.sekme) || 0;
-    const navList = navSrc.map((n, i) => ({ no: i + 1, label: n[0], sel: i === sek, cls: 'sk' + (i === sek ? ' on' : ''), lock: n[1].every((b) => !v[b] && !(b === 'saglik' && v.sagRenk)), pick: () => this.setState({ tab: i }) }));
-    const acik = navSrc[sek][1], arVar = v.arac, git = (i) => (e) => { e.preventDefault(); this.setState({ tab: i }); };
-    const vs = { sagRenk: v.sagRenk && acik.indexOf('saglik') >= 0 }, ls = {};
-    Object.keys(l).forEach((b) => { const a = acik.indexOf(b) >= 0; vs[b] = !!v[b] && a; ls[b] = !!l[b] && a; });
-    const c = {
-      photoUpload: ik, editAll: ik, addEgitim: ik || kisi, addAile: ik, addGun: kisi, manual: ik
-    };
-
-    // --- tc ---
-    const tcText = s.tc ? '00000000000' : '•••••••0000';
-
-    const arK = (o) => { this.setState(o); if (x && x.aracKaydet) x.aracKaydet(Object.assign({ reqE: s.reqE, reqS: s.reqS, reqP: s.reqP, manual: s.manual }, o)); };
-    const mtS = [['Çalışan aydınlatma metni (KVKK)', 'Aydınlatma', '2021-03-15'], ['Sağlık verisi (kan grubu) açık rıza metni', 'Açık rıza', '2021-03-15'], ['Fotoğraf ve görüntü kullanımı açık rıza metni', 'Açık rıza', ''], ['Gizlilik taahhütnamesi', 'Taahhüt', '2021-03-15'], ['Kurum aracı kullanım taahhütnamesi', 'Taahhüt', '2021-03-15']].map((m) => ({ ad: m[0], tur: m[1], oz: '', durum: m[2] ? 'İmzaladı' : 'İmzalamadı', cls: m[2] ? 'ch g' : 'ch a', tarih: m[2], imzali: !!m[2], riza: m[1] === 'Açık rıza', red: false }));
-    const mtL = x && x.metinler ? x.metinler : mtS, mtIk = ik && !!(x && x.metinler);
-    const mt = { say: mtL.filter((m) => m.imzali).length + ' / ' + mtL.length + ' imzalandı', cls: mtL.some((m) => !m.imzali && !m.red) ? 'ch a' : 'ch g', rows: mtL.map((m) => Object.assign({}, m, { tDuz: mtIk && m.imzali, tOku: !(mtIk && m.imzali), tTxt: F(m.tarih), bImza: mtIk && !m.imzali, bRed: mtIk && m.riza && !m.imzali && !m.red, bGeri: mtIk && (m.imzali || m.red), geriAd: m.riza && m.imzali ? 'Rızayı geri aldı' : 'Geri al', imzala: () => m.kaydet('imza'), reddet: () => m.kaydet('red'), geri: () => m.kaydet(m.riza && m.imzali ? 'red' : ''), setT: (e) => { const v = e.target.value; if (/^\d{4}-\d{2}-\d{2}$/.test(v) && days(v) <= 1) m.kaydet('imza', v); } })) };
+    const s = this.state, x = this.props.kisi || null, k = x ? x.k : s.k, hata = x ? x.hata : s.hata, tek = !x, l = G.veri().kisi.filter((p) => p.account_type !== 'review');
+    const p = k ? k.p : {}, d = (k && k.kart.detail) || {}, b = bugun(), ad = k ? (p.first_name + ' ' + p.last_name).trim() : '', ay = !!d.leave_date && gun(d.leave_date) < b;
+    const durum = !k ? '' : ay ? 'Ayrıldı' : !p.active ? 'Pasif' : d.probation_end && gun(d.probation_end) >= b ? 'Deneme süresinde' : 'Aktif', foto = k && k.kart.photo ? G.foto(p.subject, k.kart.photo) : '', y = k ? YETKI[k.arac.status] || YETKI.pasif : YETKI.pasif;
     return {
-      arVar: arVar, gitArac: git(6), gitSaglik: git(5), zmVar: !!(k.zimmet || []).length, zmYok: !(k.zimmet || []).length,
-      uc: { duz: ik, brut: s.uc ? k.brut : '₺ ••••••', iban: s.uc ? k.iban : 'TR•• •••• •••• •••• •••• •••• ••', btn: s.uc ? 'Gizle' : 'Göster', ac: () => this.setState({ uc: !s.uc }) },
-      mt: mt, k: k, bos: { egitim: !!x && !x.egt.length, test: !testler.length, isg: !isgEgitim.length, talimat: !!x && !x.talimat.length, belge: !!x && !x.belgeler.length, ehl: !ehl.length }, src: x ? { sinif: x.srcS || '—', alinis: F(x.srcA), gecer: F(x.srcG) } : { sinif: 'SRC-1', alinis: '20.05.2022', gecer: '20.05.2027' },
-      p: { ik: ik, kisi: kisi, yon: yon, aktif: s.scen === 'aktif', yakin: s.scen === 'yakin', pasif: s.scen === 'pasif' },
-      setIk: set({ role: 'ik', editI: false }), setKisi: set({ role: 'kisi', editI: false }), setYon: set({ role: 'yon', editI: false }),
-      setAktif: set({ scen: 'aktif', manual: null }), setYakin: set({ scen: 'yakin', manual: null }), setPasif: set({ scen: 'pasif', manual: null }),
-      v: vs, l: ls, c: c, navList: navList, arac: arac, saglikRenk: saglikRenk,
-      hasNotice: !!s.notice, notice: s.notice, closeNotice: set({ notice: '' }),
-      photoNotice: x && x.fotoAc ? x.fotoAc : set({ notice: 'Fotoğraf yükleme penceresi burada açılır. Yalnız İK yükler; görsel 50 × 60 mm (5:6) oranına kırpılır.' }),
-      editNotice: x && x.duzenle ? x.duzenle : set({ notice: 'Bölüm düzenleme penceresi burada açılır. Bu prototipte düzenleme akışı İletişim bölümünde gösterilir.' }),
-      dz: ['iletisim', 'gorev', 'saha', 'egitim', 'saglik', 'arac', 'belge', 'ucret', 'foto'].reduce((o, b) => { const adim = { iletisim: 1, gorev: 2, egitim: 4, saglik: 5, arac: 6, saha: 6, belge: 8, ucret: 3, foto: 7 }[b]; o[b] = x && x.duzenle && ik ? () => x.duzenle(adim) : set({ notice: b === 'egitim' || b === 'belge' ? 'Kayıt ekleme penceresi burada açılır. Bu prototipte yalnız kartın görünümü ve izin kuralları gösterilir.' : 'Bu bölüm, Personel Listesi’nden açılan kartta düzenlenir.' }); return o; }, {}),
-      addNotice: set({ notice: 'Kayıt ekleme penceresi burada açılır. Bu prototipte yalnız kartın görünümü ve izin kuralları gösterilir.' }),
-      tcText: tcText, tcShown: s.tc, tcHidden: !s.tc, toggleTc: set({ tc: !s.tc }),
-      editI: s.editI, viewI: !s.editI, showEditBtnI: (ik || kisi) && !s.editI,
-      startEditI: x && x.duzenle ? () => x.duzenle(1) : set({ editI: true }), cancelI: set({ editI: false }), saveI: () => { this.setState({ editI: false, notice: 'İletişim bilgileri kaydedildi; değişiklik denetim kaydına yazıldı.' }); if (x && x.iletisimKaydet) x.iletisimKaydet({ tel: s.cep, adres: s.adres, acilTel: s.acilTel }); },
-      cep: s.cep, adres: s.adres, acilTel: s.acilTel,
-      setCep: (e) => this.setState({ cep: e.target.value }), setAdres: (e) => this.setState({ adres: e.target.value }), setAcil: (e) => this.setState({ acilTel: e.target.value }),
-      gecmis: x ? x.gecmis : [
-        { tarih: '15.03.2021', tur: 'İşe giriş', ayrinti: 'Ege Temsilciliği › Lojistik ve Dağıtım · Lojistik ve Dağıtım Personeli' },
-        { tarih: '01.04.2023', tur: 'Unvan değişikliği', ayrinti: 'Lojistik ve Dağıtım Personeli › Lojistik ve Dağıtım Uzman Yardımcısı' },
-        { tarih: '01.03.2025', tur: 'Unvan değişikliği', ayrinti: 'Lojistik ve Dağıtım Uzman Yardımcısı › Lojistik ve Dağıtım Uzmanı' }
-      ],
-      egitimler: x ? x.egt.map((e) => { const n = e.gecer ? days(e.gecer) : null; return { ad: e.ad + (e.kurum ? ' · ' + e.kurum : ''), tarih: F(e.tarih), cls: n == null ? 'ch g' : st(n).cls, durum: n == null ? 'İK girdi' : n < 0 ? 'Süresi doldu · ' + F(e.gecer) : F(e.gecer) + ' tarihine kadar geçerli' }; }) : [
-        { ad: 'Forklift operatörlüğü sertifikası', tarih: '12.06.2021', durum: 'İK onayladı', cls: 'ch g' },
-        { ad: 'Depo yönetimi eğitimi', tarih: '20.09.2023', durum: 'İK onayladı', cls: 'ch g' },
-        { ad: 'İleri düzey Excel', tarih: '02.11.2026', durum: 'Onay bekliyor', cls: 'ch a' }
-      ],
-      muayene: muayene, testler: testler, isgEgitim: isgEgitim,
-      talimatlar: x ? x.talimat : [
-        { ad: 'Genel İSG talimatı ve taahhütname', surum: '3', tarih: '15.03.2021' },
-        { ad: 'Acil durum ve yangın talimatı', surum: '2', tarih: '15.03.2021' },
-        { ad: 'Elle kaldırma ve taşıma talimatı', surum: '2', tarih: '16.03.2021' },
-        { ad: 'İstif ve kaldırma araçları talimatı', surum: '1', tarih: '20.06.2021' },
-        { ad: 'KKD kullanım ve zimmet talimatı', surum: '1', tarih: '16.03.2021' }
-      ],
-      belgeler: (x ? x.belgeler : [
-        { ad: 'Kimlik fotokopisi', tarih: '15.03.2021' }, { ad: 'Diploma', tarih: '15.03.2021' }, { ad: 'İş sözleşmesi', tarih: '15.03.2021' },
-        { ad: 'SGK işe giriş bildirgesi', tarih: '15.03.2021' }, { ad: 'İSG eğitim belgeleri', tarih: '08.04.2025' }, { ad: 'KVKK aydınlatma tebliğ kaydı', tarih: '15.03.2021' }
-      ]).map((b) => Object.assign({ cls: 'ch g', durum: 'Temiz' }, b)),
-      req: { eY: s.reqE, eN: !s.reqE, sY: s.reqS, sN: !s.reqS, pY: s.reqP, pN: !s.reqP },
-      setEY: () => arK({ reqE: true, manual: null }), setEN: () => arK({ reqE: false, manual: null }), setSY: () => arK({ reqS: true, manual: null }), setSN: () => arK({ reqS: false, manual: null }), setPY: () => arK({ reqP: true, manual: null }), setPN: () => arK({ reqP: false, manual: null }),
-      doc: doc, psi: { tarih: F(psi.t), gecer: F(psi.g), sonuc: psi.g ? 'Uygun' : '—' },
-      ehliyetler: ehl.map((e) => ({ sinif: e.sinif, alinis: F(e.alinis), gecer: F(e.gecer), kalan: days(e.gecer) })),
-      manOpen: s.manOpen, man: { aktif: s.manDur === 'aktif', yakin: s.manDur === 'yakin', pasif: s.manDur === 'pasif' },
-      openManual: set({ manOpen: true, manDur: eff, manWhy: '', manErr: false }), cancelManual: set({ manOpen: false, manErr: false }),
-      manAktif: set({ manDur: 'aktif' }), manYakin: set({ manDur: 'yakin' }), manPasif: set({ manDur: 'pasif' }),
-      manWhy: s.manWhy, manErr: s.manErr, setWhy: (e) => this.setState({ manWhy: e.target.value }),
-      saveManual: () => { if (!s.manWhy.trim()) { this.setState({ manErr: true }); return; } arK({ manual: { key: s.manDur, why: s.manWhy.trim() } }); this.setState({ manOpen: false, manErr: false, notice: 'Yetki durumu elle değiştirildi; gerekçe denetim kaydına yazıldı.' }); },
-      clearManual: () => arK({ manual: null }),
-      aile: [
-        { yakin: 'Anne', ad: 'Yuki Murata', dogum: '12.05.1968', vefat: '—' },
-        { yakin: 'Baba', ad: 'Hiroshi Murata', dogum: '03.09.1965', vefat: '14.11.2020' },
-        { yakin: 'Kardeş', ad: 'Mio Murata', dogum: '21.01.2004', vefat: '—' }
-      ],
-      gunler: [
-        { ad: 'Doğum günü', tarih: '15 Mart', kaynak: 'Kart bilgisinden', cls: 'ch n' },
-        { ad: 'İşe giriş yıldönümü', tarih: '15 Mart', kaynak: 'Kart bilgisinden', cls: 'ch n' },
-        { ad: 'Kardeş Mio · doğum günü', tarih: '21 Ocak', kaynak: 'İK aile kaydından', cls: 'ch i' },
-        { ad: 'Anne Yuki · doğum günü', tarih: '12 Mayıs', kaynak: 'İK aile kaydından', cls: 'ch i' },
-        { ad: 'Baba Hiroshi · anma günü', tarih: '14 Kasım', kaynak: 'İK aile kaydından', cls: 'ch i' },
-        { ad: 'Tora (kedi) · doğum günü', tarih: '02 Ağustos', kaynak: 'Personel ekledi', cls: 'ch g' }
-      ]
+      tek, var: !!k, bekle: !k && !hata && (x ? true : s.bekle), hata: hata || '', tekrar: () => (x ? x.tekrar() : this.ac(s.sub)), secilmedi: tek && !s.sub && l.length > 0, bosListe: tek && !l.length,
+      sec: (e) => this.ac(e.target.value), secenek: [{ v: '', l: 'Seçin', sel: !s.sub }].concat(l.map((q) => ({ v: q.subject, l: (q.first_name + ' ' + q.last_name).trim() + ' · ' + (q.registry_no || 'sicil yok'), sel: q.subject === s.sub })).sort((a, c) => a.l.localeCompare(c.l, 'tr'))),
+      nav: NAV.map((t, i) => ({ no: i + 1, label: t, sel: i === s.sek, cls: 'sk' + (i === s.sek ? ' on' : ''), pick: () => this.setState({ sek: i }) })), bolum: k ? this.bolumler(k, x, s.sek) : [],
+      k: { minH: tek ? '100vh' : '0', ad, sicil: p.registry_no || 'girilmemiş', unvan: p.title || 'Unvan girilmemiş', yer: p.unit || 'Birim girilmemiş', durum, durumCls: 'ch ' + (durum === 'Aktif' ? 'g' : durum === 'Deneme süresinde' ? 'a' : 'n'), dahili: d.extension || 'Girilmedi', hat: d.corporate_line || 'Girilmedi', giris: p.start_date ? tar(p.start_date) + ' · ' + sure(tarih(p.start_date), ay ? tarih(d.leave_date) : new Date()) : 'Girilmedi',
+        tehlike: L.tehlike[p.hazard_class || p.unit_hazard_class] || 'Girilmedi', arac: k && k.arac.uses ? 'Evet' : 'Hayır', yetki: 'Kurum aracı yetkisi: ' + y.t, yetkiCls: 'ch ' + y.c, yetkiVar: !!(k && (k.arac.uses || k.arac.version != null)),
+        fotoStil: foto ? 'background-image:url("' + foto + '");background-size:cover;background-position:center' : '', fotoIni: foto || !k ? '' : G.harf(ad), fotoAria: foto ? ad + ' fotoğrafı' : 'Fotoğraf yok, baş harfli avatar', fotoNot: foto ? 'Fotoğraf yüklü' : 'Fotoğraf yok: baş harfli avatar' }
     };
   }
 }

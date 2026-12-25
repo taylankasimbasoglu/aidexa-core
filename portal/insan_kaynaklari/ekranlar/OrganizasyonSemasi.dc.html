@@ -415,7 +415,7 @@ const semaSayfa = (D, P, uy, baslik, alt, yalnizTem) => {
   const t = D.TM.nodes.filter((_, i) => yalnizTem === undefined || yalnizTem === i).map((n) => { const tg = []; n.kids.forEach((i) => { if (tg.indexOf(P[i].tag) < 0) tg.push(P[i].tag); }); return { baslik: n.label, kutu: [{ baslik: 'Temsilci', kisi: ks([n.head]) }].concat(tg.map((x) => ({ baslik: x, kisi: ks(n.kids.filter((i) => P[i].tag === x)) }))) }; }).map(dolu).filter((k) => k.kutu.length).map(say);
   if (t.length) s.push(semaCiz(baslik + (yalnizTem === undefined ? ' · Temsilcilikler' : ''), alt, t)); return s;
 };
-const aa = (p, w) => ({ avc: 'av', avs: 'width:' + w + 'px;height:' + w + 'px', avsm: 'width:22px;height:22px;font-size:10px', ini: p.ini });
+const aa = (p, w) => ({ avc: 'av', avs: 'width:' + w + 'px;height:' + w + 'px' + G.resim(p.sub), avsm: 'width:22px;height:22px;font-size:10px' + G.resim(p.sub), ini: p.ini });
 const COLOR = D.COLOR;
 const SBIDS = [].concat(...D.SB.map((u) => u.ids.concat(u.sub)));
 class Component extends DCLogic {

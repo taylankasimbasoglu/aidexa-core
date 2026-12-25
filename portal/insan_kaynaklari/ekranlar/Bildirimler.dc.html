@@ -195,7 +195,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" style="padding: 16px 18px; margin-bottom: 14px" aria-label="Hatırlatmalar">
 <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Hatırlatmalar</h2>
 <p style="margin: 0 0 12px; font-size: 13px; color: #44546a">Bitiş günü geçmiş, "Tamamla" bekleyen onaylı izinler ve 30 gün içinde bitecek deneme süreleri.</p>
-<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{hatir}}" as="r" hint-placeholder-count="2"><div class="rp bl" style="padding: 12px 14px; gap: 12px"><span class="av" aria-hidden="true">{{r.ini}}</span>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{hatir}}" as="r" hint-placeholder-count="2"><div class="rp bl" style="padding: 12px 14px; gap: 12px"><span class="av" style="{{r.rs}}" aria-hidden="true">{{r.ini}}</span>
 <div style="flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere"><div style="font-size: 14.5px; font-weight: 600">{{r.baslik}} <span class="ch wn">{{r.etiket}}</span></div><div style="font-size: 13.5px; margin-top: 2px">{{r.metin}}</div></div>
 <div style="flex: none"><a class="b bs bsm a-btn" href="{{r.href}}">{{r.git}}</a></div></div></sc-for></div>
 <sc-if value="{{hatirBos}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 0; font-size: 13.5px; color: #44546a">Hatırlatma yok.</p></sc-if></section>
@@ -225,8 +225,8 @@ class Component extends DCLogic {
   componentWillUnmount() { document.removeEventListener('bky-yenilendi', this._yeni); }
   renderVals() {
     const v = G.veri(), bugun = v.izinozet.today, B = G.bekleyen(), git = (id) => () => { const e = document.getElementById(id); if (e) e.scrollIntoView({ block: 'start' }); };
-    const biten = v.izintalep.filter((r) => r.status === 'approved' && r.ends < bugun).sort((a, b) => (a.ends < b.ends ? -1 : 1)).map((r) => ({ ini: G.harf(adi(r)), baslik: 'İzin tamamlanacak', etiket: 'İzin', metin: adi(r) + ' · ' + r.kind_name + ' · ' + G.aralik(r.starts, r.ends), href: 'IzinTakvimi.dc.html#izin=' + r.id, git: 'İzin Takvimi' }));
-    const deneme = G.yaklasan(30).filter((y) => y.tur === 'deneme').map((y) => ({ ini: G.harf(y.ad), baslik: 'Deneme süresi bitiyor', etiket: 'Deneme süresi', metin: y.ad + ' · ' + G.tarih(y.t), href: 'PersonelListesi.dc.html', git: 'Personel Listesi' }));
+    const biten = v.izintalep.filter((r) => r.status === 'approved' && r.ends < bugun).sort((a, b) => (a.ends < b.ends ? -1 : 1)).map((r) => ({ ini: G.harf(adi(r)), rs: G.resim(r.subject), baslik: 'İzin tamamlanacak', etiket: 'İzin', metin: adi(r) + ' · ' + r.kind_name + ' · ' + G.aralik(r.starts, r.ends), href: 'IzinTakvimi.dc.html#izin=' + r.id, git: 'İzin Takvimi' }));
+    const deneme = G.yaklasan(30).filter((y) => y.tur === 'deneme').map((y) => ({ ini: G.harf(y.ad), rs: G.resim(y.id), baslik: 'Deneme süresi bitiyor', etiket: 'Deneme süresi', metin: y.ad + ' · ' + G.tarih(y.t), href: 'PersonelListesi.dc.html', git: 'Personel Listesi' }));
     const hatir = biten.concat(deneme);
     return { ben: G.ben(), kaynak: G.neZaman(), kayitsiz: G.KAYITSIZ, sayi: B.toplam, sayiC: B.toplam ? 'er' : 'ok', sayiYazi: B.toplam ? B.toplam + ' talep İK onayı bekliyor' : 'Bekleyen talep yok', zil: git('onay-kutusu'), terciheGit: git('tercihler'),
       mesgul: this.state.mesgul, hata: this.state.hata, yenile: () => { this.setState({ mesgul: true, hata: '' }); G.yenile().then(() => this.setState({ mesgul: false }), (e) => this.setState({ mesgul: false, hata: 'Liste yenilenemedi: ' + e.message })); },

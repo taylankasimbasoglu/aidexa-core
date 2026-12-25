@@ -70,6 +70,7 @@ class Api:
 
     def __init__(self, kisiler=(), bos=False):
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
+        self.fotolar = {}  # subject -> fotoğraf sürümü
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
@@ -296,7 +297,7 @@ class Api:
                 out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
                                 unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date=p.get('basla', '2020-01-06'), account_type='staff', active=p['active'], version=1,
                                 **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date')},
-                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=None))
+                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=self.fotolar.get(p['subject'])))
             return {'items': out}
         return None
 
@@ -480,6 +481,8 @@ class Api:
             if not r.url.startswith(fx.BASE + KOK):
                 return sonraki(route)
             yol = yol[len(KOK):]
+            if r.method == 'GET' and '/photo?v=' in yol:
+                return route.fulfill(status=200, content_type='image/png', body=(fx.ROOT / 'portal/insan_kaynaklari/gorsel/kisiler.png').read_bytes())
             z = self.zorla.get((r.method, yol)) or self.zorla.get(yol)
             if z == 'kes':
                 return route.abort()

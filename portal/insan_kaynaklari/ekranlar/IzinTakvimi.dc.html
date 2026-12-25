@@ -475,7 +475,7 @@ const zaman = (t) => { if (!t) return '—'; const d = new Date(t); return isNaN
 const say = (n) => String(Math.round(Number(n || 0) * 100) / 100).replace('.', ',');
 const kucuk = (s) => String(s).toLocaleLowerCase('tr');
 const kisiAdi = (a, b) => [a, b].filter(Boolean).join(' ').trim();
-const avi = (n) => ({ ini: G.harf(n), avc: '', avs: '' });
+const avi = (n, sub) => ({ ini: G.harf(n), avc: '', avs: G.resim(sub) });
 const monthIdx = (s) => parseInt(s.slice(0, 4), 10) * 12 + parseInt(s.slice(5, 7), 10) - 1;
 /* 4857 sayılı İş Kanunu md. 53 asgari süreleri: yalnız bilgi ve hesaplayıcı içindir, bakiyeyi değiştirmez. */
 const HAK = [{ ad: '1–5 yıl', not: '5 yıl dahil', gun: 14 }, { ad: '5–15 yıl', not: '5 yıldan fazla, 15 yıldan az', gun: 20 }, { ad: '15 yıl ve üzeri', not: '15 yıl dahil', gun: 26 }];
@@ -498,7 +498,7 @@ const oku = () => {
   const adlar = {}; v.kisi.forEach((p) => { adlar[p.subject] = { ad: kisiAdi(p.first_name, p.last_name), unvan: p.title || '' }; });
   const talep = v.izintalep.map((r) => { const p = by[r.subject], a = adlar[r.subject] || {}; return { id: r.id, sub: r.subject, v: r.version, ad: kisiAdi(r.first_name, r.last_name), unvan: a.unvan || 'Unvan girilmemiş', aktif: !!p, bid: p ? p.bid : '', birim: p ? p.birim : 'Aktif personel değil', yer: p ? p.yer : '',
     kod: r.kind, tur: r.kind_name, s: r.starts, e: r.ends, ist: Number(r.requested), say: r.charged == null ? null : Number(r.charged), st: r.status, donus: r.return_date || '', ms: r.manager_status, amir: r.manager ? kisiAdi(r.manager_first, r.manager_last) : '', amirUnvan: (adlar[r.manager] || {}).unvan || '', amirAt: r.manager_at, amirNot: r.manager_note || '',
-    vekil: r.deputy ? (adlar[r.deputy] || { ad: 'Kayıt bulunamadı', unvan: '' }) : null, acildi: r.created_at, degisti: r.updated_at }; });
+    vekilSub: r.deputy, vekil: r.deputy ? (adlar[r.deputy] || { ad: 'Kayıt bulunamadı', unvan: '' }) : null, acildi: r.created_at, degisti: r.updated_at }; });
   return { kisi, by, bk, tur, turler: o.types.map((t) => tur[t.code]), tatil, yarim, talep, bugun: o.today, notice: (o.notice || '').trim(), eksik: Math.max(0, o.total - talep.length) };
 };
 const csv = (l) => '\ufeff' + l.map((r) => r.map((h) => { let t = String(h == null ? '' : h); if (/^[=+\-@\t]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\r\n');
@@ -589,11 +589,11 @@ class Component extends DCLogic {
     if (others.length > 6) wr.push({ ad: '+' + (others.length - 6) + ' kişi daha', fw: 400, c: wd.map(() => ({ st: bos })) });
     const zincir = (ham ? G.izinZinciri(ham) : []).map((z) => ({ avc: '', avs: '', ...z, tarih: z.tarih ? zaman(z.tarih) : '—' }));
     const son = d.talep.filter((x) => x.sub === l.sub).slice().sort((x, y) => (x.s < y.s ? 1 : -1)).slice(0, 5);
-    return { ...avi(l.ad), ad: l.ad, unvan: l.unvan, konum: l.aktif ? l.yer + ' › ' + l.birim : l.birim, durum: dur[0], durumC: dur[1], tur: l.tur, tarih: rLabel(l.s, l.e),
+    return { ...avi(l.ad, l.sub), ad: l.ad, unvan: l.unvan, konum: l.aktif ? l.yer + ' › ' + l.birim : l.birim, durum: dur[0], durumC: dur[1], tur: l.tur, tarih: rLabel(l.s, l.e),
       sure: say(l.ist) + ' gün istendi' + (l.say != null ? ' · ' + say(l.say) + ' gün onaylandı' : ''), donus: l.donus ? dLabel(l.donus) + ' ' + GUN[dowOf(l.donus)] : 'Girilmedi',
       b: this.bakiyeV(l.sub), bkVar: !!b, bkAc: () => this.bakiyeAc(l.sub), bkAd: b && b.var ? 'Bakiyeyi güncelle' : 'Bakiye gir',
       kurallar: K.map((k) => ({ t: k[1], d: k[2], ok: !!k[0], warn: !k[0], bg: k[0] ? '#e3f4ea' : '#fcefd8', fg: k[0] ? '#14573a' : '#6b3a00' })),
-      vk: l.vekil ? { has: true, none: false, ...avi(l.vekil.ad), name: l.vekil.ad, unvan: l.vekil.unvan } : { has: false, none: true, ini: '', avc: '', avs: '', name: '', unvan: '' },
+      vk: l.vekil ? { has: true, none: false, ...avi(l.vekil.ad, l.vekilSub), name: l.vekil.ad, unvan: l.vekil.unvan } : { has: false, none: true, ini: '', avc: '', avs: '', name: '', unvan: '' },
       hafta: dLabel(wd[0]) + ' – ' + dLabel(wd[6]), wh: wd.map((g) => ({ g: GK[dowOf(g)], n: dnum(g) })), wr, zincir,
       bekliyor: bek, amirde, onayli: l.st === 'approved', tamDis: bitmedi || S.mesgul, tamNot: bitmedi ? 'İzin bitiş gününden sonra tamamlanabilir' : '', gun: this.gunOf(l), gunMax: gunSayisi(l.s, l.e),
       onayDis: amirde || S.mesgul, onayNot: amirde ? 'Amir onayı bekleniyor' : '',
@@ -631,7 +631,7 @@ class Component extends DCLogic {
     const people = d.kisi.filter((p) => (S.yer === ALL || p.yer === S.yer) && (S.birim === ALL || p.bid === S.birim)), ids = {}; people.forEach((p) => { ids[p.id] = 1; });
     const leaves = d.talep.filter((l) => ids[l.sub] && this.izinli(l) && l.s <= days[dim - 1] && l.e >= days[0]), kisiL = {}; leaves.forEach((l) => { (kisiL[l.sub] = kisiL[l.sub] || []).push(l); });
     const sel = d.talep.find((l) => l.id === S.sel) || null, cnt = days.map((g) => leaves.filter((l) => l.s <= g && l.e >= g).length);
-    const satir = (p) => ({ hdr: false, row: true, ad: p.ad, unvan: p.unvan, ...avi(p.ad), cells: days.map((g) => {
+    const satir = (p) => ({ hdr: false, row: true, ad: p.ad, unvan: p.unvan, ...avi(p.ad, p.id), cells: days.map((g) => {
       const l = (kisiL[p.id] || []).find((x) => x.s <= g && x.e >= g), bugun = g === d.bugun;
       if (l) { const pend = l.st === 'pending'; return { leave: true, plain: false, pend, ok: !pend, t: '', label: p.ad + ', ' + dLabel(g) + ', ' + l.tur + (pend ? ', onay bekliyor' : ''), st: this.hucre(this.renk(l), bugun, l.id === S.sel), pick: () => set({ sel: l.id, raporMsg: '' }) }; }
       const t = d.tatil[g], w = dowOf(g) % 6 === 0; return { leave: false, plain: true, pend: false, ok: false, label: '', pick: () => {}, st: this.hucre(t ? OZEL.rt : w ? OZEL.we : null, bugun, false), t: t ? 'T' : d.yarim[g] ? '½' : '' };
@@ -667,9 +667,9 @@ class Component extends DCLogic {
       hasSel: !!sel, noSel: !sel, p: sel ? this.panel(sel) : { vk: {}, b: {}, kurallar: [], wh: [], wr: [], zincir: [], son: [] },
       gunYaz: (e) => sel && set({ gun: { ...S.gun, [sel.id]: e.target.value } }), onayla: () => sel && this.onayla(sel), reddet: sor('reject'), iptal: sor('cancel'), tamamla: sor('complete'),
       raporVar: !!S.raporMsg, raporMetin: S.raporMsg, raporIndir: () => this.rapor(leaves, days, ayAd),
-      talepler: d.talep.map((l) => ({ ...avi(l.ad), ad: l.ad, unvan: l.unvan, birim: l.birim + (l.yer ? ' · ' + l.yer : ''), tur: l.tur, tarih: rLabel(l.s, l.e), gun: say(l.ist) + (l.say != null && l.say !== l.ist ? ' → ' + say(l.say) : ''), amir: { none: 'Amiri yok', pending: l.st === 'pending' ? 'Bekliyor' : 'Karar vermedi', approved: 'Onayladı', rejected: 'Reddetti' }[l.ms], amirAd: l.amir, durum: DURUM[l.st][0], dc: DURUM[l.st][1], ac: () => this.ac(l) })), talepYok: !d.talep.length,
+      talepler: d.talep.map((l) => ({ ...avi(l.ad, l.sub), ad: l.ad, unvan: l.unvan, birim: l.birim + (l.yer ? ' · ' + l.yer : ''), tur: l.tur, tarih: rLabel(l.s, l.e), gun: say(l.ist) + (l.say != null && l.say !== l.ist ? ' → ' + say(l.say) : ''), amir: { none: 'Amiri yok', pending: l.st === 'pending' ? 'Bekliyor' : 'Karar vermedi', approved: 'Onayladı', rejected: 'Reddetti' }[l.ms], amirAd: l.amir, durum: DURUM[l.st][0], dc: DURUM[l.st][1], ac: () => this.ac(l) })), talepYok: !d.talep.length,
       bkq: S.bkq, bkAra: (e) => set({ bkq: e.target.value }),
-      bakiyeler: people.filter((p) => !bkQ || kucuk(p.ad + ' ' + p.birim).indexOf(bkQ) >= 0).slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => { const b = d.bk[p.id], v = this.bakiyeV(p.id), g = b && b.var; return { ...avi(p.ad), ad: p.ad, alt: p.unvan + ' · ' + p.birim, kidem: yilF(p.giris), hak: g ? say(b.earned) : '—', dev: g ? say(b.carry) : '—', duzT: g ? say(b.pending) : '—', kul: g ? say(b.used) : '—', ile: g ? say(b.rez) : '—', kal: g ? say(b.kal) : 'Girilmedi', wKal: v.wKal || 0, wIle: v.wIle || 0, wKul: v.wKul || 0, btn: g ? 'Güncelle' : 'Bakiye gir', dis: !b, ac: () => this.bakiyeAc(p.id) }; }), bakiyeYok: !people.length,
+      bakiyeler: people.filter((p) => !bkQ || kucuk(p.ad + ' ' + p.birim).indexOf(bkQ) >= 0).slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => { const b = d.bk[p.id], v = this.bakiyeV(p.id), g = b && b.var; return { ...avi(p.ad, p.id), ad: p.ad, alt: p.unvan + ' · ' + p.birim, kidem: yilF(p.giris), hak: g ? say(b.earned) : '—', dev: g ? say(b.carry) : '—', duzT: g ? say(b.pending) : '—', kul: g ? say(b.used) : '—', ile: g ? say(b.rez) : '—', kal: g ? say(b.kal) : 'Girilmedi', wKal: v.wKal || 0, wIle: v.wIle || 0, wKul: v.wKul || 0, btn: g ? 'Güncelle' : 'Bakiye gir', dis: !b, ac: () => this.bakiyeAc(p.id) }; }), bakiyeYok: !people.length,
       logRows: gecen.map((l) => ({ tarih: zaman(l.degisti), kim: l.ad, islem: DURUM[l.st][0], nesne: l.tur + ' · ' + rLabel(l.s, l.e) + (l.st === 'pending' && l.ms === 'pending' ? ' · amir onayı bekliyor' : '') })), logYok: !gecen.length,
       onay: { open: !!onay, title: ot[0], text: onay ? onay.ad + ' · ' + onay.tur + ' · ' + rLabel(onay.s, onay.e) + '. ' + ot[1] : '', btn: S.mesgul ? 'Kaydediliyor…' : ot[2], cls: ot[3] }, onayEvet: () => onay && this.karar(onay, S.onay.tip), onayHayir: () => set({ onay: null }),
       ...this.tanimVals()

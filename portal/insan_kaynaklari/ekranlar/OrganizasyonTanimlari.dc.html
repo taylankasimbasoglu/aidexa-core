@@ -327,7 +327,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
 
 const G = window.BKY_GERCEK; /* ortak gerçek veri katmanı: insan_kaynaklari/gercek.js */
-const avi = (n, w) => ({ ini: G.harf(n), avc: '', avs: 'width:' + w + 'px;height:' + w + 'px;--w:' + w + 'px;' });
+const avi = (n, w, sub) => ({ ini: G.harf(n), avc: '', avs: 'width:' + w + 'px;height:' + w + 'px;--w:' + w + 'px' + G.resim(sub) });
 const val = (e) => (e && e.target ? e.target.value : '');
 const TABS = { lok: 'Lokasyon', birim: 'Birim', tur: 'Birim türü', unvan: 'Unvan', kadro: 'Kadro' };
 const trlow = (x) => String(x).toLocaleLowerCase('tr');
@@ -412,7 +412,7 @@ class Component extends DCLogic {
     const kuFlat = flat.filter((x) => !q || hit([x.u.k, x.u.ad]));
     const kuList = kuFlat.map((x) => ({ ad: x.u.ad, cnt: cnt(x.u.k), on: kunit === x.u.k, cls: 'pk' + (kunit === x.u.k ? ' on' : '') + (x.u.aktif ? '' : ' off'), pad: 'padding-left:' + (8 + (q ? 0 : Math.min(x.d, 4) * 12)) + 'px', pick: () => this.setState({ kunit: x.u.k }) }));
     const ku = uBy[kunit];
-    const kRows = myRows.map((r) => ({ ad: r.ad, grup: r.bas ? 'Birim yöneticisi' : r.grup, dolu: r.f.length, bos: r.f.length ? 'Dolu' : 'Boş', bosCls: r.f.length ? 'ch ok' : 'ch wn', ppl: r.f.map((p) => Object.assign({ name: p.ad }, avi(p.ad, 24))) }));
+    const kRows = myRows.map((r) => ({ ad: r.ad, grup: r.bas ? 'Birim yöneticisi' : r.grup, dolu: r.f.length, bos: r.f.length ? 'Dolu' : 'Boş', bosCls: r.f.length ? 'ch ok' : 'ch wn', ppl: r.f.map((p) => Object.assign({ name: p.ad }, avi(p.ad, 24, p.id))) }));
     const upath = (k) => { const a = []; let x = uBy[k]; while (x) { a.unshift(x.ad); x = x.ust ? uBy[x.ust] : null; } return a.join(' › '); };
 
     // ---------- Form

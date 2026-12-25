@@ -296,6 +296,9 @@
   }
   function kisiYolu(sub) { return '/admin/hr/people/' + encodeURIComponent(sub); }
   function foto(sub, surum) { return KOK + kisiYolu(sub) + '/photo?v=' + encodeURIComponent(surum); }
+  /* Baş harfli yuvarlağın üstüne kişinin fotoğrafı (prototipteki kişi resminin yeri); fotoğraf yoksa boş metin döner, baş harf görünür. */
+  function resim(sub) { var p = sub && kisiBul(sub); return p && p.photo ? ';background-image:url("' + foto(sub, p.photo) + '");background-size:cover;background-position:center;color:transparent' : ''; }
+
   /* ---------- Hassas veri (aidexa_people/hassas.py) ----------
      hassasOzet her zaman çözülür: { acik, neden, yetki, alanlar: {alan: {maske, version}}, belgeler, turler, enCokBayt }. Özet yalnız maske taşır.
      Açık değer yalnız hassasGoster ile, tek alan olarak alınır; sunucu her çağrıyı görüntüleme kaydına yazar. Değer ekranın belleğinden başka yerde tutulmaz. */
@@ -453,7 +456,7 @@
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
-    oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
+    oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };

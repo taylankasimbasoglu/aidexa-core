@@ -282,7 +282,7 @@ def ozel_gun_acil_uyruk(t):
     assert sorted((y[2]['record']['kind'], y[2]['record']['event'], y[2]['record']['date']) for y in a.yazmalar[1:]) == [('child', 'birth', '2016-12-11'), ('other', 'death', '2019-03-05')]
     p.get_by_role('button', name='İletişim ve acil durum').click()
     m = p.inner_text('.pkart')
-    assert 'Mio Sato · Kardeş · 0500 222 00 00 · İzmir' in m, m
+    assert re.search(r'Mio Sato\s+Kardeş\s+0500 222 00 00\s+İzmir', m), m
     p.get_by_role('button', name='Aile ve özel günler').click()
     m = p.inner_text('.pkart')
     assert '11.12.2016' in m and '05.03.2019' in m and '19 Kasım' in m and 'Vefat günü' in m, m

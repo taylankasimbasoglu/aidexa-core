@@ -86,6 +86,8 @@ def karne_okuma(t):
     p.wait_for_selector('h3:has-text("Ren Kobayashi")')
     assert p.url.endswith('#kisi=kisi-1')
     cek(p, '01-karne')
+    # Kart, taşınabilen ve ekranı kaplayan penceresinde açılır.
+    assert p.get_by_role('link', name='Kartı aç').first.get_attribute('href') == 'PersonelListesi.dc.html#kisi=kisi-1'
     m = p.inner_text('main')
     for x in ('+90 500 000 00 00', '6 Mayıs', 'P0034002', '06.01.2020', 'Yıllık değerlendirme', 'K-12', 'Bordro Uzmanı', 'İnsan Kaynakları Uzmanı', '01.03.2023 – günümüz', '06.01.2020 – 28.02.2023'):
         assert x in m, x

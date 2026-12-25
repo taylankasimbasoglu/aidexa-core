@@ -298,6 +298,7 @@ class Api:
             a = yol.split('/')[-1]
             l = sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort']))
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
+            if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': []}  # dosyalı hâl ik_dokuman_fixture ile denenir
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)

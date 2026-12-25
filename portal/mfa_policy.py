@@ -66,6 +66,11 @@ def admin_fresh(auth_time, seen, now, max_age=ADMIN_MFA_MAX_AGE):
 # A-21: yeniden dogrulamaya izin verilen yonetici SAYFA yollari (API ve dosya istekleri degil).
 _ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin'}
 
+# EXA-121: gerçek yönetici API'sine bağlı İnsan Kaynakları sayfaları. Yalnız yeniden doğrulama DÖNÜŞ yoludur;
+# sayfa ve API yetkisi değişmez (insan_kaynaklari.BAGLI ile aynı olduğu testlidir).
+HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynaklari/organizasyon-semasi',
+                      '/insan-kaynaklari/organizasyon-semasi-tam-sayfa'})
+
 
 def admin_page_path(path):
     """True yalniz izin listesindeki yonetici sayfa yolu icin (sorgu/parca/ek dizin yok)."""
@@ -76,7 +81,7 @@ def safe_admin_next(value):
     """Yeniden dogrulama sonrasi donulecek yol: ayni kaynak, '/' ile baslar, '//' yok, izin listesinde."""
     if not isinstance(value, str) or not value.startswith('/') or value.startswith('//'):
         return None
-    return value if admin_page_path(value) else None
+    return value if admin_page_path(value) or value in HR_PAGES else None
 
 
 def admin_claims_state(claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE):

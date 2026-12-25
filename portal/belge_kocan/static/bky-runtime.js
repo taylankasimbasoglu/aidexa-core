@@ -347,7 +347,8 @@
     Promise.all([
       fetch(VARLIK + 'ekran/' + self + '.html', { cache: 'no-cache', credentials: 'same-origin' })
         .then(function (r) { if (!r.ok) throw new Error(self + ' ' + r.status); return r.text(); }),
-      loadScript(self)
+      loadScript(self),
+      window.BKY_HAZIR // yalnız gerçek veriye bağlı İnsan Kaynakları ekranlarında vardır: kayıtlar gelmeden ekran kurulmaz
     ])
       .then(function (res) {
         var src = res[0];

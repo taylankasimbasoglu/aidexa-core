@@ -24,6 +24,7 @@ GET /admin/registry-no/suggest
 GET /admin/units
 GET /admin/unit-types
 GET /admin/titles
+GET /admin/cities
 GET /admin/hr/people
 GET /admin/hr/summary
 GET /admin/hr/people/<sub>
@@ -57,7 +58,6 @@ PUT /admin/calendar-reviews/<int:year>
 GET /admin/calendar-reviews/<int:year>/history
 POST /admin/calendar-reviews/<int:year>/withdraw
 PUT /admin/calendar/<ident>
-GET /admin/cities
 PUT /admin/cities/<ident>
 GET /admin/city-image/<ident>/<int:slot>
 PUT /admin/city-image/<ident>/<int:slot>
@@ -256,6 +256,22 @@ class IkErisim(unittest.TestCase):
                     r = make(roles, store=store).patch(P + path + ID, json=d, headers=H); self.assertEqual(r.status_code, want)
                     if want == 403:
                         self.assertIn('Kendi talebinizi', r.get_json()['error']); self.assertEqual(db.execute.call_count, 1); store.audit.assert_not_called()
+
+
+
+class EkranKaynaklari(unittest.TestCase):
+    def test_bagli_ekranlarin_okudugu_her_uc_ik_rolune_acik(self):
+        """Bir ekranın kaynağı kapalı kalırsa ekran İK yöneticisine hiç açılmaz."""
+        portal = str(Path(__file__).resolve().parents[1] / 'portal'); sys.path.insert(0, portal)
+        try: import insan_kaynaklari
+        finally: sys.path.remove(portal)
+        from aidexa_people import ik_erisim
+        js = (Path(__file__).resolve().parents[1] / 'portal/insan_kaynaklari/gercek.js').read_text(encoding='utf-8')
+        kaynak = dict(re.findall(r"(\w+): \['(/admin/[^'?]+)", js))
+        istenen = {'baglam'} | {k for kaynaklar, _ in insan_kaynaklari.BAGLI.values() for k in kaynaklar.split()}
+        self.assertLessEqual(istenen, set(kaynak))
+        for k in sorted(istenen):
+            self.assertIn(('GET', kaynak[k]), ik_erisim.IZINLI, k)
 
 
 if __name__ == '__main__': unittest.main()

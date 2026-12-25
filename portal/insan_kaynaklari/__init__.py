@@ -5,8 +5,9 @@ Onaylanan prototip (sürüm 1798141395-a02d) portalın içinde /insan-kaynaklari
 - Ekran dosyaları prototipteki hâliyle durur. Farklar yalnız taşıma içindir: dış prototip bağlantısı modülün kendi
   ekranına, logo ve kişi görselleri modülün gorsel/ klasörüne gider; Benim Sayfam'daki iki satır içi stil ve gerçek
   bir kişi adı (uydurma adla) değiştirildi.
-- Kayıtlar örnektir ve yalnız kullanıcının tarayıcısında durur; her sayfada "Örnek veri" işareti görünür.
-  Örnek verinin canlıda gösterilmesi yalnız bu modül için kullanıcı kararıdır. Gerçek veri ekran ekran bağlanır.
+- Gerçek veri ekran ekran bağlanır. BAGLI içindeki ekranlar yalnız sunucu kayıtlarıyla çalışır (gercek.js); örnek veri
+  ve tarayıcı kaydı kullanmaz. Kalan ekranların kayıtları örnektir, yalnız kullanıcının tarayıcısında durur ve
+  "Örnek veri" işareti görünür; bunların canlıda gösterilmesi yalnız bu modül için kullanıcı kararıdır.
 - Yalnız portal yöneticisi ve İK yöneticisi görür. ROL_IK Keycloak'ta henüz yoktur; açılması ayrı onay ister.
 - AIDEXA_IK_ACIK=1 değilse bütün modül adresleri Türkçe 404 verir ve menü değişmez.
 """
@@ -29,6 +30,14 @@ ILK_EKRAN = 'Panel'
 ROL_IK = 'access-human-resources'
 # Başka ekranların içine yerleşen parçalar: dosyaları verilir, kendi sayfa adresleri yoktur.
 PARCALAR = frozenset({'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
+
+# Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
+# içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
+BAGLI = {
+    'OrganizasyonTanimlari': ('birim tur unvan sehir kisi', ''),
+    'OrganizasyonSemasi': ('birim tur unvan kisi', 'birim'),
+    'OrganizasyonSemasiTam': ('birim tur unvan kisi', 'birim'),
+}
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))
 DOSYA_ADRES = {e['dosya']: e['adres'] for e in ADRESLER}
@@ -83,8 +92,9 @@ def ekran_js(dosya):
 
 
 def kabuk(dosya):
+    kaynak, gerekli = BAGLI.get(dosya, ('', ''))
     return ('<!doctype html>\n<html lang="tr" data-bky-ekran="' + escape(dosya) + '" data-bky-taban="' + TABAN + '/"'
-            ' data-bky-varlik="' + VARLIK + '">\n<head>\n<meta charset="utf-8">\n'
+            ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '') + '>\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
             '<title>' + escape(AD[dosya]) + ' · İnsan Kaynakları Yönetimi</title>\n'
@@ -92,9 +102,11 @@ def kabuk(dosya):
             '<link rel="stylesheet" href="' + VARLIK + 'bky.css">\n'
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'
+            + ('<script src="' + VARLIK + 'gercek.js" defer></script>\n' if kaynak else '') +
             '<script src="' + VARLIK + 'bky-runtime.js" defer></script>\n'
-            '</head>\n<body>\n<div class="bky-ornek-veri sag" role="note">Örnek veri · gerçek kayıt değildir'
-            ' · <a href="/panel">Çalışma Sayfam</a></div>\n</body>\n</html>\n')
+            '</head>\n<body>\n'
+            + ('' if kaynak else '<div class="bky-ornek-veri sag" role="note">Örnek veri · gerçek kayıt değildir'
+               ' · <a href="/panel">Çalışma Sayfam</a></div>\n') + '</body>\n</html>\n')
 
 
 def register(app, guard, acik, bulunamadi):
@@ -149,6 +161,8 @@ def register(app, guard, acik, bulunamadi):
     def varlik(dosya):
         if dosya == 'adresler.js':
             return ver('window.BKY_ADRES = ' + json.dumps(DOSYA_ADRES, ensure_ascii=False, sort_keys=True) + ';\n', 'text/javascript')
+        if dosya == 'gercek.js':
+            return ver((ROOT / 'gercek.js').read_text(encoding='utf-8'), 'text/javascript')
         gorsel = dosya.startswith('gorsel/')
         kok = GORSELLER if gorsel else STATIK
         hedef = kok / (dosya[len('gorsel/'):] if gorsel else dosya)

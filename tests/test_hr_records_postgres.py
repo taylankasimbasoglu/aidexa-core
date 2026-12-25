@@ -28,7 +28,7 @@ class HrRecordsPostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.yaz(('zdemirbas', i, 1, a, ver))
         with self.assertRaises(Forbidden): self.yaz(('zdemirbas', i, 2, None, dict(self.d, used=True)), actor=a, ik=True)
         # Bir satırı kurala uymayan istekte hiçbir satır yazılmaz.
-        with self.assertRaises(Conflict): self.yaz(('zdemirbas', i, 2, None, dict(self.d, used=True)), ('zkalem', self.kalem, 1, None, None))
+        with self.assertRaises(Invalid): self.yaz(('zdemirbas', i, 2, None, dict(self.d, used=True)), ('zkalem', self.kalem, 1, None, None))
         self.assertEqual(self.kayit(i)['version'], 2); self.assertEqual(self.h.listing('zimmet')['log'][0]['actor'], 'test-admin')
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
             self.assertIn('hr.zdemirbas.update', {x[0] for x in c.execute('SELECT action FROM aidexa_people.audit WHERE target=%s', (a,)).fetchall()})

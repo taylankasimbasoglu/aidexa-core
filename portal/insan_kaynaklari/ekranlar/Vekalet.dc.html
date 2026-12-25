@@ -11,26 +11,26 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#315f97}a:hover{color:#24497a}
+a{color:#0f6cbd}a:hover{color:#0f548c}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px}
 .h2{margin:0;font-size:17px;font-weight:600;color:#243348}
 .mut{color:#44546a}
 .sm12{font-size:12px}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;font-weight:500;line-height:1.2;transition:background .12s,box-shadow .12s,transform .06s}
-.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.bp{background:#315f97;color:#fff;border:1px solid #315f97}
-.bp:hover{background:#2a5283;border-color:#2a5283;box-shadow:0 2px 8px rgba(36,73,122,.35)}
-.bp:active{background:#24497a;transform:translateY(1px);box-shadow:none}
+.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{background:#0f6cbd;color:#fff;border:1px solid #0f6cbd}
+.bp:hover{background:#115ea3;border-color:#115ea3;box-shadow:0 2px 8px rgba(15,84,140,.35)}
+.bp:active{background:#0f548c;transform:translateY(1px);box-shadow:none}
 .bs{background:#fff;color:#243348;border:1px solid #b8c4d2}
-.bs svg{color:#315f97}
-.bs:hover{background:#f0f5fc;border-color:#7a9ac2}
-.bs:active{background:#e1eaf6;transform:translateY(1px)}
-.bd{background:#fff;color:#a12a2a;border:1px solid #c9605f}
-.bd:hover{background:#fbe4e4;border-color:#a12a2a}
-.bd:active{background:#f5cfcf;transform:translateY(1px)}
-.br{background:#b3261e;color:#fff;border:1px solid #b3261e}
-.br:hover{background:#9c1f18;border-color:#9c1f18;box-shadow:0 2px 8px rgba(156,31,24,.35)}
-.br:active{background:#861811;transform:translateY(1px);box-shadow:none}
+.bs svg{color:#0f6cbd}
+.bs:hover{background:#ebf3fc;border-color:#479ef5}
+.bs:active{background:#dcecfb;transform:translateY(1px)}
+.bd{background:#fff;color:#b10e1c;border:1px solid #d13438}
+.bd:hover{background:#fde0e1;border-color:#b10e1c}
+.bd:active{background:#f1a0a4;transform:translateY(1px)}
+.br{background:#b10e1c;color:#fff;border:1px solid #b10e1c}
+.br:hover{background:#960b18;border-color:#960b18;box-shadow:0 2px 8px rgba(150,11,24,.35)}
+.br:active{background:#960b18;transform:translateY(1px);box-shadow:none}
 .bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
 .b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
@@ -39,15 +39,15 @@ a{color:#315f97}a:hover{color:#24497a}
 .nv.sel{background:#fff;color:#1b2d45;font-weight:600}
 .nv.sel:hover{background:#eef3f9}
 .inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.inp:hover{border-color:#315f97}
-.inp:focus{outline:3px solid #3c6da8;outline-offset:1px;border-color:#315f97}
+.inp:hover{border-color:#0f6cbd}
+.inp:focus{outline:3px solid #0f6cbd;outline-offset:1px;border-color:#0f6cbd}
 .lbl{display:block;font-size:12px;color:#44546a;margin-bottom:4px}
 .ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.g{background:#e3f4ea;color:#1f7a4d;border-color:#9fd5b5}
-.a{background:#fcefd8;color:#8a4b00;border-color:#efcf95}
-.r{background:#fbe4e4;color:#a12a2a;border-color:#f0b3b3}
-.i{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}
+.a{background:#ffedcc;color:#8a4500;border-color:#f7b955}
+.r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}
+.i{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .n{background:#eceff3;color:#34475d;border-color:#cbd4de}
 .av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .av.sm{width:26px;height:26px;font-size:10.5px}
@@ -56,60 +56,60 @@ a{color:#315f97}a:hover{color:#24497a}
 .ut{font-size:11.5px;color:#44546a;line-height:1.25}
 .vrow{display:flex;align-items:center;gap:14px;background:#f4f6fb;border-radius:8px;padding:10px 14px;margin-bottom:10px}
 .vsep{width:1px;align-self:stretch;background:#2b3a52;opacity:.7;flex:none}
-.slnk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:#315f97;font-size:14px;font-weight:600;padding:6px 8px;border-radius:6px}
-.slnk:hover{background:#e3ecf7;text-decoration:underline}.slnk:active{background:#d2e0f2}.slnk:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.slnk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;color:#0f6cbd;font-size:14px;font-weight:600;padding:6px 8px;border-radius:6px}
+.slnk:hover{background:#dcecfb;text-decoration:underline}.slnk:active{background:#d2e0f2}.slnk:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .slnk[disabled]{color:#6b7c93;cursor:not-allowed;text-decoration:none;background:transparent}
 .pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.pk:hover{background:#f0f5fc;border-color:#7a9ac2}
-.pk:active{background:#e1eaf6}
-.pk.on{background:#e3ecf7;border-color:#315f97;color:#1d3f6b;font-weight:600}
+.pk:hover{background:#ebf3fc;border-color:#479ef5}
+.pk:active{background:#dcecfb}
+.pk.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
 .pk .n2{font-size:11.5px;color:#44546a;font-weight:500}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#44546a;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
-.tab:hover{color:#1d3f6b;background:#f0f5fc}
-.tab:active{background:#e1eaf6}
-.tab.on{color:#1d3f6b;border-bottom-color:#315f97;font-weight:600}
+.tab:hover{color:#0f548c;background:#ebf3fc}
+.tab:active{background:#dcecfb}
+.tab.on{color:#0f548c;border-bottom-color:#0f6cbd;font-weight:600}
 .note{font-size:12.5px;color:#44546a;line-height:1.5}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .bar{height:8px;border-radius:999px;background:#e4eaf1;overflow:hidden}
-.bar>i{display:block;height:100%;background:#315f97;border-radius:999px}
+.bar>i{display:block;height:100%;background:#0f6cbd;border-radius:999px}
 .ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
 .mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
-.err{color:#a12a2a;font-size:12.5px;margin-top:4px}
-.ok{background:#e3f4ea;border:1px solid #9fd5b5;color:#14633a;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.err{color:#b10e1c;font-size:12.5px;margin-top:4px}
+.ok{background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 .sg{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;font-size:13.5px;font-family:'Segoe UI', Arial, sans-serif;color:#243348}
-.sg:hover{background:#e3ecf7}.sg:active{background:#d2e0f1}.sg:focus-visible{outline:3px solid #3c6da8;outline-offset:-3px}
+.sg:hover{background:#dcecfb}.sg:active{background:#d2e0f1}.sg:focus-visible{outline:3px solid #0f6cbd;outline-offset:-3px}
 .cb{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border:1px solid #cbd4de;border-radius:8px;background:#fff;font-size:13.5px;cursor:pointer}
-.cb:hover{border-color:#315f97;background:#f0f5fc}
+.cb:hover{border-color:#0f6cbd;background:#ebf3fc}
 .cb.off{background:#eceff3;border-color:#cbd4de;color:#5b6b7f;cursor:not-allowed}
-.cb input{width:18px;height:18px;margin:1px 0 0;accent-color:#315f97;flex:none}
-.cb input:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.cb input{width:18px;height:18px;margin:1px 0 0;accent-color:#0f6cbd;flex:none}
+.cb input:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .stp{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid;white-space:nowrap}
 .stp.done::before{content:'';width:4px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px);margin-right:3px;display:inline-block}
-.stp.done{background:#e3f4ea;color:#1f7a4d;border-color:#9fd5b5}
-.stp.cur{background:#fcefd8;color:#8a4b00;border-color:#efcf95}
+.stp.done{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}
+.stp.cur{background:#ffedcc;color:#8a4500;border-color:#f7b955}
 .stp.wait{background:#eceff3;color:#34475d;border-color:#cbd4de}
 .trk{position:relative;height:34px;background-image:linear-gradient(to right,#e8edf2 1px,transparent 1px);background-size:calc(100% / 28) 100%;border-bottom:1px solid #e8edf2}
 .vb{position:absolute;top:5px;height:24px;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:12px;font-weight:500;overflow:hidden;white-space:nowrap}
-.vb.g{background:#315f97;color:#fff}.vb.a{background:#fcefd8;color:#5c3200;border:1px dashed #c98a1b}.vb.n{background:#d8dee6;color:#34475d}
-.cnt{background:#a12a2a;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:600;line-height:1.5}
+.vb.g{background:#0f6cbd;color:#fff}.vb.a{background:#ffedcc;color:#5c3200;border:1px dashed #c98a1b}.vb.n{background:#d8dee6;color:#34475d}
+.cnt{background:#b10e1c;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;font-weight:600;line-height:1.5}
 .opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid #cbd4de;border-radius:8px;background:#fff;font-family:'Segoe UI', Arial, sans-serif;font-size:13.5px;color:#243348;transition:background-color .15s ease,border-color .15s ease}
-.opt:hover{border-color:#315f97;background:#f0f5fc}.opt:active{background:#e1eaf6}.opt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.opt.on{border-color:#315f97;background:#e3ecf7}
+.opt:hover{border-color:#0f6cbd;background:#ebf3fc}.opt:active{background:#dcecfb}.opt:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.opt.on{border-color:#0f6cbd;background:#dcecfb}
 .opt .rd{flex:none;margin-top:1px;color:#8fa3bb}.opt .dot{display:none}
-.opt.on .rd{color:#315f97}.opt.on .dot{display:inline}
-.sg.on{background:#e3ecf7}
+.opt.on .rd{color:#0f6cbd}.opt.on .dot{display:inline}
+.sg.on{background:#dcecfb}
 .cb.off svg{color:#6b7c93}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -133,7 +133,7 @@ a{color:var(--ds-blue)}
 .sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
 .sh-user .av{--w:32px;width:32px;height:32px}
 .sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
-.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+.sh-user small.sh-acting{color:#8a4500;font-weight:600}
 main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
 @media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
@@ -144,11 +144,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#f0f5fc}.kkr:focus-visible{outline:3px solid #3c6da8;outline-offset:-2px}.kkr svg{color:#315f97}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+.kkr{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;color:#243348;text-decoration:none}.kkr:hover{background:#ebf3fc}.kkr:focus-visible{outline:3px solid #0f6cbd;outline-offset:-2px}.kkr svg{color:#0f6cbd}.kkr small{display:block;color:#44546a;font-size:12.5px}.kkov{position:fixed;inset:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto;color:#243348;font-family:'Segoe UI',Arial,sans-serif}.kkm{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:720px;padding:20px 24px;box-sizing:border-box}@media(max-width:560px){.kkm{padding:16px}.kkov{padding:16px 10px}}.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
 .inp{max-width:100%}.pk[disabled]{opacity:.5;cursor:not-allowed}.slnk[disabled]{opacity:.5;cursor:not-allowed}
 </style>
@@ -232,10 +232,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="overflow-x: auto"><div style="min-width: 900px">
 <div style="display: flex"><div style="flex: 0 0 250px"></div><div style="flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))"><sc-for list="{{weeks}}" as="w" hint-placeholder-count="4"><div style="font-size: 12px; font-weight: 600; color: #243348; padding: 4px 6px; border-left: 1px solid #cbd4de">{{w.text}}</div></sc-for></div></div>
 <div style="display: flex"><div style="flex: 0 0 250px"></div><div style="flex: 1; display: grid; grid-template-columns: repeat(28, minmax(0, 1fr)); border-bottom: 1px solid #cbd4de"><sc-for list="{{days}}" as="d" hint-placeholder-count="28"><div style="text-align: center; font-size: 11px; padding: 3px 0; color: {{d.color}}; background: {{d.bg}}">{{d.n}}</div></sc-for></div></div>
-<sc-for list="{{tl}}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center"><div style="flex: 0 0 250px; font-size: 12.5px; padding: 3px 8px 3px 0; line-height: 1.3; display: flex; gap: 8px; align-items: center"><span class="av sm" style="{{r.eRs}}" aria-hidden="true">{{r.eIni}}</span><span style="min-width: 0"><b>{{r.eden}}</b> <span class="mut">{{r.nedenKisa}}</span><div class="ut">{{r.eUnvan}}</div><div><span class="mut">Vekil:</span> {{r.vekil}}</div></span></div><div class="trk" style="flex: 1; position: relative"><sc-if value="{{r.show}}" hint-placeholder-val="{{ true }}"><div class="vb {{r.cls}}" style="left: {{r.left}}%; width: {{r.width}}%" title="{{r.title}}">{{r.label}}</div></sc-if><sc-if value="{{r.todayOn}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 0; bottom: 0; left: {{todayLeft}}%; border-left: 2px solid #a12a2a"></div></sc-if></div></div></sc-for>
+<sc-for list="{{tl}}" as="r" hint-placeholder-count="5"><div style="display: flex; align-items: center"><div style="flex: 0 0 250px; font-size: 12.5px; padding: 3px 8px 3px 0; line-height: 1.3; display: flex; gap: 8px; align-items: center"><span class="av sm" style="{{r.eRs}}" aria-hidden="true">{{r.eIni}}</span><span style="min-width: 0"><b>{{r.eden}}</b> <span class="mut">{{r.nedenKisa}}</span><div class="ut">{{r.eUnvan}}</div><div><span class="mut">Vekil:</span> {{r.vekil}}</div></span></div><div class="trk" style="flex: 1; position: relative"><sc-if value="{{r.show}}" hint-placeholder-val="{{ true }}"><div class="vb {{r.cls}}" style="left: {{r.left}}%; width: {{r.width}}%" title="{{r.title}}">{{r.label}}</div></sc-if><sc-if value="{{r.todayOn}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 0; bottom: 0; left: {{todayLeft}}%; border-left: 2px solid #b10e1c"></div></sc-if></div></div></sc-for>
 </div></div>
 <sc-if value="{{tlBos}}" hint-placeholder-val="{{ false }}"><div class="note" style="padding: 14px; text-align: center">Bu dört haftada vekalet kaydı yok.</div></sc-if>
-<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: #44546a"><span><span style="display: inline-block; width: 12px; height: 12px; background: #315f97; border-radius: 3px; vertical-align: -1px"></span> Aktif</span><span><span style="display: inline-block; width: 12px; height: 12px; background: #fcefd8; border: 1px dashed #c98a1b; border-radius: 3px; vertical-align: -1px"></span> Planlı (onay sürüyor ya da başlamadı)</span><span><span style="display: inline-block; width: 12px; height: 12px; background: #d8dee6; border-radius: 3px; vertical-align: -1px"></span> Süresi doldu</span><span><span style="display: inline-block; width: 0; height: 12px; border-left: 2px solid #a12a2a; vertical-align: -1px"></span> Bugün</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: #44546a"><span><span style="display: inline-block; width: 12px; height: 12px; background: #0f6cbd; border-radius: 3px; vertical-align: -1px"></span> Aktif</span><span><span style="display: inline-block; width: 12px; height: 12px; background: #ffedcc; border: 1px dashed #c98a1b; border-radius: 3px; vertical-align: -1px"></span> Planlı (onay sürüyor ya da başlamadı)</span><span><span style="display: inline-block; width: 12px; height: 12px; background: #d8dee6; border-radius: 3px; vertical-align: -1px"></span> Süresi doldu</span><span><span style="display: inline-block; width: 0; height: 12px; border-left: 2px solid #b10e1c; vertical-align: -1px"></span> Bugün</span></div>
 </section>
 <section class="card" aria-label="Kayıt günlüğü" style="background: #f8fafc"><h2 class="h2" style="margin-bottom: 8px">Kayıt günlüğü</h2><ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7"><sc-for list="{{logs}}" as="l" hint-placeholder-count="3"><li>{{l.text}}</li></sc-for></ul><sc-if value="{{logBos}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin: 0">Henüz kayıt yok.</p></sc-if></section>
 </div></sc-if>
@@ -244,11 +244,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px"><h2 class="h2">İK onayı bekleyen vekaletler</h2><span class="ch a">{{bekN}} kayıt bekliyor</span></div>
 <p class="note" style="margin: 0 0 12px">Onay bekleyen izin taleplerinden, seçilen vekili birim ve unvan grubu kuralına uymayan ya da azami süreyi aşanlar. Onay ve ret İzin Takvimi’nde, izin talebiyle birlikte verilir. İK’nın buradan açtığı vekalet onay beklemez.</p>
 <div style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{bekRows}}" as="r" hint-placeholder-count="2"><div style="border: 1px solid #efcf95; background: #fffaf0; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center">
+<sc-for list="{{bekRows}}" as="r" hint-placeholder-count="2"><div style="border: 1px solid #f7b955; background: #fffaf0; border-radius: 10px; padding: 12px 14px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center">
 <div style="display: flex; align-items: center; gap: 8px; flex: 1 1 240px"><span class="av md" style="{{r.eRs}}" aria-hidden="true">{{r.eIni}}</span><span><b>{{r.eden}}</b><div class="ut">{{r.eUnvan}}</div></span></div>
 <div style="color: #6b7c93; display: inline-flex" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></div>
 <div style="display: flex; align-items: center; gap: 8px; flex: 1 1 240px"><span class="av md" style="{{r.vRs}}" aria-hidden="true">{{r.vIni}}</span><span><b>{{r.vekil}}</b><div class="ut">{{r.vUnvan}}</div></span></div>
-<div style="flex: 1 1 260px; font-size: 13px; line-height: 1.5"><div><b>{{r.neden}}</b> · {{r.bas}} – {{r.bit}} ({{r.gun}} gün)</div><div class="mut">Durum: {{r.sira}}</div><div style="color: #8a4b00"><b>Neden İK onayı:</b> {{r.sebep}}</div></div>
+<div style="flex: 1 1 260px; font-size: 13px; line-height: 1.5"><div><b>{{r.neden}}</b> · {{r.bas}} – {{r.bit}} ({{r.gun}} gün)</div><div class="mut">Durum: {{r.sira}}</div><div style="color: #8a4500"><b>Neden İK onayı:</b> {{r.sebep}}</div></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; flex: none; max-width: 100%"><a class="b bs bsm" href="{{r.izinHref}}" style="text-decoration: none; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>İzin talebinde değiştir</a><button class="b bd bsm" type="button" disabled="{{true}}" title="Onay ve ret, İzin Takvimi’nde izin talebiyle birlikte verilir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Reddet</button><button class="b bp bsm" type="button" disabled="{{true}}" title="Onay ve ret, İzin Takvimi’nde izin talebiyle birlikte verilir"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Onayla</button></div></div></sc-for>
 <sc-if value="{{noBek}}" hint-placeholder-val="{{ false }}"><div class="note" style="padding: 18px; text-align: center">İK onayı bekleyen vekalet yok.</div></sc-if></div>
 </section></sc-if>
@@ -269,8 +269,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Kural önizlemesi"><h2 class="h2" style="margin-bottom: 8px">Kural önizlemesi</h2><p class="note" style="margin: 0 0 10px">Seçili kişi için, yukarıdaki (henüz kaydedilmemiş olanlar dahil) ayarlarla aday listesi.</p><div style="max-width:420px;margin-bottom:10px"><label class="lbl" for="on-k">Kişi</label><select id="on-k" class="inp" onChange="{{onizSec}}"><sc-for list="{{onizHepsi}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></div>
 <sc-if value="{{onizVar}}" hint-placeholder-val="{{ true }}"><div style="font-size: 13.5px; margin-bottom: 8px"><b>{{oniz.ad}}</b> · {{oniz.unvan}} · {{oniz.birim}} · unvan grubu: <b>{{oniz.grup}}</b> · amiri: <b>{{oniz.amir}}</b></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px">
-<div style="border: 1px solid #9fd5b5; background: #f2fbf6; border-radius: 10px; padding: 10px 12px"><div style="font-weight: 600; font-size: 13.5px; color: #14633a; margin-bottom: 6px">Doğrudan adaylar ({{oniz.nDogrudan}})</div><ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6"><sc-for list="{{oniz.dogrudan}}" as="a" hint-placeholder-count="3"><li><b>{{a.name}}</b> · {{a.title}} <span class="mut">({{a.why}})</span></li></sc-for></ul><sc-if value="{{oniz.yokDogrudan}}" hint-placeholder-val="{{ false }}"><div class="note">Bu ayarlarla doğrudan aday yok; her seçim kural dışı olur.</div></sc-if></div>
-<div style="border: 1px solid #efcf95; background: #fffaf0; border-radius: 10px; padding: 10px 12px"><div style="font-weight: 600; font-size: 13.5px; color: #8a4b00; margin-bottom: 6px">Diğer tüm personel ({{oniz.nDiger}}) · kural dışı</div><div class="note">{{oniz.digerOrnek}}</div></div></div></sc-if>
+<div style="border: 1px solid #6fcf8b; background: #f2fbf6; border-radius: 10px; padding: 10px 12px"><div style="font-weight: 600; font-size: 13.5px; color: #0e6b2f; margin-bottom: 6px">Doğrudan adaylar ({{oniz.nDogrudan}})</div><ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6"><sc-for list="{{oniz.dogrudan}}" as="a" hint-placeholder-count="3"><li><b>{{a.name}}</b> · {{a.title}} <span class="mut">({{a.why}})</span></li></sc-for></ul><sc-if value="{{oniz.yokDogrudan}}" hint-placeholder-val="{{ false }}"><div class="note">Bu ayarlarla doğrudan aday yok; her seçim kural dışı olur.</div></sc-if></div>
+<div style="border: 1px solid #f7b955; background: #fffaf0; border-radius: 10px; padding: 10px 12px"><div style="font-weight: 600; font-size: 13.5px; color: #8a4500; margin-bottom: 6px">Diğer tüm personel ({{oniz.nDiger}}) · kural dışı</div><div class="note">{{oniz.digerOrnek}}</div></div></div></sc-if>
 </section>
 <section class="card" aria-label="İK onayı gereken durumlar ve devredilmeyen yetkiler"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px 28px">
 <div><h2 class="h2" style="margin-bottom: 8px">Uyarı verilen durumlar</h2><ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.7"><li><b>Kural dışı vekil:</b> aday kuralına uymayan kişi seçildiğinde. İK’nın kendi ataması onay sayılır.</li><li><b>Azami süre:</b> <span>{{azamiTxt}}</span></li></ul>
@@ -284,12 +284,12 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px"><h2 class="h2" style="font-size: 20px">Vekalet ata</h2></div>
 <p class="note" style="margin: 0 0 14px">Görevlendirme gibi izin dışı vekaletler burada tanımlanır. İzin vekili izin talebinde seçilir.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px 22px">
-<div style="position: relative"><label class="lbl" for="a-eden">Vekil edilen kişi <span style="color:#a12a2a">*</span></label><input id="a-eden" class="inp" type="text" autocomplete="off" placeholder="Ad yazın" value="{{ata.q1}}" onInput="{{ata.setQ1}}"><sc-if value="{{ata.sug1Open}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 4; left: 0; right: 0; top: 66px; background: #fff; border: 1px solid #b8c4d2; border-radius: 8px; box-shadow: 0 8px 22px rgba(20,35,60,.2); overflow: hidden; max-height: 240px; overflow-y: auto"><sc-for list="{{ata.sug1}}" as="s" hint-placeholder-count="4"><button class="sg" type="button" onClick="{{s.pick}}"><span class="av sm" style="{{s.rs}}" aria-hidden="true">{{s.ini}}</span><span style="flex: 1"><b>{{s.name}}</b> <span class="mut">· {{s.unvan}}</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></button></sc-for></div></sc-if>
+<div style="position: relative"><label class="lbl" for="a-eden">Vekil edilen kişi <span style="color:#b10e1c">*</span></label><input id="a-eden" class="inp" type="text" autocomplete="off" placeholder="Ad yazın" value="{{ata.q1}}" onInput="{{ata.setQ1}}"><sc-if value="{{ata.sug1Open}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; z-index: 4; left: 0; right: 0; top: 66px; background: #fff; border: 1px solid #b8c4d2; border-radius: 8px; box-shadow: 0 8px 22px rgba(20,35,60,.2); overflow: hidden; max-height: 240px; overflow-y: auto"><sc-for list="{{ata.sug1}}" as="s" hint-placeholder-count="4"><button class="sg" type="button" onClick="{{s.pick}}"><span class="av sm" style="{{s.rs}}" aria-hidden="true">{{s.ini}}</span><span style="flex: 1"><b>{{s.name}}</b> <span class="mut">· {{s.unvan}}</span></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></button></sc-for></div></sc-if>
 <sc-if value="{{ata.edenSecili}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top: 6px">{{ata.edenBilgi}}</div></sc-if></div>
-<div><label class="lbl">Neden <span style="color:#a12a2a">*</span></label><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ata.nedenler}}" as="n" hint-placeholder-count="4"><button class="pk {{n.cls}}" type="button" aria-pressed="{{n.sel}}" disabled="{{n.kap}}" title="{{n.ipucu}}" onClick="{{n.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{n.label}}</button></sc-for></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px"><div><label class="lbl" for="a-bas">Başlangıç <span style="color:#a12a2a">*</span></label><input id="a-bas" class="inp" type="date" value="{{ata.bas}}" onInput="{{ata.setBas}}"></div><div><label class="lbl" for="a-bit">Bitiş <span style="color:#a12a2a">*</span></label><input id="a-bit" class="inp" type="date" value="{{ata.bit}}" onInput="{{ata.setBit}}"></div></div></div>
+<div><label class="lbl">Neden <span style="color:#b10e1c">*</span></label><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ata.nedenler}}" as="n" hint-placeholder-count="4"><button class="pk {{n.cls}}" type="button" aria-pressed="{{n.sel}}" disabled="{{n.kap}}" title="{{n.ipucu}}" onClick="{{n.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{n.label}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px"><div><label class="lbl" for="a-bas">Başlangıç <span style="color:#b10e1c">*</span></label><input id="a-bas" class="inp" type="date" value="{{ata.bas}}" onInput="{{ata.setBas}}"></div><div><label class="lbl" for="a-bit">Bitiş <span style="color:#b10e1c">*</span></label><input id="a-bit" class="inp" type="date" value="{{ata.bit}}" onInput="{{ata.setBit}}"></div></div></div>
 </div>
-<sc-if value="{{ata.edenSecili}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 14px"><label class="lbl" for="a-vekil">Vekil <span style="color:#a12a2a">*</span></label><input id="a-vekil" class="inp" type="text" autocomplete="off" placeholder="Aday ara: ad ya da unvan" value="{{ata.q2}}" onInput="{{ata.setQ2}}">
+<sc-if value="{{ata.edenSecili}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 14px"><label class="lbl" for="a-vekil">Vekil <span style="color:#b10e1c">*</span></label><input id="a-vekil" class="inp" type="text" autocomplete="off" placeholder="Aday ara: ad ya da unvan" value="{{ata.q2}}" onInput="{{ata.setQ2}}">
 <div style="border: 1px solid #cbd4de; border-radius: 8px; margin-top: 6px; max-height: 230px; overflow-y: auto" role="listbox" aria-label="Vekil seçimi"><sc-for list="{{ata.vlist}}" as="v" hint-placeholder-count="6"><div>
 <sc-if value="{{v.head}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; font-weight: 600; padding: 7px 10px; background: {{v.hbg}}; color: {{v.hfg}}; border-bottom: 1px solid #e8edf2">{{v.text}}</div></sc-if>
 <sc-if value="{{v.opt}}" hint-placeholder-val="{{ true }}"><button class="sg {{v.cls}}" type="button" role="option" aria-selected="{{v.sel}}" onClick="{{v.pick}}"><span class="av sm" style="{{v.rs}}" aria-hidden="true">{{v.ini}}</span><span style="flex: 1; min-width: 0"><b>{{v.name}}</b> <span class="mut">· {{v.unvan}}</span><span style="display: block; font-size: 11.5px; color: #44546a">{{v.alt}}</span></span><span class="ch {{v.chCls}}">{{v.chTxt}}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg></button></sc-if>
@@ -303,9 +303,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div></div></sc-if>
 
 <sc-if value="{{ip.open}}" hint-placeholder-val="{{ false }}"><div class="ov" onClick="{{ip.close}}"><div class="mdl" role="alertdialog" aria-modal="true" aria-label="Vekaleti iptal et" onClick="{{stop}}" style="max-width: 480px">
-<div style="display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: #a12a2a; margin-bottom: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Vekaleti iptal et</div>
+<div style="display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: #b10e1c; margin-bottom: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>Vekaleti iptal et</div>
 <p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5"><b>{{ip.eden}}</b> → <b>{{ip.vekil}}</b> vekaleti ({{ip.tarih}}, {{ip.neden}}) iptal edilecek. Vekalet hemen sona erer.</p>
-<label class="lbl" for="ip-ned">İptal gerekçesi <span style="color:#a12a2a">*</span></label><textarea id="ip-ned" class="inp" rows="3" style="min-height: 70px; padding: 8px 12px; resize: vertical" placeholder="Örn. görevlendirme erken bitti" value="{{ip.ned}}" onInput="{{ip.setNed}}"></textarea>
+<label class="lbl" for="ip-ned">İptal gerekçesi <span style="color:#b10e1c">*</span></label><textarea id="ip-ned" class="inp" rows="3" style="min-height: 70px; padding: 8px 12px; resize: vertical" placeholder="Örn. görevlendirme erken bitti" value="{{ip.ned}}" onInput="{{ip.setNed}}"></textarea>
 <sc-if value="{{ip.err}}" hint-placeholder-val="{{ false }}"><div class="err" role="alert">{{ip.err}}</div></sc-if>
 <p class="note" style="margin: 10px 0 0">İptal, gerekçe ve işlemi yapan kişiyle denetim kaydına işlenir.</p>
 <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 14px"><button class="b bs" type="button" onClick="{{ip.close}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b br" type="button" disabled="{{bekle}}" onClick="{{ip.confirm}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg>İptal et</button></div>
@@ -400,7 +400,7 @@ class Component extends DCLogic {
         durum: a.d[0], cls: a.d[1], op: bitti(a) && kr.expired !== 'normal' ? 0.6 : 1, steps: adim(a), canCancel: a.source === 'manual' && !bitti(a), izinLink: a.source === 'leave' && !bitti(a), islemYok: bitti(a), cancel: () => this.setState({ ip: { ...IP0, open: true, id: a.id } }), kendi }; });
     const today = all.filter((a) => a.d[0] === 'Aktif').map((a) => ({ text: kisiAd(a.principal) + ' ' + ({ 'İzin': 'izinde', 'Görevlendirme': 'görevlendirmede' }[a.nd] || 'yerine') + ' → ' + kisiAd(a.deputy) + ' vekil' }));
     const tg = new Date(U(TODAY)), ws = s.ws ? U(s.ws) : U(TODAY) - ((tg.getUTCDay() + 6) % 7) * DAY, end = ws + 28 * DAY, tIdx = (U(TODAY) - ws) / DAY, days = [], weeks = [];
-    for (let i = 0; i < 28; i++) { const t = ws + i * DAY, d = new Date(t), wk = d.getUTCDay() % 6 === 0, isT = fromU(t) === TODAY; days.push({ n: d.getUTCDate(), color: isT ? '#fff' : wk ? '#5b6b7f' : '#243348', bg: isT ? '#a12a2a' : wk ? '#eef1f5' : 'transparent' }); }
+    for (let i = 0; i < 28; i++) { const t = ws + i * DAY, d = new Date(t), wk = d.getUTCDay() % 6 === 0, isT = fromU(t) === TODAY; days.push({ n: d.getUTCDate(), color: isT ? '#fff' : wk ? '#5b6b7f' : '#243348', bg: isT ? '#b10e1c' : wk ? '#eef1f5' : 'transparent' }); }
     const kisa = (t, y) => { const d = new Date(t); return d.getUTCDate() + ' ' + MONS[d.getUTCMonth()] + (y ? ' ' + d.getUTCFullYear() : ''); };
     for (let w = 0; w < 4; w++) weeks.push({ text: kisa(ws + w * 7 * DAY) + ' – ' + kisa(ws + (w * 7 + 6) * DAY) });
     const tl = vis.filter((a) => U(a.starts) < end && U(a.ends) >= ws).map((a) => { const l = Math.max(U(a.starts), ws), r = Math.min(U(a.ends) + DAY, end), t = temel(a);
@@ -417,12 +417,12 @@ class Component extends DCLogic {
       const ad = tum.filter(hit), rs = K.l.filter((p) => p.id !== f.p1 && !var_[p.id]).map((p) => ({ id: p.id })).filter(hit);
       const item = (x, ok) => { const p = K.kisi[x.id]; return { head: false, opt: true, ini: G.harf(p.ad), rs: G.resim(p.id), name: p.ad, unvan: p.tam || 'Unvan girilmemiş', alt: K.birimAd(x.id) + (ok ? ' · ' + x.why : ''), chCls: ok ? 'g' : 'a', chTxt: ok ? 'Doğrudan' : 'Kural dışı', cls: f.p2 === x.id ? 'on' : '', sel: f.p2 === x.id, pick: () => this.setAta({ p2: x.id, q2: p.ad }) }; };
       const hd = (t, hbg, hfg) => ({ head: true, opt: false, text: t, hbg, hfg });
-      vlist.push(hd('Vekil adayları (kurala uygun) · ' + ad.length, '#e3f4ea', '#14633a')); ad.slice(0, 10).forEach((x) => vlist.push(item(x, true))); if (!tum.length) vlist.push(hd('Bu kişi için kurala uygun aday yok.', '#f8fafc', '#44546a'));
-      vlist.push(hd('Diğer personel · kural dışı · ' + rs.length + (rs.length > 12 ? ' (adla arayın)' : ''), '#fcefd8', '#8a4b00')); rs.slice(0, 12).forEach((x) => vlist.push(item(x, false)));
+      vlist.push(hd('Vekil adayları (kurala uygun) · ' + ad.length, '#dcf5e3', '#0e6b2f')); ad.slice(0, 10).forEach((x) => vlist.push(item(x, true))); if (!tum.length) vlist.push(hd('Bu kişi için kurala uygun aday yok.', '#f8fafc', '#44546a'));
+      vlist.push(hd('Diğer personel · kural dışı · ' + rs.length + (rs.length > 12 ? ' (adla arayın)' : ''), '#ffedcc', '#8a4500')); rs.slice(0, 12).forEach((x) => vlist.push(item(x, false)));
     }
-    let durumTxt = '', dBg = '#e3f4ea', dFg = '#14633a';
-    if (vd && vd.blocked) { durumTxt = 'Azami süre ' + kr.maxDays + ' günü aşıyor (' + vd.gun + ' gün); bu kuralla kaydedilemez.'; dBg = '#fbe4e4'; dFg = '#a12a2a'; }
-    else if (vd && vd.reasons.length) { durumTxt = vd.reasons.join(' · ') + '. İK ataması onay sayılır; kayıt listede "kural dışı" etiketiyle görünür.'; dBg = '#fcefd8'; dFg = '#5c3200'; }
+    let durumTxt = '', dBg = '#dcf5e3', dFg = '#0e6b2f';
+    if (vd && vd.blocked) { durumTxt = 'Azami süre ' + kr.maxDays + ' günü aşıyor (' + vd.gun + ' gün); bu kuralla kaydedilemez.'; dBg = '#fde0e1'; dFg = '#b10e1c'; }
+    else if (vd && vd.reasons.length) { durumTxt = vd.reasons.join(' · ') + '. İK ataması onay sayılır; kayıt listede "kural dışı" etiketiyle görünür.'; dBg = '#ffedcc'; dFg = '#5c3200'; }
     else if (vd) durumTxt = 'Kural içi: ' + vd.vd.why + '. Ek onay gerekmez.';
     const amir = f.p1 && K.kisi[f.p1].amir;
     const ata = { ...f, close: () => { if (!s.bekle) this.setState({ ata: { ...this.state.ata, open: false } }); }, setQ1: (e) => this.setAta({ q1: e.target.value, p1: '', p2: '', q2: '' }), sug1, sug1Open: sug1.length > 0, edenSecili: !!f.p1,

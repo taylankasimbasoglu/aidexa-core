@@ -11,52 +11,52 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#315f97}
+a{color:#0f6cbd}
 .mn{display:flex;flex-direction:column;gap:2px;padding:0 12px}
 .mg{font-size:11px;letter-spacing:.8px;font-weight:600;color:#9db3cc;padding:14px 12px 6px}
 .mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px}
 .mi:hover{background:rgba(255,255,255,.12)}.mi:active{background:rgba(255,255,255,.22)}
-.mi:focus-visible{outline:3px solid #9ec1ee;outline-offset:1px}
+.mi:focus-visible{outline:3px solid #77b7f7;outline-offset:1px}
 .mi.on{background:#fff;color:#1b2d45;font-weight:600}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid transparent;line-height:1.2}
-.b:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.bp{background:#315f97;color:#fff}.bp:hover{background:#2a5283}.bp:active{background:#24497a}
+.b:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{background:#0f6cbd;color:#fff}.bp:hover{background:#115ea3}.bp:active{background:#0f548c}
 .bs{background:#fff;border-color:#c5cfdb;color:#243348}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
-.bx{background:#fff;border-color:#a12a2a;color:#a12a2a}.bx:hover{background:#fbe4e4}.bx:active{background:#f4d0d0}
+.bx{background:#fff;border-color:#b10e1c;color:#b10e1c}.bx:hover{background:#fde0e1}.bx:active{background:#f1a0a4}
 .bsm{padding:6px 10px;font-size:13px}
 .f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#243348;max-width:100%}
-.f:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.f:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#44546a}
 .av.md{width:36px;height:36px;font-size:12px}
 .ov{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
 .md2{background:#fff;border-radius:14px;max-width:1100px;width:100%;box-shadow:0 12px 40px rgba(27,45,69,.35);padding:20px 22px}
 .nin{font:inherit;font-size:13px;width:58px;padding:6px 6px;border:1px solid #c5cfdb;border-radius:6px;text-align:center;color:#243348;background:#fff}
-.nin:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.nin:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 .av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px}
 .ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#34475d}
-.ok{background:#e3f4ea;color:#1f7a4d;border-color:#bfe3cc}.wn{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.er{background:#fbe4e4;color:#a12a2a;border-color:#f0bcbc}.in{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.ok{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.wn{background:#ffedcc;color:#8a4500;border-color:#f7b955}.er{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.in{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#1b2d45;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(27,45,69,.35);max-width:360px}
 
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;color:#243348}
-.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.tab.on{background:#fff;color:#315f97;box-shadow:0 1px 3px rgba(27,45,69,.2)}
+.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.tab.on{background:#fff;color:#0f6cbd;box-shadow:0 1px 3px rgba(27,45,69,.2)}
 .sg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:7px 12px;color:#243348;background:#fff;border:1px solid #c5cfdb}
-.sg:hover{background:#eef2f7}.sg:active{background:#e0e7f0}.sg:focus-visible{outline:3px solid #3c6da8;outline-offset:2px;position:relative}
-.sg.on{background:#315f97;border-color:#315f97;color:#fff}.sg.on:hover{background:#2a5283}.sg.on:active{background:#24497a}
+.sg:hover{background:#eef2f7}.sg:active{background:#e0e7f0}.sg:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px;position:relative}
+.sg.on{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.sg.on:hover{background:#115ea3}.sg.on:active{background:#0f548c}
 .sg.l{border-radius:8px 0 0 8px}.sg.r{border-radius:0 8px 8px 0}.sg.m{border-left:0}
 .lt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#243348}
-.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.lt.on{background:#e3f0fb;border-color:#315f97;color:#1d4f7a;font-weight:600}
+.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.lt.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
 .cb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#243348}
 .cb svg{opacity:.25}.cb.on svg{opacity:1}
-.cb:hover{background:#eef2f7}.cb:active{background:#e0e7f0}.cb:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.cb.on{background:#e3f0fb;border-color:#315f97;color:#1d4f7a;font-weight:600}
+.cb:hover{background:#eef2f7}.cb:active{background:#e0e7f0}.cb:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.cb.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
 .mn2{justify-content:flex-start;border-color:transparent;width:100%}
 .ring{width:200px;height:200px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
 .rc{width:128px;height:128px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl thead th{background:#e8f3fc;color:#1d4f7a}
+.tbl thead th{background:#e8f3fc;color:#0f548c}
 .tbl th{text-align:left;font-weight:600;font-size:12px;color:#44546a;padding:8px 10px;border-bottom:1px solid #dfe5ec;white-space:normal}
 .tbl td{padding:9px 10px;border-bottom:1px solid #eef1f5;vertical-align:middle}
 .tbl tr.cur td{background:#f1f6fc}
@@ -64,19 +64,19 @@ a{color:#315f97}
 .pr2.ph{font-size:12px;font-weight:600;color:#44546a;border-bottom:1px solid #dfe5ec}
 .pe{display:flex;align-items:center;gap:8px;min-width:0}
 .sm2{font-size:11.5px;color:#44546a;line-height:1.3}
-.fm{border:1px solid #c5d6ea;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.fm{border:1px solid #b4d6fa;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
 
 .avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;background-size:calc(var(--w,30px)*12) auto;background-position:calc(var(--w,30px)*var(--c)*-1) calc(var(--w,30px)*(var(--r)*-1.2 - .05));font-size:0!important;color:transparent!important}
 .av.avi.md{--w:36px}
 .av.avi{--w:30px}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -100,7 +100,7 @@ a{color:var(--ds-blue)}
 .sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
 .sh-user .av{--w:32px;width:32px;height:32px}
 .sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
-.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+.sh-user small.sh-acting{color:#8a4500;font-weight:600}
 main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
 @media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
@@ -111,27 +111,27 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
 .fl{min-width:0;max-width:100%}.fl>.f{min-width:0;max-width:100%}
 .sh-search{position:relative}
 .kbl{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;border:1px solid #c5cfdb;border-radius:8px;box-shadow:0 8px 28px rgba(27,45,69,.25);z-index:60;overflow:hidden}
-.kbl a{display:block;padding:8px 12px;color:#243348;text-decoration:none;border-bottom:1px solid #eef1f5;font-size:13px}.kbl a:hover{background:#eef2f7}.kbl a:active{background:#e0e7f0}.kbl a:focus-visible{outline:3px solid #3c6da8;outline-offset:-3px}
+.kbl a{display:block;padding:8px 12px;color:#243348;text-decoration:none;border-bottom:1px solid #eef1f5;font-size:13px}.kbl a:hover{background:#eef2f7}.kbl a:active{background:#e0e7f0}.kbl a:focus-visible{outline:3px solid #0f6cbd;outline-offset:-3px}
 .kbl b{display:block;font-weight:600}.kbl small{color:#44546a;font-size:11.5px}
-.kby{background:#f4f8fd;border:1px solid #c5d6ea;border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.55}.kby ul{margin:8px 0 0;padding-left:20px}
+.kby{background:#f4f8fd;border:1px solid #b4d6fa;border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:13.5px;line-height:1.55}.kby ul{margin:8px 0 0;padding-left:20px}
 .yzp{white-space:pre-wrap;font:14px/1.6 'Segoe UI',Arial,sans-serif;border:1px solid #dfe5ec;border-radius:8px;padding:18px 20px;margin:0;overflow-wrap:anywhere}
 .dmt{width:100%;min-height:180px;font:12.5px/1.5 Consolas,monospace;border:1px solid #c5cfdb;border-radius:8px;padding:10px;resize:vertical;color:#243348}
 .shm{display:none}
 @media print{body *{visibility:hidden!important}.yzb,.yzb *{visibility:visible!important}.ov{position:absolute!important;inset:0 auto auto 0!important;padding:0!important;background:none!important;overflow:visible!important;width:100%}.md2{box-shadow:none!important;max-width:none!important}.yzb{position:absolute;left:0;top:0;width:100%}.yzp{border:0;padding:0}.yzk{display:none!important}}
 
-.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
-.spl{display:inline-flex;gap:2px}.spl button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;background:#315f97;color:#fff;font:500 14px/1 'Segoe UI',Arial,sans-serif;transition:background-color .15s ease}
-.spl button:hover{background:#2a5283}.spl button:active,.spl button[aria-expanded=true]{background:#24497a}.spl button:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.spl{display:inline-flex;gap:2px}.spl button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;background:#0f6cbd;color:#fff;font:500 14px/1 'Segoe UI',Arial,sans-serif;transition:background-color .15s ease}
+.spl button:hover{background:#115ea3}.spl button:active,.spl button[aria-expanded=true]{background:#0f548c}.spl button:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .spl button:first-child{padding:0 16px 0 18px;border-radius:19px 4px 4px 19px}.spl button:last-child{padding:0 14px 0 12px;border-radius:4px 19px 19px 4px}.spl button[aria-expanded=true] svg{transform:rotate(180deg)}
-.spl.ak button{background:#fff;color:#243348}.spl.ak button:hover{background:#e4ecf6}.spl.ak button:active,.spl.ak button[aria-expanded=true]{background:#d3dfee}
+.spl.ak button{background:#fff;color:#243348}.spl.ak button:hover{background:#dcecfb}.spl.ak button:active,.spl.ak button[aria-expanded=true]{background:#d3dfee}
 </style>
 </helmet>
 <div style="min-height: 100vh; display: flex; flex-wrap: wrap; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348">
@@ -187,8 +187,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p style="margin: 4px 0 0; font-size: 14px; color: #44546a">Mentor desteğiyle işe uyum ve yeni yetkinlik kazanımı · Gelişim</p></div></div>
 
 <section class="card" style="padding: 20px 22px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px" aria-label="Dönem bilgisi">
-<svg width="168" height="128" viewBox="0 0 168 128" role="img" aria-label="Eğitim ve gelişim simgesi" style="flex: none"><rect x="4" y="4" width="160" height="120" rx="18" fill="#e3f0fb"></rect><rect x="22" y="76" width="22" height="34" rx="4" fill="#9fc3ea"></rect><rect x="52" y="60" width="22" height="50" rx="4" fill="#6c9fd6"></rect><rect x="82" y="42" width="22" height="68" rx="4" fill="#315f97"></rect><path d="M100 30l30-14 30 14-30 14z" fill="#1b2d45" transform="translate(-30 4)"></path><path d="M116 38v14c8 5 22 5 30 0V38" fill="none" stroke="#1b2d45" stroke-width="3" stroke-linecap="round" transform="translate(-30 6)"></path><circle cx="136" cy="96" r="16" fill="#1f7a4d"></circle><path d="M128 96l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-<div style="flex: 1 1 340px; min-width: 0"><h2 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; color: #1f7a4d">{{donBaslik}}</h2>
+<svg width="168" height="128" viewBox="0 0 168 128" role="img" aria-label="Eğitim ve gelişim simgesi" style="flex: none"><rect x="4" y="4" width="160" height="120" rx="18" fill="#dcecfb"></rect><rect x="22" y="76" width="22" height="34" rx="4" fill="#9fc3ea"></rect><rect x="52" y="60" width="22" height="50" rx="4" fill="#6c9fd6"></rect><rect x="82" y="42" width="22" height="68" rx="4" fill="#0f6cbd"></rect><path d="M100 30l30-14 30 14-30 14z" fill="#1b2d45" transform="translate(-30 4)"></path><path d="M116 38v14c8 5 22 5 30 0V38" fill="none" stroke="#1b2d45" stroke-width="3" stroke-linecap="round" transform="translate(-30 6)"></path><circle cx="136" cy="96" r="16" fill="#0e6b2f"></circle><path d="M128 96l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="flex: 1 1 340px; min-width: 0"><h2 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; color: #0e6b2f">{{donBaslik}}</h2>
 <p style="margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: #44546a; max-width: 680px">Çalışanlar, mentor desteğiyle işe uyum sürecini hızlandırır ve yeni yetkinlikler kazanır. Mentor ve çalışan; eğitim takvimini, sınav programını ve gelişim adımlarını birlikte planlar.</p>
 <span class="ch in" style="font-size: 13px; padding: 5px 12px; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Dönem Kapanış {{kapanis}}</span></div>
 <div style="align-self: flex-start; position: relative"><div class="spl"><button type="button" onClick="{{opDonem}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Dönem oluştur</button><button type="button" aria-label="Diğer işlemler" title="Diğer işlemler" aria-haspopup="menu" aria-expanded="{{opsOpen}}" onClick="{{toggleOps}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 9l6 6 6-6"/></svg></button></div>
@@ -225,7 +225,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 24px 56px">
 <div class="ring" style="{{ring.style}}" role="img" aria-label="{{ring.aria}}"><div class="rc"><b style="font-size: 30px; line-height: 1.1">{{ring.total}}</b><span style="font-size: 12px; color: #44546a">Toplam Öğrenci</span></div></div>
 <div style="display: flex; flex-direction: column; gap: 12px; min-width: 260px">
-<div style="display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #1f7a4d; flex: none"></span><span style="font-size: 14px">{{ring.lbl}}</span><b style="margin-left: auto; font-size: 15px">{{ring.reached}} · %{{ring.pr}}</b></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #0e6b2f; flex: none"></span><span style="font-size: 14px">{{ring.lbl}}</span><b style="margin-left: auto; font-size: 15px">{{ring.reached}} · %{{ring.pr}}</b></div>
 <div style="display: flex; align-items: center; gap: 10px"><span style="width: 14px; height: 14px; border-radius: 4px; background: #c46a00; flex: none"></span><span style="font-size: 14px">Ulaşmayanlar</span><b style="margin-left: auto; font-size: 15px">{{ring.not}} · %{{ring.pn}}</b></div>
 <div style="font-size: 12.5px; color: #44546a; line-height: 1.5">{{ring.note}}</div></div></div></section>
 
@@ -345,7 +345,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl">Dönem<select class="f" value="{{sinD}}" onChange="{{sinSetD}}" style="min-width: 240px"><sc-for list="{{sinDOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
 <div role="group" aria-label="Sınav seçimi" style="display: flex"><button class="sg l {{sonEx1}}" type="button" aria-pressed="{{sonIsEx1}}" onClick="{{sonPick1}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>1. Sınav</button><button class="sg r m {{sonEx2}}" type="button" aria-pressed="{{sonIsEx2}}" onClick="{{sonPick2}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>2. Sınav</button></div>
 <span class="ch in">{{sonBilgi}}</span></div>
-<sc-if value="{{sonYok}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 8px; background: #fcefd8; color: #8a4b00; font-size: 13px; margin-bottom: 10px">{{sonYokTxt}}</div></sc-if>
+<sc-if value="{{sonYok}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px; border-radius: 8px; background: #ffedcc; color: #8a4500; font-size: 13px; margin-bottom: 10px">{{sonYokTxt}}</div></sc-if>
 <table class="tbl" style="min-width: 760px"><thead><tr><th>Çalışan</th><th>Alan</th><th>Mentor</th><th style="width: 130px">Puan</th><th>Durum</th></tr></thead><tbody>
 <sc-for list="{{sonRows}}" as="r" hint-placeholder-count="8"><tr><td><span class="pe"><span class="av {{r.avc}}" style="{{r.avs}}" aria-hidden="true">{{r.ini}}</span><span style="min-width: 0"><b style="display: block">{{r.ad}}</b><span class="sm2">{{r.unvan}} · {{r.loc}}</span></span></span></td><td style="font-size: 12.5px">{{r.alan}}</td><td style="font-size: 12.5px">{{r.mentor}}</td>
 <td><input class="nin" style="width: 90px" type="number" min="0" max="100" value="{{r.puan}}" onChange="{{r.set}}" aria-label="{{r.ad}} sınav puanı"></td><td><span class="{{r.chip}}">{{r.durum}}</span></td></tr></sc-for></tbody></table>
@@ -365,7 +365,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <button class="b bx bsm" type="button" onClick="{{a.sil}}" aria-label="Adımı sil: {{a.ad}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Sil</button></div></div></sc-for></div></section></sc-if>
 
 <section class="card" style="padding: 14px 18px; margin-bottom: 14px" aria-label="Son değişiklikler">
-<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px"><span style="color: #315f97; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Son değişiklikler</h2></div>
+<div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px"><span style="color: #0f6cbd; display: inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Son değişiklikler</h2></div>
 <div style="overflow-x: auto"><table class="tbl" style="min-width: 600px"><thead><tr><th>Kişi</th><th>Katalog</th><th>İşlem</th><th>Tarih</th></tr></thead><tbody>
 <sc-for list="{{kLog}}" as="l" hint-placeholder-count="5"><tr><td style="white-space: nowrap">{{l.kisi}}</td><td><span class="ch">{{l.alan}}</span></td><td>{{l.islem}}</td><td style="white-space: nowrap">{{l.tarih}}</td></tr></sc-for></tbody></table></div></section>
 </div></sc-if>
@@ -375,7 +375,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{mAlan}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 12px 14px">
 <sc-if value="{{mAdAcik}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex: 1 1 100%">Alan adı<input class="f" type="text" value="{{md.ad}}" data-k="ad" onChange="{{mSet}}" placeholder="Örn. Hukuk ve Uyum"></label></sc-if>
 <sc-if value="{{mAdKilit}}" hint-placeholder-val="{{ false }}"><div class="fl" style="flex: 1 1 100%">Alan adı<div class="f" style="background: #f1f4f8; color: #44546a">{{md.ad}}</div></div></sc-if>
-<sc-if value="{{mAdKilit}}" hint-placeholder-val="{{ false }}"><div style="flex: 1 1 100%; font-size: 12.5px; color: #8a4b00">Bu alanda çalışan veya mentor kaydı var; ad değiştirilemez.</div></sc-if>
+<sc-if value="{{mAdKilit}}" hint-placeholder-val="{{ false }}"><div style="flex: 1 1 100%; font-size: 12.5px; color: #8a4500">Bu alanda çalışan veya mentor kaydı var; ad değiştirilemez.</div></sc-if>
 <label class="fl" style="flex: 1 1 100%">Açıklama<textarea class="f" style="min-height: 56px; resize: vertical" value="{{md.acik}}" data-k="acik" onChange="{{mSet}}"></textarea></label></div></sc-if>
 <sc-if value="{{mYet}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 12px 14px">
 <label class="fl" style="flex: 1 1 100%">Yetkinlik adı<input class="f" type="text" value="{{md.ad}}" data-k="ad" onChange="{{mSet}}"></label>
@@ -394,11 +394,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl" style="flex: 1 1 100%">Adım adı<input class="f" type="text" value="{{md.ad}}" data-k="ad" onChange="{{mSet}}"></label>
 <label class="fl" style="flex: 1 1 100%">Açıklama<textarea class="f" style="min-height: 56px; resize: vertical" value="{{md.acik}}" data-k="acik" onChange="{{mSet}}"></textarea></label>
 <label class="fl" style="flex: 0 1 180px">Hedef süre (hafta)<input class="f" type="number" min="1" max="52" value="{{md.hafta}}" data-k="hafta" onChange="{{mSet}}"></label></div></sc-if>
-<sc-if value="{{mHata}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 12px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #fbe4e4; color: #a12a2a">{{mHata}}</div></sc-if>
+<sc-if value="{{mHata}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 12px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #fde0e1; color: #b10e1c">{{mHata}}</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px"><button class="b bp" type="button" onClick="{{mKaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{mKapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button></div>
 </div></div></sc-if>
 <sc-if value="{{cOpen}}" hint-placeholder-val="{{ false }}"><div class="ov" role="presentation"><div class="md2" role="alertdialog" aria-modal="true" aria-label="Onay" style="max-width: 480px">
-<div style="display: flex; gap: 10px; align-items: flex-start"><span style="color: #8a4b00; display: inline-flex; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><div><b style="font-size: 15px">{{cBaslik}}</b><div style="font-size: 13.5px; color: #44546a; margin-top: 4px">{{cMetin}}</div></div></div>
+<div style="display: flex; gap: 10px; align-items: flex-start"><span style="color: #8a4500; display: inline-flex; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><div><b style="font-size: 15px">{{cBaslik}}</b><div style="font-size: 13.5px; color: #44546a; margin-top: 4px">{{cMetin}}</div></div></div>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; justify-content: flex-end"><button class="b bs" type="button" onClick="{{cIptal}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{cOnay}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{cBtn}}</button></div>
 </div></div></sc-if>
 <sc-if value="{{normOpen}}" hint-placeholder-val="{{ false }}"><div class="ov" role="presentation"><div class="md2" role="dialog" aria-modal="true" aria-label="Norm Belirle">
@@ -418,7 +418,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl" style="flex: 1 1 150px">2. Sınav tarihi<input class="f" type="date" value="{{dn.s2}}" onChange="{{setDnS2}}"></label></div>
 <div class="fl" style="margin-top: 12px"><span>Alanlar</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{dnAlanlar}}" as="c" hint-placeholder-count="9"><button class="cb {{c.cls}}" type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{c.label}}</button></sc-for></div></div>
 <label style="display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 13.5px"><button class="cb {{dn.kopCls}}" type="button" aria-pressed="{{dn.kop}}" onClick="{{toggleKop}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Normları önceki dönemden kopyala</button></label>
-<sc-if value="{{dn.mesaj}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 10px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #fbe4e4; color: #a12a2a">{{dn.mesaj}}</div></sc-if>
+<sc-if value="{{dn.mesaj}}" hint-placeholder-val="{{ false }}"><div role="status" style="margin-top: 10px; font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #fde0e1; color: #b10e1c">{{dn.mesaj}}</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><button class="b bp" type="button" onClick="{{saveDonem}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Dönem Oluştur</button><button class="b bs" type="button" onClick="{{closeDonem}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button></div></div></div></sc-if>
 <sc-if value="{{toast}}" hint-placeholder-val="{{ false }}"><div class="tt" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12l5 5 9-10"/></svg><span>{{toast}}</span></div></sc-if>
 </main>
@@ -448,7 +448,7 @@ const ogrenciler = () => KL.filter((q) => q[6] && !q[5]), mentorlar = () => KL.f
 const ab = (n) => { const t = n.split(' '); return t.length < 2 ? n : t[0][0] + '. ' + t.slice(1).join(' '); };
 const fD = (s) => (s ? s.split('-').reverse().join('.') : '');
 const DYOK = { k: '', name: 'Dönem yok', range: '—', bas: '', bit: '', state: 'Yok', s: { 1: { tarih: '', gecme: 70 }, 2: { tarih: '', gecme: 70 } }, alanlar: [], norm: {} };
-const chipFor = (pct, has) => (!has ? { c: 'ch', s: 'Norm yok', col: '#8a97a8' } : pct >= 80 ? { c: 'ch ok', s: 'Tamam', col: '#1f7a4d' } : pct >= 50 ? { c: 'ch wn', s: 'Devam', col: '#c46a00' } : { c: 'ch er', s: 'Eksik', col: '#a12a2a' });
+const chipFor = (pct, has) => (!has ? { c: 'ch', s: 'Norm yok', col: '#8a97a8' } : pct >= 80 ? { c: 'ch ok', s: 'Tamam', col: '#0e6b2f' } : pct >= 50 ? { c: 'ch wn', s: 'Devam', col: '#c46a00' } : { c: 'ch er', s: 'Eksik', col: '#b10e1c' });
 const avi = (n) => ({ ini: G.harf(n), avc: '', avs: G.resimAd(n) });
 class Component extends DCLogic {
   constructor(props) {
@@ -644,7 +644,7 @@ class Component extends DCLogic {
       isKat: S.tab === 'kat', notKat: S.tab !== 'kat' && S.tab !== 'ory', isOry: S.tab === 'ory', tabO: S.tab === 'ory' ? 'on' : '', goOry: () => set({ tab: 'ory' }), oryVar: S.tab === 'ory' && !!G.veri().isebaslatma, ben: G.ben(), kaynak: G.neZaman(), kb: kabuk(T, ['Anlık Durum: seçili dönemin başarı, tanımlama ve mentor eşleştirmeleri.', 'Oryantasyon: yeni personelin hangi bölümde, ne zaman, ne kadar eğitim alacağını takip edin; oturum sonucunu burada girin.', 'Kataloglar: alan, yetkinlik, eğitim içeriği, sınav ve gelişim adımlarını tanımlayın.']), tabC: S.tab === 'kat' ? 'on' : '', goKat: () => set({ tab: 'kat' }),
       kSubs: subs.map((s) => ({ ad: s.ad, ic: s.ic, on: sub === s.id, c: sub === s.id ? 'on' : '', go: () => set({ tsub: s.id, tMsg: null, tsinD: null, tsonD: {} }) })),
       kIsAlan: sub === 'alan', kIsEgt: sub === 'egt', kIsSin: sub === 'sin', kIsSon: sub === 'son', kIsAdim: sub === 'adim',
-      kMsg: !!S.tMsg, kMsgTxt: S.tMsg ? S.tMsg.m : '', kMsgBg: S.tMsg && S.tMsg.t === 'er' ? '#fbe4e4' : '#e3f4ea', kMsgFg: S.tMsg && S.tMsg.t === 'er' ? '#a12a2a' : '#14573a', kMsgIc: S.tMsg && S.tMsg.t === 'er' ? ico.er : ico.ok, kMsgKapat: () => set({ tMsg: null }),
+      kMsg: !!S.tMsg, kMsgTxt: S.tMsg ? S.tMsg.m : '', kMsgBg: S.tMsg && S.tMsg.t === 'er' ? '#fde0e1' : '#dcf5e3', kMsgFg: S.tMsg && S.tMsg.t === 'er' ? '#b10e1c' : '#0e6b2f', kMsgIc: S.tMsg && S.tMsg.t === 'er' ? ico.er : ico.ok, kMsgKapat: () => set({ tMsg: null }),
       alRows, alYeni: () => set({ tM: { tip: 'alan', id: '', d: { ad: '', acik: '', aktif: true }, msg: '' } }),
       ytRows, ytYeni: () => set({ tM: { tip: 'yet', id: '', d: { kid: null, ad: '', acik: '', alan: '', aktif: true }, msg: '' } }),
       svRows, svYeni: () => set({ tM: { tip: 'sev', id: '', d: { ad: '', acik: '' }, msg: '' } }),
@@ -699,7 +699,7 @@ class Component extends DCLogic {
     const reached = ulas(per, s.exam, tanimli);
     const pr = total ? Math.round((reached / total) * 100) : 0;
     const ring = { total, reached, not: total - reached, pr, pn: total ? 100 - pr : 0,
-      style: total ? 'background: conic-gradient(#1f7a4d 0 ' + pr + '%, #c46a00 ' + pr + '% 100%)' : 'background: #e6ebf1',
+      style: total ? 'background: conic-gradient(#0e6b2f 0 ' + pr + '%, #c46a00 ' + pr + '% 100%)' : 'background: #e6ebf1',
       aria: loc + ' ' + s.exam + '. sınav: toplam ' + total + ' öğrenci, hedefe ulaşan ' + reached,
       lbl: 'Hedef seviyeye (' + (hedefSev ? hedefSev.ad : '—') + ') ulaşanlar', note: total ? s.exam + '. Sınav · ' + (sinX.tarih ? fD(sinX.tarih) : '—') + ' · geçme puanı %' + sinX.gecme + ' · ' + per.name + (fn ? ' · ' + fn : '') : 'Bu lokasyonda' + (fn ? ' ' + fn + ' alanında' : '') + ' tanımlı öğrenci yok; mentorluk Genel Merkez’den uzaktan yürütülür.' };
     const locTabs = LOCS.map((l) => ({ label: l, on: l === loc, cls: l === loc ? 'on' : '', pick: () => this.setState({ loc: l }) }));
@@ -718,7 +718,7 @@ class Component extends DCLogic {
     const pairRows = PP.map((p) => ({ p: Object.assign({}, p, drm(p)), st: KL[p.s], mt: KL[p.m] })).filter((x) => !fn || x.st[3] === fn).map((x) => ({
       mIni: avi(x.mt[0]).ini, mAvc: avi(x.mt[0]).avc, mAvs: avi(x.mt[0]).avs, sAvc: avi(x.st[0]).avc, sAvs: avi(x.st[0]).avs, mName: x.mt[0], mTitle: x.mt[1], mLoc: x.mt[2], sIni: avi(x.st[0]).ini, sName: x.st[0], sTitle: x.st[1], sLoc: x.st[2], fn: x.st[3] || '—',
       cal: x.p.cal, ex: x.p.ex, st: x.p.st, chip: x.p.new ? 'ch ok' : (x.p.st === 'Sınav bekliyor' ? 'ch wn' : (x.p.st === 'Planlandı' ? 'ch' : 'ch in')),
-      bar: 'display: block; height: 100%; border-radius: 4px; background: #315f97; width: ' + Math.round(stepNo(x.p) / ST.length * 100) + '%', stepTxt: stepNo(x.p) + '/' + ST.length + ' · ' + (ST[stepNo(x.p) - 1] ? ST[stepNo(x.p) - 1].ad : '—'),
+      bar: 'display: block; height: 100%; border-radius: 4px; background: #0f6cbd; width: ' + Math.round(stepNo(x.p) / ST.length * 100) + '%', stepTxt: stepNo(x.p) + '/' + ST.length + ' · ' + (ST[stepNo(x.p) - 1] ? ST[stepNo(x.p) - 1].ad : '—'),
       egt: egtOf(x.st[3]), sn: snOf(x.p) }));
     // form
     const f = s.form, stuI = f.stu === '' ? -1 : parseInt(f.stu, 10), taken = new Set(PP.map((p) => p.s));

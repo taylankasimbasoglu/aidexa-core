@@ -11,27 +11,27 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#315f97}
+a{color:#0f6cbd}
 .mn{display:flex;flex-direction:column;gap:2px;padding:0 12px}
 .mg{font-size:11px;letter-spacing:.8px;font-weight:600;color:#9db3cc;padding:14px 12px 6px}
 .mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px}
 .mi:hover{background:rgba(255,255,255,.12)}.mi:active{background:rgba(255,255,255,.22)}
-.mi:focus-visible{outline:3px solid #9ec1ee;outline-offset:1px}
+.mi:focus-visible{outline:3px solid #77b7f7;outline-offset:1px}
 .mi.on{background:#fff;color:#1b2d45;font-weight:600}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid transparent;line-height:1.2}
-.b:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.bp{background:#315f97;color:#fff}.bp:hover{background:#2a5283}.bp:active{background:#24497a}
+.b:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{background:#0f6cbd;color:#fff}.bp:hover{background:#115ea3}.bp:active{background:#0f548c}
 .b[disabled]{opacity:.5;cursor:not-allowed}.f[disabled]{background:#eef1f5;color:#5b6b80;cursor:not-allowed}
 .bs{background:#fff;border-color:#c5cfdb;color:#243348}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
-.bx{background:#fff;border-color:#a12a2a;color:#a12a2a}.bx:hover{background:#fbe4e4}.bx:active{background:#f4d0d0}
+.bx{background:#fff;border-color:#b10e1c;color:#b10e1c}.bx:hover{background:#fde0e1}.bx:active{background:#f1a0a4}
 .bsm{padding:6px 10px;font-size:13px}
 .f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#243348;max-width:100%}
-.f:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}
+.f:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
 .fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#44546a}
 .av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px}
 .ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#34475d}
-.ok{background:#e3f4ea;color:#1f7a4d;border-color:#bfe3cc}.wn{background:#fcefd8;color:#8a4b00;border-color:#efcf95}.er{background:#fbe4e4;color:#a12a2a;border-color:#f0bcbc}.in{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.ok{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.wn{background:#ffedcc;color:#8a4500;border-color:#f7b955}.er{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.in{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#1b2d45;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(27,45,69,.35);max-width:360px}
 
 .ot ul{list-style:none;margin:0;padding-left:0;padding-right:0;padding-bottom:0}
@@ -47,11 +47,11 @@ a{color:#315f97}
 .ol:first-child::after{border-radius:6px 0 0 0}
 .stk{display:flex;flex-direction:column;gap:8px;margin-top:10px;width:236px}
 .d-mk{--bg:#ece9fb;--bd:#c9c3f2;--tx:#4a4280;--cb:#f8f6fe}.d-yh{--bg:#e6e8fb;--bd:#b9bdf0;--tx:#3a3f8f;--cb:#f4f5fe}.d-kg{--bg:#fde4ea;--bd:#f2b5c5;--tx:#8a2a4a;--cb:#fff5f8}
-.d-ya{--bg:#ddf5ef;--bd:#9fdcca;--tx:#0f5a48;--cb:#f2fbf8}.d-ul{--bg:#e3f0fb;--bd:#a9cdee;--tx:#1d4f7a;--cb:#f3f8fd}.d-tm{--bg:#fcefd8;--bd:#efcf95;--tx:#6b4300;--cb:#fffaf0}
+.d-ya{--bg:#ddf5ef;--bd:#9fdcca;--tx:#0f5a48;--cb:#f2fbf8}.d-ul{--bg:#dcecfb;--bd:#77b7f7;--tx:#0f548c;--cb:#f3f8fd}.d-tm{--bg:#ffedcc;--bd:#f7b955;--tx:#6b4300;--cb:#fffaf0}
 .bx2{text-align:center;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--bd);color:#243348}
 .uc{border:1px solid var(--bd);border-radius:8px;background:var(--cb)}
 .mh{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:500;font-size:13px;padding:8px 10px;border-radius:8px}
-.mh:hover{filter:brightness(.96)}.mh:active{filter:brightness(.92)}.mh:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.mh:hover{filter:brightness(.96)}.mh:active{filter:brightness(.92)}.mh:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .bdg{flex:none;font-size:11.5px;font-weight:600;color:var(--tx);background:#fff;border:1px solid var(--bd);border-radius:999px;padding:1px 8px}
 .pl{padding:0 8px 8px;display:flex;flex-direction:column;gap:4px}
 .pp{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #dfe5ec;font-size:12.5px;line-height:1.3}
@@ -65,23 +65,23 @@ a{color:#315f97}
 .tl{font-size:11.5px;color:#44546a;line-height:1.3}
 .tg{font-size:11px;line-height:1.3;padding:1px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--bd);color:var(--tx)}
 .tg.hl{background:#243348;border-color:#243348;color:#fff}
-.bgb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:#315f97;border:1px solid #c5d6ea;border-radius:8px;padding:5px 8px;background:#f4f8fd}
-.bgb:hover{background:#e6eef8}.bgb:active{background:#d6e3f3}.bgb:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.bgb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:#0f6cbd;border:1px solid #b4d6fa;border-radius:8px;padding:5px 8px;background:#f4f8fd}
+.bgb:hover{background:#e6eef8}.bgb:active{background:#d6e3f3}.bgb:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .nd{display:flex;flex-direction:column;gap:6px}
 .kids{display:flex;flex-direction:column;gap:6px;margin-left:12px;padding-left:10px;border-left:2px solid var(--bd)}
-.ht{border-color:#315f97!important;box-shadow:0 0 0 3px #cfe0f5}
+.ht{border-color:#0f6cbd!important;box-shadow:0 0 0 3px #cfe0f5}
 .dm{opacity:.42}
 .yok{display:none!important}.pp.bos,.pc.bos,.kt.bos,.fk.bos,.bx2.bos{border-style:dashed}.bos .av{background:#f1f4f8;color:#5b6b80}
 .sg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:7px 12px;color:#243348;background:#fff;border:1px solid #c5cfdb}
-.sg:hover{background:#eef2f7}.sg:active{background:#e0e7f0}.sg:focus-visible{outline:3px solid #3c6da8;outline-offset:2px;position:relative}
-.sg.on{background:#315f97;border-color:#315f97;color:#fff}.sg.on:hover{background:#2a5283}.sg.on:active{background:#24497a}
+.sg:hover{background:#eef2f7}.sg:active{background:#e0e7f0}.sg:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px;position:relative}
+.sg.on{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.sg.on:hover{background:#115ea3}.sg.on:active{background:#0f548c}
 .sg.l{border-radius:8px 0 0 8px}.sg.r{border-radius:0 8px 8px 0}.sg.m{border-left:0}
 .rp{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;font-size:12.5px;line-height:1.3}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
 
 .oc{--ln:#1f9d74}.oc.gm2{--ln:#d6336c}
 .stk{position:relative;margin-top:26px;width:252px}
-.stk::before{content:'';position:absolute;top:-26px;left:50%;height:26px;border-left:2px solid var(--ln,#315f97)}
+.stk::before{content:'';position:absolute;top:-26px;left:50%;height:26px;border-left:2px solid var(--ln,#0f6cbd)}
 .stk .stk{margin-top:12px}
 .ot{padding:8px 4px 24px;overflow:visible}
 .pg{min-height:100vh;display:flex;flex-direction:column;background:#f3f5f7;font-family:'Segoe UI', Arial, sans-serif;color:#243348}
@@ -91,41 +91,41 @@ a{color:#315f97}
 .sp{flex:0 0 310px;padding:14px;display:flex;flex-direction:column;gap:12px;position:sticky;top:10px}
 .dl{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;margin:0;font-size:13.5px}.dl dt{color:#44546a}.dl dd{margin:0;font-weight:500}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;color:#44546a;border:1px solid transparent}
-.tab:hover{background:#e8edf3;color:#243348}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.tab.on{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.tab:hover{background:#e8edf3;color:#243348}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.tab.on{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
 .f2{all:unset;box-sizing:border-box;flex:1;min-width:0;font-size:13.5px;padding:8px 0;color:#243348}
 .avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
 .av{width:44px;height:44px}
 .kt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;width:248px;max-width:100%;text-align:left;background:#fff;border:1px solid var(--bd);border-radius:10px;padding:9px 11px;box-shadow:0 1px 2px rgba(27,45,69,.08)}
-.kt:hover{box-shadow:0 2px 8px rgba(27,45,69,.18)}.kt:active{background:#f1f5fa}.kt:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.kt:hover{box-shadow:0 2px 8px rgba(27,45,69,.18)}.kt:active{background:#f1f5fa}.kt:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .kt.hd{border-color:#243348;box-shadow:inset 3px 0 0 #243348}
 .kt.on{border-color:#e0346b;box-shadow:0 0 0 3px #fbd3e0;background:#fff7fa}
 .kr{display:flex;align-items:center;gap:9px;min-width:0}.kn{font-size:13.5px;font-weight:600;flex:1;min-width:0}
 .kg{font-size:12px;line-height:1.35;color:#243348}.kb{color:var(--tx);font-weight:600}.ku{color:#243348}
 .mp{all:unset;box-sizing:border-box;cursor:pointer;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;padding:3px 8px;border-radius:8px}
-.mp:hover{background:rgba(255,255,255,.7)}.mp:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.mp:hover{background:rgba(255,255,255,.7)}.mp:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .pp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:8px;background:#fff;border:1px solid #dfe5ec;font-size:12.5px;line-height:1.3;width:100%}
-.pp:hover{background:#f1f5fa}.pp:focus-visible{outline:3px solid #3c6da8;outline-offset:1px}.pp.hd{border-color:#243348;box-shadow:inset 3px 0 0 #243348}.pp.on{border-color:#e0346b;box-shadow:0 0 0 2px #fbd3e0}
+.pp:hover{background:#f1f5fa}.pp:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}.pp.hd{border-color:#243348;box-shadow:inset 3px 0 0 #243348}.pp.on{border-color:#e0346b;box-shadow:0 0 0 2px #fbd3e0}
 .zs{box-shadow:0 0 0 4px #e0346b!important;border-color:#e0346b!important}
 .zu{border-color:#d98a00!important;box-shadow:0 0 0 3px #f6dba6!important;background:#fffaf0!important}
-.zd{border-color:#1f7a4d!important;box-shadow:0 0 0 3px #bfe5cf!important;background:#f4fbf7!important}
+.zd{border-color:#0e6b2f!important;box-shadow:0 0 0 3px #bfe5cf!important;background:#f4fbf7!important}
 .zx{opacity:.36}
 .zl{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#44546a;margin-top:2px}.zl i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 
-.nw2{margin:0 10px 6px;font-size:11.5px;color:#8a4b00}
-.nt{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a4b00;background:#fcefd8;border:1px solid #efcf95;border-radius:8px;padding:8px 12px}
+.nw2{margin:0 10px 6px;font-size:11.5px;color:#8a4500}
+.nt{display:flex;align-items:center;gap:8px;font-size:13px;color:#8a4500;background:#ffedcc;border:1px solid #f7b955;border-radius:8px;padding:8px 12px}
 .kids .kt,.stk .kt{width:100%}
 .bx2 .mp{display:flex}
 .fb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;line-height:1.2;padding:8px 12px 8px 14px;min-height:38px;border-radius:999px;background:#fff;border:1px solid #b7c2d0;color:#243348}
-.fb:hover{background:#e8eef6;border-color:#315f97}.fb:active{background:#d3deec}.fb:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
-.fb.on{background:#315f97;border-color:#315f97;color:#fff}.fb.on:hover{background:#2a5283}.fb.on:active{background:#24497a}
-.fb .n{font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;background:#e8eef6;color:#243348}.fb.on .n{background:#fff;color:#24497a}
+.fb:hover{background:#ebf3fc;border-color:#0f6cbd}.fb:active{background:#d3deec}.fb:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.fb.on{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.fb.on:hover{background:#115ea3}.fb.on:active{background:#0f548c}
+.fb .n{font-size:12px;font-weight:600;min-width:22px;text-align:center;padding:1px 7px;border-radius:999px;background:#ebf3fc;color:#243348}.fb.on .n{background:#fff;color:#0f548c}
 .fr{list-style:none;margin:0;padding:0;display:flex;align-items:stretch}
 .fc{position:relative;flex:1 1 0;min-width:0;display:flex;padding-top:26px}
-.fc::before{content:'';position:absolute;top:0;left:0;right:0;border-top:2px dashed #315f97}
+.fc::before{content:'';position:absolute;top:0;left:0;right:0;border-top:2px dashed #0f6cbd}
 .fc.first::before{left:50%}.fc.last::before{right:50%}
-.fc::after{content:'';position:absolute;top:0;left:50%;height:26px;border-left:2px dashed #315f97}
-.stem{width:0;height:26px;border-left:2px dashed #315f97;margin:0 auto}
+.fc::after{content:'';position:absolute;top:0;left:50%;height:26px;border-left:2px dashed #0f6cbd}
+.stem{width:0;height:26px;border-left:2px dashed #0f6cbd;margin:0 auto}
 .pk{box-sizing:border-box;flex:1;margin:0 6px;border-radius:10px;border:1px solid #dfe5ec;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .pk.em{background:#eef1f5;border-style:dashed;border-color:#b7c2d0}
 .gp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
@@ -173,21 +173,21 @@ a.b{text-decoration:none}
 .ft-kid::after{content:'';position:absolute;left:-14px;top:50%;width:14px;border-top:2px solid var(--bd)}
 .ft-kid:first-child::before{top:-10px}.ft-kid:last-child::before{bottom:50%}
 .fk{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:5px;width:100%;background:#fff;border:1px solid var(--bd,#c9c3f2);border-radius:10px;padding:8px 10px;box-shadow:0 1px 2px rgba(27,45,69,.08);text-align:left;color:#243348;font-size:13px}
-button.fk{cursor:pointer}button.fk:hover{box-shadow:0 2px 8px rgba(27,45,69,.18)}button.fk:active{background:#f1f5fa}button.fk:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+button.fk{cursor:pointer}button.fk:hover{box-shadow:0 2px 8px rgba(27,45,69,.18)}button.fk:active{background:#f1f5fa}button.fk:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
 .fk.hd{border-color:#243348;box-shadow:inset 3px 0 0 #243348}
-.fk.fh{border-color:#315f97;box-shadow:0 0 0 3px #cfe0f5;background:#f5f9ff}
+.fk.fh{border-color:#0f6cbd;box-shadow:0 0 0 3px #cfe0f5;background:#f5f9ff}
 .fk.fd{opacity:.5}
 .fk.on{border-color:#e0346b;box-shadow:0 0 0 3px #fbd3e0;background:#fff7fa}
 .fkr{display:flex;align-items:center;gap:9px;min-width:0}.fkn{font-size:13.5px;font-weight:600;min-width:0}
 .fkg{font-size:12px;line-height:1.35;color:#243348}.fkb{color:var(--tx,#4a4280);font-weight:600}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#3c6da8;--ds-light:#e7eff9;--ds-btn:#315f97;--ds-btn-hover:#2a5283;--ds-btn-active:#24497a;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#f0f5fc;--ds-edit-hover-line:#7a9ac2;--ds-focus:#3c6da8;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dfeafb;--ds-nav-active-text:#285b95;--ds-navlabel:#44546a;--ds-unread:#9b5465;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#4f769f}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -211,7 +211,7 @@ a{color:var(--ds-blue)}
 .sh-user{display:flex;align-items:center;gap:9px;padding:2px 4px;font-family:var(--ds-font)}
 .sh-user .av{--w:32px;width:32px;height:32px}
 .sh-user b{display:block;font-size:13px;font-weight:700;line-height:1.3;color:var(--ds-text)}.sh-user small{display:block;color:var(--ds-sub);font-size:11px;line-height:1.3}
-.sh-user small.sh-acting{color:#8a4b00;font-weight:600}
+.sh-user small.sh-acting{color:#8a4500;font-weight:600}
 main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .card{border-radius:8px;border-color:var(--ds-line);box-shadow:var(--ds-shadow)}
 @media(max-width:760px){.sh-side{flex:1 1 100%;width:100%;position:static;height:auto}.sh-scroll{overflow:visible}.sh-top{flex-wrap:wrap}.sh-search{width:auto;flex:1 1 200px;min-width:0}}
@@ -222,7 +222,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#e1eaf6;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 .tb{position:sticky;top:0;z-index:4;min-height:var(--ds-top-h);box-sizing:border-box;padding:8px 20px;background:#fff;border-bottom:1px solid var(--ds-line);font-family:var(--ds-font);color:var(--ds-text)}
@@ -230,7 +230,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </style>
 </helmet>
 <div class="pg">
-<header class="tb"><div style="display: flex; align-items: center; gap: 10px"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png" width="30" height="30" style="display:block;object-fit:contain"><span style="font-weight: 700; letter-spacing: .2px; font-size: 16px">AIDEXA <span style="color:#4f769f">CORE</span></span></div>
+<header class="tb"><div style="display: flex; align-items: center; gap: 10px"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png" width="30" height="30" style="display:block;object-fit:contain"><span style="font-weight: 700; letter-spacing: .2px; font-size: 16px">AIDEXA <span style="color:#0f6cbd">CORE</span></span></div>
 <span aria-hidden="true" style="width: 1px; height: 22px; background: #c5cfdb"></span><h1 style="margin: 0; font-size: 17px; font-weight: 600">Organizasyon Şeması</h1>
 <div style="flex: 1 1 0"></div><span style="font-size: 11.5px; color: #5b6b80">Kaynak: AIDEXA sunucusu · {{kaynak}}</span>
 <a class="b bs" href="OrganizasyonSemasi.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Panele dön</a></header>
@@ -271,8 +271,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">{{schemeTitle}}</h2><span style="font-size: 13px; color: #44546a">{{schemeSub}}</span></div>
 <sc-if value="{{isTems}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Temsilcilik seçimi" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px"><sc-for list="{{tmChips}}" as="f" hint-placeholder-count="6"><button class="{{f.cls}}" type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg><span>{{f.label}}</span><span class="n">{{f.n}}</span></button></sc-for></div></sc-if>
 <sc-if value="{{isFonk}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Fonksiyon seçimi" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px"><sc-for list="{{fnChips}}" as="f" hint-placeholder-count="10"><button class="{{f.cls}}" type="button" aria-pressed="{{f.pressed}}" onClick="{{f.pick}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span>{{f.label}}</span><span class="n">{{f.n}}</span></button></sc-for></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 10px; font-size: 13px; color: #44546a"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 36px; border-top: 2px solid #243348"></span>Düz çizgi: hiyerarşik bağ (günlük iş, yerel yönetici)</span><span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 36px; border-top: 2px dashed #315f97"></span>Kesikli çizgi: fonksiyonel bağ (mesleki konular, Genel Merkez müdürlüğü)</span></div></sc-if>
-<sc-if value="{{ft.on}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px"><sc-for list="{{ft.places}}" as="pl" hint-placeholder-count="2"><section class="card ft" style="padding: 14px 16px" aria-label="{{pl.label}}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #315f97"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg><h3 style="margin: 0; font-size: 16px; font-weight: 600">{{pl.label}}</h3><span class="ch in">{{pl.n}} kişi</span><sc-if value="{{pl.isTm}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{pl.open}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Temsilcilik şeması sekmesinde aç</button></sc-if></div><div class="ft-sc"><div class="ft-t"><sc-for list="{{pl.chain}}" as="c" hint-placeholder-count="2"><sc-if value="{{c.stem}}" hint-placeholder-val="{{ false }}"><div class="ft-st"></div></sc-if><div style="width: 248px"><button class="{{c.cls}}" type="button" onClick="{{c.pick}}"><span class="fkr"><span class="{{c.avc}}" style="{{c.avs}}" aria-hidden="true">{{c.ini}}</span><b class="fkn" style="flex: 1">{{c.name}}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; opacity: .55"><path d="M9 6l6 6-6 6"/></svg></span><span class="fkg"><span class="fku">{{c.title}}</span><span class="fkb">{{c.sub}}</span></span></button></div></sc-for><sc-if value="{{pl.hasUnits}}" hint-placeholder-val="{{ true }}"><ul class="ft-ul"><sc-for list="{{pl.units}}" as="u" hint-placeholder-count="3"><li class="ft-li"><div class="ft-un {{u.dc}}"><div class="ft-ub"><div style="font-weight: 600">{{u.title}}</div><div style="font-size: 12px">{{u.sub}}</div></div><div class="ft-kids"><sc-for list="{{u.people}}" as="k" hint-placeholder-count="2"><div class="ft-kid"><button class="{{k.cls}}" type="button" onClick="{{k.pick}}"><span class="fkr"><span class="{{k.avc}}" style="{{k.avs}}" aria-hidden="true">{{k.ini}}</span><b class="fkn" style="flex: 1">{{k.name}}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; opacity: .55"><path d="M9 6l6 6-6 6"/></svg></span><span class="fkg"><span class="fku">{{k.title}}</span><span class="fkb">{{k.sub}}</span></span></button></div></sc-for></div></div></li></sc-for></ul></sc-if></div></div></section></sc-for></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-bottom: 10px; font-size: 13px; color: #44546a"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 36px; border-top: 2px solid #243348"></span>Düz çizgi: hiyerarşik bağ (günlük iş, yerel yönetici)</span><span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 36px; border-top: 2px dashed #0f6cbd"></span>Kesikli çizgi: fonksiyonel bağ (mesleki konular, Genel Merkez müdürlüğü)</span></div></sc-if>
+<sc-if value="{{ft.on}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px"><sc-for list="{{ft.places}}" as="pl" hint-placeholder-count="2"><section class="card ft" style="padding: 14px 16px" aria-label="{{pl.label}}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #0f6cbd"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/></svg><h3 style="margin: 0; font-size: 16px; font-weight: 600">{{pl.label}}</h3><span class="ch in">{{pl.n}} kişi</span><sc-if value="{{pl.isTm}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{pl.open}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Temsilcilik şeması sekmesinde aç</button></sc-if></div><div class="ft-sc"><div class="ft-t"><sc-for list="{{pl.chain}}" as="c" hint-placeholder-count="2"><sc-if value="{{c.stem}}" hint-placeholder-val="{{ false }}"><div class="ft-st"></div></sc-if><div style="width: 248px"><button class="{{c.cls}}" type="button" onClick="{{c.pick}}"><span class="fkr"><span class="{{c.avc}}" style="{{c.avs}}" aria-hidden="true">{{c.ini}}</span><b class="fkn" style="flex: 1">{{c.name}}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; opacity: .55"><path d="M9 6l6 6-6 6"/></svg></span><span class="fkg"><span class="fku">{{c.title}}</span><span class="fkb">{{c.sub}}</span></span></button></div></sc-for><sc-if value="{{pl.hasUnits}}" hint-placeholder-val="{{ true }}"><ul class="ft-ul"><sc-for list="{{pl.units}}" as="u" hint-placeholder-count="3"><li class="ft-li"><div class="ft-un {{u.dc}}"><div class="ft-ub"><div style="font-weight: 600">{{u.title}}</div><div style="font-size: 12px">{{u.sub}}</div></div><div class="ft-kids"><sc-for list="{{u.people}}" as="k" hint-placeholder-count="2"><div class="ft-kid"><button class="{{k.cls}}" type="button" onClick="{{k.pick}}"><span class="fkr"><span class="{{k.avc}}" style="{{k.avs}}" aria-hidden="true">{{k.ini}}</span><b class="fkn" style="flex: 1">{{k.name}}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; opacity: .55"><path d="M9 6l6 6-6 6"/></svg></span><span class="fkg"><span class="fku">{{k.title}}</span><span class="fkb">{{k.sub}}</span></span></button></div></sc-for></div></div></li></sc-for></ul></sc-if></div></div></section></sc-for></div></sc-if>
 <div class="ot" style="zoom: {{zoomv}}">
 <sc-if value="{{isUnit}}" hint-placeholder-val="{{ true }}"><div class="uw">
 <div class="sbc {{sbc}}">
@@ -346,7 +346,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div></div>
 <div class="stem"></div>
 <ul class="fr" style="width: 100%"><sc-for list="{{fonk.places}}" as="pl" hint-placeholder-count="7"><li class="{{pl.liCls}}"><div class="{{pl.boxCls}}">
-<div><div style="font-size: 14px; font-weight: 600; color: #243348">{{pl.yer}}</div><sc-if value="{{pl.has}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: #315f97; font-weight: 500">{{pl.birim}}</div></sc-if>
+<div><div style="font-size: 14px; font-weight: 600; color: #243348">{{pl.yer}}</div><sc-if value="{{pl.has}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: #0f6cbd; font-weight: 500">{{pl.birim}}</div></sc-if>
 <div class="hb"><span class="hbl" aria-hidden="true"></span>{{pl.boss}}</div></div>
 <sc-if value="{{pl.has}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{pl.people}}" as="p" hint-placeholder-count="2"><button class="{{p.cls}}" type="button" onClick="{{p.pick}}"><span class="kr"><span class="{{p.avc}}" style="{{p.avs}}" aria-hidden="true">{{p.ini}}</span><b class="kn">{{p.name}}</b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; opacity: .55"><path d="M9 6l6 6-6 6"/></svg></span><span class="kg"><span class="ku">{{p.title}}</span><span class="kb"> • {{p.birim}}</span></span></button></sc-for></div></sc-if>
 <sc-if value="{{pl.none}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12.5px; color: #55657a; padding: 6px 0">Bu yerde bu birime fonksiyonel bağlı birim tanımlı değil</div></sc-if>
@@ -357,7 +357,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; justify-content: flex-end"><button class="b bs bsm" type="button" onClick="{{sp2.close}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 6L6 18M6 6l12 12"/></svg>Kapat</button></div>
 <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center"><span class="{{sp2.avc}}" style="{{sp2.avs}}" aria-hidden="true">{{sp2.ini}}</span><div style="font-size: 18px; font-weight: 600">{{sp2.name}}</div><div style="font-size: 13.5px; color: #44546a">{{sp2.title}}</div></div>
 <dl class="dl"><dt>Birim</dt><dd>{{sp2.birim}}</dd><dt>Lokasyon</dt><dd>{{sp2.loc}}</dd><dt>Dahili</dt><dd>{{sp2.ext}}</dd><dt>Rol</dt><dd>{{sp2.head}}</dd><dt>Amiri</dt><dd>{{sp2.amir}}</dd><dt>Mesleki amiri</dt><dd>{{sp2.mes}}</dd><dt>Ekibi</dt><dd>{{sp2.ekip}}</dd><dt>Zincir</dt><dd>{{sp2.zincir}}</dd></dl>
-<div class="zl" aria-label="Zincir vurgusu açıklaması"><span><i style="background:#e0346b"></i>Seçili</span><span><i style="background:#f6dba6;border:1px solid #d98a00"></i>Üst zincir (amirler)</span><span><i style="background:#bfe5cf;border:1px solid #1f7a4d"></i>Ast zincir (ekip)</span></div>
+<div class="zl" aria-label="Zincir vurgusu açıklaması"><span><i style="background:#e0346b"></i>Seçili</span><span><i style="background:#f6dba6;border:1px solid #d98a00"></i>Üst zincir (amirler)</span><span><i style="background:#bfe5cf;border:1px solid #0e6b2f"></i>Ast zincir (ekip)</span></div>
 <sc-if value="{{sp2.karneVar}}"><a class="b bp" href="{{sp2.karne}}" style="justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="10" r="2"/><path d="M5.5 17a3 3 0 0 1 6 0M14 9h4M14 13h4"/></svg>Çalışan Karnesi</a></sc-if>
 </aside></sc-if>
 </div>
@@ -377,7 +377,7 @@ const inYedek = (ad, metin) => {
   const k = document.createElement('div'); k.style.cssText = 'background:#fff;border-radius:10px;padding:16px;width:min(720px,100%);font:14px Inter,sans-serif;color:#243348';
   const b = document.createElement('p'); b.textContent = 'Tarayıcı indirmeye izin vermedi. İçeriği buradan kopyalayabilirsiniz: ' + ad; b.style.margin = '0 0 8px';
   const t = document.createElement('textarea'); t.value = metin; t.readOnly = true; t.setAttribute('aria-label', 'Dosya içeriği'); t.style.cssText = 'width:100%;height:300px;box-sizing:border-box';
-  const d = (l, f) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = l; x.style.cssText = 'margin:8px 8px 0 0;padding:9px 14px;border-radius:7px;border:1px solid #315f97;background:#315f97;color:#fff;font:inherit;cursor:pointer'; x.onclick = f; return x; };
+  const d = (l, f) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = l; x.style.cssText = 'margin:8px 8px 0 0;padding:9px 14px;border-radius:7px;border:1px solid #0f6cbd;background:#0f6cbd;color:#fff;font:inherit;cursor:pointer'; x.onclick = f; return x; };
   k.append(b, t, d('Kopyala', () => { t.select(); try { navigator.clipboard.writeText(metin); } catch (e) { document.execCommand('copy'); } }), d('Kapat', () => o.remove())); o.append(k); document.body.append(o);
 };
 const inVer = (ad, icerik, tur, yedek) => {
@@ -437,7 +437,7 @@ const semaCiz = (baslik, alt, kol) => {
   const kut = (x, y, w, h, d, s) => { g.fillStyle = d; g.fillRect(x, y, w, h); g.strokeStyle = s; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }, yaz = (t, x, y, w, b, s, r) => { g.fillStyle = r || '#243348'; g.font = F(b, s); let q = String(t); if (g.measureText(q).width > w) { while (q.length > 3 && g.measureText(q + '…').width > w) q = q.slice(0, -1); q += '…'; } g.fillText(q, x, y); };
   g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); yaz(baslik, m, 44, W - 2 * m, 1, 20); yaz(alt, m, 66, W - 2 * m, 0, 12, '#44546a');
   kol.forEach((k, i) => { const x = m + i * (G + 14); let y = 86; kut(x, y, G, 48, '#e4edf7', '#9bb6d3'); yaz(k.baslik, x + 10, y + 20, G - 20, 1, 13); yaz(k.alt, x + 10, y + 38, G - 20, 0, 11, '#44546a'); y += 58;
-    k.kutu.forEach((q) => { const h = 34 + q.kisi.length * 32; kut(x, y, G, h, '#fff', '#c3cfdd'); yaz(q.baslik, x + 10, y + 21, G - 20, 1, 12, '#315f97'); q.kisi.forEach((p, j) => { yaz(p[0], x + 10, y + 44 + j * 32, G - 20, 1, 11.5); yaz(p[1], x + 10, y + 58 + j * 32, G - 20, 0, 10.5, '#44546a'); }); y += h + 12; }); });
+    k.kutu.forEach((q) => { const h = 34 + q.kisi.length * 32; kut(x, y, G, h, '#fff', '#c3cfdd'); yaz(q.baslik, x + 10, y + 21, G - 20, 1, 12, '#0f6cbd'); q.kisi.forEach((p, j) => { yaz(p[0], x + 10, y + 44 + j * 32, G - 20, 1, 11.5); yaz(p[1], x + 10, y + 58 + j * 32, G - 20, 0, 10.5, '#44546a'); }); y += h + 12; }); });
   yaz('AIDEXA Core · ' + window.BKY_GERCEK.neZaman() + '', m, H - 14, W - 2 * m, 0, 11, '#44546a'); return c;
 };
 /* Kurum şemasının sayfaları: 1) makam, şube ve direktörlükler 2) temsilcilikler */

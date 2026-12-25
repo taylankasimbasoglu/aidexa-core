@@ -16,3 +16,11 @@ h2{font-size:18px;margin:0 0 8px}
 .cat-link:hover{background:#ebebeb}
 .cat-link:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
 .cat-link-ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+/* KAR-036: canlı renk referansı */
+.renkler{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.renk-grup h3{font-size:14px;margin:0 0 8px}
+.renk-grup ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.renk-grup li{display:flex;align-items:center;gap:10px}
+.renk-grup li span{flex:1}
+.renk-grup svg{flex:none}
+.renk-grup code{font:12px/20px Consolas,monospace;color:var(--sub)}

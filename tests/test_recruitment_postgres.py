@@ -5,6 +5,7 @@ from uuid import uuid4
 import psycopg
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
+from aidexa_people.hr_records import HrRecords
 from aidexa_people.onboarding import Onboarding
 from aidexa_people.recruitment import Recruitment
 from aidexa_people.tasks import Tasks
@@ -99,6 +100,22 @@ class IsePostgres(unittest.TestCase):
         self.assertNotIn('Kartvizit · Yui Mori', self.mine(a)); self.assertIn('Kartvizit · Yui Mori', self.mine(b)); self.assertEqual({x['kind'] for x in self.plan(p)['notices']}, {'new', 'cancelled'})
         self.o.delete(hr, p, dict(version=self.plan(p)['version'])); self.assertNotIn('Kartvizit · Yui Mori', self.mine(b)); L = self.o.listing(); self.assertIn(p, L['removed']); self.assertNotIn(p, [x['subject'] for x in L['items']])
         self.o.put(hr, p, plan(*[dict(x, bit=False) for x in S])); self.assertLessEqual({'onboarding.save', 'onboarding.send', 'onboarding.delete', 'onboarding.step.done'}, self.audit(p))
+
+    def test_asset_from_panel(self):
+        # Zimmet Paneli'nden verilen demirbaş planı bitirir, iade geri açar; plan bitince iade planı açmaz.
+        p, b, hr = self.person('Mori'), self.person(), self.person(); d = today().isoformat(); h = HrRecords(self.s); x = uuid4().hex[:8]; kat, kalem, dem = (str(uuid4()) for _ in range(3))
+        yaz = lambda *l: h.save(hr, 'zimmet', dict(changes=[dict(kind=k, id=i, version=v, subject=s, sort=0, data=o) for k, i, v, s, o in l], topic='Zimmet', summary='Deneme'))
+        D = dict(no=int(x, 16) % 9000000 + 1, k=kalem, seri='SN-' + x, d=d, st='Depoda', tut='—', alis='2026-01-05', bedel=1, loc=self.unit, raf='', used=False, yen=None, tpl=None, rtpl=None, hg=''); V = dict(D, st='Zimmette', tut='İmza bekliyor', used=True)
+        istek = lambda: next((r for r in h.listing('zimmet')['istekler'] if r['subject'] == p), None)
+        yaz(('zkat', kat, None, None, dict(ad='K' + x, ac='', on=True)), ('zkalem', kalem, None, None, dict(cat=kat, ad='İŞ TELEFONU', marka=x, model='T', on=True)), ('zdemirbas', dem, None, None, D)); self.assertEqual(h.listing('zimmet')['kalemKodu'][kalem], 'M1')
+        S = [adim('a3', 'zimmet', ad='Zimmet teslimi', sor=b, son=d, istek=['M1', 'M2']), adim('z1', ad='Kartvizit', sor=b, son=d, bekle=True)]
+        self.o.put(hr, p, plan(*S)); self.assertIsNone(istek()); self.o.put(hr, p, plan(*S, version=2, send='all')); self.assertEqual([z['ad'] for z in istek()['items']], ['İş telefonu', 'Dizüstü bilgisayar'])
+        yaz(('zdemirbas', dem, 1, p, V)); z = istek()['items'][0]; self.assertEqual((z['v'], z['seri']), (d, D['seri'])); v = self.plan(p)['version']
+        with self.assertRaises(Conflict): self.o.put(hr, p, plan(dict(S[0], istek=['M2']), S[1], version=v))
+        self.o.put(hr, p, plan(dict(S[0], istek=['M1']), S[1], version=v)); self.assertIsNone(istek()); self.assertEqual(self.mine(b)['Zimmet teslimi · Yui Mori']['status'], 'done'); self.assertIn('Kartvizit · Yui Mori', self.mine(b))
+        yaz(('zdemirbas', dem, 2, None, dict(D, used=True, seri='YENI-' + x))); self.assertEqual(istek()['items'][0]['v'], ''); self.assertEqual(self.mine(b)['Zimmet teslimi · Yui Mori']['status'], 'doing')
+        yaz(('zdemirbas', dem, 3, p, V)); t = self.mine(b)['Kartvizit · Yui Mori']; self.t.act(b, t['id'], dict(version=t['version'], action='finish', note=None)); v = self.plan(p)['version']
+        yaz(('zdemirbas', dem, 4, None, dict(D, used=True))); self.assertEqual(self.plan(p)['version'], v); self.assertLessEqual({'onboarding.asset.give', 'onboarding.asset.return'}, self.audit(p))
 
     def test_sessions(self):
         p, a, b, hr = self.person('Endo'), self.person(), self.person(), self.person(); gun = today() + timedelta(days=7); gun += timedelta(days=(7 - gun.weekday()) % 7); o = oturum(anlatan=b, tarih=gun.isoformat()); st = lambda **k: adim('a5', 'ory', ad='Oryantasyon', sor=a, son=gun.isoformat(), prog=[dict(o, **k)])  # noqa: E731

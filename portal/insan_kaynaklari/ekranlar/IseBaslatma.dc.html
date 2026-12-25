@@ -398,8 +398,8 @@ const planHata = (pl) => {
 };
 class Component extends DCLogic {
   constructor(props) {
-    super(props); const p = iPlanlar();
-    this.state = { d: { p }, sel: (p[0] || {}).id || '', ac: undefined, msj: null, silO: false, asil: '', yzm: null, toast: '', ek: null, kby: false, mesgul: false };
+    super(props); const p = iPlanlar(); let ilk = ''; try { ilk = decodeURIComponent((/[#&]plan=([^&]+)/.exec(window.location.hash) || [])[1] || ''); } catch (e) { /* adres okunamazsa ilk plan açılır */ }
+    this.state = { d: { p }, sel: (p.find((x) => x.id === ilk) || p[0] || {}).id || '', ac: undefined, msj: null, silO: false, asil: '', yzm: null, toast: '', ek: null, kby: false, mesgul: false };
     this._sira = Promise.resolve(); this._kirli = {}; this._bekle = {};
     this._cik = () => Object.keys(this._bekle).forEach((id) => this.simdi(id)); // sayfadan çıkarken bekleyen taslak yazılır
   }

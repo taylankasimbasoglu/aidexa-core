@@ -338,6 +338,11 @@ def baslatma_akisi(t):
     e.get_by_role('button', name='Planı oluştur').click()
     tost(p, 'Sora Mori için plan oluşturuldu')
     assert set(a.planlar) == {'kisi-3', 'kisi-4'}
+    # Zimmet Paneli'ndeki "Planı aç" listedeki ilk planı değil, o kişinin planını açar.
+    for k, ad in (('kisi-3', 'Yui Nakamura'), ('kisi-4', 'Sora Mori')):
+        q = t.ac(a, BASLATMA + '#plan=' + k)
+        q.wait_for_selector('.plk.on:has-text("%s")' % ad)
+        assert q.locator('.plk.on').count() == 1
     p.get_by_role('button', name='Planı sil').click()
     cek(p, '12-baslatma-sil', False)
     p.get_by_role('button', name='Evet, planı sil').click()

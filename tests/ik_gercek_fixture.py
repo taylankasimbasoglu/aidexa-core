@@ -9,6 +9,7 @@ import re
 from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
+from unittest import mock
 from uuid import NAMESPACE_URL, uuid5
 
 import insan_kaynaklari_fixture as fx
@@ -20,7 +21,7 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import hr_records, tasks
+from aidexa_people import hr_records, onboarding, tasks
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
 from aidexa_people.titles import Titles, title_key
@@ -82,6 +83,7 @@ class Api:
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
+        self.zimmet_planlari = []  # işe başlatma planlarının zimmet adımı
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
         self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
         self.kayit('isg', 'egturu', dict(kid=TEMEL_ISG, ad='İş Sağlığı ve Güvenliği Temel Eğitimi', per='sinif', ay=0, zor=True, hedef='all', aktif=True))
@@ -124,6 +126,12 @@ class Api:
         self.defter[alan][i] = dict(id=i, kind=tur, subject=kisi, sort=sort, data=data, version=1, created_at='2026-12-01T09:00:00+03:00', updated_at='2026-12-01T09:00:00+03:00')
         return i
 
+    def zimmet_islendi(self, sub, ident, ad, seri, verildi):
+        p = next((p for p in self.zimmet_planlari if p['subject'] == sub), None)
+        if p and onboarding.apply_asset(p['steps'], ident, ad, seri, verildi):
+            for a in p['steps']:
+                a['bit'] = today().isoformat() if all(z['v'] for z in a['istek']) else ''
+
     def kayit_yaz(self, alan, d):
         dogrula(hr_records.HrRecords(DogrulayanStore()).save, 'kisi-0', alan, d)
         konu, ozet, istek = hr_records.coz(alan, json.loads(json.dumps(d)))
@@ -132,6 +140,8 @@ class Api:
             degisen = hr_records.uygula(alan, eski, istek, 'kisi-0')
         except Conflict as e:
             return 409, {'error': str(e)}
+        with mock.patch.object(onboarding, 'asset_changed', lambda c, s, a, *l: self.zimmet_islendi(*l)):
+            hr_records.HrRecords(None)._ise_baslatma(None, 'kisi-0', degisen, eski)
         for tur, ident, e, y in degisen:
             if y is None:
                 del self.defter[alan][ident]
@@ -286,7 +296,9 @@ class Api:
             return self.yetki_liste()
         if yol.startswith('/admin/hr/records/'):
             a = yol.split('/')[-1]
-            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.defter_gunluk[a], 'today': today()}
+            l = sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort']))
+            ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
+            return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
         if yol == '/admin/family-requests':

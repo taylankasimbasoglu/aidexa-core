@@ -123,12 +123,12 @@ def performans(t):
     assert h['kind'] == 'hedef' and h['data']['ag'] == 40
     cek(p, 'performans-4-hedefler')
     a.defter['performans'][h['id']]['version'] = 9
-    once = len(a.gunluk['performans'])
+    once = len(a.defter_gunluk['performans'])
     p.get_by_role('button', name='Hedefi sil').first.click()
     if p.get_by_role('alertdialog').count():
         p.get_by_role('alertdialog').get_by_role('button').last.click()
     p.wait_for_selector('main :text("başka bir oturumda değişti")')
-    assert h['id'] in a.defter['performans'] and len(a.gunluk['performans']) == once and 'Ulaşılan hane' in p.inner_text('main')
+    assert h['id'] in a.defter['performans'] and len(a.defter_gunluk['performans']) == once and 'Ulaşılan hane' in p.inner_text('main')
     # 360°: başlatılır, aynı kişi için ikincisi açılmaz.
     sekme(p, '360° Geri Bildirim')
     p.get_by_role('button', name='Değerlendirmeyi başlat').click()

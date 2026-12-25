@@ -122,4 +122,16 @@ class Endpoints(unittest.TestCase):
             r = c.get('/personel' + q); self.assertEqual((r.status_code, r.headers.get('Location')), (302, '/giris'), q)
 
 
+class Birthdays(unittest.TestCase):
+    def test_only_subject_and_day_within_window(self):
+        rows = [dict(subject=s, birth_date=d) for s, d in (('a', date(1990, 1, 3)), ('b', date(1985, 12, 25)), ('c', date(1992, 12, 24)), ('d', date(1970, 1, 25)), ('e', date(1970, 1, 24)))]
+        out = P.upcoming_birthdays(rows, date(2026, 12, 25))
+        self.assertEqual(out, [{'subject': 'b', 'on': date(2026, 12, 25)}, {'subject': 'a', 'on': date(2027, 1, 3)}, {'subject': 'e', 'on': date(2027, 1, 24)}])
+
+    def test_29_february(self):
+        rows = [dict(subject='a', birth_date=date(1996, 2, 29))]
+        self.assertEqual(P.upcoming_birthdays(rows, date(2028, 2, 20))[0]['on'], date(2028, 2, 29))
+        self.assertIn(P.upcoming_birthdays(rows, date(2027, 2, 20))[0]['on'], (date(2027, 2, 28), date(2027, 3, 1)))
+
+
 if __name__ == '__main__': unittest.main()

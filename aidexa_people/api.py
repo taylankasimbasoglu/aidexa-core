@@ -68,7 +68,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
-    from .hr_definitions import HrDefinitions, apply_cards
+    from .hr_definitions import HrDefinitions
     definitions=HrDefinitions(store)
     from .delegations import Delegations
     delegations=Delegations(store)
@@ -139,8 +139,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from .celebrations import celebrations
         a=actor()
         snapshot=store.snapshot(a)
-        if snapshot.get('status')=='linked':  # EXA-121: Benim Sayfam Yönetimi; kişinin kayıtlı tercihi değişmez
-            snapshot['cards']=definitions.cards(a);snapshot['prefs']=apply_cards(snapshot.get('prefs'),snapshot['cards'])
         snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}))
         snapshot['familyRequests']=family_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else []
         snapshot['social']=social.snapshot(a)

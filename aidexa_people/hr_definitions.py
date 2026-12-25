@@ -163,8 +163,3 @@ class HrDefinitions:
             rows=[r['data'] for r in c.execute("SELECT data FROM aidexa_people.hr_definition WHERE kind='component' AND active").fetchall()]
             chain=[] if not rows else [r['id'] for r in c.execute('WITH RECURSIVE z AS (SELECT u.id,u.parent_id FROM aidexa_people.person p JOIN aidexa_people.units u ON u.id=p.unit_id WHERE p.subject=%s UNION SELECT u.id,u.parent_id FROM aidexa_people.units u JOIN z ON u.id=z.parent_id) SELECT id FROM z',(sub,)).fetchall()]
         return visible(rows,chain)
-
-
-def apply_cards(prefs,cards):
-    """Kişinin tercihi üzerine yönetim ayarı: kapalı bileşen görünmez, zorunlu bileşen görünür. Kayıtlı tercih değişmez."""
-    return dict(prefs or {},**{k:False for k in cards['hidden']},**{k:True for k in cards['locked']})

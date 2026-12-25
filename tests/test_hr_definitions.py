@@ -7,7 +7,7 @@ from uuid import uuid4
 from aidexa_people import domain
 from aidexa_people.delegations import new_values
 from aidexa_people.domain import Invalid, Missing
-from aidexa_people.hr_definitions import COMPONENTS, KINDS_HR, RULE, apply_cards, values, visible
+from aidexa_people.hr_definitions import COMPONENTS, KINDS_HR, RULE, values, visible
 
 U, V, NOW = str(uuid4()), str(uuid4()), date(2026, 12, 25)
 MESAI = dict(name='Tam gün', start='09:00', end='18:00', rest=60, tolerance=15, days=5, default=True)
@@ -45,14 +45,11 @@ class Tanimlar(unittest.TestCase):
         self.assertEqual(values('component', dict(KART, unitIds=[V, U, U]), NOW)[1]['unitIds'], sorted((U, V)))
         self.assertLessEqual(set(COMPONENTS), domain.PREFS); self.assertEqual(len(COMPONENTS), 21)
 
-    def test_cards_follow_unit_chain_and_keep_saved_preference(self):
+    def test_cards_follow_unit_chain_and_lock(self):
         rows = [dict(KART, on=False), dict(KART, name='leave', all=False, unitIds=[U]), dict(KART, name='city', hideable=False), dict(KART, name='news')]
         self.assertEqual(visible(rows, [V, U]), {'hidden': ['support'], 'locked': ['city']})
         self.assertEqual(visible(rows, [V]), {'hidden': ['leave', 'support'], 'locked': ['city']})
         self.assertEqual(visible([dict(KART, all=False)], []), {'hidden': ['support'], 'locked': []})
-        saved = {'city': False, 'support': True, 'family': False}
-        self.assertEqual(apply_cards(saved, visible(rows, [V, U])), {'city': True, 'support': False, 'family': False})
-        self.assertEqual(saved, {'city': False, 'support': True, 'family': False}); self.assertEqual(apply_cards(None, visible([], [])), {})
 
 
 class Vekalet(unittest.TestCase):

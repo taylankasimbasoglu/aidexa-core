@@ -40,7 +40,8 @@ def kayitlar(t):
     p.get_by_role('tab', name='İK onayı bekleyenler').click()
     m = p.inner_text('main')
     assert '1 kayıt bekliyor' in m and 'Kural dışı vekil · Unvan grubu düşük' in m
-    assert p.get_by_role('link', name='İzin talebini aç').get_attribute('href').endswith('#izin=' + bek['id'])
+    assert p.get_by_role('link', name='İzin talebinde değiştir').last.get_attribute('href').endswith('#izin=' + bek['id'])
+    assert all(p.get_by_role('button', name=n, exact=True).is_disabled() for n in ('Onayla', 'Reddet'))
     temiz(p)
     cek(p, 'vekalet-2-bekleyen')
     p.get_by_role('button', name='Vekalet Kullanıcı Seçimi').click()

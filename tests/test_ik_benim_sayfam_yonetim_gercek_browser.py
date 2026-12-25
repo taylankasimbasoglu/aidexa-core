@@ -110,15 +110,18 @@ def icerikler(t):
     a = Api()
     p = t.ac(a, YOL)
     d = p.locator('#yo-detay')
-    for ad, metinler, yol in (
-            ('Bugünün Mesajı', ('1 kayıt', '<img src=x', 'Yayında'), '/personel/icerik'), ('Projeler ve yardım bedelleri', ('Kumanya', '1.500 TL', 'Kapalı'), '/personel/icerik'),
-            ('Çalışma arkadaşlarımdan haberler', ('Ren Kobayashi', 'İnceleme bekliyor'), '/kurumsal-bilgi-yonetimi'), ('Kurumsal Teşekkür ve Takdir', ('0 kayıt', 'Henüz kayıt yok'), '/kurumsal-bilgi-yonetimi'),
-            ('Şehir ve hava durumu', ('İstanbul', '1 yayında fotoğraf', '7 saniye'), '/personel/sehir'), ('Şehir görselleri', ('1 kayıt', 'Boğaz'), '/personel/sehir'),
-            ('Resmî tatiller', ('Ramazan Bayramı', '10.03.2027 – 12.03.2027', 'Diyanet'), '/personel/takvim'), ('Etkinlik takvimi', ('Kuruluş günü', 'Kurumsal'), '/personel/takvim')):
+    for ad, metinler in (
+            ('Bugünün Mesajı', ('1 kayıt', '<img src=x', 'Yayında')), ('Projeler ve yardım bedelleri', ('Kumanya', '1.500 TL', 'Kapalı')),
+            ('Çalışma arkadaşlarımdan haberler', ('Ren Kobayashi', 'İnceleme bekliyor')), ('Kurumsal Teşekkür ve Takdir', ('0 kayıt', 'Henüz kayıt yok')),
+            ('Şehir ve hava durumu', ('İstanbul', '1 yayında fotoğraf', '7 saniye')), ('Şehir görselleri', ('1 kayıt', 'Boğaz')),
+            ('Resmî tatiller', ('Ramazan Bayramı', '10.03.2027 – 12.03.2027', 'Diyanet')), ('Etkinlik takvimi', ('Kuruluş günü', 'Kurumsal'))):
         sec(p, ad)
         p.wait_for_selector('#yo-detay >> text=/\\d+ kayıt/')
         m = d.inner_text()
-        assert all(x in m for x in metinler) and d.locator('a[href="%s"]' % yol).count() == 1, (ad, m)
+        assert all(x in m for x in metinler) and not d.locator('a').count(), (ad, m)
+        # Prototipteki ekleme ve satır düğmeleri durur, kapalıdır.
+        kapali = d.locator('section[aria-label]').nth(1).locator('button').all()
+        assert kapali and all(b.is_disabled() and b.get_attribute('title') == 'Henüz sunucuya kaydedilmiyor' for b in kapali), ad
         temiz(p)
     assert p.evaluate('window.__xss') is None
     sec(p, 'Dernekten Haberler')
@@ -131,7 +134,9 @@ def icerikler(t):
         sec(p, ad)
         b = d.locator('section[aria-label="%s"] button' % bas)
         assert b.is_disabled() and b.get_attribute('title') == 'Henüz sunucuya kaydedilmiyor'
-    assert d.locator('a[href="/personel/geri-bildirim"]').count() == 1
+    assert 'Personelden gelenler' in d.inner_text() and not d.locator('a').count()
+    assert p.get_by_role('button', name='Başlangıç ayarlarına dön').is_disabled() and 'henüz okumaz' in p.inner_text('main')
+    assert not p.locator('main a[href^="/personel"], main a[href^="/kurumsal"]').count()
     cek(p, 'benim-4-gorus')
     a.zorla = {'/admin/recognition': 503}
     p = t.ac(a, YOL + '#recognition')

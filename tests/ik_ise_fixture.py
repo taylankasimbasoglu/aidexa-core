@@ -63,6 +63,15 @@ class IseApi(pf.PersonelApi):
         self.adaylar.append(a)
         return a
 
+    def oryantasyon(self, sub):
+        """Kaydedilmiş, henüz bildirilmemiş tek oturumlu plan."""
+        g = today().isoformat()
+        o = dict(id='o1', bolum='İnsan Kaynakları', anlatan=self.kendi, tarih=g, saat='11:00', sure=1, konu='Kurum tanıtımı', d='', gsure=0, puan=0, onayE=False, onayP=False, **{'not': ''})
+        a = dict(id='a5', tip='ory', ad='Oryantasyon programı', sor=self.kendi, son=g, yazi='', yaziE=False, bekle=False, bit=False, prog=[o])
+        kod, _ = self.plan_yaz('PUT', sub, dict(version=None, start=g, hazard='low', vehicle=False, steps=[a], send=None))
+        assert kod == 200
+        return self
+
     def ad(self, sub):
         p = self.kisi(sub)
         return p['first_name'] + ' ' + p['last_name'] if p else ''

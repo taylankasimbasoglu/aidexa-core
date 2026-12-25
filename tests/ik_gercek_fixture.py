@@ -228,6 +228,8 @@ class Api:
         return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
 
     def oku(self, yol):
+        if yol == '/admin/hr/hassas/yeni':  # yetkili oturum; yetkisiz hâl ik_personel_fixture ile denenir
+            return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
         if yol == '/admin/duties':
             return self.yetki_liste()
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):

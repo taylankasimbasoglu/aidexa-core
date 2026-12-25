@@ -262,6 +262,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
+    def hassas_yeni(): return hassas.yeni(actor(True))
     def hassas_ozet(sub): return hassas.ozet(actor(True),subject(sub))
     def hassas_goster(sub,alan): return hassas.goster(actor(True),subject(sub),alan)
     def hassas_yaz(sub,alan): a=actor(True);return hassas.yaz(a,subject(sub),alan,body())
@@ -275,7 +276,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hassas_belge_sil(sub,ident): a=actor(True);body();return hassas.belge_sil(a,subject(sub),ident)
     def hassas_goruntulemeler(): actor(True);return hassas.goruntulemeler(request.args.get('subject'),request.args.get('once'))
     kok='/admin/hr/people/<sub>/hassas'
-    for method,path,fn in [('GET',kok,hassas_ozet),('GET',kok+'/<alan>',hassas_goster),('PUT',kok+'/<alan>',hassas_yaz),('PUT',kok+'/belge/<ident>',hassas_belge_ekle),
+    for method,path,fn in [('GET','/admin/hr/hassas/yeni',hassas_yeni),('GET',kok,hassas_ozet),('GET',kok+'/<alan>',hassas_goster),('PUT',kok+'/<alan>',hassas_yaz),('PUT',kok+'/belge/<ident>',hassas_belge_ekle),
                            ('GET',kok+'/belge/<ident>',hassas_belge_indir),('DELETE',kok+'/belge/<ident>',hassas_belge_sil),('GET','/admin/hassas/goruntulemeler',hassas_goruntulemeler)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):

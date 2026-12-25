@@ -294,12 +294,48 @@
   }
   function kisiYolu(sub) { return '/admin/hr/people/' + encodeURIComponent(sub); }
   function foto(sub, surum) { return KOK + kisiYolu(sub) + '/photo?v=' + encodeURIComponent(surum); }
-  /* { p: liste satırı, kart, arac, aile }. Kayıt yoksa 404 hatası. */
+  /* ---------- Hassas veri (aidexa_people/hassas.py) ----------
+     hassasOzet her zaman çözülür: { acik, neden, yetki, alanlar: {alan: {maske, version}}, belgeler, turler, enCokBayt }. Özet yalnız maske taşır.
+     Açık değer yalnız hassasGoster ile, tek alan olarak alınır; sunucu her çağrıyı görüntüleme kaydına yazar. Değer ekranın belleğinden başka yerde tutulmaz. */
+  function hassasOzet(sub) {
+    var bos = { yetki: {}, alanlar: {}, belgeler: [], turler: [], enCokBayt: 0 };
+    return oku(sub ? kisiYolu(sub) + '/hassas' : '/admin/hr/hassas/yeni').then(function (j) { return Object.assign(bos, j, { acik: true, neden: '' }); },
+      function (e) { return Object.assign(bos, { acik: false, neden: String(e.message).replace(/([^.])$/, '$1.') }); });
+  }
+  function hassasGoster(sub, alan) { return oku(kisiYolu(sub) + '/hassas/' + alan); }
+  function hassasYaz(sub, alan, version, deger) { return gonder('PUT', kisiYolu(sub) + '/hassas/' + alan, { version: version, deger: deger }); }
+  /* Dosyayı yalnız tarayıcıda okur. İçerik denetimi sunucudadır. */
+  function belgeOku(d, enCok) {
+    return new Promise(function (tamam, red) {
+      if (!d) return red(hata(0, 'Dosya seçilmedi.'));
+      if (['application/pdf', 'image/jpeg', 'image/png'].indexOf(d.type) < 0) return red(hata(0, 'Yalnız PDF, JPEG ve PNG dosyası yüklenebilir.'));
+      if (!d.size || d.size > enCok) return red(hata(0, d.size ? 'Dosya en çok ' + Math.floor(enCok / 1024) + ' KB olabilir.' : 'Dosya boş.'));
+      var r = new FileReader(); r.onerror = function () { red(hata(0, 'Dosya okunamadı.')); };
+      r.onload = function () {
+        var b = String(r.result).split(',')[1] || '';
+        if (!/^(JVBERi0|\/9j\/|iVBORw0KGg)/.test(b)) return red(hata(0, 'Dosyanın içeriği PDF, JPEG veya PNG değil.'));
+        tamam({ id: kimlik(), ad: d.name, boyut: d.size, icerik: b });
+      }; r.readAsDataURL(d);
+    });
+  }
+  function belgeYukle(sub, tur, b) { return gonder('PUT', kisiYolu(sub) + '/hassas/belge/' + b.id, { tur: tur, ad: b.ad, icerik: b.icerik }); }
+  function belgeSil(sub, id) { return gonder('DELETE', kisiYolu(sub) + '/hassas/belge/' + id, {}); }
+  function belgeIndir(sub, b) {
+    return fetch(KOK + kisiYolu(sub) + '/hassas/belge/' + b.id, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+      if (r.ok) return r.blob();
+      return r.json().catch(function () { return null; }).then(function (j) { throw hata(r.status, j && j.error || varsayilan(r.status)); });
+    }, function () { throw hata(0, varsayilan(0)); }).then(function (veri) {
+      var u = URL.createObjectURL(veri), a = document.createElement('a'); a.href = u; a.download = b.ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+    });
+  }
+  function tl(v) { var a = String(v).split('.'); return '₺ ' + a[0].replace(/\B(?=(\d{3})+$)/g, '.') + (a[1] && a[1] !== '00' ? ',' + a[1] : ''); }
+
+  /* { p: liste satırı, kart, arac, aile, hs: hassas özet }. Kayıt yoksa 404 hatası. */
   function kisiKaydi(sub) {
-    return Promise.all([oku(kisiYolu(sub)), oku(kisiYolu(sub) + '/vehicle'), oku('/admin/people/' + encodeURIComponent(sub) + '/family'), istek('GET', KAYNAK.kisi[0])]).then(function (l) {
+    return Promise.all([oku(kisiYolu(sub)), oku(kisiYolu(sub) + '/vehicle'), oku('/admin/people/' + encodeURIComponent(sub) + '/family'), istek('GET', KAYNAK.kisi[0]), hassasOzet(sub)]).then(function (l) {
       var p = (liste(l[3]) || []).find(function (x) { return x.subject === sub; });
       if (!p) throw hata(404, 'Personel kaydı bulunamadı');
-      return { p: p, kart: l[0], arac: l[1], aile: liste(l[2]) || [] };
+      return { p: p, kart: l[0], arac: l[1], aile: liste(l[2]) || [], hs: l[4] };
     });
   }
 
@@ -401,6 +437,7 @@
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

@@ -7,7 +7,7 @@ from datetime import date
 import ik_gercek_fixture as gf
 import insan_kaynaklari_fixture as fx
 
-from aidexa_people import ik_erisim
+from aidexa_people import hassas, ik_erisim
 from aidexa_people.personnel import FIELDS, Personnel
 from aidexa_people.vehicle import Vehicle
 
@@ -19,6 +19,7 @@ class PersonelApi(gf.Api):
     def __init__(self, kisiler=(), kendi='kisi-0'):
         super().__init__(kisiler)
         self.kendi, self.dizin, self.sonra = kendi, list(DIZIN), {}
+        self.hassas, self.hk, self.goruntuleme = None, {}, []  # hassas: None = görev yetkisi yok; sözlük = Hassas.yetkiler() sonucu
         for p in self.kisiler:
             self._yeni(p, start='2020-01-06')
 
@@ -33,8 +34,51 @@ class PersonelApi(gf.Api):
         ad = {t['id']: t['name'] for t in self.unvanlar}
         return [ad[i] for i in ids]
 
+    def hassas_oku(self, sub, kalan):
+        if self.hassas is None:
+            return 403, {'error': hassas.YETKI_YOK}
+        if isinstance(self.hassas, str):
+            return 503, {'error': self.hassas}
+        kisi, gor = self.hk.setdefault(sub, {'alan': {}, 'belge': {}}), lambda s: self.hassas['saglik' if s else 'gor']
+        if not kalan:
+            return {'yetki': self.hassas, 'enCokBayt': hassas.BELGE_BAYT, 'turler': [{'tur': k, 'ad': v[0]} for k, v in hassas.BELGELER.items() if gor(v[1])],
+                    'alanlar': {k: {'maske': hassas.ALANLAR[k][2](v['deger']), 'version': v['version'], 'updated_at': '2026-12-20T09:00:00'} for k, v in kisi['alan'].items() if gor(hassas.ALANLAR[k][3])},
+                    'belgeler': [{k: b[k] for k in ('id', 'tur', 'bicim', 'boyut', 'created_at', 'ad')} for b in kisi['belge'].values() if gor(hassas.BELGELER[b['tur']][1])]}
+        a = kisi['alan'].get(kalan[0])
+        if not a:
+            return 404, {'error': 'Bu bilgi girilmemiş'}
+        self.goruntuleme.append((sub, kalan[0]))
+        return {'alan': kalan[0], 'deger': a['deger'], 'version': a['version']}
+
+    def hassas_yaz(self, yontem, sub, kalan, d):
+        kisi = self.hk.setdefault(sub, {'alan': {}, 'belge': {}})
+        if not isinstance(self.hassas, dict) or not self.kisi(sub):
+            return 403, {'error': hassas.YETKI_YOK}
+        if kalan[0] == 'belge':
+            if yontem == 'DELETE':
+                return (200, {'silindi': True}) if kisi['belge'].pop(kalan[1], None) else (404, {'error': 'Belge bulunamadı'})
+            assert set(d) == {'tur', 'ad', 'icerik'}
+            sonuc = []
+            sonuc.extend(hassas.belge_coz(d['icerik']))
+            kisi['belge'][kalan[1]] = dict(id=kalan[1], tur=d['tur'], bicim=sonuc[0], boyut=len(sonuc[1]), created_at='2026-12-21T09:00:00', ad=hassas.belge_adi(d['ad'], sonuc[0]), veri=sonuc[1])
+            return 200, {'id': kalan[1]}
+        assert set(d) == {'version', 'deger'}
+        eski, sonuc = kisi['alan'].get(kalan[0]), []
+        if (eski['version'] if eski else None) != d['version']:
+            return 409, {'error': 'Bilgi değişti. Güncel kaydı yeniden alın.'}
+        if d['deger'] is None:
+            del kisi['alan'][kalan[0]]
+            return 200, {'version': None}
+        sonuc.append(hassas.ALANLAR[kalan[0]][1](d['deger']))
+        kisi['alan'][kalan[0]] = {'deger': sonuc[0], 'version': (d['version'] or 0) + 1}
+        return 200, {'version': kisi['alan'][kalan[0]]['version']}
+
     def oku(self, yol):
         b = yol.split('/')
+        if yol == '/admin/hr/hassas/yeni':
+            return self.hassas_oku('', [])
+        if yol.startswith('/admin/hr/people/') and len(b) > 5 and b[5] == 'hassas' and self.kisi(b[4]):
+            return self.hassas_oku(b[4], b[6:])
         if yol == '/admin/context':
             return {'subject': self.kendi, 'csrf': gf.CSRF}
         if yol == '/admin/directory-users':
@@ -102,6 +146,8 @@ class PersonelApi(gf.Api):
             gf.dogrula(st.put_family_hr, 'yonetici', sub, b[5], d)
             p['aile'][b[5]] = d['record']
             return 200, {'id': b[5]}
+        if b[5] == 'hassas':
+            return self.hassas_yaz(yontem, sub, b[6:], d)
         uc, surum = b[5], lambda o: (o['version'] if o else None) != d['version']  # noqa: E731
         if uc == 'detail':
             gf.dogrula(per.put_detail, 'yonetici', sub, d)
@@ -157,8 +203,11 @@ class PersonelApi(gf.Api):
             yol = r.url[len(fx.BASE + gf.KOK):] if r.url.startswith(fx.BASE + gf.KOK) else ''
             if '/photo?v=' in yol:
                 return route.fulfill(status=200, content_type='image/jpeg', body=FOTO)
-            if r.method == 'GET' and yol.startswith('/admin/hr/people/') and not self.zorla.get(yol) and isinstance(self.oku(yol), tuple):
-                return route.fulfill(status=404, content_type='application/json', body='{"error":"Personel kartı bulunamadı"}')
+            if r.method == 'GET' and '/hassas/belge/' in yol:
+                sub, ident = yol.split('/')[4], yol.split('/')[-1]
+                b = self.hk[sub]['belge'][ident]
+                self.goruntuleme.append((sub, 'belge:' + b['tur']))
+                return route.fulfill(status=200, content_type=b['bicim'], headers={'Content-Disposition': 'attachment'}, body=b['veri'])
             if self.sonra.get((r.method, yol)) == 'yaz-kes':  # sunucu yazar ama yanıt yolda kaybolur
                 del self.sonra[(r.method, yol)]
                 d = r.post_data_json

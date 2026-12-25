@@ -51,6 +51,14 @@ class Detail(unittest.TestCase):
         with self.assertRaises(Invalid): P.clean_detail({**detail(), 'tc': '1'})
         with self.assertRaises(Invalid): P.clean_detail({'gender': None})
 
+    def test_extra_fields(self):
+        dil, egt = {'name': 'İngilizce', 'level': 'B2', 'document': ''}, {'name': 'İlk yardım', 'provider': '', 'taken': '2024-01-01', 'until': None}
+        r = P.clean_detail(detail(weekly_hours='22.5', insurance_type='4a', clothing_size='M', education_level='lise', languages=[dil], trainings=[egt], work_permit_until='2030-01-01'))
+        self.assertEqual((str(r['weekly_hours']), r['languages'], r['trainings']), ('22.5', [dil], [egt])); r = P.clean_detail(detail()); self.assertEqual((r['weekly_hours'], r['languages'], r['trainings']), (None, [], []))
+        for bad in (dict(weekly_hours='45.5'), dict(weekly_hours='0.5'), dict(weekly_hours=True), dict(insurance_type='4b'), dict(clothing_size='m'), dict(field_suitability='belki'), dict(languages='x'), dict(languages=[{**dil, 'level': 'D1'}]),
+                    dict(languages=[dil, dil]), dict(languages=[{'name': 'x'}]), dict(trainings=[{**egt, 'until': '2023-01-01'}]), dict(trainings=[{**egt, 'taken': '2999-01-01'}]), dict(trainings=[egt] * 51)):
+            with self.subTest(bad), self.assertRaises(Invalid): P.clean_detail(detail(**bad))
+
     def test_photo_rejects_non_jpeg(self):
         for bad in ('', None, '***', 'aGVsbG8='):
             with self.subTest(bad), self.assertRaises(Invalid): P.check_photo(bad)

@@ -17,7 +17,7 @@ Anahtarı sunucuda yetkili kişi üretir. Çıktı ekrana yazdırılmaz; sohbete
    `set -C` var olan dosyanın üzerine yazmaz. Komut "cannot overwrite existing file" derse durun: anahtar zaten vardır.
 2. Portal konteynerine klasörü salt okunur bağlayın: `/etc/aidexa/hassas:/run/aidexa-hassas:ro`.
 3. Portal ortamına yalnız dosya yolunu ekleyin: `AIDEXA_HASSAS_ANAHTAR_DOSYASI=/run/aidexa-hassas/anahtar`.
-4. `055_hassas_veri.sql` geçişinden sonra portalı yeniden başlatın.
+4. `055_hassas_veri.sql` ve `056_personel_ek_alanlar.sql` geçişlerinden sonra portalı yeniden başlatın.
 5. Yedek: dosyanın bir kopyasını sunucunun ve veritabanı yedeğinin dışında, erişimi kısıtlı ayrı bir yerde (ör. kurum parola kasası) saklayın. Yedek ile veritabanı aynı yerde durursa şifrelemenin anlamı kalmaz.
 
 Dosya izni sahibinden başkasına açıksa (`400` veya `600` değilse) portal anahtarı kullanmaz.

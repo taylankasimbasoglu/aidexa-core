@@ -123,9 +123,9 @@ def bos_ve_ilk_kisi(t):
     assert p.locator('.row.plg').count() == 1 and '1 / 1 kişi' in p.inner_text('body')
     p.get_by_role('tab', name='Aile ve özel günler').click()
     p.wait_for_selector('text=Riku Sato · 30 Nisan')
-    for s in ('Ücret', 'Zimmet', 'Sağlık ve İSG', 'Disiplin'):
+    for s, metin in (('Zimmet', KAPALI), ('Disiplin', KAPALI), ('Ücret', 'Ücret yetkisi yok'), ('Belgeler', 'Bu bölümü göremezsiniz.'), ('Sağlık ve İSG', 'Sağlık verisi izni yok')):
         p.get_by_role('tab', name=s, exact=True).click()
-        assert KAPALI in p.inner_text('[role=tabpanel]')
+        assert metin in p.inner_text('[role=tabpanel]'), s
     cek(p, '06-secili-kisi')
     assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled()
     assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
@@ -192,7 +192,7 @@ def duzenleme(t):
     p.get_by_role('listitem').filter(has_text='Yui Nakamura').click()
     p.wait_for_selector('.pkart h2:has-text("Yui Nakamura")')
     p.get_by_role('button', name='İletişim ve acil durum').click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('text=2 / 10 · ')
     doldur(p, tel='0500 222 00 00')
     kaydet(p)
@@ -203,7 +203,7 @@ def duzenleme(t):
     assert d['version'] == 4 and d['detail']['mobile'] == '0500 222 00 00' and d['detail']['group_start'] == '2019-05-01'
     # Birim değişikliği kariyer hareketi olarak yazılır; elle amir atanır.
     p.locator('.pkart .sk', has_text='Görev').first.click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-unit')
     a.yazmalar.clear()
     doldur(p, unit=a.b('BTM')['id'])
@@ -225,7 +225,7 @@ def duzenleme(t):
     cek(p, '09-gorev-gecmisi')
     # Kişi kartı açıkken başkası değiştirdi: üzerine habersiz yazılmaz.
     p.locator('.pkart .sk', has_text='İletişim').click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-tel')
     a.yazmalar.clear()
     k = a.kisi('kisi-3')
@@ -237,7 +237,7 @@ def duzenleme(t):
     cek(p, '10-cakisma')
     p.get_by_role('button', name='Vazgeç').click()
     # Kapatılan formun yerine kart döner. Okuma ile yazma arasında değişen kayıt: sunucunun 409 metni görünür.
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-ad')
     adim(p, 2)
     assert p.input_value('#np-adres') == 'Başkasının yazdığı'
@@ -309,16 +309,19 @@ def yetki(t):
 def kapali_alanlar(t):
     a = pf.PersonelApi(gf.KISILER)
     p = t.ac(a, YENI)
-    kapali = {1: ['tc', 'askerlik', 'engel', 'izinBitis'], 3: ['haftalik', 'meslek', 'sgkTur', 'beden', 'ayak'], 4: ['uc0', 'uc1', 'uc2'], 5: ['og0', 'og1', 'og2', 'og3'], 6: ['sg0', 'sg2'], 7: ['sh0', 'sh2']}
+    # Görev yetkisi olmayan İK: hassas alanlar kilitli, geri kalan her alan açıktır.
     for n in range(1, 11):
         adim(p, n)
         g = p.get_by_role('dialog')
-        for k in kapali.get(n, []):
-            e = p.locator('#np-kp-' + k)
-            assert e.is_disabled() and e.input_value() == '' and KAPALI in e.locator('xpath=ancestor::div[contains(@class,"fld")]').inner_text(), k
-        if n in (4, 6, 9, 10):
-            assert KAPALI in g.inner_text() and not g.locator('.nwbody .grid2 .inp:not([disabled]), li input:not([disabled]), li select:not([disabled])').count(), n
-        assert ' *' not in ''.join(p.locator('.fld:has(#np-kp-tc) label').all_inner_texts())
+        for k in {1: ['tc', 'engel'], 7: ['pasNo']}.get(n, []):
+            e = p.locator('#np-' + k)
+            assert e.is_disabled() and e.input_value() == '' and 'görev yetkisi gerekli' in e.locator('xpath=ancestor::div[contains(@class,"fld")]').inner_text(), k
+        if n in (4, 6, 9):
+            assert 'adımı kilitli.' in g.inner_text() and 'görev yetkisi gerekli' in g.inner_text() and not g.locator('.nwbody .grid2 .inp, .nwbody li input').count(), n
+        if n == 10:
+            assert KAPALI in g.inner_text() and not g.locator('li input:not([disabled]), li select:not([disabled])').count()
+        else:
+            assert KAPALI not in g.inner_text().replace('Lokasyon', ''), n
         if n in (1, 4, 10):
             cek(p, '12-kapali-%d' % n)
     p.get_by_role('button', name='Vazgeç').click()
@@ -380,8 +383,10 @@ def liste_guvenlik_mobil(t):
         p.locator('.sk').nth(i).click()
         x = p.inner_text('.pkart')
         assert 'undefined' not in x and 'NaN' not in x and '[object' not in x, i
-        if i in (3, 5, 8, 9, 10):
+        if i in (9, 10):
             assert KAPALI in x
+        if i in (3, 5, 8):
+            assert 'görev yetkisi gerekli' in x and not p.locator('.pkart').get_by_role('button', name='Göster').count()
     p.locator('.sk').nth(1).click()
     p.get_by_role('link', name='Düzenle').click()
     p.wait_for_url('**' + LISTE + '#*')
@@ -461,7 +466,7 @@ def eski_ekrandan_tasinan(t):
                                                                                         'manual': {'status': 'aktif', 'reason': 'Geçici görevlendirme'}}, a.yazmalar
     p.locator('.pkart').get_by_role('button', name='Ehliyet, SRC ve saha').click()
     assert 'Elle değiştirildi: Geçici görevlendirme' in p.inner_text('.pkart')
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-elN')
     assert (p.input_value('#np-elD'), p.input_value('#np-elN')) == ('aktif', 'Geçici görevlendirme')
     doldur(p, elD='')

@@ -207,14 +207,15 @@ class Hassas:
 
     # ---- Erişim ve kayıt: diğer modüller de yalnız bunları kullanır
     def yetkiler(self, c, actor, sub):
-        """Kişinin bu personel için etkin yetkisi. Birim kapsamlı yetki yalnız o birimin personelini açar."""
+        """Kişinin bu personel için etkin yetkisi. Birim kapsamlı yetki yalnız o birimin personelini açar.
+        sub None: henüz kaydı olmayan kişi; herhangi bir kapsamdaki yetki sayılır. Yazarken gerçek kişiyle yeniden bakılır."""
         t = today()
         r = c.execute("SELECT count(*) FILTER(WHERE d.code='ik') AS gor,bool_or(d.can_edit) FILTER(WHERE d.code='ik') AS yaz,bool_or(d.can_delete) FILTER(WHERE d.code='ik') AS sil,"
                       "count(*) FILTER(WHERE d.health) AS saglik,bool_or(d.can_edit) FILTER(WHERE d.health) AS saglik_yaz,bool_or(d.can_delete) FILTER(WHERE d.health) AS saglik_sil "
                       'FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code JOIN aidexa_people.person p ON p.subject=a.subject '
                       'WHERE a.subject=%s AND d.active AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) '
-                      'AND (a.unit_id IS NULL OR a.unit_id=(SELECT k.unit_id FROM aidexa_people.person k WHERE k.subject=%s)) AND ' + WORKING, (actor, t, t, sub, t)).fetchone()
-        kendi = actor.casefold() == sub.casefold()
+                      'AND (%s::text IS NULL OR a.unit_id IS NULL OR a.unit_id=(SELECT k.unit_id FROM aidexa_people.person k WHERE k.subject=%s)) AND ' + WORKING, (actor, t, t, sub, sub, t)).fetchone()
+        kendi = sub is not None and actor.casefold() == sub.casefold()
         return {k: bool(r[k]) and not (kendi and k not in ('gor', 'saglik')) for k in ('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil')}
 
     def erisim(self, c, actor, sub, saglik=False, islem='gor'):
@@ -263,6 +264,13 @@ class Hassas:
                 'alanlar': {r['alan']: {'maske': ALANLAR[r['alan']][2](self._deger(r, sub)), 'version': r['version'], 'updated_at': r['updated_at']} for r in degerler if r['alan'] in ALANLAR and gor(ALANLAR[r['alan']][3])},
                 'belgeler': [{'id': r['id'], 'tur': r['tur'], 'bicim': r['bicim'], 'boyut': r['boyut'], 'created_at': r['created_at'], 'ad': self.kasa.ac(r['anahtar_no'], r['ad'], 'hassas_belge', 'ad:' + str(r['id']), sub).decode()}
                              for r in belgeler if r['tur'] in BELGELER and gor(BELGELER[r['tur']][1])]}
+
+    def yeni(self, actor):
+        """Yeni Personel formu için ozet() biçiminde boş kayıt; formun kilitli mi açık mı olacağını belirler."""
+        with self.store.tx() as c: y = self.yetkiler(c, actor, None)
+        if not y['gor'] and not y['saglik']: raise Forbidden(YETKI_YOK)
+        self.kasa.anahtarlar()
+        return {'yetki': y, 'enCokBayt': BELGE_BAYT, 'turler': [{'tur': k, 'ad': v[0]} for k, v in BELGELER.items() if y['saglik' if v[1] else 'gor']], 'alanlar': {}, 'belgeler': []}
 
     def goster(self, actor, sub, alan):
         saglik = self._alan(alan)[3]

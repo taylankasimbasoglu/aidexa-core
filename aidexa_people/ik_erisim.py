@@ -24,7 +24,7 @@ IZINLI = frozenset({
     ('PUT', '/admin/hr/people/<sub>/manager'),
     ('GET', '/admin/hr/people/<sub>/vehicle'), ('PUT', '/admin/hr/people/<sub>/vehicle'),
     # Hassas veri: rol yetmez, hassas.py ayrıca etkin görev yetkisi arar. Görüntüleme kaydını okuma ucu burada bilerek yoktur (yalnız portal-admin).
-    ('GET', '/admin/hr/people/<sub>/hassas'), ('GET', '/admin/hr/people/<sub>/hassas/<alan>'), ('PUT', '/admin/hr/people/<sub>/hassas/<alan>'),
+    ('GET', '/admin/hr/hassas/yeni'), ('GET', '/admin/hr/people/<sub>/hassas'), ('GET', '/admin/hr/people/<sub>/hassas/<alan>'), ('PUT', '/admin/hr/people/<sub>/hassas/<alan>'),
     ('PUT', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('GET', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('DELETE', '/admin/hr/people/<sub>/hassas/belge/<ident>'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),

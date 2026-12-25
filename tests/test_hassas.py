@@ -150,6 +150,11 @@ class Uclar(unittest.TestCase):
                 self.assertEqual(c.depo.t['deger'], {})
         for roller, yas in ((['portal-access'], 10), (['portal-access', 'access-fleet-management'], 10), (self.ROLLER[0], 7300), (self.ROLLER[1], 7300)):  # görev yetkisi de rolün ve taze MFA'nın yerini tutmaz
             c = self.istemci(roller, self.TAM, yas=yas); self.assertEqual(c.get(P + '/people/u1/hassas').status_code, 403)
+    def test_yeni_personel_formu(self):
+        for roller in self.ROLLER:
+            with self.subTest(roller[1]):
+                yol = P + '/hassas/yeni'; self.assertEqual(self.istemci(roller).get(yol).status_code, 403); o = self.istemci(roller, self.TAM).get(yol).get_json(); self.assertEqual((o['alanlar'], o['belgeler'], len(o['turler']), o['yetki']['saglik_yaz']), ({}, [], 10, True))
+                o = self.istemci(roller, {'ik': ()}).get(yol).get_json(); self.assertEqual((o['yetki']['gor'], o['yetki']['yaz'], len(o['turler'])), (True, False, 9)); self.assertEqual(self.istemci(roller, self.TAM, yol='').get(yol).status_code, 503)
     def test_saglik_ayri_yetki(self):
         for roller in self.ROLLER:
             with self.subTest(roller[1]):

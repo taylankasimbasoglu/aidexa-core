@@ -37,6 +37,7 @@ DELETE /admin/hr/people/<sub>/experience/<ident>
 PUT /admin/hr/people/<sub>/manager
 GET /admin/hr/people/<sub>/vehicle
 PUT /admin/hr/people/<sub>/vehicle
+GET /admin/hr/hassas/yeni
 GET /admin/hr/people/<sub>/hassas
 GET /admin/hr/people/<sub>/hassas/<alan>
 PUT /admin/hr/people/<sub>/hassas/<alan>

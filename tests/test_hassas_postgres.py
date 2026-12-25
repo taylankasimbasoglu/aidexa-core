@@ -59,6 +59,10 @@ class HassasPostgres(unittest.TestCase):
         self.yetki(self.kisi(), yaz=False); self.assertFalse(gor(s)['yetki']['yaz'])
         with self.assertRaises(Forbidden): self.h.yaz(s, self.u, 'iban', dict(version=None, deger=O.iban()))
 
+    def test_yeni_kayit_formu_yetkisi(self):
+        with self.assertRaises(Forbidden): self.h.yeni(self.ik)
+        s = self.kisi(); self.yetki(s, birim=self.units[0]['id']); self.assertTrue(self.h.yeni(s)['yetki']['yaz'])
+
     def test_ayrilan_kisinin_yetkisi_gecersiz(self):
         self.yetki(self.ik); self.h.ozet(self.ik, self.u)
         with self.s.tx() as c: c.execute("INSERT INTO aidexa_people.person_detail(subject,leave_date,updated_by) VALUES(%s,%s,'test')", (self.ik, today() - timedelta(days=1)))

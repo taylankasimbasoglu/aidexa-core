@@ -147,7 +147,6 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     def group_page(group):return route_page(group=group)
     def old_group(group):
         # A-69: /panel/<modul> -> /<modul>. Bilinmeyen modulde eski davranis (giris / Turkce 404) korunur.
-        if group==PERSONEL_GROUP and app.extensions.get('aidexa_people_v1'):return page_paths.moved(page_paths.ADMIN_HOME)
         match=next((g for g in CATALOG if g['id']==group),None)
         if match:return page_paths.moved(page_paths.group_path(match))
         return route_page(group=group)

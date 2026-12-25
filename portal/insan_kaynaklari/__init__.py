@@ -47,6 +47,9 @@ BAGLI = {
     'SistemAyarlari': ('birim unvan sehir kisi', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
+    'IseAlim': ('birim tur unvan sehir kisi isealim', ''),
+    'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
 }
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))

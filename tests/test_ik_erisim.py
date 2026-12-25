@@ -46,6 +46,19 @@ GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
 GET /admin/document-requests
 PATCH /admin/document-requests/<ident>
+GET /admin/recruitment
+PUT /admin/recruitment/definitions/<ident>
+PATCH /admin/recruitment/definitions/<ident>
+DELETE /admin/recruitment/definitions/<ident>
+PUT /admin/recruitment/positions/<ident>
+PATCH /admin/recruitment/positions/<ident>
+DELETE /admin/recruitment/positions/<ident>
+PUT /admin/recruitment/candidates/<ident>
+PATCH /admin/recruitment/candidates/<ident>
+DELETE /admin/recruitment/candidates/<ident>
+GET /admin/onboarding
+PUT /admin/onboarding/<sub>
+DELETE /admin/onboarding/<sub>
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''

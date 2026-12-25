@@ -1140,10 +1140,6 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:33",
-     "context": "personel sanal modülü"
-    },
-    {
      "source": "portal/admin.html:1",
      "context": "data-icon"
     }

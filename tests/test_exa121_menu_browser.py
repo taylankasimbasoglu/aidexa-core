@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import portal_v10_fixture as fx  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-EKRANLAR = ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim']
+EKRANLAR = ['İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim']
 texts = lambda p, sel: p.eval_on_selector_all(sel, 'bs=>bs.map(b=>b.textContent.trim())')
 
 
@@ -57,7 +57,7 @@ def main():
                 p.click('#toggle')
         p.click('#navBottom [data-group="personel"]')
         with p.expect_request(lambda r: r.is_navigation_request() and r.frame == p.main_frame and r.url == fx.BASE + '/organizasyon-yonetimi'):
-            p.locator('#moduleFlyout .fly-app').nth(2).click()
+            p.locator('#moduleFlyout .fly-app').nth(1).click()
         assert p.evaluate('window.__opens') == []  # A-18: ayni sekmede
         assert not errors, errors
         # İK yöneticisi rolü: modülü görür, yönetici ekranlarını görmez.

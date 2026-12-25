@@ -15,11 +15,15 @@
     kisi: ['/admin/hr/people', liste],
     sehir: ['/admin/cities', function (j) { return Array.isArray(j.cities) ? j.cities : null; }],
     izintalep: ['/admin/leave-requests', liste],
+    /* Yönetici ucu kullanmayan ekran (Görevler): yönetici doğrulaması istemez, kendi oturumunun bilgisi yeter. */
+    oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
-  var istenen = ['baglam'].concat((el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean));
+  var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
+  var kisisel = istenen.indexOf('oturum') >= 0;
+  if (!kisisel) istenen.unshift('baglam');
   var gerekli = el.getAttribute('data-bky-gerekli') || '';
   var KAYITSIZ = 'Henüz sunucuya kaydedilmiyor';
   var veri = {}, alindi = null;
@@ -54,6 +58,7 @@
       });
     })).then(function (l) {
       var y = {}; istenen.forEach(function (k, i) { y[k] = l[i]; });
+      if (kisisel) y.baglam = y.oturum;
       veri = y; alindi = new Date(); document.dispatchEvent(new Event('bky-yenilendi')); return y;
     });
   }
@@ -87,6 +92,7 @@
   function hataGoster(e, tekrar) {
     var panel = ['Çalışma Sayfam', '/panel'];
     if (e.durum === 401) return durum('Oturumunuz sona ermiş', 'Kayıtları görmek için yeniden giriş yapın.', [['Giriş yap', '/giris']]);
+    if (e.durum === 403 && kisisel) return durum('Bu sayfayı açma yetkiniz yok', 'Portal yöneticinize başvurun.', [panel]);
     if (e.durum === 403) return durum('Yönetici doğrulaması gerekiyor', 'Bu ekran yönetici yetkisi ve yeni yapılmış iki adımlı doğrulama ister. Yetkiniz varsa yeniden doğrulayın; yoksa portal yöneticinize başvurun.',
       [['Yeniden doğrula', '/giris/yeniden-dogrula?next=' + encodeURIComponent(location.pathname)], panel]);
     durum('Kayıtlar alınamadı', (e.message || varsayilan(0)) + ' Ekranda örnek veri gösterilmez.', [['Yeniden dene', tekrar], panel]);
@@ -273,6 +279,7 @@
   function kisiSay(P, l) { var o = {}; l.forEach(function (x) { var p = typeof x === 'number' ? P[x] : x; if (p.sub) o[p.sub] = 1; }); return Object.keys(o).length; }
   /* Üst arama kutusunun kişi ve birim sonuçları: [ad, açıklama, ekran] */
   function arama() {
+    if (!veri.birim || !veri.unvan) return { kisi: [], birim: [] }; // bu listeleri almayan ekranda yalnız ekran adları aranır
     var T = tanim(), ad = {}; T.units.forEach(function (u) { ad[u.k] = u.ad; });
     return { kisi: T.kisi.map(function (p) { return [p.ad, [p.tam, ad[p.u] || 'Birimi yok'].filter(Boolean).join(' · '), 'OrganizasyonSemasiTam']; }),
       birim: T.units.filter(function (u) { return u.aktif; }).map(function (u) { return [u.ad, T.kisi.filter(function (p) { return p.u === u.k; }).length + ' personel', 'OrganizasyonTanimlari']; }) };
@@ -367,6 +374,7 @@
   }
   /* Üst bardaki rozet: ekran bu listeleri zaten aldıysa oradan, almadıysa bir kez sunucudan. */
   function bekleyenAl() {
+    if (kisisel) return Promise.resolve(0); // yönetici ucu kullanmayan ekran (Görevler) onay listelerini istemez
     var k = ['izintalep', 'ailetalep', 'belgetalep'];
     return Promise.all(k.map(function (x) { return veri[x] || istek('GET', KAYNAK[x][0]).then(KAYNAK[x][1]); })).then(function (l) {
       return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2] }).toplam;
@@ -397,7 +405,7 @@
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {
-      durum('Kayıtlar yükleniyor', 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');
+      durum('Kayıtlar yükleniyor', kisisel ? 'Oturum bilginiz sunucudan alınıyor.' : 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');
       yenile().then(function () {
         if (gerekli && !veri[gerekli].some(function (x) { return x.active; })) {
           return durum('Henüz birim tanımı yok', 'Organizasyon şeması, birimler tanımlandıktan sonra burada görünür.', [['Organizasyon Tanımları', '/insan-kaynaklari/organizasyon-tanimlari'], ['Çalışma Sayfam', '/panel']]);

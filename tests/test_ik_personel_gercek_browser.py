@@ -127,7 +127,8 @@ def bos_ve_ilk_kisi(t):
         p.get_by_role('tab', name=s, exact=True).click()
         assert KAPALI in p.inner_text('[role=tabpanel]')
     cek(p, '06-secili-kisi')
-    assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled() and p.get_by_role('button', name='Çalışan Karnesi').is_disabled()
+    assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled()
+    assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
     depo_bos(p)
 
 
@@ -367,6 +368,8 @@ def liste_guvenlik_mobil(t):
     assert p.evaluate('JSON.stringify(localStorage)') == once and p.evaluate('sessionStorage.length') == 0 and p.evaluate('window.__xss') is None
     # Henüz örnek olan ekranlara giden adreslerde kişi bilgisi taşınmaz.
     for h in p.eval_on_selector_all('a[href]', 'l=>l.map(x=>x.href)'):
+        if h == fx.BASE + '/insan-kaynaklari/CalisanKarnesi.dc.html#kisi=kisi-4':  # gerçek kayda bağlı ekran
+            continue
         assert 'kisi-' not in h and '#ib=' not in h, h
     # Tek başına personel kartı
     p = t.ac(a, KART)
@@ -392,11 +395,109 @@ def liste_guvenlik_mobil(t):
         cek(p, ad)
 
 
+def eski_ekrandan_tasinan(t):
+    """Eski /personel ekranında denetlenen davranışlar: kullanıcı seçimi, sicil önerisi ve uyarısı, eksik bilgi süzgeci, elle araç yetkisi, pasif unvan."""
+    a = pf.PersonelApi(gf.KISILER)
+    a.kisi('kisi-5')['registry_no'] = None
+    a.b('IKM')['hazard'] = 'az_tehlikeli'
+    a.unvan('Temsilci')['vehicle_use'] = True
+    p = t.ac(a, LISTE)
+    p.wait_for_selector('.row.plg')
+    p.get_by_role('button', name=re.compile('^Eksik bilgi')).click()
+    p.get_by_role('option', name=re.compile('Sicil numarası yok')).click()
+    assert p.locator('.row.plg').count() == 1 and 'Mei Kimura' in p.locator('.row.plg').inner_text() and 'Sicil girilmemiş' in p.locator('.row.plg').inner_text()
+    p.get_by_role('button', name=re.compile('^Eksik bilgi')).click()
+    p.get_by_role('option', name=re.compile('Tehlike sınıfı atanmadı')).click()
+    assert p.locator('.row.plg').count() == 5  # birimi tehlike sınıfı taşıyan iki kişi dışında
+    cek(p, '18-eksik-bilgi')
+    p.get_by_role('button', name='Temizle').click()
+    # Kullanıcı seçimi: ad ve soyad dolar, kartı olan seçilemez.
+    p.get_by_role('button', name='Yeni personel').first.click()
+    p.wait_for_selector('#np-sub option[value="yeni-1"]', state='attached')
+    assert p.locator('#np-sub option[value="kisi-0"]').is_disabled() and '@' not in p.locator('#np-sub').inner_text()
+    doldur(p, sub='yeni-1')
+    assert (p.input_value('#np-ad'), p.input_value('#np-soyad')) == ('Hana', 'Sato')
+    # Sicil önerisi birime göre değişir; öneri yoksa neden yazar; elle yazılan ezilmez.
+    adim(p, 3)
+    oneri = lambda kod: '/admin/registry-no/suggest?unit_id=' + a.b(kod)['id']  # noqa: E731
+    a.zorla[oneri('BTM')] = (503, 'yok')
+    doldur(p, unit=a.b('IKM')['id'])
+    p.wait_for_selector('text=Bu birim için önerilen: P')
+    assert re.fullmatch(r'P\w{7}', p.input_value('#np-sicil'))
+    assert 'Birimden: Az tehlikeli' in p.inner_text('[role=dialog]')
+    doldur(p, unit=a.b('BTM')['id'])
+    p.wait_for_selector('text=Sicil numarası önerisi alınamadı; elle girin.')
+    assert p.input_value('#np-sicil') == '' and 'Birimde tehlike sınıfı atanmadı' in p.inner_text('[role=dialog]') and 'Unvana göre: Hayır' in p.inner_text('[role=dialog]')
+    doldur(p, unv__0__id=a.unvan('Temsilci')['id'])
+    assert 'Unvana göre: Evet' in p.inner_text('[role=dialog]')
+    # Yer kodu olmayan birimde sunucunun uyarısı aynen görünür.
+    eski = a.oku
+    a.oku = lambda yol: {'suggestion': None, 'warning': 'Yer kodu yok; elle girin.'} if '/suggest?' in yol else eski(yol)
+    doldur(p, unit=a.b('IDM')['id'])
+    p.wait_for_selector('text=Yer kodu yok; elle girin.')
+    a.oku = eski
+    doldur(p, sicil='P0034555')
+    doldur(p, unit=a.b('IKM')['id'])
+    p.wait_for_timeout(300)
+    assert p.input_value('#np-sicil') == 'P0034555' and not a.yazmalar
+    p.get_by_role('button', name='Vazgeç').click()
+    # Araç yetkisi: gerekçesiz elle değişiklik gönderilmez; kartta gerekçesiyle görünür; hesaba geri alınabilir.
+    p = t.ac(a, LISTE + '#duzenle=kisi-3&adim=6')
+    p.wait_for_selector('#np-elD')
+    assert not p.locator('#np-elN').count()
+    p.get_by_role('button', name=re.compile('Ehliyet sınıfı ekle')).click()
+    kaydet(p)
+    p.wait_for_selector('text=Sınıf seçin.')  # eksik ehliyet satırı gönderilmez
+    p.get_by_role('button', name=re.compile('^1\\. .*: Sil')).click()
+    doldur(p, elD='aktif')
+    kaydet(p)
+    p.wait_for_selector('text=Elle değişiklik için gerekçe yazın.')
+    assert not a.yazmalar
+    doldur(p, elN='Geçici görevlendirme')
+    cek(p, '19-elle-arac-yetkisi')
+    kaydet(p)
+    p.wait_for_selector('text=Yui Nakamura kaydı güncellendi.')
+    assert yollar(a) == ['PUT /admin/hr/people/kisi-3/vehicle'] and a.yazmalar[0][2] == {'version': None, 'license': None, 'src': [], 'psycho': None, 'required': {'license': True, 'src': True, 'psycho': True},
+                                                                                        'manual': {'status': 'aktif', 'reason': 'Geçici görevlendirme'}}, a.yazmalar
+    p.locator('.pkart').get_by_role('button', name='Ehliyet, SRC ve saha').click()
+    assert 'Elle değiştirildi: Geçici görevlendirme' in p.inner_text('.pkart')
+    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.wait_for_selector('#np-elN')
+    assert (p.input_value('#np-elD'), p.input_value('#np-elN')) == ('aktif', 'Geçici görevlendirme')
+    doldur(p, elD='')
+    a.yazmalar.clear()
+    kaydet(p)
+    p.wait_for_selector('text=Yui Nakamura kaydı güncellendi.')
+    assert a.yazmalar[0][2]['manual'] is None and a.yazmalar[0][2]['version'] == 1
+    # Sicili olmayan eski kart görüntülenir; kaydetmek için sicil zorunludur.
+    p = t.ac(a, LISTE + '#duzenle=kisi-5&adim=2')
+    p.wait_for_selector('#np-sicil')
+    a.yazmalar.clear()
+    assert p.input_value('#np-sicil') == ''
+    doldur(p, tehlike='tehlikeli')
+    kaydet(p)
+    p.wait_for_selector('text=Sicil numarası P ve 7 rakamdan oluşur')
+    assert not a.yazmalar
+    doldur(p, sicil='P0006001')
+    kaydet(p)
+    p.wait_for_selector('text=Mei Kimura kaydı güncellendi.')
+    assert (a.yazmalar[0][2]['registryNo'], a.yazmalar[0][2]['hazardClass']) == ('P0006001', 'tehlikeli')
+    # Form açılmadan önce pasife alınmış unvan harekette korunur.
+    a.unvan('Satın Alma Uzmanı')['active'] = False
+    p = t.ac(a, LISTE + '#duzenle=kisi-3&adim=2')
+    p.wait_for_selector('#np-unit')
+    a.yazmalar.clear()
+    doldur(p, unit=a.b('BTM')['id'], hTur='nakil', hNed='Görev değişikliği')
+    kaydet(p)
+    p.wait_for_selector('text=Yui Nakamura kaydı güncellendi.')
+    assert set(a.yazmalar[0][2]['titleIds']) == {a.unvan(x)['id'] for x in ('Satın Alma Uzmanı', 'Kalite Yönetim Sistemi Uzmanı')}
+
+
 def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        for f in (bos_ve_ilk_kisi, kismi_hata, dizin_hatasi, duzenleme, pasif_deneyim_amir, yetki, kapali_alanlar, liste_guvenlik_mobil):
+        for f in (bos_ve_ilk_kisi, kismi_hata, dizin_hatasi, duzenleme, pasif_deneyim_amir, yetki, kapali_alanlar, liste_guvenlik_mobil, eski_ekrandan_tasinan):
             f(t)
             for c in b.contexts:
                 c.close()

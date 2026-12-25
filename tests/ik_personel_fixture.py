@@ -50,11 +50,14 @@ class PersonelApi(gf.Api):
         if yol == '/admin/hr/people':
             j = super().oku(yol)
             for x in j['items']:
-                p, d = self.kisi(x['subject']), self.kisi(x['subject'])['detay'] or {}
-                x.update(start_date=p['start'], version=p['version'], hazard_class=p['hazard'], vehicle_use=p['vehicle'], unit_hazard_class=None, gender=d.get('gender'),
+                p = self.kisi(x['subject'])
+                d, u = p['detay'] or {}, self.b(p['birim'])
+                x.update(start_date=p['start'], version=p['version'], hazard_class=p['hazard'], vehicle_use=p['vehicle'], unit_hazard_class=u and u['hazard'], gender=d.get('gender'),
                          probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=p['foto'], manager=self.amir(p))
             return j
         if yol.startswith('/admin/people/') and yol.endswith('/family'):
+            if not self.kisi(b[3]):
+                return (404, {'error': 'Personel kartı bulunamadı'})
             return {'items': [dict(v, id=k, source='hr') for k, v in self.kisi(b[3])['aile'].items()]}
         if yol.startswith('/admin/hr/people/'):
             p = self.kisi(b[4])
@@ -74,7 +77,7 @@ class PersonelApi(gf.Api):
 
     def yaz(self, yontem, yol, d):
         b = yol.split('/')
-        if b[2] not in ('people', 'hr'):
+        if b[1] == 'me' or b[2] not in ('people', 'hr'):
             return super().yaz(yontem, yol, d)
         sub, st = b[3] if b[2] == 'people' else b[4], gf.DogrulayanStore()
         if sub == self.kendi:

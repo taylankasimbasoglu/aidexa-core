@@ -16,8 +16,10 @@ from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
 from aidexa_people.document_requests import FROM, TO, DocumentRequests
 from aidexa_people.domain import Conflict, today
+from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
+from aidexa_people import tasks
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -66,6 +68,8 @@ class Api:
     def __init__(self, kisiler=(), bos=False):
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
+        self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
+        self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
@@ -120,6 +124,52 @@ class Api:
         self.talepler.append(r)
         return r
 
+    def gorev(self, yapan, veren, baslik, gun=None, oncelik='normal', durum='new', **ek):
+        g = dict(id=kimlik('gorev', str(len(self.gorevler))), assignee=yapan, creator=veren, title=baslik, description='', due=None if gun is None else today() + timedelta(days=gun),
+                 priority=oncelik, status=durum, note='', version=1, created_at='2026-12-01T09:00:00+03:00')
+        g.update(ek)
+        self.gorevler.append(g)
+        return g
+
+    def me(self, yol):
+        """Herkese açık /me uçları; yönetici yetkisi aranmaz."""
+        p = next((x for x in self.kisiler if x['subject'] == self.ben), None)
+        if yol == '/context':
+            return {'subject': self.ben, 'csrf': CSRF}
+        if yol == '/me':
+            if not p:
+                return {'status': 'unlinked', 'profile': None, 'family': [], 'leave': None, 'tenure': None, 'prefs': {}, 'revision': None, 'orgRevision': 1}
+            b = self.b(p['birim'])
+            return {'status': 'linked', 'profile': dict(photo=None, first=p['first_name'], last=p['last_name'], title=', '.join(p['unvan']), unit=b['name'] if b else '', start=None, type='staff'),
+                    'family': [], 'leave': None, 'tenure': None, 'prefs': {}, 'revision': 1, 'orgRevision': 1}
+        if not p:
+            return 404, {'error': 'Personel kaydı bulunamadı'}
+        ad = {x['subject']: x['first_name'] + ' ' + x['last_name'] for x in self.kisiler}
+        if yol == '/me/task-people':
+            return {'items': [dict(key=tasks.key(x['subject']), name=ad[x['subject']], unit=(self.b(x['birim']) or {'name': ''})['name']) for x in self.kisiler if x['active'] and x is not p]}
+        out = lambda g, kim: dict({k: g[k] for k in ('id', 'title', 'description', 'due', 'priority', 'status', 'note', 'version')}, daysLeft=(g['due'] - today()).days if g['due'] else None,  # noqa: E731
+                                  created=g['created_at'], own=g['creator'] == g['assignee'], person=ad.get(g[kim], ''))
+        acik = [g for g in self.gorevler if g['status'] != 'cancelled']
+        return {'mine': [out(g, 'creator') for g in acik if g['assignee'] == self.ben], 'given': [out(g, 'assignee') for g in acik if g['creator'] == self.ben != g['assignee']]}
+
+    def gorev_yaz(self, yontem, ident, d):
+        t = tasks.Tasks(DogrulayanStore())
+        if yontem == 'PUT':
+            dogrula(t.create, self.ben, ident, d)
+            to, title, description, due, priority = tasks.new_values(d)
+            yapan = self.ben if to is None else next(x['subject'] for x in self.kisiler if tasks.key(x['subject']) == to)
+            self.gorev(yapan, self.ben, title, oncelik=priority, id=ident, description=description, due=due)
+            return 200, {'id': ident, 'version': 1}
+        dogrula(t.act, self.ben, ident, d)
+        kim, izinli, yeni = tasks.ACTIONS[d['action']]
+        g = next((x for x in self.gorevler if x['id'] == ident and x[kim] == self.ben), None)
+        if not g:
+            return 404, {'error': 'Görev bulunamadı'}
+        if g['version'] != d['version'] or g['status'] not in izinli:
+            return 409, {'error': 'Görev güncellendi. Liste yenilendi, tekrar deneyin.'}
+        g.update(status=yeni, note=tasks.text(d['note'], 500) if d['note'] else '', version=g['version'] + 1)
+        return 200, {'id': ident, 'status': yeni, 'version': g['version']}
+
     def aile(self, kisi, action='add', eski=None, **ek):
         """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, tür, gün, ay)."""
         i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 4
@@ -137,7 +187,51 @@ class Api:
         self.belge_talep.append(r)
         return r
 
+    def yetki(self, kod, ad, scope='kurum', **ek):
+        r = dict({k: True for k in FLAGS.values()}, code=kod, name=ad, description='', scope=scope, health=kod in ('ik', 'isg'), core=False, version=1)
+        r.update(ek)
+        self.yetkiler.append(r)
+        return r
+
+    def yetki_yaz(self, yontem, tur, ident, d):
+        D = Duties(DogrulayanStore())
+        if tur == 'duties':
+            dogrula(D.put, 'yonetici', ident, d)
+            o = next((x for x in self.yetkiler if x['code'] == ident), None)
+            if (o['version'] if o else None) != d['version']:
+                return 409, {'error': 'Yetki tanımı değişti'}
+            if o and o['core'] and not d['active']:
+                raise Invalid('Çekirdek yetki pasife alınamaz')
+            if o and any(a['duty_code'] == ident and not a['ended_at'] for a in self.atamalar) and (o['scope'] != d['scope'] or not d['active']):
+                return 409, {'error': 'Atanmış yetkinin kapsamı değişmez ve pasife alınmaz; önce atamaları bitirin'}
+            o = o or self.yetki(ident, d['name'], version=0)
+            o.update({v: d[k] for k, v in FLAGS.items()}, name=d['name'], description=d['description'], scope=d['scope'], version=o['version'] + 1)
+            return 200, {'code': ident}
+        if yontem == 'PATCH':
+            dogrula(D.end, 'yonetici', ident, d)
+            o = next(a for a in self.atamalar if a['id'] == ident)
+            if o['ended_at'] or o['version'] != d['version']:
+                return 409, {'error': 'Atama değişti'}
+            o.update(ended_at='2026-12-20T09:00:00+03:00', version=o['version'] + 1)
+            return 200, {'ended': True}
+        dogrula(D.assign, 'yonetici', ident, d)
+        y = next(x for x in self.yetkiler if x['code'] == d['dutyCode'])
+        if (y['scope'] == 'birim') != (d['unitId'] is not None):
+            raise Invalid('Bu yetki için birim seçin')
+        self.atamalar.append(dict(id=ident, subject=d['subject'], duty_code=d['dutyCode'], unit_id=d['unitId'], starts=d['starts'], ends=d['ends'], reason=d['reason'], ended_at=None, version=1))
+        return 200, {'id': ident}
+
+    def yetki_liste(self):
+        t, kisi = today().isoformat(), {p['subject']: p for p in self.kisiler}
+        sat = [dict(a, first_name=kisi[a['subject']]['first_name'], last_name=kisi[a['subject']]['last_name'], title=', '.join(kisi[a['subject']]['unvan']), unit=a['unit_id'] and self.bid(a['unit_id'])['name'],
+                    status='bitti' if a['ended_at'] or (a['ends'] and a['ends'] < t) else 'planli' if a['starts'] > t else 'etkin') for a in self.atamalar]
+        return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
+
     def oku(self, yol):
+        if yol == '/admin/duties':
+            return self.yetki_liste()
+        if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
+            return self.me(yol)
         if yol == '/admin/family-requests':
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
         if yol == '/admin/document-requests':
@@ -206,6 +300,10 @@ class Api:
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
+        if bol[1:3] == ['me', 'tasks']:
+            return self.gorev_yaz(yontem, ident, d)
+        if bol[2] in ('duties', 'duty-assignments'):
+            return self.yetki_yaz(yontem, bol[2], ident, d)
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
@@ -317,7 +415,8 @@ class Api:
                 self.sayac += 1
                 j = self.oku(yol)
                 assert j is not None, yol
-                return route.fulfill(status=200, content_type='application/json', body=json.dumps(j, default=str))
+                kod, j = j if isinstance(j, tuple) else (200, j)
+                return route.fulfill(status=kod, content_type='application/json', body=json.dumps(j, default=str))
             assert r.headers.get('x-csrf-token') == CSRF and r.headers['content-type'] == 'application/json'
             d = json.loads(r.post_data)
             self.yazmalar.append((r.method, yol, d))

@@ -483,7 +483,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from pathlib import Path
     def admin_ui(asset='management.html'):
         actor(True,page=asset.endswith('.html'))
-        if asset not in ('management.html','management.js','management.css','personel.html','personel.js','personel.css','resources-home.html','aidx-icons.js','design-catalog.html','design-catalog.js','design-catalog.css','module-template.html','module-template.js','module-template.css','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
+        if asset not in ('management.html','management.js','management.css','resources-home.html','aidx-icons.js','design-catalog.html','design-catalog.js','design-catalog.css','module-template.html','module-template.js','module-template.css','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
@@ -514,8 +514,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return response
     app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)
     # A-69: kisa Turkce sayfa adresleri (portal/page_paths.py). Eski '-ui' adresleri 301 ile yenisine gider.
-    try: from page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved
-    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved  # depo kokunden calistirma (testler)
+    from flask import redirect
+    try: from page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved
+    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved  # depo kokunden calistirma (testler)
     def page_view(render):
         from functools import wraps
         from werkzeug.exceptions import HTTPException
@@ -528,8 +529,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    # /personel?ekran=izin: izin bakiyesi, izin talebi ve aile kayitlari Paket 2'ye kadar eski formda; ayni yol oldugu icin giris ve MFA yonlendirmesi aynen calisir.
-    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/ui':'personel.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
+    # EXA-121: eski /personel ekrani silindi. Yer imleri icin adres kalir: once ayni giris, yetki ve MFA kapisi calisir, sonra yeni ekrana gider.
+    def old_personnel(asset):
+        actor(True,page=True)
+        response=redirect('/insan-kaynaklari/'+('izin-takvimi' if request.args.get('ekran')=='izin' else 'personel-listesi'),301)
+        response.headers['Cache-Control']='no-store'  # tarayici kalici saklamaz; yonlendirme sonradan degisebilir
+        return response
+    files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
     # EXA-121: Insan Kaynaklari modulu aciksa bu sayfa 'Bilgi ve Haber Tanimlari' adini tasir.
     if ik_acik:files['/admin/resources-home-ui']='bilgi-haber-home.html'
     for pages,view in ((SELF_PAGES,self_ui),(ADMIN_PAGES,admin_ui)):
@@ -538,8 +544,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
             if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
+            if new==ADMIN_HOME: render=old_personnel
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
-            app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render('management.html' if new=='/personel' and request.args.get('ekran')=='izin' else html)))
+            app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))
     app.add_url_rule(CARD,'people_page_card',home_ui)
     # Tema paneli eski adresi (/panel/people-v1/ui/theme-admin.html) kisa adrese yonlenir; statik kural <asset> kuralindan once eslesir.

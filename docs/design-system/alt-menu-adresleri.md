@@ -9,7 +9,7 @@ Uygulamayla aynı adlı üç alt menü kurala göre olduğu gibi bırakıldı: `
 
 Tek uygulamalı ana modül (EXA-118, 23.12.2026: İSG, Belge Koçan, Arşiv; `"single": true`) ayrı özet adresi almaz; modül uygulamanın mevcut adresinden açılır.
 
-Kapsam dışı: `/personel` ve `/personel/egitim` ekranlarının iç sekmeleri `#sN` kullanmaz; kullanıcı kararı bekliyor.
+Kapsam dışı: `/personel/egitim` ekranının iç sekmeleri `#sN` kullanmaz; kullanıcı kararı bekliyor.
 
 Yeni alt menü eklenince: `path` alanı, bu tablo ve `deploy/nginx/aidexa-portal-alt-menu.conf` birlikte güncellenir (`tests/test_short_paths.py` denetler).
 

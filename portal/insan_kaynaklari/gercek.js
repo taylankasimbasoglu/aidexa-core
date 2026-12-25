@@ -19,6 +19,7 @@
     oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
+    performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
@@ -28,6 +29,7 @@
   var KAYITSIZ = 'Henüz sunucuya kaydedilmiyor';
   var veri = {}, alindi = null;
 
+  function defterMi(j) { return Array.isArray(j.items) && Array.isArray(j.log) && typeof j.today === 'string' ? j : null; }
   function liste(j) { return Array.isArray(j.items) ? j.items : null; }
   function hata(durum, metin) { var e = new Error(metin); e.durum = durum; return e; }
   function varsayilan(durum) {
@@ -397,9 +399,91 @@
   /* Çalışan: aktif ve ayrılış tarihi geçmemiş (sunucudaki tanımla aynı) */
   function calisan(p) { return p.active && !(p.leave_date && p.leave_date < veri.izinozet.today); }
 
+  /* ---------- Lokasyonlar ve personel kadrosu (EXA-121; Performans, Zimmet Paneli) ----------
+     Lokasyon: Genel Merkez, Ankara Şube ve temsilcilikler. Kişinin lokasyonu, biriminin en yakın üst lokasyonudur. */
+  function yerler() {
+    var T = tanim(), U = {}, sehir = {}, l = [], kod = {};
+    T.units.forEach(function (u) { U[u.k] = u; });
+    T.locs.forEach(function (c) { sehir[c.id] = c.ad; });
+    function ekle(u, ad) { var y = { id: u.id, ad: ad, kisa: ad.split(' (')[0], aktif: u.aktif }; l.push(y); kod[u.k] = y; }
+    if (U[MAKAM.gm]) ekle(U[MAKAM.gm], GM);
+    if (U[MAKAM.sm]) ekle(U[MAKAM.sm], U[MAKAM.sm].ad);
+    sirala(T.units.filter(function (u) { return u.ust === 'STB'; }), function (u) { return u.ad; }).forEach(function (u) {
+      var k = u.ad.replace(/ Temsilciliği$/, ''), s = sehir[u.lok]; ekle(u, s ? k + ' (' + s + ')' : k);
+    });
+    return { liste: l, birimden: function (k) { var n = 0, u = U[k]; while (u && n++ < 50) { if (kod[u.k]) return kod[u.k]; u = U[u.ust]; } return kod[MAKAM.gm] || null; } };
+  }
+  /* Bütün personel (ayrılanlar aktif=false). ad: aynı adı taşıyanlarda sicil no eklenir; birimAd: aynı adlı birimlerde lokasyon eklenir. */
+  function kadro() {
+    var T = tanim(), Y = yerler(), U = {}, kod = {}, say = {}, kac = {};
+    function lojistik(k) { var n = 0, u = kod[k]; while (u && n++ < 50) { if (/lojistik|dağıtım/i.test(u.ad)) return true; u = kod[u.ust]; } return false; }
+    veri.kisi.forEach(function (p) { var a = adi(p); kac[a] = (kac[a] || 0) + 1; });
+    T.units.forEach(function (u) { U[u.id] = u; kod[u.k] = u; say[u.ad] = (say[u.ad] || 0) + 1; });
+    return sirala(veri.kisi.map(function (p) {
+      var a = adi(p), u = U[p.unit_id], y = u ? Y.birimden(u.k) : null;
+      return { sub: p.subject, ad: kac[a] > 1 ? a + ' (' + (p.registry_no || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
+        birimAd: u ? (say[u.ad] > 1 && y ? u.ad + ' (' + y.kisa + ')' : u.ad) : 'Birimi yok', yer: y ? y.ad : '—', yerId: y ? y.id : '', bas: !!u && u.yon === p.subject, amir: p.manager || '', loj: !!u && lojistik(u.k), arac: p.vehicle_use == null ? (p.titles || []).some(function (t) { return t.vehicle_use; }) : !!p.vehicle_use };
+    }), function (k) { return k.ad; });
+  }
+
+  /* İSG hedef kitlesi (k: kadro satırı). Sunucuda "elle taşıma yapan" işareti yoktur; Lojistik ve Dağıtım birimleri sayılır. */
+  function hedefKitle(kod, k) { return k.aktif && (kod === 'all' || (kod === 'arac' ? k.arac : (kod === 'loj' || kod === 'tasima') && k.loj)); }
+
+  /* ---------- Kayıt defteri (EXA-121; hr_records.py) ----------
+     Ekranın durumu ile sunucu kaydı arasındaki tek köprü. Ekran, değişikliği setState ile bildirir; kalıcı alan değişmişse
+     fark tek istekte sunucuya yazılır ve ekran ancak sunucu yanıtından sonra güncellenir. Hata olursa pencere açık kalır.
+     o.kaynak: KAYNAK adı · o.gunluk: işlem kaydının durum anahtarı · o.gunlukOku(satır) · o.gunlukYaz(satır) -> [konu, özet]
+     o.hata(mesaj): ekranın kendi hata yeri · o.once(): kişi ve birim listelerini tazeler
+     o.harita[anahtar] = { tur, sec(kayıt)?, al(kayıtlar) -> durum, ver(durum) -> [{ u, sub, data }], sirali? } */
+  function sabit(v) {
+    return JSON.stringify(v, function (k, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (a, b) { a[b] = x[b]; return a; }, {}) : x; });
+  }
+  function defter(T, o) {
+    var kilit = false, sozler = [];
+    function kayit(k) { var h = o.harita[k]; return veri[o.kaynak].items.filter(function (r) { return r.kind === h.tur && (!h.sec || h.sec(r)); }); }
+    function oku() {
+      var s = {}; if (o.once) o.once();
+      Object.keys(o.harita).forEach(function (k) { s[k] = o.harita[k].al(kayit(k)); });
+      s[o.gunluk] = veri[o.kaynak].log.map(o.gunlukOku); return s;
+    }
+    function fark(k, v) {
+      var h = o.harita[k], eski = kayit(k), var_ = {}, son = -1, l = [];
+      eski.forEach(function (r) { var_[r.id] = r; son = Math.max(son, r.sort); });
+      var yeni = h.ver(v), sira = h.sirali && eski.map(function (r) { return r.id; }).join() !== yeni.filter(function (x) { return var_[x.u]; }).map(function (x) { return x.u; }).join();
+      yeni.forEach(function (x, i) {
+        var r = var_[x.u], sub = x.sub || null, sort = sira ? i : r ? r.sort : ++son; delete var_[x.u];
+        if (!r || r.sort !== sort || r.subject !== sub || sabit(r.data) !== sabit(x.data)) l.push({ kind: h.tur, id: x.u, version: r ? r.version : null, subject: sub, sort: sort, data: x.data });
+      });
+      Object.keys(var_).forEach(function (id) { var r = var_[id]; l.push({ kind: r.kind, id: id, version: r.version, subject: r.subject, sort: r.sort, data: null }); });
+      return l;
+    }
+    return { oku: oku, mesgul: function () { return kilit; },
+      sonra: function (f) { if (kilit) sozler.push(f); else f(); },
+      yaz: function (p, cb, temel) {
+        if (typeof p === 'function') p = p(T.state);
+        if (!p) return;
+        var ek = {}, l = [], dokunan = false, g = p[o.gunluk], ozet = ['', ''];
+        Object.keys(p).forEach(function (k) { if (o.harita[k]) { if (p[k] !== T.state[k]) { dokunan = true; l = l.concat(fark(k, p[k])); } } else if (k !== o.gunluk) ek[k] = p[k]; });
+        if (!dokunan || !l.length) { temel(ek, cb); return; }
+        if (kilit) return;
+        if (g && g !== T.state[o.gunluk] && g[0]) ozet = o.gunlukYaz(g[0]);
+        kilit = true;
+        yaz('PUT', '/admin/hr/records/' + o.kaynak, { changes: l, topic: ozet[0], summary: String(ozet[1]).slice(0, 300) }).then(function (j) {
+          kilit = false; var s = sozler; sozler = [];
+          temel(j._eski ? ek : Object.assign({}, ek, oku()), cb);
+          s.forEach(function (f) { f(); });
+          if (j._eski) o.hata('Kayıt sunucuya yazıldı ama ekran yenilenemedi. Yeni işlem yapmadan önce sayfayı yenileyin.');
+        }, function (e) {
+          kilit = false; sozler = [];
+          if (e.durum === 409) temel(oku());
+          o.hata(e.message);
+        });
+      } };
+  }
+
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
-    neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
+    neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };

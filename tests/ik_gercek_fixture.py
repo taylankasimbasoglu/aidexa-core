@@ -19,7 +19,7 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import tasks
+from aidexa_people import hr_records, tasks
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -70,6 +70,11 @@ class Api:
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
+        # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
+        self.defter = {a: {} for a in hr_records.ALANLAR}
+        self.gunluk = {a: [] for a in hr_records.ALANLAR}
+        for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
+            self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
@@ -98,6 +103,28 @@ class Api:
             b = self.b(birim)
             if b and unvan and unvan[0] == b['mt']:
                 b['yon'] = s
+
+    def kayit(self, alan, tur, data, kisi=None, sort=0, ad=None):
+        i = kimlik(tur, ad or str(len(self.defter[alan])))
+        self.defter[alan][i] = dict(id=i, kind=tur, subject=kisi, sort=sort, data=data, version=1, created_at='2026-12-01T09:00:00+03:00', updated_at='2026-12-01T09:00:00+03:00')
+        return i
+
+    def kayit_yaz(self, alan, d):
+        dogrula(hr_records.HrRecords(DogrulayanStore()).save, 'kisi-0', alan, d)
+        konu, ozet, istek = hr_records.coz(alan, json.loads(json.dumps(d)))
+        eski = json.loads(json.dumps(self.defter[alan]))
+        try:
+            degisen = hr_records.uygula(alan, eski, istek, 'kisi-0')
+        except Conflict as e:
+            return 409, {'error': str(e)}
+        for tur, ident, e, y in degisen:
+            if y is None:
+                del self.defter[alan][ident]
+            else:
+                self.defter[alan][ident] = dict(y, version=e['version'] + 1 if e else 1, created_at=e['created_at'] if e else '2026-12-20T09:00:00+03:00', updated_at='2026-12-20T09:00:00+03:00')
+        if ozet:
+            self.gunluk[alan].insert(0, dict(topic=konu, summary=ozet, actor='kisi-0', created_at='2026-12-20T09:00:00+03:00'))
+        return 200, {'saved': len(degisen)}
 
     def b(self, kod):
         return next((x for x in self.birimler if x['code'] == kod), None)
@@ -230,6 +257,9 @@ class Api:
     def oku(self, yol):
         if yol == '/admin/duties':
             return self.yetki_liste()
+        if yol.startswith('/admin/hr/records/'):
+            a = yol.split('/')[-1]
+            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.gunluk[a], 'today': today()}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
         if yol == '/admin/family-requests':
@@ -300,6 +330,8 @@ class Api:
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
+        if bol[2:4] == ['hr', 'records']:
+            return self.kayit_yaz(bol[4], d)
         if bol[1:3] == ['me', 'tasks']:
             return self.gorev_yaz(yontem, ident, d)
         if bol[2] in ('duties', 'duty-assignments'):

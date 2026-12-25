@@ -23,6 +23,9 @@ IZINLI = frozenset({
     ('PUT', '/admin/hr/people/<sub>/experience/<ident>'), ('DELETE', '/admin/hr/people/<sub>/experience/<ident>'),
     ('PUT', '/admin/hr/people/<sub>/manager'),
     ('GET', '/admin/hr/people/<sub>/vehicle'), ('PUT', '/admin/hr/people/<sub>/vehicle'),
+    # Performans ve Zimmet Paneli kayıtları (kendi kaydı hr_records.save içinde denetlenir)
+    ('GET', '/admin/hr/records/performans'), ('PUT', '/admin/hr/records/performans'),
+    ('GET', '/admin/hr/records/zimmet'), ('PUT', '/admin/hr/records/zimmet'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
     ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler

@@ -117,21 +117,14 @@ class Endpoints(unittest.TestCase):
         with mock.patch('aidexa_people.personnel.Personnel.put_detail') as f:
             self.assertIn(c.put(A + '/hr/people/u1/detail', json=big, headers=H).status_code, (400, 413)); f.assert_not_called()
 
-    def test_old_personnel_address_goes_to_new_screens(self):
-        # EXA-121: eski ekran silindi; yer imi önce aynı kapıdan geçer, sonra yeni ekrana gider.
+    def test_old_personnel_address_is_gone(self):
+        # EXA-121 (kullanıcı kararı 25.12.2026): eski ekran da adresi de yok, yönlendirme yapılmaz.
+        for kw in ({}, {'roles': ('portal-access',)}, {'auth_age': 100000}):
+            for path in ('/personel', '/personel?ekran=izin', '/panel/people-v1/admin/ui'):
+                r = make(**kw).get(path); self.assertEqual((r.status_code, r.headers.get('Location')), (404, None), (kw, path))
         c = make()
-        for q, hedef in (('', 'personel-listesi'), ('?ekran=izin', 'izin-takvimi'), ('?ekran=baska', 'personel-listesi'), ('?next=https://evil.test', 'personel-listesi')):
-            r = c.get('/personel' + q); self.assertEqual((r.status_code, r.headers['Location'], r.headers['Cache-Control']), (301, '/insan-kaynaklari/' + hedef, 'no-store'), q)
         for f in ('personel.html', 'personel.js', 'personel.css'): self.assertEqual(c.get('/panel/people-v1/ui/' + f).status_code, 404, f)
         self.assertIn(b'management.js', c.get('/organizasyon-yonetimi').data); self.assertIn(b'management.js', c.get('/panel/people-v1/ui/management.html').data)
-
-    def test_old_personnel_address_uses_page_rules(self):
-        for q in ('', '?ekran=izin'):
-            self.assertEqual(make(roles=('portal-access',)).get('/personel' + q).status_code, 403)
-            self.assertNotIn('insan-kaynaklari', make(auth_age=100000).get('/personel' + q).headers.get('Location', ''))
-            c = make()
-            with c.session_transaction() as s: s.clear()
-            r = c.get('/personel' + q); self.assertEqual((r.status_code, r.headers.get('Location')), (302, '/giris'), q)
 
 
 class Birthdays(unittest.TestCase):

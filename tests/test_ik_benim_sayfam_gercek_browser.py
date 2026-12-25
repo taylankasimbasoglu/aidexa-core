@@ -1,0 +1,472 @@
+"""EXA-121 (53) · Benim Sayfam prototip ekranı kişinin kendi kayıtlarıyla (sentetik sunucu, gerçek CSP).
+
+Okuma, kart tercihleri, aile onayı, destek, geri bildirim, yaşam haberi, duyuru, izin ve belge talebi, Talep menüsü,
+409, eksik bölüm, 401/403/404/503, yanıtı kaybolan yazma, tarayıcı deposu, zararlı metin ve 390 piksel.
+"""
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import ik_benim_fixture as bf  # noqa: E402
+import ik_gercek_fixture as gf  # noqa: E402
+import insan_kaynaklari_fixture as fx  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
+
+SAYFA = '/insan-kaynaklari/benim-sayfam'
+KAPALI = 'Henüz sunucuya kaydedilmiyor'
+SEKMELER = ('ozet', 'profil', 'belge', 'zimmet', 'egitim', 'isg', 'talimat', 'kurum', 'izin')
+GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
+ZEHIR = ESKI + ("for (const k of ['benim-sayfam-v1','izin-talepleri-v1','belge-talepleri-v1','talepler-v1','aile-v1','destek-v1','karsilama-v8','duyurular-v1'])"
+                "{ localStorage.setItem('aidexa-prototip-'+k, JSON.stringify([{id:'x',ad:'Sahte Kayıt',title:'Sahte Kayıt'}])); localStorage.setItem(k, '{\"ad\":\"Sahte Kayıt\"}') }")
+
+
+def cek(p, ad, tam=True):
+    if GORSEL:
+        p.wait_for_timeout(200)
+        p.screenshot(path='%s/%s.png' % (GORSEL, ad), full_page=tam)
+
+
+def ac(t, a, **k):
+    p = t.ac(a, SAYFA, bekle='h1', **k)
+    p.wait_for_selector('h1:has-text("Ren Kobayashi")')
+    return p
+
+
+def bekle(p, kosul):  # sayfanın CSP'si wait_for_function yoklamasına izin vermez
+    for _ in range(60):
+        if p.evaluate('() => ' + kosul):
+            return
+        p.wait_for_timeout(100)
+    raise AssertionError(kosul)
+
+
+def sekme(p, k):
+    p.evaluate("k => { location.hash = k }", k)
+    p.wait_for_timeout(120)
+
+
+def kart(p, ad):
+    return p.locator('section[aria-label="%s"]:visible' % ad)
+
+
+def pencere(p, ad):
+    return p.locator('[role=dialog][aria-label="%s"]' % ad)
+
+
+def son(a):
+    return a.yazmalar[-1]
+
+
+def okuma(t):
+    a = bf.BenimApi()
+    p = ac(t, a, once=ZEHIR)
+    bekle(p, "document.querySelector('#leaveBalance').textContent === '12,5'")
+    m = p.inner_text('main')
+    for x in ('İstanbul, Türkiye', '11,4 °C', 'Manzara 1', 'Yetim buluşması yapıldı', '₺2.500,00', 'Son kaynak kontrolü: 05.12.2026 08:30', 'Teşekkür belgesi', 'Geçmiş olsun', 'Aiko Tanaka',
+              'İyilik paylaştıkça çoğalır.', '3 güncel duyuru', '15 Nisan 2019', 'Kurum aracı belgesi süresi', 'Okunmamış kurum duyurusu', '6,5 gün'):
+        assert x in m, x
+    assert 'Sahte adresli haber' not in m and any(g.startswith('/city-image/istanbul/1') for g in a.gorseller)
+    assert p.locator('[data-card="announcements"]').get_attribute('data-okn') == '2'
+    hepsi = m
+    for k in SEKMELER:
+        sekme(p, k)
+        hepsi += p.inner_text('main')
+        if k in ('belge', 'zimmet', 'isg', 'talimat', 'kurum'):
+            assert KAPALI in p.inner_text('main'), k
+        cek(p, k)
+    for x in tuple(ORNEK) + ('Sahte Kayıt', 'örnek', 'Örnek', 'rototip', 'Sakura', 'undefined', 'NaN', '[object', '{{'):
+        assert x not in hepsi, x
+    for x in ('Yui Nakamura', 'Maaş yazısı · Kurgu Bankası', 'Ekim 2026', 'Etkili İletişim', 'İlk Yardım'):
+        assert x in hepsi, x
+    assert 'SGK hizmet dökümü' not in p.inner_text('main')  # başkasının talebi
+    assert p.evaluate("['aidexa-prototip-benim-sayfam-v1'].every(k => localStorage.getItem(k) !== null)")  # eski kayıt okunmaz, yazılmaz
+    assert not a.yazmalar
+    p = ac(t, bf.BenimApi())
+    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    # klavye ile sekmeler
+    p.locator('#bs-tab-ozet').focus()
+    p.keyboard.press('End')
+    bekle(p, "document.activeElement.id === 'bs-tab-talimat' && location.hash === '#talimat'")
+    p.keyboard.press('ArrowRight')
+    bekle(p, "document.activeElement.id === 'bs-tab-ozet'")
+
+
+def yonetici_ucu_yok(t):
+    a, yollar = bf.BenimApi(), []
+    asil = a.oku
+    a.oku = lambda yol: (yollar.append(yol), asil(yol))[1]
+    ac(t, a).wait_for_timeout(300)
+    assert '/me' in yollar and not [y for y in yollar if y.startswith('/admin')], yollar
+
+
+def bos_kayit(t):
+    a = bf.BenimApi(dolu=False)
+    p = ac(t, a)
+    bekle(p, "document.querySelector('#leaveBalance').textContent === '—'")
+    m = p.inner_text('main')
+    for x in ('Yayımlanmış günlük mesaj bulunmuyor.', 'Güncel hava durumu alınamadı', 'Güncel duyuru yok', 'Yayımlanmış haber yok.', 'Kayıtlı aile bilgisi yok.'):
+        assert x in m, x
+    for k in SEKMELER:
+        sekme(p, k)
+        assert not any(x in p.inner_text('main') for x in ('undefined', 'NaN', 'alınamadı:')), k
+    assert 'İzin talebiniz yok.' in p.inner_text('main') and 'henüz İK tarafından girilmedi' in p.inner_text('main')
+    cek(p, 'bos-izin')
+
+
+def tercihler(t):
+    a = bf.BenimApi()
+    p = ac(t, a)
+    p.click('button:has-text("Kartlarımı seç")')
+    p.locator('#drawer [data-pref="tenure"]').click()
+    p.wait_for_selector('text=Tercihiniz kaydedildi')
+    assert son(a) == ('PATCH', '/me/settings', {'version': 7, 'settings': {'tenure': False}})
+    assert p.locator('[data-card="tenure"]').first.is_hidden()
+    cek(p, 'tercihler', False)
+    a.zorla[('PATCH', '/me/settings')] = (409, 'Kayıt değişti. Güncel bilgiyi yeniden alın.')
+    p.locator('#drawer [data-pref="leave"]').click()
+    p.wait_for_selector('text=Kayıt değişti. Güncel bilgiyi yeniden alın.')
+    assert p.locator('#drawer [data-pref="leave"]').is_checked() and p.locator('[data-card="leave"]').first.is_visible()
+    a.zorla.clear()
+    p.locator('#close').click()
+    p.locator('.v8 [data-open="city"]:visible').first.click()
+    p.locator('#drawer select[name="city"]').select_option('Ankara')
+    p.locator('#drawer form[data-form="cityPref"] button[type="submit"], #drawer form[data-form="cityPref"] button').last.click()
+    p.wait_for_selector('#cityName:has-text("Ankara")')
+    assert son(a)[2] == {'version': 8, 'settings': {'cityName': 'Ankara', 'cityMode': 'manual'}}
+    cek(p, 'sehir', False)
+    p.locator('#close').click()
+    # aile kayıtlarını gizle / göster
+    sekme(p, 'profil')
+    p.locator('text=Aile kayıtlarım Benim Sayfam').locator('visible=true').first.click()
+    p.wait_for_selector('text=Aile kayıtları Benim Sayfam\'da gizlendi')
+    assert son(a)[2]['settings'] == {'family': False} and 'Hana' not in p.inner_text('main')
+
+
+def aile(t):
+    a = bf.BenimApi()
+    p = ac(t, a)
+    p.locator('.v8 [data-open="family"]:visible').last.click()
+    d = p.locator('#drawer')
+    assert d.locator('[data-family-edit="%s"]' % a.ailem[0]['id']).is_disabled()  # İK kaydı
+    f = d.locator('form[data-form="family"]')
+    f.locator('[name=name]').fill('Mio')
+    f.locator('[name=day]').fill('12')
+    f.locator('[name=month]').fill('8')
+    f.locator('button').last.click()
+    p.wait_for_selector('text=Talebiniz İK onayına gönderildi')
+    y, yol, g = son(a)
+    assert y == 'PUT' and yol.startswith('/me/family/') and g == {'version': 7, 'record': {'name': 'Mio', 'kind': 'child', 'month': 8, 'day': 12}}, g
+    d.locator('text=İK incelemesinde').first.wait_for()
+    assert len(a.ailem) == 2  # onaysız kayda işlenmez
+    cek(p, 'aile', False)
+    d.locator('[data-family-back]').click()
+    p.wait_for_selector('text=Talep geri çekildi')
+    assert son(a)[0] == 'DELETE' and son(a)[1].startswith('/me/family-requests/')
+    p.once('dialog', lambda x: x.accept())
+    d.locator('[data-family-del="%s"]' % a.ailem[1]['id']).click()
+    p.wait_for_selector('text=Silme talebi İK onayına gönderildi')
+    p.locator('#close').click()
+    # Ailem kartından değişiklik talebi
+    sekme(p, 'profil')
+    p.locator('[aria-label="Hana kaydı için değişiklik talebi gönder"]:visible').click()
+    w = p.locator('[role=dialog]:has-text("Aile kaydı için değişiklik talebi")').last
+    w.locator('input').first.fill('İletişim')
+    w.locator('textarea').fill('Telefon numarası değişti')
+    cek(p, 'aile-talep', False)
+    w.locator('button:has-text("Talebi İK")').click()
+    p.wait_for_selector('text=Değişiklik talebi İK')
+    y, yol, g = son(a)
+    assert y == 'PUT' and yol.startswith('/me/support/') and g['category'] == 'hr' and g['title'] == 'Aile bilgisi değişikliği · Çocuk: Hana · İletişim', g
+
+
+def iletisim(t):
+    """Geri bildirim, destek, yaşam haberi, mesaj ve duyuru okundu işareti."""
+    a = bf.BenimApi()
+    p = ac(t, a)
+    d = p.locator('#drawer')
+
+    def form(k, ad):
+        p.locator('.v8 [data-open="%s"]:visible' % k).last.click()
+        return d.locator('form[data-form="%s"]' % ad)
+    f = form('feedback', 'feedback')
+    f.locator('[name=category]').select_option('Memnuniyet')
+    f.locator('[name=title]').fill('Yemekhane')
+    f.locator('[name=body]').fill('Yeni düzen\nçok iyi')
+    f.locator('button').last.click()
+    p.wait_for_selector('text=Geri bildiriminiz İK’ya iletildi')
+    assert son(a) == ('POST', '/me/feedback', {'category': 'other', 'title': 'Memnuniyet · Yemekhane', 'message': 'Yeni düzen çok iyi', 'anonymous': False})
+    assert 'Memnuniyet · Yemekhane' in d.inner_text()
+    p.locator('#close').click()
+    f = form('support', 'support')
+    f.locator('[name=title]').fill('<img src=x onerror=window.__xss=1>')
+    f.locator('[name=body]').fill('Ekran açılmıyor')
+    f.locator('button').last.click()
+    p.wait_for_selector('text=Destek talebiniz gönderildi')
+    assert son(a)[2]['category'] == 'it' and '<img src=x' in d.inner_text() and not p.evaluate('window.__xss')
+    p.locator('#close').click()
+    p.locator('.v8 [data-open="myNews"]:visible').click()
+    f = d.locator('form[data-form="lifeSubmit"]')
+    assert f.locator('[name=event]').is_disabled()
+    f.locator('[name=title]').fill('Yüksek lisans bitti')
+    f.locator('[name=body]').fill('Mezun oldum')
+    f.locator('button').last.click()
+    p.wait_for_selector('text=Paylaşım onayı olmadan bu işlem yapılamaz.')
+    f.locator('[name=approval]').check()
+    f.locator('button').last.click()
+    p.wait_for_selector('text=Haberiniz İK incelemesine alındı')
+    y, yol, g = son(a)
+    assert yol.startswith('/me/life-news/') and g['category'] == 'graduation' and g['consent'] is True and g['audience'] == 'all', g
+    d.locator('[data-news-revoke]').click()
+    p.wait_for_selector('text=Paylaşım geri çekildi')
+    assert son(a)[0] == 'PATCH' and son(a)[2] == {'version': 1, 'action': 'withdraw'}
+    p.locator('#close').click()
+    p.locator('[data-life-view]').first.click()
+    d.locator('[data-life-reply]').click()
+    d.locator('form[data-form="lifeReply"] button').last.click()
+    p.wait_for_selector('text=Mesajınız iletildi')
+    assert son(a)[1].endswith('/react') and son(a)[2] == {'kind': 'support'}
+    p.locator('#close').click()
+    sekme(p, 'kurum')
+    for ad, uc in (('Bahar Dönemi Toplantısı', '/me/calendar-read'), ('Yeni takdir kaydınız var', '/me/social-read')):
+        p.locator('[aria-label="%s okundu işaretle"]' % ad).click()
+        p.locator('[aria-label="%s okundu işaretle"]' % ad).wait_for(state='detached')
+        assert son(a)[:2] == ('POST', uc)
+    assert p.evaluate("document.querySelector('[data-card=\"announcements\"]').dataset.okn === undefined")
+    # etkinlik ekleme formu durur ama kaydetmez
+    n = len(a.yazmalar)
+    p.locator('button:has-text("Etkinlik ekle"):visible').first.click()
+    assert KAPALI in p.locator('[role=dialog]:visible').last.inner_text()
+    cek(p, 'etkinlik', False)
+    assert len(a.yazmalar) == n
+
+
+def pazartesi(n):
+    g = date.today() + timedelta(days=n)
+    return g + timedelta(days=(7 - g.weekday()) % 7)
+
+
+def izin(t):
+    a = bf.BenimApi()
+    p = ac(t, a)
+    p.locator('.v8 [data-open="leave"]:visible').last.click()
+    p.locator('#drawer [data-izintalep]').click()
+    w = p.locator('[role=dialog]:visible:has-text("İzin")').last
+    assert not p.evaluate("document.getElementById('drawer').open")
+    w.locator('button:has-text("Yıllık izin")').first.click()
+    b = pazartesi(200)
+    s = b + timedelta(days=2)
+    w.locator('input[type=date]').nth(0).fill(b.isoformat())
+    w.locator('input[type=date]').nth(1).fill(s.isoformat())
+    w.locator('select').first.select_option(label='Aiko Tanaka · İnsan Kaynakları ve İdari İşler Müdürü')
+    assert w.locator('textarea').is_disabled()
+    cek(p, 'izin-formu', False)
+    gonder = w.locator('button.bp').last
+    gonder.click()
+    p.wait_for_selector('text=İzin talebiniz gönderildi')
+    y, yol, g = son(a)
+    assert y == 'PUT' and yol.startswith('/me/leave-requests/') and g == {'version': 7, 'kind': 'annual', 'start': b.isoformat(), 'end': s.isoformat(), 'days': 3,
+                                                                          'returnDate': (b + timedelta(days=3)).isoformat(), 'deputy': bf.kunye('kisi-0')}, g
+    sekme(p, 'izin')
+    satir = p.locator('button[aria-label^="Yıllık izin, 3 gün"][aria-label*="Bekliyor"]')
+    satir.click()
+    k = p.locator('[role=dialog]:visible').last
+    for x in ('Ren Kobayashi', 'Aiko Tanaka', 'Bekleniyor', KAPALI):
+        assert x in k.inner_text(), x
+    cek(p, 'izin-karti', False)
+    k.locator('button:has-text("geri çek")').first.click()
+    p.locator('[role=alertdialog]:visible button, [role=dialog]:visible button').filter(has_text='geri çek').last.click()
+    p.wait_for_selector('text=Talep geri çekildi.')
+    assert son(a)[0] == 'PATCH' and son(a)[2] == {'version': 1, 'action': 'cancel'}
+    # yetersiz bakiye sunucuya gitmez
+    n = len(a.yazmalar)
+    p.locator('button:has-text("Yeni İzin Talebi")').click()
+    w = p.locator('[role=dialog]:visible').last
+    w.locator('button:has-text("Yıllık izin")').first.click()
+    w.locator('input[type=date]').nth(0).fill(b.isoformat())
+    w.locator('input[type=date]').nth(1).fill((b + timedelta(days=25)).isoformat())
+    w.locator('button.bp').last.click()
+    p.wait_for_selector('text=Yıllık izin bakiyeniz yetersiz')
+    # sabit süreli tür: bitiş kilitlenir
+    w.locator('button:has-text("Evlilik")').first.click()
+    assert w.locator('input[type=date]').nth(1).input_value() == (b + timedelta(days=2)).isoformat() and w.locator('input[type=date]').nth(1).is_disabled()
+    assert len(a.yazmalar) == n
+
+
+def belge(t):
+    a = bf.BenimApi()
+    p = ac(t, a)
+    sekme(p, 'belge')
+    p.locator('button:has-text("Belge talebi"):visible').first.click()
+    w = p.locator('[role=dialog]:visible').last
+    w.locator('button:has-text("Maaş bordrosu")').first.click()
+    w.locator('textarea').fill('Kira sözleşmesi için gerekli')
+    don = w.locator('select').input_value()
+    cek(p, 'belge-formu', False)
+    w.locator('button.bp').last.click()
+    p.wait_for_selector('text=Belge talebiniz kaydedildi')
+    assert son(a)[2] == {'kind': 'payslip', 'period': don, 'institution': None, 'reason': 'Kira sözleşmesi için gerekli'} and don < date.today().isoformat()[:7]
+    p.locator('[aria-label="Belge talebini iptal et"]').first.click()
+    p.locator('button:has-text("Talebi iptal et"):visible').last.click()
+    p.wait_for_selector('text=Belge talebi iptal edildi.')
+    assert son(a)[0] == 'PATCH' and son(a)[2] == {'version': 1}
+
+
+def destek_ve_talep(t):
+    a = bf.BenimApi()
+    p = ac(t, a)
+    sekme(p, 'profil')
+    p.locator('button:has-text("Destek"):visible').first.click()
+    p.locator('main textarea:visible').fill('kısa')
+    p.locator('button:has-text("Gönder"):visible').first.click()
+    p.wait_for_selector('text=en az 10 karakter')
+    p.locator('main textarea:visible').fill('Parolam çalışmıyor, yardım eder misiniz?')
+    p.locator('button:has-text("Gönder"):visible').first.click()
+    p.wait_for_selector('text=Destek talebiniz gönderildi')
+    assert son(a)[2] == {'category': 'it', 'priority': 'normal', 'title': 'Hesap ve erişim · Parolam çalışmıyor, yardım eder misiniz?', 'description': 'Parolam çalışmıyor, yardım eder misiniz?'}
+    p.locator('button:has-text("Destek"):visible').first.click()
+    p.wait_for_selector('text=DT-')
+    cek(p, 'destek', False)
+    # Talep menüsü: zimmet talebi, aynı talep, listede görünme ve iptal
+    sekme(p, 'belge')
+
+    def zimmet():
+        p.locator('.tm .spl button').first.click()
+        w = pencere(p, 'Yeni talep')
+        w.locator('.g select').nth(0).select_option('Yeni zimmet')
+        w.locator('.g select').nth(1).select_option('Monitör')
+        w.locator('.g input[type=date]').fill((date.today() + timedelta(days=30)).isoformat())
+        w.locator('textarea').fill('İkinci ekran gerekiyor')
+        w.locator('button:has-text("Talebi gönder")').click()
+        return w
+    w = zimmet()
+    w.wait_for(state='detached')
+    g = son(a)[2]
+    assert g['category'] == 'administration' and g['title'].startswith('Zimmet talebi · İstenen işlem: Yeni zimmet · Malzeme: Monitör') and g['description'].endswith('Açıklama: İkinci ekran gerekiyor'), g
+    liste = p.locator('section[aria-label="Diğer taleplerim"]')
+    liste.locator('text=İkinci ekran gerekiyor').wait_for()
+    assert '1 bekleyen' in liste.inner_text() and 'Parolam' not in liste.inner_text()
+    n = len(a.yazmalar)
+    w = zimmet()
+    w.locator('text=Aynı talep zaten onay bekliyor.').wait_for()
+    assert len(a.yazmalar) == n
+    cek(p, 'talep-menusu', False)
+    w.locator('button:has-text("Kapat")').click()
+    liste.locator('button').first.click()
+    liste.locator('text=İptal edildi').wait_for()
+    assert son(a)[2] == {'action': 'cancel', 'version': 1, 'message': ''}
+
+
+def kayip_yanit(t):
+    """Yazma işlenir ama yanıt gelmezse: kayıt listede görünüyorsa tamam sayılır, ikinci kayıt açılmaz."""
+    class Kayip(bf.BenimApi):
+        def handler(self, sonraki):
+            asil = super().handler(sonraki)
+
+            def handle(route):
+                r = route.request
+                if r.method == 'PUT' and '/me/' in r.url:
+                    d = json.loads(r.post_data)
+                    self.yazmalar.append((r.method, r.url.split(gf.KOK)[1], d))
+                    self.yaz(r.method, r.url.split(gf.KOK)[1], d)
+                    return route.abort()
+                return asil(route)
+            return handle
+    a = Kayip()
+    p = ac(t, a)
+    n = len(a.belge_talep)
+    p.locator('button[aria-label="Belge talep et"], button:has-text("Belge talep et")').first.click()
+    w = p.locator('[role=dialog]:visible').last
+    w.locator('button:has-text("Çalışma belgesi")').first.click()
+    w.locator('textarea').fill('Vize başvurusu için')
+    w.locator('button.bp').last.click()
+    p.wait_for_selector('text=Belge talebiniz kaydedildi')
+    assert len(a.belge_talep) == n + 1 and len(a.yazmalar) == 1
+    t.hata[:] = [x for x in t.hata if 'ERR_FAILED' not in x]
+
+
+def durumlar(t):
+    for kod, yazi in ((401, 'Oturumunuz sona ermiş'), (403, 'Sayfa açılamadı'), (404, 'Personel kaydınız yok'), (503, 'Kayıtlarınız alınamadı')):
+        a = bf.BenimApi()
+        a.zorla['/me'] = kod
+        p = t.ac(a, SAYFA, bekle='h1')
+        p.wait_for_selector('text=' + yazi)
+        assert not p.locator('.v8:visible').count() and 'Ren Kobayashi' not in p.inner_text('main')
+        if kod == 503:
+            a.zorla.clear()
+            p.click('text=Yeniden dene')
+            p.wait_for_selector('h1:has-text("Ren Kobayashi")')
+    a = bf.BenimApi()
+    a.ben = 'yok'
+    p = t.ac(a, SAYFA, bekle='h1')
+    p.wait_for_selector('text=Personel kaydınız yok')
+    cek(p, 'kayit-yok', False)
+    # tek bölüm alınamazsa "kayıt yok" denmez, kalan sayfa durur
+    a = bf.BenimApi()
+    a.eksik = {'content', 'city', 'social', 'calendar'}
+    for u in ('/me/leave-requests', '/me/document-requests', '/me/development/learning', '/me/vehicle', '/me/team', '/me/support?page=1'):
+        a.zorla[u] = 503
+    p = ac(t, a)
+    p.wait_for_selector('text=Bazı bölümler alınamadı')
+    m = p.inner_text('main')
+    assert 'Duyurular alınamadı' in m and 'Şehir bilgisi alınamadı' in m and 'Kaynak kayıtları alınamadı' in m
+    for k, yok in (('izin', 'İzin talebiniz yok.'), ('belge', 'Belge talebiniz yok.'), ('egitim', 'Henüz tamamlanmış eğitim kaydı yok.'), ('zimmet', 'Araç kullanım yetkiniz yok.'), ('kurum', 'Yaklaşan etkinlik yok.')):
+        sekme(p, k)
+        m = p.inner_text('main')
+        assert yok not in m and 'alınamadı' in m, k
+    cek(p, 'eksik-bolum')
+    # açık sayfada oturum düşerse kişisel bilgi ekrandan silinir; sonra yeniden açılabilir
+    a = bf.BenimApi()
+    p = ac(t, a)
+    a.zorla['/me'] = 401
+    p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    p.wait_for_selector('text=Oturumunuz sona ermiş')
+    # yazarken oturum düşerse form da kapanır
+    b = bf.BenimApi()
+    q = ac(t, b)
+    q.locator('button:has-text("Belge talep et")').first.click()
+    w = q.locator('[role=dialog]:visible').last
+    w.locator('button:has-text("Çalışma belgesi")').first.click()
+    w.locator('textarea').fill('Vize başvurusu için')
+    b.zorla['/me'] = 401
+    b.yaz = lambda *x: (_ for _ in ()).throw(gf.Invalid('Sentetik ret'))
+    w.locator('button.bp').last.click()
+    q.wait_for_selector('text=Oturumunuz sona ermiş')
+    q.wait_for_timeout(300)
+    assert not q.locator('[role=dialog]:visible').count()
+    assert not any(x in p.inner_text('body') for x in ('Ren Kobayashi', 'Hana', 'Aiko Tanaka')) and p.evaluate("document.getElementById('dashHost').childNodes.length") == 0
+
+
+def dar_ekran(t):
+    a = bf.BenimApi()
+    a.sosyal['notifications'][0]['text'] = '<img src=x onerror=window.__xss=1>' + 'uzun' * 20
+    p = ac(t, a, w=390, h=844)
+    for k in SEKMELER:
+        sekme(p, k)
+        g = p.evaluate('document.documentElement.scrollWidth')
+        assert g <= 390, (k, g)
+    assert not p.evaluate('window.__xss')
+    sekme(p, 'ozet')
+    cek(p, 'dar-ozet')
+
+
+SIRA = (okuma, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
+
+
+def main():
+    with sync_playwright() as w:
+        b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
+        t = Dizi(b)
+        secim = [x for x in sys.argv[1:] if x in globals()]
+        for f in SIRA:
+            if not secim or f.__name__ in secim:
+                f(t)
+        assert not t.hata, t.hata
+        b.close()
+    print('PASS')
+
+
+if __name__ == '__main__':
+    main()

@@ -25,7 +25,7 @@ ENV = {
 }
 KW = {'base_url': ORIGIN}
 ADMIN_ROLES = ['portal-access', 'portal-admin']
-PEOPLE_PAGES = ['/personel', '/personel/icerik', '/personel/sehir',
+PEOPLE_PAGES = ['/organizasyon-yonetimi', '/personel/icerik', '/personel/sehir',
                 '/personel/saklama', '/personel/takvim',
                 '/personel/gelisim', '/personel/destek',
                 '/personel/geri-bildirim']
@@ -113,10 +113,10 @@ class EqualConstants(unittest.TestCase):
         self.assertEqual(m.admin_claims_state(dict(c, active=False), 'mfa', 'abc', 1100), 'deny')
         self.assertEqual(m.admin_claims_state(dict(c, sub='o'), 'mfa', 'abc', 1100), 'deny')
         self.assertEqual(m.admin_claims_state(c, '', 'abc', 1100), 'deny')
-        for good in ['/admin', '/personel', '/personel/sehir']:
+        for good in ['/admin', '/organizasyon-yonetimi', '/personel/sehir']:
             self.assertEqual(m.safe_admin_next(good), good)
         for bad in ['//evil', 'https://x', '/panel', '/panel/people-v1/admin/people', '/admin?x=1', '/admin/', '/admin#a',
-                    '/panel/people-v1/admin/../me/leave-ui', '/panel/people-v1/admin/ui', '/personel/', '/personel/yok', '/benim-sayfam', '/yenilikler', '\\evil', 'admin', '', None, '/panel/people-v1/ui/management.html']:
+                    '/panel/people-v1/admin/../me/leave-ui', '/panel/people-v1/admin/ui', '/personel', '/personel/', '/personel/yok', '/benim-sayfam', '/yenilikler', '\\evil', 'admin', '', None, '/panel/people-v1/ui/management.html']:
             self.assertIsNone(m.safe_admin_next(bad), bad)
 
 
@@ -193,7 +193,7 @@ class ReverifyTests(unittest.TestCase):
     def test_people_pages_fresh_ok_stale_redirects(self):
         for path in PEOPLE_PAGES:
             self.login(auth_time=time.time() - 7199)
-            self.assertEqual(self.c.get(path, **KW).status_code, 301 if path == '/personel' else 200, path)  # EXA-121: eski adres kapıdan geçince yeni ekrana gider
+            self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
             self.login(auth_time=time.time() - 7201)
             r = self.c.get(path, **KW)
             self.assertEqual(r.status_code, 302, path)
@@ -208,7 +208,7 @@ class ReverifyTests(unittest.TestCase):
 
     def test_non_admin_gets_turkish_denied_never_reverify(self):
         for roles in (['portal-access'], []):
-            for path in ['/admin', '/personel']:
+            for path in ['/admin', '/organizasyon-yonetimi']:
                 self.login(roles)
                 r = self.c.get(path, **KW)
                 self.assertEqual(r.status_code, 403, (roles, path))
@@ -219,7 +219,7 @@ class ReverifyTests(unittest.TestCase):
 
     def test_admin_without_portal_access_gets_denied_page(self):
         self.login(['portal-admin'])
-        r = self.c.get('/personel', **KW)
+        r = self.c.get('/organizasyon-yonetimi', **KW)
         self.assertEqual(r.status_code, 403)
         self.assertIn('Erişim yetkiniz bulunmuyor', r.get_data(as_text=True))
 
@@ -300,7 +300,7 @@ class ReverifyTests(unittest.TestCase):
             r = self.c.get(url + self.IK_PAGE, **KW); q = parse_qs(urlsplit(r.headers['Location']).query)
             self.assertEqual((r.status_code, q['acr_values'], q['max_age']), (302, [ACR], ['0']))
             self.assertEqual(self.session()['reverify'], {'next': self.IK_PAGE, 'sub': 'u1'})
-            for path in ('/admin', '/personel'): self.assertEqual(self.c.get(url + path, **KW).status_code, 403, path)
+            for path in ('/admin', '/organizasyon-yonetimi'): self.assertEqual(self.c.get(url + path, **KW).status_code, 403, path)
             for bad in ('/insan-kaynaklari/yok', '/insan-kaynaklari//x', '//insan-kaynaklari', self.IK_PAGE + '/', self.IK_PAGE + '%3Fa=1', '/insan-kaynaklari/Panel.dc.html'):
                 self.assertEqual(self.c.get(url + bad, **KW).status_code, 400, bad)
             self.login(['portal-access']); self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 403)

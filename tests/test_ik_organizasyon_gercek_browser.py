@@ -235,7 +235,7 @@ def semalar(t):
 
 
 def main():
-    assert {'OrganizasyonTanimlari', 'OrganizasyonSemasi', 'OrganizasyonSemasiTam'} <= set(ik.BAGLI)
+    assert set(ik.BAGLI) >= {'OrganizasyonTanimlari', 'OrganizasyonSemasi', 'OrganizasyonSemasiTam'}  # diğer bağlı ekranların kendi testi vardır
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)

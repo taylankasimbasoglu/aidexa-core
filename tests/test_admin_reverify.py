@@ -289,7 +289,8 @@ class ReverifyTests(unittest.TestCase):
 
     # --- EXA-121: Insan Kaynaklari modulu ---
     IK_ROLES = ['portal-access', 'access-human-resources']
-    IK_PAGE = '/insan-kaynaklari/personel-listesi'
+    IK_PAGE = '/insan-kaynaklari/ise-baslatma'  # henüz yönetici API'sine bağlı olmayan modül sayfası
+    IK_BAGLI = '/insan-kaynaklari/personel-listesi'  # mfa_policy.HR_PAGES içindeki sayfa
 
     def test_hr_reverify_only_for_module_pages_and_open_switch(self):
         url = '/giris/yeniden-dogrula?next='
@@ -304,6 +305,17 @@ class ReverifyTests(unittest.TestCase):
                 self.assertEqual(self.c.get(url + bad, **KW).status_code, 400, bad)
             self.login(['portal-access']); self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 403)
             self.login(['access-human-resources']); self.assertEqual(self.c.get(url + self.IK_PAGE, **KW).status_code, 403)
+
+    def test_hr_reverify_for_connected_page_needs_open_module_or_admin(self):
+        url = '/giris/yeniden-dogrula?next=' + self.IK_BAGLI
+        self.login(self.IK_ROLES, auth_time=time.time() - 7201)
+        r = self.c.get(url, **KW); self.assertEqual(r.status_code, 403); self.assertNotIn('Location', r.headers)  # modul kapali
+        self.assertNotIn('reverify', self.session())
+        with mock.patch.dict(os.environ, {'AIDEXA_IK_ACIK': '1'}):
+            self.assertEqual(self.c.get(url, **KW).status_code, 302)
+            self.assertEqual(self.session()['reverify'], {'next': self.IK_BAGLI, 'sub': 'u1'})
+            for roles in (['portal-access'], ['access-human-resources']):
+                self.login(roles); self.assertEqual(self.c.get(url, **KW).status_code, 403)
 
     def test_hr_callback_returns_to_module_page(self):
         with mock.patch.dict(os.environ, {'AIDEXA_IK_ACIK': '1'}):

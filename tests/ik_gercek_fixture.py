@@ -154,6 +154,8 @@ class Api:
                                          functional_unit_id=u['fb'], functional_code=f and f['code'], functional_name=f and f['name'], city_code=u['city'], hazard_class=u['hazard'],
                                          sort_order=u['ord'], titles=[{'id': self.unvan(x)['id'], 'name': x} for x in u['titles']])))
             return {'items': out}
+        if yol == '/admin/directory-users':
+            return {'items': []}
         if yol == '/admin/hr/people':
             out = []
             for p in self.kisiler:

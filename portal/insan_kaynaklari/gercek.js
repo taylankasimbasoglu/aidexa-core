@@ -276,9 +276,28 @@
       birim: T.units.filter(function (u) { return u.aktif; }).map(function (u) { return [u.ad, T.kisi.filter(function (p) { return p.u === u.k; }).length + ' personel', 'OrganizasyonTanimlari']; }) };
   }
 
+  /* ---------- Tek kişinin kaydı (EXA-121, personel ekranları) ----------
+     oku: kişi, araç, aile, kullanıcı dizini ve sicil önerisi gibi yalnız gerektiğinde alınan kayıtlar.
+     gonder: yazar ama listeyi yenilemez; birden çok uca yazan form sonunda bir kez yeniler. */
+  function oku(yol) { return istek('GET', yol); }
+  function gonder(yontem, yol, govde) {
+    return istek(yontem, yol, govde).catch(function (e) { throw e.durum === 0 ? hata(0, 'Sunucudan yanıt gelmedi; bu bölümün yazılıp yazılmadığı bilinmiyor.') : e; });
+  }
+  function kisiYolu(sub) { return '/admin/hr/people/' + encodeURIComponent(sub); }
+  function foto(sub, surum) { return KOK + kisiYolu(sub) + '/photo?v=' + encodeURIComponent(surum); }
+  /* { p: liste satırı, kart, arac, aile }. Kayıt yoksa 404 hatası. */
+  function kisiKaydi(sub) {
+    return Promise.all([oku(kisiYolu(sub)), oku(kisiYolu(sub) + '/vehicle'), oku('/admin/people/' + encodeURIComponent(sub) + '/family'), istek('GET', KAYNAK.kisi[0])]).then(function (l) {
+      var p = (liste(l[3]) || []).find(function (x) { return x.subject === sub; });
+      if (!p) throw hata(404, 'Personel kaydı bulunamadı');
+      return { p: p, kart: l[0], arac: l[1], aile: liste(l[2]) || [] };
+    });
+  }
+
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
-    neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama };
+    neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
+    oku: oku, gonder: gonder, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {
       durum('Kayıtlar yükleniyor', 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');

@@ -26,6 +26,13 @@ IZINLI = frozenset({
     # Hassas veri: rol yetmez, hassas.py ayrıca etkin görev yetkisi arar. Görüntüleme kaydını okuma ucu burada bilerek yoktur (yalnız portal-admin).
     ('GET', '/admin/hr/hassas/yeni'), ('GET', '/admin/hr/people/<sub>/hassas'), ('GET', '/admin/hr/people/<sub>/hassas/<alan>'), ('PUT', '/admin/hr/people/<sub>/hassas/<alan>'),
     ('PUT', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('GET', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('DELETE', '/admin/hr/people/<sub>/hassas/belge/<ident>'),
+    # Performans ve Zimmet Paneli kayıtları (kendi kaydı hr_records.save içinde denetlenir)
+    ('GET', '/admin/hr/records/performans'), ('PUT', '/admin/hr/records/performans'),
+    ('GET', '/admin/hr/records/zimmet'), ('PUT', '/admin/hr/records/zimmet'),
+    # İSG ve Uyum, DF Eğitim Akademisi: tanımlar ve yalnız İSG eğitimlerinin geçerliliği. Genel katalog ve gelişim uçları açılmaz.
+    ('GET', '/admin/hr/records/isg'), ('PUT', '/admin/hr/records/isg'),
+    ('GET', '/admin/hr/records/egitim'), ('PUT', '/admin/hr/records/egitim'),
+    ('GET', '/admin/hr/learning'), ('PUT', '/admin/hr/people/<sub>/learning/<ident>'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
     ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler

@@ -14,6 +14,7 @@ from flask import (
 
 import envconfig
 import aidx_icons
+import insan_kaynaklari
 import mfa_policy
 import page_paths
 from flask_session import Session
@@ -201,9 +202,11 @@ def start_login():
 @app.get("/giris/yeniden-dogrula")
 def reverify_login():
     """A-21: yonetici ekrani icin MFA'yi yenile. Yalniz portal-access+portal-admin sahibi, yalniz izinli yonetici sayfa yollari.
+    EXA-121: Insan Kaynaklari modul sayfalarina donus icin IK yoneticisi de (yalniz modul acikken) yenileyebilir.
     acr_values (beklenen MFA seviyesi) + max_age=0 (Keycloak kimligi yeniden sorar, auth_time yenilenir, OTP istenir).
     Oturum TEMIZLENMEZ (authlib state/nonce ayni oturumda tutulur); donus yolu ve tek seferlik bayrak oturumdadir."""
-    target = mfa_policy.safe_admin_next(request.args.get("next"))
+    module_target = insan_kaynaklari.donus_sayfasi(request.args.get("next"))
+    target = module_target or mfa_policy.safe_admin_next(request.args.get("next"))
     if not target:
         return page("error", message="Geçersiz yönlendirme isteği."), 400
 
@@ -227,7 +230,7 @@ def reverify_login():
         session.clear()
         return redirect("/giris")
 
-    if not {"portal-access", "portal-admin"} <= set(roles):
+    if not ({"portal-access", "portal-admin"} <= set(roles) or (module_target and insan_kaynaklari.yetkili(roles))):
         return page(
             "denied",
             name=session.get("name"),
@@ -266,7 +269,7 @@ def callback():
     reverify_next = None
     login_next = mfa_policy.safe_admin_next(session.get("login_next"))
     if isinstance(reverify, dict):
-        reverify_next = mfa_policy.safe_admin_next(reverify.get("next"))
+        reverify_next = insan_kaynaklari.donus_sayfasi(reverify.get("next")) or mfa_policy.safe_admin_next(reverify.get("next"))
         # Yeniden dogrulamada MFA yukseltmesi bir kez daha 'retry' dongusune girmez.
         mfa_attempt = 1
 

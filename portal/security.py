@@ -1,10 +1,11 @@
 """Portal security integration. No identity realm mutations or application business data."""
-import math, time, re, hmac
+import math, os, time, re, hmac
 from pathlib import Path
 from urllib.parse import urlsplit
 import requests
 
 import envconfig
+import insan_kaynaklari
 import mfa_policy
 import page_paths
 ISSUER_EXPECTED=envconfig.oidc_issuer()
@@ -168,8 +169,9 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
     if mfa_stepup_acr:
         # Rol bazli MFA yukseltmesi (A-08). Yalniz AIDEXA_MFA_STEPUP_ENABLED=1 iken kurulur; yoksa giris akisi degismez.
         def required_roles():
-            if admin_service is not None:return admin_service.store.mfa_required_roles()
-            return mfa_policy.effective_required(())
+            stored=admin_service.store.mfa_required_roles() if admin_service is not None else mfa_policy.effective_required(())
+            # EXA-121: IK yoneticisi personel verisine MFA'siz erisemez; modul acikken giriste MFA istenir (yalniz sikilastirir).
+            return stored|{insan_kaynaklari.ROL_IK} if os.environ.get('AIDEXA_IK_ACIK','')=='1' else stored
         def decide(attempt):
             """'proceed' | 'retry' | 'fail' | 'unavailable'. Callback'te yeni oturum icin cagrilir."""
             try:data=identity.claims(session.get('access_token'),session.get('sub'))

@@ -13,6 +13,7 @@ Onaylanan prototip (sürüm 1798141395-a02d) portalın içinde /insan-kaynaklari
 import base64
 import hashlib
 import json
+import os
 from functools import lru_cache
 from html import escape
 from pathlib import Path
@@ -44,6 +45,12 @@ STIL_OZETI = "'sha256-" + base64.b64encode(hashlib.sha256(YAZDIRMA_STILI.encode(
 
 def yetkili(roles):
     return 'portal-access' in roles and bool({'portal-admin', ROL_IK} & set(roles))
+
+
+def donus_sayfasi(path):
+    """MFA yeniden doğrulamasından sonra dönülebilecek modül sayfası: tam eşleşme, modül açıkken; değilse None. Yetki vermez."""
+    acik = os.environ.get('AIDEXA_IK_ACIK', '') == '1'
+    return path if acik and isinstance(path, str) and (path == TABAN or path in {TABAN + '/' + a for a in ADRES_DOSYA}) else None
 
 
 def is_module_path(path):

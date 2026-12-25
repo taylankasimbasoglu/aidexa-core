@@ -6,6 +6,7 @@ Aynı kayıt için tek bekleyen talep olur; yeni değişiklik bekleyen talebin y
 """
 from .db import uuid
 from .domain import *
+from .ik_erisim import KENDI_TALEBI
 
 ALAN='id,family_id,action,name,kind,month,day,status,note,version,created_at,decided_at'
 TABLO='aidexa_people.family_request'
@@ -61,14 +62,17 @@ class FamilyRequests:
         with self.store.tx() as c:
             rows=c.execute(f"SELECT {alan},r.subject,p.first_name,p.last_name,p.registry_no,f.name AS old_name,f.kind AS old_kind,f.month AS old_month,f.day AS old_day FROM {TABLO} r JOIN aidexa_people.person p ON p.subject=r.subject LEFT JOIN aidexa_people.family_day f ON f.id=r.family_id WHERE r.status='pending' AND p.active ORDER BY r.created_at LIMIT 500").fetchall()
         return {'items':[disa(r) for r in rows]}
-    def decide(self,actor,rid,d):
+    def decide(self,actor,rid,d,own=True):
+        # own=False: İK yöneticisi kendi talebini sonuçlandıramaz (EXA-121).
         shape(d,('version','action','note'));v=version(d['version']);rid=uuid(rid);note=text(d['note'],300) if d['note'] else ''
         if d['action'] not in ('approve','reject'): raise Invalid('Geçersiz işlem')
         with self.store.tx() as c:
             # Kilit sırası personel yollarıyla aynıdır: önce kişi, sonra talep.
             r=c.execute(f'SELECT subject FROM {TABLO} WHERE id=%s',(rid,)).fetchone()
             if not r: raise Missing('Talep bulunamadı')
-            sub=r['subject'];self.store.lock(c,sub)
+            sub=r['subject']
+            if not own and sub==actor: raise Forbidden(KENDI_TALEBI)
+            self.store.lock(c,sub)
             r=c.execute(f'SELECT * FROM {TABLO} WHERE id=%s FOR UPDATE',(rid,)).fetchone()
             if r['status']!='pending' or r['version']!=v: raise Conflict('Talep güncellendi')
             if d['action']=='approve':

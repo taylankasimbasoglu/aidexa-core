@@ -1,6 +1,6 @@
 """EXA-97 Paket 1: Personel Listesi, Calisan Karnesi, Personel Karti ve Panel verisi.
 
-Yetki API katmanindadir (portal-admin + taze MFA). TC kimlik, IBAN, ucret ve saglik bilgisi burada tutulmaz.
+Yetki API katmanindadir (portal-admin + taze MFA). TC kimlik, IBAN, ucret ve saglik bilgisi burada tutulmaz (sifreli: hassas.py).
 Amir kurali (A-102): elle atanmis dogrudan amir > birim basi > ust birim basi. Mesleki amir (A-78): fonksiyonel bagli birimin basi.
 """
 import base64

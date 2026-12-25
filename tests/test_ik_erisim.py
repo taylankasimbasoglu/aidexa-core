@@ -37,6 +37,12 @@ DELETE /admin/hr/people/<sub>/experience/<ident>
 PUT /admin/hr/people/<sub>/manager
 GET /admin/hr/people/<sub>/vehicle
 PUT /admin/hr/people/<sub>/vehicle
+GET /admin/hr/people/<sub>/hassas
+GET /admin/hr/people/<sub>/hassas/<alan>
+PUT /admin/hr/people/<sub>/hassas/<alan>
+PUT /admin/hr/people/<sub>/hassas/belge/<ident>
+GET /admin/hr/people/<sub>/hassas/belge/<ident>
+DELETE /admin/hr/people/<sub>/hassas/belge/<ident>
 GET /admin/leave-requests
 PATCH /admin/leave-requests/<sub>/<ident>
 GET /admin/leave-overview
@@ -79,6 +85,7 @@ PATCH /admin/duty-assignments/<ident>
 PUT /admin/duty-assignments/<ident>
 GET /admin/feedback
 PATCH /admin/feedback/<ident>
+GET /admin/hassas/goruntulemeler
 GET /admin/life-news
 PATCH /admin/life-news/<ident>
 PUT /admin/life-news/<sub>/<ident>
@@ -244,7 +251,8 @@ class IkErisim(unittest.TestCase):
                 if row.startswith('GET'): self.assertNotEqual(call(c, row, SUB).status_code, 403); continue
                 for own in (SUB, SUB.upper()):
                     r = call(c, row, own); self.assertEqual(r.status_code, 403); self.assertIn('Kendi kaydınızı', r.get_json()['error'])
-                self.assertNotEqual(call(admin, row, SUB).status_code, 403)  # portal-admin kuralı değişmedi
+                # portal-admin kuralı değişmedi; hassas veride kendi kaydına yazma yasağı ona da uygulanır (tests/test_hassas.py)
+                if '/hassas' not in row: self.assertNotEqual(call(admin, row, SUB).status_code, 403)
 
     def test_hr_cannot_decide_own_family_or_document_request(self):
         bodies = {'/admin/family-requests/': dict(version=1, action='approve', note=None),

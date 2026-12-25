@@ -68,6 +68,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
+    from .hassas import Hassas, Kapali, BELGE_GOVDE
+    hassas=Hassas(store)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:
@@ -117,11 +119,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from functools import wraps
         @wraps(fn)
         def call(**kwargs):
-            try: return jsonify(jsonable(fn(**kwargs)))
+            try:
+                r=fn(**kwargs); return r if isinstance(r,app.response_class) else jsonify(jsonable(r))
             except Invalid as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),400
             except Conflict as e: return jsonify(error=str(e)),409
             except Missing as e: return jsonify(error=str(e)),404
             except Forbidden as e: return jsonify(error=str(e)),403
+            except Kapali as e: return jsonify(error=str(e)),503
             except psycopg.errors.UniqueViolation: return jsonify(error='Bu kayıt zaten mevcut'),409
             except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
             except ThemeRulesUnavailable: return jsonify(error='Tema kuralları yüklenemedi'),503
@@ -256,6 +260,23 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
                            ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
+    def hassas_ozet(sub): return hassas.ozet(actor(True),subject(sub))
+    def hassas_goster(sub,alan): return hassas.goster(actor(True),subject(sub),alan)
+    def hassas_yaz(sub,alan): a=actor(True);return hassas.yaz(a,subject(sub),alan,body())
+    def hassas_belge_ekle(sub,ident):
+        a=actor(True); request.max_content_length=BELGE_GOVDE  # portal genel siniri 16 KB; yalniz bu ucta acilir
+        return hassas.belge_ekle(a,subject(sub),ident,body(limit=BELGE_GOVDE))
+    def hassas_belge_indir(sub,ident):
+        ad,bicim,veri=hassas.belge_indir(actor(True),subject(sub),ident)
+        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
+    def hassas_belge_sil(sub,ident): a=actor(True);body();return hassas.belge_sil(a,subject(sub),ident)
+    def hassas_goruntulemeler(): actor(True);return hassas.goruntulemeler(request.args.get('subject'),request.args.get('once'))
+    kok='/admin/hr/people/<sub>/hassas'
+    for method,path,fn in [('GET',kok,hassas_ozet),('GET',kok+'/<alan>',hassas_goster),('PUT',kok+'/<alan>',hassas_yaz),('PUT',kok+'/belge/<ident>',hassas_belge_ekle),
+                           ('GET',kok+'/belge/<ident>',hassas_belge_indir),('DELETE',kok+'/belge/<ident>',hassas_belge_sil),('GET','/admin/hassas/goruntulemeler',hassas_goruntulemeler)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):
         try: data=personnel.photo(subject(sub))

@@ -2,6 +2,8 @@
 
 Eski `deploy/aidexa-weather.*` dosyaları Docker öncesi düzen içindir; canlıda bu klasör kullanılır.
 
+Hassas veri anahtarı: [HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)
+
 ## Şehir fotoğrafları (bir kez)
 
 Yeni imaj ve `043_temsilcilik_sehirleri.sql` canlıya alındıktan sonra:

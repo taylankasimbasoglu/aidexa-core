@@ -68,6 +68,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
+    from .hr_definitions import HrDefinitions
+    definitions=HrDefinitions(store)
+    from .delegations import Delegations
+    delegations=Delegations(store)
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:
@@ -248,6 +252,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hr_vehicle(sub): actor(True);return vehicle.card(subject(sub))
     def hr_vehicle_put(sub): return vehicle.put(actor(True),subject(sub),body())
     def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
+    # EXA-121 2. asama: IK tanimlari ve izin disi vekalet; vekalet yetki devretmez.
+    def hr_definitions(): actor(True);return definitions.listing()
+    def hr_definition_put(kind,ident): return definitions.put(actor(True),kind,ident,body())
+    def hr_definition_delete(kind,ident): return definitions.delete(actor(True),kind,ident,body())
+    def hr_delegations(): actor(True);return delegations.listing()
+    def hr_delegation_put(ident): a=actor(True);return delegations.create(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def hr_delegation_cancel(ident): a=actor(True);return delegations.cancel(a,ident,body(),own=not g.aidexa_ik_rolu)
     def duty_list(): actor(True);return duties.listing()
     def duty_put(code): return duties.put(actor(True),code,body())
     def duty_assign(ident): return duties.assign(actor(True),ident,body())
@@ -255,7 +266,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','/admin/hr/people',hr_people),('GET','/admin/hr/summary',hr_summary),('GET','/admin/hr/people/<sub>',hr_card),('PUT','/admin/hr/people/<sub>/detail',hr_detail),
                            ('PUT','/admin/hr/people/<sub>/photo',hr_photo_put),('PUT','/admin/hr/people/<sub>/movements/<ident>',hr_move),('PUT','/admin/hr/people/<sub>/experience/<ident>',hr_experience_put),
                            ('GET','/me/team',my_team),('GET','/me/vehicle',my_vehicle),('GET','/admin/hr/people/<sub>/vehicle',hr_vehicle),('PUT','/admin/hr/people/<sub>/vehicle',hr_vehicle_put),('DELETE','/admin/hr/people/<sub>/experience/<ident>',hr_experience_delete),('PUT','/admin/hr/people/<sub>/manager',hr_manager),('GET','/admin/duties',duty_list),
-                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end)]:
+                           ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),
+                           ('GET','/admin/hr/definitions',hr_definitions),('PUT','/admin/hr/definitions/<kind>/<ident>',hr_definition_put),('DELETE','/admin/hr/definitions/<kind>/<ident>',hr_definition_delete),
+                           ('GET','/admin/hr/delegations',hr_delegations),('PUT','/admin/hr/delegations/<ident>',hr_delegation_put),('PATCH','/admin/hr/delegations/<ident>',hr_delegation_cancel)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):
         try: data=personnel.photo(subject(sub))

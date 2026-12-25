@@ -73,16 +73,17 @@ class ContextAndRoutes(unittest.TestCase):
         self.assertIn('Bu sayfaya erişim yetkiniz bulunmuyor.', r.get_data(as_text=True))
 
     def test_old_module_addresses_redirect_to_short_ones(self):
-        # A-69: /panel/<modul> -> /<modul>, /panel/personel -> /personel (301, saklanmaz). Yetki yeni adreste denetlenir.
+        # A-69: /panel/<modul> -> /<modul> (301, saklanmaz). Yetki yeni adreste denetlenir.
         c, mod = self.make({'portal-access'}, people=True)
         g, short = mod.CATALOG[0]['id'], '/' + mod.CATALOG[0]['path']
-        for old, new in (('/panel/' + g, short), ('/' + g, short), ('/panel/personel', '/personel'), ('/panel/' + g + '?a=1', short + '?a=1'), ('/' + g + '?a=1', short + '?a=1')):
+        for old, new in (('/panel/' + g, short), ('/' + g, short), ('/panel/' + g + '?a=1', short + '?a=1'), ('/' + g + '?a=1', short + '?a=1')):
             r = c.get(old)
             self.assertEqual((r.status_code, r.headers['Location'], r.headers['Cache-Control']), (301, new, 'no-store'), old)
         self.assertEqual(c.get(short).status_code, 403)
         self.assertEqual(c.get('/panel/yok-boyle-modul').status_code, 404)
-        c, _ = self.make({'portal-access', 'portal-admin'}, people=False)
-        self.assertEqual(c.get('/panel/personel').status_code, 404)
+        for people in (False, True):  # EXA-121: eski personel ekranının adresi yok
+            c, _ = self.make({'portal-access', 'portal-admin'}, people=people)
+            self.assertEqual(c.get('/panel/personel').status_code, 404)
 
     def test_clothing_module_owns_its_short_address(self):
         # A-69 ek 2: /giyim-yardimi modul ozetidir; Beden Olcu Talep /giyim-yardimi/beden-olculeri adresindedir, yetkisi degismez.

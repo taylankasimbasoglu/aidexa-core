@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Görev Yetkileri</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* Görev Yetkileri: Sistem Ayarları'nın sekmesi (gyk- önekli sınıflar yalnız buradadır). */
+.gyk{min-width:0;color:var(--ds-text)}
+.gyk .card{padding:16px 18px;margin-bottom:14px}
+.gyk h2{margin:0;font-size:17px;font-weight:600}.gyk h3{margin:0;font-size:15px;font-weight:600}
+.gyk p{margin:0 0 10px;font-size:13px;color:#44546a;line-height:1.45}
+.gyk-bas{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.gyk-dz{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.gyk-tb{overflow-x:auto}.gyk-tb td{overflow-wrap:anywhere}
+.gyk-n{margin:0 0 12px;padding:9px 12px;border-radius:8px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;background:#e3f4ea;color:#14573a}.gyk-n.h{background:#fbe4e4;color:#a12a2a}
+.gyk-ov{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto;box-sizing:border-box}
+.gyk-md{background:#fff;border-radius:12px;max-width:680px;width:100%;box-sizing:border-box;box-shadow:0 12px 40px rgba(27,45,69,.35);padding:20px 22px;font-family:var(--ds-font);color:var(--ds-text)}
+.gyk-al{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.gyk-al .fl{flex:1 1 220px;min-width:0}.gyk-al .gen{flex:1 1 100%}.gyk-al .f{width:100%;box-sizing:border-box}
+@media(max-width:600px){.gyk-ov{padding:12px 8px}.gyk-md{padding:16px}}
+</style>
+</helmet>
+<div class="gyk">
+<sc-if value="{{yetkisiz}}" hint-placeholder-val="{{ false }}"><section class="card"><h2>Görev Yetkileri</h2><div class="fm" role="status" style="display:flex;align-items:center;gap:10px;margin:12px 0 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><div style="font-size:13px">Yetki tanımlarını ve atamaları yalnız Sistem Yöneticisi (portal yöneticisi) görür ve değiştirir. Kişinin atanmış yetkileri Çalışan Karnesi'nde görünür.</div></div></section></sc-if>
+<sc-if value="{{yuk}}" hint-placeholder-val="{{ true }}"><section class="card"><p role="status" style="margin:0">Yetki tanımları yükleniyor…</p></section></sc-if>
+<sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><section class="card"><div class="gyk-n h" role="alert">{{hata}}</div><button class="b bs" type="button" onClick="{{yeniden}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg> Yeniden dene</button></section></sc-if>
+<sc-if value="{{hazir}}" hint-placeholder-val="{{ false }}"><div>
+<sc-if value="{{msj}}" hint-placeholder-val="{{ false }}"><div class="gyk-n" role="status">{{msj}}</div></sc-if>
+<section class="card" aria-label="Yetki tanımları"><div class="gyk-bas"><h2>Görev Yetkileri</h2><div class="gyk-dz"><span class="ch in">Atamayı yapar: Sistem Yöneticisi (A-84)</span><span class="ch wn">MFA gerekir</span></div></div>
+<p>Her yetki için eylemler (gör, düzenle, onayla, kapat, sil), kapsam ve vekalete devir kuralı belirlenir. Bu sürümde atama tek başına ekran erişimi vermez.</p>
+<div class="gyk-bas"><h3>Yetki tanımları <span class="ch">{{yN}} yetki</span></h3><button class="b bp" type="button" onClick="{{yeniYetki}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Yeni yetki tanımı</button></div>
+<sc-if value="{{yBos}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 0 0">Henüz yetki tanımı yok. "Yeni yetki tanımı" ile ekleyin.</p></sc-if>
+<sc-if value="{{yVar}}" hint-placeholder-val="{{ true }}"><div class="gyk-tb"><table class="tbl" style="min-width:900px"><thead><tr><th>Yetki</th><th>Kapsam</th><th>Eylemler</th><th>Vekalete devir</th><th>Sağlık verisi</th><th>Atanan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{yetkiler}}" as="r" hint-placeholder-count="3"><tr><td style="max-width:260px"><div class="gyk-dz"><b>{{r.ad}}</b><sc-if value="{{r.core}}" hint-placeholder-val="{{ false }}"><span class="ch in">Çekirdek</span></sc-if></div><div class="sm2" style="margin-top:2px">{{r.ac}}</div></td><td>{{r.kapsam}}</td><td><div class="gyk-dz" style="gap:4px"><sc-for list="{{r.eylem}}" as="e" hint-placeholder-count="2"><span class="ch in">{{e.l}}</span></sc-for></div></td><td><span class="ch {{r.devC}}">{{r.devir}}</span></td><td><span class="ch {{r.sagC}}">{{r.sag}}</span></td><td>{{r.say}} kişi</td><td><span class="ch {{r.durC}}">{{r.durum}}</span></td><td><button class="b bs bsm" type="button" aria-label="{{r.dzAd}}" onClick="{{r.duzenle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> Düzenle</button></td></tr></sc-for></tbody></table></div></sc-if></section>
+
+<section class="card" aria-label="Atanmış kişiler"><div class="gyk-bas"><h2>Atanmış kişiler</h2></div>
+<p>Atama başlangıç tarihi ve gerekçe ister; bitiş boşsa süresizdir. Biten atama listede kalır.</p>
+<div class="gyk-bas" style="align-items:flex-end"><label class="fl" style="min-width:min(240px,100%)">Yetkiye göre süz<select class="f" onChange="{{suz}}"><sc-for list="{{suzler}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><div class="gyk-dz"><span class="ch">{{aN}} atama</span><button class="b bp" type="button" disabled="{{ataDis}}" onClick="{{yeniAtama}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Kişiye yetki ata</button></div></div>
+<sc-if value="{{aBos}}" hint-placeholder-val="{{ false }}"><p style="margin:12px 0 0">{{aBos}}</p></sc-if>
+<sc-if value="{{aVar}}" hint-placeholder-val="{{ true }}"><div class="gyk-tb"><table class="tbl" style="min-width:940px"><thead><tr><th>Kişi</th><th>Yetki</th><th>Kapsam</th><th>Başlangıç</th><th>Bitiş</th><th>Durum</th><th>Gerekçe</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{atamalar}}" as="r" hint-placeholder-count="3"><tr><td><div style="display:flex;align-items:center;gap:8px"><span class="av" aria-hidden="true">{{r.ini}}</span><span><b>{{r.kisi}}</b><div class="sm2">{{r.unvan}}</div></span></div></td><td><b>{{r.yetki}}</b></td><td>{{r.kapsam}}</td><td style="white-space:nowrap">{{r.bas}}</td><td style="white-space:nowrap">{{r.bit}}</td><td><span class="ch {{r.durC}}">{{r.durum}}</span></td><td style="max-width:260px">{{r.ger}}</td><td><sc-if value="{{r.acik}}" hint-placeholder-val="{{ true }}"><button class="b bx bsm" type="button" aria-label="{{r.btAd}}" onClick="{{r.bitir}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg> Bitir</button></sc-if></td></tr></sc-for></tbody></table></div></sc-if></section>
+</div></sc-if>
+
+<sc-if value="{{yf.acik}}" hint-placeholder-val="{{ false }}"><div class="gyk-ov"><div class="gyk-md" role="dialog" aria-modal="true" aria-label="{{yf.baslik}}">
+<h2>{{yf.baslik}}</h2>
+<div class="gyk-al"><label class="fl">Yetki adı<input class="f" type="text" maxlength="120" value="{{yf.ad}}" onInput="{{yf.setAd}}"></label><label class="fl">Kapsam<select class="f" onChange="{{yf.setKapsam}}"><sc-for list="{{yf.kapsamlar}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><label class="fl gen">Açıklama<input class="f" type="text" maxlength="300" value="{{yf.ac}}" onInput="{{yf.setAc}}"></label></div>
+<div role="group" aria-label="Eylemler ve kurallar" class="gyk-dz" style="gap:8px;margin-top:12px"><sc-for list="{{yf.kutular}}" as="m" hint-placeholder-count="7"><label class="rp"><input type="checkbox" checked="{{m.on}}" disabled="{{m.dis}}" onChange="{{m.set}}"><span>{{m.l}}</span></label></sc-for></div>
+<sc-if value="{{yf.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:12px 0 0;font-weight:600;color:#a12a2a">{{yf.err}}</p></sc-if>
+<div class="gyk-dz" style="gap:8px;justify-content:flex-end;margin-top:16px"><button class="b bs" type="button" onClick="{{kapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Vazgeç</button><button class="b bp" type="button" disabled="{{mesgul}}" onClick="{{yf.kaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Kaydet</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{af.acik}}" hint-placeholder-val="{{ false }}"><div class="gyk-ov"><div class="gyk-md" role="dialog" aria-modal="true" aria-label="Kişiye yetki ata">
+<h2>Kişiye yetki ata</h2>
+<div class="gyk-al"><label class="fl gen">Kişi<select class="f" onChange="{{af.setKisi}}"><sc-for list="{{af.kisiler}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><label class="fl gen">Yetki<select class="f" onChange="{{af.setYetki}}"><sc-for list="{{af.yetkiler}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<sc-if value="{{af.birimli}}" hint-placeholder-val="{{ false }}"><label class="fl gen">Birim<select class="f" onChange="{{af.setBirim}}"><sc-for list="{{af.birimler}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label></sc-if>
+<label class="fl">Başlangıç<input class="f" type="date" value="{{af.bas}}" onInput="{{af.setBas}}"></label><label class="fl">Bitiş (boşsa süresiz)<input class="f" type="date" value="{{af.bit}}" onInput="{{af.setBit}}"></label><label class="fl gen">Gerekçe<textarea class="f" rows="2" maxlength="300" value="{{af.ger}}" onInput="{{af.setGer}}"></textarea></label></div>
+<sc-if value="{{af.saglik}}" hint-placeholder-val="{{ false }}"><div class="rp" style="background:#fcefd8;border-color:#efcf95;color:#8a4b00;margin-top:12px">Bu yetki sağlık verisine erişir; yalnız gerçekten gerekli kişilere atayın.</div></sc-if>
+<sc-if value="{{af.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:12px 0 0;font-weight:600;color:#a12a2a">{{af.err}}</p></sc-if>
+<div class="gyk-dz" style="gap:8px;justify-content:flex-end;margin-top:16px"><button class="b bs" type="button" onClick="{{kapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Vazgeç</button><button class="b bp" type="button" disabled="{{mesgul}}" onClick="{{af.kaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Ata</button></div>
+</div></div></sc-if>
+
+<sc-if value="{{bf.acik}}" hint-placeholder-val="{{ false }}"><div class="gyk-ov" style="align-items:center"><div class="gyk-md" style="max-width:460px" role="alertdialog" aria-modal="true" aria-label="Atama bitirilsin mi?">
+<h2>Atama bitirilsin mi?</h2><p style="margin:10px 0 0"><b>{{bf.kisi}}</b> · {{bf.yetki}}</p><p style="margin:6px 0 0">Biten atama yeniden açılamaz; gerekirse yeni atama yapılır.</p>
+<sc-if value="{{bf.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin:12px 0 0;font-weight:600;color:#a12a2a">{{bf.err}}</p></sc-if>
+<div class="gyk-dz" style="gap:8px;justify-content:flex-end;margin-top:16px"><button class="b bs" type="button" onClick="{{kapat}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Vazgeç</button><button class="b bx" type="button" disabled="{{mesgul}}" onClick="{{bf.evet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M9 9h6v6H9z"/></svg> Atamayı bitir</button></div>
+</div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+/* Görev Yetkileri (A-84): yetki tanımı ve kişiye atama. Veri /admin/duties ucundan gelir; ucu yalnız portal yöneticisi kullanır. */
+const G = window.BKY_GERCEK;
+const EYLEM = [['canView', 'can_view', 'Gör'], ['canEdit', 'can_edit', 'Düzenle'], ['canApprove', 'can_approve', 'Onayla'], ['canClose', 'can_close', 'Kapat'], ['canDelete', 'can_delete', 'Sil']];
+const DURUM = { etkin: ['Etkin', 'ok'], planli: ['Planlı', 'wn'], bitti: ['Bitti', ''] };
+const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u' };
+const kodla = (s) => s.toLocaleLowerCase('tr').replace(/[çğıöşü]/g, (c) => HARF[c]).replace(/[^a-z0-9]+/g, '_').replace(/^[^a-z]+|_+$/g, '').slice(0, 40);
+const bugun = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul' }).format(new Date());
+const sec = (l, cur) => l.map((x) => ({ v: x[0], l: x[1], sel: x[0] === cur }));
+const tr = (a, b) => a[1].localeCompare(b[1], 'tr');
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { evre: 'yuk', hata: '', d: null, suz: '', yf: null, af: null, bf: null, mesgul: false, msj: '' };
+    this._tus = (e) => { if (e.key === 'Escape' && !this.state.mesgul) this.kapat(); };
+  }
+  componentDidMount() { document.addEventListener('keydown', this._tus); this.al(); }
+  componentWillUnmount() { document.removeEventListener('keydown', this._tus); }
+  al() {
+    return G.oku('/admin/duties').then((d) => { if (!Array.isArray(d.duties) || !Array.isArray(d.assignments)) throw new Error('Sunucudan beklenmeyen bir yanıt geldi.'); this.setState({ d, evre: 'hazir', hata: '' }); })
+      .catch((e) => this.setState(e.durum === 403 ? { evre: 'yetkisiz' } : { evre: 'hata', hata: e.message }));
+  }
+  kapat() { this.setState({ yf: null, af: null, bf: null }); }
+  /* form: hatanın yazılacağı pencere. Pencere ancak sunucu kaydı kabul edince kapanır. */
+  gonder(form, yontem, yol, govde, tamam) {
+    if (this.state.mesgul) return;
+    this.setState({ mesgul: true, msj: '', [form]: { ...this.state[form], err: '' } });
+    G.gonder(yontem, yol, govde).then(() => { this.setState({ mesgul: false, [form]: null, msj: tamam }); this.al(); },
+      (e) => { const f = this.state[form]; this.setState({ mesgul: false, [form]: f && { ...f, err: e.message + (e.durum === 409 ? ' Pencereyi kapatıp güncel kaydı yeniden açın.' : '') } }); if (e.durum === 409) this.al(); });
+  }
+  yetkiAc(d) { this.setState({ msj: '', yf: { kod: d ? d.code : '', surum: d ? d.version : null, core: !!(d && d.core), ad: d ? d.name : '', ac: d ? d.description || '' : '', kapsam: d ? d.scope : 'kurum', delegable: d ? d.delegable : true, active: d ? d.active : true, err: '', ...Object.fromEntries(EYLEM.map((e) => [e[0], d ? d[e[1]] : e[0] === 'canView'])) } }); }
+  yetkiKaydet() {
+    const f = this.state.yf, ad = f.ad.trim(), kod = f.kod || kodla(ad), hata = (err) => this.setState({ yf: { ...f, err } });
+    if (!ad) return hata('Yetki adını yazın.');
+    if (kod.length < 2) return hata('Yetki adı en az iki harf içermeli.');
+    if (!f.kod && this.state.d.duties.some((d) => d.code === kod)) return hata('Bu adla başka bir yetki tanımı var.');
+    this.gonder('yf', 'PUT', '/admin/duties/' + kod, { name: ad, description: f.ac.trim(), scope: f.kapsam, version: f.surum, delegable: f.delegable, active: f.active, ...Object.fromEntries(EYLEM.map((e) => [e[0], f[e[0]]])) }, ad + (f.kod ? ' güncellendi.' : ' eklendi.'));
+  }
+  ataKaydet() {
+    const f = this.state.af, d = this.state.d.duties.find((x) => x.code === f.yetki), hata = (err) => this.setState({ af: { ...f, err } });
+    if (!f.kisi) return hata('Kişi seçin.');
+    if (!d) return hata('Yetki seçin.');
+    if (d.scope === 'birim' && !f.birim) return hata('Bu yetki için birim seçin.');
+    if (!f.bas) return hata('Başlangıç tarihini girin.');
+    if (f.bit && f.bit < f.bas) return hata('Bitiş, başlangıçtan önce olamaz.');
+    if (!f.ger.trim()) return hata('Gerekçe yazın.');
+    this.gonder('af', 'PUT', '/admin/duty-assignments/' + f.id, { subject: f.kisi, dutyCode: f.yetki, unitId: d.scope === 'birim' ? f.birim : null, starts: f.bas, ends: f.bit || null, reason: f.ger.trim() }, d.name + ' yetkisi atandı.');
+  }
+  renderVals() {
+    const S = this.state, D = S.d || { duties: [], assignments: [] }, ad = {}; D.duties.forEach((d) => { ad[d.code] = d.name; });
+    const L = D.assignments.filter((a) => !S.suz || a.duty_code === S.suz), acikD = D.duties.filter((d) => d.active);
+    const alan = (form, k) => (e) => this.setState({ [form]: { ...this.state[form], [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value, err: '' } });
+    const yf = S.yf, af = S.af, bf = S.bf, v = G.veri(), secili = af && acikD.find((d) => d.code === af.yetki);
+    return {
+      yuk: S.evre === 'yuk', yetkisiz: S.evre === 'yetkisiz', hazir: S.evre === 'hazir', hata: S.evre === 'hata' ? S.hata : '', yeniden: () => { this.setState({ evre: 'yuk' }); this.al(); }, mesgul: S.mesgul, msj: S.msj,
+      yN: D.duties.length, yBos: !D.duties.length, yVar: D.duties.length > 0, yeniYetki: () => this.yetkiAc(null), kapat: () => this.kapat(),
+      yetkiler: D.duties.map((d) => ({ ad: d.name, ac: d.description, core: d.core, kapsam: d.scope === 'birim' ? 'Birim' : 'Kurum geneli', eylem: EYLEM.filter((e) => d[e[1]]).map((e) => ({ l: e[2] })), devir: d.delegable ? 'Devredilir' : 'Devredilmez', devC: d.delegable ? 'ok' : '', sag: d.health ? 'Erişir' : 'Erişmez', sagC: d.health ? 'wn' : '', say: d.people, durum: d.active ? 'Etkin' : 'Pasif', durC: d.active ? 'ok' : '', dzAd: d.name + ' yetkisini düzenle', duzenle: () => this.yetkiAc(d) })),
+      suz: (e) => this.setState({ suz: e.target.value }), suzler: sec([['', 'Bütün yetkiler']].concat(D.duties.map((d) => [d.code, d.name])), S.suz), aN: L.length, aVar: L.length > 0, aBos: L.length ? '' : S.suz ? 'Bu yetkiye atama yok.' : 'Henüz atama yok.', ataDis: !acikD.length,
+      yeniAtama: () => this.setState({ msj: '', af: { id: G.kimlik(), kisi: '', yetki: '', birim: '', bas: bugun(), bit: '', ger: '', err: '' } }),
+      atamalar: L.map((a) => { const k = (a.first_name + ' ' + a.last_name).trim(), d = DURUM[a.status] || [a.status, '']; return { kisi: k, ini: G.harf(k), unvan: a.title || 'Unvan girilmemiş', yetki: ad[a.duty_code] || a.duty_code, kapsam: a.unit || 'Kurum geneli', bas: G.tarih(a.starts), bit: a.ends ? G.tarih(a.ends) : 'Süresiz', durum: d[0], durC: d[1], ger: a.reason, acik: a.status !== 'bitti', btAd: k + ' atamasını bitir', bitir: () => this.setState({ msj: '', bf: { id: a.id, surum: a.version, kisi: k, yetki: ad[a.duty_code] || a.duty_code, err: '' } }) }; }),
+      yf: yf ? { acik: true, baslik: yf.kod ? 'Yetki tanımını düzenle' : 'Yeni yetki tanımı', ad: yf.ad, ac: yf.ac, err: yf.err, setAd: alan('yf', 'ad'), setAc: alan('yf', 'ac'), setKapsam: alan('yf', 'kapsam'), kapsamlar: sec([['kurum', 'Kurum geneli'], ['birim', 'Birim']], yf.kapsam), kaydet: () => this.yetkiKaydet(),
+        kutular: EYLEM.map((e) => ({ l: e[2], on: yf[e[0]], dis: e[0] === 'canView', set: alan('yf', e[0]) })).concat([{ l: 'Vekalete devredilebilir', on: yf.delegable, dis: false, set: alan('yf', 'delegable') }, { l: 'Etkin', on: yf.active, dis: yf.core, set: alan('yf', 'active') }]) } : { acik: false, kapsamlar: [], kutular: [] },
+      af: af ? { acik: true, bas: af.bas, bit: af.bit, ger: af.ger, err: af.err, birimli: !!secili && secili.scope === 'birim', saglik: !!secili && secili.health, setKisi: alan('af', 'kisi'), setYetki: alan('af', 'yetki'), setBirim: alan('af', 'birim'), setBas: alan('af', 'bas'), setBit: alan('af', 'bit'), setGer: alan('af', 'ger'), kaydet: () => this.ataKaydet(),
+        kisiler: sec([['', 'Kişi seçin']].concat(v.kisi.filter((p) => p.active && p.account_type === 'staff').map((p) => [p.subject, (p.first_name + ' ' + p.last_name).trim() + (p.title ? ' · ' + p.title : '')]).sort(tr)), af.kisi),
+        yetkiler: sec([['', 'Yetki seçin']].concat(acikD.map((d) => [d.code, d.name])), af.yetki), birimler: sec([['', 'Birim seçin']].concat(v.birim.filter((u) => u.active).map((u) => [u.id, u.name]).sort(tr)), af.birim) } : { acik: false, kisiler: [], yetkiler: [], birimler: [] },
+      bf: bf ? { ...bf, acik: true, evet: () => this.gonder('bf', 'PATCH', '/admin/duty-assignments/' + bf.id, { version: bf.surum }, bf.kisi + ' ataması bitirildi.') } : { acik: false }
+    };
+  }
+}
+</script>
+</body>
+</html>

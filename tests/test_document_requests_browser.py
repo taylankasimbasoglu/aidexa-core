@@ -1,4 +1,5 @@
-"""EXA-104: belge talebi; Benim Sayfam "Belgelerim" ve İK "Belge talepleri" (sentetik fetch, gerçek HTTP/Keycloak/Postgres yok)."""
+"""EXA-104: belge talebi; Benim Sayfam "Belgelerim" (sentetik fetch, gerçek HTTP/Keycloak/Postgres yok).
+İK tarafının denetimi yeni ekrandadır: tests/test_ik_panel_bildirim_gercek_browser.py (EXA-121)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -8,7 +9,6 @@ ITEMS = '''window.writes=[];const R=(id,status,o={})=>({id,kind:'employment',per
 window.docs=[R('d1','received'),R('d2','preparing',{kind:'payslip',period:'2026-10'}),R('d3','delivered',{kind:'salary',institution:'Banka',delivery:'signed',note:'Danışmada'})];'''
 STAFF = '()=>{' + ITEMS + '''window.testData={status:'linked',profile:{type:'staff',first:'Sentetik',last:'Test',title:'Görev',unit:'Birim',start:'2020-12-10'},revision:5,orgRevision:0,prefs:{},family:[],leave:null,development:null};
 window.fetch=async(u,o={})=>{u=String(u);let j=testData;if(o.method&&o.method!=='GET'){writes.push([o.method,u,JSON.parse(o.body)]);j={}}else if(u.endsWith('/context'))j={csrf:'test-staff-token'};else if(u.endsWith('/me/document-requests'))j={items:docs};else if(!u.endsWith('/me'))j={items:[]};return {ok:true,status:200,json:async()=>structuredClone(j)}}}'''
-HR = '()=>{' + ITEMS + '''window.fetch=async(u,o={})=>{u=String(u);let j={items:[]};if(o.method&&o.method!=='GET'){writes.push([o.method,u,JSON.parse(o.body)]);docs=docs.filter(x=>!u.endsWith(x.id));j={}}else if(u.endsWith('/context'))j={csrf:'test-admin-token'};else if(u.endsWith('/admin/document-requests'))j={items:docs};return {ok:true,status:200,json:async()=>structuredClone(j)}}}'''
 
 
 def page(b, url):
@@ -39,23 +39,9 @@ def staff(b):
     assert not errors, errors; p.close()
 
 
-def hr(b):
-    p, errors = page(b, '/personel?ekran=izin'); p.set_content(read('management.html')); p.add_style_tag(content=read('management.css')); p.evaluate(HR)
-    for n in ('aidx-icons.js', 'ui-kit.js', 'management.js'): p.add_script_tag(content=read(n))
-    p.get_by_role('button', name='Belge talepleri', exact=True).click(); rows = p.locator('#view tbody tr'); p.wait_for_function("document.querySelectorAll('#view tbody tr').length===3")
-    text = p.locator('#view').inner_text()
-    for t in ('Ayşe Yıldız · Birim', 'Bordro pusulası · 10/2026', '<b>Vize</b> başvurusu', 'Teslim edildi'): assert t in text, (t, text)
-    assert rows.nth(2).get_by_role('button').count() == 0 and rows.nth(1).get_by_role('button', name='Hazırlamaya başla').count() == 0
-    rows.nth(0).get_by_role('button', name='Teslim edildi').click(); rows.nth(0).get_by_role('button', name='Reddet').click(); assert p.evaluate('writes.length') == 0  # eksik bilgiyle yazılmaz
-    rows.nth(0).get_by_role('button', name='Hazırlamaya başla').click(); p.wait_for_function("document.querySelectorAll('#view tbody tr').length===2")
-    rows.nth(0).locator('select').select_option('pdf'); rows.nth(0).locator('input').fill('E-posta ile'); rows.nth(0).get_by_role('button', name='Teslim edildi').click(); p.wait_for_function("document.querySelectorAll('#view tbody tr').length===1")
-    assert p.evaluate('writes.map(x=>[x[1].split("/").pop(),x[2]])') == [['d1', {'version': 1, 'action': 'prepare', 'delivery': None, 'note': None}], ['d2', {'version': 1, 'action': 'deliver', 'delivery': 'pdf', 'note': 'E-posta ile'}]]
-    assert not errors, errors; p.close()
-
-
 def main():
     with sync_playwright() as w:
-        b = w.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox']); staff(b); hr(b); b.close()
+        b = w.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox']); staff(b); b.close()
     print('PASS')
 
 

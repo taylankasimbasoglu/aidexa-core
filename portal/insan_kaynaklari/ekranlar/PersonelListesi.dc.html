@@ -396,11 +396,11 @@ const BELGE = ['Kimlik fotokopisi', 'Diploma', 'İş sözleşmesi', 'SGK işe gi
 const EHL_S = ['M', 'A1', 'A2', 'A', 'B1', 'B', 'BE', 'C1', 'C1E', 'C', 'CE', 'D1', 'D1E', 'D', 'DE', 'F', 'G'];
 const SRC_S = ['SRC1', 'SRC2', 'SRC3', 'SRC4', 'SRC5'].map((k) => [k, k.replace('C', 'C-')]);
 const YAK = ['Eş', 'Anne', 'Baba', 'Kardeş', 'Çocuk', 'Diğer'];
-const NP_STEP_KEYS = [['sub', 'ad', 'soyad', 'dogum', 'cins', 'uyruk', 'dogumYeri', 'medeni'], ['tel', 'eposta', 'adres', 'acilAd', 'acilYak', 'acilTel', 'dahili', 'hat', 'aile'], ['unit', 'unv', 'sicil', 'giris', 'ctype', 'denemeBitis', 'sozBitis', 'calisma', 'yer', 'arac', 'tehlike', 'amir', 'amirTar', 'amirNed', 'hTur', 'hTar', 'hNed', 'hBelge', 'aktif', 'ayrTar', 'ayrNed'], [], ['den'], [], ['ehl', 'ehlG', 'src', 'psiT', 'psiG', 'psiS'], ['foto'], [], []];
+const NP_STEP_KEYS = [['sub', 'ad', 'soyad', 'dogum', 'cins', 'uyruk', 'dogumYeri', 'medeni'], ['tel', 'eposta', 'adres', 'acilAd', 'acilYak', 'acilTel', 'dahili', 'hat', 'aile'], ['unit', 'unv', 'sicil', 'giris', 'ctype', 'denemeBitis', 'sozBitis', 'calisma', 'yer', 'arac', 'tehlike', 'amir', 'amirTar', 'amirNed', 'hTur', 'hTar', 'hNed', 'hBelge', 'aktif', 'ayrTar', 'ayrNed'], [], ['den'], [], ['ehl', 'ehlG', 'src', 'psiT', 'psiG', 'psiS', 'elD', 'elN'], ['foto'], [], []];
 // Kişi ayrıntısının bütün alanları (sunucudaki FIELDS). Formda görünmeyenler sunucudan geldiği gibi geri yazılır.
 const DET = ['gender', 'marital_status', 'contract_type', 'work_mode', 'work_place', 'birth_place', 'nationality', 'work_email', 'extension', 'corporate_line', 'mobile', 'address', 'emergency_name', 'emergency_relation', 'emergency_phone', 'leave_reason', 'birth_date', 'contract_end', 'probation_end', 'group_start', 'leave_date'];
 const DET_TAR = ['birth_date', 'contract_end', 'probation_end', 'group_start', 'leave_date'];
-const BOS_ARAC = { license: null, src: [], psycho: null, required: { license: true, src: true, psycho: true } };
+const BOS_ARAC = { license: null, src: [], psycho: null, required: { license: true, src: true, psycho: true }, manual: null };
 const SECIM = (st, set, pre, k, label, o) => {
   const e = (st.errs && st.errs[k]) || '';
   return Object.assign({ k, label, id: pre + k, isIn: false, isDate: false, isSel: false, isTa: false, isHead: false, isAct: false, isMask: false, isFile: false, notHead: true, maskText: '', value: st.f[k] == null ? '' : st.f[k], span: '', req: false, ph: '', hint: '', err: e, hasErr: !!e, opts: [], hasBtn: false, btn: '', btnTog: () => {}, on: (ev) => set(k, ev.target.value), onFile: () => {}, dis: false }, o || {}, { hasHint: !!(o && o.hint) });
@@ -450,7 +450,7 @@ const veriler = () => {
   const zincir = (s) => { const l = []; let a = by[s] && by[s].amir; while (a && l.indexOf(a) < 0 && a !== s) { l.push(a); a = by[a] && by[a].amir; } return l; };
   _v = v; _l = { P, by, ad, A, sehirOf, zincir }; return _l;
 };
-const DIMS = [['unvan', 'Unvan', (p) => (p.unvanlar.length ? p.unvanlar : [p.unvan])], ['ust', 'Bağlı olduğu birim', (p) => (p.ust ? [p.ust] : [])], ['sehir', 'Şehir', (p) => (p.sehir ? [p.sehir] : [])], ['cins', 'Cinsiyet', (p) => (p.cins ? [p.cins] : ['Girilmemiş'])], ['ekip', 'Şu kişinin ekibi', (p, s) => (s.ekipAll ? veriler().zincir(p.sub) : p.amir ? [p.amir] : [])], ['birim', 'Birim', (p) => [p.unit]]];
+const DIMS = [['unvan', 'Unvan', (p) => (p.unvanlar.length ? p.unvanlar : [p.unvan])], ['ust', 'Bağlı olduğu birim', (p) => (p.ust ? [p.ust] : [])], ['sehir', 'Şehir', (p) => (p.sehir ? [p.sehir] : [])], ['cins', 'Cinsiyet', (p) => (p.cins ? [p.cins] : ['Girilmemiş'])], ['ekip', 'Şu kişinin ekibi', (p, s) => (s.ekipAll ? veriler().zincir(p.sub) : p.amir ? [p.amir] : [])], ['eksik', 'Eksik bilgi', (p) => (p.ham.registry_no ? [] : ['Sicil numarası yok']).concat(p.ham.hazard_class || p.ham.unit_hazard_class ? [] : ['Tehlike sınıfı atanmadı'])], ['birim', 'Birim', (p) => [p.unit]]];
 const etiket = (k, v) => (k === 'ekip' ? veriler().ad[v] || '' : k === 'birim' ? (veriler().A.B[v] || {}).name || '' : v);
 
 /* ---------- Kayıt bölümleri: sunucudaki hâl, formdaki hâl ve en son bilinen hâl karşılaştırılır ---------- */
@@ -459,7 +459,7 @@ const suYer = (p) => ({ unitId: p.unit_id || null, titleIds: (p.titles || []).ma
 const suDetay = (d) => { const y = {}; DET.forEach((k) => { const v = d ? d[k] : null; y[k] = v == null || v === '' ? null : DET_TAR.indexOf(k) >= 0 ? gun(v) : v; }); return y; };
 const suAmir = (m) => (m ? { managerSubject: m.manager_subject, starts: gun(m.starts), reason: m.reason } : null);
 const suArac = (a) => ({ license: a.license ? { until: gun(a.license.until), classes: a.license.classes.map((c) => ({ class: c.class, issued: gun(c.issued) })).sort((x, y) => (x.class < y.class ? -1 : 1)) } : null,
-  src: a.src.map((c) => ({ class: c.class, issued: gun(c.issued), until: gun(c.until) })).sort((x, y) => (x.class < y.class ? -1 : 1)), psycho: a.psycho ? { date: gun(a.psycho.date), until: gun(a.psycho.until), suitable: a.psycho.suitable } : null, required: { license: a.required.license, src: a.required.src, psycho: a.required.psycho } });
+  src: a.src.map((c) => ({ class: c.class, issued: gun(c.issued), until: gun(c.until) })).sort((x, y) => (x.class < y.class ? -1 : 1)), psycho: a.psycho ? { date: gun(a.psycho.date), until: gun(a.psycho.until), suitable: a.psycho.suitable } : null, required: { license: a.required.license, src: a.required.src, psycho: a.required.psycho }, manual: a.manual ? { status: a.manual.status, reason: a.manual.reason } : null });
 const suDen = (x) => ({ title: x.title, company: x.company, sector: x.sector || '', starts: gun(x.starts), ends: gun(x.ends) });
 const suAile = (x) => ({ name: x.name, kind: x.kind, month: x.month, day: x.day });
 const harita = (l, f) => { const o = {}; l.forEach((x) => { o[x.id] = f(x); }); return o; };
@@ -471,7 +471,7 @@ const isDetay = (f, d) => Object.assign({}, d, { gender: bos(f.cins), marital_st
   emergency_name: bos(f.acilAd), emergency_relation: bos(f.acilYak), emergency_phone: bos(f.acilTel), leave_reason: bos(f.ayrNed), birth_date: bos(f.dogum), contract_end: f.ctype === 'sozlesmeli' ? bos(f.sozBitis) : null, probation_end: f.ctype === 'kadrolu' ? null : bos(f.denemeBitis), leave_date: bos(f.ayrTar) });
 const isAmir = (f) => (f.amir ? { managerSubject: f.amir, starts: f.amirTar, reason: temiz(f.amirNed) } : null);
 const isArac = (f) => ({ license: f.ehl.length ? { until: f.ehlG, classes: f.ehl.map((r) => ({ class: r.sinif, issued: r.alinis })).sort((x, y) => (x.class < y.class ? -1 : 1)) } : null, src: f.src.map((r) => ({ class: r.sinif, issued: r.alinis, until: r.gecer })).sort((x, y) => (x.class < y.class ? -1 : 1)),
-  psycho: f.psiT || f.psiG || f.psiS ? { date: f.psiT, until: f.psiG, suitable: f.psiS === 'uygun' } : null, required: { license: f.gE !== 'hayir', src: f.gS !== 'hayir', psycho: f.gP !== 'hayir' } });
+  psycho: f.psiT || f.psiG || f.psiS ? { date: f.psiT, until: f.psiG, suitable: f.psiS === 'uygun' } : null, required: { license: f.gE !== 'hayir', src: f.gS !== 'hayir', psycho: f.gP !== 'hayir' }, manual: f.elD ? { status: f.elD, reason: temiz(f.elN) } : null });
 const isDen = (r) => ({ title: temiz(r.title), company: temiz(r.company), sector: temiz(r.sector), starts: r.starts, ends: r.ends });
 const isAile = (r) => ({ name: temiz(r.name), kind: r.kind, month: Number(r.month), day: Number(r.day) });
 const SDUR = { yazildi: ['Yazıldı', 'g'], hata: ['Yazılamadı', 'r'], belirsiz: ['Bilinmiyor', 'a'], cakisma: ['Çakışma', 'a'], bekliyor: ['Yazılmadı', 'n'] };
@@ -529,7 +529,7 @@ class Component extends DCLogic {
     G.kisiKaydi(sub).then((d) => koy({ d }), (e) => koy({ hata: e.message }));
   }
   // ---- Form
-  npBos() { return { sub: '', ad: '', soyad: '', dogum: '', cins: '', uyruk: 'T.C.', dogumYeri: '', medeni: '', tel: '', eposta: '', dahili: '', hat: '', adres: '', acilAd: '', acilYak: 'Eş', acilTel: '', aile: [], unit: '', unv: [{ id: '' }], sicil: '', giris: bugun(), ctype: 'kadrolu', denemeBitis: '', sozBitis: '', calisma: 'tam', yer: '', arac: '', tehlike: '', amir: '', amirTar: bugun(), amirNed: '', aktif: 'evet', ayrTar: '', ayrNed: '', hTur: '', hTar: bugun(), hNed: '', hBelge: '', den: [], ehl: [], ehlG: '', src: [], psiT: '', psiG: '', psiS: '', gE: 'evet', gS: 'evet', gP: 'evet' }; }
+  npBos() { return { sub: '', ad: '', soyad: '', dogum: '', cins: '', uyruk: 'T.C.', dogumYeri: '', medeni: '', tel: '', eposta: '', dahili: '', hat: '', adres: '', acilAd: '', acilYak: 'Eş', acilTel: '', aile: [], unit: '', unv: [{ id: '' }], sicil: '', giris: bugun(), ctype: 'kadrolu', denemeBitis: '', sozBitis: '', calisma: 'tam', yer: '', arac: '', tehlike: '', amir: '', amirTar: bugun(), amirNed: '', aktif: 'evet', ayrTar: '', ayrNed: '', hTur: '', hTar: bugun(), hNed: '', hBelge: '', den: [], ehl: [], ehlG: '', src: [], psiT: '', psiG: '', psiS: '', gE: 'evet', gS: 'evet', gP: 'evet', elD: '', elN: '' }; }
   npDoldur(k) {
     const p = k.p, d = suDetay(k.kart.detail), a = suArac(k.arac), m = suAmir(k.kart.manual), v = (x) => x || '', y = suYer(p).titleIds;
     return Object.assign(this.npBos(), { sub: p.subject, ad: p.first_name, soyad: p.last_name, dogum: v(d.birth_date), cins: v(d.gender), uyruk: v(d.nationality), dogumYeri: v(d.birth_place), medeni: v(d.marital_status), tel: v(d.mobile), eposta: v(d.work_email), dahili: v(d.extension), hat: v(d.corporate_line), adres: v(d.address), acilAd: v(d.emergency_name), acilYak: v(d.emergency_relation), acilTel: v(d.emergency_phone),
@@ -537,7 +537,7 @@ class Component extends DCLogic {
       arac: p.vehicle_use == null ? '' : p.vehicle_use ? 'evet' : 'hayir', tehlike: v(p.hazard_class), amir: m ? m.managerSubject : '', amirTar: m ? m.starts : bugun(), amirNed: m ? m.reason : '', aktif: p.active ? 'evet' : 'hayir', ayrTar: v(d.leave_date), ayrNed: v(d.leave_reason),
       aile: k.aile.map((x) => ({ uid: x.id, eski: true, name: x.name, kind: x.kind, month: String(x.month), day: String(x.day) })), den: k.kart.experience.map((x) => ({ uid: x.id, eski: true, ...suDen(x) })),
       ehl: a.license ? a.license.classes.map((c) => ({ sinif: c.class, alinis: c.issued })) : [], ehlG: a.license ? a.license.until : '', src: a.src.map((c) => ({ sinif: c.class, alinis: c.issued, gecer: c.until })), psiT: a.psycho ? a.psycho.date : '', psiG: a.psycho ? a.psycho.until : '', psiS: a.psycho ? (a.psycho.suitable ? 'uygun' : 'uygun_degil') : '',
-      gE: a.required.license ? 'evet' : 'hayir', gS: a.required.src ? 'evet' : 'hayir', gP: a.required.psycho ? 'evet' : 'hayir' });
+      gE: a.required.license ? 'evet' : 'hayir', gS: a.required.src ? 'evet' : 'hayir', gP: a.required.psycho ? 'evet' : 'hayir', elD: a.manual ? a.manual.status : '', elN: a.manual ? a.manual.reason : '' });
   }
   npOpen(mode, sub, step) {
     // Küçültülmüş bir form varsa silinmez, geri açılır.
@@ -622,6 +622,7 @@ class Component extends DCLogic {
       const satir = (l) => f[l].forEach((r, i) => { const A = (a) => l + '.' + i + '.' + a; if (!r.sinif) e[A('sinif')] = 'Sınıf seçin.'; else if (f[l].findIndex((x) => x.sinif === r.sinif) !== i) e[A('sinif')] = 'Bu sınıf zaten eklendi.'; if (!r.alinis) e[A('alinis')] = 'Alınış tarihini girin.'; else if (r.alinis > b) e[A('alinis')] = 'Alınış bugünden ileri olamaz.'; if (l === 'src') { if (!r.gecer) e[A('gecer')] = 'Geçerlilik tarihini girin.'; else if (r.alinis && r.gecer < r.alinis) e[A('gecer')] = 'Geçerlilik alınıştan önce olamaz.'; } });
       satir('ehl'); satir('src'); if (f.ehl.length) Z('ehlG', 'Ehliyetin geçerlilik tarihini girin.');
       if (f.psiT || f.psiG || f.psiS) { Z('psiT'); Z('psiG'); Z('psiS', 'Sonucu seçin.'); if (f.psiT > b) e.psiT = 'Tarih bugünden ileri olamaz.'; if (f.psiT && f.psiG && f.psiG < f.psiT) e.psiG = 'Geçerlilik testten önce olamaz.'; }
+      if (f.elD) Z('elN', 'Elle değişiklik için gerekçe yazın.');
     }
     return e;
   }
@@ -668,7 +669,7 @@ class Component extends DCLogic {
     // 5. Amir
     await adim('Amir ataması', isAmir(f), T.amir, S.amir, () => G.gonder('PUT', yol + '/manager', isAmir(f) || { managerSubject: null, starts: bugun(), reason: '' }), (x) => { T.amir = x; });
     // 6. Ehliyet, SRC, psikoteknik
-    await adim('Ehliyet, SRC ve psikoteknik', isArac(f), T.arac, S.arac, () => G.gonder('PUT', yol + '/vehicle', { ...isArac(f), version: C ? C.arac.version : null, manual: C ? C.arac.manual : null }), (x) => { T.arac = x; });
+    await adim('Ehliyet, SRC ve psikoteknik', isArac(f), T.arac, S.arac, () => G.gonder('PUT', yol + '/vehicle', { ...isArac(f), version: C ? C.arac.version : null }), (x) => { T.arac = x; });
     // 7. Önceki iş deneyimi
     const eskiSurum = {}; if (C) C.kart.experience.forEach((x) => { eskiSurum[x.id] = x.version; });
     for (const r of f.den) await adim('İş deneyimi: ' + temiz(r.company), isDen(r), T.den[r.uid] || null, S.den[r.uid] || null, () => G.gonder('PUT', yol + '/experience/' + r.uid, { ...isDen(r), version: eskiSurum[r.uid] == null ? null : eskiSurum[r.uid] }), (x) => { if (x) T.den[r.uid] = x; else delete T.den[r.uid]; });
@@ -770,7 +771,7 @@ class Component extends DCLogic {
       if (f.ctype !== 'kadrolu') out.push(D('denemeBitis', 'Deneme süresi bitişi', { req: f.ctype === 'deneme', hint: f.ctype === 'deneme' ? 'İşe başlamadan 2 ay sonrası önerilir; değiştirilebilir.' : '' }));
       if (f.ctype === 'sozlesmeli') out.push(D('sozBitis', 'Sözleşme bitiş tarihi', { req: true }));
       out.push(S('calisma', 'Çalışma şekli', sec(L.calisma, 'Belirtilmedi'))); out.push(S('yer', 'Çalışma yeri', sec(L.yer, 'Belirtilmedi')));
-      out.push(S('arac', 'Kurum aracı kullanacak mı?', [['', 'Unvandan alınsın'], ['evet', 'Evet'], ['hayir', 'Hayır']], { hint: f.arac === 'evet' ? 'Belgeler "Ehliyet, SRC ve saha" adımında girilir. Girilmezse araç yetkisi pasif olur.' : '' })); out.push(S('tehlike', 'Tehlike sınıfı', sec(L.tehlike, 'Birimden alınsın')));
+      out.push(S('arac', 'Kurum aracı kullanacak mı?', [['', 'Unvandan alınsın'], ['evet', 'Evet'], ['hayir', 'Hayır']], { hint: f.arac === 'evet' ? 'Belgeler "Ehliyet, SRC ve saha" adımında girilir. Girilmezse araç yetkisi pasif olur.' : f.arac ? '' : 'Unvana göre: ' + (G.veri().unvan.items.some((t) => t.vehicle_use && f.unv.some((r) => r.id === t.id)) ? 'Evet' : 'Hayır') })); const bt = f.unit ? (veriler().A.B[f.unit] || {}).hazard_class : ''; out.push(S('tehlike', 'Tehlike sınıfı', sec(L.tehlike, 'Birimden alınsın'), { hint: f.tehlike || !f.unit ? '' : bt ? 'Birimden: ' + L.tehlike[bt] : 'Birimde tehlike sınıfı atanmadı; kişiye ya da birime atayın.' }));
       out.push(K('haftalik', 'Haftalık çalışma süresi (saat)')); out.push(K('meslek', 'SGK meslek kodu')); out.push(K('sgkTur', 'Sigorta türü')); out.push(K('beden', 'Kıyafet bedeni (KKD)')); out.push(K('ayak', 'Ayakkabı numarası (KKD)'));
       out.push(HEADF('Amir'));
       out.push(S('amir', 'Doğrudan amir', [['', 'Birim ağacından hesaplansın']].concat(this.P().filter((p) => (p.ham.active || p.sub === f.amir) && p.sub !== (np.sub || f.sub)).sort((x, y) => collator(x.name, y.name)).map((p) => [p.sub, p.name + ' · ' + p.unvan]))));
@@ -792,6 +793,7 @@ class Component extends DCLogic {
       G2('gS', 'Araç yetkisi için SRC');
       out.push(HEADF('Psikoteknik')); const pq = !!(f.psiT || f.psiG || f.psiS);
       out.push(D('psiT', 'Psikoteknik tarihi', { req: pq })); out.push(D('psiG', 'Psikoteknik geçerlilik', { req: pq })); out.push(S('psiS', 'Sonuç', [['', 'Seçin'], ['uygun', 'Uygun'], ['uygun_degil', 'Uygun değil']], { req: pq })); G2('gP', 'Araç yetkisi için psikoteknik');
+      out.push(HEADF('Yetki durumu')); out.push(S('elD', 'Araç yetkisi', [['', 'Belgelere göre hesaplansın'], ['aktif', 'Elle aktif'], ['pasif', 'Elle pasif']])); if (f.elD) out.push(I('elN', 'Elle değişiklik gerekçesi', { req: true, hint: 'Personel kendi sayfasında görür.', span: GEN }));
       out.push(HEADF('Saha ve yurt dışı görev')); ['Pasaport no', 'Pasaport geçerlilik tarihi', 'Saha görevine uygunluk', 'Afet / arama kurtarma ekibi'].forEach((l, i) => out.push(K('sh' + i, l)));
     }
     if (np.mesgul) out.forEach((x) => { x.dis = true; });
@@ -828,7 +830,7 @@ class Component extends DCLogic {
     const V = veriler(), pl = (label, value) => ({ label, value: value || 'Girilmedi', plain: true, ls: '0' }), ch = (label, value, cls) => ({ label, value, chip: true, cls }), d = suDetay(k.kart.detail);
     if (t === 'iletisim') return { title: 'İletişim', fields: [pl('Cep telefonu', d.mobile), pl('Kurumsal e-posta', d.work_email), pl('Dahili', d.extension), pl('Kurumsal hat', d.corporate_line), pl('Adres', d.address), pl('Acil durum kişisi', [d.emergency_name, d.emergency_relation, d.emergency_phone].filter(Boolean).join(' · '))] };
     if (t === 'izin') { const z = k.kart.leave; return { title: 'Yıllık izin', foot: 'Bakiye izin modülünden gelir.', fields: z ? [pl('Devreden', String(z.carry)), pl('Hak edilen', String(z.earned)), pl('Kullanılan', String(z.used)), pl('Onay bekleyen', String(z.pending)), pl('Bakiye tarihi', tar(z.as_of))] : [ch('Bakiye', 'Girilmemiş', 'n')] }; }
-    if (t === 'arac') { const a = suArac(k.arac), y = L.yetki[k.arac.status] || [k.arac.status, 'n']; return { title: 'Kurum aracı yetkisi', foot: 'Yetki durumu sunucuda belgelere göre hesaplanır.', fields: [pl('Araç kullanacak mı?', k.arac.uses ? 'Evet' : 'Hayır'), pl('Ehliyet sınıfı', a.license && a.license.classes.map((c) => c.class).join(', ')), pl('Ehliyet geçerlilik', a.license && tar(a.license.until)), pl('SRC belgesi', a.src.map((c) => c.class.replace('C', 'C-') + ' (' + tar(c.until) + ')').join(', ')), pl('Psikoteknik', a.psycho && (a.psycho.suitable ? 'Uygun' : 'Uygun değil') + ' · ' + tar(a.psycho.until)), ch('Yetki durumu', y[0], y[1])] }; }
+    if (t === 'arac') { const a = suArac(k.arac), y = L.yetki[k.arac.status] || [k.arac.status, 'n']; return { title: 'Kurum aracı yetkisi', foot: a.manual ? 'Yetki durumu elle belirlendi. Gerekçe: ' + a.manual.reason : 'Yetki durumu sunucuda belgelere göre hesaplanır.', fields: [pl('Araç kullanacak mı?', k.arac.uses ? 'Evet' : 'Hayır'), pl('Ehliyet sınıfı', a.license && a.license.classes.map((c) => c.class).join(', ')), pl('Ehliyet geçerlilik', a.license && tar(a.license.until)), pl('SRC belgesi', a.src.map((c) => c.class.replace('C', 'C-') + ' (' + tar(c.until) + ')').join(', ')), pl('Psikoteknik', a.psycho && (a.psycho.suitable ? 'Uygun' : 'Uygun değil') + ' · ' + tar(a.psycho.until)), ch('Yetki durumu', y[0], y[1])] }; }
     if (t === 'aile') return { title: 'Aile bilgileri ve özel günler', foot: 'Kayıt eklemek için Düzenle › İletişim ve acil durum adımını açın.', fields: k.aile.length ? k.aile.map((x) => pl(L.aile[x.kind] || 'Özel gün', x.name + ' · ' + x.day + ' ' + AYLAR[x.month - 1])) : [ch('Aile kaydı', 'Kayıt girilmedi', 'n')] };
     const s = d.contract_type === 'belirli' ? 'Belirli süreli' + (d.contract_end ? ' · ' + tar(d.contract_end) : '') : d.contract_type ? 'Belirsiz süreli' : '';
     return { title: 'Temel bilgiler', fields: [pl('Ad soyad', p.name), pl('Sicil no', p.ham.registry_no), pl('Unvan', p.unvan), pl('Birim', p.birim), pl('Lokasyon', p.sehir), pl('Amiri', V.ad[k.kart.manager]), pl('İşe giriş', tar(p.giris)), pl('Sözleşme', s), pl('Çalışma şekli', L.calisma[d.work_mode]), pl('Çalışma yeri', L.yer[d.work_place]), pl('Doğum tarihi', tar(d.birth_date)), pl('Cinsiyet', p.cins), pl('Uyruk', d.nationality), pl('Medeni durum', L.medeni[d.marital_status])] };

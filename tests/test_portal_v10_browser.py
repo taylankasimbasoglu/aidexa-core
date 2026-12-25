@@ -341,7 +341,7 @@ def main():
         bc.close()
 
         # 3c) A-17 (yenilendi) / A-20: Personel ve Organizasyon bir MODULDUR (MODULLER'in ilk ogesi, yalniz yonetici); Ayarlar ve YONETIM menunun altinda.
-        PEOPLE_URLS = ['/personel', '/personel/icerik', '/organizasyon-yonetimi', '/kurumsal-bilgi-yonetimi', '/personel/sehir', '/personel/gelisim', '/personel/destek', '/personel/geri-bildirim']  # EXA-118: Saklama menuden Ayarlar penceresine tasindi
+        PEOPLE_URLS = ['/personel/icerik', '/organizasyon-yonetimi', '/kurumsal-bilgi-yonetimi', '/personel/sehir', '/personel/gelisim', '/personel/destek', '/personel/geri-bildirim']  # EXA-118: Saklama menuden Ayarlar penceresine tasindi
         # (kw, personel modulu gorunur mu, Kullanicilar ve Roller gorunur mu)
         for kw, expect_people, expect_users in (
                 (dict(admin=True), True, True), (dict(admin=True, personal=False), False, True),
@@ -407,7 +407,7 @@ def main():
                 urls = pa.eval_on_selector_all('#moduleFlyout [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)')
                 assert urls == PEOPLE_URLS, urls
                 titles = pa.eval_on_selector_all('#moduleFlyout [data-fly-url] span', 'bs=>bs.map(b=>b.textContent)')
-                assert titles == ['Personel Yönetimi', 'İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim'], titles
+                assert titles == ['İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 'Destek', 'Geri bildirim'], titles
                 pa.hover('[data-group="' + fx.CATALOG[0]['id'] + '"]')  # moduller arasi gecis: personel flyout'u hemen kapanir
                 assert pa.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title'] and pa.locator('.groupbutton.fly-active').count() == 1
                 # Alt menu ogesine gelmek acik flyout'u kapatir.
@@ -433,7 +433,7 @@ def main():
             assert not errs, errs
             pa.close()
 
-        # 3e) A-69: /personel gercek yonetim sayfasidir (kabuk sayfasi kaldirildi; tests/test_short_paths.py). Yonetici olmayana menude gorunmez.
+        # 3e) EXA-121: /personel ekrani silindi, adres yeni ekrana yonlenir (tests/test_personel_paket1.py). Yonetici olmayana menude gorunmez.
         pn, errs, _ = run(b, fx.make_context(grants, admin=False, is_admin=False), '/panel')
         assert pn.locator('#nav [data-go^="/personel"]').count() == 0 and 'Personel ve Organizasyon' not in pn.inner_text('#nav')
         pn.close()

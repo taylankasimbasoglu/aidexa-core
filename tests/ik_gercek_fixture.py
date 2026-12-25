@@ -16,6 +16,7 @@ from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
 from aidexa_people.document_requests import FROM, TO, DocumentRequests
 from aidexa_people.domain import Conflict, today
+from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people import tasks
@@ -69,6 +70,7 @@ class Api:
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
+        self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
@@ -186,7 +188,49 @@ class Api:
         self.belge_talep.append(r)
         return r
 
+    def yetki(self, kod, ad, scope='kurum', **ek):
+        r = dict({k: True for k in FLAGS.values()}, code=kod, name=ad, description='', scope=scope, health=kod in ('ik', 'isg'), core=False, version=1)
+        r.update(ek)
+        self.yetkiler.append(r)
+        return r
+
+    def yetki_yaz(self, yontem, tur, ident, d):
+        D = Duties(DogrulayanStore())
+        if tur == 'duties':
+            dogrula(D.put, 'yonetici', ident, d)
+            o = next((x for x in self.yetkiler if x['code'] == ident), None)
+            if (o['version'] if o else None) != d['version']:
+                return 409, {'error': 'Yetki tanımı değişti'}
+            if o and o['core'] and not d['active']:
+                raise Invalid('Çekirdek yetki pasife alınamaz')
+            if o and any(a['duty_code'] == ident and not a['ended_at'] for a in self.atamalar) and (o['scope'] != d['scope'] or not d['active']):
+                return 409, {'error': 'Atanmış yetkinin kapsamı değişmez ve pasife alınmaz; önce atamaları bitirin'}
+            o = o or self.yetki(ident, d['name'], version=0)
+            o.update({v: d[k] for k, v in FLAGS.items()}, name=d['name'], description=d['description'], scope=d['scope'], version=o['version'] + 1)
+            return 200, {'code': ident}
+        if yontem == 'PATCH':
+            dogrula(D.end, 'yonetici', ident, d)
+            o = next(a for a in self.atamalar if a['id'] == ident)
+            if o['ended_at'] or o['version'] != d['version']:
+                return 409, {'error': 'Atama değişti'}
+            o.update(ended_at='2026-12-20T09:00:00+03:00', version=o['version'] + 1)
+            return 200, {'ended': True}
+        dogrula(D.assign, 'yonetici', ident, d)
+        y = next(x for x in self.yetkiler if x['code'] == d['dutyCode'])
+        if (y['scope'] == 'birim') != (d['unitId'] is not None):
+            raise Invalid('Bu yetki için birim seçin')
+        self.atamalar.append(dict(id=ident, subject=d['subject'], duty_code=d['dutyCode'], unit_id=d['unitId'], starts=d['starts'], ends=d['ends'], reason=d['reason'], ended_at=None, version=1))
+        return 200, {'id': ident}
+
+    def yetki_liste(self):
+        t, kisi = today().isoformat(), {p['subject']: p for p in self.kisiler}
+        sat = [dict(a, first_name=kisi[a['subject']]['first_name'], last_name=kisi[a['subject']]['last_name'], title=', '.join(kisi[a['subject']]['unvan']), unit=a['unit_id'] and self.bid(a['unit_id'])['name'],
+                    status='bitti' if a['ended_at'] or (a['ends'] and a['ends'] < t) else 'planli' if a['starts'] > t else 'etkin') for a in self.atamalar]
+        return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
+
     def oku(self, yol):
+        if yol == '/admin/duties':
+            return self.yetki_liste()
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
         if yol == '/admin/family-requests':
@@ -259,6 +303,8 @@ class Api:
         ident = bol[3] if len(bol) > 3 else None
         if bol[1:3] == ['me', 'tasks']:
             return self.gorev_yaz(yontem, ident, d)
+        if bol[2] in ('duties', 'duty-assignments'):
+            return self.yetki_yaz(yontem, bol[2], ident, d)
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)

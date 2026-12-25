@@ -46,7 +46,7 @@ def sunucu():
     a = gf.Api(gf.KISILER)
     a.bakiye['kisi-1'] = dict(carry=4, earned=14, used=3, pending=0, as_of=today() - timedelta(days=5), reference='İK-2026-01')
     a.b('IKM')['yon'] = 'kisi-0'
-    a.talep('kisi-1', 'annual', 5, 5, amir='approved', manager='kisi-0', manager_note='Uygundur', deputy='kisi-0')
+    a.talep('kisi-1', 'annual', 5, 5, amir='approved', manager='kisi-0', manager_note='<i>Uygundur</i>', deputy='kisi-0')
     a.talep('kisi-3', 'marriage', 6, 3, amir='pending', manager='kisi-2')
     a.talep('kisi-0', 'unpaid', 7, 2)
     a.talep('kisi-4', 'annual', 8, 3)
@@ -83,7 +83,7 @@ def kararlar(t):
     a = sunucu()
     p = t.ac(a, YOL, once=ESKI)
     m = p.inner_text('main')
-    for x in ('Ren Kobayashi', 'Amir onayladı', 'Uygundur', 'Bakiye yeterli', '10 gün kalır', 'Aiko Tanaka'):
+    for x in ('Ren Kobayashi', 'Amir onayladı', '<i>Uygundur</i>', 'Bakiye yeterli', '10 gün kalır', 'Aiko Tanaka'):
         assert x in m, x
     assert 'Sahte Tarayıcı' not in p.inner_text('body')
     temiz(p)
@@ -116,6 +116,10 @@ def kararlar(t):
         p.locator('tbody tr', has_text=ad).first.get_by_role('button').first.click()
         p.wait_for_selector('aside:has-text("%s")' % ad)
 
+    # Listede izin türü, amir adı ve amir adımı görünür (amiri olmayan talep dahil).
+    sekme(p, 'İzin Talepleri')
+    satir = lambda ad: p.locator('tbody tr', has_text=ad).first.inner_text()  # noqa: E731
+    assert all(x in satir('Yui Nakamura') for x in ('Evlilik izni', 'Haruto Sato', 'Bekliyor')) and 'Amiri yok' in satir('Aiko Tanaka') and 'Onayladı' in satir('Ren Kobayashi')
     # Amir onayı bekleyen: onay kapalı ve nedeni görünür, ret açık.
     sec('Yui Nakamura')
     assert onayla.is_disabled() and 'İK onayı, amir onayladıktan sonra açılır' in p.inner_text('main')

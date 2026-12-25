@@ -100,7 +100,7 @@ def _personnel_api():
     unit_types = [{'id': 't1', 'code': 'MERKEZ', 'name': 'Merkez', 'active': True, 'version': 1}]
     titles = {'groups': [{'id': 'g1', 'name': 'Genel'}], 'items': [{'id': 'ti1', 'name': 'Uzman', 'group_id': 'g1', 'group_name': 'Genel', 'active': True, 'vehicle_use': False, 'version': 1}]}
     api = {
-        API + '/admin/ui': lambda r: r.fulfill(status=200, content_type='text/html', body=(STATIC / 'management.html').read_text(encoding='utf-8')),
+        '/organizasyon-yonetimi': lambda r: r.fulfill(status=200, content_type='text/html', body=(STATIC / 'management.html').read_text(encoding='utf-8')),
         API + '/admin/context': _json(lambda r: {'subject': {}, 'csrf': fx.CSRF}),
         API + '/admin/people': _json(lambda r: {'items': people}),
         API + '/admin/units': _json(lambda r: {'items': units}),
@@ -121,7 +121,7 @@ PERSONNEL_EXTRA = _personnel_api()
 CATALOG_EXTRA = _static(['design-catalog.html', 'design-catalog.js', 'design-catalog.css', 'ui-kit.js', 'ui-kit.css', 'aidx-icons.js'])  # EXA-100: sayfa stili de sunulur (önceki temel stilsizdi)
 THEME_EXTRA = _theme_api()
 
-# (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /personel sekmeleri
+# (ekran, yol, hazırlık, ek yönlendirme). /tasarim-yonetimi, bileşen kataloğu ve /organizasyon-yonetimi sekmeleri
 # için sentetik fixture yolu henüz yok; sonraki dilimde eklenecek.
 SCREENS = [
     ('panel', '/panel', None, None),
@@ -130,7 +130,7 @@ SCREENS = [
     ('admin', '/admin', None, ADMIN_EXTRA),
     ('bilesen-katalogu', UI + 'design-catalog.html', None, CATALOG_EXTRA),
     ('tasarim-yonetimi', API + '/admin/theme-ui', None, THEME_EXTRA),
-    ('personel', API + '/admin/ui', None, PERSONNEL_EXTRA),
+    ('personel', '/organizasyon-yonetimi', None, PERSONNEL_EXTRA),  # EXA-121: eski /personel silindi; aynı dosyanın (management.html) kalan ekranı
 ]
 
 

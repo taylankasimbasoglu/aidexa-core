@@ -214,7 +214,7 @@ def ayarlar(t):
         assert 'Reddedildi' in m and 'Oturum süresi değişti' in m
         p.get_by_label('İşlem').select_option(label='Rol değişti')
         assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
-        assert 'henüz bağlanmadı' in sekme('Görev Yetkileri', '5-yetki')
+        assert 'Yetki tanımları' in sekme('Görev Yetkileri', '5-yetki')
         m = sekme('Onay Akışları', '6-akis')
         assert all(x[1] in m for x in gf.IZIN_TURLERI) and '1 açık' in m and 'Aile bilgisi değişikliği' in m
         m2 = sekme('Bildirim Kuralları', '7-bildirim')

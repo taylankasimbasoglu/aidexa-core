@@ -16,7 +16,7 @@ HTML=f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>DS-03
 <link rel="stylesheet" href="{A}ui-kit.css"><script defer src="{A}field-help-texts.js"></script><script defer src="{A}ui-kit.js"></script><script defer src="{A}searchable-select.js"></script><script defer src="{A}ds03-tf-fixture.js"></script></head>
 <body data-help-form="management"><header><div><h1>Tablo ve form sınaması</h1></div></header><main>
 <table id="legacyTable"><tr><th>Eski</th><td>9</td></tr></table>
-<label id="legacyLabel">Personel ara <input name="peopleQuery"></label>
+<label id="legacyLabel">Unvan ara <input name="titleQuery"></label>
 <div id="t1"></div><div id="t2box" class="narrow"></div><div id="t3"></div><div id="t4"></div>
 <form id="ff"><div id="fields"></div><button id="send" type="submit">Kaydet</button></form>
 </main></body></html>'''
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   U.field({label:'Birim',name:'unit',type:'select',required:true,placeholder:'Seçiniz',options:[['10','Muhasebe'],['20','Satış'],{value:'30',label:'Kapalı birim',disabled:true}]}),
   U.field({label:'Unvan',name:'title',type:'select',required:true,searchable:true,placeholder:'Seçiniz',options:titles}),
   U.field({label:'Bilgilerin doğru olduğunu onaylıyorum',name:'consent',type:'checkbox',required:true,value:'evet'}),
-  U.field({label:'Personel ara',name:'q',type:'search',helpKey:'management.peopleQuery'}),
+  U.field({label:'Personel ara',name:'q',type:'search',helpKey:'management.titleQuery'}),
   U.field({label:'Sicil numarası',name:'reg',error:'Sicil numarası başka bir kayıtta kullanılıyor.'})
  );
  U.bindForm(f,async fd=>{log.push('submit:'+fd.get('name'));await gate('form');if(fd.get('name')==='sunucu'){const e=new Error('');e.fields={email:'Bu e-posta başka bir kayıtta kullanılıyor.',count:'Gün sayısı bakiyeyi aşıyor.'};throw e}},{busyText:'Kaydediliyor…'});
@@ -245,7 +245,7 @@ def main():
         assert hb.count()==1 and hb.get_attribute('aria-expanded')=='false' and q.get_attribute('aria-labelledby')==qw.locator('.fh-text').get_attribute('id')
         assert f.get_by_role('searchbox',name='Personel ara',exact=True).count()==1   # "?" adi kirletmez
         pid=hb.get_attribute('aria-controls');assert pid in q.get_attribute('aria-describedby').split()
-        hb.click();pop=p.locator('#'+pid);assert pop.is_visible() and pop.locator('.fh-what').inner_text().startswith('Listeyi ad, sicil numarası') and pop.locator('.fh-req').inner_text()=='İsteğe bağlı'
+        hb.click();pop=p.locator('#'+pid);assert pop.is_visible() and pop.locator('.fh-what').inner_text().startswith('Unvan listesini unvan adı') and pop.locator('.fh-req').inner_text()=='İsteğe bağlı'
         p.keyboard.press('Escape');assert pop.is_hidden() and ev("document.activeElement.className")=='fh-btn'
         # ---- gecerli gonderim: cift gonderim korumasi korunur ----
         p.locator('#send').click();until("log.includes('submit:Ayşe')")

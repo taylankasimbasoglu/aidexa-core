@@ -19,6 +19,8 @@
     oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
+    vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
+    iktanim: ['/admin/hr/definitions', function (j) { return Array.isArray(j.items) && Array.isArray(j.log) && j.rule ? j : null; }],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
@@ -400,10 +402,15 @@
   /* Portal Yönetimi'nin kaydı (oturum süreleri, denetim): sunucu yalnız portal yöneticisine açar; İK yöneticisi 403 alır. */
   function yonetim(yontem, islem, govde) { return istek(yontem, islem, govde, '/portal-admin-v128/api/'); }
 
+  /* İK tanımı (mesai, vardiya, okuyucu, konum, vekalet kuralı, bileşen): kayıtlar ve yazma. Sürüm denetimi sunucudadır. */
+  function tanimlar(tur) { return veri.iktanim.items.filter(function (r) { return r.kind === tur; }); }
+  function tanimYaz(tur, kayit, data, active) { return yaz('PUT', '/admin/hr/definitions/' + tur + '/' + (kayit ? kayit.id : kimlik()), { version: kayit ? kayit.version : null, active: active !== false, data: data }); }
+  function tanimSil(tur, kayit) { return yaz('DELETE', '/admin/hr/definitions/' + tur + '/' + kayit.id, { version: kayit.version }); }
+
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, sema: sema, kisiSay: kisiSay, arama: arama,
-    oku: oku, gonder: gonder, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
+    oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 
 RAPOR, AYAR = '/insan-kaynaklari/raporlar', '/insan-kaynaklari/sistem-ayarlari'
-GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if __name__ == '__main__' and '--gorsel' in sys.argv else None
+GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if '--gorsel' in sys.argv else None
 YASAK = ('Sakura', 'Kazuki', 'Prototip', 'Örnek veri', '(örnek)', 'undefined', 'NaN', '[object', '{{', 'null')
 ESKI = """for (const k of ['raporlar-v1','rapor-v1','sistem-ayarlari-v1','ayarlar-v1','personel-v1','talepler-v1'])
 localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({v:1,sab:[{ad:'Sahte Tarayıcı Şablonu'}],son:[{ad:'Sahte Tarayıcı Raporu'}],p:[{ad:'Sahte Tarayıcı Kişisi'}]}));"""

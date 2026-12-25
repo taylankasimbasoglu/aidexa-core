@@ -400,7 +400,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props); const p = iPlanlar(); let ilk = ''; try { ilk = decodeURIComponent((/[#&]plan=([^&]+)/.exec(window.location.hash) || [])[1] || ''); } catch (e) { /* adres okunamazsa ilk plan açılır */ }
     this.state = { d: { p }, sel: (p.find((x) => x.id === ilk) || p[0] || {}).id || '', ac: undefined, msj: null, silO: false, asil: '', yzm: null, toast: '', ek: null, kby: false, mesgul: false };
-    this._sira = Promise.resolve(); this._kirli = {}; this._bekle = {};
+    this._sira = Promise.resolve(); this._kirli = {}; this._bekle = {}; this._eksik = {};
     this._cik = () => Object.keys(this._bekle).forEach((id) => this.simdi(id)); // sayfadan çıkarken bekleyen taslak yazılır
   }
   componentDidMount() { window.addEventListener('pagehide', this._cik); }
@@ -408,8 +408,12 @@ class Component extends DCLogic {
   toast(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3600); }
   pl(id) { return this.state.d.p.find((p) => p.id === (id || this.state.sel)); }
   hata(e) { this.setState({ mesgul: false, msj: { t: 'er', b: 'Kaydedilmedi.', l: [e.message] } }); }
-  /* Sunucudaki son hâl; henüz yazılmamış yerel değişikliği olan plan korunur. */
-  taze(ek) { const eski = {}; this.state.d.p.forEach((p) => { eski[p.id] = p; }); this.setState(Object.assign({ d: { p: iPlanlar().map((p) => (eski[p.id] && (this._kirli[p.id] || (p.v === null && eski[p.id].v === null)) ? eski[p.id] : p)) } }, ek)); }
+  /* Sunucudaki son hâl; henüz yazılmamış yerel değişikliği olan plan korunur. Liste istenirken yazılan plan da korunur (gelen liste daha eskidir) ve liste yeniden alınır. */
+  taze(ek) {
+    const eski = {}; let gec = false; this.state.d.p.forEach((p) => { eski[p.id] = p; });
+    const d = { p: iPlanlar().map((p) => { const e = eski[p.id]; if (!e) return p; if (e.v === null && p.v === null) return e; if (this._kirli[p.id]) { this._eksik[p.id] = 1; return e; } if (e.v > p.v) { gec = true; return e; } return p; }) };
+    this.state.d = d; this.setState(Object.assign({ d }, ek)); if (gec) G.yenile().then(() => this.taze(), () => {});
+  }
   /* Yazmalar sıraya girer; her biri bir öncekinin döndürdüğü sürümle gider. */
   yolla(id, gonder) {
     clearTimeout(this._bekle[id]); delete this._bekle[id];
@@ -417,7 +421,7 @@ class Component extends DCLogic {
     this._sira = is.catch(() => null); return is;
   }
   /* Taslak değişikliği: kısa bir duraklamadan sonra kendiliğinden kaydedilir, bildirim gitmez. */
-  simdi(id) { this.yolla(id, null).then((r) => { if (r && r.notified) return G.yenile().then(() => this.taze()); return null; }).catch((e) => this.cakisma(id, e)); }
+  simdi(id) { this.yolla(id, null).then((r) => { if (r && (r.notified || this._eksik[id])) return delete this._eksik[id] && G.yenile().then(() => this.taze()); return null; }).catch((e) => this.cakisma(id, e)); }
   cakisma(id, e) { if (e.durum === 409) { delete this._kirli[id]; G.yenile().then(() => this.taze(), () => {}); } this.hata(e); }
   degis(id, fn, hemen) {
     const d = { p: this.state.d.p.map((p) => (p.id === id ? fn(p) : p)) }; this.state.d = d; this.setState({ d }); this._kirli[id] = (this._kirli[id] || 0) + 1;
@@ -457,7 +461,7 @@ class Component extends DCLogic {
       const up = (o) => this.adim(a.id, (q) => Object.assign({}, q, o)), sira2 = (j) => () => { this.degis(pl.id, (p) => { const L = p.adimlar.slice(), t = L[i]; L.splice(i, 1); L.splice(j, 0, t); return Object.assign({}, p, { adimlar: L }); }); this.setState({ msj: null, ac: acik }); };
       const r = { no: i + 1, ad: a.ad || 'Yeni özel adım', adH: a.ad, k: du[2], noc: a.bit ? 'ch ok' : 'ch in', durum: du[0], dc: du[1], alt: (iAd(a.sor) || 'Sorumlu seçilmedi') + ' · ' + (a.bit ? iDmy(a.bit) + ' tarihinde bitti' : 'son tarih ' + (iDmy(a.son) || 'seçilmedi')) + (a.tip === 'zimmet' ? ' · ' + a.istek.filter((z) => z.v).length + '/' + a.istek.length + ' kalem verildi' : a.tip === 'ory' ? ' · ' + a.prog.filter((o) => o.d === 'katildi').length + '/' + a.prog.length + ' oturum yapıldı' : ''),
         open: op, ac: () => this.setState({ ac: op ? '' : a.id, asil: '' }), acT: op ? 'Kapat' : 'Düzenle', ilk: i === 0, sonMu: i === A.length - 1, yukS: i === 0 ? 'opacity:.45;cursor:not-allowed' : '', asaS: i === A.length - 1 ? 'opacity:.45;cursor:not-allowed' : '', yuk: i ? sira2(i - 1) : () => {}, asa: i < A.length - 1 ? sira2(i + 1) : () => {},
-        bitir: !a.bit && !oto, geri: !!a.bit && !oto, doBitir: () => { if (a.ad.trim().length < 3) { this.setState({ ac: a.id }); this.toast('Önce adımın adını yazın.'); return; } this.isle(pl.id, (p) => Object.assign({}, p, { adimlar: p.adimlar.map((q) => (q.id === a.id ? Object.assign({}, q, { bit: IBUGUN }) : q)) }), null, (r) => { this.toast('Adım tamamlandı.' + (r.notified ? ' Sıradaki adım için ' + r.notified + ' bildirim gönderildi.' : '')); return { ac: undefined }; }); }, doGeri: () => this.isle(pl.id, (p) => Object.assign({}, p, { adimlar: p.adimlar.map((q) => (q.id === a.id ? Object.assign({}, q, { bit: '' }) : q)) }), null, () => { this.toast('Adım yeniden açıldı.'); return { ac: a.id }; }),
+        bitir: !a.bit && !oto, geri: !!a.bit && !oto, doBitir: () => { if (a.ad.trim().length < 3) { this.setState({ ac: a.id }); this.toast('Önce adımın adını yazın.'); return; } const ac0 = this.state.ac; this.isle(pl.id, (p) => Object.assign({}, p, { adimlar: p.adimlar.map((q) => (q.id === a.id ? Object.assign({}, q, { bit: IBUGUN }) : q)) }), null, (r) => { this.toast('Adım tamamlandı.' + (r.notified ? ' Sıradaki adım için ' + r.notified + ' bildirim gönderildi.' : '')); return { ac: this.state.ac === ac0 ? undefined : this.state.ac }; }); }, doGeri: () => this.isle(pl.id, (p) => Object.assign({}, p, { adimlar: p.adimlar.map((q) => (q.id === a.id ? Object.assign({}, q, { bit: '' }) : q)) }), null, () => { this.toast('Adım yeniden açıldı.'); return { ac: a.id }; }),
         git: oto && !!a.g, gitH: a.tip === 'zimmet' ? 'ZimmetPaneli.dc.html' : 'OryantasyonTakip.dc.html', gitT: a.tip === 'zimmet' ? 'Zimmet Paneli' : 'Oryantasyon takibi' };
       r.isOzel = a.tip === 'ozel'; r.isBt = a.tip === 'bt'; r.isZm = a.tip === 'zimmet'; r.isIsg = a.tip === 'isg'; r.isOry = a.tip === 'ory';
       if (!op) return r;

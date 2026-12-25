@@ -13,7 +13,9 @@
     birim: ['/admin/units', liste], tur: ['/admin/unit-types', liste],
     unvan: ['/admin/titles?all=1', function (j) { return Array.isArray(j.items) && Array.isArray(j.groups) ? j : null; }],
     kisi: ['/admin/hr/people', liste],
-    sehir: ['/admin/cities', function (j) { return Array.isArray(j.cities) ? j.cities : null; }]
+    sehir: ['/admin/cities', function (j) { return Array.isArray(j.cities) ? j.cities : null; }],
+    izintalep: ['/admin/leave-requests', liste],
+    izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }]
   };
   var istenen = ['baglam'].concat((el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean));
   var gerekli = el.getAttribute('data-bky-gerekli') || '';

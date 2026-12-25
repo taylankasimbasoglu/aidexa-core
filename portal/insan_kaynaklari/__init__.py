@@ -37,6 +37,7 @@ BAGLI = {
     'OrganizasyonTanimlari': ('birim tur unvan sehir kisi', ''),
     'OrganizasyonSemasi': ('birim tur unvan kisi', 'birim'),
     'OrganizasyonSemasiTam': ('birim tur unvan kisi', 'birim'),
+    'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
 }
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))

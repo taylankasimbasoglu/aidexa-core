@@ -81,7 +81,6 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/performans', '/insan-kaynaklari/zimmet-paneli',
                       '/insan-kaynaklari/isg-ve-uyum', '/insan-kaynaklari/df-egitim-akademisi',
                       '/insan-kaynaklari/ise-alim', '/insan-kaynaklari/ise-baslatma', '/insan-kaynaklari/oryantasyon-takibi', '/insan-kaynaklari/giris-cikis',
-                      '/insan-kaynaklari/mobil-ana-sayfa', '/insan-kaynaklari/mobil-izin-talebi', '/insan-kaynaklari/mobil-onaylar', '/insan-kaynaklari/mobil-talepler',
                       '/insan-kaynaklari/dokuman-yonetimi'})
 
 

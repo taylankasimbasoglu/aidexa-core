@@ -321,8 +321,7 @@ class EkranKaynaklari(unittest.TestCase):
         finally: sys.path.remove(portal)
         from aidexa_people import ik_erisim
         # Yönetici ucu olmayan kaynaklar tek tek yazılır: yalnız oturum sahibinin kendi bilgisi.
-        kisisel = {'oturum': '/context', 'ben': '/me', 'benizin': '/me/leave-requests', 'benizintur': '/me/leave-types', 'benvekil': '/me/leave-deputies',
-                   'benbelge': '/me/document-requests', 'benonay': '/me/leave-approvals', 'benekip': '/me/team'}
+        kisisel = {'oturum': '/context'}
         js = (Path(__file__).resolve().parents[1] / 'portal/insan_kaynaklari/gercek.js').read_text(encoding='utf-8')
         kaynak = dict(re.findall(r"(\w+): \['(/admin/[^'?]+)", js))
         self.assertEqual({k: y for k, y in re.findall(r"(\w+): \['(/[^'?]+)", js) if not y.startswith('/admin/')}, kisisel)

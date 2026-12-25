@@ -97,10 +97,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="width: 390px; height: 844px; overflow: hidden; position: relative; display: flex; flex-direction: column; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348">
 <header style="flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #dfe5ec">
 <span class="{{me.cls}}" style="{{me.avs}}" aria-hidden="true">{{me.txt}}</span>
-<div style="flex: 1; min-width: 0; line-height: 1.3"><div style="font-size: 17px; font-weight: 600">Onaylar</div><div class="sub" style="font-size: 12px">{{ad}} · {{me.unvan}}</div></div>
+<div style="flex: 1; min-width: 0; line-height: 1.3"><div style="font-size: 17px; font-weight: 600">Onaylar</div><div class="sub" style="font-size: 12px">Mei Ota · {{me.unvan}}</div></div>
 <span class="tag t-avans" style="font-size: 12.5px">Bekleyen {{bekleyen}}</span></header>
 <main style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px">
-<sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><div class="card" role="alert" style="padding: 12px 14px; color: #a12a2a; font-size: 13px">{{hata}}</div></sc-if>
 <sc-for list="{{kartlar}}" as="c" hint-placeholder-count="3">
 <section class="card" style="padding: 14px" aria-label="İzin talebi">
 <div style="display: flex; align-items: center; gap: 10px"><span class="{{c.cls}}" style="{{c.avs}}" aria-hidden="true">{{c.txt}}</span><div style="flex: 1; min-width: 0; line-height: 1.3"><b style="font-size: 15px">{{c.ad}}</b><div class="sub" style="font-size: 12px">{{c.unvan}}</div></div><span class="tag t-izin">{{c.tur}}</span></div>
@@ -117,9 +116,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <span style="position: relative; display: inline-flex"><span class="{{z.cls}}" style="{{z.avs}}" aria-hidden="true">{{z.txt}}</span><span style="position: absolute; right: -4px; bottom: -3px; width: 16px; height: 16px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 2px solid #fff; box-sizing: content-box; {{z.stil}}"><sc-if value="{{z.done}}" hint-placeholder-val="{{ true }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></sc-if><sc-if value="{{z.wait}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></sc-if><sc-if value="{{z.red}}" hint-placeholder-val="{{ false }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></sc-if></span></span>
 <b style="font-size: 11.5px; line-height: 1.2">{{z.ad}}</b><span class="sub" style="font-size: 10.5px; line-height: 1.25">{{z.unvan}}</span><span style="font-size: 10.5px; font-weight: 600; {{z.stilYazi}}">{{z.durum}}</span></div></sc-for></div></div>
 <div style="margin-top: 14px">
-<sc-if value="{{c.bekliyor}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px"><button class="bd" type="button" disabled title="{{retNot}}" style="flex: 1; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button><button class="mb bo" type="button" disabled="{{mesgul}}" onClick="{{c.onayla}}" style="flex: 1; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Onayla</button></div><div class="sub" style="margin-top: 6px; font-size: 12px">{{retNot}}</div></sc-if>
-<sc-if value="{{c.onayli}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #e3f4ea; color: #1f7a4d; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Onaylandı · İK onayına iletildi</div></sc-if>
-<sc-if value="{{c.redli}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #fbe4e4; color: #a12a2a; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddedildi</div></sc-if></div>
+<sc-if value="{{c.bekliyor}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 10px"><button class="mb br" type="button" onClick="{{c.reddet}}" style="flex: 1; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button><button class="mb bo" type="button" onClick="{{c.onayla}}" style="flex: 1; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Onayla</button></div></sc-if>
+<sc-if value="{{c.onayli}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #e3f4ea; color: #1f7a4d; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Onaylandı · İK onayına iletildi, bildirim gitti</div></sc-if>
+<sc-if value="{{c.redli}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #fbe4e4; color: #a12a2a; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddedildi · talep edene bildirim gitti</div></sc-if></div>
 </section></sc-for>
 <sc-if value="{{bos}}" hint-placeholder-val="{{ false }}"><div class="card" style="text-align: center; padding: 18px"><span style="display: inline-flex; width: 44px; height: 44px; border-radius: 50%; background: #e3f4ea; color: #1f7a4d; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><div style="margin-top: 8px; font-weight: 600">Bekleyen talep kalmadı</div></div></sc-if>
 </main>
@@ -127,42 +126,43 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <a class="tb" href="MobilAnaSayfa.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Ana sayfa</span></a>
 <a class="tb" href="MobilIzinTalebi.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Talepler</span></a>
 <a class="tb sel" href="MobilOnay.dc.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span>Onaylar</span></a>
-<a class="tb" href="Bildirimler.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><sc-if value="{{oknVar}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--ds-unread); color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{okn}}</span></sc-if><span>Bildirimler</span></a>
+<a class="tb" href="Bildirimler.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; height: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--ds-unread); color: #fff; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center">5</span><span>Bildirimler</span></a>
 <a class="tb" href="BenimSayfam.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Profil</span></a>
 </nav>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
-const G = window.BKY_GERCEK;
-const GN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-const RET_NOT = 'Ret için gerekçe yazmak gerekir. Reddetmek için Benim Sayfam › İzin bölümünü kullanın.';
-const Y = 'background: #e3f4ea; color: #1f7a4d', T = 'background: #fcefd8; color: #8a4b00', N = 'background: #e3e8ef; color: #44546a';
-const adi = (r) => (r.first_name + ' ' + r.last_name).trim(), un = (t) => t || 'Unvan girilmemiş';
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { biten: [], hata: '', mesgul: false }; } /* biten: bu oturumda onaylanan talepler; sunucu listesi yalnız bekleyenleri verir */
-  componentDidMount() { this._birak = G.izle(this); }
-  componentWillUnmount() { this._birak(); }
-  async onayla(r) {
-    if (this._m) return; this._m = true; this.setState({ mesgul: true, hata: '' });
-    const team = G.veri().benonay.team, h = await G.yazDene('PATCH', '/me/leave-approvals/' + encodeURIComponent(r.id), { version: r.version, action: 'approve' }, () => !G.veri().benonay.items.some((x) => x.id === r.id));
-    this._m = false; this.setState(h ? { mesgul: false, hata: 'Karar kaydedilemedi: ' + h } : { mesgul: false, biten: this.state.biten.concat([{ r, team }]) });
-  }
+  constructor(props) { super(props); this.state = { karar: {} }; }
   renderVals() {
-    const st = this.state, V = G.veri(), C = G.cep(), O = V.benonay, bit = {}; st.biten.forEach((x) => { bit[x.r.id] = x; });
-    const bekleyen = O.items.filter((r) => !bit[r.id]), hepsi = st.biten.map((x) => x.r).concat(bekleyen).sort((a, b) => (a.created_at < b.created_at ? -1 : 1));
+    const st = this.state;
+    const UN = {"Mei Ota": "İnsan Kaynakları ve İdari İşler Müdürü", "Sakura Ota": "İnsan Kaynakları Yöneticisi", "Koharu Suzuki": "İdari İşler Kıdemli Uzmanı", "Rin Kobayashi": "Satın Alma Uzmanı", "Shota Saito": "Kalite Yönetim Sistemi Uzmanı", "Hiroshi Imai": "Satın Alma Uzman Yardımcısı", "Akira Abe": "Destek Hizmetleri Personeli", "Nozomi Ikeda": "Kalite Yönetim Sistemi Uzman Yardımcısı", "Tsubasa Takeda": "Halkla İlişkiler Uzman Yardımcısı"};
+    const MAP = {"Mei Ota": 85, "Sakura Ota": 121, "Koharu Suzuki": 70, "Rin Kobayashi": 111, "Shota Saito": 124, "Hiroshi Imai": 54, "Akira Abe": 4, "Nozomi Ikeda": 102, "Tsubasa Takeda": 138};
+    const ini = (a) => a.split(' ').map((w) => w[0]).slice(0, 2).join('');
+    const sp = (n, w) => { const i = MAP[n]; if (i === undefined) return null; const c = i % 12, r = Math.floor(i / 12); return 'width:' + w + 'px;height:' + w + 'px;background-size:' + (12 * w) + 'px auto;background-position:-' + (c * w) + 'px -' + (r * w * 1.2 + w * 0.1) + 'px'; };
+    const av = (n, w) => { const s = sp(n, w); return s ? { cls: 'av avi', avs: s, txt: '' } : { cls: 'av', avs: 'width:' + w + 'px;height:' + w + 'px', txt: ini(n) }; };
+    const REQ = [
+      { id: 0, ad: 'Koharu Suzuki', tur: 'Yıllık izin', tarih: '22–24 Aralık', sure: '3 iş günü', hafta: '21–27 Ara', bas: 21, bitis: 27, s: 1, e: 3, ov: [['Hiroshi Imai', '23–24 Ara', 2, 3], ['Akira Abe', '22 Ara', 1, 1]] },
+      { id: 1, ad: 'Rin Kobayashi', tur: 'Mazeret izni', tarih: '23 Aralık', sure: '1 iş günü', hafta: '21–27 Ara', bas: 21, bitis: 27, s: 2, e: 2, ov: [['Hiroshi Imai', '23–24 Ara', 2, 3]] },
+      { id: 2, ad: 'Shota Saito', tur: 'Yıllık izin', tarih: '28–31 Aralık', sure: '4 iş günü', hafta: '28 Ara–3 Oca', bas: 28, bitis: 34, s: 0, e: 3, ov: [['Nozomi Ikeda', '28–29 Ara', 0, 1], ['Tsubasa Takeda', '30–31 Ara', 2, 3]] },
+    ];
+    const GN = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
     const bar = (s, e) => 'grid-column: ' + (s + 1) + ' / ' + (e + 2);
-    const ben = { ad: O.manager.name || C.ad, unvan: un(O.manager.title || C.unvan) };
-    const kartlar = hepsi.map((r) => {
-      const ok = !!bit[r.id], team = ok ? bit[r.id].team : O.team, ad = adi(r), pzt = G.gunEkle(r.starts, -((new Date(r.starts + 'T00:00:00Z').getUTCDay() + 6) % 7)), paz = G.gunEkle(pzt, 6);
-      const sira = (t) => Math.max(0, Math.min(6, Math.round((Date.parse(t) - Date.parse(pzt)) / 86400000))), s = sira(r.starts), e = sira(r.ends);
-      const zz = (n, u, o, av) => ({ ...(av || C.av(n, 36)), ad: n, unvan: u, durum: o[0], stil: o[1], stilYazi: o[1].split('; ')[1], done: !!o[2], wait: !o[2], red: false });
-      return { ...C.av(ad, 44), ad, unvan: un(r.title), tur: r.kind_name, tarih: G.aralik(r.starts, r.ends), sure: G.gunSay(r.requested) + ' gün', hafta: G.kisaAralik(pzt, paz),
-        gunler: GN.map((g, i) => ({ ad: g, no: Number(G.gunEkle(pzt, i).slice(8)), bg: i >= s && i <= e ? '#e3f0fb' : (i > 4 ? '#f3f5f7' : 'transparent') })), ownBar: bar(s, e),
-        cakisan: team.filter((o) => o.id !== r.id && o.starts <= paz && o.ends >= pzt).map((o) => ({ ...C.av(adi(o), 28), ad: adi(o), unvan: un(o.title), tarih: G.kisaAralik(o.starts, o.ends), bar: bar(sira(o.starts), sira(o.ends)) })),
-        zincir: [zz(ad, un(r.title), ['Talep etti', Y, 1]), zz(ben.ad, ben.unvan, ok ? ['Onayladı', Y, 1] : ['Sizin onayınız', T], C.ben(36)), { ...zz('İnsan Kaynakları', 'Son onay', ok ? ['Sırada', T] : ['Bekliyor', N]), txt: 'İK' }],
-        bekliyor: !ok, onayli: ok, redli: false, onayla: () => this.onayla(r) };
+    const bek = REQ.filter((r) => !st.karar[r.id]).length;
+    const kartlar = REQ.map((r) => {
+      const k = st.karar[r.id];
+      const mei = k === 'ok' ? { durum: 'Onayladı', stil: 'background: #e3f4ea; color: #1f7a4d', yazi: 'color: #1f7a4d', done: true, wait: false, red: false } : k === 'red' ? { durum: 'Reddetti', stil: 'background: #fbe4e4; color: #a12a2a', yazi: 'color: #a12a2a', done: false, wait: false, red: true } : { durum: 'Sizin onayınız', stil: 'background: #fcefd8; color: #8a4b00', yazi: 'color: #8a4b00', done: false, wait: true, red: false };
+      const ik = k === 'ok' ? { durum: 'Sırada', stil: 'background: #fcefd8; color: #8a4b00', yazi: 'color: #8a4b00', done: false, wait: true, red: false } : { durum: k === 'red' ? 'Gerekmedi' : 'Bekliyor', stil: 'background: #e3e8ef; color: #44546a', yazi: 'color: #44546a', done: false, wait: true, red: false };
+      const zz = (n, u, o) => ({ ...av(n, 36), ad: n, unvan: u || UN[n], durum: o.durum, stil: o.stil, stilYazi: o.yazi, done: o.done, wait: o.wait, red: o.red });
+      return { ...av(r.ad, 44), ad: r.ad, unvan: UN[r.ad], tur: r.tur, tarih: r.tarih, sure: r.sure, hafta: r.hafta,
+        gunler: GN.map((g, i) => ({ ad: g, no: ((r.bas + i - 1) % 31) + 1, bg: i >= r.s && i <= r.e ? '#e3f0fb' : (i > 4 ? '#f3f5f7' : 'transparent') })),
+        ownBar: bar(r.s, r.e),
+        cakisan: r.ov.map((o) => ({ ...av(o[0], 28), ad: o[0], unvan: UN[o[0]], tarih: o[1], bar: bar(o[2], o[3]) })),
+        zincir: [zz(r.ad, UN[r.ad], { durum: 'Talep etti', stil: 'background: #e3f4ea; color: #1f7a4d', yazi: 'color: #1f7a4d', done: true, wait: false, red: false }), zz('Mei Ota', UN['Mei Ota'], mei), zz('Sakura Ota', 'İnsan Kaynakları Yöneticisi', ik)],
+        bekliyor: !k, onayli: k === 'ok', redli: k === 'red',
+        onayla: () => this.setState({ karar: { ...st.karar, [r.id]: 'ok' } }), reddet: () => this.setState({ karar: { ...st.karar, [r.id]: 'red' } }) };
     });
-    return { me: { ...C.ben(44), unvan: C.unvan }, ad: C.ad, okn: C.okn, oknVar: C.oknVar, bekleyen: bekleyen.length, kartlar, bos: bekleyen.length === 0, retNot: RET_NOT, hata: st.hata, mesgul: st.mesgul };
+    return { me: { ...av('Mei Ota', 44), unvan: UN['Mei Ota'] }, bekleyen: bek, kartlar, bos: bek === 0 };
   }
 }
 </script>

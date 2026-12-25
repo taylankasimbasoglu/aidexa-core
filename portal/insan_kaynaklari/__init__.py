@@ -67,10 +67,6 @@ BAGLI = {
     'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'GirisCikis': ('birim unvan sehir kisi iktanim giriscikis', ''),
-    'MobilAnaSayfa': ('oturum ben benizin benonay benekip', ''),
-    'MobilIzinTalebi': ('oturum ben benizin benizintur benvekil benekip', ''),
-    'MobilOnay': ('oturum ben benonay', ''),
-    'MobilTalepler': ('oturum ben benizin benbelge benekip', ''),
     'DokumanYonetimi': ('birim tur unvan sehir kisi dokuman', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.

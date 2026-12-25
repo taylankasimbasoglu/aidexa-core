@@ -45,11 +45,6 @@ class LeaveChainPostgres(unittest.TestCase):
         self.assertFalse({'subject', 'manager', 'deputy'} & set(mine)); self.assertEqual((mine['kind_name'], mine['manager_title'], mine['deputy_title']), ('Evlilik izni', 'Uzman', 'Uzman'))
         with self.assertRaises(Conflict): self.l.decide(self.a, emp, r['id'], dict(version=1, action='approve', charged=3))
         self.assertIn(r['id'], [x['id'] for x in self.l.approvals(boss)['items']]); self.assertEqual(self.l.approvals(dep)['items'], [])
-        # Mobil Onaylar çakışma şeridi: yalnız aynı amirin, tarihi yakın talepleri; izin türü ve kişi kimliği dönmez. Bekleyen iş yoksa liste boştur.
-        yakin, uzak = self.person(), self.person(); [self.p.put_manager(self.a, k, dict(managerSubject=boss, starts=today().isoformat(), reason='Deneme')) for k in (yakin, uzak)]
-        y = self.ask(yakin, 'marriage', 14, 3); u = self.ask(uzak, 'marriage', 60, 3); self.l.manager_decide(boss, u['id'], dict(version=1, action='approve')); team = self.l.approvals(boss)['team']
-        self.assertEqual({x['id'] for x in team}, {r['id'], y['id']}); self.assertEqual(set(team[0]), {'id', 'starts', 'ends', 'status', 'first_name', 'last_name', 'title'}); self.assertEqual(self.l.approvals(dep)['team'], [])
-        self.l.manager_decide(boss, y['id'], dict(version=1, action='reject', note='Ekip dolu'))
         with self.assertRaises(Missing): self.l.manager_decide(dep, r['id'], dict(version=1, action='approve'))
         m = self.l.manager_decide(boss, r['id'], dict(version=1, action='approve')); self.assertEqual((m['status'], m['manager_status']), ('pending', 'approved'))
         self.assertEqual(self.l.approvals(boss)['items'], [])

@@ -212,13 +212,25 @@ def ayarlar(t):
             return p.inner_text('main')
         m = sekme('Denetim Kaydı', '4-denetim')
         assert 'Reddedildi' in m and 'Oturum süresi değişti' in m
-        p.get_by_label('İşlem').select_option(label='Rol değişti')
+        p.get_by_role('combobox', name='İşlem').select_option(label='Rol değişti')
         assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
+        p.get_by_role('button', name='Süzgeci temizle').click()
+        satir = p.locator('main tbody tr')
+        hepsi = satir.count()
+        p.get_by_role('combobox', name='Sonuç').select_option(label='Reddedildi')
+        assert 0 < satir.count() < hepsi
+        p.get_by_role('button', name='Süzgeci temizle').click()
+        p.get_by_role('searchbox').last.fill('→ 60')
+        assert 0 < satir.count() < hepsi
+        p.locator('main input[type=date]').first.fill('2999-01-01')
+        assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
+        p.get_by_role('button', name='Süzgeci temizle').click()
+        assert satir.count() == hepsi and p.get_by_role('button', name='Dışa aktar (CSV)').is_disabled()
         assert 'Yetki tanımları' in sekme('Görev Yetkileri', '5-yetki')
         m = sekme('Onay Akışları', '6-akis')
         assert all(x[1] in m for x in gf.IZIN_TURLERI) and '1 açık' in m and 'Aile bilgisi değişikliği' in m
         m2 = sekme('Bildirim Kuralları', '7-bildirim')
-        assert 'E-posta, SMS ve sessiz saat ayarı yoktur' in m2
+        assert 'E-posta ve SMS gönderilmez' in m2 and 'Bildirim şablonları' in m2 and 'Sessiz saat henüz sunucuya kaydedilmiyor' in m2
         m3 = sekme('Talep Tanımları', '8-talep')
         assert 'Çalışma belgesi' in m3 and 'Bilgi İşlem' in m3 and 'Mezuniyet' in m3
         for b in p.locator('main section button').all():

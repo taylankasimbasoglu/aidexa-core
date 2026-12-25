@@ -14,7 +14,7 @@ IZINLI = frozenset({
     # Personel kaydı ve formu
     ('GET', '/admin/people'), ('PUT', '/admin/people/<sub>'),
     ('GET', '/admin/directory-users'), ('GET', '/admin/registry-no/suggest'),
-    ('GET', '/admin/units'), ('GET', '/admin/unit-types'), ('GET', '/admin/titles'),  # yalnız okuma
+    ('GET', '/admin/units'), ('GET', '/admin/unit-types'), ('GET', '/admin/titles'), ('GET', '/admin/cities'),  # yalnız okuma
     # Personel kartı
     ('GET', '/admin/hr/people'), ('GET', '/admin/hr/summary'), ('GET', '/admin/hr/people/<sub>'),
     ('PUT', '/admin/hr/people/<sub>/detail'),

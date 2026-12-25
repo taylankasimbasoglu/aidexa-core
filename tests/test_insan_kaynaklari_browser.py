@@ -7,14 +7,14 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-import ik_gercek_fixture as gf  # noqa: E402
+import ik_benim_fixture as bf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 
 def main():
-    handle = gf.Api(gf.KISILER).handler(fx.handler(fx.make_app(fx.YONETICI)))
+    handle = bf.BenimApi().handler(fx.handler(fx.make_app(fx.YONETICI)))
     bad = []
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])

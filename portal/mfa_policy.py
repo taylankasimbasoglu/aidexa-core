@@ -74,6 +74,7 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/izin-takvimi',
                       '/insan-kaynaklari/calisan-karnesi',
                       '/insan-kaynaklari/gorevler',
+                      '/insan-kaynaklari/benim-sayfam',
                       '/insan-kaynaklari/sistem-ayarlari', '/insan-kaynaklari/ik-paneli', '/insan-kaynaklari/bildirimler'})
 
 

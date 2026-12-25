@@ -44,6 +44,7 @@ BAGLI = {
     'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
     'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
     'Gorevler': ('oturum', ''),
+    'BenimSayfam': ('oturum', ''),
     'SistemAyarlari': ('birim unvan sehir kisi', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),

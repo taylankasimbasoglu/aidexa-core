@@ -127,7 +127,8 @@ def bos_ve_ilk_kisi(t):
         p.get_by_role('tab', name=s, exact=True).click()
         assert KAPALI in p.inner_text('[role=tabpanel]')
     cek(p, '06-secili-kisi')
-    assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled() and p.get_by_role('button', name='Çalışan Karnesi').is_disabled()
+    assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled()
+    assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
     depo_bos(p)
 
 
@@ -367,6 +368,8 @@ def liste_guvenlik_mobil(t):
     assert p.evaluate('JSON.stringify(localStorage)') == once and p.evaluate('sessionStorage.length') == 0 and p.evaluate('window.__xss') is None
     # Henüz örnek olan ekranlara giden adreslerde kişi bilgisi taşınmaz.
     for h in p.eval_on_selector_all('a[href]', 'l=>l.map(x=>x.href)'):
+        if h == fx.BASE + '/insan-kaynaklari/CalisanKarnesi.dc.html#kisi=kisi-4':  # gerçek kayda bağlı ekran
+            continue
         assert 'kisi-' not in h and '#ib=' not in h, h
     # Tek başına personel kartı
     p = t.ac(a, KART)

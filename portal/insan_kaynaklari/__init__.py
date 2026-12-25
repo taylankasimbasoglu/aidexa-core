@@ -42,13 +42,18 @@ BAGLI = {
     'YeniPersonel': ('birim tur unvan sehir kisi', ''),
     'PersonelKarti': ('birim tur unvan sehir kisi', ''),
     'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
+    'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
+    'Gorevler': ('oturum', ''),
 }
+
+# Portalda gerçek ve bütün personele açık sayfası olan ekranlar: modülde ikinci kopya tutulmaz, adres oraya yönlenir.
+YONLENEN = {'BenimSayfam': '/benim-sayfam'}
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))
 DOSYA_ADRES = {e['dosya']: e['adres'] for e in ADRESLER}
 ADRES_DOSYA = {e['adres']: e['dosya'] for e in ADRESLER}
 AD = {e['dosya']: e['ad'] for e in ADRESLER}
-DOSYALAR = frozenset(DOSYA_ADRES) | PARCALAR
+DOSYALAR = (frozenset(DOSYA_ADRES) | PARCALAR) - YONLENEN.keys()
 assert len(ADRES_DOSYA) == len(DOSYA_ADRES) == len(ADRESLER)
 assert {p.name[:-len('.dc.html')] for p in EKRANLAR.glob('*.dc.html')} == DOSYALAR
 
@@ -64,7 +69,7 @@ def yetkili(roles):
 def donus_sayfasi(path):
     """MFA yeniden doğrulamasından sonra dönülebilecek modül sayfası: tam eşleşme, modül açıkken; değilse None. Yetki vermez."""
     acik = os.environ.get('AIDEXA_IK_ACIK', '') == '1'
-    return path if acik and isinstance(path, str) and (path == TABAN or path in {TABAN + '/' + a for a in ADRES_DOSYA}) else None
+    return path if acik and isinstance(path, str) and (path == TABAN or path in {TABAN + '/' + a for a, d in ADRES_DOSYA.items() if d not in YONLENEN}) else None
 
 
 def is_module_path(path):
@@ -143,12 +148,16 @@ def register(app, guard, acik, bulunamadi):
         if adres is None:  # ekranların göreli bağlantıları için sondaki yol parçası gerekir
             return git(TABAN + '/' + DOSYA_ADRES[ILK_EKRAN])
         dosya = ADRES_DOSYA.get(adres)
+        if dosya in YONLENEN:
+            return git(YONLENEN[dosya])
         return ver(kabuk(dosya), 'text/html') if dosya else bulunamadi()
 
     def eski_adres(dosya):
         adres = DOSYA_ADRES.get(dosya)
         if adres is None:
             return bulunamadi()
+        if dosya in YONLENEN:
+            return git(YONLENEN[dosya])
         q = request.query_string.decode('latin-1')
         return git(TABAN + '/' + adres + ('?' + q if q else ''))
 
@@ -165,7 +174,7 @@ def register(app, guard, acik, bulunamadi):
 
     def varlik(dosya):
         if dosya == 'adresler.js':
-            return ver('window.BKY_ADRES = ' + json.dumps(DOSYA_ADRES, ensure_ascii=False, sort_keys=True) + ';\n', 'text/javascript')
+            return ver('window.BKY_ADRES = ' + json.dumps({**DOSYA_ADRES, **YONLENEN}, ensure_ascii=False, sort_keys=True) + ';\n', 'text/javascript')
         if dosya == 'gercek.js':
             return ver((ROOT / 'gercek.js').read_text(encoding='utf-8'), 'text/javascript')
         gorsel = dosya.startswith('gorsel/')

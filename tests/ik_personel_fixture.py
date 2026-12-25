@@ -55,6 +55,8 @@ class PersonelApi(gf.Api):
                          probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=p['foto'], manager=self.amir(p))
             return j
         if yol.startswith('/admin/people/') and yol.endswith('/family'):
+            if not self.kisi(b[3]):
+                return (404, {'error': 'Personel kartı bulunamadı'})
             return {'items': [dict(v, id=k, source='hr') for k, v in self.kisi(b[3])['aile'].items()]}
         if yol.startswith('/admin/hr/people/'):
             p = self.kisi(b[4])
@@ -74,7 +76,7 @@ class PersonelApi(gf.Api):
 
     def yaz(self, yontem, yol, d):
         b = yol.split('/')
-        if b[2] not in ('people', 'hr'):
+        if b[1] == 'me' or b[2] not in ('people', 'hr'):
             return super().yaz(yontem, yol, d)
         sub, st = b[3] if b[2] == 'people' else b[4], gf.DogrulayanStore()
         if sub == self.kendi:

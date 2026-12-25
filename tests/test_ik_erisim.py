@@ -267,11 +267,14 @@ class EkranKaynaklari(unittest.TestCase):
         try: import insan_kaynaklari
         finally: sys.path.remove(portal)
         from aidexa_people import ik_erisim
+        # Yönetici ucu olmayan kaynaklar tek tek yazılır: yalnız oturum sahibinin kendi bilgisi.
+        kisisel = {'oturum': '/context'}
         js = (Path(__file__).resolve().parents[1] / 'portal/insan_kaynaklari/gercek.js').read_text(encoding='utf-8')
         kaynak = dict(re.findall(r"(\w+): \['(/admin/[^'?]+)", js))
+        self.assertEqual({k: y for k, y in re.findall(r"(\w+): \['(/[^'?]+)", js) if not y.startswith('/admin/')}, kisisel)
         istenen = {'baglam'} | {k for kaynaklar, _ in insan_kaynaklari.BAGLI.values() for k in kaynaklar.split()}
-        self.assertLessEqual(istenen, set(kaynak))
-        for k in sorted(istenen):
+        self.assertLessEqual(istenen, set(kaynak) | set(kisisel))
+        for k in sorted(istenen - set(kisisel)):
             self.assertIn(('GET', kaynak[k]), ik_erisim.IZINLI, k)
 
 

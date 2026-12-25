@@ -16,6 +16,7 @@ from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
 from aidexa_people.domain import Conflict, today
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
+from aidexa_people import tasks
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -64,6 +65,7 @@ class Api:
     def __init__(self, kisiler=(), bos=False):
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
+        self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
         self.gruplar = [dict(id=kimlik('grup', g), name=g, sort_order=i * 10, active=True) for i, g in enumerate(('Üst Yönetim', 'Yönetici', 'Uzman Kadrosu', 'Destek ve Operasyon'))]
@@ -117,7 +119,55 @@ class Api:
         self.talepler.append(r)
         return r
 
+    def gorev(self, yapan, veren, baslik, gun=None, oncelik='normal', durum='new', **ek):
+        g = dict(id=kimlik('gorev', str(len(self.gorevler))), assignee=yapan, creator=veren, title=baslik, description='', due=None if gun is None else today() + timedelta(days=gun),
+                 priority=oncelik, status=durum, note='', version=1, created_at='2026-12-01T09:00:00+03:00')
+        g.update(ek)
+        self.gorevler.append(g)
+        return g
+
+    def me(self, yol):
+        """Herkese açık /me uçları; yönetici yetkisi aranmaz."""
+        p = next((x for x in self.kisiler if x['subject'] == self.ben), None)
+        if yol == '/context':
+            return {'subject': self.ben, 'csrf': CSRF}
+        if yol == '/me':
+            if not p:
+                return {'status': 'unlinked', 'profile': None, 'family': [], 'leave': None, 'tenure': None, 'prefs': {}, 'revision': None, 'orgRevision': 1}
+            b = self.b(p['birim'])
+            return {'status': 'linked', 'profile': dict(photo=None, first=p['first_name'], last=p['last_name'], title=', '.join(p['unvan']), unit=b['name'] if b else '', start=None, type='staff'),
+                    'family': [], 'leave': None, 'tenure': None, 'prefs': {}, 'revision': 1, 'orgRevision': 1}
+        if not p:
+            return 404, {'error': 'Personel kaydı bulunamadı'}
+        ad = {x['subject']: x['first_name'] + ' ' + x['last_name'] for x in self.kisiler}
+        if yol == '/me/task-people':
+            return {'items': [dict(key=tasks.key(x['subject']), name=ad[x['subject']], unit=(self.b(x['birim']) or {'name': ''})['name']) for x in self.kisiler if x['active'] and x is not p]}
+        out = lambda g, kim: dict({k: g[k] for k in ('id', 'title', 'description', 'due', 'priority', 'status', 'note', 'version')}, daysLeft=(g['due'] - today()).days if g['due'] else None,  # noqa: E731
+                                  created=g['created_at'], own=g['creator'] == g['assignee'], person=ad.get(g[kim], ''))
+        acik = [g for g in self.gorevler if g['status'] != 'cancelled']
+        return {'mine': [out(g, 'creator') for g in acik if g['assignee'] == self.ben], 'given': [out(g, 'assignee') for g in acik if g['creator'] == self.ben != g['assignee']]}
+
+    def gorev_yaz(self, yontem, ident, d):
+        t = tasks.Tasks(DogrulayanStore())
+        if yontem == 'PUT':
+            dogrula(t.create, self.ben, ident, d)
+            to, title, description, due, priority = tasks.new_values(d)
+            yapan = self.ben if to is None else next(x['subject'] for x in self.kisiler if tasks.key(x['subject']) == to)
+            self.gorev(yapan, self.ben, title, oncelik=priority, id=ident, description=description, due=due)
+            return 200, {'id': ident, 'version': 1}
+        dogrula(t.act, self.ben, ident, d)
+        kim, izinli, yeni = tasks.ACTIONS[d['action']]
+        g = next((x for x in self.gorevler if x['id'] == ident and x[kim] == self.ben), None)
+        if not g:
+            return 404, {'error': 'Görev bulunamadı'}
+        if g['version'] != d['version'] or g['status'] not in izinli:
+            return 409, {'error': 'Görev güncellendi. Liste yenilendi, tekrar deneyin.'}
+        g.update(status=yeni, note=tasks.text(d['note'], 500) if d['note'] else '', version=g['version'] + 1)
+        return 200, {'id': ident, 'status': yeni, 'version': g['version']}
+
     def oku(self, yol):
+        if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
+            return self.me(yol)
         if yol == '/admin/leave-requests':
             ad = {p['subject']: p for p in self.kisiler}
             return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
@@ -177,6 +227,8 @@ class Api:
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
+        if bol[1:3] == ['me', 'tasks']:
+            return self.gorev_yaz(yontem, ident, d)
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
@@ -278,7 +330,8 @@ class Api:
                 self.sayac += 1
                 j = self.oku(yol)
                 assert j is not None, yol
-                return route.fulfill(status=200, content_type='application/json', body=json.dumps(j, default=str))
+                kod, j = j if isinstance(j, tuple) else (200, j)
+                return route.fulfill(status=kod, content_type='application/json', body=json.dumps(j, default=str))
             assert r.headers.get('x-csrf-token') == CSRF and r.headers['content-type'] == 'application/json'
             d = json.loads(r.post_data)
             self.yazmalar.append((r.method, yol, d))

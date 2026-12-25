@@ -71,7 +71,9 @@ _ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin'}
 HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynaklari/organizasyon-semasi',
                       '/insan-kaynaklari/organizasyon-semasi-tam-sayfa',
                       '/insan-kaynaklari/personel-listesi', '/insan-kaynaklari/yeni-personel', '/insan-kaynaklari/personel-karti',
-                      '/insan-kaynaklari/izin-takvimi'})
+                      '/insan-kaynaklari/izin-takvimi',
+                      '/insan-kaynaklari/calisan-karnesi',
+                      '/insan-kaynaklari/gorevler'})
 
 
 def admin_page_path(path):

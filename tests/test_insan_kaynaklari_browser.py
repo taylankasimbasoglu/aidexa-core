@@ -23,6 +23,9 @@ def main():
         for e in ik.ADRESLER:
             p = ctx.new_page()
             name = e['dosya']
+            if name in ik.YONLENEN:  # modül kopyası yok: gerçek portal sayfasına yönlenir (aşağıda tıklamayla denenir)
+                p.close()
+                continue
             p.on('pageerror', lambda x, n=name: bad.append((n, 'sayfa', str(x)[:300])))
             p.on('console', lambda m, n=name: bad.append((n, 'konsol', m.text[:300])) if m.type == 'error' else None)
             p.on('request', lambda r, n=name: bad.append((n, 'dis', r.url[:120])) if not r.url.startswith((fx.BASE, 'data:', 'blob:')) else None)
@@ -54,6 +57,13 @@ def main():
         p.wait_for_selector('nav a[href]')
         p.locator('nav a', has_text='İzin Takvimi').first.click()
         p.wait_for_url(fx.BASE + '/insan-kaynaklari/izin-takvimi*')
+        # Benim Sayfam menüsü araya modül adresi girmeden gerçek sayfaya gider (eski adresin yönlenmesi: test_insan_kaynaklari).
+        ctx.route(fx.BASE + '/benim-sayfam', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body='<!doctype html><title>x</title><h1>Gerçek Benim Sayfam</h1>'))
+        istek = []
+        p.on('request', lambda r: istek.append(r.url[len(fx.BASE):]) if r.is_navigation_request() else None)
+        p.locator('nav a', has_text='Benim Sayfam').first.click()
+        p.wait_for_selector('text=Gerçek Benim Sayfam')
+        assert istek == ['/benim-sayfam'], istek
         b.close()
     print('PASS')
 

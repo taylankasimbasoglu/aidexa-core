@@ -67,7 +67,7 @@ def sunucu():
     a.aile('kisi-1', 'update', ('Emi', 'child', 4, 2), name='Emi Kobayashi', day=5, month=2)
     a.aile('kisi-3', 'delete', ('Daiki', 'spouse', 7, 8), name='Daiki', kind='spouse', day=7, month=8)
     a.aile('kisi-6', name='<img src=x onerror=window.__xss=1>', kind='other')
-    a.belge('kisi-3', 'payslip', period='2026-10')
+    a.belge('kisi-3', 'payslip', period='2026-10', reason='<b>Vize</b> başvurusu')
     a.belge('kisi-4', 'salary', institution='Örnek Bankası', status='preparing', note='İmza bekliyor')
     a.belge('kisi-5')
     a.belge('kisi-1', 'sgk', status='delivered', delivery='pdf', updated_at=t.isoformat() + 'T09:00:00+03:00')
@@ -206,6 +206,7 @@ def belge(t):
     assert '3 açık' in kutu.inner_text() and rozet(p) == '8'
     s = lambda ad: kutu.locator('article', has_text=ad).first  # noqa: E731
     assert 'Bordro pusulası · 10/2026' in s('Yui Nakamura').inner_text() and 'Örnek Bankası' in s('Sora Mori').inner_text()
+    assert '<b>Vize</b> başvurusu' in s('Yui Nakamura').inner_text() and 'İdari İşler Müdürlüğü' in s('Yui Nakamura').inner_text()
     s('Yui Nakamura').get_by_role('button', name='Hazırlanıyor').click()
     mesaj(p, 'talep hazırlanıyor')
     assert a.yazmalar[-1] == ('PATCH', '/admin/document-requests/' + a.belge_talep[0]['id'], {'version': 1, 'action': 'prepare', 'delivery': None, 'note': None}), a.yazmalar[-1]
@@ -234,6 +235,7 @@ def belge(t):
     s('Sora Mori').get_by_role('button', name='Posta ile').click()
     s('Sora Mori').get_by_role('button', name='Teslim et').click()
     mesaj(p, 'Liste yenilendi', 'alert')
+    assert a.yazmalar[-1][2] == {'version': 1, 'action': 'deliver', 'delivery': 'post', 'note': 'İmza bekliyor'}
     assert a.belge_talep[1]['status'] == 'preparing' and rozet(p) == '6' and '1 açık' in kutu.inner_text()
     kutu.get_by_role('button', name='Son 30 günde sonuçlanan').click()
     kutu.locator('article', has_text='Ren Kobayashi').get_by_role('button', name='Ayrıntı').click()

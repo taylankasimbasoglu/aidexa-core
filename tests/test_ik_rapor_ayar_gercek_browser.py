@@ -212,7 +212,7 @@ def ayarlar(t):
             return p.inner_text('main')
         m = sekme('Denetim Kaydı', '4-denetim')
         assert 'Reddedildi' in m and 'Oturum süresi değişti' in m
-        p.get_by_role('combobox', name='İşlem').select_option(label='Rol değişti')
+        p.get_by_label('Kişi, işlem veya değer ara').fill('rol değişti')
         assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
         p.get_by_role('button', name='Süzgeci temizle').click()
         satir = p.locator('main tbody tr')

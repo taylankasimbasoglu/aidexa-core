@@ -552,9 +552,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return response
     app.add_url_rule(prefix+'/home-assets/<asset>','people_home_assets',home_ui)
     # A-69: kisa Turkce sayfa adresleri (portal/page_paths.py). Eski '-ui' adresleri 301 ile yenisine gider.
-    from flask import redirect
-    try: from page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved
-    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,ADMIN_HOME,CARD,moved  # depo kokunden calistirma (testler)
+    try: from page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved
+    except ModuleNotFoundError: from portal.page_paths import SELF_PAGES,ADMIN_PAGES,CARD,moved  # depo kokunden calistirma (testler)
     def page_view(render):
         from functools import wraps
         from werkzeug.exceptions import HTTPException
@@ -567,12 +566,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                 if e.code==401: session.clear(); return redirect('/giris')
                 raise
         return call
-    # EXA-121: eski /personel ekrani silindi. Yer imleri icin adres kalir: once ayni giris, yetki ve MFA kapisi calisir, sonra yeni ekrana gider.
-    def old_personnel(asset):
-        actor(True,page=True)
-        response=redirect('/insan-kaynaklari/'+('izin-takvimi' if request.args.get('ekran')=='izin' else 'personel-listesi'),301)
-        response.headers['Cache-Control']='no-store'  # tarayici kalici saklamaz; yonlendirme sonradan degisebilir
-        return response
     files={'/me/home-ui':'live-home.html','/me/leave-ui':'self-leave.html','/admin/theme-ui':'theme-admin.html','/admin/organization-ui':'management.html','/admin/resources-ui':'management.html','/admin/resources-home-ui':'resources-home.html'}
     # EXA-121: Insan Kaynaklari modulu aciksa bu sayfa 'Bilgi ve Haber Tanimlari' adini tasir.
     if ik_acik:files['/admin/resources-home-ui']='bilgi-haber-home.html'
@@ -582,7 +575,6 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
             if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
-            if new==ADMIN_HOME: render=old_personnel
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

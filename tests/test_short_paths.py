@@ -8,7 +8,7 @@ P = '/panel/people-v1'
 # Onayli tablo (18.12.2026); kaynaktan turetilmez, bilerek elle yazilidir.
 MOVED = {P + '/me/home-ui': '/benim-sayfam', P + '/me/leave-ui': '/benim-sayfam/izinlerim', P + '/me/development-ui': '/benim-sayfam/gelisimim',
          P + '/me/support-ui': '/benim-sayfam/destek', P + '/me/feedback-ui': '/benim-sayfam/geri-bildirim', P + '/me/releases-ui': '/yenilikler',
-         P + '/admin/ui': '/personel', P + '/admin/training-ui': '/personel/egitim', P + '/admin/development-ui': '/personel/gelisim',
+         P + '/admin/training-ui': '/personel/egitim', P + '/admin/development-ui': '/personel/gelisim',
          P + '/admin/support-ui': '/personel/destek', P + '/admin/feedback-ui': '/personel/geri-bildirim', P + '/admin/content-ui': '/personel/icerik',
          P + '/admin/city-ui': '/personel/sehir', P + '/admin/calendar-ui': '/personel/takvim', P + '/admin/retention-ui': '/personel/saklama',
          P + '/admin/releases-ui': '/yenilikler/yonetim'}
@@ -97,7 +97,8 @@ class SourceTests(unittest.TestCase):
         conf = (ROOT / 'deploy/nginx/aidexa-portal-kisa-adresler.conf').read_text(encoding='utf-8')
         groups = {'/' + g['id'] for g in json.loads((PORTAL / 'catalog.json').read_text(encoding='utf-8')) if not g.get('single')}
         got = re.findall(r'^location = (\S+) \{$', conf, re.M)
-        self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/panel/personel', '/organizasyon-yonetimi', '/kaynak-yonetimi', '/kurumsal-bilgi-yonetimi'}))
+        # EXA-121: /personel ve /panel/personel portalda kalktı (404); Nginx satırları onaylı bir Nginx değişikliğiyle silinir.
+        self.assertEqual(sorted(got), sorted(set(MOVED.values()) | groups | {'/benim-sayfam/kartim', '/bildirim', '/personel', '/panel/personel', '/organizasyon-yonetimi', '/kaynak-yonetimi', '/kurumsal-bilgi-yonetimi'}))
 
     def test_module_addresses_match_the_decision_and_nginx(self):
         self.assertEqual({'/' + g['id']: '/' + g['path'] for g in CATALOG if not g.get('single')}, GROUPS)

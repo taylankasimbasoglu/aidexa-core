@@ -15,3 +15,10 @@ x-dc,template[data-x-dc]{display:none!important}
 .bky-ornek-veri a{color:#FFFFFF;pointer-events:auto}
 @media print{.bky-ornek-veri{display:none}}
 .bky-hata{font-family:Inter,system-ui,sans-serif;padding:24px}
+/* Gerçek veriye bağlı ekranların yükleniyor, hata ve boş durumu (insan_kaynaklari/gercek.js) */
+.bky-durum{box-sizing:border-box;max-width:560px;margin:12vh auto 0;padding:28px 24px;background:#FFFFFF;border:1px solid #D5DFEB;border-radius:12px;font:14px/1.55 'Segoe UI',Arial,sans-serif;color:#243348}
+.bky-durum h1{margin:0 0 8px;font-size:20px;font-weight:600}.bky-durum p{margin:0}
+.bky-durum div{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.bky-durum div:empty{display:none}
+.bky-durum button,.bky-durum a{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:9px 16px;border:1px solid #9AA6B6;border-radius:8px;font-weight:600}
+.bky-durum div>:first-child{background:#315F97;border-color:#315F97;color:#FFFFFF}.bky-durum button:focus-visible,.bky-durum a:focus-visible{outline:3px solid #3C6DA8;outline-offset:2px}
+@media(max-width:600px){.bky-durum{margin:24px 12px 0}}

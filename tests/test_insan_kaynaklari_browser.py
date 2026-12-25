@@ -1,19 +1,20 @@
 """EXA-121 · İnsan Kaynakları Yönetimi: bütün ekranlar gerçek tarayıcıda, portalın güvenlik kuralı (CSP) altında.
 
 Her ekran açılır; sayfa hatası, konsol hatası, CSP ihlali, dış adrese istek ve eksik dosya olmamalıdır.
-Sol menüdeki her bağlantı modülün kendi kısa adresine gider. Gerçek HTTP/Keycloak/Postgres/canlı DSN yoktur.
+Gerçek veriye bağlı ekranlar sentetik yönetici API'siyle açılır. Sol menüdeki her bağlantı modülün kendi kısa adresine gider. Gerçek HTTP/Keycloak/Postgres/canlı DSN yoktur.
 """
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import ik_gercek_fixture as gf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 
 def main():
-    handle = fx.handler(fx.make_app(fx.YONETICI))
+    handle = gf.Api(gf.KISILER).handler(fx.handler(fx.make_app(fx.YONETICI)))
     bad = []
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
@@ -32,8 +33,8 @@ def main():
             except Exception:
                 bad.append((name, 'bos', p.inner_text('body')[:200]))
             p.wait_for_timeout(150)
-            if not p.locator('.bky-ornek-veri').is_visible():
-                bad.append((name, 'isaret', 'Örnek veri işareti yok'))
+            if p.locator('.bky-ornek-veri').is_visible() == (name in ik.BAGLI):
+                bad.append((name, 'isaret', 'Örnek veri işareti yalnız gerçek veriye bağlı olmayan ekranda görünmeli'))
             text = p.inner_text('body')
             if '{{' in text or '[object Object]' in text:
                 bad.append((name, 'metin', 'çözülmemiş şablon'))

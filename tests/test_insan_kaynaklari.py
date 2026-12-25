@@ -52,20 +52,47 @@ class InsanKaynaklariTests(unittest.TestCase):
             self.assertEqual(self.get(app, '/insan-kaynaklari/personel-listesi').status_code, 200)
             self.assertIs(self.get(app, '/portal-v127/context').get_json()['hr_available'], True)
 
-    def test_every_screen_is_served_with_the_sample_data_mark(self):
+    def test_every_screen_is_served_and_only_sample_screens_carry_the_mark(self):
         app = fx.make_app(fx.YONETICI)
         for e in ik.ADRESLER:
             r = self.get(app, '/insan-kaynaklari/' + e['adres'])
             body = r.get_data(as_text=True)
             self.assertEqual(r.status_code, 200, e['adres'])
             self.assertIn('data-bky-ekran="%s"' % e['dosya'], body)
-            self.assertIn('Örnek veri · gerçek kayıt değildir', body)
+            bagli = e['dosya'] in ik.BAGLI  # gerçek veriye bağlı ekranda işaret yerine ortak veri katmanı vardır
+            self.assertEqual('Örnek veri · gerçek kayıt değildir' in body, not bagli, e['dosya'])
+            self.assertEqual('insan-kaynaklari/gercek.js' in body, bagli, e['dosya'])
+            self.assertEqual('data-bky-gercek=' in body, bagli, e['dosya'])
             self.assertNotIn('<style', body)
             self.assertEqual(r.headers['Cache-Control'], 'no-store')
         for dosya in ik.DOSYALAR:
             for tur, mime in (('js', 'text/javascript'), ('css', 'text/css'), ('html', 'text/plain')):
                 r = self.get(app, '/portal-v127/insan-kaynaklari/ekran/%s.%s' % (dosya, tur))
                 self.assertEqual((r.status_code, r.mimetype), (200, mime), dosya)
+
+    def test_connected_screens_use_only_server_records(self):
+        js = self.get(fx.make_app(fx.YONETICI), '/portal-v127/insan-kaynaklari/gercek.js')
+        self.assertEqual((js.status_code, js.mimetype), (200, 'text/javascript'))
+        self.assertEqual(self.get(fx.make_app({'portal-access'}), '/portal-v127/insan-kaynaklari/gercek.js').status_code, 403)
+        kaynak = js.get_data(as_text=True)
+        self.assertNotRegex(kaynak, r'(local|session)Storage[.\[]|innerHTML|eval\(|new Function')
+        for dosya, (gerekenler, bos) in ik.BAGLI.items():
+            text = (ik.EKRANLAR / (dosya + '.dc.html')).read_text(encoding='utf-8')
+            self.assertIn('window.BKY_GERCEK', text, dosya)
+            for eski in ('localStorage', 'sessionStorage', 'aidexa-prototip', 'Prototip', 'Sakura', 'örnek veri ·'):
+                self.assertNotIn(eski, text, dosya)
+            for k in gerekenler.split() + bos.split():
+                self.assertRegex(kaynak, r'\b%s: \[' % k)
+
+    def test_reverify_returns_only_to_connected_screens(self):
+        import mfa_policy
+        self.assertEqual(mfa_policy.HR_PAGES, {ik.TABAN + '/' + ik.DOSYA_ADRES[d] for d in ik.BAGLI})
+        for path in mfa_policy.HR_PAGES:
+            self.assertEqual(mfa_policy.safe_admin_next(path), path)
+            self.assertFalse(mfa_policy.admin_page_path(path))  # sayfa kapısı değişmez
+            for bad in (path + '/', path + '?x=1', path + '#a', '/' + path):
+                self.assertIsNone(mfa_policy.safe_admin_next(bad))
+        self.assertIsNone(mfa_policy.safe_admin_next('/insan-kaynaklari/ik-paneli'))
 
     def test_redirects_and_unknown_paths(self):
         app = fx.make_app(fx.YONETICI)

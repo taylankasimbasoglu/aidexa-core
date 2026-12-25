@@ -1,0 +1,233 @@
+"""EXA-121 · Gerçek veriye bağlı İnsan Kaynakları ekranları için bellekte çalışan sentetik yönetici API'si.
+
+Birim ağacı ve unvanlar deploy migration'larından (036, 038) okunur; kişiler uydurmadır (Japon adları). Her yazma isteği
+önce sunucunun gerçek doğrulayıcısından (Store / Titles) geçirilir: veritabanına ulaşmadan reddedilen gövde testi düşürür.
+Gerçek HTTP/Keycloak/Postgres/canlı DSN yoktur.
+"""
+import json
+import re
+from contextlib import contextmanager
+from uuid import NAMESPACE_URL, uuid5
+
+import insan_kaynaklari_fixture as fx
+
+from aidexa_people.db import Invalid, Store, unit_row
+from aidexa_people.titles import Titles, title_key
+
+KOK = '/panel/people-v1'
+CSRF = 'csrf-test-token-0123456789abcdef'
+TURLER = [('KURUL', 'Kurul', 'Başkan', 10), ('GENEL_MUDURLUK', 'Genel Müdürlük', 'Genel Müdür', 30), ('KOORDINATORLUK', 'Koordinatörlük', 'Koordinatör', 40),
+          ('DIREKTORLUK', 'Direktörlük', 'Direktör', 50), ('MUDURLUK', 'Müdürlük', 'Müdür', 60), ('MERKEZ', 'Merkez', 'Merkez Müdürü', 70),
+          ('BIRIM', 'Birim', 'Birim Sorumlusu', 80), ('TEMSILCILIK', 'Temsilcilik', 'Temsilci', 90), ('SUBE', 'Şube', 'Şube Başkanı', 100)]
+SEHIRLER = ['Ankara', 'Antalya', 'Erzurum', 'Gaziantep', 'İstanbul', 'İzmir', 'Kastamonu', 'Kocaeli']
+
+
+def kimlik(*p):
+    return str(uuid5(NAMESPACE_URL, 'ik-test/' + '/'.join(p)))
+
+
+class Ulasti(Exception):
+    """Gövde bütün biçim denetimlerini geçti ve veritabanı adımına ulaştı."""
+
+
+class DogrulayanStore(Store):
+    def __init__(self):
+        super().__init__('')
+
+    @contextmanager
+    def tx(self):
+        raise Ulasti
+        yield
+
+
+def dogrula(fn, *args):
+    """Gerçek yazma işlevini veritabanısız çalıştırır: Invalid = gövde sunucuda reddedilir."""
+    try:
+        fn(*args)
+    except Ulasti:
+        return
+    raise AssertionError('doğrulayıcı veritabanı adımına ulaşmadı')
+
+
+class Api:
+    """Sentetik sunucu. bos=True: hiç birim yok. zorla[yol] = durum kodu, 'kes' ya da (kod, metin): o istek öyle yanıtlanır."""
+
+    def __init__(self, kisiler=(), bos=False):
+        self.yazmalar, self.zorla, self.sayac = [], {}, 0
+        self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
+        sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
+        self.gruplar = [dict(id=kimlik('grup', g), name=g, sort_order=i * 10, active=True) for i, g in enumerate(('Üst Yönetim', 'Yönetici', 'Uzman Kadrosu', 'Destek ve Operasyon'))]
+        self.unvanlar = []
+        for ad, g in re.findall(r"^ \('([^']+)'::text,'([^']+)'::text\)", sql, re.M):
+            self.unvan(ad, g)
+        self.birimler = []
+        if not bos:
+            satir = re.findall(r"\((\d+),'([^']+)','([^']+)','([^']+)',(NULL|'[^']+'),(NULL|'[^']+'),(NULL|'[^']+')\)", sql)
+            duz = [(int(o), k, a, t, p, m, c) for o, k, a, t, p, m, c in satir]
+            duz += [(int(o), k, a, 'MUDURLUK', p, m, "'istanbul'") for k, a, p, m, o in re.findall(r"\('(AKM|KGM|BTM)','([^']+)','([^']+)','([^']+)',(\d+)\)", sql)]
+            for o, k, a, t, p, m, c in duz:
+                self.birimler.append(dict(id=kimlik('birim', k), code=k, name=a, parent=p.strip("'") if p != 'NULL' else None, tur=t, active=True, version=1,
+                                          mt=None if m == 'NULL' else m.strip("'"), yon=None, fb=None, city=None if c == 'NULL' else c.strip("'"), hazard=None, ord=o, titles=[]))
+            for k, u, _ in dict.fromkeys(re.findall(r"\('([A-Z0-9-]+)','([^']+)',(\d+)\)", sql)):
+                b = self.b(k)
+                if b and u not in b['titles']:
+                    b['titles'].append(self.unvan(u)['name'])
+        self.kisiler = []
+        for i, (ad, soyad, birim, unvan) in enumerate(kisiler):
+            s = 'kisi-%d' % i
+            self.kisiler.append(dict(subject=s, registry_no='P0034%03d' % (i + 1), first_name=ad, last_name=soyad, birim=birim, unvan=unvan, active=True, version=1))
+            for u in unvan:
+                self.unvan(u)
+            b = self.b(birim)
+            if b and unvan and unvan[0] == b['mt']:
+                b['yon'] = s
+
+    def b(self, kod):
+        return next((x for x in self.birimler if x['code'] == kod), None)
+
+    def bid(self, ident):
+        return next((x for x in self.birimler if x['id'] == ident), None)
+
+    def unvan(self, ad, grup='Yönetici'):
+        t = next((x for x in self.unvanlar if title_key(x['name']) == title_key(ad)), None)
+        if not t:
+            t = dict(id=kimlik('unvan', ad), name=ad, group_id=kimlik('grup', grup), active=True, merged_into=None, version=1, vehicle_use=False)
+            self.unvanlar.append(t)
+        return t
+
+    def oku(self, yol):
+        tur = {t['code']: t for t in self.turler}
+        if yol == '/admin/context':
+            return {'subject': 'kisi-0', 'csrf': CSRF}
+        if yol == '/admin/cities':
+            return {'cities': [dict(code=a.lower().replace('i̇', 'i'), name=a, active=True, version=1) for a in SEHIRLER], 'images': [], 'default': {}}
+        if yol == '/admin/unit-types':
+            return {'items': [dict(t, unit_count=sum(u['tur'] == t['code'] for u in self.birimler)) for t in self.turler]}
+        if yol == '/admin/titles?all=1':
+            g = {x['id']: x['name'] for x in self.gruplar}
+            return {'groups': self.gruplar, 'items': [dict(t, group_name=g[t['group_id']], used_count=sum(t['name'] in p['unvan'] for p in self.kisiler)) for t in self.unvanlar]}
+        if yol == '/admin/units':
+            ad = {p['subject']: p for p in self.kisiler}
+            out = []
+            for u in self.birimler:
+                t, f, y = tur.get(u['tur']), self.bid(u['fb']), ad.get(u['yon'])
+                p = self.b(u['parent']) if u['parent'] else None
+                out.append(unit_row(dict(id=u['id'], code=u['code'], name=u['name'], parent_id=p['id'] if p else None, active=u['active'], version=u['version'],
+                                         unit_type_id=t['id'] if t else None, type_name=t and t['name'], type_active=t and t['active'], type_default_title=t and t['default_manager_title'],
+                                         manager_title_raw=u['mt'], manager_subject=u['yon'], manager_first=y and y['first_name'], manager_last=y and y['last_name'],
+                                         functional_unit_id=u['fb'], functional_code=f and f['code'], functional_name=f and f['name'], city_code=u['city'], hazard_class=u['hazard'],
+                                         sort_order=u['ord'], titles=[{'id': self.unvan(x)['id'], 'name': x} for x in u['titles']])))
+            return {'items': out}
+        if yol == '/admin/hr/people':
+            out = []
+            for p in self.kisiler:
+                b = self.b(p['birim'])
+                out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
+                                unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date='2020-01-06', account_type='staff', active=p['active'], version=1,
+                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=None))
+            return {'items': out}
+        return None
+
+    def amir(self, p):
+        b = self.b(p['birim'])
+        while b:
+            if b['yon'] and b['yon'] != p['subject']:
+                return b['yon']
+            b = self.b(b['parent']) if b['parent'] else None
+        return None
+
+    def yaz(self, yontem, yol, d):
+        st, bol = DogrulayanStore(), yol.split('/')
+        ident = bol[3] if len(bol) > 3 else None
+        surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
+        if bol[2] == 'units':
+            dogrula(st.put_unit, 'yonetici', ident, d)
+            o = self.bid(ident)
+            if surum(o):
+                return surum(o)
+            if not o:
+                o = dict(id=ident, version=0, tur=None, mt=None, yon=None, fb=None, city=None, hazard=None, ord=0, titles=[])
+                self.birimler.append(o)
+            p = self.bid(d['parentId'])
+            o.update(code=d['code'], name=d['name'], parent=p['code'] if p else None, active=d['active'], version=o['version'] + 1)
+            if 'typeId' in d:
+                o['tur'] = next((t['code'] for t in self.turler if t['id'] == d['typeId']), None)
+            for a, k in (('managerTitle', 'mt'), ('functionalUnitId', 'fb'), ('cityCode', 'city')):
+                if a in d:
+                    o[k] = d[a]
+            return 200, {'id': ident, 'version': o['version']}
+        if bol[2] == 'unit-types':
+            o = next((t for t in self.turler if t['id'] == ident), None)
+            dogrula(st.delete_unit_type if yontem == 'DELETE' else st.put_unit_type, 'yonetici', ident, d)
+            if surum(o):
+                return surum(o)
+            if yontem == 'DELETE':
+                self.turler.remove(o)
+                return 200, {'deleted': True}
+            if not o:
+                o = dict(id=ident, version=0)
+                self.turler.append(o)
+            o.update(code=d['code'], name=d['name'], default_manager_title=d['defaultManagerTitle'], sort_order=d['sortOrder'], active=d['active'], version=o['version'] + 1)
+            return 200, {'id': ident, 'version': o['version']}
+        un = Titles(st)
+        if ident is None:
+            dogrula(un.add, 'yonetici', d)
+            t = dict(id=kimlik('unvan', d['name']), name=d['name'], group_id=d['groupId'], active=True, merged_into=None, version=1, vehicle_use=False)
+            self.unvanlar.append(t)
+            return 200, {'created': True, 'id': t['id'], 'name': t['name'], 'groupId': t['group_id']}
+        t = next(x for x in self.unvanlar if x['id'] == ident)
+        if yol.endswith('/merge'):
+            dogrula(un.merge, 'yonetici', ident, d)
+            if surum(t):
+                return surum(t)
+            h = next(x for x in self.unvanlar if x['id'] == d['targetId'])
+            n = 0
+            for p in self.kisiler:
+                if t['name'] in p['unvan']:
+                    p['unvan'] = [h['name'] if x == t['name'] else x for x in p['unvan']]
+                    n += 1
+            t.update(active=False, merged_into=h['id'], version=t['version'] + 1)
+            return 200, {'moved': n, 'targetId': h['id']}
+        dogrula(un.update, 'yonetici', ident, d)
+        if surum(t):
+            return surum(t)
+        t.update(name=d.get('name', t['name']), group_id=d.get('groupId', t['group_id']), active=d.get('active', t['active']), version=t['version'] + 1)
+        return 200, {'id': ident, 'version': t['version']}
+
+    def handler(self, sonraki):
+        """Playwright yönlendirmesi: yönetici API'si burada, kalan her şey sonraki(route) ile Flask test uygulamasında."""
+        def handle(route):
+            r = route.request
+            yol = r.url[len(fx.BASE):]
+            if not r.url.startswith(fx.BASE + KOK):
+                return sonraki(route)
+            yol = yol[len(KOK):]
+            z = self.zorla.get((r.method, yol)) or self.zorla.get(yol)
+            if z == 'kes':
+                return route.abort()
+            if z in (401, 403):  # sunucu bu iki durumda JSON değil sayfa döndürür
+                return route.fulfill(status=z, content_type='text/html', body='<!doctype html><title>x</title>')
+            if z:
+                kod, metin = z if isinstance(z, tuple) else (z, 'Servis hazır değil')
+                return route.fulfill(status=kod, content_type='application/json', body=json.dumps({'error': metin}))
+            if r.method == 'GET':
+                self.sayac += 1
+                j = self.oku(yol)
+                assert j is not None, yol
+                return route.fulfill(status=200, content_type='application/json', body=json.dumps(j, default=str))
+            assert r.headers.get('x-csrf-token') == CSRF and r.headers['content-type'] == 'application/json'
+            d = json.loads(r.post_data)
+            self.yazmalar.append((r.method, yol, d))
+            try:
+                kod, j = self.yaz(r.method, yol, d)
+            except Invalid as e:
+                kod, j = 400, {'error': str(e)}
+                self.yazmalar[-1] += ('RED',)
+            return route.fulfill(status=kod, content_type='application/json', body=json.dumps(j, default=str))
+        return handle
+
+
+KISILER = [('Aiko', 'Tanaka', 'IKM', ['İnsan Kaynakları ve İdari İşler Müdürü']), ('Ren', 'Kobayashi', 'IKM', ['İnsan Kaynakları Yöneticisi']),
+           ('Haruto', 'Sato', '0034', ['Genel Müdür']), ('Yui', 'Nakamura', 'IDM', ['Satın Alma Uzmanı', 'Kalite Yönetim Sistemi Uzmanı']),
+           ('Sora', 'Mori', '3435', ['Temsilci']), ('Mei', 'Kimura', '0006-YT', ['Yetim Birimi Yöneticisi']),
+           ('<img src=x onerror=window.__xss=1>', 'Ito', 'BTM', ['Bilgi Teknolojileri Uzmanı'])]

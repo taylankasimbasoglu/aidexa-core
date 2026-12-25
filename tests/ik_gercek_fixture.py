@@ -431,6 +431,8 @@ class Api:
                 for r in self.tanim:
                     if r['kind'] == kind and r is not o and r['data']['default']:
                         r.update(data=dict(r['data'], default=False), version=r['version'] + 1)
+            if kind == 'worktime' and not any(r['kind'] == kind and r['data']['default'] and r is not o for r in self.tanim):
+                d = dict(d, data=dict(d['data'], default=True))  # ilk şablon varsayılan olur
             y = self.tanim_ekle(kind, d['data'], d['active'])
             self.gunluk.pop()
             if o:

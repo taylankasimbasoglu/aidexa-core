@@ -6,12 +6,13 @@ Hepsinde tarayıcı deposu, zararlı metin ve 390 piksel. Gövdeler sunucunun ge
 """
 import re
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import ik_gercek_fixture as gf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
+from aidexa_people.domain import today  # noqa: E402
 from ik_ise_fixture import IseApi  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
@@ -29,11 +30,11 @@ def cek(p, ad, tam=True):
 
 
 def gun(n):
-    return (date.today() + timedelta(days=n)).isoformat()
+    return (today() + timedelta(days=n)).isoformat()
 
 
 def isgunu(n):
-    d = date.today() + timedelta(days=n)
+    d = today() + timedelta(days=n)
     while d.weekday() >= 5:
         d += timedelta(days=1)
     return d.isoformat()
@@ -323,7 +324,7 @@ def baslatma_akisi(t):
     p.wait_for_selector('text=1 bildirim gönderildi')
     assert any(g[1] == 'kisi-5' for g in a.gorevli)
     bol(p, 'Bildirim kaydı').get_by_role('button', name=re.compile('metnini aç')).first.click()
-    assert date.today().strftime('%d.%m.%Y') in p.get_by_role('dialog').inner_text()
+    assert today().strftime('%d.%m.%Y') in p.get_by_role('dialog').inner_text()
     p.get_by_role('dialog').get_by_role('button', name='Kapat').click()
     # Başka pencerede değişti: üstüne yazılmaz
     a.planlar['kisi-3']['kayit']['version'] += 1

@@ -44,13 +44,17 @@ BAGLI = {
     'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
     'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
     'Gorevler': ('oturum', ''),
-    'SistemAyarlari': ('birim unvan sehir kisi', ''),
     'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
     'Performans': ('birim tur unvan sehir kisi performans', ''),
     'ZimmetPaneli': ('birim tur unvan sehir kisi zimmet', ''),
     'IsgEgitimleri': ('birim tur unvan sehir kisi isg isgegitim', ''),
     'EgitimAkademisi': ('birim tur unvan sehir kisi egitim', ''),
+    'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet', ''),
+    'Vekalet': ('birim tur unvan sehir kisi vekalet iktanim', ''),
+    'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
+    'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),
+    'SistemAyarlari': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
 ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}

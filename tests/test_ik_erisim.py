@@ -56,6 +56,12 @@ GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
 GET /admin/document-requests
 PATCH /admin/document-requests/<ident>
+GET /admin/hr/delegations
+PUT /admin/hr/delegations/<ident>
+PATCH /admin/hr/delegations/<ident>
+GET /admin/hr/definitions
+PUT /admin/hr/definitions/<kind>/<ident>
+DELETE /admin/hr/definitions/<kind>/<ident>
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''

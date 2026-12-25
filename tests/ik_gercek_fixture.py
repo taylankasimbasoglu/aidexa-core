@@ -21,10 +21,13 @@ from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people import hr_records, tasks
+from aidexa_people.delegations import Delegations
+from aidexa_people.hr_definitions import RULE, HrDefinitions, values
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
 CSRF = 'csrf-test-token-0123456789abcdef'
+PORTAL = '/portal-admin-v128/api/'
 TURLER = [('KURUL', 'Kurul', 'Başkan', 10), ('GENEL_MUDURLUK', 'Genel Müdürlük', 'Genel Müdür', 30), ('KOORDINATORLUK', 'Koordinatörlük', 'Koordinatör', 40),
           ('DIREKTORLUK', 'Direktörlük', 'Direktör', 50), ('MUDURLUK', 'Müdürlük', 'Müdür', 60), ('MERKEZ', 'Merkez', 'Merkez Müdürü', 70),
           ('BIRIM', 'Birim', 'Birim Sorumlusu', 80), ('TEMSILCILIK', 'Temsilcilik', 'Temsilci', 90), ('SUBE', 'Şube', 'Şube Başkanı', 100)]
@@ -77,7 +80,7 @@ class Api:
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
-        self.gunluk = {a: [] for a in hr_records.ALANLAR}
+        self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
         self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
         self.kayit('isg', 'egturu', dict(kid=TEMEL_ISG, ad='İş Sağlığı ve Güvenliği Temel Eğitimi', per='sinif', ay=0, zor=True, hedef='all', aktif=True))
@@ -86,6 +89,7 @@ class Api:
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
+        self.tanim, self.gunluk, self.vekalet = [], [], []  # İK tanımları, günlükleri ve izin dışı vekaletler
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
         self.gruplar = [dict(id=kimlik('grup', g), name=g, sort_order=i * 10, active=True) for i, g in enumerate(('Üst Yönetim', 'Yönetici', 'Uzman Kadrosu', 'Destek ve Operasyon'))]
@@ -139,7 +143,7 @@ class Api:
                     next(p for p in self.kisiler if p['subject'] == y['subject'])['hazard_class'] = y['data']['sinif']
                 self.defter[alan][ident] = dict(y, version=e['version'] + 1 if e else 1, created_at=e['created_at'] if e else '2026-12-20T09:00:00+03:00', updated_at='2026-12-20T09:00:00+03:00')
         if ozet:
-            self.gunluk[alan].insert(0, dict(topic=konu, summary=ozet, actor='kisi-0', created_at='2026-12-20T09:00:00+03:00'))
+            self.defter_gunluk[alan].insert(0, dict(topic=konu, summary=ozet, actor='kisi-0', created_at='2026-12-20T09:00:00+03:00'))
         return 200, {'saved': len(degisen)}
 
     def b(self, kod):
@@ -277,13 +281,18 @@ class Api:
             return self.yetki_liste()
         if yol.startswith('/admin/hr/records/'):
             a = yol.split('/')[-1]
-            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.gunluk[a], 'today': today()}
+            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.defter_gunluk[a], 'today': today()}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
         if yol == '/admin/family-requests':
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
         if yol == '/admin/document-requests':
             return {'items': self.belge_talep}
+        if yol == '/admin/hr/definitions':
+            return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1]}
+        if yol == '/admin/hr/delegations':
+            izin = [dict({k: r[k] for k in ('id', 'deputy', 'starts', 'ends', 'status', 'manager_status', 'created_at', 'updated_at')}, principal=r['subject'], source='leave') for r in self.talepler if r['deputy']]
+            return {'today': today(), 'items': self.vekalet + izin}
         if yol == '/admin/hr/summary':
             t = today()
             return dict({'today': t, 'onLeave': [{k: r[k] for k in ('subject', 'starts', 'ends')} for r in self.talepler if r['status'] in ('approved', 'completed') and r['starts'] <= t <= r['ends']],
@@ -360,6 +369,10 @@ class Api:
         if bol[2] in ('duties', 'duty-assignments'):
             return self.yetki_yaz(yontem, bol[2], ident, d)
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
+        if bol[2:4] == ['hr', 'definitions']:
+            return self.tanim_yaz(yontem, bol[4], bol[5], d)
+        if bol[2:4] == ['hr', 'delegations']:
+            return self.vekalet_yaz(yontem, bol[4], d)
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
             o = next(r for r in self.talepler if r['id'] == bol[4] and r['subject'] == ident)
@@ -450,11 +463,73 @@ class Api:
         t.update(name=d.get('name', t['name']), group_id=d.get('groupId', t['group_id']), active=d.get('active', t['active']), version=t['version'] + 1)
         return 200, {'id': ident, 'version': t['version']}
 
+    def tanim_ekle(self, kind, data, active=True):
+        key, data = values(kind, data)
+        r = dict(id=kimlik('tanim', str(len(self.gunluk))), kind=kind, key=key, data=data, active=active, version=1, updated_at='2026-12-05T09:00:00+03:00')
+        self.tanim.append(r)
+        self.gunluk.append(dict(id=len(self.gunluk), kind=kind, action='add', old=None, new=dict(data, active=active), by='Aiko Tanaka', at='2026-12-05T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
+        return r
+
+    def tanim_yaz(self, yontem, kind, ident, d):
+        h, o = HrDefinitions(DogrulayanStore()), next((r for r in self.tanim if r['id'] == ident), None)
+        dogrula(h.put if yontem == 'PUT' else h.delete, 'kisi-0', kind, ident, d)
+        if (o['version'] if o else None) != d['version']:
+            return 409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın'}
+        eski = dict(o['data'], active=o['active']) if o else None
+        if yontem == 'DELETE':
+            self.tanim.remove(o)
+            yeni, kod = None, {'deleted': True}
+        else:
+            if any(r['kind'] == kind and r['key'] == values(kind, d['data'])[0] and r is not o for r in self.tanim):
+                return 409, {'error': 'Bu kayıt zaten var'}
+            if kind == 'worktime' and d['data']['default']:
+                for r in self.tanim:
+                    if r['kind'] == kind and r is not o and r['data']['default']:
+                        r.update(data=dict(r['data'], default=False), version=r['version'] + 1)
+            if kind == 'worktime' and not any(r['kind'] == kind and r['data']['default'] and r is not o for r in self.tanim):
+                d = dict(d, data=dict(d['data'], default=True))  # ilk şablon varsayılan olur
+            y = self.tanim_ekle(kind, d['data'], d['active'])
+            self.gunluk.pop()
+            if o:
+                self.tanim.remove(y)
+                o.update(key=y['key'], data=y['data'], active=y['active'], version=o['version'] + 1)
+            else:
+                y['id'] = ident
+            yeni, kod = dict(y['data'], active=y['active']), {'id': ident, 'version': (o or y)['version']}
+        self.gunluk.append(dict(id=len(self.gunluk), kind=kind, action='delete' if yeni is None else 'update' if o else 'add', old=eski, new=yeni, by='Aiko Tanaka', at='2026-12-06T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
+        return 200, kod
+
+    def vekalet_yaz(self, yontem, ident, d):
+        v = Delegations(DogrulayanStore())
+        dogrula(v.create if yontem == 'PUT' else v.cancel, 'kisi-0', ident, d)
+        if yontem == 'PUT':
+            a, b = date.fromisoformat(d['starts']), date.fromisoformat(d['ends'])
+            if any(r['principal'] == d['principal'] and r['status'] == 'active' and r['starts'] <= b and r['ends'] >= a for r in self.vekalet):
+                return 409, {'error': 'Bu kişinin seçilen tarihlerde başka vekili var'}
+            self.vekalet.append(dict(d, id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
+            return 200, {'id': ident, 'version': 1}
+        o = next(r for r in self.vekalet if r['id'] == ident)
+        if o['version'] != d['version'] or o['status'] != 'active':
+            return 409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın'}
+        o.update(status='cancelled', cancel_reason=d['reason'], version=o['version'] + 1, updated_at='2026-12-07T10:00:00+03:00')
+        return 200, {'id': ident, 'status': 'cancelled'}
+
+    def portal(self, yontem, islem, d):
+        """Portal Yönetimi API'si (Sistem Ayarları): (durum, yanıt); kayıtsız başlangıç durumu."""
+        return {('GET', 'session_view'): (200, {'session': {k: {'minutes': 120, 'default': 120, 'min': 15, 'max': 480, 'version': 0} for k in ('portal_session_idle_minutes', 'admin_reverify_idle_minutes')}}),
+                ('GET', 'audit'): (200, [])}[yontem, islem]
+
     def handler(self, sonraki):
         """Playwright yönlendirmesi: yönetici API'si burada, kalan her şey sonraki(route) ile Flask test uygulamasında."""
         def handle(route):
             r = route.request
             yol = r.url[len(fx.BASE):]
+            if r.url.startswith(fx.BASE + PORTAL):
+                assert r.method == 'GET' or r.headers.get('x-csrf-token') == CSRF
+                kod, j = self.portal(r.method, r.url[len(fx.BASE + PORTAL):], json.loads(r.post_data) if r.method != 'GET' else None)
+                if kod == 'kes':
+                    return route.abort()
+                return route.fulfill(status=kod, content_type='text/html' if kod == 403 else 'application/json', body='<!doctype html><title>x</title>' if kod == 403 else json.dumps(j))
             if not r.url.startswith(fx.BASE + KOK):
                 return sonraki(route)
             yol = yol[len(KOK):]

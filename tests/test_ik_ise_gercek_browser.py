@@ -308,6 +308,30 @@ def baslatma_yavas(t):
     assert p.get_by_role('button', name='Kaydet ve bildirimleri gönder').is_enabled()
 
 
+GEC_LISTE = "(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (window.__gec && (!o || !o.method || o.method === 'GET')) await new Promise((t) => setTimeout(t, 2500)); return r; }; })();"
+
+
+def baslatma_gec_liste(t):
+    """İşlemden sonraki yenileme yavaşken eklenen adım kaybolmaz: geç gelen eski liste yeni kaydın yerine geçmez."""
+    a = baslatma_api()
+    p = t.ac(a, BASLATMA, once=GEC_LISTE)
+    p.wait_for_selector('article[aria-label="Zimmet teslimi"]')
+    doldur(p, a)
+    p.wait_for_timeout(1500)
+    p.evaluate('window.__gec = true')
+    p.locator('article[aria-label="SGK işe giriş bildirgesi ve sözleşme"]').get_by_role('button', name='Tamamlandı').click()
+    p.wait_for_timeout(300)
+    p.get_by_role('button', name='Özel adım ekle').click()
+    al(p, 'Adım adı').fill('Kartvizit basımı')
+    p.wait_for_timeout(7000)
+    assert a.planlar['kisi-3']['kayit']['steps'][-1]['ad'] == 'Kartvizit basımı'
+    p.evaluate('window.__gec = false')
+    al(p.locator('article[aria-label="Kartvizit basımı"]'), 'Sorumlu').select_option('kisi-5', timeout=3000)
+    p.wait_for_timeout(1500)
+    s = a.planlar['kisi-3']['kayit']['steps']
+    assert (s[-1]['ad'], s[-1]['sor'], bool(s[0]['bit'])) == ('Kartvizit basımı', 'kisi-5', True)
+
+
 def baslatma_akisi(t):
     a = baslatma_api()
     p = t.ac(a, BASLATMA, once=ZEHIR)
@@ -433,7 +457,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_akisi, oryantasyon_akisi):
+        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_gec_liste, baslatma_akisi, oryantasyon_akisi):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

@@ -32,7 +32,7 @@ a{color:#315f97}a:hover{color:#24497a}
 .br:hover{background:#9c1f18;border-color:#9c1f18;box-shadow:0 2px 8px rgba(156,31,24,.35)}
 .br:active{background:#861811;transform:translateY(1px);box-shadow:none}
 .bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
-.b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
+.pk[disabled],.tg[disabled]{opacity:.55;cursor:not-allowed}.b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
 .nv:hover{background:#2a4263;border-color:#46618a;color:#fff}
 .nv:active{background:#35527a}
@@ -192,9 +192,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 @media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
 .sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+/* Kayıt sürerken düğmeler kapalıdır; basış sessizce kaybolmaz. */
+.mesgul main button,.mesgul .ov2 button,.mesgul .ov button{opacity:.55;pointer-events:none}
 </style>
 </helmet>
-<div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -239,14 +241,14 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div>
 </aside>
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-<header class="sh-top"><div class="sh-ttl"><b>Bordro ve Puantaj</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="kyara"><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div><sc-if value="{{ky.ara}}" hint-placeholder-val="{{ false }}"><div class="kysn"><sc-for list="{{ky.sonuc}}" as="k" hint-placeholder-count="0"><a href="{{k.href}}"><span>{{k.ad}}</span><small>{{k.alt}}</small></a></sc-for><sc-if value="{{ky.yok}}" hint-placeholder-val="{{ false }}"><p>Eşleşen ekran ya da personel yok.</p></sc-if></div></sc-if></div><div class="sh-actions"><dc-import name="UstYardim" ekran="BordroPuantaj" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av avi" style="{{me.avs}}" aria-hidden="true"></span><div><b>Sakura Ota</b><small>İK Yöneticisi</small></div></div></div></header>
+<header class="sh-top"><div class="sh-ttl"><b>Bordro ve Puantaj</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="kyara"><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div></div><div class="sh-actions"><dc-import name="UstYardim" ekran="BordroPuantaj" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av" aria-hidden="true">{{ben.ini}}</span><div><b>{{ben.ad}}</b><small>{{ben.alt}}</small></div></div></div></header>
 <main style="padding: 20px; max-width: 1800px; width: 100%; margin: 0 auto">
 
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px">
 <div><h1 style="margin: 0; font-size: 24px; font-weight: 600">Bordro ve Puantaj</h1><p style="margin: 4px 0 0; font-size: 14px; color: #44546a; max-width: 820px">Aylık puantaj kontrol edilir, onaylanır, bordroya aktarılır ve ödenir. İzin, fazla mesai ve giriş-çıkış kayıtları bu ekrana kendiliğinden gelir.</p></div>
-<div style="font-size: 12px; color: #5b6b7f; text-align: right">Prototip · örnek veri · kaynak: Örnek 1 / Örnek 8 / Örnek 9 · A-94 · A-102 madde 8</div>
+
 </div>
-<!--KY-BAR--><div class="kybar"><span>Yaptığınız kayıtlar bu tarayıcıda saklanır.</span><button class="kyb" type="button" onClick="{{ky.indir}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Görünen listeyi indir (CSV)</button><sc-if value="{{ky.degis}}" hint-placeholder-val="{{ false }}"><button class="kyb r" type="button" onClick="{{ky.sorAc}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Deneme kayıtlarını temizle</button></sc-if></div>
+<!--KY-BAR--><div class="kybar"><span>Yaptığınız kayıtlar AIDEXA sunucusunda saklanır.</span><button class="kyb" type="button" onClick="{{ky.indir}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Görünen listeyi indir (CSV)</button></div>
 <sc-if value="{{ky.msg}}" hint-placeholder-val="{{ false }}"><div class="kyst" role="status"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>{{ky.msg}}</span><sc-if value="{{ky.dosya}}" hint-placeholder-val="{{ false }}"><button class="kyb" type="button" onClick="{{ky.penAc}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/></svg>İçeriği göster</button></sc-if><button class="kyb" type="button" onClick="{{ky.msgKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></sc-if><!--/KY-BAR-->
 <sc-if value="{{notice}}" hint-placeholder-val="{{ false }}"><div class="ok" role="status" style="margin-bottom: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg><span>{{notice}}</span></div></sc-if>
 <section class="card" style="margin-bottom: 16px; padding: 14px 18px" aria-label="Dönem ve rol">
@@ -254,7 +256,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label style="display:block"><span class="lbl">Dönem</span><select class="sel2" aria-label="Dönem seçici" onChange="{{setDonem}}"><sc-for list="{{donemler}}" as="d" hint-placeholder-count="3"><option value="{{d.k}}" selected="{{d.sel}}">{{d.ad}}</option></sc-for></select></label>
 <span class="ch {{donemCls}}">{{donemDurum}}</span><span class="note">{{kapNote}}</span>
 <div style="flex:1 1 0"></div>
-<div><span class="lbl">Görünüm rolü (yetki denemesi)</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{roller}}" as="r" hint-placeholder-count="3"><button class="pk {{r.cls}}" type="button" aria-pressed="{{r.sel}}" onClick="{{r.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>{{r.ad}}</button></sc-for></div></div>
+<div><span class="lbl">Görünüm rolü (yetki denemesi)</span><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{roller}}" as="r" hint-placeholder-count="3"><button class="pk {{r.cls}}" type="button" disabled="{{r.kapali}}" title="{{r.neden}}" aria-pressed="{{r.sel}}" onClick="{{r.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>{{r.ad}}</button></sc-for></div></div>
 </div></section>
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;border-bottom:1px solid #dfe5ec" role="tablist" aria-label="Bölümler">
 <sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button class="tab {{t.cls}}" type="button" role="tab" aria-selected="{{t.sel}}" onClick="{{t.pick}}"><span style="display:inline-flex"><sc-if value="{{t.isAna}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M9 5v14"/></svg></sc-if><sc-if value="{{t.isTan}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></sc-if></span>{{t.label}}</button></sc-for>
@@ -280,8 +282,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display:flex;flex-wrap:wrap;gap:8px"><select class="sel2" aria-label="Lokasyon filtresi" onChange="{{setLoc}}"><sc-for list="{{locs}}" as="l" hint-placeholder-count="4"><option value="{{l.v}}" selected="{{l.sel}}">{{l.v}}</option></sc-for></select>
 <label style="display:flex;align-items:center;gap:6px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;min-height:40px;background:#fff;color:#44546a"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg><input type="text" aria-label="Kişi ara" placeholder="Kişi ara" value="{{q}}" onInput="{{setQ}}" style="all:unset;width:130px;font-size:13.5px;color:#243348;font-family:inherit"></label></div></div>
 <p class="note" style="margin:0 0 8px">{{tabloNot}} Bir satırdaki kişiye tıklayınca gün ızgarası açılır.</p>
-<div class="tw"><table class="tbl"><thead><tr><th>Personel</th><th>Lokasyon</th><th>Çalışılan</th><th>İzin</th><th>Rapor</th><th>Fazla mesai</th><th>Onay</th></tr></thead><tbody>
-<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr style="background:{{r.bg}}"><td><button class="row {{r.cls}}" type="button" aria-label="{{r.p.name}} gün ızgarasını aç" aria-pressed="{{r.sel}}" onClick="{{r.pick}}" style="padding:4px 6px;width:auto"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span><span style="color:#315f97;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></td><td class="sm12">{{r.p.yer}}</td><td>{{r.cal}} gün</td><td>{{r.iz}} gün</td><td>{{r.ra}} gün</td><td>{{r.ms}} sa</td><td><sc-if value="{{r.ok}}" hint-placeholder-val="{{ true }}"><span class="ch g">Onaylı</span></sc-if><sc-if value="{{r.bekle}}" hint-placeholder-val="{{ false }}"><button class="b bp bsm" type="button" onClick="{{r.approve}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Onayla</button></sc-if></td></tr></sc-for>
+<div class="tw" style="max-height:620px;overflow-y:auto"><table class="tbl"><thead><tr><th>Personel</th><th>Lokasyon</th><th>Çalışılan</th><th>İzin</th><th>Rapor</th><th>Fazla mesai</th><th>Onay</th></tr></thead><tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr style="background:{{r.bg}}"><td><button class="row {{r.cls}}" type="button" aria-label="{{r.p.name}} gün ızgarasını aç" aria-pressed="{{r.sel}}" onClick="{{r.pick}}" style="padding:4px 6px;width:auto"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span><span style="color:#315f97;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></td><td class="sm12">{{r.p.yer}}</td><td>{{r.cal}} gün</td><td>{{r.iz}} gün</td><td>{{r.ra}} gün</td><td>{{r.ms}} sa</td><td><sc-if value="{{r.ok}}" hint-placeholder-val="{{ true }}"><span class="ch g">Onaylı</span></sc-if><sc-if value="{{r.bekle}}" hint-placeholder-val="{{ false }}"><button class="b bp bsm" type="button" disabled="{{r.onK}}" title="{{r.onN}}" onClick="{{r.approve}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Onayla</button></sc-if></td></tr></sc-for>
 </tbody></table></div>
 <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">{{noRowsT}}</p></sc-if>
 </section>
@@ -300,10 +302,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Bordro özeti">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Bordro özeti · {{donemAd}}</h2>
 <button class="b bs bsm" type="button" aria-pressed="{{reveal}}" onClick="{{toggleReveal}}"><sc-if value="{{reveal}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10 6.2A9 9 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3 3.6M6.5 7.5A17 17 0 0 0 2 12s4 7 10 7a9 9 0 0 0 4-1"/></svg>Ücretleri gizle</sc-if><sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ücretleri göster (yetkili)</sc-if></button></div>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Ücretler varsayılan olarak maskelidir; yalnız bordro yetkisi olan roller görebilir. Tutarlar örnek veridir, gerçek ücret değildir.</p>
+<p class="note" style="margin:0 0 10px">Ücretler varsayılan olarak maskelidir; yalnız bordro yetkisi olan roller görebilir. Net tutarlar tahminidir; resmî bordro değildir.</p>
 <sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}"><div style="margin:0 0 10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{showErr}}</div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px"><sc-for list="{{bsum}}" as="b" hint-placeholder-count="4"><div style="flex:1 1 150px;border:1px solid #dfe5ec;border-radius:10px;padding:10px 12px"><div class="note">{{b.l}}</div><div style="font-size:18px;font-weight:600" class="{{b.cls}}">{{b.v}}</div></div></sc-for></div>
-<div class="tw" style="max-height:340px;overflow-y:auto"><table class="tbl"><thead><tr><th>Personel</th><th>{{hBrut}} (örnek)</th><th>{{hMesai}}</th><th>{{hKes}}</th><th>Net (örnek)</th></tr></thead><tbody>
+<div class="tw" style="max-height:340px;overflow-y:auto"><table class="tbl"><thead><tr><th>Personel</th><th>{{hBrut}}</th><th>{{hMesai}}</th><th>{{hKes}}</th><th>Net (tahmini)</th></tr></thead><tbody>
 <sc-for list="{{brows}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td class="mk">{{r.brut}}</td><td class="mk">{{r.mesai}}</td><td class="mk">{{r.kes}}</td><td class="mk"><b>{{r.net}}</b></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{digNot}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">{{digNot}}</p></sc-if><p class="note" style="margin:10px 0 0">{{kesNote}}<a href="PersonelBorclari.dc.html">Personel Borçları</a> ekranındaki taksit planından gelir.</p>
 </section>
@@ -313,7 +315,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Sıradaki adım">
 <h2 class="h2" style="margin-bottom:8px">Sıradaki adım</h2>
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="{{rol.p.avc}}" style="{{rol.p.avs}}" aria-hidden="true">{{rol.p.ini}}</span><span><span style="display:block;font-weight:600;font-size:13.5px">{{rol.p.name}}</span><span style="display:block;font-size:12px;color:#44546a">{{rol.p.unvan}} · görünüm: {{rol.ad}}</span></span></div>
-<sc-if value="{{canAct}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" style="width:100%" onClick="{{act}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{actLabel}}</button></sc-if>
+<sc-if value="{{canAct}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" style="width:100%" disabled="{{actK}}" title="{{actN}}" onClick="{{act}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{actLabel}}</button></sc-if>
 <sc-if value="{{noAct}}" hint-placeholder-val="{{ false }}"><div class="note" style="padding:8px 10px;background:#eceff3;border-radius:8px">{{noActText}}</div></sc-if>
 <sc-if value="{{yacVar}}" hint-placeholder-val="{{ false }}"><button class="b bs" type="button" style="width:100%;margin-top:8px" onClick="{{yacAc}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Puantajı yeniden aç</button></sc-if>
 <sc-if value="{{actErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#fcefd8;color:#8a4b00;font-size:13px;display:flex;gap:6px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>{{actErr}}</span></div></sc-if>
@@ -325,16 +327,16 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p class="note" style="margin:0 0 10px">Her rolün puantajda neyi yapabileceği ayrı verilir. Değişiklik denetim kaydına işlenir; yalnız İK Yöneticisi yapar.</p>
 <div class="tw"><table class="tbl" style="min-width:400px"><thead><tr><th>Rol</th><th>Gör</th><th>Düzenle</th><th>Onayla</th><th>Kapat</th><th>Bordro</th></tr></thead><tbody>
 <sc-for list="{{matrix}}" as="m" hint-placeholder-count="3"><tr><td><div style="display:flex;align-items:center;gap:8px"><span class="{{m.p.avc}}" style="{{m.p.avs}}" aria-hidden="true">{{m.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{m.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{m.p.unvan}}</span></span></div><div class="note" style="margin-top:2px">{{m.ad}}</div></td>
-<sc-for list="{{m.cells}}" as="c" hint-placeholder-count="5"><td><button class="tg {{c.cls}}" type="button" role="switch" aria-checked="{{c.on}}" aria-label="{{c.label}}" onClick="{{c.toggle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></td></sc-for></tr></sc-for></tbody></table></div>
+<sc-for list="{{m.cells}}" as="c" hint-placeholder-count="5"><td><button class="tg {{c.cls}}" type="button" role="switch" aria-checked="{{c.on}}" aria-label="{{c.label}}" disabled="{{c.dis}}" title="{{c.neden}}" onClick="{{c.toggle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></button></td></sc-for></tr></sc-for></tbody></table></div>
 <sc-if value="{{permErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px">{{permErr}}</div></sc-if>
-<p class="note" style="margin:10px 0 0">Birim yöneticisi yalnız kendi biriminin puantajını görür ve onaylar.</p>
+<p class="note" style="margin:10px 0 0">Birim yöneticisi yalnız kendi biriminin puantajını görür ve onaylar. {{permNot}}</p>
 </section>
 
 <section class="card" aria-label="Entegrasyonlar">
 <h2 class="h2" style="margin-bottom:8px">Entegrasyon notları</h2>
 <div style="display:flex;flex-direction:column;gap:10px">
 <div style="display:flex;gap:10px"><span style="color:#315f97;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="note"><b style="color:#243348">İzin</b><br>Onaylanan izinler <a href="IzinTakvimi.dc.html">İzin Takvimi</a>'nden günlük olarak puantaja işlenir; ücretli ve ücretsiz izin ayrımı bordroya buradan geçer.</div></div>
-<div style="display:flex;gap:10px"><span style="color:#315f97;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="note"><b style="color:#243348">Fazla mesai</b><br>Yalnız PDKS ile eşleşen ve onaylanan talepler dahil edilir. Onay bekleyen talepler <a href="GirisCikis.dc.html">Giriş-Çıkış</a> ekranında görülür.</div></div>
+<div style="display:flex;gap:10px"><span style="color:#315f97;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div class="note"><b style="color:#243348">Fazla mesai</b><br>Yalnız onaylanan talepler dahil edilir; PDKS eşleştirmesi henüz bağlı değil. Onay bekleyen talepler <a href="GirisCikis.dc.html">Giriş-Çıkış</a> ekranında görülür.</div></div>
 <div style="display:flex;gap:10px"><span style="color:#315f97;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 10h19M6 15h4"/></svg></span><div class="note"><b style="color:#243348">Avans ve masraf</b><br>Onaylı avans taksitleri bordro kesintisine, onaylı masraflar ödeme listesine aktarılır (<a href="HarcamaAvans.dc.html">Harcama ve Avans</a>).</div></div>
 </div>
 <div style="border-top:1px solid #e8edf2;margin-top:12px;padding-top:12px"><div style="font-weight:600;font-size:13.5px;margin-bottom:6px">Bordroya uygun izin raporları</div>
@@ -346,7 +348,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </sc-if>
 
 <sc-if value="{{isTanim}}" hint-placeholder-val="{{ false }}"><div role="tabpanel" aria-label="Tanımlar">
-<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px"><h2 class="h2">Ücret ve bordro tanımları</h2><span class="ch a">değerler örnek</span><span class="ch i">Bordro yetkisi olanlara görünür</span></div>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px"><h2 class="h2">Ücret ve bordro tanımları</h2><span class="ch i">Bordro yetkisi olanlara görünür</span></div>
 <sc-if value="{{tErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin:0 0 12px;padding:8px 12px;border-radius:8px;background:#fcefd8;color:#8a4b00;font-size:13px;display:flex;gap:6px;align-items:flex-start"><span style="flex:none;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg></span><span>{{tErr}}</span></div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px" role="group" aria-label="Tanım bölümü"><sc-for list="{{subs}}" as="x" hint-placeholder-count="5"><button class="pk {{x.cls}}" type="button" aria-pressed="{{x.sel}}" onClick="{{x.pick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>{{x.label}}</button></sc-for></div>
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
@@ -355,20 +357,20 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Personel ücret kaydı</h2>
 <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="b bs bsm" type="button" aria-pressed="{{revOn}}" onClick="{{toggleReveal}}"><sc-if value="{{revOn}}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10 6.2A9 9 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3 3.6M6.5 7.5A17 17 0 0 0 2 12s4 7 10 7a9 9 0 0 0 4-1"/></svg></sc-if><sc-if value="{{hidden}}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>{{revLabel}}</button>
 <button class="b bp bsm" type="button" onClick="{{addUcret}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ücret değişikliği ekle</button></div></div>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Brüt ücret, geçerlilik tarihi ve gerekçesiyle tutulur. Bordro özeti, dönemin bitiş tarihinde geçerli olan ücreti kullanır. Kapanmış dönemlere geriye dönük değişiklik yapılamaz.</p>
+<p class="note" style="margin:0 0 10px">Brüt ücret, geçerlilik tarihi ve gerekçesiyle tutulur. Bordro özeti, dönemin bitiş tarihinde geçerli olan ücreti kullanır. Kapanmış dönemlere geriye dönük değişiklik yapılamaz.</p>
 <label style="display:flex;align-items:center;gap:6px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;min-height:40px;background:#fff;color:#44546a;margin-bottom:10px;max-width:320px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" aria-label="Kişi ara" placeholder="Kişi ara" value="{{uq}}" onInput="{{setUq}}" style="all:unset;flex:1;font-size:13.5px;color:#243348;font-family:inherit"></label>
-<div class="tw" style="max-height:460px;overflow-y:auto"><table class="tbl" style="min-width:760px"><thead><tr><th>Personel</th><th>Güncel brüt (örnek)</th><th>Geçerlilik</th><th>Planlı değişiklik</th><th>Son gerekçe</th><th>İşlem</th></tr></thead><tbody>
+<div class="tw" style="max-height:460px;overflow-y:auto"><table class="tbl" style="min-width:760px"><thead><tr><th>Personel</th><th>Güncel brüt</th><th>Geçerlilik</th><th>Planlı değişiklik</th><th>Son gerekçe</th><th>İşlem</th></tr></thead><tbody>
 <sc-for list="{{ucRows}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td class="mk">{{r.brut}}</td><td>{{r.gecerli}}</td><td class="sm12 mk">{{r.plan}}</td><td class="sm12" style="max-width:220px">{{r.gerekce}}</td>
-<td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Ücret değiştir</button><button class="b bs bsm" type="button" onClick="{{r.hist}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Geçmiş ({{r.n}})</button></div></td></tr></sc-for></tbody></table></div>
+<td><div class="act"><button class="b bs bsm" type="button" disabled="{{r.yk}}" title="{{r.ykN}}" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Ücret değiştir</button><button class="b bs bsm" type="button" disabled="{{r.gn}}" title="{{r.gnN}}" onClick="{{r.hist}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>Geçmiş ({{r.n}})</button></div></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{ucNo}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Aramayla eşleşen kişi yok.</p></sc-if>
 </section>
 <sc-if value="{{hasUH}}" hint-placeholder-val="{{ false }}"><section class="card" aria-label="Ücret geçmişi">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px"><h2 class="h2">Ücret geçmişi · {{uhName}}</h2><button class="b bs bsm" type="button" onClick="{{closeUH}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div>
-<div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Geçerlilik</th><th>Brüt (örnek)</th><th>Gerekçe</th><th>Kaydeden</th><th>Durum</th></tr></thead><tbody><sc-for list="{{uhRows}}" as="h" hint-placeholder-count="2"><tr><td>{{h.tarih}}</td><td class="mk">{{h.brut}}</td><td>{{h.gerekce}}</td><td class="sm12">{{h.kim}}</td><td><span class="ch {{h.cls}}">{{h.durum}}</span></td></tr></sc-for></tbody></table></div>
+<div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Geçerlilik</th><th>Brüt</th><th>Gerekçe</th><th>Kaydeden</th><th>Durum</th></tr></thead><tbody><sc-for list="{{uhRows}}" as="h" hint-placeholder-count="2"><tr><td>{{h.tarih}}</td><td class="mk">{{h.brut}}</td><td>{{h.gerekce}}</td><td class="sm12">{{h.kim}}</td><td><span class="ch {{h.cls}}">{{h.durum}}</span></td></tr></sc-for></tbody></table></div>
 </section></sc-if></sc-if>
 <sc-if value="{{sKalem}}" hint-placeholder-val="{{ false }}"><section class="card" aria-label="Bordro kalemleri">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Bordro kalemleri</h2><button class="b bp bsm" type="button" onClick="{{addKalem}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Kalem ekle</button></div>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Kalem; ek (ödeme) ya da kesinti olabilir ve vergi ile SGK matrahına etkisi işaretlenir. Sistem kalemleri silinemez ve pasife alınamaz; bordro tablosunun sütun adları buradan gelir. Bir puantaj koduna bağlı kalem silinemez.</p>
+<p class="note" style="margin:0 0 10px">Kalem; ek (ödeme) ya da kesinti olabilir ve vergi ile SGK matrahına etkisi işaretlenir. Sistem kalemleri silinemez ve pasife alınamaz; bordro tablosunun sütun adları buradan gelir. Bir puantaj koduna bağlı kalem silinemez.</p>
 <div class="tw"><table class="tbl" style="min-width:860px"><thead><tr><th>Sıra</th><th>Kod</th><th>Kalem</th><th>Tür</th><th>Vergi etkisi</th><th>SGK etkisi</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
 <sc-for list="{{kalemRows}}" as="r" hint-placeholder-count="7"><tr><td style="white-space:nowrap"><button class="ib2" type="button" aria-label="Yukarı taşı" aria-disabled="{{r.first}}" onClick="{{r.up}}" style="width:30px;height:30px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button> <button class="ib2" type="button" aria-label="Aşağı taşı" aria-disabled="{{r.last}}" onClick="{{r.down}}" style="width:30px;height:30px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg></button></td><td><b>{{r.kod}}</b></td><td>{{r.ad}}<div class="note">Bağlı kod: {{r.use}}</div><sc-if value="{{r.tutN}}" hint-placeholder-val="{{ false }}"><div class="note">{{r.tutN}}</div></sc-if></td><td><span class="ch {{r.tcls}}">{{r.tur}}</span></td><td>{{r.vergi}}</td><td>{{r.sgk}}</td><td><span class="ch {{r.dcls}}">{{r.durum}}</span><sc-if value="{{r.sistem}}" hint-placeholder-val="{{ false }}"><span class="note" style="display:block">Sistem kalemi</span></sc-if></td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bs bsm" type="button" onClick="{{r.toggle}}" aria-disabled="{{r.sistem}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>{{r.tog}}</button><button class="b bd bsm" type="button" onClick="{{r.del}}" aria-disabled="{{r.sistem}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div>
 </section></sc-if>
@@ -381,13 +383,13 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{sKat}}" hint-placeholder-val="{{ false }}">
 <section class="card" aria-label="Fazla mesai katsayıları">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Fazla mesai katsayısı</h2><button class="b bp bsm" type="button" onClick="{{addKat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Katsayı ekle</button></div>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Çarpanlar saatlik ücrete uygulanır; değerler örnektir, yasal değer değildir. Değişiklik bordro özetindeki fazla mesai ödemesini yeniden hesaplar.</p>
+<p class="note" style="margin:0 0 10px">Çarpanlar saatlik ücrete uygulanır; yasal değer değildir, İK belirler. Değişiklik bordro özetindeki fazla mesai ödemesini yeniden hesaplar.</p>
 <div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Katsayı</th><th>Çarpan</th><th>Kullanan kod</th><th>İşlem</th></tr></thead><tbody>
 <sc-for list="{{katRows}}" as="r" hint-placeholder-count="3"><tr><td>{{r.ad}}</td><td><b>{{r.deger}}</b></td><td class="sm12">{{r.use}}</td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{r.del}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div>
 </section>
 <section class="card" aria-label="Genel parametreler">
 <h2 class="h2" style="margin-bottom:4px">Kesinti sınırı ve saat bölen</h2>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Kesinti sınırı, avans taksiti gibi kesintilerin net ücretin en çok yüzde kaçı olabileceğini belirler; aşan kısım sonraki aya kayar. Aylık normal saat, saatlik ücret hesabında bölen olarak kullanılır.</p>
+<p class="note" style="margin:0 0 10px">Kesinti sınırı, avans taksiti gibi kesintilerin net ücretin en çok yüzde kaçı olabileceğini belirler; aşan kısım sonraki aya kayar. Aylık normal saat, saatlik ücret hesabında bölen olarak kullanılır.</p>
 <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end">
 <label style="display:block;width:200px"><span class="lbl">Kesinti sınırı (net ücretin %)</span><input class="inp" type="text" value="{{gf.kes}}" onInput="{{setGKes}}" aria-label="Kesinti sınırı yüzde"></label>
 <label style="display:block;width:200px"><span class="lbl">Aylık normal çalışma saati</span><input class="inp" type="text" value="{{gf.bolen}}" onInput="{{setGBolen}}" aria-label="Aylık normal çalışma saati"></label>
@@ -396,15 +398,15 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </section>
 <section class="card" aria-label="Kıdem tazminatı tavanı">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Kıdem tazminatı tavanı</h2><button class="b bp bsm" type="button" onClick="{{addTav}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tavan ekle</button></div>
-<p class="note" style="margin:0 0 10px"><span class="ch a" style="margin-right:6px">örnek</span>Tavan tutarı geçerli olduğu dönemle birlikte tutulur; dönemler çakışamaz. Tutarlar örnektir, yürürlükteki yasal değeri İK girer. Bugün geçerli olan kayıt silinemez.</p>
-<div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Dönem</th><th>Tavan (örnek)</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{tavRows}}" as="r" hint-placeholder-count="2"><tr><td>{{r.donem}}</td><td><b>{{r.tutar}}</b></td><td><span class="ch {{r.dcls}}">{{r.durum}}</span></td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{r.del}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div>
+<p class="note" style="margin:0 0 10px">Tavan tutarı geçerli olduğu dönemle birlikte tutulur; dönemler çakışamaz. Yürürlükteki yasal değeri İK girer. Bugün geçerli olan kayıt silinemez.</p>
+<div class="tw"><table class="tbl" style="min-width:560px"><thead><tr><th>Dönem</th><th>Tavan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{tavRows}}" as="r" hint-placeholder-count="2"><tr><td>{{r.donem}}</td><td><b>{{r.tutar}}</b></td><td><span class="ch {{r.dcls}}">{{r.durum}}</span></td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{r.del}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div><sc-if value="{{tavYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Tavan kaydı yok.</p></sc-if>
 </section></sc-if>
 <sc-if value="{{sDonem}}" hint-placeholder-val="{{ false }}"><section class="card" aria-label="Dönem takvimi">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px"><h2 class="h2">Dönem takvimi</h2><button class="b bp bsm" type="button" onClick="{{addDonem}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Dönem oluştur</button></div>
 <p class="note" style="margin:0 0 10px">Her dönem bir tarih aralığı ve puantaj kapanış günüyle tanımlanır. Oluşturulan dönem, ekranın üstündeki dönem seçicide görünür. Açık ya da kapanmış dönemde yalnız kapanış günü değişir; yalnız planlı dönem silinebilir.</p>
 <div class="tw"><table class="tbl" style="min-width:720px"><thead><tr><th>Dönem</th><th>Başlangıç</th><th>Bitiş</th><th>Puantaj kapanışı</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{donRows}}" as="r" hint-placeholder-count="3"><tr><td><b>{{r.ad}}</b></td><td>{{r.bas}}</td><td>{{r.bit}}</td><td>{{r.kap}}</td><td><span class="ch {{r.dcls}}">{{r.durum}}</span></td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{r.del}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div>
+<sc-for list="{{donRows}}" as="r" hint-placeholder-count="3"><tr><td><b>{{r.ad}}</b></td><td>{{r.bas}}</td><td>{{r.bit}}</td><td>{{r.kap}}</td><td><span class="ch {{r.dcls}}">{{r.durum}}</span></td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.edit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Düzenle</button><button class="b bd bsm" type="button" onClick="{{r.del}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></div></td></tr></sc-for></tbody></table></div><sc-if value="{{donYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Henüz dönem yok.</p></sc-if>
 </section></sc-if>
 </div>
 <div style="flex:1 1 320px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:16px">
@@ -427,9 +429,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div></sc-if>
 
 <!--KY-ALT--><sc-if value="{{yac}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Puantajı yeniden aç"><div class="kymd"><div class="kyhd"><h2>Puantajı yeniden aç</h2></div>{{donemAd}} süreci ilk adıma döner; günlük kayıtlar yeniden düzenlenebilir ve sonra tekrar kapatılıp onaylanır.<div class="kyft"><button class="kyb" type="button" onClick="{{yacKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="kyb p" type="button" onClick="{{yacOk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Yeniden aç</button></div></div></div></sc-if>
-<sc-if value="{{ky.yar}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Yardım"><div class="kymd"><div class="kyhd"><h2>Yardım</h2><button class="kyb" type="button" onClick="{{ky.yarKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div><b>{{ky.yarAd}}</b><ul style="margin:8px 0 0;padding-left:20px"><sc-for list="{{ky.yarList}}" as="y" hint-placeholder-count="3"><li style="margin-bottom:6px">{{y.t}}</li></sc-for></ul></div></div></sc-if>
+
 <sc-if value="{{ky.pen}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="dialog" aria-modal="true" aria-label="Dosya içeriği"><div class="kymd" style="max-width:820px"><div class="kyhd"><h2>{{ky.ad}}</h2><button class="kyb" type="button" onClick="{{ky.penKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div><textarea id="ky-metin" class="kyta" rows="14" readonly aria-label="Dosya içeriği" value="{{ky.metin}}"></textarea><div class="kyft"><button class="kyb p" type="button" onClick="{{ky.kopyala}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></svg>Kopyala</button></div></div></div></sc-if>
-<sc-if value="{{ky.sor}}" hint-placeholder-val="{{ false }}"><div class="kyov" role="alertdialog" aria-modal="true" aria-label="Deneme kayıtlarını temizle"><div class="kymd"><div class="kyhd"><h2>Deneme kayıtlarını temizle</h2></div>Bu ekranda yaptığınız bütün eklemeler ve değişiklikler silinir, ekran başlangıç hâline döner. Diğer ekranların kayıtlarına dokunulmaz.<div class="kyft"><button class="kyb" type="button" onClick="{{ky.sorKapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="kyb r" type="button" onClick="{{ky.temizle}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Temizle</button></div></div></div></sc-if><!--/KY-ALT-->
+<!--/KY-ALT-->
 </main>
 </div>
 </div>
@@ -465,120 +467,25 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
-const PP=[["Sakura Ota", "İnsan Kaynakları Yöneticisi", "Genel Merkez", 121], ["Mei Ota", "İnsan Kaynakları ve İdari İşler Müdürü", "Genel Merkez", 85], ["Ren Ishikawa", "İnsan Kaynakları ve İdari İşler Yöneticisi", "Ankara Şube", 104], ["Yuka Matsumoto", "Muhasebe ve Finans Yöneticisi", "Ankara Şube", 142], ["Tatsuya Kawabata", "Yardım Hizmetleri Uzmanı", "Akdeniz Temsilciliği", null], ["Sayaka Chiba", "Muhasebe ve Finans Uzmanı", "Akdeniz Temsilciliği", 122], ["Shun Kato", "Muhasebe ve Finans Uzmanı", "Doğu Anadolu Temsilciliği", 125], ["Kosuke Suzuki", "Muhasebe ve Finans Uzmanı", "Ege Temsilciliği", 76], ["Natsuki Masuda", "Muhasebe ve Finans Uzmanı", "Güneydoğu Anadolu Temsilciliği", 99], ["Hiroshi Ando", "Muhasebe ve Finans Uzmanı", "Kastamonu Temsilciliği", 53], ["Rin Okamoto", "Muhasebe ve Finans Uzmanı", "Kocaeli Temsilciliği", 112], ["Akari Nomura", "Yardım Hizmetleri Yöneticisi", "Ankara Şube", 1], ["Akari Otsuka", "Lojistik ve Dağıtım Yöneticisi", "Ankara Şube", 3], ["Aoi Morita", "Bağışçı İlişkileri Yöneticisi", "Ankara Şube", 9], ["Makoto Harada", "İdari İşler Yöneticisi", "Genel Merkez", 81], ["Hayato Ishii", "Mali İşler ve Finans Müdürü", "Genel Merkez", 46], ["Kenta Sugiyama", "Kurumsal İletişim Müdürü", "Genel Merkez", 69], ["Chihiro Kikuchi", "Proje ve Etkinlikler Müdürü", "Genel Merkez", 21], ["Mai Sakamoto", "Yardım Hizmetleri Müdürü", "Genel Merkez", 79], ["Mio Taniguchi", "Yardım Hizmetleri Yöneticisi", "Genel Merkez", 90], ["Itsuki Noguchi", "Proje ve Etkinlikler Uzmanı", "Genel Merkez", 58], ["Asuka Murata", "Muhasebe ve Finans Yöneticisi", "Genel Merkez", 12], ["Ayaka Matsui", "Kurumsal İletişim Uzmanı", "Genel Merkez", 16]];
-const IDX={};PP.forEach((p)=>{IDX[p[0]]=p;});
-const sq=(idx,W)=>(idx==null?'width:'+W+'px;height:'+W+'px;font-size:'+Math.round(W*0.36)+'px':'width:'+W+'px;height:'+W+'px;background-size:'+(12*W)+'px auto;background-position:-'+((idx%12)*W)+'px -'+(Math.floor(idx/12)*W*1.2+W*0.05)+'px');
-const ini=(n)=>{const p=n.split(' ');return p[0][0]+p[p.length-1][0];};
-const pc=(n,W)=>{const p=IDX[n];const i=p?p[3]:null;return{name:n,unvan:p?p[1]:'',yer:p?p[2]:'',avc:i==null?'av':'av avi',avs:sq(i,W),ini:i==null?ini(n):''};};
-const fmt=(n)=>String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-const TL=(n)=>'₺\u00a0'+fmt(n);
-const fx=(n)=>String(n).replace('.',',');
-const ME='Sakura Ota';
-const AYL=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const AYK=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
-const pad=(n)=>(n<10?'0':'')+n;
-const iso=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
-const dTR=(s)=>{const p=s.split('-');return (+p[2])+' '+AYK[+p[1]-1]+' '+p[0];};
-const dim=(y,m)=>new Date(Date.UTC(y,m+1,0)).getUTCDate();
-const validD=(d)=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(new Date(d+'T00:00:00Z').getTime());
-const money=(v)=>{const x=String(v==null?'':v).trim().replace(/\./g,'').replace(',','.');return x===''?NaN:Number(x);};
-const dec=(v)=>{const x=String(v==null?'':v).trim().replace(',','.');return x===''?NaN:Number(x);};
-const TODAY='2026-12-16',ACIK='2026-12';
-const dstat=(k)=>(k<ACIK?'kapali':(k===ACIK?'acik':'planli'));
 
-const BASE=(u)=>/Yöneticisi/.test(u)?78000:/Uzmanı/.test(u)?52000:60000;
-const KES={'Akari Nomura':2500,'Itsuki Noguchi':2000,'Mai Sakamoto':4000,'Kenta Sugiyama':3000,'Asuka Murata':2000};
-const ROL=[{k:'ik',ad:'İK Yöneticisi',kisi:'Sakura Ota'},{k:'muh',ad:'Muhasebe ve Finans Yöneticisi',kisi:'Yuka Matsumoto'},{k:'birim',ad:'Birim Yöneticisi',kisi:'Mai Sakamoto'}];
-const PK=[['gor','Görüntüle'],['duz','Düzenle'],['onay','Onayla'],['kapat','Kapat'],['bordro','Bordroya aktar']];
-const ACT=[null,'kapat','onay','bordro','bordro'];
-const ALAB=['','Puantajı kapat','Onayla ve bordroya aktar','Bordroyu hazırla','Ödeme listesini oluştur'];
-const STEPS=[['Puantaj','Günlük kayıtlar toplanır'],['Kontrol','Eksik ve çakışan kayıtlar gözden geçirilir'],['Onay','Birim yöneticisi ve İK onaylar'],['Bordro','Ücret ve kesintiler hesaplanır'],['Ödeme','Ödeme listesi Harcama ve Avans ekranına gider']];
-
-/* Tanım verisi (örnek) — ana ekran bu dizilerden beslenir */
-const DONS0=[
-  {k:'2026-12',ad:'Aralık 2026',y:2026,m:11,lim:16,bas:'2026-12-01',bit:'2026-12-31',kap:3},
-  {k:'2026-11',ad:'Kasım 2026',y:2026,m:10,lim:30,bas:'2026-11-01',bit:'2026-11-30',kap:3},
-  {k:'2026-10',ad:'Ekim 2026',y:2026,m:9,lim:31,bas:'2026-10-01',bit:'2026-10-31',kap:3}];
-const KAT0=[{id:'fm',ad:'Fazla mesai (hafta içi)',deger:1.5},{id:'hs',ad:'Hafta sonu çalışması',deger:2},{id:'rt',ad:'Resmî tatil çalışması',deger:2}];
-const KALEM0=[
-  {id:'k1',kod:'BRT',ad:'Brüt ücret',tur:'ek',vergi:true,sgk:true,aktif:true,sistem:true},
-  {id:'k2',kod:'FMO',ad:'Fazla mesai ödemesi',tur:'ek',vergi:true,sgk:true,aktif:true,sistem:true},
-  {id:'k3',kod:'AVK',ad:'Avans taksiti kesintisi',tur:'kesinti',vergi:false,sgk:false,aktif:true,sistem:true},
-  {id:'k4',kod:'SGK',ad:'SGK işçi payı',tur:'kesinti',vergi:true,sgk:true,aktif:true,sistem:true},
-  {id:'k5',kod:'GVK',ad:'Gelir vergisi',tur:'kesinti',vergi:true,sgk:false,aktif:true,sistem:true},
-  {id:'k6',kod:'YMK',ad:'Yemek yardımı',tur:'ek',vergi:false,sgk:false,aktif:true,sistem:false},
-  {id:'k7',kod:'YOL',ad:'Yol yardımı',tur:'ek',vergi:false,sgk:false,aktif:true,sistem:false}];
-const KOD0=[
-  {k:'C',harf:'Ç',ad:'Çalıştı',ucretli:true,kat:'',kalem:'k1',renk:'C',aktif:true,sistem:true},
-  {k:'I',harf:'İ',ad:'İzin',ucretli:true,kat:'',kalem:'',renk:'I',aktif:true,sistem:true},
-  {k:'R',harf:'R',ad:'Raporlu',ucretli:false,kat:'',kalem:'',renk:'R',aktif:true,sistem:true},
-  {k:'M',harf:'M',ad:'Fazla mesai',ucretli:true,kat:'fm',kalem:'k2',renk:'M',aktif:true,sistem:true},
-  {k:'H',harf:'H',ad:'Hafta sonu',ucretli:true,kat:'',kalem:'',renk:'H',aktif:true,sistem:true},
-  {k:'P',harf:'·',ad:'Planlı gün',ucretli:false,kat:'',kalem:'',renk:'P',aktif:true,sistem:true}];
-const RENK=[['C','Yeşil'],['I','Mavi'],['R','Turuncu'],['M','Mor'],['H','Gri']];
-const TAV0=[{id:1,bas:'2026-01-01',bit:'2026-06-30',tutar:50000},{id:2,bas:'2026-07-01',bit:'2026-12-31',tutar:55000}];
-const LOG0=[
-  {who:'Sakura Ota',op:'Kesinti sınırı %25 olarak onaylandı (örnek)',when:'3 Ara 2026 · 10:12'},
-  {who:'Yuka Matsumoto',op:'Bordro kalemi eklendi: Yol yardımı',when:'1 Ara 2026 · 16:05'},
-  {who:'Sakura Ota',op:'Dönem oluşturuldu: Aralık 2026',when:'28 Kas 2026 · 15:40'}];
-const TABSUB=[['ucret','Personel ücret kaydı'],['kalem','Bordro kalemleri'],['kod','Puantaj kodları'],['kat','Katsayı ve sınırlar'],['donem','Dönem takvimi']];
-
-const brutAt=(u,d)=>{let v=u.hist[0].brut;u.hist.forEach((h)=>{if(h.tarih<=d)v=h.brut;});return v;};
-const gen=(i,y,m,lim,KD,ov,kod,gir)=>{ov=ov||{};kod=kod||[];let ek=0,uz=0;const ky=y+'-'+pad(m+1)+'-';
-  const n=dim(y,m);const days=[];let cal=0,iz=0,ra=0,ms=0;
-  const izS=3+((i*5)%9),izL=(i%4===0)?3:(i%3===0?2:0),raS=9+(i%3),raL=(i%7===3)?2:0;
-  for(let d=1;d<=n;d++){
-    const dow=new Date(Date.UTC(y,m,d)).getUTCDay();const we=dow===0||dow===6;let c='H',h=0;
-    if(!we){ if(d>lim)c='P'; else if(izL&&d>=izS&&d<izS+izL){c='I';iz++;} else if(raL&&d>=raS&&d<raS+raL){c='R';ra++;} else if((d+i)%6===0){c='M';h=2+((d+i)%2);ms+=h;cal++;} else {c='C';cal++;} }
-    const yok=!!gir&&ky+pad(d)<gir;const o=ov[d];
-    if((yok||o)&&!we){if(c==='I')iz--;else if(c==='R')ra--;else if(c==='M'){ms-=h;cal--;}else if(c==='C')cal--;}
-    if(yok){days.push({d:d,c:'–',k:'',h:0,cls:'dc-P',tip:d+' · işe girişten önce',yok:true});continue;}
-    if(o){c=o.k;h=o.h||0;const kx=kod.find((x)=>x.k===c)||{};if(c==='I')iz++;else if(c==='R')ra++;else if(c!=='H'&&c!=='P'){if(kx.ucretli!==false)cal++;else uz++;}if(kx.kat&&h){ms+=h;if(c!=='M')ek+=h*(kx.katD||1);}else h=0;}
-    const kd=KD[c]||{l:c,t:c};
-    days.push({d:d,c:kd.l,k:c,h:h,cls:'dc-'+(kd.renk||'P'),tip:d+' · '+kd.t+(h?' '+h+' saat':'')+(o?' · elle düzeltildi':'')});
-  }
-  const msM=days.reduce((a,x)=>a+(x.k==='M'?x.h:0),0);return{days:days,cal:cal,iz:iz,ra:ra,ms:ms,msM:msM,ek:ek,uz:uz};
-};
-const F=(k,label,kind,o)=>Object.assign({k:k,label:label,kind:kind},o||{});
-const uYeni0=(n)=>({hist:[{tarih:'2026-01-01',brut:BASE((IDX[n]||[])[1]||'')}]});
-const SVG_EDIT='<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>';
-/*KY-START*/
-/* --- Kalıcı kayıt, dışa aktarma, arama ve yardım (bu ekran grubu için ortak) --- */
-/* Ortak personel kaynağı: Personel Listesi'nde eklenen ve değiştirilen kişiler (aynı tarayıcı). */
-const poOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || bos; } catch (e) { return bos; } };
-const poKisi = (p, org, x) => ({ ad: org[0], unvan: p.unvan, birim: p.birim, alt: p.alt, lok: p.lok, sehir: p.sehir, fonk: (p.fonk || [])[0] || '', sicil: p.sicil || '', giris: p.g || null, durum: p.durum, cins: p.cins, org, eposta: (x || {}).eposta || '', tel: (x || {}).tel || '' });
-/* yeni eklenenler */
-/* Boş kadrolara eklenen demo personel; bütün ekranlar buradan okur. */
-const DEMOP = [{"ad":"Sakura Ohno","unvan":"Genel Başkan","birim":"Yönetim Kurulu","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1149","giris":[2012,3,5],"durum":0,"cins":"Kadın","org":["Sakura Ohno","Genel Başkan","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kazuki Kubo","unvan":"Şube Başkanı","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1150","giris":[2015,6,1],"durum":0,"cins":"Erkek","org":["Kazuki Kubo","Şube Başkanı","Ankara Şube","sbk",""],"eposta":"","tel":"","demo":true},{"ad":"Mio Kato","unvan":"Şube Müdürü","birim":"Şube Yönetimi","alt":"Doğrudan birim","lok":"Ankara Şube","sehir":"Ankara","fonk":"","sicil":"P-1151","giris":[2016,2,15],"durum":0,"cins":"Kadın","org":["Mio Kato","Şube Müdürü","Ankara Şube","sb",""],"eposta":"","tel":"","demo":true},{"ad":"Ryo Hasegawa","unvan":"Genel Müdür","birim":"Genel Müdürlük","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1152","giris":[2013,1,7],"durum":0,"cins":"Erkek","org":["Ryo Hasegawa","Genel Müdür","Genel Merkez","gm",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Murata","unvan":"Kaynak Geliştirme Kıdemli Uzmanı","birim":"Kaynak Geliştirme ve İletişim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Bağışçı İlişkileri","sicil":"P-1153","giris":[2017,9,11],"durum":0,"cins":"Kadın","org":["Megumi Murata","Kaynak Geliştirme Kıdemli Uzmanı","Genel Merkez","d_kg",""],"eposta":"","tel":"","demo":true},{"ad":"Kosuke Nomura","unvan":"Uluslararası İlişkiler Direktörü","birim":"Uluslararası İlişkiler","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Uluslararası Faaliyetler","sicil":"P-1154","giris":[2014,10,20],"durum":0,"cins":"Erkek","org":["Kosuke Nomura","Uluslararası İlişkiler Direktörü","Genel Merkez","d_ul",""],"eposta":"","tel":"","demo":true},{"ad":"Noriko Ueno","unvan":"Rehberlik ve Denetim Koordinatörü","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1155","giris":[2016,5,9],"durum":0,"cins":"Kadın","org":["Noriko Ueno","Rehberlik ve Denetim Koordinatörü","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Megumi Uchida","unvan":"İç Denetçi","birim":"Rehberlik ve Denetim","alt":"Doğrudan birim","lok":"Genel Merkez","sehir":"İstanbul","fonk":"","sicil":"P-1156","giris":[2019,4,1],"durum":0,"cins":"Kadın","org":["Megumi Uchida","İç Denetçi","Genel Merkez","gb",""],"eposta":"","tel":"","demo":true},{"ad":"Kaori Hayashi","unvan":"Muhasebe ve Finans Uzmanı","birim":"Mali İşler ve Finans","alt":"Muhasebe","lok":"Genel Merkez","sehir":"İstanbul","fonk":"Mali İşler ve Finans","sicil":"P-1157","giris":[2026,9,21],"durum":0,"cins":"Kadın","org":["Kaori Hayashi","Muhasebe ve Finans Uzmanı","Genel Merkez","mali","Mali İşler ve Finans"],"eposta":"","tel":"","demo":true},{"ad":"Tatsuya Endo","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Güneydoğu Anadolu Temsilciliği","sehir":"Gaziantep","fonk":"Bağışçı İlişkileri","sicil":"P-1158","giris":[2026,11,16],"durum":1,"cins":"Erkek","org":["Tatsuya Endo","Bağışçı İlişkileri Uzmanı","Güneydoğu Anadolu Temsilciliği","t3:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Satoshi Kuroda","unvan":"İdari İşler Uzmanı","birim":"İdari İşler","alt":"Temsilcilik alt birimi","lok":"Kastamonu Temsilciliği","sehir":"Kastamonu","fonk":"İdari İşler","sicil":"P-1159","giris":[2026,9,22],"durum":0,"cins":"Erkek","org":["Satoshi Kuroda","İdari İşler Uzmanı","Kastamonu Temsilciliği","t4:İdari İşler","İdari İşler"],"eposta":"","tel":"","demo":true},{"ad":"Chika Nishimura","unvan":"Bağışçı İlişkileri Uzmanı","birim":"Bağışçı İlişkileri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Bağışçı İlişkileri","sicil":"P-1160","giris":[2026,9,1],"durum":0,"cins":"Kadın","org":["Chika Nishimura","Bağışçı İlişkileri Uzmanı","Kocaeli Temsilciliği","t5:Bağışçı İlişkileri","Bağışçı İlişkileri"],"eposta":"","tel":"","demo":true},{"ad":"Daichi Hirose","unvan":"Yardım Hizmetleri Uzmanı","birim":"Yardım Hizmetleri","alt":"Temsilcilik alt birimi","lok":"Kocaeli Temsilciliği","sehir":"Kocaeli","fonk":"Yardım Hizmetleri","sicil":"P-1161","giris":[2026,12,1],"durum":1,"cins":"Erkek","org":["Daichi Hirose","Yardım Hizmetleri Uzmanı","Kocaeli Temsilciliği","t5:Yardım Hizmetleri","Yardım Hizmetleri"],"eposta":"","tel":"","demo":true}];
-const poYeni = () => DEMOP.concat(poYeniK());
-const poYeniK = () => { const l = poOku('aidexa-prototip-personel-v1', []); return Array.isArray(l) ? l.filter((r) => r && r.p && r.org).map((r) => poKisi(r.p, r.org, r.x)) : []; };
-/* mevcut kişilerde görev/birim/iletişim değişikliği */
-const poDegisen = () => { const d = poOku('aidexa-prototip-personel-ek-v1', {}); return Object.keys(d).map((n) => d[n]).filter((o) => o && o.p && o.org).map((o) => poKisi(o.p, o.org, o.x)); };
-const kyBel = {};
-const kyOku = (k, bos) => { try { const d = JSON.parse(window.localStorage.getItem(k) || 'null'); return d || kyBel[k] || bos; } catch (e) { return kyBel[k] || bos; } };
-const kyYaz = (k, v) => { kyBel[k] = v; try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* tarayıcı kayda izin vermiyor: açık kaldığı sürece bellekte */ } };
-const kySil = (k) => { delete kyBel[k]; try { window.localStorage.removeItem(k); } catch (e) { /* yok */ } };
-/* Kişi listesi: [ad, unvan, lokasyon, …] satırları. Unvan/birim değişikliği yansır, yeni kişi eklenir. Tekrar çağrılabilir. */
-const kyKisi = (liste, dizin, satir) => {
-  poDegisen().forEach((k) => { const p = liste.find((x) => x[0] === k.ad); if (p) { p[1] = k.unvan; p[2] = k.lok; } });
-  poYeni().forEach((k) => { let p = liste.find((x) => x[0] === k.ad); if (!p) { p = satir ? satir(k) : [k.ad, k.unvan, k.lok, null]; liste.push(p); } else { p[1] = k.unvan; p[2] = k.lok; } if (dizin) dizin[k.ad] = p; });
-};
-const kyHucre = (v) => { let t = String(v == null ? '' : v); if (/^[=+@\-]/.test(t) && !/^[+\-]?[\d.,% ₺]+$/.test(t)) t = "'" + t; return /[;"\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
-const kyCsv = (rows) => rows.map((r) => r.map(kyHucre).join(';')).join('\r\n');
-/* Seçilen dosyayı okur: 200 KB'a kadar içerik de saklanır, büyüğünde yalnız adı tutulur. */
-const kyDosyaOku = (e, cb) => { const f = e.target.files && e.target.files[0]; if (!f) return; const son = { ad: f.name, veri: '' }; try { e.target.value = ''; } catch (h) { /* yok */ } if (f.size > 200000) { cb(son); return; } const o = new FileReader(); o.onload = () => cb({ ad: f.name, veri: String(o.result) }); o.onerror = () => cb(son); o.readAsDataURL(f); };
-const KY_EKRAN = [['Panel', 'Panel'], ['Benim Sayfam', 'BenimSayfam'], ['Görevler', 'Gorevler'], ['Bildirimler', 'Bildirimler'], ['Yeni Personel', 'YeniPersonel'], ['Personel Listesi', 'PersonelListesi'], ['Çalışan Karnesi', 'CalisanKarnesi'], ['İzin Takvimi', 'IzinTakvimi'], ['Vekalet', 'Vekalet'], ['Giriş-Çıkış', 'GirisCikis'], ['Harcama ve Avans', 'HarcamaAvans'], ['Bordro ve Puantaj', 'BordroPuantaj'], ['Personel Borçları', 'PersonelBorclari'], ['İK Bütçesi', 'IkButcesi'], ['DF Eğitim Akademisi', 'EgitimAkademisi'], ['Performans', 'Performans'], ['İşe Alım', 'IseAlim'], ['İSG ve Uyum', 'IsgEgitimleri'], ['Zimmet Paneli', 'ZimmetPaneli'], ['Doküman Yönetimi', 'DokumanYonetimi'], ['Raporlar', 'Raporlar'], ['Organizasyon Tanımları', 'OrganizasyonTanimlari'], ['Takvim ve Mesai Tanımları', 'TakvimMesaiTanimlari'], ['Sistem Ayarları', 'SistemAyarlari']];
+/* Kayıtlar sunucudadır (/admin/para/bordro); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz.
+   Ücretler yalnız "Ücretleri göster" ile istenir ve sunucuda görüntüleme kaydına yazılır. Tutarlar tahmindir; vergi ve SGK hesabı yapılmaz. */
+const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
+/* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
+const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
+const fmt = (n) => { const k = Math.round(Math.abs(n) * 100), y = k % 100; return (n < 0 && k ? '-' : '') + String(Math.floor(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (y ? ',' + (y < 10 ? '0' : '') + y : ''); };
+const TL = (n) => '₺\u00a0' + fmt(n);
+const AYL = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const AYK = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const pad = (n) => (n < 10 ? '0' : '') + n;
+const dTR = (s) => { const p = String(s).slice(0, 10).split('-'); return (+p[2]) + ' ' + AYK[+p[1] - 1] + ' ' + p[0]; };
+/* Ay sırası: yıl*12+ay (0–11) */
+const ayAd = (i) => AYK[i % 12] + ' ' + Math.floor(i / 12), ayUzun = (i) => AYL[i % 12] + ' ' + Math.floor(i / 12);
+const lcTr = (x) => String(x).trim().toLocaleLowerCase('tr');
+/* --- Dışa aktarma ve ileti (bu ekran) --- */
+const kyCsv = (L) => L.map((r) => r.map((h) => { const t = String(h === undefined || h === null ? '' : h).replace(/^([=+@-])/, "'$1"); return /[;"\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\r\n');
 class Kalici extends DCLogic {
-  kyBasla(o) {
-    this._ky = o; const al = () => { const v = {}; o.alan.forEach((k) => { v[k] = this.state[k]; }); return v; }; this._kyAl = al;
-    this._kySy = () => (o.sayac || []).map((k) => this[k]); this._kySy0 = this._kySy().map((x) => JSON.parse(JSON.stringify(x === undefined ? null : x)));
-    this._ky0 = JSON.stringify(al()); this._kyD = this._ky0;
-    const d = kyOku(o.key, null);
-    if (d && d.s) { o.alan.forEach((k) => { if (d.s[k] !== undefined) this.state[k] = d.s[k]; }); (o.sayac || []).forEach((k, i) => { if (d.n && d.n[i] != null) this[k] = d.n[i]; }); this._kyD = JSON.stringify(al()); }
-    this.state.ky = { q: '', yar: false, pen: false, sor: false, ad: '', metin: '', msg: '' };
-  }
-  kyKaydet() { if (!this._ky) return; const j = JSON.stringify(this._kyAl()); if (j === this._kyD) return; this._kyD = j; if (j === this._ky0) kySil(this._ky.key); else kyYaz(this._ky.key, { s: JSON.parse(j), n: this._kySy() }); }
-  componentDidUpdate() { this.kyKaydet(); }
   kySet(p) { this.setState({ ky: Object.assign({}, this.state.ky, p) }); }
   kyDosya(ad, metin, tip) {
     try { const b = new Blob(['\ufeff' + metin], { type: tip || 'text/csv;charset=utf-8' }); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch (e) { /* indirme engelli: içerik penceresi kullanılır */ }
@@ -586,399 +493,274 @@ class Kalici extends DCLogic {
   }
   kyIndir(ad, rows) { this.kyDosya(ad + '.csv', kyCsv(rows)); }
   kyVals(tablo) {
-    const k = this.state.ky, o = this._ky, lc = (x) => String(x).toLocaleLowerCase('tr'), q = lc(k.q.trim());
-    const r = q.length < 2 ? [] : KY_EKRAN.filter((x) => lc(x[0]).indexOf(q) >= 0).map((x) => ({ ad: x[0], alt: 'Ekran', href: x[1] + '.dc.html' })).concat(Array.from(new Set(o.kisiler().concat(poYeni().map((x) => x.ad)))).filter((n) => lc(n).indexOf(q) >= 0).slice(0, 6).map((n) => ({ ad: n, alt: 'Personel kartı', href: 'PersonelListesi.dc.html#kart=' + encodeURIComponent(n) }))).slice(0, 10);
+    const k = this.state.ky;
     return { ky: {
-      q: k.q, setQ: (e) => this.kySet({ q: e.target.value }), tus: (e) => { if (e.key === 'Escape') this.kySet({ q: '' }); if (e.key === 'Enter' && r[0]) { const a = document.querySelector('.kysn a'); if (a) a.click(); } }, sonuc: r, ara: q.length >= 2, yok: q.length >= 2 && !r.length,
-      yar: k.yar, yarAc: () => this.kySet({ yar: true }), yarKapat: () => this.kySet({ yar: false }), yarAd: o.ad, yarList: o.yardim.map((t) => ({ t })),
-      degis: this._kyD !== this._ky0 || JSON.stringify(this._kyAl()) !== this._ky0,
       indir: () => { const t = tablo(); this.kyIndir(t[0], t[1]); },
       msg: k.msg, dosya: !!k.msg && !!k.dosya, msgKapat: () => this.kySet({ msg: '' }), pen: k.pen, ad: k.ad, metin: k.metin, penAc: () => this.kySet({ pen: true }), penKapat: () => this.kySet({ pen: false }),
-      kopyala: () => { const t = document.getElementById('ky-metin'); const ok = () => this.kySet({ pen: false, msg: 'İçerik panoya kopyalandı.', dosya: false }); const el = () => { t.focus(); t.select(); let y = false; try { y = document.execCommand('copy'); } catch (e) { y = false; } if (y) ok(); }; try { navigator.clipboard.writeText(k.metin).then(ok, el); } catch (e) { el(); } },
-      sor: k.sor, sorAc: () => this.kySet({ sor: true }), sorKapat: () => this.kySet({ sor: false }),
-      temizle: () => { kySil(o.key); this._kyD = this._ky0; (o.sayac || []).forEach((s, i) => { this[s] = JSON.parse(JSON.stringify(this._kySy0[i])); }); this.setState(Object.assign(JSON.parse(this._ky0), o.sifir || {}, { ky: Object.assign({}, k, { sor: false, msg: 'Deneme kayıtları temizlendi; ekran başlangıç hâline döndü.', dosya: false }) }), () => { if (o.sonra) o.sonra(); }); }
+      kopyala: () => { const t = document.getElementById('ky-metin'); const ok = () => this.kySet({ pen: false, msg: 'İçerik panoya kopyalandı.', dosya: false }); const el = () => { t.focus(); t.select(); let y = false; try { y = document.execCommand('copy'); } catch (e) { y = false; } if (y) ok(); }; try { navigator.clipboard.writeText(k.metin).then(ok, el); } catch (e) { el(); } }
     } };
   }
 }
-/*KY-END*/
-/* Borç ekranındaki planların Aralık 2026 taksiti (kişi → tutar); borç kaydı yoksa örnek kesintiler kullanılır. */
-const kesOku=()=>{const b=kyOku('aidexa-prototip-borclar-v1',null);if(!b||!b.s||!b.s.kes)return KES;return b.s.kes;};
-const kisiBirim=(k)=>{const x=poYeni().concat(poDegisen()).find((y)=>y.ad===k);return x?x.birim:'';};
-const girisOf=(n)=>{const k=poYeni().find((x)=>x.ad===n);return k&&k.giris?iso(k.giris[0],k.giris[1]-1,k.giris[2]):'';};
-class Component extends Kalici{
-  constructor(props){
-    super(props);kyKisi(PP,IDX);
-    const perms={};ROL.forEach((r)=>{perms[r.k]={gor:true,duz:r.k!=='muh',onay:r.k!=='muh',kapat:r.k==='ik',bordro:r.k!=='birim'};});
-    const uYeni=(p)=>({name:p[0],hist:[{tarih:girisOf(p[0])||'2026-01-01',brut:BASE(p[1]),gerekce:'Başlangıç ücret kaydı (örnek)',kim:'Sakura Ota'}]});const ucr=PP.map(uYeni);
-    this.state={donem:'2026-12',st:1,rol:'ik',perms:perms,pend:['Mai Sakamoto','Itsuki Noguchi','Kenta Sugiyama'],sel:null,loc:'Tümü',q:'',reveal:false,showErr:'',modal:false,actErr:'',permErr:'',notice:'',dl:'',
-      tab:'ana',ts:'ucret',uq:'',uh:null,ucr:ucr,kalem:KALEM0,kod:KOD0,kat:KAT0,tav:TAV0,dons:DONS0,par:{kes:25,bolen:225},gf:{kes:'25',bolen:'225'},gerr:'',log:LOG0,fm:null,cf:null,tErr:'',nid:10,gun:{},ode:null,gd:null,yac:false};
-    this.kyBasla({key:'aidexa-prototip-bordro-v1',alan:['st','perms','pend','ucr','kalem','kod','kat','tav','dons','par','log','nid','gun','ode'],ad:'Bordro ve Puantaj',kisiler:()=>PP.map((p)=>p[0]),
-      sifir:{gf:{kes:'25',bolen:'225'},gerr:'',fm:null,cf:null,sel:null,uh:null,gd:null,donem:'2026-12',modal:false,yac:false,notice:'',actErr:'',dl:''},
-      yardim:['Süreç beş adımdır: puantaj, kontrol, onay, bordro, ödeme. Sıradaki işlem sağdaki kartta görünür.','Bir kişinin satırına basınca gün ızgarası açılır. Puantaj açıkken güne basıp kodu ve fazla mesai saatini değiştirebilirsiniz; değişen puantaj yeniden onay ister.','Avans kesintileri Personel Borçları ekranındaki taksit planından okunur.','Ödeme listesi oluşturulunca toplam tutar Harcama ve Avans › Ödeme Trafiği listesine düşer.','Tanımlar sekmesinde ücret kayıtları, bordro kalemleri, puantaj kodları, katsayılar ve dönemler yönetilir.']});
-    PP.forEach((p)=>{if(!this.state.ucr.some((u)=>u.name===p[0]))this.state.ucr=this.state.ucr.concat([uYeni(p)]);});
-    this.state.gf={kes:String(this.state.par.kes),bolen:String(this.state.par.bolen)};
-    this._esc=(e)=>{if(e.key==='Escape')this.setState({modal:false,fm:null,cf:null,gd:null,yac:false});};
+class Gercek extends Kalici {
+  /* Sunucuya yazar, güncel kayıtları alır; ekran, kayıt yanıtı gelmeden değişmez. */
+  yaz(yol, govde, tamam, kotu) {
+    if (this.state.mesgul) return; this.setState({ mesgul: true });
+    G.yaz('PATCH', '/admin/para/' + yol, govde).then((r) => { this.setState({ mesgul: false }); tamam(r); if (r._eski) kotu('Kayıt yazıldı ama liste yenilenemedi. Sayfayı yenileyin.'); }, (e) => { this.setState({ mesgul: false }); kotu(e.message); });
   }
-  componentDidMount(){document.addEventListener('keydown',this._esc);}
-  componentWillUnmount(){document.removeEventListener('keydown',this._esc);}
-  who(){return ROL.find((r)=>r.k===this.state.rol).kisi;}
-  addLog(op){const s=this.state;return [{who:this.who(),op:op,when:'16 Ara 2026 · 14:'+pad(10+(s.log.length%50))}].concat(s.log).slice(0,40);}
-  setF(k,v){
-    const fm=this.state.fm;if(!fm)return;const f=Object.assign({},fm.f);f[k]=v;
-    if(fm.type==='donem'&&k==='ay'&&!fm.id){const p=v.split('-');const y=+p[0],m=+p[1]-1;f.bas=iso(y,m,1);f.bit=iso(y,m,dim(y,m));}
-    this.setState({fm:Object.assign({},fm,{f:f,err:''})});
+}
+const fx = (n) => String(n).replace('.', ',');
+const sa = (dk) => fx(Math.round(dk / 6) / 10);
+const dim = (y, m) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+const money = (v) => { const x = String(v == null ? '' : v).trim().replace(/\./g, '').replace(',', '.'); return x === '' ? NaN : Number(x); };
+const dec = (v) => { const x = String(v == null ? '' : v).trim().replace(',', '.'); return x === '' ? NaN : Number(x); };
+const ayNo = (k) => +k.slice(0, 4) * 12 + (+k.slice(5, 7)) - 1, ayKod = (n) => Math.floor(n / 12) + '-' + pad(n % 12 + 1);
+const ayBas = (k) => k + '-01', aySon = (k) => k + '-' + pad(dim(+k.slice(0, 4), +k.slice(5, 7) - 1));
+const gunAd = (t) => (+t.slice(8, 10)) + ' ' + AYL[+t.slice(5, 7) - 1];
+const ACT = [null, 'kapat', 'onay', 'bordro', 'bordro'];
+const ALAB = ['', 'Puantajı kapat', 'Onayla ve bordroya aktar', 'Bordroyu hazırla', 'Ödeme listesini oluştur'];
+const STEPS = [['Puantaj', 'Günlük kayıtlar toplanır'], ['Kontrol', 'Eksik ve çakışan kayıtlar gözden geçirilir'], ['Onay', 'Birim yöneticisi ve İK onaylar'], ['Bordro', 'Ücret ve kesintiler hesaplanır'], ['Ödeme', 'Ödeme listesi Harcama ve Avans ekranına gider']];
+const PK = [['gor', 'Görüntüle'], ['duz', 'Düzenle'], ['onay', 'Onayla'], ['kapat', 'Kapat'], ['bordro', 'Bordroya aktar']];
+const ROL = [['ik', 'İK Yöneticisi'], ['muh', 'Muhasebe ve Finans Yöneticisi'], ['birim', 'Birim Yöneticisi']];
+const RENK = [['C', 'Yeşil'], ['I', 'Mavi'], ['R', 'Turuncu'], ['M', 'Mor'], ['H', 'Gri']];
+const TABSUB = [['ucret', 'Personel ücret kaydı'], ['kalem', 'Bordro kalemleri'], ['kod', 'Puantaj kodları'], ['kat', 'Katsayı ve sınırlar'], ['donem', 'Dönem takvimi']];
+const ODEME = 'Ödeme listesi ve banka talimatı henüz bağlı değil. Tutarlar tahminidir; resmî bordro değildir.';
+const ROLYOK = 'Bu rol henüz tanımlı değil.', YETKIYER = 'Yetkiler Sistem Ayarları › Görev Yetkileri ekranından verilir.';
+const DONEMYOK = 'Henüz dönem yok. Tanımlar › Dönem takvimi bölümünden dönem oluşturun.';
+const F = (k, label, kind, o) => Object.assign({ k: k, label: label, kind: kind }, o || {});
+class Component extends Gercek {
+  constructor(props) {
+    super(props);
+    this.state = { donem: null, diger: null, sel: null, loc: 'Tümü', q: '', reveal: false, tut: null, showErr: '', modal: false, actErr: '', notice: '', dl: '', tab: 'ana', ts: 'ucret', uq: '', uh: null, gf: null, gerr: '', fm: null, cf: null, tErr: '', gd: null, yac: false, mesgul: false, ky: { pen: false, ad: '', metin: '', msg: '' } };
+    this._esc = (e) => { if (e.key === 'Escape') this.setState({ modal: false, fm: null, cf: null, gd: null, yac: false }); };
   }
-  openForm(type,id){
-    const s=this.state;let f={};
-    if(type==='ucret'){f={p:id||PP[0][0],brut:'',tarih:TODAY,gerekce:''};}
-    if(type==='kalem'){const k=id?s.kalem.find((x)=>x.id===id):null;f=k?{kod:k.kod,ad:k.ad,tur:k.tur,vergi:k.vergi,sgk:k.sgk,tutar:k.tutar?fmt(k.tutar):''}:{kod:'',ad:'',tur:'ek',vergi:false,sgk:false,tutar:''};}
-    if(type==='kod'){const k=id?s.kod.find((x)=>x.k===id):null;f=k?{harf:k.harf,ad:k.ad,ucretli:k.ucretli,kat:k.kat,kalem:k.kalem,renk:k.renk}:{harf:'',ad:'',ucretli:true,kat:'',kalem:'',renk:'C'};}
-    if(type==='kat'){const k=id?s.kat.find((x)=>x.id===id):null;f=k?{ad:k.ad,deger:fx(k.deger)}:{ad:'',deger:''};}
-    if(type==='tav'){const k=id?s.tav.find((x)=>x.id===id):null;f=k?{bas:k.bas,bit:k.bit,tutar:fmt(k.tutar)}:{bas:'2027-01-01',bit:'2027-06-30',tutar:''};}
-    if(type==='donem'){
-      if(id){const d=s.dons.find((x)=>x.k===id);f={ay:d.k,bas:d.bas,bit:d.bit,kap:String(d.kap)};}
-      else{const free=this.freeMonths();const k=free[0]||'2027-01';const p=k.split('-');const y=+p[0],m=+p[1]-1;f={ay:k,bas:iso(y,m,1),bit:iso(y,m,dim(y,m)),kap:'3'};}
-    }
-    this.setState({fm:{type:type,id:id||null,f:f,err:''},tErr:''});
+  componentDidMount() { document.addEventListener('keydown', this._esc); }
+  componentWillUnmount() { document.removeEventListener('keydown', this._esc); }
+  /* Tanımlar her zaman güncel kayıttan; satırlar seçilen dönemden okunur. */
+  oku() {
+    const b = G.veri().bordro, s = this.state, T = (tur) => b.tanimlar.filter((r) => r.tur === tur).sort((x, y) => x.sira - y.sira).map((r) => Object.assign({}, r.veri, { id: r.id, v: r.version }));
+    const D = Object.assign({}, b, s.donem && s.donem !== b.donem ? (s.diger && s.diger.donem === s.donem ? { donem: s.donem, satirlar: s.diger.satirlar, dusen: s.diger.dusen, ucretsiz: s.diger.ucretsiz } : { donem: s.donem, satirlar: [], dusen: 0, ucretsiz: 0 }) : {});
+    return Object.assign(D, { kalem: T('kalem'), kod: T('kod'), kat: T('kat'), tav: T('tav').sort((x, y) => (x.bas < y.bas ? -1 : 1)), par: T('par')[0] || { kes: '', bolen: '', v: null }, dn: b.donemler.find((d) => d.id === D.donem) || null });
   }
-  freeMonths(){const s=this.state;const out=[];for(let i=0;i<14;i++){const y=2026+Math.floor((11+i)/12),m=(11+i)%12;const k=y+'-'+pad(m+1);if(!s.dons.some((d)=>d.k===k))out.push(k);}return out;}
-  formSpec(s,fm){
-    const f=fm.f,id=fm.id,t=fm.type;
-    if(t==='ucret'){
-      const u=s.ucr.find((x)=>x.name===f.p);
-      return{title:id?'Ücret değişikliği · '+id:'Ücret değişikliği kaydı',sub:'Yeni brüt ücret seçilen tarihten itibaren geçerli olur. Değişiklik gerekçeli kaydedilir ve denetim kaydına işlenir. Tutarlar örnektir.',submit:'Değişikliği kaydet',
-        fields:[F('p','Personel','sel',{opts:PP.map((p)=>[p[0],p[0]+' · '+p[1]]),dis:!!id}),
-          F('brut','Yeni brüt ücret (aylık, ₺, örnek)','text',{ph:'Örn. 80000',hint:u?(s.reveal?'Güncel brüt: '+TL(brutAt(u,TODAY))+' (örnek)':'Güncel brüt maskeli; görmek için tabloda "Ücretleri göster" düğmesini kullanın.'):''}),
-          F('tarih','Geçerlilik tarihi','date',{hint:'En erken tarih: açık dönemin başı ('+dTR(s.dons.find((d)=>d.k===ACIK).bas)+'). Kapanmış dönemlere geriye dönük değişiklik yapılamaz.'}),
-          F('gerekce','Değişiklik gerekçesi','area',{ph:'Terfi, yıllık artış, düzeltme vb.'})]};
-    }
-    if(t==='kalem'){
-      const k=id?s.kalem.find((x)=>x.id===id):null;const sys=!!(k&&k.sistem);
-      return{title:id?'Bordro kalemini düzenle':'Bordro kalemi ekle',sub:sys?'Sistem kalemi: kod ve tür değiştirilemez, kalem silinemez ve pasife alınamaz.':'Kalem, bordro hesabında ek (ödeme) ya da kesinti olarak yer alır. Vergi ve SGK etkileri örnektir.',submit:id?'Değişiklikleri kaydet':'Kalemi ekle',
-        fields:[F('kod','Kod (2–5 büyük harf veya rakam)','text',{ph:'Örn. PRM',dis:sys}),F('ad','Kalem adı','text',{ph:'Örn. Prim ödemesi'}),
-          F('tur','Tür','sel',{opts:[['ek','Ek (ödeme)'],['kesinti','Kesinti']],dis:sys}),
-          F('vergi','Vergi matrahını etkiler','chk'),F('sgk','SGK matrahını etkiler','chk')].concat(sys?[]:[F('tutar','Kişi başı aylık tutar (₺, örnek)','text',{ph:'Boş bırakılırsa hesaba katılmaz'})])};
-    }
-    if(t==='kod'){
-      const k=id?s.kod.find((x)=>x.k===id):null;const sys=!!(k&&k.sistem);
-      return{title:id?'Puantaj kodunu düzenle':'Puantaj kodu ekle',sub:sys?'Sistem kodu: harf değiştirilemez, silinemez ve pasife alınamaz.':'Yeni kod, günlük kayıt girişinde ve gün ızgarası açıklamasında görünür.',submit:id?'Değişiklikleri kaydet':'Kodu ekle',
-        fields:[F('harf','Gün harfi (1–2 karakter)','text',{ph:'Örn. Ü',dis:sys}),F('ad','Kod adı','text',{ph:'Örn. Ücretsiz izin'}),
-          F('ucretli','Ücretli gün sayılır','chk'),
-          F('kat','Fazla mesai katsayısı','sel',{opts:[['','Yok']].concat(s.kat.map((x)=>[x.id,x.ad+' · ×'+fx(x.deger)]))}),
-          F('kalem','Bordro kalemi','sel',{opts:[['','Yok']].concat(s.kalem.filter((x)=>x.aktif||x.id===f.kalem).map((x)=>[x.id,x.kod+' · '+x.ad]))}),
-          F('renk','Renk','sel',{opts:RENK})]};
-    }
-    if(t==='kat'){
-      return{title:id?'Katsayıyı düzenle':'Katsayı ekle',sub:'Çarpan, saatlik ücrete uygulanır (örnek değerler; yasal değer değildir).',submit:id?'Değişiklikleri kaydet':'Katsayıyı ekle',
-        fields:[F('ad','Katsayı adı','text',{ph:'Örn. Gece vardiyası'}),F('deger','Değer (× çarpan)','text',{ph:'Örn. 1,5',hint:'1,0 ile 3,0 arasında olmalı.'})]};
-    }
-    if(t==='tav'){
-      return{title:id?'Kıdem tazminatı tavanını düzenle':'Kıdem tazminatı tavanı ekle',sub:'Tavan tutarı ve geçerli olduğu dönem. Tutar örnektir, yasal değer değildir; yürürlükteki değer İK tarafından girilir.',submit:id?'Değişiklikleri kaydet':'Tavanı ekle',
-        fields:[F('bas','Dönem başı','date'),F('bit','Dönem sonu','date'),F('tutar','Tavan tutarı (₺, örnek)','text',{ph:'Örn. 55000'})]};
-    }
-    const d=id?s.dons.find((x)=>x.k===id):null;const lock=!!(d&&dstat(d.k)!=='planli');
-    const opts=s.dons.filter((x)=>x.k===id).map((x)=>[x.k,x.ad]).concat(this.freeMonths().map((k)=>{const p=k.split('-');return[k,AYL[+p[1]-1]+' '+p[0]];}));
-    return{title:id?'Dönemi düzenle · '+d.ad:'Dönem oluştur',sub:lock?'Açık ya da kapanmış dönemde yalnız puantaj kapanış günü değiştirilebilir.':'Dönem, bordro ve puantajın hangi tarih aralığını kapsadığını ve ne zaman kapanacağını belirler.',submit:id?'Değişiklikleri kaydet':'Dönemi oluştur',
-      fields:[F('ay','Dönem (ay)','sel',{opts:opts,dis:!!id}),F('bas','Başlangıç tarihi','date',{dis:lock}),F('bit','Bitiş tarihi','date',{dis:lock}),
-        F('kap','Puantaj kapanış günü (sonraki ayın kaçıncı günü)','text',{ph:'Örn. 3',hint:'1–28 arası tam sayı. Örnek: 3 yazılırsa puantaj sonraki ayın 3. günü kapanır.'})]};
+  kotu(m) { this.setState(this.state.tab === 'tanim' ? { tErr: m } : { actErr: m }); }
+  is(islem, ek, tamam, kotu) { this.yaz('bordro', Object.assign({ islem }, ek), (r) => { tamam(r); this.tazele(); }, kotu || ((m) => { this.kotu(m); this.tazele(); })); }
+  /* Kayıt değişince başka dönem görünüyorsa o dönem, tutarlar açıksa tutarlar yeniden alınır. */
+  tazele() { const s = this.state; if (s.donem && s.donem !== G.veri().bordro.donem) this.donemAl(s.donem); if (s.reveal) this.tutarAl(); }
+  donemAl(k) { G.oku('/admin/para/bordro?donem=' + encodeURIComponent(k)).then((j) => { if (this.state.donem === k) this.setState({ diger: j }); }, (e) => { if (this.state.donem === k) this.setState({ actErr: e.message }); }); }
+  tutarAl() {
+    const k = this.state.donem || G.veri().bordro.donem; this.setState({ tut: null });
+    G.oku('/admin/para/bordro/tutar' + (k ? '?donem=' + encodeURIComponent(k) : '')).then((j) => { if (!this.state.reveal || (this.state.donem || G.veri().bordro.donem) !== k) return; if (j.neden) this.setState({ reveal: false, showErr: j.neden }); else this.setState({ tut: j }); }, (e) => this.setState({ reveal: false, tut: null, showErr: e.message }));
   }
-  saveForm(){
-    const s=this.state,fm=s.fm;if(!fm)return;const f=fm.f,t=fm.type,id=fm.id;
-    const bad=(m)=>this.setState({fm:Object.assign({},fm,{err:m})});
-    const done=(patch,op,notice)=>this.setState(Object.assign({},patch,{fm:null,log:this.addLog(op),notice:notice,tErr:''}));
-    const lc=(x)=>String(x).trim().toLocaleLowerCase('tr');
-    if(t==='ucret'){
-      const u=s.ucr.find((x)=>x.name===f.p);const b=money(f.brut);
-      if(!u)return bad('Personel seçin.');
-      if(!(b>0))return bad('Yeni brüt ücret için sıfırdan büyük bir tutar girin.');
-      if(b>1000000)return bad('Brüt ücret en çok ₺1.000.000 olabilir (örnek üst sınır).');
-      if(!validD(f.tarih))return bad('Geçerlilik tarihini seçin.');
-      const acikBas=s.dons.find((d)=>d.k===ACIK).bas;
-      if(f.tarih<acikBas)return bad('Kapanmış dönemlere geriye dönük ücret değişikliği yapılamaz. En erken tarih: '+dTR(acikBas)+'.');
-      const last=u.hist[u.hist.length-1];
-      if(f.tarih<=last.tarih)return bad('Bu personelin '+dTR(last.tarih)+' tarihli bir kaydı var; yeni kayıt daha ileri bir tarihte olmalı.');
-      if(b===brutAt(u,f.tarih))return bad('Yeni ücret mevcut ücretle aynı; değişiklik yok.');
-      if(String(f.gerekce).trim().length<5)return bad('Değişiklik gerekçesi en az 5 karakter olmalı.');
-      const nu=s.ucr.map((x)=>x.name===u.name?{name:x.name,hist:x.hist.concat([{tarih:f.tarih,brut:b,gerekce:String(f.gerekce).trim(),kim:this.who()}])}:x);
-      return done({ucr:nu},'Ücret değişikliği: '+u.name+' · geçerlilik '+dTR(f.tarih),u.name+' için yeni ücret kaydedildi · geçerlilik '+dTR(f.tarih)+(f.tarih>TODAY?' (ileri tarihli)':'')+' · bordro özeti güncellendi');
-    }
-    if(t==='kalem'){
-      const kod=String(f.kod).trim().toLocaleUpperCase('tr');const ad=String(f.ad).trim();
-      if(!/^[A-ZÇĞİÖŞÜ0-9]{2,5}$/.test(kod))return bad('Kod 2–5 karakter olmalı; yalnız büyük harf ve rakam kullanın.');
-      if(s.kalem.some((x)=>x.id!==id&&x.kod===kod))return bad('Bu kod başka bir kalemde kullanılıyor.');
-      if(ad.length<3)return bad('Kalem adı en az 3 karakter olmalı.');
-      const tut=String(f.tutar||'').trim()===''?0:money(f.tutar);if(!(tut>=0&&tut<=100000))return bad('Kişi başı tutar 0 ile ₺100.000 arasında olmalı.');
-      if(s.kalem.some((x)=>x.id!==id&&lc(x.ad)===lc(ad)))return bad('Aynı adla başka bir kalem var.');
-      if(id){const nk=s.kalem.map((x)=>x.id===id?Object.assign({},x,{kod:x.sistem?x.kod:kod,ad:ad,tur:x.sistem?x.tur:f.tur,vergi:!!f.vergi,sgk:!!f.sgk,tutar:x.sistem?0:tut}):x);return done({kalem:nk},'Bordro kalemi güncellendi: '+ad,ad+' kalemi güncellendi');}
-      const nid=s.nid+1;return done({kalem:s.kalem.concat([{id:'k'+nid,kod:kod,ad:ad,tur:f.tur,vergi:!!f.vergi,sgk:!!f.sgk,tutar:tut,aktif:true,sistem:false}]),nid:nid},'Bordro kalemi eklendi: '+ad,ad+' kalemi eklendi');
-    }
-    if(t==='kod'){
-      const harf=String(f.harf).trim().toLocaleUpperCase('tr');const ad=String(f.ad).trim();
-      if(harf.length<1||harf.length>2)return bad('Gün harfi 1 veya 2 karakter olmalı.');
-      if(s.kod.some((x)=>x.k!==id&&x.harf===harf))return bad('Bu harf başka bir kodda kullanılıyor.');
-      if(ad.length<3)return bad('Kod adı en az 3 karakter olmalı.');
-      if(s.kod.some((x)=>x.k!==id&&lc(x.ad)===lc(ad)))return bad('Aynı adla başka bir kod var.');
-      if(id){const nk=s.kod.map((x)=>x.k===id?Object.assign({},x,{harf:x.sistem?x.harf:harf,ad:ad,ucretli:!!f.ucretli,kat:f.kat,kalem:f.kalem,renk:x.sistem?x.renk:f.renk}):x);return done({kod:nk},'Puantaj kodu güncellendi: '+ad,ad+' kodu güncellendi · gün ızgarası açıklaması yenilendi');}
-      const nid=s.nid+1;return done({kod:s.kod.concat([{k:'X'+nid,harf:harf,ad:ad,ucretli:!!f.ucretli,kat:f.kat,kalem:f.kalem,renk:f.renk,aktif:true,sistem:false}]),nid:nid},'Puantaj kodu eklendi: '+ad,ad+' kodu eklendi · açıklama listesine işlendi');
-    }
-    if(t==='kat'){
-      const ad=String(f.ad).trim();const v=dec(f.deger);
-      if(ad.length<3)return bad('Katsayı adı en az 3 karakter olmalı.');
-      if(s.kat.some((x)=>x.id!==id&&lc(x.ad)===lc(ad)))return bad('Aynı adla başka bir katsayı var.');
-      if(!(v>=1&&v<=3))return bad('Değer 1,0 ile 3,0 arasında olmalı.');
-      const val=Math.round(v*100)/100;
-      if(id)return done({kat:s.kat.map((x)=>x.id===id?Object.assign({},x,{ad:ad,deger:val}):x)},'Katsayı güncellendi: '+ad+' ×'+fx(val),ad+' katsayısı ×'+fx(val)+' olarak güncellendi · fazla mesai ödemesi yeniden hesaplandı');
-      const nid=s.nid+1;return done({kat:s.kat.concat([{id:'kt'+nid,ad:ad,deger:val}]),nid:nid},'Katsayı eklendi: '+ad,ad+' katsayısı eklendi');
-    }
-    if(t==='tav'){
-      const tu=money(f.tutar);
-      if(!validD(f.bas)||!validD(f.bit))return bad('Dönem başı ve sonu tarihlerini seçin.');
-      if(f.bit<f.bas)return bad('Dönem sonu, dönem başından önce olamaz.');
-      if(!(tu>0))return bad('Tavan tutarı için sıfırdan büyük bir tutar girin.');
-      if(tu>10000000)return bad('Tavan tutarı en çok ₺10.000.000 olabilir (örnek üst sınır).');
-      const ov=s.tav.find((x)=>x.id!==id&&f.bas<=x.bit&&f.bit>=x.bas);
-      if(ov)return bad('Dönem, '+dTR(ov.bas)+' – '+dTR(ov.bit)+' dönemiyle çakışıyor.');
-      if(id)return done({tav:s.tav.map((x)=>x.id===id?{id:id,bas:f.bas,bit:f.bit,tutar:tu}:x)},'Kıdem tavanı güncellendi: '+dTR(f.bas)+' – '+dTR(f.bit),'Kıdem tazminatı tavanı güncellendi (örnek)');
-      const nid=s.nid+1;return done({tav:s.tav.concat([{id:nid,bas:f.bas,bit:f.bit,tutar:tu}]).sort((a,b)=>(a.bas<b.bas?-1:1)),nid:nid},'Kıdem tavanı eklendi: '+dTR(f.bas)+' – '+dTR(f.bit),'Kıdem tazminatı tavanı eklendi (örnek)');
-    }
-    const kap=Number(String(f.kap).trim());
-    if(!(Number.isInteger(kap)&&kap>=1&&kap<=28))return bad('Kapanış günü 1 ile 28 arasında tam sayı olmalı.');
-    if(id){
-      const d=s.dons.find((x)=>x.k===id);
-      if(dstat(id)==='planli'){
-        if(!validD(f.bas)||!validD(f.bit))return bad('Başlangıç ve bitiş tarihlerini seçin.');
-        if(f.bit<f.bas)return bad('Bitiş tarihi başlangıçtan önce olamaz.');
-        const ov=s.dons.find((x)=>x.k!==id&&f.bas<=x.bit&&f.bit>=x.bas);if(ov)return bad('Tarihler '+ov.ad+' dönemiyle çakışıyor.');
-        return done({dons:s.dons.map((x)=>x.k===id?Object.assign({},x,{bas:f.bas,bit:f.bit,kap:kap}):x)},'Dönem güncellendi: '+d.ad,d.ad+' dönemi güncellendi');
-      }
-      return done({dons:s.dons.map((x)=>x.k===id?Object.assign({},x,{kap:kap}):x)},'Dönem kapanış günü güncellendi: '+d.ad,d.ad+' kapanış günü güncellendi');
-    }
-    if(!f.ay||s.dons.some((x)=>x.k===f.ay))return bad('Bu ay için dönem zaten var.');
-    if(!validD(f.bas)||!validD(f.bit))return bad('Başlangıç ve bitiş tarihlerini seçin.');
-    if(f.bas.slice(0,7)!==f.ay)return bad('Başlangıç tarihi seçilen dönemin ayında olmalı.');
-    if(f.bit<f.bas)return bad('Bitiş tarihi başlangıçtan önce olamaz.');
-    const ov=s.dons.find((x)=>f.bas<=x.bit&&f.bit>=x.bas);if(ov)return bad('Tarihler '+ov.ad+' dönemiyle çakışıyor.');
-    const p=f.ay.split('-');const y=+p[0],m=+p[1]-1;const ad=AYL[m]+' '+y;
-    return done({dons:s.dons.concat([{k:f.ay,ad:ad,y:y,m:m,lim:0,bas:f.bas,bit:f.bit,kap:kap}])},'Dönem oluşturuldu: '+ad,ad+' dönemi oluşturuldu · dönem seçicide görünür');
+  setF(k, v) {
+    const fm = this.state.fm; if (!fm) return; const f = Object.assign({}, fm.f); f[k] = v;
+    if (fm.type === 'donem' && k === 'ay' && !fm.id) { f.bas = ayBas(v); f.bit = aySon(v); }
+    this.setState({ fm: Object.assign({}, fm, { f: f, err: '' }) });
   }
-  askDelete(t,id){
-    const s=this.state;const err=(m)=>this.setState({tErr:m});
-    if(t==='kalem'){const k=s.kalem.find((x)=>x.id===id);
-      if(k.sistem)return err('"'+k.ad+'" sistem kalemidir; silinemez. Yalnız adı değiştirilebilir.');
-      const u=s.kod.filter((x)=>x.kalem===id);if(u.length)return err('"'+k.ad+'" kullanımda: '+u.map((x)=>x.ad).join(', ')+' kodu bu kaleme bağlı. Önce kodun bordro kalemini değiştirin.');
-      return this.setState({cf:{t:t,id:id,ad:k.ad,text:'"'+k.ad+'" bordro kalemi silinecek.'},tErr:''});}
-    if(t==='kod'){const k=s.kod.find((x)=>x.k===id);
-      if(k.sistem)return err('"'+k.ad+'" sistem kodudur; silinemez.');
-      return this.setState({cf:{t:t,id:id,ad:k.ad,text:'"'+k.ad+'" puantaj kodu silinecek. Gün ızgarası açıklamasından kalkar.'},tErr:''});}
-    if(t==='kat'){const k=s.kat.find((x)=>x.id===id);
-      const u=s.kod.filter((x)=>x.kat===id);if(u.length)return err('"'+k.ad+'" katsayısı kullanımda: '+u.map((x)=>x.ad).join(', ')+' kodu bu katsayıya bağlı. Önce kodun katsayısını değiştirin.');
-      return this.setState({cf:{t:t,id:id,ad:k.ad,text:'"'+k.ad+'" katsayısı silinecek.'},tErr:''});}
-    if(t==='tav'){const k=s.tav.find((x)=>x.id===id);
-      if(k.bas<=TODAY&&TODAY<=k.bit)return err('Bugün geçerli olan tavan silinemez (kıdem tazminatı hesabında kullanılıyor). Önce yeni dönem tavanını ekleyin ya da bu kaydı düzenleyin.');
-      return this.setState({cf:{t:t,id:id,ad:dTR(k.bas)+' – '+dTR(k.bit),text:dTR(k.bas)+' – '+dTR(k.bit)+' dönemi tavan kaydı silinecek.'},tErr:''});}
-    const d=s.dons.find((x)=>x.k===id);
-    if(dstat(id)!=='planli')return err('"'+d.ad+'" dönemi açık ya da kapanmış; silinemez. Yalnız planlı (başlamamış) dönemler silinebilir.');
-    return this.setState({cf:{t:'donem',id:id,ad:d.ad,text:d.ad+' dönemi silinecek. Dönem seçiciden kalkar.'},tErr:''});
+  freeMonths() { const D = this.D, n = ayNo(D.bugun), out = []; for (let i = 0; i < 14; i++) { const k = ayKod(n + i); if (!D.donemler.some((d) => d.id === k)) out.push(k); } return out; }
+  enErken() { const D = this.D, a = D.donemler.find((d) => d.durum === 'acik'); return !a ? D.bugun.slice(0, 8) + '01' : a.adim < 4 ? a.bas : G.gunEkle(a.bit, 1); }
+  openForm(type, id) {
+    const s = this.D, bul = (L) => (id ? L.find((x) => x.id === id) : null); let f = {}, k = null;
+    if (type === 'ucret') { const L = s.ucretler.filter((u) => u.yaz); f = { p: id || (L.length ? L[0].subject : ''), brut: '', tarih: s.bugun, gerekce: '' }; }
+    if (type === 'kalem') { k = bul(s.kalem); f = k ? { kod: k.kod, ad: k.ad, tur: k.tur, vergi: k.vergi, sgk: k.sgk, tutar: k.tutar ? fmt(lira(k.tutar)) : '' } : { kod: '', ad: '', tur: 'ek', vergi: false, sgk: false, tutar: '' }; }
+    if (type === 'kod') { k = bul(s.kod); f = k ? { harf: k.harf, ad: k.ad, ucretli: k.ucretli, kat: k.kat, kalem: k.kalem, renk: k.renk } : { harf: '', ad: '', ucretli: true, kat: '', kalem: '', renk: 'C' }; }
+    if (type === 'kat') { k = bul(s.kat); f = k ? { ad: k.ad, deger: fx(k.deger) } : { ad: '', deger: '' }; }
+    if (type === 'tav') { k = bul(s.tav); const y = +s.bugun.slice(0, 4) + 1; f = k ? { bas: k.bas, bit: k.bit, tutar: fmt(lira(k.tutar)) } : { bas: y + '-01-01', bit: y + '-06-30', tutar: '' }; }
+    if (type === 'donem') { k = bul(s.donemler); const y = this.freeMonths()[0] || ''; f = k ? { ay: k.id, bas: k.bas, bit: k.bit, kap: String(k.kap) } : { ay: y, bas: y && ayBas(y), bit: y && aySon(y), kap: '3' }; }
+    this.setState({ fm: { type: type, id: id || null, v: k ? k.v || k.version : null, f: f, err: '' }, tErr: '' });
   }
-  doDelete(){
-    const s=this.state,c=s.cf;if(!c)return;
-    const L={kalem:'Bordro kalemi silindi: ',kod:'Puantaj kodu silindi: ',kat:'Katsayı silindi: ',tav:'Kıdem tavanı silindi: ',donem:'Dönem silindi: '};
-    const patch={cf:null,tErr:'',log:this.addLog(L[c.t]+c.ad),notice:c.ad+' silindi · denetim kaydına işlendi'};
-    if(c.t==='kalem')patch.kalem=s.kalem.filter((x)=>x.id!==c.id);
-    if(c.t==='kod')patch.kod=s.kod.filter((x)=>x.k!==c.id);
-    if(c.t==='kat')patch.kat=s.kat.filter((x)=>x.id!==c.id);
-    if(c.t==='tav')patch.tav=s.tav.filter((x)=>x.id!==c.id);
-    if(c.t==='donem'){patch.dons=s.dons.filter((x)=>x.k!==c.id);if(s.donem===c.id){patch.donem=ACIK;patch.sel=null;}}
-    this.setState(patch);
+  formSpec(s, fm) {
+    const f = fm.f, id = fm.id, t = fm.type;
+    if (t === 'ucret') {
+      const L = s.ucretler.filter((u) => u.yaz), g = this.state.tut && this.guncel(f.p);
+      return { title: id ? 'Ücret değişikliği · ' + kart(id, '', 30).name : 'Ücret değişikliği kaydı', sub: 'Yeni brüt ücret seçilen tarihten itibaren geçerli olur. Değişiklik gerekçeli kaydedilir ve denetim kaydına işlenir.', submit: 'Değişikliği kaydet',
+        fields: [F('p', 'Personel', 'sel', { opts: L.map((u) => { const p = kart(u.subject, u.ad, 30); return [u.subject, p.name + (p.unvan ? ' · ' + p.unvan : '')]; }), dis: !!id }),
+          F('brut', 'Yeni brüt ücret (aylık, ₺)', 'text', { ph: 'Örn. 80000', hint: this.state.tut ? (g ? 'Güncel brüt: ' + TL(lira(g.brut)) : 'Bu personelin kayıtlı brüt ücreti yok.') : 'Güncel brüt maskeli; görmek için tabloda "Ücretleri göster" düğmesini kullanın.' }),
+          F('tarih', 'Geçerlilik tarihi', 'date', { hint: 'En erken tarih: ' + dTR(this.enErken()) + '. Kapanmış dönemlere geriye dönük değişiklik yapılamaz.' }),
+          F('gerekce', 'Değişiklik gerekçesi', 'area', { ph: 'Terfi, yıllık artış, düzeltme vb.' })] };
+    }
+    const kay = (L) => L.find((x) => x.id === id), sys = !!(id && (t === 'kalem' || t === 'kod') && (kay(s[t]) || {}).sistem);
+    if (t === 'kalem') return { title: id ? 'Bordro kalemini düzenle' : 'Bordro kalemi ekle', sub: sys ? 'Sistem kalemi: kod ve tür değiştirilemez, kalem silinemez ve pasife alınamaz.' : 'Kalem, bordro hesabında ek (ödeme) ya da kesinti olarak yer alır. Vergi ve SGK etkisi yalnız bilgi olarak tutulur; hesap yapılmaz.', submit: id ? 'Değişiklikleri kaydet' : 'Kalemi ekle',
+      fields: [F('kod', 'Kod (2–5 büyük harf veya rakam)', 'text', { ph: 'Örn. PRM', dis: sys }), F('ad', 'Kalem adı', 'text', { ph: 'Örn. Prim ödemesi' }),
+        F('tur', 'Tür', 'sel', { opts: [['ek', 'Ek (ödeme)'], ['kesinti', 'Kesinti']], dis: sys }),
+        F('vergi', 'Vergi matrahını etkiler', 'chk'), F('sgk', 'SGK matrahını etkiler', 'chk')].concat(sys ? [] : [F('tutar', 'Kişi başı aylık tutar (₺)', 'text', { ph: 'Boş bırakılırsa hesaba katılmaz' })]) };
+    if (t === 'kod') return { title: id ? 'Puantaj kodunu düzenle' : 'Puantaj kodu ekle', sub: sys ? 'Sistem kodu: harf değiştirilemez, silinemez ve pasife alınamaz.' : 'Yeni kod, günlük kayıt girişinde ve gün ızgarası açıklamasında görünür.', submit: id ? 'Değişiklikleri kaydet' : 'Kodu ekle',
+      fields: [F('harf', 'Gün harfi (1–2 karakter)', 'text', { ph: 'Örn. Ü', dis: sys }), F('ad', 'Kod adı', 'text', { ph: 'Örn. Ücretsiz izin' }),
+        F('ucretli', 'Ücretli gün sayılır', 'chk'),
+        F('kat', 'Fazla mesai katsayısı', 'sel', { opts: [['', 'Yok']].concat(s.kat.map((x) => [x.id, x.ad + ' · ×' + fx(x.deger)])) }),
+        F('kalem', 'Bordro kalemi', 'sel', { opts: [['', 'Yok']].concat(s.kalem.filter((x) => x.aktif || x.id === f.kalem).map((x) => [x.id, x.kod + ' · ' + x.ad])) }),
+        F('renk', 'Renk', 'sel', { opts: id === 'P' ? RENK.concat([['P', 'Boş']]) : RENK, dis: sys })] };
+    if (t === 'kat') return { title: id ? 'Katsayıyı düzenle' : 'Katsayı ekle', sub: 'Çarpan, saatlik ücrete uygulanır (yasal değer değildir; İK belirler).', submit: id ? 'Değişiklikleri kaydet' : 'Katsayıyı ekle',
+      fields: [F('ad', 'Katsayı adı', 'text', { ph: 'Örn. Gece vardiyası' }), F('deger', 'Değer (× çarpan)', 'text', { ph: 'Örn. 1,5', hint: '1,0 ile 3,0 arasında olmalı.' })] };
+    if (t === 'tav') return { title: id ? 'Kıdem tazminatı tavanını düzenle' : 'Kıdem tazminatı tavanı ekle', sub: 'Tavan tutarı ve geçerli olduğu dönem. Yürürlükteki değer İK tarafından girilir.', submit: id ? 'Değişiklikleri kaydet' : 'Tavanı ekle',
+      fields: [F('bas', 'Dönem başı', 'date'), F('bit', 'Dönem sonu', 'date'), F('tutar', 'Tavan tutarı (₺)', 'text', { ph: 'Örn. 55000' })] };
+    const d = id ? kay(s.donemler) : null, lock = !!(d && d.bas <= s.bugun);
+    const opts = (d ? [[d.id, d.ad]] : []).concat(this.freeMonths().map((k) => [k, ayUzun(ayNo(k))]));
+    return { title: id ? 'Dönemi düzenle · ' + (d || { ad: '' }).ad : 'Dönem oluştur', sub: lock ? 'Açık ya da kapanmış dönemde yalnız puantaj kapanış günü değiştirilebilir.' : 'Dönem, bordro ve puantajın hangi tarih aralığını kapsadığını ve ne zaman kapanacağını belirler.', submit: id ? 'Değişiklikleri kaydet' : 'Dönemi oluştur',
+      fields: [F('ay', 'Dönem (ay)', 'sel', { opts: opts, dis: !!id }), F('bas', 'Başlangıç tarihi', 'date', { dis: lock }), F('bit', 'Bitiş tarihi', 'date', { dis: lock }),
+        F('kap', 'Puantaj kapanış günü (sonraki ayın kaçıncı günü)', 'text', { ph: 'Örn. 3', hint: '1–28 arası tam sayı. Örnek: 3 yazılırsa puantaj sonraki ayın 3. günü kapanır.' })] };
   }
-  toggleAktif(t,id){
-    const s=this.state;const err=(m)=>this.setState({tErr:m});
-    if(t==='kalem'){const k=s.kalem.find((x)=>x.id===id);
-      if(k.sistem)return err('"'+k.ad+'" sistem kalemidir; pasife alınamaz.');
-      if(k.aktif){const u=s.kod.filter((x)=>x.kalem===id&&x.aktif);if(u.length)return err('"'+k.ad+'" kullanımda: '+u.map((x)=>x.ad).join(', ')+' kodu bu kaleme bağlı. Önce kodun bordro kalemini değiştirin.');}
-      return this.setState({kalem:s.kalem.map((x)=>x.id===id?Object.assign({},x,{aktif:!x.aktif}):x),tErr:'',log:this.addLog((k.aktif?'Kalem pasife alındı: ':'Kalem etkinleştirildi: ')+k.ad),notice:k.ad+(k.aktif?' pasife alındı':' yeniden etkinleştirildi')});}
-    const k=s.kod.find((x)=>x.k===id);
-    if(k.sistem)return err('"'+k.ad+'" sistem kodudur; pasife alınamaz.');
-    this.setState({kod:s.kod.map((x)=>x.k===id?Object.assign({},x,{aktif:!x.aktif}):x),tErr:'',log:this.addLog((k.aktif?'Kod pasife alındı: ':'Kod etkinleştirildi: ')+k.ad),notice:k.ad+(k.aktif?' pasife alındı · açıklamadan kalktı':' yeniden etkinleştirildi')});
+  guncel(sub) { const L = ((this.state.tut || {}).ucretler || {})[sub] || []; return L.filter((h) => h.tarih <= this.D.bugun).pop() || null; }
+  /* Kuralların tamamı sunucudadır; ekran yalnız sayıya çevrilemeyen değeri göndermeden uyarır. */
+  saveForm() {
+    const s = this.D, fm = this.state.fm; if (!fm) return; const f = fm.f, t = fm.type, id = fm.id, ad = String(f.ad || '').trim();
+    const bad = (m) => { const x = this.state.fm; if (x) this.setState({ fm: Object.assign({}, x, { err: m }) }); else this.kotu(m); };
+    const yaz = (islem, ek, notice) => this.is(islem, ek, () => this.setState({ fm: null, tErr: '', notice: notice }), bad);
+    const ver = (veri, notice) => yaz(t + '-yaz', { id, version: fm.v, veri }, notice);
+    if (t === 'ucret') {
+      const u = s.ucretler.find((x) => x.subject === f.p), b = money(f.brut); if (!u) return bad('Personel seçin.');
+      if (!(b > 0)) return bad('Yeni brüt ücret için sıfırdan büyük bir tutar girin.');
+      return yaz('ucret-ekle', { subject: f.p, brut: kurus(b), tarih: f.tarih, gerekce: f.gerekce }, u.ad + ' için yeni ücret kaydedildi · geçerlilik ' + (f.tarih ? dTR(f.tarih) : '') + (f.tarih > s.bugun ? ' (ileri tarihli)' : '') + ' · bordro özeti güncellendi');
+    }
+    if (t === 'kalem') {
+      const tut = String(f.tutar || '').trim() === '' ? 0 : money(f.tutar); if (!(tut >= 0 && tut <= 100000)) return bad('Kişi başı tutar 0 ile ₺100.000 arasında olmalı.');
+      return ver({ kod: f.kod, ad, tur: f.tur, vergi: !!f.vergi, sgk: !!f.sgk, tutar: kurus(tut) }, ad + (id ? ' kalemi güncellendi' : ' kalemi eklendi'));
+    }
+    if (t === 'kod') return ver({ harf: f.harf, ad, ucretli: !!f.ucretli, kat: f.kat, kalem: f.kalem, renk: f.renk }, ad + (id ? ' kodu güncellendi · gün ızgarası açıklaması yenilendi' : ' kodu eklendi · açıklama listesine işlendi'));
+    if (t === 'kat') { const v = dec(f.deger); if (!(v >= 1 && v <= 3)) return bad('Değer 1,0 ile 3,0 arasında olmalı.'); return ver({ ad, deger: v }, ad + (id ? ' katsayısı ×' + fx(Math.round(v * 100) / 100) + ' olarak güncellendi · fazla mesai ödemesi yeniden hesaplandı' : ' katsayısı eklendi')); }
+    if (t === 'tav') { const x = money(f.tutar); if (!(x > 0)) return bad('Tavan tutarı için sıfırdan büyük bir tutar girin.'); return ver({ bas: f.bas, bit: f.bit, tutar: kurus(x) }, id ? 'Kıdem tazminatı tavanı güncellendi' : 'Kıdem tazminatı tavanı eklendi'); }
+    const kap = Number(String(f.kap).trim()); if (!(Number.isInteger(kap) && kap >= 1 && kap <= 28)) return bad('Kapanış günü 1 ile 28 arasında tam sayı olmalı.');
+    if (!f.ay) return bad('Dönem ayını seçin.'); const a = ayUzun(ayNo(f.ay)), d = id && s.donemler.find((x) => x.id === id);
+    ver({ ay: f.ay, bas: f.bas, bit: f.bit, kap }, a + (!id ? ' dönemi oluşturuldu · dönem seçicide görünür' : d && d.bas <= s.bugun ? ' kapanış günü güncellendi' : ' dönemi güncellendi'));
   }
-  move(t,id,dir){
-    const s=this.state;const key=t==='kalem'?'kalem':'kod';const arr=s[key].slice();const i=arr.findIndex((x)=>(t==='kalem'?x.id:x.k)===id);const j=i+dir;
-    if(i<0||j<0||j>=arr.length)return;const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;
-    const patch={log:this.addLog((t==='kalem'?'Kalem sırası değişti: ':'Kod sırası değişti: ')+tmp.ad)};patch[key]=arr;this.setState(patch);
+  askDelete(t, id) {
+    const s = this.D, k = s[t === 'donem' ? 'donemler' : t].find((x) => x.id === id), err = (m) => this.setState({ tErr: m }), ad = t === 'tav' ? dTR(k.bas) + ' – ' + dTR(k.bit) : k.ad;
+    if (k.sistem) return err('"' + ad + (t === 'kalem' ? '" sistem kalemidir; silinemez. Yalnız adı değiştirilebilir.' : '" sistem kodudur; silinemez.'));
+    if (t === 'kalem' || t === 'kat') { const u = s.kod.filter((x) => x[t] === id); if (u.length) return err('"' + ad + (t === 'kat' ? '" katsayısı' : '"') + ' kullanımda: ' + u.map((x) => x.ad).join(', ') + ' kodu bu ' + (t === 'kat' ? 'katsayıya bağlı. Önce kodun katsayısını değiştirin.' : 'kaleme bağlı. Önce kodun bordro kalemini değiştirin.')); }
+    if (t === 'tav' && k.bas <= s.bugun && s.bugun <= k.bit) return err('Bugün geçerli olan tavan silinemez (kıdem tazminatı hesabında kullanılıyor). Önce yeni dönem tavanını ekleyin ya da bu kaydı düzenleyin.');
+    if (t === 'donem' && k.bas <= s.bugun) return err('"' + ad + '" dönemi açık ya da kapanmış; silinemez. Yalnız planlı (başlamamış) dönemler silinebilir.');
+    this.setState({ cf: { t, id, v: k.v || k.version, ad, text: { kalem: '"' + ad + '" bordro kalemi silinecek.', kod: '"' + ad + '" puantaj kodu silinecek. Gün ızgarası açıklamasından kalkar.', kat: '"' + ad + '" katsayısı silinecek.', tav: ad + ' dönemi tavan kaydı silinecek.', donem: ad + ' dönemi silinecek. Dönem seçiciden kalkar.' }[t] }, tErr: '' });
   }
-  saveGen(){
-    const s=this.state;const k=Number(String(s.gf.kes).trim().replace(',','.'));const b=Number(String(s.gf.bolen).trim().replace(',','.'));
-    if(!(Number.isInteger(k)&&k>=1&&k<=50))return this.setState({gerr:'Kesinti sınırı 1 ile 50 arasında tam sayı (%) olmalı.'});
-    if(!(Number.isInteger(b)&&b>=100&&b<=300))return this.setState({gerr:'Aylık normal çalışma saati 100 ile 300 arasında tam sayı olmalı.'});
-    if(k===s.par.kes&&b===s.par.bolen)return this.setState({gerr:'Değişiklik yok; mevcut değerlerle aynı.'});
-    this.setState({par:{kes:k,bolen:b},gf:{kes:String(k),bolen:String(b)},gerr:'',log:this.addLog('Genel parametreler güncellendi: kesinti sınırı %'+k+', aylık normal saat '+b),notice:'Kesinti sınırı %'+k+', aylık normal saat '+b+' olarak kaydedildi · bordro özeti yeniden hesaplandı'});
+  doDelete() { const c = this.state.cf; if (!c) return; this.is('sil', { tur: c.t, id: c.id, version: c.v }, () => this.setState(Object.assign({ cf: null, tErr: '', notice: c.ad + ' silindi · denetim kaydına işlendi' }, c.t === 'donem' && this.state.donem === c.id ? { donem: null, diger: null, sel: null } : {})), (m) => this.setState({ cf: null, tErr: m })); }
+  toggleAktif(t, id) { const k = this.D[t].find((x) => x.id === id); this.is('aktif', { tur: t, id, version: k.v }, () => this.setState({ tErr: '', notice: k.ad + (k.aktif ? ' pasife alındı' + (t === 'kod' ? ' · açıklamadan kalktı' : '') : ' yeniden etkinleştirildi') })); }
+  move(t, id, yon) { const L = this.D[t], j = L.findIndex((x) => x.id === id) + yon; if (j < 0 || j >= L.length) return; this.is('sira', { tur: t, id, yon }, () => this.setState({ tErr: '' })); }
+  saveGen() {
+    const p = this.D.par, gf = this.state.gf || { kes: String(p.kes), bolen: String(p.bolen) }, sayi = (x) => { const n = Number(String(x).trim().replace(',', '.')); return Number.isInteger(n) && String(x).trim() ? n : NaN; }, k = sayi(gf.kes), b = sayi(gf.bolen);
+    if (!(k >= 1 && k <= 50)) return this.setState({ gerr: 'Kesinti sınırı 1 ile 50 arasında tam sayı (%) olmalı.' });
+    if (!(b >= 100 && b <= 300)) return this.setState({ gerr: 'Aylık normal çalışma saati 100 ile 300 arasında tam sayı olmalı.' });
+    this.is('par-yaz', { version: p.v, kes: k, bolen: b }, () => this.setState({ gf: null, gerr: '', notice: 'Kesinti sınırı %' + k + ', aylık normal saat ' + b + ' olarak kaydedildi · bordro özeti yeniden hesaplandı' }), (m) => this.setState({ gerr: m }));
   }
-  renderVals(){
-    const s=this.state;
-    const dn=s.dons.find((d)=>d.k===s.donem)||s.dons.find((d)=>d.k===ACIK);
-    const ds=dstat(dn.k);const open=ds==='acik';const planli=ds==='planli';const st=planli?0:(open?s.st:5);
-    const pend=open?s.pend:[];
-    const rolO=ROL.find((r)=>r.k===s.rol);const pm=s.perms[s.rol];
-    const isTanim=s.tab==='tanim'&&pm.bordro;
-    const KD={};s.kod.forEach((k)=>{KD[k.k]={l:k.harf,t:k.ad,renk:k.renk};});
-    const katOf=(id,dflt)=>{const k=s.kat.find((x)=>x.id===id);return k?k.deger:dflt;};
-    const katFm=katOf((s.kod.find((k)=>k.k==='M')||{}).kat,1.5);
-    const kn=(id)=>(s.kalem.find((k)=>k.id===id)||{ad:id}).ad;
-    const kodK=s.kod.map((k)=>Object.assign({},k,{katD:k.kat?katOf(k.kat,1):0}));const gunD=s.gun[dn.k]||{};
-    const all=PP.map((p,i)=>[p,i]).filter((z)=>{const g=girisOf(z[0][0]);return !g||g<=dn.bit;}).map((z)=>{const p=z[0],i=z[1];const g=gen(i,dn.y,dn.m,dn.lim,KD,gunD[p[0]],kodK,girisOf(p[0]));return Object.assign({name:p[0],i:i,pend:pend.indexOf(p[0])>=0},g);});
-    const t=s.q.trim().toLocaleLowerCase('tr');
-    const list=all.filter((x)=>(s.loc==='Tümü'||IDX[x.name][2]===s.loc)&&(!t||x.name.toLocaleLowerCase('tr').indexOf(t)>=0));
-    const birimOf=(n)=>kisiBirim(n)||(IDX[n]?IDX[n][1]:'');const benim=(n)=>s.rol!=='birim'||birimOf(n).indexOf('Yardım Hizmetleri')===0;
-    const rows=(pm.gor?list.filter((x)=>benim(x.name)):[]).map((x)=>({p:pc(x.name,36),cal:x.cal,iz:x.iz,ra:x.ra,ms:x.ms,ok:!x.pend,bekle:x.pend,bg:x.pend?'#fffaf0':'transparent',sel:s.sel===x.name,cls:s.sel===x.name?'sel':'',
-      pick:()=>this.setState({sel:s.sel===x.name?null:x.name,gd:null}),
-      approve:()=>{if(!pm.onay){this.setState({actErr:'Onay yetkiniz yok. Yetkili rol: İK Yöneticisi ya da kendi biriminin yöneticisi.'});return;}this.setState({pend:s.pend.filter((n)=>n!==x.name),actErr:'',log:this.addLog('Puantaj onaylandı: '+x.name),notice:x.name+' puantajı onaylandı'});}}));
-    const sx=s.sel?all.find((x)=>x.name===s.sel):null;
-    const sum=(k)=>all.reduce((a,x)=>a+x[k],0);
-    const uOf=(name)=>s.ucr.find((u)=>u.name===name)||null;const kesP=kesOku();
-    const kist=(x)=>{const g=girisOf(x.name);return g&&g>dn.bas?Math.max(0,31-Math.min(30,+g.slice(8)))/30:1;};
-    const digE=s.kalem.filter((k)=>!k.sistem&&k.aktif&&k.tutar>0&&k.tur==='ek').reduce((a,k)=>a+k.tutar,0),digK=s.kalem.filter((k)=>!k.sistem&&k.aktif&&k.tutar>0&&k.tur!=='ek').reduce((a,k)=>a+k.tutar,0);
-    const brutTam=(x)=>brutAt(uOf(x.name)||uYeni0(x.name),dn.bit);const brutOf=(x)=>Math.round(brutTam(x)*(kist(x)-(x.uz||0)/30));
-    const seedBrut=(x)=>girisOf(x.name)?0:BASE(IDX[x.name][1]);
-    const mesaiPay=(x)=>Math.round(brutTam(x)/s.par.bolen*(katFm*x.msM+x.ek));
-    const mesaiSeed=(x)=>Math.round(seedBrut(x)/225*1.5*gen(x.i,dn.y,dn.m,dn.lim,{}).msM);
-    const netBase=(x)=>Math.round(brutOf(x)*0.715)+Math.round(mesaiPay(x)*0.7)+digE-digK;
-    const kesRaw=(x)=>dn.k===ACIK?(kesP[x.name]||0):0;
-    const kesOf=(x)=>Math.max(0,Math.min(kesRaw(x),Math.floor(netBase(x)*s.par.kes/100)));
-    const netOf=(x)=>netBase(x)-kesOf(x);
-    const cappedN=all.filter((x)=>kesOf(x)<kesRaw(x)).length;
-    const dBrut=all.reduce((a,x)=>a+brutOf(x)-seedBrut(x),0);
-    const dMesai=all.reduce((a,x)=>a+mesaiPay(x)-mesaiSeed(x),0);
-    const mk=(v)=>s.reveal?v:'₺ ••.•••,••';
-    const kisiN=144+all.filter((x)=>girisOf(x.name)).length;const msSeed=all.reduce((a,x)=>a+(girisOf(x.name)?0:gen(x.i,dn.y,dn.m,dn.lim,{}).msM),0),izSeed=all.reduce((a,x)=>a+(girisOf(x.name)?0:gen(x.i,dn.y,dn.m,dn.lim,{}).iz),0);
-    const kesFark=dn.k===ACIK?all.reduce((a,x)=>a+kesOf(x),0)-Object.keys(KES).reduce((a,k)=>a+KES[k],0):0;
-    const TOTB=8742000+dBrut;
-    const TOTMS=186400+dMesai;
-    const TOTNET=6218300+Math.round(dBrut*0.715)+Math.round(dMesai*0.7)-kesFark+(digE-digK)*kisiN;
-    const nowStep=st<5?st:-1;
-    const donemler=s.dons.slice().sort((a,b)=>(a.k<b.k?1:-1)).map((k)=>({k:k.k,ad:k.ad,sel:k.k===dn.k}));
-    const canAct=open&&st>=1&&st<=4;
-    const stLabel=planli?'Dönem henüz başlamadı':(st>=5?'Dönem kapandı ve ödendi':'Sıradaki: '+STEPS[st][0]);
-    const allKes=all.reduce((a,x)=>a+kesOf(x),0);
-    const lastDay=dn.lim>0?dn.lim:0;
+  bakiye(o) { if (o.as_of == null) return ['Girilmedi', '', '']; const n = (k) => Number(o[k] || 0), hak = n('carry') + n('earned'); return [fx(hak), fx(n('used')), fx(hak - n('used') - n('pending') - n('reserved'))]; }
+  renderVals() {
+    const s = this.state, D = this.D = this.oku(), dn = D.dn, neden = D.neden, Y = D.yetki;
+    const open = !!dn && dn.durum === 'acik', planli = !!dn && dn.durum === 'planli', st = open ? dn.adim : planli || !dn ? 0 : 4, bitti = !!dn && !open && !planli;
+    const yetkiN = (k) => (Y[k] ? '' : neden || (k === 'kapat' || k === 'bordro' ? 'Bu işlem için kurum genelinde İK görev yetkisi gerekir.' : 'Bu işlem için İK görev yetkiniz yok.'));
+    const isTanim = s.tab === 'tanim' && Y.bordro, T = s.reveal ? s.tut : null, acikDuz = open && st === 1;
+    const KOD = {}; D.kod.forEach((k) => { KOD[k.id] = k; }); const kn = (id) => (D.kalem.find((k) => k.id === id) || { ad: id }).ad;
+    const all = D.satirlar.map((x) => Object.assign({}, x, { p: kart(x.subject, x.ad, 36) })), t = lcTr(s.q);
+    const list = all.filter((x) => (s.loc === 'Tümü' || x.p.yer === s.loc) && (!t || lcTr(x.p.name).indexOf(t) >= 0)), pend = all.filter((x) => x.pend);
+    const onayN = (x) => (!acikDuz ? 'Puantaj kapalı; onay değiştirilemez.' : x.onay ? '' : 'Bu personel için onay yetkiniz yok.');
+    const rows = list.map((x) => ({ p: x.p, cal: x.cal, iz: x.iz, ra: x.ra, ms: sa(x.ms), ok: !x.pend, bekle: x.pend, bg: x.pend ? '#fffaf0' : 'transparent', sel: s.sel === x.subject, cls: s.sel === x.subject ? 'sel' : '',
+      pick: () => this.setState({ sel: s.sel === x.subject ? null : x.subject, gd: null }), onK: !!onayN(x), onN: onayN(x),
+      approve: () => this.is('onay', { donem: dn.id, subject: x.subject }, () => this.setState({ actErr: '', notice: x.p.name + ' puantajı onaylandı' })) }));
+    const sx = s.sel ? all.find((x) => x.subject === s.sel) : null, sum = (k) => all.reduce((a, x) => a + x[k], 0);
+    const kisa = (g) => { const y = g.yok ? null : KOD[g.k] || { harf: g.k, ad: g.k, renk: 'P' }, n = +g.t.slice(8, 10); return y ? { d: n, c: y.harf, cls: 'dc-' + (y.renk || 'P'), tip: n + ' · ' + y.ad + (g.dk ? ' ' + sa(g.dk) + ' saat' : '') + (g.not ? ' · ' + g.not : '') + (g.elle ? ' · elle düzeltildi' : '') } : { d: n, c: '–', cls: 'dc-P', tip: n + ' · ' + g.yok }; };
+    const mk = (v) => (T ? v : '₺ ••.•••,••'), rv = (v) => (T ? v : '₺ ••.•••'), top = (k) => Object.keys(T ? T.satirlar : {}).reduce((a, x) => a + T.satirlar[x][k], 0), para = (o, k) => mk(o ? TL(lira(o[k])) : '—'), topla = (k) => mk(T && !Object.keys(T.satirlar).length ? '—' : TL(lira(top(k))));
+    const dig = D.kalem.filter((k) => !k.sistem && k.aktif && k.tutar > 0), bugun = D.bugun, son = dn ? (dn.bit < bugun ? dn.bit : bugun) : '';
+    const aralik = dn ? (dn.bas.slice(0, 7) === son.slice(0, 7) ? (+dn.bas.slice(8)) + '–' + gunAd(son) : gunAd(dn.bas) + ' – ' + gunAd(son)) : '';
+    const nowStep = open ? st : -1, canAct = open, adimN = open ? (st === 4 ? ODEME : yetkiN(ACT[st])) : '';
+    const donSirali = D.donemler.slice().sort((a, b) => (a.id < b.id ? 1 : -1));
     /* tanımlar */
-    const uq=s.uq.trim().toLocaleLowerCase('tr');
-    const rv=(v)=>s.reveal?v:'₺ ••.•••';
-    const ucRows=s.ucr.filter((u)=>!uq||u.name.toLocaleLowerCase('tr').indexOf(uq)>=0).map((u)=>{
-      const gec=u.hist.filter((h)=>h.tarih<=TODAY).pop()||u.hist[0];const plan=u.hist.filter((h)=>h.tarih>TODAY).pop();
-      return{p:pc(u.name,34),brut:rv(TL(brutAt(u,TODAY))),gecerli:dTR(gec.tarih),plan:plan?dTR(plan.tarih)+' · '+rv(TL(plan.brut)):'—',gerekce:gec.gerekce,n:u.hist.length,
-        edit:()=>this.openForm('ucret',u.name),hist:()=>this.setState({uh:u.name})};});
-    const uhU=s.uh?uOf(s.uh):null;
-    const kodUse=(id,key)=>s.kod.filter((k)=>k[key]===id).map((k)=>k.ad);
-    const kalemRows=s.kalem.map((k,i)=>({kod:k.kod,ad:k.ad,tutN:!k.sistem?(k.tutar?'Kişi başı '+TL(k.tutar):'Tutar girilmedi; hesaba katılmaz'):'',tur:k.tur==='ek'?'Ek (ödeme)':'Kesinti',tcls:k.tur==='ek'?'g':'a',vergi:k.vergi?'Evet':'Hayır',sgk:k.sgk?'Evet':'Hayır',sistem:k.sistem,
-      durum:k.aktif?'Aktif':'Pasif',dcls:k.aktif?'g':'n',tog:k.aktif?'Pasife al':'Etkinleştir',use:kodUse(k.id,'kalem').join(', ')||'—',
-      first:i===0,last:i===s.kalem.length-1,up:()=>this.move('kalem',k.id,-1),down:()=>this.move('kalem',k.id,1),
-      edit:()=>this.openForm('kalem',k.id),toggle:()=>this.toggleAktif('kalem',k.id),del:()=>this.askDelete('kalem',k.id)}));
-    const kodRows=s.kod.map((k,i)=>({harf:k.harf,renk:k.renk,ad:k.ad,ucretli:k.ucretli?'Ücretli':'Ücretsiz',ucls:k.ucretli?'g':'n',kat:k.kat?'×'+fx(katOf(k.kat,1)):'—',kalem:k.kalem?kn(k.kalem):'—',sistem:k.sistem,
-      durum:k.aktif?'Aktif':'Pasif',dcls:k.aktif?'g':'n',tog:k.aktif?'Pasife al':'Etkinleştir',
-      first:i===0,last:i===s.kod.length-1,up:()=>this.move('kod',k.k,-1),down:()=>this.move('kod',k.k,1),
-      edit:()=>this.openForm('kod',k.k),toggle:()=>this.toggleAktif('kod',k.k),del:()=>this.askDelete('kod',k.k)}));
-    const katRows=s.kat.map((k)=>({ad:k.ad,deger:'×'+fx(k.deger),use:kodUse(k.id,'kat').join(', ')||'Kullanılmıyor',edit:()=>this.openForm('kat',k.id),del:()=>this.askDelete('kat',k.id)}));
-    const tavRows=s.tav.map((k)=>{const cur=k.bas<=TODAY&&TODAY<=k.bit;const fut=k.bas>TODAY;return{donem:dTR(k.bas)+' – '+dTR(k.bit),tutar:TL(k.tutar),durum:cur?'Geçerli':(fut?'Gelecek':'Geçmiş'),dcls:cur?'g':(fut?'i':'n'),edit:()=>this.openForm('tav',k.id),del:()=>this.askDelete('tav',k.id)};});
-    const donRows=s.dons.slice().sort((a,b)=>(a.k<b.k?1:-1)).map((d)=>{const x=dstat(d.k);return{ad:d.ad,bas:dTR(d.bas),bit:dTR(d.bit),kap:'Sonraki ayın '+d.kap+'. günü',durum:x==='planli'?'Planlı':(x==='acik'?'Açık':'Kapalı'),dcls:x==='planli'?'i':(x==='acik'?'a':'n'),noDel:x!=='planli',
-      edit:()=>this.openForm('donem',d.k),del:()=>this.askDelete('donem',d.k)};});
-    const fm=s.fm;const spec=fm?this.formSpec(s,fm):null;
-    const fmV=fm?{open:true,title:spec.title,sub:spec.sub,submit:spec.submit,err:fm.err,hasErr:!!fm.err,
-      fields:spec.fields.map((fd)=>{const val=fm.f[fd.k];return{label:fd.label,isText:fd.kind==='text'||fd.kind==='date',isArea:fd.kind==='area',isSel:fd.kind==='sel',isChk:fd.kind==='chk',type:fd.kind==='date'?'date':'text',
-        value:val==null?'':String(val),checked:!!val,ph:fd.ph||'',hint:fd.hint||'',dis:!!fd.dis,
-        opts:(fd.opts||[]).map((o)=>({v:o[0],l:o[1],sel:String(o[0])===String(val)})),
-        onI:(e)=>this.setF(fd.k,e.target.value),onC:(e)=>this.setF(fd.k,e.target.checked)};})}
-      :{open:false,title:'',sub:'',submit:'',err:'',hasErr:false,fields:[]};
-    const cfV=s.cf?{open:true,text:s.cf.text}:{open:false,text:''};
-    const tabs=[{k:'ana',label:'Bordro ve Puantaj',isAna:true,isTan:false}];
-    if(pm.bordro)tabs.push({k:'tanim',label:'Tanımlar',isAna:false,isTan:true});
-    return{
-      me:{avs:sq(IDX[ME][3],32)},notice:s.notice,donemler:donemler,donemAd:dn.ad,donemCls:planli?'n':(st>=5?'g':'i'),donemDurum:planli?'Planlı · başlamadı':(st>=5?'Ödendi · kapalı':'Açık · '+STEPS[st][0]+' adımında'),
-      kapNote:'Puantaj kapanışı: sonraki ayın '+dn.kap+'. günü',
-      setDonem:(e)=>this.setState({donem:e.target.value,sel:null,notice:'',actErr:'',modal:false}),
-      roller:ROL.map((r)=>({ad:r.ad,sel:s.rol===r.k,cls:s.rol===r.k?'on':'',pick:()=>this.setState({rol:r.k,actErr:'',permErr:'',showErr:'',reveal:false,tErr:'',fm:null,cf:null})})),
-      tabs:tabs.map((x)=>({label:x.label,isAna:x.isAna,isTan:x.isTan,sel:(x.k==='tanim')===isTanim,cls:((x.k==='tanim')===isTanim)?'on':'',pick:()=>this.setState({tab:x.k,tErr:'',fm:null,cf:null})})),
-      isAna:!isTanim,isTanim:isTanim,
-      pct:planli?0:(st>=5?100:st*20+10),stepNote:stLabel,
-      steps:STEPS.map((x,i)=>({n:i+1,label:x[0],desc:i===0?(open?'1–'+lastDay+' Aralık günlük kayıtları tamamlandı':(planli?'Dönem başlayınca günlük kayıtlar toplanır':x[1])):x[1],done:i<st,notdone:i>=st,cls:i<st?'done':(i===nowStep?'cur':''),lcls:i<st?'done':''})),
-      kpis:[
-        {label:'Personel',val:String(kisiN),sub:'Aktif kadro',col:'#243348'},
-        {label:'Toplam brüt (örnek)',val:s.reveal?TL(TOTB):'₺ •.•••.•••',sub:'Maskeli · yalnız bordro yetkisi',col:'#243348'},
-        {label:'Fazla mesai saati',val:(612+sum('ms')-msSeed)+' sa',sub:'Tablodaki '+all.length+' kişi: '+sum('ms')+' sa',col:'#4a3d9a'},
-        {label:'İzin günü',val:(318+sum('iz')-izSeed)+' gün',sub:'Tablodaki '+all.length+' kişi: '+sum('iz')+' gün',col:'#1d4f7a'},
-        {label:'Eksik onay',val:String(pend.length),sub:pend.length?'Kapatmadan önce tamamlanmalı':'Tüm kayıtlar onaylı',col:pend.length?'#8a4b00':'#1f7a4d'}],
-      locs:['Tümü','Genel Merkez','Ankara Şube','Akdeniz Temsilciliği','Doğu Anadolu Temsilciliği','Ege Temsilciliği','Güneydoğu Anadolu Temsilciliği','Kastamonu Temsilciliği','Kocaeli Temsilciliği'].map((v)=>({v:v,sel:v===s.loc})),
-      setLoc:(e)=>this.setState({loc:e.target.value}),q:s.q,setQ:(e)=>this.setState({q:e.target.value}),
-      rows:rows,noRows:rows.length===0,noRowsT:pm.gor?'Bu filtreyle kayıt yok.':'Bu rolün puantajı görme yetkisi yok.',tabloNot:'Tabloda '+kisiN+' personelden '+all.length+' kayıt gösterilir'+(s.rol==='birim'?'; birim yöneticisi yalnız kendi birimini görür.':'.'),
-      legend:s.kod.filter((k)=>k.aktif).map((k)=>({harf:k.harf,ad:k.ad.toLocaleLowerCase('tr')})),
-      ...(()=>{const duz=open&&s.st===1&&pm.duz;const g=s.gd;const kods=s.kod.filter((k)=>k.aktif&&k.k!=='P');const kx=g?s.kod.find((k)=>k.k===g.k):null;const setG=(p)=>this.setState({gd:Object.assign({},g,p,{err:''})});
-        const yaz=(v,op)=>{const m=Object.assign({},s.gun),don=Object.assign({},m[dn.k]),ki=Object.assign({},don[g.n]);if(v)ki[g.d]=v;else delete ki[g.d];if(Object.keys(ki).length)don[g.n]=ki;else delete don[g.n];if(Object.keys(don).length)m[dn.k]=don;else delete m[dn.k];
-          this.setState({gun:m,gd:null,pend:s.pend.indexOf(g.n)>=0?s.pend:s.pend.concat([g.n]),log:this.addLog(op),notice:g.n+' · '+g.d+' '+AYL[dn.m]+' kaydı güncellendi; puantajı yeniden onay bekliyor.'});};
-        return{gdNot:duz?'Bir güne basarak kodunu ve fazla mesai saatini düzeltebilirsiniz.':(open?(s.st>1?'Puantaj kapalı; günler değiştirilemez.':'Bu rolün puantaj düzenleme yetkisi yok.'):'Bu dönem düzenlemeye kapalı.'),
-          hasGd:!!g&&duz&&!!sx,gd:g?{ad:g.d+' '+AYL[dn.m]+' '+dn.y,k:g.k,h:g.h,err:g.err,saat:!!(kx&&kx.kat),geri:!!((s.gun[dn.k]||{})[g.n]||{})[g.d]}:{ad:'',k:'',h:'',err:'',saat:false,geri:false},
-          gdKod:kods.map((k)=>({v:k.k,l:k.harf+' · '+k.ad,sel:!!g&&g.k===k.k})),gdK:(e)=>setG({k:e.target.value}),gdH:(e)=>setG({h:e.target.value}),gdKapat:()=>this.setState({gd:null}),gdGeri:()=>yaz(null,'Puantaj günü ilk hâline döndü: '+g.n+' · '+g.d+' '+AYL[dn.m]),
-          gdOk:()=>{let h=0;if(kx&&kx.kat){h=dec(g.h);if(!(h>0&&h<=12)){this.setState({gd:Object.assign({},g,{err:'Saat 0 ile 12 arasında olmalı (örn. 2,5).'})});return;}}yaz({k:g.k,h:h},'Puantaj günü düzeltildi: '+g.n+' · '+g.d+' '+AYL[dn.m]+' · '+kx.ad+(h?' '+fx(h)+' saat':''));},
-          };})(),
-      hasSel:!!sx,sel:sx?{p:pc(sx.name,44),days:sx.days.map((x)=>{const a=open&&s.st===1&&pm.duz&&!x.yok&&x.d<=dn.lim;return Object.assign({},x,{ac:a,sbt:!a,et:x.tip+', düzenle',on:()=>this.setState({gd:{n:sx.name,d:x.d,k:x.k==='P'?'C':x.k,h:x.h?fx(x.h):'',err:''}})});}),cal:sx.cal,iz:sx.iz,ra:sx.ra,ms:sx.ms}:{p:pc('Sakura Ota',44),days:[],cal:0,iz:0,ra:0,ms:0},closeSel:()=>this.setState({sel:null}),
-      reveal:s.reveal,hidden:!s.reveal,showErr:s.showErr,
-      toggleReveal:()=>{if(!s.reveal&&!pm.bordro){this.setState({showErr:'Ücretleri görme yetkisi bu rolde yok ('+rolO.ad+'). Yetki İK Yöneticisi tarafından verilir.'});return;}this.setState({reveal:!s.reveal,showErr:''});},
-      bsum:[{l:'Toplam brüt (örnek)',v:mk(TL(TOTB)),cls:'mk'},{l:kn('k2'),v:mk(TL(TOTMS)),cls:'mk'},{l:kn('k3'),v:mk(TL(allKes)),cls:'mk'},{l:'Net ödenecek (örnek)',v:mk(TL(TOTNET)),cls:'mk'}],
-      hBrut:kn('k1'),hMesai:kn('k2'),hKes:kn('k3'),
-      kesNote:'Avans taksiti kesintileri net ücretin %'+s.par.kes+'\'ini aşamaz (Tanımlar › Katsayı ve sınırlar)'+(cappedN?'; sınır nedeniyle '+cappedN+' kişide kesinti düşürüldü':'')+'. Kesintiler ',yacVar:open&&st>=2&&st<=4&&s.rol==='ik',yac:s.yac,yacAc:()=>this.setState({yac:true}),yacKapat:()=>this.setState({yac:false}),yacOk:()=>this.setState({st:1,yac:false,actErr:'',log:this.addLog('Puantaj yeniden açıldı: '+dn.ad),notice:dn.ad+' puantajı yeniden açıldı; günlük kayıtlar düzenlenebilir.'}),
-      digNot:(digE||digK)?'Tanımlardaki diğer kalemler kişi başı nete eklendi: '+s.kalem.filter((k)=>!k.sistem&&k.aktif&&k.tutar>0).map((k)=>k.ad+(k.tur==='ek'?' +':' −')+TL(k.tutar)).join(', ')+'.':'',
-      brows:all.filter((x)=>benim(x.name)).map((x)=>({p:pc(x.name,34),brut:mk(TL(brutOf(x))),mesai:mk(TL(mesaiPay(x))),kes:mk(TL(kesOf(x))),net:mk(TL(netOf(x)))})),
-      rol:{p:pc(rolO.kisi,40),ad:rolO.ad},
-      canAct:canAct,noAct:!canAct,noActText:planli?'Bu dönem henüz başlamadı. Dönem başlayınca puantaj kayıtları toplanır.':(st>=5?'Bu dönemin süreci tamamlandı. Kayıtlar salt okunur.':'Bu dönem için işlem yok.'),actLabel:ALAB[st]||'',actErr:s.actErr,
-      act:()=>{
-        const need=ACT[st];
-        if(!pm[need]){this.setState({actErr:'"'+ALAB[st]+'" için yetkiniz yok ('+rolO.ad+'). Yetkili roller: '+ROL.filter((r)=>s.perms[r.k][need]).map((r)=>r.ad).join(', ')+'.'});return;}
-        if(st===1){this.setState({modal:true,actErr:''});return;}
-        const msg=['','','Puantaj onaylandı ve bordroya aktarıldı.','Bordro hazırlandı; ödeme listesi sıradaki adım.','Ödeme listesi oluşturuldu ve Harcama ve Avans › Ödeme Trafiği listesine yazıldı. Banka talimatı canlıda bağlanacak.'][st];
-        this.setState({st:st+1,actErr:'',log:this.addLog(ALAB[st]+': '+dn.ad),ode:st===4?{donem:dn.k,ad:dn.ad,kisi:kisiN,net:TOTNET,tarih:TODAY}:s.ode,notice:msg});
+    const uq = lcTr(s.uq), kodUse = (id, key) => D.kod.filter((k) => k[key] === id).map((k) => k.ad), GIZLI = '•••';
+    const ucRows = D.ucretler.filter((u) => !uq || lcTr(u.ad).indexOf(uq) >= 0).map((u) => { const h = T ? T.ucretler[u.subject] || [] : [], g = this.guncel(u.subject), pl = h.find((x) => x.tarih === u.plan);
+      return { p: kart(u.subject, u.ad, 34), brut: u.gecerli ? rv(g ? TL(lira(g.brut)) : '—') : '—', gecerli: u.gecerli ? dTR(u.gecerli) : 'Ücret kaydı yok', plan: u.plan ? dTR(u.plan) + ' · ' + rv(pl ? TL(lira(pl.brut)) : '—') : '—', gerekce: u.gecerli ? (T ? (g ? g.gerekce : '—') : GIZLI) : '—', n: u.n, gn: !u.n || !T, gnN: !u.n ? 'Ücret kaydı yok.' : T ? '' : 'Önce "Ücretleri göster" düğmesini kullanın.', yk: !u.yaz, ykN: u.yaz ? '' : 'Bu personelin ücretini değiştirme yetkiniz yok.', edit: () => this.openForm('ucret', u.subject), hist: () => this.setState({ uh: u.subject }) }; });
+    const sirala = (tur, L) => (k, i) => ({ durum: k.aktif ? 'Aktif' : 'Pasif', dcls: k.aktif ? 'g' : 'n', tog: k.aktif ? 'Pasife al' : 'Etkinleştir', sistem: k.sistem, ad: k.ad, first: i === 0, last: i === L.length - 1, up: () => this.move(tur, k.id, -1), down: () => this.move(tur, k.id, 1), edit: () => this.openForm(tur, k.id), toggle: () => this.toggleAktif(tur, k.id), del: () => this.askDelete(tur, k.id) });
+    const kalemRows = D.kalem.map((k, i) => Object.assign(sirala('kalem', D.kalem)(k, i), { kod: k.kod, tutN: !k.sistem ? (k.tutar ? 'Kişi başı ' + TL(lira(k.tutar)) : 'Tutar girilmedi; hesaba katılmaz') : '', tur: k.tur === 'ek' ? 'Ek (ödeme)' : 'Kesinti', tcls: k.tur === 'ek' ? 'g' : 'a', vergi: k.vergi ? 'Evet' : 'Hayır', sgk: k.sgk ? 'Evet' : 'Hayır', use: kodUse(k.id, 'kalem').join(', ') || '—' }));
+    const katOf = (id) => (D.kat.find((x) => x.id === id) || { deger: 1 }).deger;
+    const kodRows = D.kod.map((k, i) => Object.assign(sirala('kod', D.kod)(k, i), { harf: k.harf, renk: k.renk, ucretli: k.ucretli ? 'Ücretli' : 'Ücretsiz', ucls: k.ucretli ? 'g' : 'n', kat: k.kat ? '×' + fx(katOf(k.kat)) : '—', kalem: k.kalem ? kn(k.kalem) : '—' }));
+    const katRows = D.kat.map((k) => ({ ad: k.ad, deger: '×' + fx(k.deger), use: kodUse(k.id, 'kat').concat({ hs: ['Hafta sonu fazla mesaisi'], rt: ['Resmî tatil fazla mesaisi'] }[k.id] || []).join(', ') || 'Kullanılmıyor', edit: () => this.openForm('kat', k.id), del: () => this.askDelete('kat', k.id) }));
+    const tavRows = D.tav.map((k) => { const cur = k.bas <= bugun && bugun <= k.bit, fut = k.bas > bugun; return { donem: dTR(k.bas) + ' – ' + dTR(k.bit), tutar: TL(lira(k.tutar)), durum: cur ? 'Geçerli' : (fut ? 'Gelecek' : 'Geçmiş'), dcls: cur ? 'g' : (fut ? 'i' : 'n'), edit: () => this.openForm('tav', k.id), del: () => this.askDelete('tav', k.id) }; });
+    const donRows = donSirali.map((d) => ({ ad: d.ad, bas: dTR(d.bas), bit: dTR(d.bit), kap: 'Sonraki ayın ' + d.kap + '. günü', durum: d.durum === 'planli' ? 'Planlı' : (d.durum === 'acik' ? 'Açık' : 'Kapalı'), dcls: d.durum === 'planli' ? 'i' : (d.durum === 'acik' ? 'a' : 'n'), edit: () => this.openForm('donem', d.id), del: () => this.askDelete('donem', d.id) }));
+    const fm = s.fm, spec = fm ? this.formSpec(D, fm) : null;
+    const fmV = fm ? { open: true, title: spec.title, sub: spec.sub, submit: spec.submit, err: fm.err, hasErr: !!fm.err,
+      fields: spec.fields.map((fd) => { const val = fm.f[fd.k]; return { label: fd.label, isText: fd.kind === 'text' || fd.kind === 'date', isArea: fd.kind === 'area', isSel: fd.kind === 'sel', isChk: fd.kind === 'chk', type: fd.kind === 'date' ? 'date' : 'text',
+        value: val == null ? '' : String(val), checked: !!val, ph: fd.ph || '', hint: fd.hint || '', dis: !!fd.dis,
+        opts: (fd.opts || []).map((o) => ({ v: o[0], l: o[1], sel: String(o[0]) === String(val) })),
+        onI: (e) => this.setF(fd.k, e.target.value), onC: (e) => this.setF(fd.k, e.target.checked) }; }) }
+      : { open: false, title: '', sub: '', submit: '', err: '', hasErr: false, fields: [] };
+    const tabs = [{ k: 'ana', label: 'Bordro ve Puantaj', isAna: true, isTan: false }]; if (Y.bordro) tabs.push({ k: 'tanim', label: 'Tanımlar', isAna: false, isTan: true });
+    const UH = s.uh && T ? T.ucretler[s.uh] || [] : [], uhG = s.uh ? this.guncel(s.uh) : null, BEN = G.veri().baglam.subject, ben = kart(BEN, G.ben().ad, 40), gf = s.gf || { kes: String(D.par.kes), bolen: String(D.par.bolen) };
+    const g = s.gd, kx = g ? KOD[g.k] : null, setG = (p) => this.setState({ gd: Object.assign({}, g, p, { err: '' }) }), gx = g && sx ? sx.gunler.find((y) => y.t === g.t) : null;
+    const gunYaz = (kod, dakika) => this.is('gun-yaz', { donem: dn.id, subject: sx.subject, gun: g.t, kod, dakika }, () => this.setState({ gd: null, actErr: '', notice: sx.p.name + ' · ' + gunAd(g.t) + ' kaydı güncellendi; puantajı yeniden onay bekliyor.' }), (m) => { const y = this.state.gd; if (y) this.setState({ gd: Object.assign({}, y, { err: m }) }); else this.kotu(m); });
+    return {
+      mesgul: s.mesgul, mesgulCls: s.mesgul ? 'mesgul' : '',
+      ben: G.ben(), notice: s.notice, donemler: dn ? donSirali.map((k) => ({ k: k.id, ad: k.ad, sel: k.id === dn.id })) : [{ k: '', ad: 'Dönem yok', sel: true }], donemAd: dn ? dn.ad : '—', donemCls: planli || !dn ? 'n' : bitti ? 'g' : 'i', donemDurum: !dn ? 'Dönem yok' : planli ? 'Planlı · başlamadı' : bitti ? 'Kapalı · bordro hazırlandı' : 'Açık · ' + STEPS[st][0] + ' adımında',
+      kapNote: dn ? 'Puantaj kapanışı: sonraki ayın ' + dn.kap + '. günü' : '',
+      setDonem: (e) => { const k = e.target.value, b = G.veri().bordro.donem; this.setState({ donem: k === b ? null : k, diger: null, sel: null, gd: null, notice: '', actErr: '', modal: false, reveal: false, tut: null, showErr: '' }); if (k !== b) this.donemAl(k); },
+      roller: ROL.map((r) => ({ ad: r[1], sel: r[0] === 'ik', cls: r[0] === 'ik' ? 'on' : '', kapali: r[0] !== 'ik', neden: r[0] === 'ik' ? '' : ROLYOK + ' ' + YETKIYER, pick: () => {} })),
+      tabs: tabs.map((x) => ({ label: x.label, isAna: x.isAna, isTan: x.isTan, sel: (x.k === 'tanim') === isTanim, cls: ((x.k === 'tanim') === isTanim) ? 'on' : '', pick: () => this.setState({ tab: x.k, tErr: '', fm: null, cf: null }) })),
+      isAna: !isTanim, isTanim: isTanim,
+      pct: st ? st * 20 + 10 : 0, stepNote: !dn ? 'Dönem yok' : planli ? 'Dönem henüz başlamadı' : bitti ? 'Dönem kapandı · bordro hazırlandı' : 'Sıradaki: ' + STEPS[st][0],
+      steps: STEPS.map((x, i) => ({ n: i + 1, label: x[0], desc: i === 0 ? (open ? aralik + ' günlük kayıtları tamamlandı' : (planli ? 'Dönem başlayınca günlük kayıtlar toplanır' : x[1])) : x[1], done: i < st, notdone: i >= st, cls: i < st ? 'done' : (i === nowStep ? 'cur' : ''), lcls: i < st ? 'done' : '' })),
+      kpis: [
+        { label: 'Personel', val: String(all.length), sub: 'Aktif kadro', col: '#243348' },
+        { label: 'Toplam brüt', val: T ? topla('brut') : '₺ •.•••.•••', sub: 'Maskeli · yalnız bordro yetkisi', col: '#243348' },
+        { label: 'Fazla mesai saati', val: sa(sum('ms')) + ' sa', sub: 'Tablodaki ' + list.length + ' kişi: ' + sa(list.reduce((a, x) => a + x.ms, 0)) + ' sa', col: '#4a3d9a' },
+        { label: 'İzin günü', val: sum('iz') + ' gün', sub: 'Tablodaki ' + list.length + ' kişi: ' + list.reduce((a, x) => a + x.iz, 0) + ' gün', col: '#1d4f7a' },
+        { label: 'Eksik onay', val: String(pend.length), sub: pend.length ? 'Kapatmadan önce tamamlanmalı' : all.length ? 'Tüm kayıtlar onaylı' : 'Kayıt yok', col: pend.length ? '#8a4b00' : '#1f7a4d' }],
+      locs: ['Tümü'].concat(Array.from(new Set(all.map((x) => x.p.yer).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'tr'))).map((v) => ({ v: v, sel: v === s.loc })),
+      setLoc: (e) => this.setState({ loc: e.target.value }), q: s.q, setQ: (e) => this.setState({ q: e.target.value }),
+      rows: rows, noRows: rows.length === 0, noRowsT: neden || (!dn ? DONEMYOK : planli ? 'Dönem başlayınca puantaj kayıtları burada görünür.' : all.length ? 'Bu filtreyle kayıt yok.' : 'Bu dönemde kayıt yok.'), tabloNot: 'Tabloda ' + all.length + ' personelden ' + rows.length + ' kayıt gösterilir.',
+      legend: D.kod.filter((k) => k.aktif).map((k) => ({ harf: k.harf, ad: k.ad.toLocaleLowerCase('tr') })),
+      gdNot: acikDuz ? (sx && !sx.yaz ? 'Bu personelin puantajını düzenleme yetkiniz yok.' : 'Bir güne basarak kodunu ve fazla mesai saatini düzeltebilirsiniz.') : open ? 'Puantaj kapalı; günler değiştirilemez.' : 'Bu dönem düzenlemeye kapalı.',
+      hasGd: !!gx && acikDuz && sx.yaz, gd: g ? { ad: gunAd(g.t) + ' ' + g.t.slice(0, 4), k: g.k, h: g.h, err: g.err, saat: !!(kx && kx.kat), geri: !!(gx && gx.elle) } : { ad: '', k: '', h: '', err: '', saat: false, geri: false },
+      gdKod: D.kod.filter((k) => k.aktif && k.id !== 'P').map((k) => ({ v: k.id, l: k.harf + ' · ' + k.ad, sel: !!g && g.k === k.id })), gdK: (e) => setG({ k: e.target.value }), gdH: (e) => setG({ h: e.target.value }), gdKapat: () => this.setState({ gd: null }), gdGeri: () => gunYaz(null, 0),
+      gdOk: () => { let h = 0; if (kx && kx.kat) { h = dec(g.h); if (!(h > 0 && h <= 12)) return setTimeout(() => this.setState({ gd: Object.assign({}, g, { err: 'Saat 0 ile 12 arasında olmalı (örn. 2,5).' }) })); } gunYaz(g.k, Math.max(kx && kx.kat ? 1 : 0, Math.round(h * 60))); },
+      hasSel: !!sx, sel: sx ? { p: kart(sx.subject, sx.ad, 44), days: sx.gunler.map((x) => { const y = kisa(x), a = acikDuz && sx.yaz && !x.yok && x.t <= bugun; return Object.assign(y, { ac: a, sbt: !a, et: y.tip + ', düzenle', on: () => this.setState({ gd: { t: x.t, k: x.k === 'P' ? 'C' : x.k, h: x.dk ? sa(x.dk) : '', err: '' } }) }); }), cal: sx.cal, iz: sx.iz, ra: sx.ra, ms: sa(sx.ms) } : { p: kart('', '', 44), days: [], cal: 0, iz: 0, ra: 0, ms: 0 }, closeSel: () => this.setState({ sel: null, gd: null }),
+      reveal: s.reveal, hidden: !s.reveal, showErr: s.showErr,
+      toggleReveal: () => { if (s.reveal) return this.setState({ reveal: false, tut: null, uh: null, showErr: '' }); if (neden) return this.setState({ showErr: neden }); this.setState({ reveal: true, showErr: '' }); setTimeout(() => this.tutarAl()); },
+      bsum: [{ l: 'Toplam brüt', v: topla('brut'), cls: 'mk' }, { l: kn('k2'), v: topla('mesai'), cls: 'mk' }, { l: kn('k3'), v: topla('kes'), cls: 'mk' }, { l: 'Net ödenecek (tahmini)', v: topla('net'), cls: 'mk' }],
+      hBrut: kn('k1'), hMesai: kn('k2'), hKes: kn('k3'),
+      kesNote: 'Avans taksiti kesintileri net ücretin %' + D.par.kes + '\'ini aşamaz (Tanımlar › Katsayı ve sınırlar)' + (D.dusen ? '; sınır nedeniyle ' + D.dusen + ' kişide kesinti düşürüldü' : '') + '. Kesintiler ', yacVar: open && st >= 2 && Y.kapat, yac: s.yac, yacAc: () => this.setState({ yac: true }), yacKapat: () => this.setState({ yac: false }), yacOk: () => this.is('yeniden-ac', { donem: dn.id }, () => this.setState({ yac: false, actErr: '', notice: dn.ad + ' puantajı yeniden açıldı; günlük kayıtlar düzenlenebilir.' }), (m) => this.setState({ yac: false, actErr: m })),
+      digNot: (D.ucretsiz ? D.ucretsiz + ' personelin brüt ücreti kayıtlı değil; kaydedilmeden bordro hazırlanamaz. ' : '') + (dig.length ? 'Tanımlardaki diğer kalemler kişi başı nete eklendi: ' + dig.map((k) => k.ad + (k.tur === 'ek' ? ' +' : ' −') + TL(lira(k.tutar))).join(', ') + '.' : ''),
+      brows: all.map((x) => { const o = T ? T.satirlar[x.subject] : null; return { p: kart(x.subject, x.ad, 34), brut: para(o, 'brut'), mesai: para(o, 'mesai'), kes: para(o, 'kes'), net: para(o, 'net') }; }),
+      rol: { p: ben, ad: ROL[0][1] },
+      canAct: canAct, noAct: !canAct || st === 4, noActText: open ? ODEME : !dn ? DONEMYOK : planli ? (dn.bas <= bugun ? 'Önceki dönem tamamlanınca açılır.' : 'Bu dönem henüz başlamadı. Dönem başlayınca puantaj kayıtları toplanır.') : 'Bu dönemin süreci tamamlandı. Kayıtlar salt okunur.', actLabel: ALAB[st] || '', actErr: s.actErr, actK: !!adimN, actN: adimN,
+      act: () => {
+        if (st === 1) { this.setState({ modal: true, actErr: '' }); return; }
+        this.is(st === 2 ? 'aktar' : 'hazirla', { donem: dn.id }, () => this.setState({ actErr: '', notice: st === 2 ? 'Puantaj onaylandı ve bordroya aktarıldı.' : 'Bordro hazırlandı; ödeme listesi sıradaki adım.' }));
       },
-      modal:s.modal,closeModal:()=>this.setState({modal:false}),block:pend.length>0,
-      checks:[
-        {cls:pend.length?'a':'g',tag:pend.length?'Eksik':'Tamam',text:pend.length?pend.length+' personelin puantajı onay bekliyor.':'Tüm personel puantajı onaylı.'},
-        {cls:'g',tag:'Tamam',text:'İzin kayıtları İzin Takvimi ile eşleşti ('+sum('iz')+' gün).'},
-        {cls:'g',tag:'Tamam',text:'Fazla mesai: yalnız PDKS ile eşleşen talepler dahil ('+sum('ms')+' saat).'},
-        {cls:'i',tag:'Uyarı',text:'Dönem '+dTR(dn.bit)+'\'de biter; şimdi kapatırsanız '+(lastDay+1)+'–'+dim(dn.y,dn.m)+' Aralık planlı gün olarak kalır.'},
-        {cls:'g',tag:'Yetki',text:rolO.ad+' puantajı kapatabilir.'}],
-      confirmClose:()=>{if(pend.length>0)return;this.setState({st:2,modal:false,gd:null,log:this.addLog('Puantaj kapatıldı: '+dn.ad),notice:'Puantaj kapatıldı ve onay adımına geçti.'});},
-      matrix:ROL.map((r)=>({p:pc(r.kisi,30),ad:r.ad,cells:PK.map((k)=>({on:s.perms[r.k][k[0]],cls:s.perms[r.k][k[0]]?'on':'off',label:r.ad+': '+k[1]+(s.perms[r.k][k[0]]?' verildi':' verilmedi'),
-        toggle:()=>{if(s.rol!=='ik'){this.setState({permErr:'Yetki değişikliğini yalnız İK Yöneticisi yapabilir. Görünüm rolünü İK Yöneticisi yapın.'});return;}const np=Object.assign({},s.perms);np[r.k]=Object.assign({},np[r.k]);np[r.k][k[0]]=!np[r.k][k[0]];this.setState({perms:np,permErr:'',log:this.addLog('Puantaj yetkisi değişti: '+r.ad+' · '+k[1]),notice:r.ad+' · '+k[1]+' yetkisi güncellendi · denetim kaydına işlendi'});}}))})),
-      permErr:s.permErr,
-      raporlar:[['İzin özeti (bordro biçimi)','İzin özeti'],['Ücretsiz izin ve rapor listesi','Ücretsiz izin ve rapor listesi'],['Yıllık izin bakiyeleri','Yıllık izin bakiyeleri']].map((r)=>({label:r[0],pick:()=>{const C=[];const dk=dn.k;if(r[1]==='İzin özeti'){C.push(['Personel','Unvan','Lokasyon','Çalışılan gün','Ücretli izin (gün)','Rapor (gün)','Ücretsiz gün','Fazla mesai (saat)','Onay']);all.forEach((x)=>C.push([x.name,pc(x.name,34).unvan,pc(x.name,34).yer,x.cal,x.iz,x.ra,x.uz,fx(x.ms),x.pend?'Bekliyor':'Onaylı']));}
-        else if(r[1]==='Yıllık izin bakiyeleri'){C.push(['Personel','Unvan','Lokasyon','Yıllık hak (gün, örnek)','Kayıtlı dönemlerde kullanılan','Kalan']);PP.forEach((p,i)=>{const ku=s.dons.filter((z)=>dstat(z.k)!=='planli').reduce((a,z)=>a+gen(i,z.y,z.m,z.lim,KD,(s.gun[z.k]||{})[p[0]],kodK,girisOf(p[0])).iz,0);C.push([p[0],p[1],p[2],14,ku,14-ku]);});}
-        else{C.push(['Personel','Lokasyon','Tarih','Kod','Açıklama']);all.forEach((x)=>x.days.forEach((y)=>{const kx=s.kod.find((k)=>k.k===y.k);if(y.k==='R'||(kx&&!kx.ucretli&&y.k!=='P'))C.push([x.name,pc(x.name,34).yer,pad(y.d)+'.'+pad(dn.m+1)+'.'+dn.y,kx.harf,kx.ad]);}));}
-        const ad=r[1].replace(/ /g,'_')+'_'+dk;this.kyIndir(ad,C);this.setState({dl:ad+'.csv indirildi · '+(C.length-1)+' satır'});}})),
-      dlNote:s.dl,
-      ...this.kyVals(()=>{if(!isTanim)return ['Bordro_Puantaj_'+dn.k,[['Personel','Unvan','Lokasyon','Çalışılan','İzin','Rapor','Fazla mesai (saat)','Onay'].concat(s.reveal?['Brüt (örnek)','Fazla mesai ödemesi','Kesinti','Net (örnek)']:[])].concat(rows.map((z)=>all.find((x)=>x.name===z.p.name)).map((x)=>[x.name,pc(x.name,34).unvan,pc(x.name,34).yer,x.cal,x.iz,x.ra,fx(x.ms),x.pend?'Bekliyor':'Onaylı'].concat(s.reveal?[brutOf(x),mesaiPay(x),kesOf(x),netOf(x)]:[])))];
-        if(s.ts==='kalem')return ['Bordro_Kalemleri',[['Kod','Kalem','Tür','Vergi','SGK','Kişi başı tutar','Durum']].concat(s.kalem.map((k)=>[k.kod,k.ad,k.tur==='ek'?'Ek':'Kesinti',k.vergi?'Evet':'Hayır',k.sgk?'Evet':'Hayır',k.tutar||'',k.aktif?'Aktif':'Pasif']))];
-        if(s.ts==='kod')return ['Puantaj_Kodlari',[['Harf','Kod','Ücret','Katsayı','Kalem','Durum']].concat(kodRows.map((k)=>[k.harf,k.ad,k.ucretli,k.kat,k.kalem,k.durum]))];
-        if(s.ts==='kat')return ['Katsayi_ve_Sinirlar',[['Tanım','Değer']].concat(s.kat.map((k)=>[k.ad,fx(k.deger)]),[['Kesinti sınırı (%)',s.par.kes],['Aylık normal saat',s.par.bolen]],s.tav.map((k)=>['Kıdem tavanı '+dTR(k.bas)+' – '+dTR(k.bit),k.tutar]))];
-        if(s.ts==='donem')return ['Donem_Takvimi',[['Dönem','Başlangıç','Bitiş','Kapanış','Durum']].concat(donRows.map((k)=>[k.ad,k.bas,k.bit,k.kap,k.durum]))];
-        return ['Personel_Ucretleri',[['Personel','Geçerlilik','Brüt','Gerekçe','Kaydeden']].concat([].concat(...s.ucr.map((u)=>u.hist.map((h)=>[u.name,dTR(h.tarih),s.reveal?h.brut:'Gizli',h.gerekce,h.kim]))))];}),
+      modal: s.modal && acikDuz, closeModal: () => this.setState({ modal: false }), block: pend.length > 0,
+      checks: !dn ? [] : [
+        { cls: pend.length ? 'a' : 'g', tag: pend.length ? 'Eksik' : 'Tamam', text: pend.length ? pend.length + ' personelin puantajı onay bekliyor.' : 'Tüm personel puantajı onaylı.' },
+        { cls: 'g', tag: 'Tamam', text: 'İzin kayıtları İzin Takvimi ile eşleşti (' + sum('iz') + ' gün).' },
+        { cls: 'g', tag: 'Tamam', text: 'Fazla mesai: yalnız onaylanan talepler dahil (' + sa(sum('ms')) + ' saat).' },
+        dn.bit > bugun ? { cls: 'i', tag: 'Uyarı', text: 'Dönem ' + dTR(dn.bit) + '\'de biter; şimdi kapatırsanız ' + (G.gunEkle(bugun, 1) === dn.bit ? gunAd(dn.bit) : gunAd(G.gunEkle(bugun, 1)) + ' – ' + gunAd(dn.bit)) + ' planlı gün olarak kalır.' } : { cls: 'g', tag: 'Tamam', text: 'Dönemin tüm günleri geçti.' },
+        { cls: 'g', tag: 'Yetki', text: ROL[0][1] + ' puantajı kapatabilir.' }],
+      confirmClose: () => { if (pend.length > 0) return; this.is('kapat', { donem: dn.id }, () => this.setState({ modal: false, gd: null, actErr: '', notice: 'Puantaj kapatıldı ve onay adımına geçti.' }), (m) => this.setState({ modal: false, actErr: m })); },
+      matrix: ROL.map((r) => { const ik = r[0] === 'ik'; return { p: ik ? kart(BEN, G.ben().ad, 30) : kart('', 'Henüz tanımlı değil', 30), ad: r[1], cells: PK.map((k) => { const v = ik && !!Y[k[0]]; return { on: v, cls: v ? 'on' : 'off', label: r[1] + ': ' + k[1] + (v ? ' verildi' : ' verilmedi'), dis: true, neden: (ik ? '' : ROLYOK + ' ') + YETKIYER, toggle: () => {} }; }) }; }),
+      permErr: '', permNot: YETKIYER + ' Diğer iki rol henüz tanımlı değil.',
+      raporlar: [['İzin özeti (bordro biçimi)', 'İzin özeti'], ['Ücretsiz izin ve rapor listesi', 'Ücretsiz izin ve rapor listesi'], ['Yıllık izin bakiyeleri', 'Yıllık izin bakiyeleri']].map((r) => ({ label: r[0], pick: () => { const C = [];
+        if (r[1] === 'İzin özeti') { C.push(['Personel', 'Unvan', 'Lokasyon', 'Çalışılan gün', 'Ücretli izin (gün)', 'Rapor (gün)', 'Ücretsiz gün', 'Fazla mesai (saat)', 'Onay']); all.forEach((x) => C.push([x.p.name, x.p.unvan, x.p.yer, x.cal, x.iz, x.ra, x.uz, sa(x.ms), x.pend ? 'Bekliyor' : 'Onaylı'])); }
+        else if (r[1] === 'Yıllık izin bakiyeleri') { C.push(['Personel', 'Unvan', 'Lokasyon', 'Yıllık hak (gün)', 'Kullanılan', 'Kalan']); const gor = {}; D.ucretler.forEach((u) => { gor[u.subject] = 1; }); G.veri().izinozet.people.filter((o) => gor[o.subject]).forEach((o) => { const p = kart(o.subject, '', 34), b = this.bakiye(o); C.push([p.name, p.unvan, p.yer].concat(b)); }); }
+        else { C.push(['Personel', 'Lokasyon', 'Tarih', 'Kod', 'Açıklama']); all.forEach((x) => x.gunler.forEach((y) => { const k = KOD[y.k]; if (!y.yok && k && y.k !== 'P' && (y.k === 'R' || y.uz || !k.ucretli)) C.push([x.p.name, x.p.yer, y.t.split('-').reverse().join('.'), k.harf, y.not || k.ad]); })); }
+        const ad = r[1].replace(/ /g, '_') + '_' + (dn ? dn.id : bugun); this.kyIndir(ad, C); this.setState({ dl: ad + '.csv indirildi · ' + (C.length - 1) + ' satır' }); } })),
+      dlNote: s.dl,
+      ...this.kyVals(() => { const li = (o, k) => (o ? fx(lira(o[k])) : ''); if (!isTanim) return ['Bordro_Puantaj_' + (dn ? dn.id : bugun), [['Personel', 'Unvan', 'Lokasyon', 'Çalışılan', 'İzin', 'Rapor', 'Fazla mesai (saat)', 'Onay'].concat(T ? ['Brüt', 'Fazla mesai ödemesi', 'Kesinti', 'Net (tahmini)'] : [])].concat(list.map((x) => { const o = T && T.satirlar[x.subject]; return [x.p.name, x.p.unvan, x.p.yer, x.cal, x.iz, x.ra, sa(x.ms), x.pend ? 'Bekliyor' : 'Onaylı'].concat(T ? ['brut', 'mesai', 'kes', 'net'].map((k) => li(o, k)) : []); }))];
+        if (s.ts === 'kalem') return ['Bordro_Kalemleri', [['Kod', 'Kalem', 'Tür', 'Vergi', 'SGK', 'Kişi başı tutar', 'Durum']].concat(D.kalem.map((k) => [k.kod, k.ad, k.tur === 'ek' ? 'Ek' : 'Kesinti', k.vergi ? 'Evet' : 'Hayır', k.sgk ? 'Evet' : 'Hayır', k.tutar ? fx(lira(k.tutar)) : '', k.aktif ? 'Aktif' : 'Pasif']))];
+        if (s.ts === 'kod') return ['Puantaj_Kodlari', [['Harf', 'Kod', 'Ücret', 'Katsayı', 'Kalem', 'Durum']].concat(kodRows.map((k) => [k.harf, k.ad, k.ucretli, k.kat, k.kalem, k.durum]))];
+        if (s.ts === 'kat') return ['Katsayi_ve_Sinirlar', [['Tanım', 'Değer']].concat(D.kat.map((k) => [k.ad, fx(k.deger)]), [['Kesinti sınırı (%)', D.par.kes], ['Aylık normal saat', D.par.bolen]], D.tav.map((k) => ['Kıdem tavanı ' + dTR(k.bas) + ' – ' + dTR(k.bit), fx(lira(k.tutar))]))];
+        if (s.ts === 'donem') return ['Donem_Takvimi', [['Dönem', 'Başlangıç', 'Bitiş', 'Kapanış', 'Durum']].concat(donRows.map((k) => [k.ad, k.bas, k.bit, k.kap, k.durum]))];
+        return ['Personel_Ucretleri', [['Personel', 'Geçerlilik', 'Brüt', 'Gerekçe', 'Kaydeden']].concat(T ? [].concat(...D.ucretler.map((u) => (T.ucretler[u.subject] || []).map((h) => [u.ad, dTR(h.tarih), fx(lira(h.brut)), h.gerekce, h.kim]))) : D.ucretler.filter((u) => u.gecerli).map((u) => [u.ad, dTR(u.gecerli), 'Gizli', '', '']))]; }),
       /* Tanımlar sekmesi */
-      tErr:s.tErr,
-      subs:TABSUB.map((x)=>({label:x[1],cls:s.ts===x[0]?'on':'',sel:s.ts===x[0],pick:()=>this.setState({ts:x[0],tErr:''})})),
-      sUcret:s.ts==='ucret',sKalem:s.ts==='kalem',sKod:s.ts==='kod',sKat:s.ts==='kat',sDonem:s.ts==='donem',
-      ucRows:ucRows,ucNo:ucRows.length===0,uq:s.uq,setUq:(e)=>this.setState({uq:e.target.value}),
-      addUcret:()=>this.openForm('ucret',null),
-      revLabel:s.reveal?'Ücretleri gizle':'Ücretleri göster',revOn:s.reveal,
-      hasUH:!!uhU,uhName:uhU?uhU.name:'',closeUH:()=>this.setState({uh:null}),
-      uhRows:uhU?uhU.hist.slice().reverse().map((h)=>({tarih:dTR(h.tarih),brut:rv(TL(h.brut)),gerekce:h.gerekce,kim:h.kim,cls:h.tarih>TODAY?'i':(h===uhU.hist.filter((z)=>z.tarih<=TODAY).pop()?'g':'n'),durum:h.tarih>TODAY?'İleri tarihli':(h===uhU.hist.filter((z)=>z.tarih<=TODAY).pop()?'Geçerli':'Eski')})):[],
-      kalemRows:kalemRows,addKalem:()=>this.openForm('kalem',null),
-      kodRows:kodRows,addKod:()=>this.openForm('kod',null),
-      katRows:katRows,addKat:()=>this.openForm('kat',null),
-      tavRows:tavRows,addTav:()=>this.openForm('tav',null),
-      gf:s.gf,setGKes:(e)=>this.setState({gf:Object.assign({},s.gf,{kes:e.target.value}),gerr:''}),setGBolen:(e)=>this.setState({gf:Object.assign({},s.gf,{bolen:e.target.value}),gerr:''}),saveGen:()=>this.saveGen(),gerr:s.gerr,hasGerr:!!s.gerr,
-      donRows:donRows,addDonem:()=>this.openForm('donem',null),
-      logItems:s.log.slice(0,8).map((a)=>({p:pc(a.who,30),who:a.who,op:a.op,when:a.when})),
-      fm:fmV,closeFm:()=>this.setState({fm:null}),saveFm:()=>this.saveForm(),
-      cf:cfV,closeCf:()=>this.setState({cf:null}),okCf:()=>this.doDelete()
+      tErr: s.tErr,
+      subs: TABSUB.map((x) => ({ label: x[1], cls: s.ts === x[0] ? 'on' : '', sel: s.ts === x[0], pick: () => this.setState({ ts: x[0], tErr: '' }) })),
+      sUcret: s.ts === 'ucret', sKalem: s.ts === 'kalem', sKod: s.ts === 'kod', sKat: s.ts === 'kat', sDonem: s.ts === 'donem',
+      ucRows: ucRows, ucNo: ucRows.length === 0, uq: s.uq, setUq: (e) => this.setState({ uq: e.target.value }),
+      addUcret: () => this.openForm('ucret', null),
+      revLabel: s.reveal ? 'Ücretleri gizle' : 'Ücretleri göster', revOn: s.reveal,
+      hasUH: !!UH.length, uhName: s.uh ? kart(s.uh, '', 30).name : '', closeUH: () => this.setState({ uh: null }),
+      uhRows: UH.slice().reverse().map((h) => ({ tarih: dTR(h.tarih), brut: TL(lira(h.brut)), gerekce: h.gerekce, kim: h.kim, cls: h.tarih > bugun ? 'i' : (h === uhG ? 'g' : 'n'), durum: h.tarih > bugun ? 'İleri tarihli' : (h === uhG ? 'Geçerli' : 'Eski') })),
+      kalemRows: kalemRows, addKalem: () => this.openForm('kalem', null),
+      kodRows: kodRows, addKod: () => this.openForm('kod', null),
+      katRows: katRows, addKat: () => this.openForm('kat', null),
+      tavRows: tavRows, tavYok: !tavRows.length, addTav: () => this.openForm('tav', null),
+      gf: gf, setGKes: (e) => this.setState({ gf: Object.assign({}, gf, { kes: e.target.value }), gerr: '' }), setGBolen: (e) => this.setState({ gf: Object.assign({}, gf, { bolen: e.target.value }), gerr: '' }), saveGen: () => this.saveGen(), gerr: s.gerr, hasGerr: !!s.gerr,
+      donRows: donRows, donYok: !donRows.length, addDonem: () => this.openForm('donem', null),
+      logItems: D.log.slice(0, 8).map((a) => { const p = kart(a.actor, a.kim, 30); return { p, who: p.name, op: a.islem + (a.kisi ? ': ' + a.kisi : ''), when: G.zaman(a.at) }; }),
+      fm: fmV, closeFm: () => this.setState({ fm: null }), saveFm: () => this.saveForm(),
+      cf: s.cf ? { open: true, text: s.cf.text } : { open: false, text: '' }, closeCf: () => this.setState({ cf: null }), okCf: () => this.doDelete()
     };
   }
 }
-
 </script>
 </body>
 </html>

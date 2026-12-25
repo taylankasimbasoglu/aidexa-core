@@ -97,6 +97,17 @@ PUT /admin/attendance/corrections/<ident>
 PATCH /admin/attendance/corrections/<ident>
 PUT /admin/attendance/overtime/<ident>
 PATCH /admin/attendance/overtime/<ident>
+GET /admin/para/borc
+PATCH /admin/para/borc
+GET /admin/para/borc/sinir/<sub>
+GET /admin/para/harcama
+PATCH /admin/para/harcama
+GET /admin/para/harcama/<ident>/belge/<alan>
+GET /admin/para/bordro
+PATCH /admin/para/bordro
+GET /admin/para/bordro/tutar
+GET /admin/para/butce
+PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''

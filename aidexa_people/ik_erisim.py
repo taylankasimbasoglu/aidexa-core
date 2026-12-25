@@ -58,6 +58,10 @@ IZINLI = frozenset({
     ('PUT', '/admin/attendance/entries/<ident>'), ('PATCH', '/admin/attendance/entries/<ident>'),
     ('PUT', '/admin/attendance/corrections/<ident>'), ('PATCH', '/admin/attendance/corrections/<ident>'),
     ('PUT', '/admin/attendance/overtime/<ident>'), ('PATCH', '/admin/attendance/overtime/<ident>'),
+    # Para ekranları: rol yetmez, para.py ayrıca etkin İK görev yetkisi ve kapsamı arar.
+    ('GET', '/admin/para/borc'), ('PATCH', '/admin/para/borc'), ('GET', '/admin/para/borc/sinir/<sub>'), ('GET', '/admin/para/harcama'),
+    ('PATCH', '/admin/para/harcama'), ('GET', '/admin/para/harcama/<ident>/belge/<alan>'), ('GET', '/admin/para/bordro'), ('PATCH', '/admin/para/bordro'),
+    ('GET', '/admin/para/bordro/tutar'), ('GET', '/admin/para/butce'), ('PATCH', '/admin/para/butce'),
 })
 
 

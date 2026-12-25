@@ -19,6 +19,7 @@ import json
 import os
 import re
 import stat
+from uuid import uuid4
 from decimal import Decimal
 from .domain import Invalid, Conflict, Missing, Forbidden, day, shape, subject, text, today, version
 from .db import uuid
@@ -176,6 +177,9 @@ BELGELER = {
 }
 
 
+# Diğer modüllerin görüntüleme ve belge adları (borc.py, harcama.py, bordro.py)
+PARA_ALAN = {'borc': 'Borç ve alacak kayıtları', 'harcama': 'Harcama ve avans talepleri', 'bordro': 'Bordro tutarları', 'ucretler': 'Ücret kayıtları'}
+PARA_BELGE = {'harcama_fis': 'Harcama fişi', 'harcama_ek': 'Harcama ek belgesi'}
 # Başka modülün aynı kasayla sakladığı belge; görüntüleme kaydında adı okunsun diye
 DIS_BELGE = {'dokuman': 'Personel belgesi (Doküman Yönetimi)'}
 
@@ -222,6 +226,17 @@ class Hassas:
         kendi = sub is not None and actor.casefold() == sub.casefold()
         return {k: bool(r[k]) and not (kendi and k not in ('gor', 'saglik')) for k in ('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil')}
 
+    def kapsam(self, c, actor):
+        """Kişinin İK görev yetkisi, bir kerede: işlem -> True (bütün kurum) veya birim kimlikleri kümesi (boşsa yetki yok)."""
+        t = today(); out = {k: set() for k in ('gor', 'yaz', 'onay', 'kapat', 'sil')}
+        for r in c.execute("SELECT a.unit_id,true AS gor,d.can_edit AS yaz,d.can_approve AS onay,d.can_close AS kapat,d.can_delete AS sil FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code "
+                           "JOIN aidexa_people.person p ON p.subject=a.subject WHERE a.subject=%s AND d.code='ik' AND d.active AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND " + WORKING, (actor, t, t, t)).fetchall():
+            for k in out:
+                if r[k] and out[k] is not True:
+                    if r['unit_id'] is None: out[k] = True
+                    else: out[k].add(r['unit_id'])
+        return out
+
     def erisim(self, c, actor, sub, saglik=False, islem='gor'):
         """Tek erişim kapısı. islem: gor | yaz | sil. Rol ve taze MFA'yı çağıran uç actor(True) ile doğrulamış olmalıdır."""
         if islem not in ('gor', 'yaz', 'sil'): raise ValueError('islem')
@@ -263,7 +278,7 @@ class Hassas:
             self.kasa.anahtarlar()
             gor = lambda saglik: y['saglik'] if saglik else y['gor']
             degerler = c.execute('SELECT alan,anahtar_no,veri,version,updated_at FROM aidexa_people.hassas_deger WHERE subject=%s', (sub,)).fetchall()
-            belgeler = c.execute('SELECT id,tur,bicim,boyut,anahtar_no,ad,created_at FROM aidexa_people.hassas_belge WHERE subject=%s ORDER BY created_at DESC,id LIMIT %s', (sub, BELGE_SAYI)).fetchall()
+            belgeler = c.execute('SELECT id,tur,bicim,boyut,anahtar_no,ad,created_at FROM aidexa_people.hassas_belge WHERE subject=%s AND tur=ANY(%s) ORDER BY created_at DESC,id LIMIT %s', (sub, list(BELGELER), BELGE_SAYI)).fetchall()
         return {'yetki': y, 'enCokBayt': BELGE_BAYT, 'turler': [{'tur': k, 'ad': v[0]} for k, v in BELGELER.items() if gor(v[1])],
                 'alanlar': {r['alan']: {'maske': ALANLAR[r['alan']][2](self._deger(r, sub)), 'version': r['version'], 'updated_at': r['updated_at']} for r in degerler if r['alan'] in ALANLAR and gor(ALANLAR[r['alan']][3])},
                 'belgeler': [{'id': r['id'], 'tur': r['tur'], 'bicim': r['bicim'], 'boyut': r['boyut'], 'created_at': r['created_at'], 'ad': self.kasa.ac(r['anahtar_no'], r['ad'], 'hassas_belge', 'ad:' + str(r['id']), sub).decode()}
@@ -280,6 +295,7 @@ class Hassas:
         saglik = self._alan(alan)[3]
         with self.store.tx() as c:
             self.erisim(c, actor, sub, saglik)
+            if alan == 'ucret_brut': self.ucret_vadesi(c, sub)
             r = c.execute('SELECT alan,anahtar_no,veri,version FROM aidexa_people.hassas_deger WHERE subject=%s AND alan=%s', (sub, alan)).fetchone()
             if not r: raise Missing('Bu bilgi girilmemiş')
             deger = self._deger(r, sub); self.goruntulendi(c, actor, sub, alan)
@@ -295,11 +311,35 @@ class Hassas:
             if (eski['version'] if eski else None) != (version(d['version']) if d['version'] is not None else None): raise Conflict('Bilgi değişti. Güncel kaydı yeniden alın.')
             if deger is None:
                 if eski: c.execute('DELETE FROM aidexa_people.hassas_deger WHERE subject=%s AND alan=%s', (sub, alan)); self.store.audit(c, actor, sub, 'hassas.sil:' + alan)
+                if alan == 'ucret_brut': self._ucret_gecmisi(c, actor, sub, None)
                 return {'alan': alan, 'version': None}
             no, veri = self.sifrele(c, 'hassas_deger', alan, sub, json.dumps(deger, ensure_ascii=False).encode())
             v = c.execute('INSERT INTO aidexa_people.hassas_deger(subject,alan,anahtar_no,veri,updated_by) VALUES(%s,%s,%s,%s,%s) ON CONFLICT(subject,alan) DO UPDATE SET anahtar_no=EXCLUDED.anahtar_no,veri=EXCLUDED.veri,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp(),version=aidexa_people.hassas_deger.version+1 RETURNING version', (sub, alan, no, veri, actor)).fetchone()['version']
             self.store.audit(c, actor, sub, 'hassas.yaz:' + alan)
+            if alan == 'ucret_brut': self._ucret_gecmisi(c, actor, sub, deger)
         return {'alan': alan, 'version': v}
+
+    # ---- Ücret geçmişi (para_kayit, tur='ucret'; Bordro ve Puantaj ekranı). Geçerli ücret her zaman hassas_deger'dedir.
+    def _ucret_yaz(self, c, actor, sub, deger):
+        no, veri = self.sifrele(c, 'hassas_deger', 'ucret_brut', sub, json.dumps(deger).encode())
+        c.execute("INSERT INTO aidexa_people.hassas_deger(subject,alan,anahtar_no,veri,updated_by) VALUES(%s,'ucret_brut',%s,%s,%s) ON CONFLICT(subject,alan) DO UPDATE SET anahtar_no=EXCLUDED.anahtar_no,veri=EXCLUDED.veri,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp(),version=aidexa_people.hassas_deger.version+1", (sub, no, veri, actor))
+        self.store.audit(c, actor, sub, 'hassas.yaz:ucret_brut')
+
+    def ucret_vadesi(self, c, sub=None):
+        """Geçerlilik tarihi gelen ileri tarihli ücreti Personel Kartı'na işler. Anahtar yoksa sessizce bekler: değer zaten gösterilemez."""
+        R = c.execute("SELECT id,subject,anahtar_no,veri,created_by FROM aidexa_people.para_kayit WHERE tur='ucret' AND acik AND baslar<=%s AND (%s::text IS NULL OR subject=%s) ORDER BY baslar FOR UPDATE SKIP LOCKED", (today(), sub, sub)).fetchall()
+        for r in R:
+            try: kr = json.loads(self.kasa.ac(r['anahtar_no'], r['veri'], 'para_kayit', 'veri:' + str(r['id']), r['subject']))['brut']; self.kasa.anahtarlar()
+            except Kapali: return
+            self._ucret_yaz(c, r['created_by'], r['subject'], '%d.%02d' % divmod(kr, 100)); c.execute('UPDATE aidexa_people.para_kayit SET acik=false,updated_at=clock_timestamp(),version=version+1 WHERE id=%s', (r['id'],))
+
+    def _ucret_gecmisi(self, c, actor, sub, deger):
+        """Karttan yapılan değişiklik: geçmiş tutulan kişide bugünün satırı yazılır, ücret silinirse geçmiş de silinir."""
+        if deger is None: return c.execute("DELETE FROM aidexa_people.para_kayit WHERE tur='ucret' AND subject=%s", (sub,))
+        if not c.execute("SELECT 1 FROM aidexa_people.para_kayit WHERE tur='ucret' AND subject=%s LIMIT 1", (sub,)).fetchone(): return
+        r = c.execute("SELECT id FROM aidexa_people.para_kayit WHERE tur='ucret' AND subject=%s AND baslar=%s", (sub, today())).fetchone(); ident = r['id'] if r else uuid4()
+        tam, _, kesir = deger.partition('.'); no, veri = self.sifrele(c, 'para_kayit', 'veri:' + str(ident), sub, json.dumps({'brut': int(tam) * 100 + int(kesir), 'gerekce': 'Personel Kartı kaydı'}, ensure_ascii=False).encode())
+        c.execute("INSERT INTO aidexa_people.para_kayit(id,subject,tur,acik,baslar,anahtar_no,veri,created_by) VALUES(%s,%s,'ucret',false,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET acik=false,anahtar_no=EXCLUDED.anahtar_no,veri=EXCLUDED.veri,created_by=EXCLUDED.created_by,version=aidexa_people.para_kayit.version+1,updated_at=clock_timestamp()", (ident, sub, today(), no, veri, actor))
 
     # ---- Belgeler
     def belge_ekle(self, actor, sub, ident, d):
@@ -308,7 +348,7 @@ class Hassas:
         with self.store.tx() as c:
             self.erisim(c, actor, sub, BELGELER[d['tur']][1], 'yaz'); self._kisi(c, sub)
             bicim, veri = belge_coz(d['icerik']); ad = belge_adi(d['ad'], bicim)
-            if c.execute('SELECT count(*) AS n FROM aidexa_people.hassas_belge WHERE subject=%s', (sub,)).fetchone()['n'] >= BELGE_SAYI: raise Invalid('Bir personele en çok 60 belge yüklenebilir')
+            if c.execute('SELECT count(*) AS n FROM aidexa_people.hassas_belge WHERE subject=%s AND tur=ANY(%s)', (sub, list(BELGELER))).fetchone()['n'] >= BELGE_SAYI: raise Invalid('Bir personele en çok 60 belge yüklenebilir')
             no, paket = self.sifrele(c, 'hassas_belge', 'veri:' + str(ident), sub, veri); no_ad, ad_paket = self.kasa.sifrele('hassas_belge', 'ad:' + str(ident), sub, ad.encode())
             if no != no_ad: raise Kapali('Hassas bilgiler kapalı: anahtar dosyası işlem sırasında değişti')
             c.execute('INSERT INTO aidexa_people.hassas_belge(id,subject,tur,bicim,boyut,anahtar_no,ad,veri,created_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)', (ident, sub, d['tur'], bicim, len(veri), no, ad_paket, paket, actor))
@@ -349,5 +389,5 @@ class Hassas:
             rows = c.execute("SELECT g.id,g.actor,g.subject,g.alan,g.kayit,g.at,btrim(concat(a.first_name,' ',a.last_name)) AS actor_ad,btrim(concat(s.first_name,' ',s.last_name)) AS subject_ad FROM aidexa_people.hassas_goruntuleme g "
                              'LEFT JOIN aidexa_people.person a ON a.subject=g.actor LEFT JOIN aidexa_people.person s ON s.subject=g.subject WHERE (%s::text IS NULL OR g.subject=%s) AND (%s::bigint IS NULL OR g.id<%s) ORDER BY g.id DESC LIMIT 200', (sub, sub, once, once)).fetchall()
         for r in rows:
-            tur, _, belge = r['alan'].partition(':'); r['alan_ad'] = BELGELER[belge][0] if tur == 'belge' and belge in BELGELER else DIS_BELGE[belge] if tur == 'belge' and belge in DIS_BELGE else ALANLAR[tur][0] if tur in ALANLAR else r['alan']
+            tur, _, belge = r['alan'].partition(':'); r['alan_ad'] = BELGELER[belge][0] if tur == 'belge' and belge in BELGELER else DIS_BELGE[belge] if tur == 'belge' and belge in DIS_BELGE else ALANLAR[tur][0] if tur in ALANLAR else PARA_BELGE.get(belge) or PARA_ALAN.get(tur, r['alan'])
         return {'items': rows}

@@ -366,6 +366,33 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','',attend_list),('GET','/<sub>/week/<first>',attend_week),('PUT','/entries/<ident>',attend_entry_put),('PATCH','/entries/<ident>',attend_entry_undo),
                            ('PUT','/corrections/<ident>',attend_corr_put),('PATCH','/corrections/<ident>',attend_corr_act),('PUT','/overtime/<ident>',attend_over_put),('PATCH','/overtime/<ident>',attend_over_act)]:
         app.add_url_rule(prefix+'/admin/attendance'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121: Personel Borçları, Harcama ve Avans, Bordro ve Puantaj, İK Bütçesi. Yetki kapsamı ve görüntüleme kaydı modüllerin içindedir (para.py).
+    from .para import Para
+    from .borc import Borc
+    from .harcama import Harcama
+    from .bordro import Bordro
+    from .butce import Butce
+    para=Para(store,hassas); borc,harcama,bordro,butce=Borc(para),Harcama(para),Bordro(para),Butce(para)
+    def para_borc(): return borc.liste(actor(True))
+    def para_borc_yaz(): a=actor(True);return borc.yaz(a,body())
+    def para_borc_sinir(sub): return borc.sinir(actor(True),subject(sub))
+    def para_harcama(): return harcama.liste(actor(True))
+    def para_harcama_yaz():
+        a=actor(True); request.max_content_length=BELGE_GOVDE  # fiş ve ek aynı istekte gelir
+        return harcama.yaz(a,body(limit=BELGE_GOVDE))
+    def para_harcama_belge(ident,alan):
+        ad,bicim,veri=harcama.belge(actor(True),ident,alan)
+        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
+    def para_bordro(): return bordro.liste(actor(True),request.args.get('donem'))
+    def para_bordro_yaz(): a=actor(True);return bordro.yaz(a,body())
+    def para_bordro_tutar(): return bordro.tutar(actor(True),request.args.get('donem'))
+    def para_butce(): return butce.liste(actor(True))
+    def para_butce_yaz(): a=actor(True);return butce.yaz(a,body())
+    for method,path,fn in [('GET','/borc',para_borc),('PATCH','/borc',para_borc_yaz),('GET','/borc/sinir/<sub>',para_borc_sinir),('GET','/harcama',para_harcama),('PATCH','/harcama',para_harcama_yaz),
+                           ('GET','/harcama/<ident>/belge/<alan>',para_harcama_belge),('GET','/bordro',para_bordro),('PATCH','/bordro',para_bordro_yaz),('GET','/bordro/tutar',para_bordro_tutar),
+                           ('GET','/butce',para_butce),('PATCH','/butce',para_butce_yaz)]:
+        app.add_url_rule(prefix+'/admin/para'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):
         try: data=personnel.photo(subject(sub))
         except Missing as e: return jsonify(error=str(e)),404

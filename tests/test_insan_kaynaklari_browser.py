@@ -9,13 +9,14 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import ik_benim_fixture as bf  # noqa: E402
 from ik_giris_cikis_fixture import GirisCikisApi  # noqa: E402
+from ik_para_fixture import ParaApi  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 
 def main():
-    class Api(bf.BenimApi, GirisCikisApi):
+    class Api(bf.BenimApi, GirisCikisApi, ParaApi):
         pass
     api = Api().oryantasyon('kisi-3')
     api.hassas = dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True)

@@ -6,10 +6,10 @@ def main():
     html=(static/'live-home.html').read_text();js=(static/'live-home.js').read_text().replace("import {startPeopleSync} from './live-sync.js';",(static/'live-sync.js').read_text().replace('export function','function'))
     with sync_playwright() as w:
         b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);p=b.new_page(viewport={'width':1440,'height':900});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-        p.set_content(html);p.evaluate('''()=>{window.testData={status:'linked',profile:{type:'staff',first:'Sentetik',last:'Test',title:'Görev',unit:'Birim',start:'2020-12-10'},revision:1,orgRevision:0,prefs:{},family:[{id:'a',name:'Ayşe',kind:'Çocuk',kindCode:'child',month:12,day:10,nextDate:'2026-12-10',remainingDays:3}],leave:null,tenure:null,celebrations:[],social:{dates:[],news:[],recognition:[],notifications:[],unread:0}};window.fetch=async()=>({ok:true,json:async()=>structuredClone(testData)})}''')
+        p.set_content(html);p.evaluate('''()=>{window.testData={status:'linked',profile:{type:'staff',first:'Sentetik',last:'Test',title:'Görev',unit:'Birim',start:'2020-12-10'},revision:1,orgRevision:0,prefs:{},family:[{id:'a',name:'Ayşe',kind:'Çocuk',kindCode:'child',event:'birth',month:12,day:10,nextDate:'2026-12-10',remainingDays:3}],leave:null,tenure:null,celebrations:[],social:{dates:[],news:[],recognition:[],notifications:[],unread:0}};window.fetch=async()=>({ok:true,json:async()=>structuredClone(testData)})}''')
         p.add_script_tag(content=js);p.add_script_tag(content=(static/'field-help-texts.js').read_text());p.add_script_tag(content=(static/'ui-kit.js').read_text())
         p.locator('#greeting').wait_for()
-        for opener,form,n in (('settings','home-settings',20),('family','home-family',4)):
+        for opener,form,n in (('settings','home-settings',20),('family','home-family',3)):
             p.evaluate("o=>document.querySelector('[data-open='+o+']').click()",opener)
             p.locator('#drawer[open] form[data-help-form=%s]'%form).wait_for(timeout=5000)
             labels=p.locator('#drawer form[data-help-form=%s] label'%form).count();helps=p.locator('#drawer form[data-help-form=%s] button.fh-btn'%form).count()

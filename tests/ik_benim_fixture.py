@@ -42,8 +42,8 @@ class BenimApi(gf.Api):
 
     def doldur(self):
         self.izin_bakiye = dict(carry=2, earned=20, used=6.5, pending=0, asOf=gun(-20), source='İK', reserved=3, workflowPending=0)
-        self.ailem = [dict(id=gf.kimlik('a', '1'), name='Hana', kind='Çocuk doğum günü', kindCode='child', month=3, day=5, source='hr', nextDate=gun(60), remainingDays=60),
-                      dict(id=gf.kimlik('a', '2'), name='Yıl dönümümüz', kind='Evlilik yıl dönümü', kindCode='marriage', month=6, day=9, source='self', nextDate=gun(120), remainingDays=120)]
+        self.ailem = [dict(id=gf.kimlik('a', '1'), name='Hana', kind='Çocuk doğum günü', kindCode='child', event='birth', year=2016, month=3, day=5, source='hr', nextDate=gun(60), remainingDays=60),
+                      dict(id=gf.kimlik('a', '2'), name='Yıl dönümümüz', kind='Evlilik yıl dönümü', kindCode='marriage', event='marriage', year=None, month=6, day=9, source='self', nextDate=gun(120), remainingDays=120)]
         self.talep('kisi-1', 'annual', 40, 3, amir='approved', st='approved', charged=3, deputy='kisi-3')
         self.talep('kisi-1', 'unpaid', 70, 2, amir='pending')
         self.talep('kisi-1', 'annual', -60, 5, amir='rejected', st='rejected', manager_note='Birim yoğunluğu')
@@ -156,8 +156,9 @@ class BenimApi(gf.Api):
         o = next((x for x in self.ailem if x['id'] == ident), None)
         if o and o['source'] == 'hr':
             return 403, {'error': 'İK kaydı personel tarafından değiştirilemez'}
-        r = d.get('record') or dict(name=o['name'], kind=o['kindCode'], month=o['month'], day=o['day'])
-        self.aile(self.ben, 'delete' if yontem == 'DELETE' else 'update' if o else 'add', family_id=ident, name=r['name'], kind=r['kind'], month=r['month'], day=r['day'])
+        r = d.get('record')
+        r = dict(r, **dict(zip(('year', 'month', 'day'), map(int, r['date'].split('-'))))) if r else dict(name=o['name'], kind=o['kindCode'], event=o['event'], year=o['year'], month=o['month'], day=o['day'])
+        self.aile(self.ben, 'delete' if yontem == 'DELETE' else 'update' if o else 'add', family_id=ident, name=r['name'], kind=r['kind'], event=r['event'], year=r['year'], month=r['month'], day=r['day'])
         return 200, {'version': self.rev + 1}
 
     def _family_requests(self, yontem, ident, d, st, bol):

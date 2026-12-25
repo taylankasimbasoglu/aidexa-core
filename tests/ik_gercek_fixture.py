@@ -175,10 +175,10 @@ class Api:
         return 200, {'id': ident, 'status': yeni, 'version': g['version']}
 
     def aile(self, kisi, action='add', eski=None, **ek):
-        """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, tür, gün, ay)."""
-        i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 4
-        r = dict(id=kimlik('aile', str(i)), family_id=kimlik('aile-kayit', str(i)), action=action, name='Hana', kind='child', kindName='Çocuk doğum günü', month=3, day=5, status='pending', note='', version=1,
-                 created_at='2026-12-03T08:%02d:00+03:00' % i, decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'], old_name=e[0], old_kind=e[1], old_day=e[2], old_month=e[3])
+        """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, yakınlık, gün, ay, gün türü, yıl)."""
+        i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 6
+        r = dict(id=kimlik('aile', str(i)), family_id=kimlik('aile-kayit', str(i)), action=action, name='Hana', kind='child', kindName='Çocuk doğum günü', event='birth', year=2016, month=3, day=5, status='pending', note='', version=1,
+                 created_at='2026-12-03T08:%02d:00+03:00' % i, decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'], old_name=e[0], old_kind=e[1], old_day=e[2], old_month=e[3], old_event=e[4], old_year=e[5])
         r.update(ek)
         self.aile_talep.append(r)
         return r

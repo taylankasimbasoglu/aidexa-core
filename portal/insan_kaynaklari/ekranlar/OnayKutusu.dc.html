@@ -104,13 +104,12 @@
    Kararın kuralı ve istek gövdesi gercek.js içindedir; ekran ancak sunucu yanıtından sonra değişir. */
 const G = window.BKY_GERCEK;
 const TUR = { izin: 'İzin', aile: 'Aile bilgisi', belge: 'Belge' };
-const YAKIN = { child: 'Çocuk doğum günü', spouse: 'Eş doğum günü', marriage: 'Evlilik yıl dönümü', self: 'Kendi doğum günü', other: 'Diğer özel gün' };
 const AILE = { add: 'Aile kaydı ekleme', update: 'Aile kaydı değişikliği', delete: 'Aile kaydı silme' };
 const BELGE = { employment: 'Çalışma belgesi', payslip: 'Bordro pusulası', sgk: 'SGK hizmet dökümü', salary: 'Maaş yazısı' };
 const BDURUM = { received: ['Talep alındı', 'sari'], preparing: ['Hazırlanıyor', 'mavi'], delivered: ['Teslim edildi', 'yesil'], rejected: ['Reddedildi', 'kir'] };
 const IDURUM = { approved: ['Onaylandı', 'yesil'], completed: ['Tamamlandı', 'yesil'], rejected: ['Reddedildi', 'kir'], cancelled: ['İptal edildi', ''] };
 const TESLIM = [['pdf', 'Elektronik (PDF)'], ['signed', 'Islak imzalı'], ['post', 'Posta ile']];
-const aileSatir = (ad, tur, gun, ay) => ad + ' · ' + (YAKIN[tur] || tur) + ' · ' + G.gunAy('2000-' + String(ay).padStart(2, '0') + '-' + String(gun).padStart(2, '0'));
+const aileSatir = (ad, kind, event, year, month, day) => ad + ' · ' + G.ozelGun.ad(kind, event) + ' · ' + G.ozelGun.tarih({ year, month, day });
 const teslimAd = (k) => (TESLIM.find((t) => t[0] === k) || ['', ''])[1];
 
 class Component extends DCLogic {
@@ -133,7 +132,7 @@ class Component extends DCLogic {
       L.push({ ...ortak('izin', r), bek, amirde, durum: d[0], durumC: d[1], metin: r.kind_name + ' · ' + G.aralik(r.starts, r.ends) + ' · ' + G.gunSay(r.charged != null ? r.charged : r.requested) + ' gün', kurallar: K, kural: k ? k[1] + ' ' + k[2] : '', kuralC: k && !k[0] ? 'u' : '' });
     });
     if (kap.includes('aile')) v.ailetalep.forEach((r) => L.push({ ...ortak('aile', r), bek: true, amirde: false, durum: 'İK onayı bekliyor', durumC: 'mavi', metin: AILE[r.action] || r.action, aile: true,
-      eski: r.old_name ? aileSatir(r.old_name, r.old_kind, r.old_day, r.old_month) : 'Kayıt yok', yeni: r.action === 'delete' ? 'Kayıt silinsin' : aileSatir(r.name, r.kind, r.day, r.month) }));
+      eski: r.old_name ? aileSatir(r.old_name, r.old_kind, r.old_event, r.old_year, r.old_month, r.old_day) : 'Kayıt yok', yeni: r.action === 'delete' ? 'Kayıt silinsin' : aileSatir(r.name, r.kind, r.event, r.year, r.month, r.day) }));
     if (kap.includes('belge')) v.belgetalep.forEach((r) => { const d = BDURUM[r.status] || [r.status, '']; L.push({ ...ortak('belge', r), bek: G.belgeAcik(r), amirde: false, durum: d[0], durumC: d[1], metin: [BELGE[r.kind] || r.kind, r.period && r.period.slice(5) + '/' + r.period.slice(0, 4), r.institution].filter(Boolean).join(' · ') + ' · Gerekçe: ' + r.reason }); });
     return L;
   }

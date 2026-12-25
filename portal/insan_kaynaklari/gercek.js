@@ -347,6 +347,13 @@
   var IZIN_SONUC = { approve: 'talep onaylandı.', reject: 'talep reddedildi.', cancel: 'onaylı izin iptal edildi.', complete: 'izin tamamlandı olarak işlendi.' };
   function gunSay(n) { return String(Math.round(Number(n || 0) * 100) / 100).replace('.', ','); }
   function gunAy(s) { return Number(s.slice(8, 10)) + ' ' + AY[Number(s.slice(5, 7)) - 1]; }
+  /* Aile ve özel gün kaydı. Yılı olmayan eski kayıtta yalnız gün ve ay yazılır. */
+  var YAKIN = { self: 'Kendisi', spouse: 'Eş', child: 'Çocuk', other: 'Diğer' }, GUNTUR = { birth: 'Doğum günü', marriage: 'Evlilik günü', death: 'Vefat günü', other: 'Diğer özel gün' };
+  function ozelIki(n) { return String(n).padStart(2, '0'); }
+  var ozelGun = { YAKIN: YAKIN, TUR: GUNTUR, yakin: function (k) { return k === 'marriage' ? 'spouse' : k; },
+    ad: function (k, t) { return (YAKIN[ozelGun.yakin(k)] || 'Aile') + ' · ' + (GUNTUR[t] || GUNTUR.other); },
+    iso: function (x) { return x.year ? x.year + '-' + ozelIki(x.month) + '-' + ozelIki(x.day) : ''; },
+    tarih: function (x) { return x.year ? ozelIki(x.day) + '.' + ozelIki(x.month) + '.' + x.year : x.day + ' ' + AY[x.month - 1]; } };
   function tarih(s) { return s ? gunAy(s) + ' ' + s.slice(0, 4) : '—'; }
   function aralik(a, b) { return a === b ? tarih(a) : a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8, 10)) + ' – ' + tarih(b) : (a.slice(0, 4) === b.slice(0, 4) ? gunAy(a) : tarih(a)) + ' – ' + tarih(b); }
   function zaman(t) { var d = new Date(t || ''); return isNaN(d) ? '—' : d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
@@ -449,7 +456,7 @@
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
-    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
+    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {
       durum('Kayıtlar yükleniyor', kisisel ? 'Oturum bilginiz sunucudan alınıyor.' : 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');

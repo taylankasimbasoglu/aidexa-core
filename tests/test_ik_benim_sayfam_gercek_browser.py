@@ -153,12 +153,12 @@ def aile(t):
     assert d.locator('[data-family-edit="%s"]' % a.ailem[0]['id']).is_disabled()  # İK kaydı
     f = d.locator('form[data-form="family"]')
     f.locator('[name=name]').fill('Mio')
-    f.locator('[name=day]').fill('12')
-    f.locator('[name=month]').fill('8')
+    f.locator('[name=kind]').select_option('Vefat günü')
+    f.locator('[name=date]').fill('2020-08-12')
     f.locator('button').last.click()
     p.wait_for_selector('text=Talebiniz İK onayına gönderildi')
     y, yol, g = son(a)
-    assert y == 'PUT' and yol.startswith('/me/family/') and g == {'version': 7, 'record': {'name': 'Mio', 'kind': 'child', 'month': 8, 'day': 12}}, g
+    assert y == 'PUT' and yol.startswith('/me/family/') and g == {'version': 7, 'record': {'name': 'Mio', 'kind': 'other', 'event': 'death', 'date': '2020-08-12'}}, g
     d.locator('text=İK incelemesinde').first.wait_for()
     assert len(a.ailem) == 2  # onaysız kayda işlenmez
     cek(p, 'aile', False)

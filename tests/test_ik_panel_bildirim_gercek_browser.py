@@ -64,8 +64,8 @@ def sunucu():
     a.talep('kisi-5', 'unpaid', -1, 4, st='approved', charged=4)
     a.talep('kisi-4', 'annual', 8, 3, st='approved', charged=3)
     a.talep('kisi-6', 'unpaid', -9, 3, st='approved', charged=3)
-    a.aile('kisi-1', 'update', ('Emi', 'child', 4, 2), name='Emi Kobayashi', day=5, month=2)
-    a.aile('kisi-3', 'delete', ('Daiki', 'spouse', 7, 8), name='Daiki', kind='spouse', day=7, month=8)
+    a.aile('kisi-1', 'update', ('Emi', 'child', 4, 2, 'birth', None), name='Emi Kobayashi', day=5, month=2)
+    a.aile('kisi-3', 'delete', ('Daiki', 'spouse', 7, 8, 'marriage', 2011), event='marriage', year=2011, name='Daiki', kind='spouse', day=7, month=8)
     a.aile('kisi-6', name='<img src=x onerror=window.__xss=1>', kind='other')
     a.belge('kisi-3', 'payslip', period='2026-10', reason='<b>Vize</b> başvurusu')
     a.belge('kisi-4', 'salary', institution='Örnek Bankası', status='preparing', note='İmza bekliyor')
@@ -108,7 +108,7 @@ def izin(t):
     p = t.ac(a, BILDIRIM, once=ESKI)
     m = p.inner_text('main')
     assert '8 talep İK onayı bekliyor' in m and p.locator('.sh-count').inner_text() == '8' and 'Sahte Tarayıcı' not in p.inner_text('body')
-    for x in ('Emi · Çocuk doğum günü · 4 Şubat', 'Emi Kobayashi · Çocuk doğum günü · 5 Şubat', 'Kayıt silinsin', 'Gönderilmiyor', 'Henüz sunucuya kaydedilmiyor', 'Deneme süresi bitiyor', 'İzin tamamlanacak'):
+    for x in ('Emi · Çocuk · Doğum günü · 4 Şubat', 'Emi Kobayashi · Çocuk · Doğum günü · 05.02.2016', 'Kayıt silinsin', 'Gönderilmiyor', 'Henüz sunucuya kaydedilmiyor', 'Deneme süresi bitiyor', 'İzin tamamlanacak'):
         assert x in m, x
     cek(p, '2-bildirimler')
     temiz(p)
@@ -164,7 +164,7 @@ def aile(t):
     assert p.locator('main article').count() == 3
     satir(p, 'Ren Kobayashi').get_by_role('button', name='Ayrıntı').click()
     k = p.get_by_role('dialog')
-    assert 'Bugünkü kayıt' in k.inner_text() and '5 Şubat' in k.inner_text()
+    assert 'Bugünkü kayıt' in k.inner_text() and 'Emi · Çocuk · Doğum günü · 4 Şubat' in k.inner_text() and '05.02.2016' in k.inner_text()
     cek(p, '4-aile-ayrinti')
     k.get_by_role('button', name='Onayla').click()
     mesaj(p, 'kayda işlendi')

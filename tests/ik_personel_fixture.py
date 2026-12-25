@@ -144,7 +144,8 @@ class PersonelApi(gf.Api):
             return 404, {'error': 'Personel kartı bulunamadı'}
         if b[2] == 'people':
             gf.dogrula(st.put_family_hr, 'yonetici', sub, b[5], d)
-            p['aile'][b[5]] = d['record']
+            r = d['record']
+            p['aile'][b[5]] = dict(name=r['name'], kind=r['kind'], event=r['event'], **dict(zip(('year', 'month', 'day'), map(int, r['date'].split('-')))))
             return 200, {'id': b[5]}
         if b[5] == 'hassas':
             return self.hassas_yaz(yontem, sub, b[6:], d)

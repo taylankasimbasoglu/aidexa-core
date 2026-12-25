@@ -56,8 +56,6 @@ class InsanKaynaklariTests(unittest.TestCase):
         app = fx.make_app(fx.YONETICI)
         for e in ik.ADRESLER:
             r = self.get(app, '/insan-kaynaklari/' + e['adres'])
-            if e['dosya'] in ik.YONLENEN:  # modülde kopyası yok: test_real_page_replaces_the_module_copy
-                continue
             body = r.get_data(as_text=True)
             self.assertEqual(r.status_code, 200, e['adres'])
             self.assertIn('data-bky-ekran="%s"' % e['dosya'], body)
@@ -71,22 +69,6 @@ class InsanKaynaklariTests(unittest.TestCase):
             for tur, mime in (('js', 'text/javascript'), ('css', 'text/css'), ('html', 'text/plain')):
                 r = self.get(app, '/portal-v127/insan-kaynaklari/ekran/%s.%s' % (dosya, tur))
                 self.assertEqual((r.status_code, r.mimetype), (200, mime), dosya)
-
-    def test_real_page_replaces_the_module_copy(self):
-        self.assertEqual(ik.YONLENEN, {'BenimSayfam': '/benim-sayfam'})
-        app = fx.make_app(fx.YONETICI)
-        for path in ('/insan-kaynaklari/benim-sayfam', '/insan-kaynaklari/BenimSayfam.dc.html', '/insan-kaynaklari/BenimSayfam.dc.html?a=1'):
-            r = self.get(app, path)
-            self.assertEqual((r.status_code, r.headers['Location'], r.headers['Cache-Control']), (302, '/benim-sayfam', 'no-store'), path)
-            self.assertEqual(self.get(fx.make_app({'portal-access'}), path).status_code, 403)  # modül kapısı yönlendirmeden önce gelir
-            self.assertTrue(self.get(fx.make_app(None), path).headers['Location'].endswith('/giris'))
-            app = fx.make_app(fx.YONETICI)
-        for tur in ('js', 'css', 'html'):
-            self.assertEqual(self.get(app, '/portal-v127/insan-kaynaklari/ekran/BenimSayfam.' + tur).status_code, 404)
-        self.assertFalse((ik.EKRANLAR / 'BenimSayfam.dc.html').exists())
-        self.assertIn('"BenimSayfam": "/benim-sayfam"', self.get(app, '/portal-v127/insan-kaynaklari/adresler.js').get_data(as_text=True))
-        self.assertEqual(ik.donus_sayfasi('/insan-kaynaklari/gorevler'), '/insan-kaynaklari/gorevler')
-        self.assertIsNone(ik.donus_sayfasi('/insan-kaynaklari/benim-sayfam'))
 
     def test_connected_screens_use_only_server_records(self):
         js = self.get(fx.make_app(fx.YONETICI), '/portal-v127/insan-kaynaklari/gercek.js')

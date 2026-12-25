@@ -390,8 +390,7 @@
   function kisa(href) {
     var m = DC.exec(href || '');
     if (!m || !ADRES[m[1]]) return null;
-    var y = ADRES[m[1]]; // '/' ile başlayan adres modülün dışındaki portal sayfasıdır
-    return (y.charAt(0) === '/' ? y : TABAN + y) + (m[2] || '') + (m[3] || '');
+    return TABAN + ADRES[m[1]] + (m[2] || '') + (m[3] || '');
   }
   document.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.button !== 0) return;

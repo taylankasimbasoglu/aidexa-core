@@ -12,7 +12,7 @@ from aidexa_people import feedback, social, support
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import prefs, text
 from aidexa_people.family_requests import FamilyRequests
-from aidexa_people.leave import LeaveWorkflow, check_kind, check_start, request_values
+from aidexa_people.leave import LeaveWorkflow, check_kind, check_start, manager_transition, manager_values, request_values
 
 DEGISTI = (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'})
 AN = '2026-12-05T08:30:00+03:00'
@@ -36,7 +36,7 @@ class BenimApi(gf.Api):
         self.kutu, self.takvim = [], dict(holidays=[], events=[], variableDatesVerified=True, notice='', reminders=[])
         self.icerik = dict(daily=None, news=[], prices=[], status=[])
         self.sehir = dict(selected=None, cities=[dict(code='istanbul', name='İstanbul'), dict(code='ankara', name='Ankara')], images=[], weather=None, weatherStatus='none', interval=9)
-        self.kutlama, self.gorseller = [], []
+        self.kutlama, self.gorseller, self.onay = [], [], []
         if dolu:
             self.doldur()
 
@@ -105,6 +105,8 @@ class BenimApi(gf.Api):
         ad = lambda p: p['first_name'] + ' ' + p['last_name']  # noqa: E731
         if yol == '/me/leave-requests':
             return {'items': [self.izin_satir(r) for r in self.talepler if r['subject'] == self.ben]}
+        if yol == '/me/leave-approvals':
+            return {'items': self.onay, 'manager': {'name': 'Ren Kobayashi', 'title': ''}}
         if yol == '/me/leave-types':
             alan = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
             return {'items': [dict(zip(alan, t)) for t in gf.IZIN_TURLERI]}
@@ -165,6 +167,16 @@ class BenimApi(gf.Api):
         dogrula(FamilyRequests(st).withdraw, self.ben, ident, d)
         next(r for r in self.aile_talep if r['id'] == ident)['status'] = 'withdrawn'
         return 200, {'version': self.rev + 1}
+
+    def _leave_approvals(self, yontem, ident, d, st, bol):
+        assert yontem == 'PATCH'
+        v, islem, _ = manager_values(d)
+        r = next(x for x in self.onay if x['id'] == ident)
+        if v != r['version']:
+            return DEGISTI
+        manager_transition(r['status'], 'pending', islem)
+        self.onay.remove(r)
+        return 200, {'id': ident}
 
     def _leave_requests(self, yontem, ident, d, st, bol):
         if yontem == 'PATCH':

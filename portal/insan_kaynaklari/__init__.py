@@ -8,7 +8,10 @@ Onaylanan prototip (sürüm 1798141395-a02d) portalın içinde /insan-kaynaklari
 - Gerçek veri ekran ekran bağlanır. BAGLI içindeki ekranlar yalnız sunucu kayıtlarıyla çalışır (gercek.js); örnek veri
   ve tarayıcı kaydı kullanmaz. Kalan ekranların kayıtları örnektir, yalnız kullanıcının tarayıcısında durur ve
   "Örnek veri" işareti görünür; bunların canlıda gösterilmesi yalnız bu modül için kullanıcı kararıdır.
-- Yalnız portal yöneticisi ve İK yöneticisi görür. ROL_IK Keycloak'ta henüz yoktur; açılması ayrı onay ister.
+- Girişten sonra açılan /benim-sayfam da bu modülün Benim Sayfam ekranıdır ve bütün personele açıktır (kullanıcı kararı
+  25.12.2026: "Eski sayfa değişsin"). Sayfayı aidexa_people/api.py verir; İK yetkisi olmayan personel yalnız KISISEL
+  dosyalarını alabilir, sol menüde yalnız açabildiği sayfaları görür.
+- Diğer ekranları yalnız portal yöneticisi ve İK yöneticisi görür. ROL_IK Keycloak'ta henüz yoktur; açılması ayrı onay ister.
 - AIDEXA_IK_ACIK=1 değilse bütün modül adresleri Türkçe 404 verir ve menü değişmez.
 """
 import base64
@@ -31,6 +34,10 @@ ROL_IK = 'access-human-resources'
 # Başka ekranların içine yerleşen parçalar: dosyaları verilir, kendi sayfa adresleri yoktur.
 # ...Ornek parçaları: henüz gerçek kayda bağlanmamış ekranların açtığı örnek kişi kartı; son ekran da bağlanınca silinir.
 PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek'})
+
+# Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
+KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'gorsel/logo.png'})
 
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
@@ -106,26 +113,38 @@ def ekran_js(dosya):
             + (m.group(1) if m else '') + '\n;return typeof Component !== "undefined" ? Component : null;\n};\n')
 
 
-def kabuk(dosya):
+def kisisel_dosya(ad, deger):
+    """Uç nokta (ik_ekran ya da ik_varlik) ve dosya adı bütün personele açık mı?"""
+    return ad == 'ik_ekran' and deger in KISISEL or ad == 'ik_varlik' and (deger in KISISEL_VARLIK or deger.startswith('fonts/'))
+
+
+def giris_sayfasi(roles):
+    """/benim-sayfam: İK yetkisi olan kişi modül menüsünün tamamını, diğer personel yalnız kendi sayfalarını görür."""
+    return kabuk('BenimSayfam', giris=True, calisan=not yetkili(roles))
+
+
+def kabuk(dosya, giris=False, calisan=False):
     kaynak, gerekli = BAGLI.get(dosya, ('', ''))
     return ('<!doctype html>\n<html lang="tr" data-bky-ekran="' + escape(dosya) + '" data-bky-taban="' + TABAN + '/"'
-            ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '') + '>\n<head>\n<meta charset="utf-8">\n'
+            ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '')
+            + (' data-gor="calisan"' if calisan else '') + '>\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
-            '<title>' + escape(AD[dosya]) + ' · İnsan Kaynakları Yönetimi</title>\n'
+            '<title>' + escape(AD[dosya]) + (' · AIDEXA CORE' if giris else ' · İnsan Kaynakları Yönetimi') + '</title>\n'
             '<link rel="icon" href="/portal-v127/assets/favicon.ico">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'bky.css">\n'
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'
             + ('<script src="' + VARLIK + 'gercek.js" defer></script>\n' if kaynak else '') +
             '<script src="' + VARLIK + 'bky-runtime.js" defer></script>\n'
+            + ('<script src="/panel/people-v1/home-assets/update-notice.js" defer></script>\n' if giris else '') +
             '</head>\n<body>\n'
             + ('' if kaynak else '<div class="bky-ornek-veri sag" role="note">Örnek veri · gerçek kayıt değildir'
                ' · <a href="/panel">Çalışma Sayfam</a></div>\n') + '</body>\n</html>\n')
 
 
-def register(app, guard, acik, bulunamadi):
-    """guard(): None (oturum ve yetki var) ya da hazır yanıt. acik: AIDEXA_IK_ACIK."""
+def register(app, guard, acik, bulunamadi, kisisel_guard=None):
+    """guard(): None (oturum ve İK yetkisi var) ya da hazır yanıt; kisisel_guard(): aynısı, yalnız portal erişimi arar. acik: AIDEXA_IK_ACIK."""
     from flask import make_response, redirect, request
 
     def git(hedef):
@@ -141,9 +160,10 @@ def register(app, guard, acik, bulunamadi):
         r.headers['Cache-Control'] = 'no-store'
         return r
 
-    def denetimli(fn):
+    def denetimli(ad, fn):
         def sar(**kw):
-            red = guard()
+            herkese = kisisel_guard is not None and kisisel_dosya(ad, kw.get('dosya', ''))
+            red = (kisisel_guard if herkese else guard)()
             if red is not None:
                 return red
             return fn(**kw) if acik else bulunamadi()
@@ -193,4 +213,4 @@ def register(app, guard, acik, bulunamadi):
                           (TABAN + '/<dosya>.dc.html', 'ik_eski_adres', eski_adres),
                           (VARLIK + 'ekran/<dosya>.<tur>', 'ik_ekran', ekran),
                           (VARLIK + '<path:dosya>', 'ik_varlik', varlik)):
-        app.add_url_rule(kural, ad, denetimli(fn))
+        app.add_url_rule(kural, ad, denetimli(ad, fn))

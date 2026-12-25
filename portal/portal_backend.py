@@ -213,14 +213,15 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return None
     # EXA-121: Insan Kaynaklari Yonetimi (onaylanan prototip, ornek veri isaretli). Yetki her durumda once denetlenir.
     ik_acik=os.environ.get('AIDEXA_IK_ACIK','')=='1'
-    def ik_guard():
+    def ik_guard(kisisel=False):
         from werkzeug.exceptions import Forbidden, ServiceUnavailable
         try:roles=access()
         except Forbidden:return html_status(403,portal_denied=True)
         except ServiceUnavailable:return html_status(503)
         if roles is None:return redirect('/giris')
-        return None if insan_kaynaklari.yetkili(roles) else html_status(403)
-    insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404))
+        return None if kisisel or insan_kaynaklari.yetkili(roles) else html_status(403)
+    # Benim Sayfam (/benim-sayfam) butun personele aciktir: yalniz o ekranin dosyalari icin IK yetkisi aranmaz.
+    insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404),kisisel_guard=lambda:ik_guard(kisisel=True))
     bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
     belge_kocan.register(app,bky_guard,acik=bky_acik,
                          kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),

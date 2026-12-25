@@ -533,7 +533,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
         from flask import redirect
-        try: actor()
+        try: _,roles=actor(with_roles=True)
         except HTTPException as e:
             # Sayfa istegi (Benim Sayfam): oturum yoksa girise, portal yetkisi yoksa portalin Turkce
             # 'Erisim yetkiniz bulunmuyor' sayfasina (/panel) yonlendirilir. Dosya istekleri ve 503 degismez.
@@ -544,6 +544,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             if asset=='live-home.html' and e.code==403: return redirect('/panel')
             raise
         if asset not in ('live-home.html','live-home.js','live-sync.js','ui-kit.js','ui-kit.css','field-help-texts.js','update-notice.js','update-notice.css'): abort(404)
+        if ik_acik and asset=='live-home.html':
+            # EXA-121 (kullanici karari 25.12.2026): giristen sonra acilan sayfa Insan Kaynaklari modulunun Benim Sayfam ekranidir.
+            from flask import make_response
+            import insan_kaynaklari
+            response=make_response(insan_kaynaklari.giris_sayfasi(roles));response.headers['Cache-Control']='no-store'
+            response.headers['Content-Security-Policy']=home_csp+"; font-src 'self'"
+            return response
         response=send_from_directory(Path(__file__).parent/'static',asset)
         response.headers['Content-Security-Policy']=home_csp
         return response

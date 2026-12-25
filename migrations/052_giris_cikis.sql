@@ -32,7 +32,7 @@ CREATE UNIQUE INDEX attendance_correction_open ON aidexa_people.attendance_corre
 CREATE TABLE aidexa_people.overtime_request (
  id uuid PRIMARY KEY, subject varchar(128) NOT NULL REFERENCES aidexa_people.person(subject) ON DELETE CASCADE, day date NOT NULL,
  minutes smallint NOT NULL CHECK(minutes BETWEEN 30 AND 480), reason varchar(500) NOT NULL CHECK(reason<>''),
- shift_name varchar(80) NOT NULL, shift_start time(0) NOT NULL, shift_end time(0) NOT NULL, week_days smallint NOT NULL CHECK(week_days IN (5,6)),
+ shift_name varchar(80) NOT NULL, shift_start time(0) NOT NULL, shift_end time(0) NOT NULL, week_days smallint NOT NULL CHECK(week_days BETWEEN 1 AND 6),
  status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','withdrawn')),
  step smallint NOT NULL DEFAULT 1 CHECK(step IN (1,2)), manager_by varchar(128), decided_by varchar(128), decided_at timestamptz,
  created_by varchar(128) NOT NULL, version integer NOT NULL DEFAULT 1, created_at timestamptz NOT NULL DEFAULT clock_timestamp()

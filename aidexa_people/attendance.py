@@ -65,7 +65,7 @@ def overtime_values(d,now):
     if type(d['minutes']) is not int or d['minutes']<30: raise Invalid('Süre en az 30 dakika olmalı.')
     if d['minutes']>480: raise Invalid('Süre en fazla 8 saat olabilir.')
     if d['minutes']%15: raise Invalid('Süre 15 dakikanın katı olmalı.')
-    if type(s['weekDays']) is not int or s['weekDays'] not in (5,6): raise Invalid('Geçersiz vardiya')
+    if type(s['weekDays']) is not int or not 1<=s['weekDays']<=6: raise Invalid('Geçersiz vardiya')
     return {**o,'minutes':d['minutes'],'reason':why(d['reason'],'Neden en az 10 karakter olmalı.'),'shift_name':text(s['name'],80),
             'shift_start':at(s['start'],'Geçersiz vardiya'),'shift_end':at(s['end'],'Geçersiz vardiya'),'week_days':s['weekDays']}
 
@@ -86,7 +86,7 @@ def corrected(rec,kind,t):
     k='in' if kind in IN_KINDS else 'out'
     return check({**{'in':rec['in'] if rec else None,'out':rec['out'] if rec else None,'night':bool(rec and rec['night'])},k:t,'source':'correction'})
 
-def day_off(d,week_days,holiday): return holiday or d.weekday()==6 or (d.weekday()==5 and week_days<6)
+def day_off(d,week_days,holiday): return holiday or d.weekday()>=week_days
 def extra(rec,start,end,off):
     """Kayıttaki fazla süre (dakika); giriş veya çıkış eksikse None. İş günü olmayan günde sürenin tamamı fazla mesaidir."""
     if not rec or not rec['in'] or not rec['out']: return None

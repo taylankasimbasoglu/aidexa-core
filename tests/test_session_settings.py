@@ -508,6 +508,21 @@ class HttpTests(unittest.TestCase):
         r = self.c.get('/portal-admin-v128/api/session_settings', **KW)
         self.assertEqual(r.status_code, 404)
 
+    def test_session_view_is_readonly_and_portal_admin_only(self):
+        """EXA-121: Sistem Ayarları ekranı süreleri kullanıcı listesi çekilmeden okur; İK yöneticisi göremez."""
+        yol = '/portal-admin-v128/api/session_view'
+        self.login()
+        r = self.c.get(yol, **KW)
+        self.assertEqual((r.status_code, r.get_json()), (200, {'session': self.store.session_settings()}))
+        self.assertEqual(self.c.post(yol, json={}, headers={'X-CSRF-Token': CSRF, 'Origin': ORIGIN}, **KW).status_code, 400)
+        for ek in (dict(acr='pwd'), dict(auth_time=time.time() - 8000)):
+            self.login(**ek)
+            self.assertEqual(self.c.get(yol, **KW).status_code, 403)
+        for roller in (['portal-access'], ['portal-access', 'access-human-resources']):
+            self.login(roller)
+            for y in (yol, '/portal-admin-v128/api/audit'):
+                self.assertEqual(self.c.get(y, **KW).status_code, 403, (roller, y))
+
 
 if __name__ == '__main__':
     unittest.main()

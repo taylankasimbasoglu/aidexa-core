@@ -215,7 +215,7 @@ def alim_tanimlari(t):
     al(f, 'Aşama türü').select_option('mulakat')
     f.locator('button[type=submit]').click()
     tost(p, 'Aşama eklendi')
-    ad = lambda k: [x['name'] for x in a.tanim if x['kind'] == k]  # noqa: E731
+    ad = lambda k: [x['name'] for x in a.alim_tanim if x['kind'] == k]  # noqa: E731
     assert ad('stage')[-2:] == ['Vaka çalışması', 'İşe başladı']
     p.get_by_role('button', name='Yukarı taşı: Vaka çalışması').click()
     p.wait_for_selector('tbody tr:nth-child(4):has-text("Vaka")')

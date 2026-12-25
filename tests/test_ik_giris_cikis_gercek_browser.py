@@ -163,6 +163,7 @@ def talepler(t):
     # Fazla mesai: eşleşme, iki onay, eşleşmeyen talep, geri çekme
     p.get_by_role('button', name='Fazla mesai talebi', exact=True).click()
     d = p.get_by_role('dialog')
+    assert 'Takvim ve Mesai Tanımları kaydı yok; standart şablon' in d.inner_text()
     assert 'Ren Kobayashi' in d.locator('select').first.locator('option:checked').inner_text() and 'Kayıt yok' in d.inner_text()
     al(d, 'Neden').fill('Bağış raporu teslimi')
     d.get_by_role('button', name='Talebi gönder').click()
@@ -192,6 +193,19 @@ def talepler(t):
     cek(p, '25-talepler')
 
 
+def tanim(t):
+    # Şablon ve vardiya Takvim ve Mesai Tanımları kaydından gelir; pasif vardiya sunulmaz
+    a = dolu()
+    m = a.tanim_ekle('worktime', dict(name='Altı gün çalışma', start='08:30', end='16:30', rest=60, tolerance=5, days=6, default=True))
+    a.tanim_ekle('shift', dict(name='Akşam', start='15:00', end='23:00', rest=60, worktimeId=m['id']))
+    a.tanim_ekle('shift', dict(name='Eski vardiya', start='07:00', end='15:00', rest=60, worktimeId=m['id']), False)
+    p = t.ac(a, YOL, once=SAAT)
+    assert 'mesai 08:30–16:30, geç kalma toleransı 5 dakika (Altı gün çalışma)' in p.inner_text('main') and p.locator('.kp').nth(1).inner_text().split('\n')[1] == '3'
+    p.get_by_role('button', name='Fazla mesai talebi', exact=True).click()
+    d = p.get_by_role('dialog')
+    assert al(d, 'Vardiya').locator('option').all_inner_texts() == ['Akşam (15:00–23:00)'] and 'Varsayılan şablon: Altı gün çalışma 08:30–16:30' in d.inner_text()
+
+
 def durumlar(t):
     a = GirisCikisApi()
     a.zorla = {'/admin/attendance': 503}
@@ -219,7 +233,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (liste, elle, talepler, durumlar):
+        for f in (liste, elle, talepler, tanim, durumlar):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

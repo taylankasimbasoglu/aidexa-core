@@ -49,6 +49,7 @@ class Kurallar(unittest.TestCase):
         self.assertEqual([e(gun('23:00', '08:00', True), a='23:00', b='07:00'), e(gun('19:00', '21:00'))], [60, 120])
         cmt, paz, pzt = date(2026, 12, 19), date(2026, 12, 20), date(2026, 12, 21)
         self.assertEqual([at.day_off(*x) for x in ((cmt, 5, False), (cmt, 6, False), (paz, 6, False), (pzt, 5, False), (pzt, 5, True))], [True, False, True, False, True])
+        self.assertTrue(at.day_off(date(2026, 12, 18), 4, False))
 
     def test_hr_own_record_and_request(self):
         st = mock.MagicMock(); db = st.tx.return_value.__enter__.return_value; A = at.Attendance(st)

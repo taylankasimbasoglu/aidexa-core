@@ -74,9 +74,10 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/izin-takvimi',
                       '/insan-kaynaklari/calisan-karnesi',
                       '/insan-kaynaklari/gorevler',
-                      '/insan-kaynaklari/sistem-ayarlari', '/insan-kaynaklari/ik-paneli', '/insan-kaynaklari/bildirimler',
-                      '/insan-kaynaklari/ise-alim', '/insan-kaynaklari/ise-baslatma', '/insan-kaynaklari/oryantasyon-takibi',
-                      '/insan-kaynaklari/giris-cikis'})
+                      '/insan-kaynaklari/ik-paneli', '/insan-kaynaklari/bildirimler', '/insan-kaynaklari/raporlar',
+                      '/insan-kaynaklari/sistem-ayarlari', '/insan-kaynaklari/vekalet', '/insan-kaynaklari/takvim-ve-mesai-tanimlari',
+                      '/insan-kaynaklari/benim-sayfam-yonetimi', '/insan-kaynaklari/ise-alim', '/insan-kaynaklari/ise-baslatma',
+                      '/insan-kaynaklari/oryantasyon-takibi', '/insan-kaynaklari/giris-cikis'})
 
 
 def admin_page_path(path):

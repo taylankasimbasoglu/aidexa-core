@@ -335,7 +335,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </section>
 
 <sc-if value="{{showOt}}" hint-placeholder-val="{{ false }}"><div class="ov2" onKeyDown="{{onKey}}"><div class="mdl2" role="dialog" aria-modal="true" aria-labelledby="otT">
-<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="otT" class="h2">Fazla mesai talebi</h2><div class="note" style="margin-top:2px">Mesai kuralı ve vardiya standart şablondan gelir; Takvim ve Mesai Tanımları bağlantısı: {{kayitsiz}}.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px"><div><h2 id="otT" class="h2">Fazla mesai talebi</h2><div class="note" style="margin-top:2px">Mesai kuralı ve vardiya Takvim ve Mesai Tanımları ekranındaki tanımlardan gelir.</div></div><button class="ib2" type="button" aria-label="Kapat" onClick="{{closeM}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <div class="fl" style="margin-bottom:10px"><span class="ch n"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Kim kullanır: personel (kendi talebi), Birim Yöneticisi</span><span class="ch i">Akış: Fazla mesai · birim amiri → İK</span></div>
 <sc-if value="{{oSum}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fbe4e4;color:#a12a2a;font-size:13px;display:flex;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><span>{{oSum}}</span></div></sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
@@ -403,13 +403,20 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 /* Kayıtlar sunucudadır (/admin/attendance). Bu ekran örnek kişi ve tarayıcı kaydı kullanmaz.
    Kart cihazı (PDKS) ve mobil bağlantı yoktur: gün kaydı elle girilir ya da onaylı düzeltmeyle oluşur. */
 const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ, R = () => G.veri().giriscikis;
-/* Takvim ve Mesai Tanımları ekranının varsayılan şablon ve vardiyaları. O ekran sunucuya bağlanınca oradan okunacak. */
-const MS = [{ id: 'M1', ad: 'Standart mesai (Pzt–Cum)', bas: '09:00', bit: '18:00', mola: 60, tol: 10, gun: 5 }, { id: 'M3', ad: 'Altı gün çalışma (Pzt–Cmt)', bas: '08:00', bit: '16:00', mola: 30, tol: 5, gun: 6 }];
-const VD = [{ id: 'V1', ad: 'Sabah', bas: '07:00', bit: '15:00', mola: 30, ms: 'M3' }, { id: 'V2', ad: 'Gündüz', bas: '09:00', bit: '18:00', mola: 60, ms: 'M1' }, { id: 'V3', ad: 'Akşam', bas: '15:00', bit: '23:00', mola: 30, ms: 'M3' }, { id: 'V4', ad: 'Gece (nöbet)', bas: '23:00', bit: '07:00', mola: 30, ms: 'M3' }];
-const MSD = MS[0];
-const msOf = (id) => { const v = VD.find((x) => x.id === id) || VD[1]; return { v, m: MS.find((x) => x.id === v.ms) }; };
+/* Şablon ve vardiya Takvim ve Mesai Tanımları kaydından gelir. Orada hiç kayıt yoksa prototipteki standart şablon kullanılır ve formda bu yazar. */
+const STD = { ms: [{ id: 'M1', ad: 'Standart mesai (Pzt–Cum)', bas: '09:00', bit: '18:00', mola: 60, tol: 10, gun: 5 }], vd: [{ id: 'V2', ad: 'Gündüz', bas: '09:00', bit: '18:00', mola: 60, ms: 'M1' }] };
+let _t = { v: null };
+const tn = () => {
+  const v = G.veri(); if (_t.v === v) return _t.d;
+  const al = (k) => G.tanimlar(k).filter((r) => r.active), ort = (r) => ({ id: r.id, ad: r.data.name, bas: r.data.start, bit: r.data.end, mola: r.data.rest });
+  let ms = al('worktime').map((r) => ({ ...ort(r), tol: r.data.tolerance, gun: r.data.days, vars: r.data.default })), vd = al('shift').map((r) => ({ ...ort(r), ms: r.data.worktimeId })).filter((x) => ms.some((m) => m.id === x.ms)), std = !ms.length;
+  if (std) ({ ms, vd } = STD);
+  const msd = ms.find((m) => m.vars) || ms[0]; if (!vd.length) vd = [{ ...msd, ms: msd.id }];
+  _t = { v, d: { ms, vd, msd, std, ilk: (vd.find((x) => x.ms === msd.id) || vd[0]).id } }; return _t.d;
+};
+const msOf = (id) => { const t = tn(), v = t.vd.find((x) => x.id === id) || t.vd.find((x) => x.id === t.ilk); return { v, m: t.ms.find((x) => x.id === v.ms) }; };
 const ruleTxt = (id) => { const o = msOf(id); return o.m.ad + ' · ' + o.m.bas + '–' + o.m.bit + ' · mola ' + o.m.mola + ' dk · tolerans ' + o.m.tol + ' dk · vardiya ' + o.v.ad + ' ' + o.v.bas + '–' + o.v.bit; };
-const DEFTXT = 'Varsayılan şablon: ' + MSD.ad + ' ' + MSD.bas + '–' + MSD.bit;
+const defTxt = () => (tn().std ? 'Takvim ve Mesai Tanımları kaydı yok; standart şablon: ' : 'Varsayılan şablon: ') + tn().msd.ad + ' ' + tn().msd.bas + '–' + tn().msd.bit;
 const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 const iki = (n) => String(n).padStart(2, '0');
 const mm = (t) => { const p = t.split(':'); return +p[0] * 60 + +p[1]; }, hh = (m) => iki(Math.floor(m / 60)) + ':' + iki(m % 60);
@@ -436,7 +443,7 @@ const kart = (sub, ad) => { const k = org().K[sub]; const n = k ? k.ad : ad; ret
 const gunKaydi = (sub, iso, D) => (D || R()).days.find((d) => d.subject === sub && d.day === iso) || null;
 const izin = (sub, iso, D) => { const z = (D || R()).leaves.find((l) => l.subject === sub && l.starts <= iso && l.ends >= iso); return z ? (z.kind === 'sick' ? 'Raporlu' : 'İzinde') : ''; };
 const tatil = (iso, D) => (D || R()).holidays.indexOf(iso) >= 0;
-const tatilMi = (iso, gun) => tatil(iso) || hg(iso) === 6 || (hg(iso) === 5 && gun < 6);
+const tatilMi = (iso, gun) => tatil(iso) || hg(iso) >= gun;
 /* Kayıttaki fazla süre: sunucudaki attendance.extra ile aynı hesap; kararı sunucu verir. */
 const fazla = (r, vdId, iso) => { if (!r || !r.in || !r.out) return null; const { v, m } = msOf(vdId), i = mm(r.in); let o = mm(r.out); if (o <= i) o += 1440; if (tatilMi(iso, m.gun)) return o - i; const e = mm(v.bit) + (mm(v.bit) <= mm(v.bas) ? 1440 : 0); return Math.max(0, o - Math.max(e, i)); };
 const saatler = (r) => 'Kayıt: ' + yok(r && r.in) + '–' + yok(r && r.out);
@@ -462,8 +469,8 @@ class Component extends DCLogic {
   /* Çıkış uyarısı bugünden önce kaydı olan son güne bakar (pazartesi günü cuma ya da cumartesi). */
   eksik() { const D = R(), g = D.days.filter((d) => d.day < D.today).reduce((a, d) => (d.day > a ? d.day : a), ''); return { gun: g, sub: g ? D.days.filter((d) => d.day === g && d.in && !d.out && org().K[d.subject] && D.people.indexOf(d.subject) >= 0 && !izin(d.subject, g)).map((d) => d.subject) : [] }; }
   bosF() { const e = this.eksik(); return { id: G.kimlik(), who: e.sub[0] || '', tarih: e.gun || ekle(R().today, -1), tur: 'missing_out', saat: '', neden: '' }; }
-  bosOt() { const ben = G.veri().baglam.subject; return { id: G.kimlik(), who: R().people.indexOf(ben) >= 0 ? ben : '', tarih: ekle(R().today, -1), vd: 'V2', saat: '2', dk: '0', neden: '' }; }
-  bosEl() { return { id: G.kimlik(), who: '', tarih: R().today, vd: 'V2', giris: '', cikis: '', neden: '', ow: false }; }
+  bosOt() { const ben = G.veri().baglam.subject; return { id: G.kimlik(), who: R().people.indexOf(ben) >= 0 ? ben : '', tarih: ekle(R().today, -1), vd: tn().ilk, saat: '2', dk: '0', neden: '' }; }
+  bosEl() { return { id: G.kimlik(), who: '', tarih: R().today, vd: tn().ilk, giris: '', cikis: '', neden: '', ow: false }; }
   yaz(yontem, yol, govde, olunca, hata) {
     if (this._is) return; this._is = true;
     G.yaz(yontem, '/admin/attendance/' + yol, govde).then((r) => { this._is = false; this.setState({ hf: {}, hata: '', ...olunca() }); if (this.state.wk > 1) this.hafta(this.state.wp, this.state.wk); if (r._eski) this.setState({ notice: 'Kaydedildi; liste yenilenemedi. Sayfayı yenileyin.' }); },
@@ -476,7 +483,7 @@ class Component extends DCLogic {
     G.oku('/admin/attendance/' + encodeURIComponent(wp) + '/week/' + bas).then((d) => this.setState({ hf: { ...this.state.hf, [k]: d } }), (e) => this.setState({ notice: 'Hafta alınamadı. ' + e.message }));
   }
   renderVals() {
-    const s = this.state, D = R(), TODAY = D.today, O = org(), now = NOW(), ben = G.veri().baglam.subject, tol = mm(MSD.bas) + MSD.tol, isGunu = !tatilMi(TODAY, MSD.gun);
+    const s = this.state, MSD = tn().msd, D = R(), TODAY = D.today, O = org(), now = NOW(), ben = G.veri().baglam.subject, tol = mm(MSD.bas) + MSD.tol, isGunu = !tatilMi(TODAY, MSD.gun);
     const ek = this.eksik(), dunAd = ek.gun === ekle(TODAY, -1) ? 'Dün' : ek.gun ? gunAy(ek.gun) : 'Dün';
     const stat = (r, z) => { if (z) return { d: z, c: 'i' }; if (!r) return isGunu ? { d: 'Kayıt yok', c: 'n' } : { d: tatil(TODAY) ? 'Resmî tatil' : 'Hafta sonu', c: 'n' }; if (isGunu && r.in && mm(r.in) > tol) return { d: 'Geç kaldı +' + (mm(r.in) - mm(MSD.bas)) + ' dk', c: 'a', gec: true }; if (r.out) return isGunu && r.out < MSD.bit && !r.night ? { d: 'Erken çıktı', c: 'n' } : { d: 'Çıktı', c: 'g' }; return { d: 'Zamanında', c: 'g' }; };
     const all = O.L.map((k) => { const z = izin(k.v, TODAY), r = z ? null : gunKaydi(k.v, TODAY); return { k, z, r, st: stat(r, z) }; });
@@ -491,10 +498,10 @@ class Component extends DCLogic {
       const iso = ekle(bas, k), ad = g + ' ' + gunAy(iso) + (iso === TODAY ? ' (bugün)' : ''), bos = (durum, cls, bg) => ({ gun: ad, giris: '—', cikis: '—', sure: '—', durum, cls: cls || 'n', bg: bg || 'transparent', m: 0 });
       if (!HD) return bos('Yükleniyor'); const r = gunKaydi(s.wp, iso, HD);
       if (izin(s.wp, iso, HD)) return bos('İzinli', 'i', '#f2f8fe');
-      if (!r) return tatil(iso, HD) ? bos('Resmî tatil', 'n', '#f7f8fa') : k >= 5 ? bos('Hafta sonu', 'n', '#f7f8fa') : iso > TODAY ? bos('Planlı') : wk && wk.giris && iso < wk.giris ? bos('İşe başlamadı') : bos('Kayıt yok');
+      if (!r) return tatil(iso, HD) ? bos('Resmî tatil', 'n', '#f7f8fa') : k >= MSD.gun ? bos('Hafta sonu', 'n', '#f7f8fa') : iso > TODAY ? bos('Planlı') : wk && wk.giris && iso < wk.giris ? bos('İşe başlamadı') : bos('Kayıt yok');
       if (!r.out) return { ...bos(iso === TODAY ? 'İçeride' : 'Çıkış eksik', iso === TODAY ? 'g' : 'r', iso === TODAY ? '#f5faf7' : '#fdf6f6'), giris: r.in, cikis: iso === TODAY ? 'devam ediyor' : '—' };
       if (!r.in) return { ...bos('Giriş eksik', 'r', '#fdf6f6'), cikis: r.out };
-      let n = mm(r.out) - mm(r.in); if (n <= 0) n += 1440; if (n > 300) n -= MSD.mola; const fz = n > 480 || k >= 5 || tatil(iso, HD);
+      let n = mm(r.out) - mm(r.in); if (n <= 0) n += 1440; if (n > 300) n -= MSD.mola; const fz = n > 480 || k >= MSD.gun || tatil(iso, HD);
       return { gun: ad, giris: r.in, cikis: r.out, sure: hm(n), durum: (fz ? 'Fazla mesai' : 'Normal') + (r.source === 'correction' ? ' · düzeltildi' : ''), cls: fz ? 'i' : 'g', bg: iso === TODAY ? '#f5faf7' : 'transparent', m: n };
     });
     const tot = week.reduce((a, d) => a + d.m, 0), over = Math.max(0, tot - 2700), son = ekle(bas, 6);
@@ -546,7 +553,7 @@ class Component extends DCLogic {
       setWp: (e) => this.hafta(e.target.value, s.wk), wp: kart(s.wp, ''), weekLabel: wl, prevWeek: () => this.hafta(s.wp, s.wk + 1), nextWeek: () => { if (s.wk > 0) this.hafta(s.wp, s.wk - 1); }, week, wtotal: hm(tot), wover: over ? hm(over) : 'Yok', wpct: Math.min(100, Math.round(tot / 27)),
       openOt: () => this.setState({ m: 'ot', oTry: false, hata: '', ofm: this.bosOt() }), openEl: () => this.setState({ m: 'el', eTry: false, hata: '', efm: this.bosEl() }), closeM: kapat, onKey: (e) => { if (e.key === 'Escape') kapat(); },
       showOt: s.m === 'ot', showEl: s.m === 'el', showCf: s.m === 'cf', cf, ofm: fo, oe, oSum: s.hata || (bozuk(oe) ? UYARI : ''), pk,
-      vdOpts: VD.map((v) => ({ id: v.id, t: v.ad + ' (' + v.bas + '–' + v.bit + ')', osel: v.id === fo.vd, esel: v.id === fe.vd })), saatOpts: ['0', '1', '2', '3', '4', '5', '6', '7', '8'].map((v) => ({ v, osel: v === fo.saat })), dkOpts: ['0', '15', '30', '45'].map((v) => ({ v, osel: v === fo.dk })), otRule: ruleTxt(fo.vd), otDef: DEFTXT, elRule: ruleTxt(fe.vd),
+      vdOpts: tn().vd.map((v) => ({ id: v.id, t: v.ad + ' (' + v.bas + '–' + v.bit + ')', osel: v.id === fo.vd, esel: v.id === fe.vd })), saatOpts: ['0', '1', '2', '3', '4', '5', '6', '7', '8'].map((v) => ({ v, osel: v === fo.saat })), dkOpts: ['0', '15', '30', '45'].map((v) => ({ v, osel: v === fo.dk })), otRule: ruleTxt(fo.vd), otDef: defTxt(), elRule: ruleTxt(fe.vd),
       oWho: (e) => oU({ who: e.target.value }), oTarih: (e) => oU({ tarih: e.target.value }), oVd: (e) => oU({ vd: e.target.value }), oSaat: (e) => oU({ saat: e.target.value }), oDk: (e) => oU({ dk: e.target.value }), oNeden: (e) => oU({ neden: e.target.value }),
       flowTitle: 'Fazla mesai · birim amiri → İK', flow2: [['Talep açıldı', 'Personel ya da birim yöneticisi talebi açar'], ['Birim amiri onayı', 'Fazla mesainin gerçekten yapıldığını onaylar'], ['İK onayı', 'Kayıt eşleşmesi ve yasal süreleri denetler'], ['Puantaja işlenir', KAYITSIZ]].map((x, i) => ({ n: i + 1, t: x[0], d: x[1] })),
       saveOt: () => { if (bozuk(valOt())) { this.setState({ oTry: true, hata: '' }); return; } const o = msOf(fo.vd);

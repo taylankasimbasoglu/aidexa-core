@@ -40,12 +40,12 @@ def tanimlar():
 class IseApi(pf.PersonelApi):
     def __init__(self, kisiler=KISILER, kendi='kisi-1'):
         super().__init__(kisiler, kendi)
-        self.tanim, self.pozisyon, self.adaylar, self.kayit = tanimlar(), [], [], []
+        self.alim_tanim, self.pozisyon, self.adaylar, self.kayit = tanimlar(), [], [], []
         self.planlar, self.silinen, self.gorevli = {}, [], []  # gorevli: açılan görevler (adım, kişi, oturum mu, durum)
 
     # ---- hazır veri
     def t(self, kind, ad):
-        return next(x for x in self.tanim if x['kind'] == kind and x['name'] == ad)
+        return next(x for x in self.alim_tanim if x['kind'] == kind and x['name'] == ad)
 
     def poz(self, birim, unvan, status='open', sahip='kisi-0', gun=10, **ek):
         n = len(self.pozisyon) + 1
@@ -81,7 +81,7 @@ class IseApi(pf.PersonelApi):
         if yol == '/admin/recruitment':
             P = [dict(p, owner_name=self.ad(p['owner']), owner_title=', '.join(self.kisi(p['owner'])['unvan']) if p['owner'] else '') for p in self.pozisyon]
             A, Q = {a['id']: a['full_name'] for a in self.adaylar}, {p['id']: p['no'] + ' · ' + p['title'] for p in self.pozisyon}
-            return {'today': today(), 'definitions': self.tanim, 'positions': P, 'candidates': self.adaylar,
+            return {'today': today(), 'definitions': self.alim_tanim, 'positions': P, 'candidates': self.adaylar,
                     'log': [dict(action=a, detail=d, at=AN, by=self.ad(self.kendi), candidate=A.get(o), position=Q.get(o)) for a, o, d in reversed(self.kayit)][:40]}
         if yol == '/admin/onboarding':
             return {'today': today(), 'removed': self.silinen, 'items': [dict(p['kayit'], notices=list(reversed(p['bildirim']))) for p in self.planlar.values()]}
@@ -98,7 +98,7 @@ class IseApi(pf.PersonelApi):
 
     def ise_yaz(self, yontem, tur, ident, d):
         R = rc.Recruitment(gf.DogrulayanStore())
-        L = {'definitions': self.tanim, 'positions': self.pozisyon, 'candidates': self.adaylar}[tur]
+        L = {'definitions': self.alim_tanim, 'positions': self.pozisyon, 'candidates': self.adaylar}[tur]
         tek = {'definitions': 'definition', 'positions': 'position', 'candidates': 'candidate'}[tur]
         gf.dogrula(getattr(R, {'PUT': 'put_', 'PATCH': 'act_', 'DELETE': 'delete_'}[yontem] + tek), self.kendi, ident, d)
         o = next((x for x in L if x['id'] == ident), None)
@@ -154,14 +154,14 @@ class IseApi(pf.PersonelApi):
                 o = self.ada(v['full_name'], self.pozisyon[0], id=ident, version=0)
             o.update(v)
         else:
-            S = [x['id'] for x in self.tanim if x['kind'] == 'stage']
+            S = [x['id'] for x in self.alim_tanim if x['kind'] == 'stage']
             i = S.index(o['stage_id'])
             if islem in ('next', 'back'):
                 o['stage_id'] = S[i + (1 if islem == 'next' else -1)]
-                ayrinti = next(x['name'] for x in self.tanim if x['id'] == o['stage_id'])
+                ayrinti = next(x['name'] for x in self.alim_tanim if x['id'] == o['stage_id'])
             elif islem == 'reject':
                 o.update(reject_reason=d['reasonId'], reject_note=d['note'])
-                ayrinti = next(x['name'] for x in self.tanim if x['id'] == d['reasonId'])
+                ayrinti = next(x['name'] for x in self.alim_tanim if x['id'] == d['reasonId'])
             elif islem == 'restore':
                 o.update(reject_reason=None, reject_note='')
             elif islem == 'score':
@@ -172,7 +172,7 @@ class IseApi(pf.PersonelApi):
             elif islem == 'note':
                 o['notes'].append(dict(id=d['noteId'], text=d['text'], by=self.ad(self.kendi), at=AN))
             else:
-                T = [d['taskId']] if islem == 'task' else [x['id'] for x in self.tanim if x['mentor']]
+                T = [d['taskId']] if islem == 'task' else [x['id'] for x in self.alim_tanim if x['mentor']]
                 var = d['done'] if islem == 'task' else d['mentor'] is not None
                 o['done'] = [x for x in o['done'] if x not in T] + (T if var else [])
                 if islem == 'mentor':

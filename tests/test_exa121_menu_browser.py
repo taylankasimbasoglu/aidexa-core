@@ -34,6 +34,8 @@ def main():
         p.click('#nav a[data-newtab-mod="insan-kaynaklari"]')
         assert p.evaluate('window.__opens') == [['/insan-kaynaklari', 'aidexa-mod-insan-kaynaklari']]
         assert p.url == fx.BASE + '/panel' and p.locator('#moduleFlyout').is_hidden()
+        # 204: istek gorulur, sayfa degismez; yarim kalan gecis sonraki acilisi kesmez.
+        p.route(fx.BASE + '/insan-kaynaklari', lambda r: r.fulfill(status=204, body=''))
         with p.expect_request(lambda r: r.is_navigation_request() and r.frame == p.main_frame and r.url == fx.BASE + '/insan-kaynaklari'):
             p.click('#nav [data-hr]')
         p.goto(fx.BASE + '/panel'); p.wait_for_selector('#navBottom [data-action="settings"]')

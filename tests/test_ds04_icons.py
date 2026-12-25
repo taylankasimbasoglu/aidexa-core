@@ -94,8 +94,8 @@ class GeneratedOutputs(unittest.TestCase):
         sym_ids = {s.get('id') for s in symbols}
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
-        self.assertEqual(d['counts'], {'ui': 52, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
-        self.assertEqual(len(symbols), 52 + 42)
+        self.assertEqual(d['counts'], {'ui': 53, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
+        self.assertEqual(len(symbols), 53 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
         sprite = (ROOT / OUT['sprite']).read_text(encoding='utf-8')
@@ -118,7 +118,7 @@ class V10Unchanged(unittest.TestCase):
         # EXA-61 kararı (19.12.2026): 3 yeni simge (save, org-chevron, org-toggle).
         # EXA-70 kararı (20.12.2026): katalogdaki eksik 16 anahtar için 6 yeni çizgi simge; diğerleri takma ad.
         # Temel 43 anahtarın çizimi birebir aynı kalmalı.
-        self.assertEqual(set(paths) - set(old_p), {'save', 'org-chevron', 'org-toggle', 'chat', 'helmet', 'id', 'measure', 'pig', 'scale'})
+        self.assertEqual(set(paths) - set(old_p), {'save', 'org-chevron', 'org-toggle', 'chat', 'helmet', 'id', 'measure', 'pig', 'scale', 'new-tab'})
         self.assertEqual(set(old_p) - set(paths), set())
         for k in old_p:
             self.assertEqual(paths[k], old_p[k], k)

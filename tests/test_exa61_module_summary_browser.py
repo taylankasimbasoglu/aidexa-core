@@ -42,18 +42,17 @@ def run():
             tiles = page.locator('.appsgrid .apptile').count()
             record('ozet-uygulama-karti', 'PASS' if tiles == len(g0['apps']) else 'FAIL', f'tile={tiles}')
 
-            # 2) Ana sayfada ad tiklamasi modul sayfasini yeni sekmede acar; ok alt menuyu acar.
+            # 2) Ana sayfada modul adina basinca sayfa degismez, alt menu yerinde acilir (A-18, 25.12.2026); ozet sayfasi
+            #    yeni sekme simgesiyle acilir (adresi modul ozet adresidir).
             page.goto(fx.BASE + '/panel')
             page.wait_for_selector('.groupbutton[data-group]')
-            with page.context.expect_page() as pi:
-                page.click(f'.groupbutton[data-group="{g0["id"]}"] .navtext')
-            popup = pi.value
-            try:
-                popup.wait_for_url('**' + gpath, timeout=3000)
-                ok = True
-            except Exception:
-                ok = popup.url.endswith(gpath)
-            record('ad-tiklama-sayfa', 'PASS' if ok else 'FAIL', popup.url)
+            here, pages_before = page.url, len(page.context.pages)
+            page.click(f'.groupbutton[data-group="{g0["id"]}"] .navtext')
+            page.wait_for_selector('#nav .navsub .fly-app')
+            ok = page.url == here and len(page.context.pages) == pages_before
+            ok = ok and page.get_attribute(f'#nav a[data-newtab-mod="{g0["id"]}"]', 'href') == gpath
+            record('ad-tiklama-alt-menu', 'PASS' if ok else 'FAIL', page.url)
+            page.click(f'.groupbutton[data-group="{g0["id"]}"] .navtext')
             page.click(f'.groupbutton[data-group="{g0["id"]}"] .chev')
             page.wait_for_selector('#nav .navsub .fly-app')  # KAR-031: genis menude alt menu asagi acilir
             record('ok-alt-menu', 'PASS', 'alt menu asagi acildi')

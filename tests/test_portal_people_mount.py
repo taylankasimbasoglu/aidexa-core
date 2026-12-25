@@ -29,9 +29,10 @@ B = 'https://www.aidexacore.org.tr'
 with c.session_transaction(base_url=B) as s:
     s['sub'] = 'u1'; s['access_token'] = 't'; s['csrf'] = 'c' * 32
 r = c.get('/giris',base_url=B)
+root = c.get('/',base_url=B)
 people = c.get('/benim-sayfam',base_url=B)
 old = c.get('/panel/people-v1/me/home-ui',base_url=B)
-print(json.dumps({'mounted': bool(app.extensions.get('aidexa_people_v1')), 'landing': r.headers.get('Location'), 'people_status': people.status_code, 'old': [old.status_code, old.headers.get('Location')]}))
+print(json.dumps({'mounted': bool(app.extensions.get('aidexa_people_v1')), 'landing': r.headers.get('Location'), 'root': root.headers.get('Location'), 'people_status': people.status_code, 'old': [old.status_code, old.headers.get('Location')]}))
 '''
 
 
@@ -56,11 +57,12 @@ class WsgiMountTests(unittest.TestCase):
         r, _ = probe({'AIDEXA_PEOPLE_DSN': ''})
         self.assertFalse(r['mounted']); self.assertEqual(r['landing'], '/panel')
 
-    def test_mounted_with_dsn_and_landing_switches(self):
+    def test_mounted_with_dsn_lands_on_panel(self):  # A-14 (25.12.2026): giris sonrasi /panel
         dsn = 'postgresql://runtime:SECRETPW@127.0.0.1:1/none'
         r, out = probe({'AIDEXA_PEOPLE_DSN': dsn, 'AIDEXA_ADMIN_ACR': 'aidexa-mfa'})
         self.assertTrue(r['mounted'])
-        self.assertEqual(r['landing'], '/benim-sayfam')
+        self.assertEqual(r['landing'], '/panel')
+        self.assertEqual(r['root'], '/panel')  # aidexacore.org.tr acilinca dogrudan /panel
         self.assertEqual(r['old'], [301, '/benim-sayfam'])
         self.assertNotIn('SECRETPW', out.stdout + out.stderr)
 

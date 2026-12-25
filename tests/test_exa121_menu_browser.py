@@ -19,7 +19,7 @@ def open_page(b, admin, hr):
     p.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
     p.route('**/*', fx.make_handler(ctx, []))
     p.goto(fx.BASE + '/panel')
-    p.wait_for_selector('#navBottom .navbutton')
+    p.wait_for_selector('#navBottom [data-action="settings"]')
     return p, errors
 
 
@@ -29,9 +29,16 @@ def main():
         p, errors = open_page(b, True, True)
         assert p.locator('#nav [data-hr]').count() == 1 and p.locator('#nav [data-group="personel"]').count() == 0
         assert texts(p, '#navBottom > *') == ['YÖNETİM', 'Bilgi ve Haber Tanımları', 'Kullanıcılar ve Roller', 'Ayarlar']
-        p.click('#nav [data-hr]')
+        # A-18 (25.12.2026): yalniz "Yeni sekmede ac" simgesi modulu kendi sekmesinde acar; ada tiklamak ayni sekmede acar.
+        assert p.get_attribute('#nav a[data-newtab-mod="insan-kaynaklari"]', 'href') == '/insan-kaynaklari'
+        p.click('#nav a[data-newtab-mod="insan-kaynaklari"]')
         assert p.evaluate('window.__opens') == [['/insan-kaynaklari', 'aidexa-mod-insan-kaynaklari']]
         assert p.url == fx.BASE + '/panel' and p.locator('#moduleFlyout').is_hidden()
+        with p.expect_request(lambda r: r.is_navigation_request() and r.frame == p.main_frame and r.url == fx.BASE + '/insan-kaynaklari'):
+            p.click('#nav [data-hr]')
+        p.goto(fx.BASE + '/panel'); p.wait_for_selector('#navBottom [data-action="settings"]')
+        assert p.evaluate('window.__opens') == []
+        p.click('#navBottom [data-admin-toggle]')  # A-20 ek: YONETIM ilk acilista kapali; ac
         for collapsed in (False, True):  # geniş ve daraltılmış menüde sağa açılır
             if collapsed:
                 p.click('#toggle')
@@ -42,9 +49,16 @@ def main():
             assert texts(p, '#moduleFlyout .fly-app') == EKRANLAR, texts(p, '#moduleFlyout .fly-app')
             p.keyboard.press('Escape')
             assert p.locator('#moduleFlyout').is_hidden()
+            if collapsed:  # A-16 ek (25.12.2026): daraltilmis menude uzerine gelmek de alt menuyu acar
+                p.mouse.move(900, 600); p.hover('#navBottom [data-group="personel"]')
+                assert p.locator('#moduleFlyout').is_visible() and texts(p, '#moduleFlyout .fly-app') == EKRANLAR
+                p.mouse.move(900, 600); p.wait_for_timeout(250)
+                assert p.locator('#moduleFlyout').is_hidden()
+                p.click('#toggle')
         p.click('#navBottom [data-group="personel"]')
-        p.locator('#moduleFlyout .fly-app').nth(2).click()
-        assert p.evaluate('window.__opens')[-1][0] == '/organizasyon-yonetimi'
+        with p.expect_request(lambda r: r.is_navigation_request() and r.frame == p.main_frame and r.url == fx.BASE + '/organizasyon-yonetimi'):
+            p.locator('#moduleFlyout .fly-app').nth(2).click()
+        assert p.evaluate('window.__opens') == []  # A-18: ayni sekmede
         assert not errors, errors
         # İK yöneticisi rolü: modülü görür, yönetici ekranlarını görmez.
         p, errors = open_page(b, False, True)

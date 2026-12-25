@@ -1,9 +1,9 @@
 {
- "version": "ds04-09ed60edf35d",
+ "version": "ds04-4d046339a0b1",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 52,
+  "ui": 53,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -256,6 +256,14 @@
    "symbol": "aidx-ui-menuUnfold",
    "source": "shared/design-system/icons/src/ui/menuUnfold.svg",
    "sha256": "2e81c5cfdcbe66664cbb32d38583de09ffe7f99e071695a1b41586b1a01ebf15"
+  },
+  {
+   "id": "ui/new-tab",
+   "set": "ui",
+   "key": "new-tab",
+   "symbol": "aidx-ui-new-tab",
+   "source": "shared/design-system/icons/src/ui/new-tab.svg",
+   "sha256": "f2bf0067e3c6f454b856b084dfa6cc18faad20b9dded863812abac9da21d0407"
   },
   {
    "id": "ui/org-chevron",

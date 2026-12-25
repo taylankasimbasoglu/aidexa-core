@@ -17,9 +17,10 @@ class ModuleSummaryStatic(unittest.TestCase):
         m = re.search(r"\$\('nav'\)\.addEventListener\('click'.*?\n", JS)
         self.assertIsNotNone(m, 'nav click handler yok')
         line = m.group(0)
-        self.assertIn("closest('.chev')", line)
         self.assertIn('toggleFlyout(id,b)', line)
-        self.assertIn('openModule(groupUrl(g),id)', line)
+        # A-18 (25.12.2026): modul adi da alt menuyu acar; sayfa degismez, yeni sekme acilmaz.
+        self.assertIn('toggleAccordion(id)', line)
+        self.assertNotIn('openModule(', line); self.assertNotIn('go(', line)
 
     def test_summary_page_has_indicators_and_apps(self):
         block = JS[JS.index('function renderGroup()'):JS.index('function renderMissing()')]

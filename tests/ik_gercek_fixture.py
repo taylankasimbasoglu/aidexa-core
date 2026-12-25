@@ -7,11 +7,15 @@ Gerçek HTTP/Keycloak/Postgres/canlı DSN yoktur.
 import json
 import re
 from contextlib import contextmanager
+from datetime import date, timedelta
 from uuid import NAMESPACE_URL, uuid5
 
 import insan_kaynaklari_fixture as fx
 
+from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
+from aidexa_people.domain import Conflict, today
+from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -19,6 +23,11 @@ CSRF = 'csrf-test-token-0123456789abcdef'
 TURLER = [('KURUL', 'Kurul', 'Başkan', 10), ('GENEL_MUDURLUK', 'Genel Müdürlük', 'Genel Müdür', 30), ('KOORDINATORLUK', 'Koordinatörlük', 'Koordinatör', 40),
           ('DIREKTORLUK', 'Direktörlük', 'Direktör', 50), ('MUDURLUK', 'Müdürlük', 'Müdür', 60), ('MERKEZ', 'Merkez', 'Merkez Müdürü', 70),
           ('BIRIM', 'Birim', 'Birim Sorumlusu', 80), ('TEMSILCILIK', 'Temsilcilik', 'Temsilci', 90), ('SUBE', 'Şube', 'Şube Başkanı', 100)]
+# aidexa_people.leave_type satırlarının sentetik karşılığı: kod, ad, ücretli, bakiyeden düşer, sabit gün, geriye gün, yıllık gün, dayanak, açıklama
+IZIN_TURLERI = [('annual', 'Yıllık izin', True, True, None, 0, None, '4857 sayılı Kanun md. 53', 'Bakiyeden düşer.'),
+                ('marriage', 'Evlilik izni', True, False, 3, 0, None, '4857 sayılı Kanun ek md. 2', 'Üç gün.'),
+                ('unpaid', 'Ücretsiz izin', False, False, None, 0, None, None, 'Kurum onayıyla.'),
+                ('sick', 'Rapor izni', True, False, None, 30, None, None, 'Rapor tarihleri girilir.')]
 SEHIRLER = ['Ankara', 'Antalya', 'Erzurum', 'Gaziantep', 'İstanbul', 'İzmir', 'Kastamonu', 'Kocaeli']
 
 
@@ -54,6 +63,7 @@ class Api:
 
     def __init__(self, kisiler=(), bos=False):
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
+        self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
         self.gruplar = [dict(id=kimlik('grup', g), name=g, sort_order=i * 10, active=True) for i, g in enumerate(('Üst Yönetim', 'Yönetici', 'Uzman Kadrosu', 'Destek ve Operasyon'))]
@@ -95,7 +105,33 @@ class Api:
             self.unvanlar.append(t)
         return t
 
+    def talep(self, kisi, kind, bas, gun, amir='none', st='pending', charged=None, **ek):
+        """Sentetik izin talebi. bas: bugüne göre gün farkı (ya da date)."""
+        a = bas if isinstance(bas, date) else today() + timedelta(days=bas)
+        i, p = len(self.talepler), next(x for x in self.kisiler if x['subject'] == kisi)
+        r = dict(id=kimlik('talep', str(i)), subject=kisi, starts=a, ends=a + timedelta(days=gun - 1), requested=gun, charged=charged, status=st, kind=kind,
+                 kind_name=next(t[1] for t in IZIN_TURLERI if t[0] == kind), return_date=a + timedelta(days=gun), deputy=None, manager=self.amir(p) if amir != 'none' else None,
+                 manager_status=amir, manager_at=None if amir in ('none', 'pending') else '2026-12-01T09:00:00+03:00', manager_note=None, version=1,
+                 created_at='2026-12-01T08:%02d:00+03:00' % i, updated_at='2026-12-01T10:%02d:00+03:00' % i)
+        r.update(ek)
+        self.talepler.append(r)
+        return r
+
     def oku(self, yol):
+        if yol == '/admin/leave-requests':
+            ad = {p['subject']: p for p in self.kisiler}
+            return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
+                                   manager_last=r['manager'] and ad[r['manager']]['last_name']) for r in sorted(self.talepler, key=lambda r: r['status'] != 'pending')]}
+        if yol == '/admin/leave-overview':
+            now, people = today(), []
+            for p in self.kisiler:
+                if p['active']:
+                    b, t = self.bakiye.get(p['subject'], {}), [r for r in self.talepler if r['subject'] == p['subject'] and r['kind'] == 'annual']
+                    people.append(dict(subject=p['subject'], version=p['version'], **{k: b.get(k) for k in ('carry', 'earned', 'used', 'pending', 'as_of', 'reference')},
+                                       reserved=sum(r['charged'] for r in t if r['status'] == 'approved'), requested=sum(r['requested'] for r in t if r['status'] == 'pending')))
+            k = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
+            return {'today': now, 'types': [dict(zip(k, t)) for t in IZIN_TURLERI], 'notice': '', 'people': people, 'total': len(self.talepler) if self.talep_toplam is None else self.talep_toplam,
+                    'holidays': [{x: h[x] for x in ('title', 'starts', 'ends', 'half_day')} for y in (now.year - 1, now.year, now.year + 1) for h in fixed(y)]}
         tur = {t['code']: t for t in self.turler}
         if yol == '/admin/context':
             return {'subject': 'kisi-0', 'csrf': CSRF}
@@ -140,6 +176,32 @@ class Api:
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
+        if bol[2] == 'leave-requests':
+            dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
+            o = next(r for r in self.talepler if r['id'] == bol[4] and r['subject'] == ident)
+            _, islem, n = decision_values(d)
+            if surum(o):
+                return surum(o)
+            if islem == 'approve' and o['manager_status'] == 'pending':
+                return 409, {'error': 'Amir onayı bekleniyor; İK onayı amir onayından sonra açılır'}
+            try:
+                yeni = transition(o['status'], islem)
+            except Conflict as e:
+                return 409, {'error': str(e)}
+            if islem == 'complete' and o['kind'] == 'annual':
+                self.bakiye[ident]['used'] += o['charged']
+            o.update(status=yeni, version=o['version'] + 1, updated_at='2026-12-02T10:00:00+03:00')
+            if n is not None:
+                o['charged'] = float(n)
+            return 200, {'id': o['id'], 'status': yeni, 'version': o['version']}
+        if bol[2] == 'leave':
+            dogrula(st.put_leave, 'yonetici', ident, d)
+            o = next(p for p in self.kisiler if p['subject'] == ident)
+            if surum(o):
+                return surum(o)
+            self.bakiye[ident] = dict({k: float(d[k]) for k in ('carry', 'earned', 'used', 'pending')}, as_of=d['asOf'], reference=d['reference'])
+            o['version'] += 1
+            return 200, {'version': o['version']}
         if bol[2] == 'units':
             dogrula(st.put_unit, 'yonetici', ident, d)
             o = self.bid(ident)

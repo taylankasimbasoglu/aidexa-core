@@ -25,6 +25,7 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/people/<sub>/vehicle'), ('PUT', '/admin/hr/people/<sub>/vehicle'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
+    ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler
     ('GET', '/admin/leave/<sub>'), ('PUT', '/admin/leave/<sub>'),
     ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
     ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),

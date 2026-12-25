@@ -1,0 +1,261 @@
+"""EXA-121: İK yöneticisi (access-human-resources) yalnız İK veri uçlarına erişir; kalan her yönetim ucu portal-admin'indir.
+
+Bütün adres tablosu gezilir. Yeni bir yönetim ucu eklendiğinde bu test, uç IK veya YALNIZ_PORTAL listesine
+bilinçli olarak yazılana kadar kalır. Listeler koddan türetilmez.
+"""
+import importlib.util, os, re, sys, time, unittest
+from pathlib import Path
+from unittest import mock
+from uuid import uuid4
+
+MISSING = [m for m in ('flask', 'psycopg') if importlib.util.find_spec(m) is None]
+ORIGIN = 'https://portal.example.test'; ACR = 'aidexa-mfa'; SUB = '0b6f4c2e-1111-4a3b-9c2d-123456789abc'
+P = '/panel/people-v1'; H = {'Origin': ORIGIN, 'X-CSRF-Token': 'c' * 32}; ID = str(uuid4())
+ERISIM, YONETICI, ROL = 'portal-access', 'portal-admin', 'access-human-resources'
+
+IK = set('''
+GET /admin/context
+GET /admin/people
+PUT /admin/people/<sub>
+GET /admin/people/<sub>/family
+PUT /admin/people/<sub>/family/<ident>
+GET /admin/directory-users
+GET /admin/registry-no/suggest
+GET /admin/units
+GET /admin/unit-types
+GET /admin/titles
+GET /admin/hr/people
+GET /admin/hr/summary
+GET /admin/hr/people/<sub>
+PUT /admin/hr/people/<sub>/detail
+GET /admin/hr/people/<sub>/photo
+PUT /admin/hr/people/<sub>/photo
+PUT /admin/hr/people/<sub>/movements/<ident>
+PUT /admin/hr/people/<sub>/experience/<ident>
+DELETE /admin/hr/people/<sub>/experience/<ident>
+PUT /admin/hr/people/<sub>/manager
+GET /admin/hr/people/<sub>/vehicle
+PUT /admin/hr/people/<sub>/vehicle
+GET /admin/leave-requests
+PATCH /admin/leave-requests/<sub>/<ident>
+GET /admin/leave/<sub>
+PUT /admin/leave/<sub>
+GET /admin/family-requests
+PATCH /admin/family-requests/<ident>
+GET /admin/document-requests
+PATCH /admin/document-requests/<ident>
+'''.strip().splitlines())
+
+YALNIZ_PORTAL = set('''
+GET /admin/calendar
+POST /admin/calendar-audience-count
+GET /admin/calendar-candidates/<int:year>
+POST /admin/calendar-candidates/<int:year>/decision
+POST /admin/calendar-candidates/<int:year>/publication
+GET /admin/calendar-reviews
+PUT /admin/calendar-reviews/<int:year>
+GET /admin/calendar-reviews/<int:year>/history
+POST /admin/calendar-reviews/<int:year>/withdraw
+PUT /admin/calendar/<ident>
+GET /admin/cities
+PUT /admin/cities/<ident>
+GET /admin/city-image/<ident>/<int:slot>
+PUT /admin/city-image/<ident>/<int:slot>
+POST /admin/city-order/<ident>
+GET /admin/competencies
+POST /admin/competencies
+DELETE /admin/competencies/<ident>
+PUT /admin/competencies/<ident>
+POST /admin/competencies/<ident>/merge
+GET /admin/content-history/<ident>
+GET /admin/content/<kind>
+PUT /admin/content/<kind>/<ident>
+GET /admin/development/<sub>/<kind>
+PUT /admin/development/<sub>/<kind>/<ident>
+GET /admin/duties
+PUT /admin/duties/<code>
+PATCH /admin/duty-assignments/<ident>
+PUT /admin/duty-assignments/<ident>
+GET /admin/feedback
+PATCH /admin/feedback/<ident>
+GET /admin/life-news
+PATCH /admin/life-news/<ident>
+PUT /admin/life-news/<sub>/<ident>
+GET /admin/recognition
+PATCH /admin/recognition/<ident>
+PUT /admin/recognition/<sub>/<ident>
+GET /admin/releases
+DELETE /admin/releases/<ident>
+PUT /admin/releases/<ident>
+POST /admin/releases/<ident>/publish
+GET /admin/retention
+POST /admin/retention-preview
+GET /admin/support
+GET /admin/support/<ident>
+PATCH /admin/support/<ident>
+GET /admin/surveys
+PATCH /admin/surveys/<ident>
+PUT /admin/surveys/<ident>
+GET /admin/surveys/<ident>/results
+GET /admin/theme
+POST /admin/theme/active/<area>/<scope>/rollback
+GET /admin/theme/audit
+GET /admin/theme/logo
+POST /admin/theme/logo/revisions
+GET /admin/theme/logo/revisions/<ident>/image
+POST /admin/theme/logo/revisions/<ident>/publish
+POST /admin/theme/logo/rollback
+GET /admin/theme/notifications
+POST /admin/theme/notifications/<int:ident>/read
+POST /admin/theme/preview
+POST /admin/theme/revisions
+GET /admin/theme/revisions/<ident>
+PUT /admin/theme/revisions/<ident>
+POST /admin/theme/revisions/<ident>/publish
+POST /admin/theme/revisions/<ident>/validate
+POST /admin/theme/revisions/<ident>/withdraw
+POST /admin/titles
+DELETE /admin/titles/<ident>
+PUT /admin/titles/<ident>
+POST /admin/titles/<ident>/merge
+POST /admin/training-lookup/registry
+GET /admin/training-lookup/unit
+GET /admin/training-report
+GET /admin/training-sessions
+GET /admin/training-sessions/<ident>
+PUT /admin/training-sessions/<ident>
+GET /admin/trainings
+POST /admin/trainings
+DELETE /admin/trainings/<ident>
+PUT /admin/trainings/<ident>
+POST /admin/trainings/<ident>/merge
+DELETE /admin/unit-types/<ident>
+PUT /admin/unit-types/<ident>
+PUT /admin/units/<ident>
+GET /admin/vehicle-notice
+PUT /admin/vehicle-notice
+'''.strip().splitlines())
+
+# Kaldırılmış uç: veri okumaz, herkese sabit 410 döner.
+KALDIRILDI = {'POST /admin/theme/revisions/<ident>/approve'}
+
+
+def make(roles, acik=True, auth_age=10, store=None, **claim):
+    from flask import Flask
+    from aidexa_people.api import register
+    env = {'AIDEXA_THEME_ENABLED': '1', 'AIDEXA_IK_ACIK': '1' if acik else ''}
+    app = Flask('t'); app.secret_key = 'test'; app.logger.disabled = True
+    claims = {'active': True, 'sub': SUB, 'acr': ACR, 'auth_time': time.time() - auth_age, **claim}
+    with mock.patch.dict(os.environ, env):
+        register(app, store or mock.MagicMock(), lambda: set(roles), lambda: claims, lambda s: True, ACR, public_origin=ORIGIN, verified_directory_users=lambda: [])
+    c = app.test_client()
+    with c.session_transaction() as s: s['sub'] = SUB; s['access_token'] = 'at'; s['csrf'] = 'c' * 32
+    return c
+
+
+def admin_rules(app):
+    """Eski adres yönlendirmeleri (people_moved…) hariç /admin/ altındaki bütün (yöntem, kural) çiftleri."""
+    return {m + ' ' + r.rule[len(P):] for r in app.url_map.iter_rules() if r.rule.startswith(P + '/admin/') and not r.endpoint.startswith('people_moved')
+            for m in r.methods - {'HEAD', 'OPTIONS'}}
+
+
+def call(c, row, sub='u1'):
+    method, rule = row.split(' ', 1)
+    path = rule.replace('<sub>', sub).replace('<ident>', ID)
+    path = re.sub(r'<int:\w+>', '1', path); path = re.sub(r'<\w+>', 'x', path)
+    kw = {} if method == 'GET' else dict(json={}, headers=H)
+    return c.open(P + path, method=method, **kw)
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class IkErisim(unittest.TestCase):
+    def denied(self, c, rows):
+        for row in sorted(rows):
+            with self.subTest(row): self.assertEqual(call(c, row).status_code, 403)
+
+    def passed(self, c, rows):
+        # Yetki kapısı geçildi: gövde boş olduğu için 400/404/500 olabilir, 401/403 olamaz.
+        for row in sorted(rows):
+            with self.subTest(row): self.assertNotIn(call(c, row).status_code, (401, 403))
+
+    def test_every_admin_endpoint_has_a_decision(self):
+        self.assertFalse(IK & YALNIZ_PORTAL)
+        self.assertEqual(admin_rules(make([ERISIM]).application), IK | YALNIZ_PORTAL | KALDIRILDI)
+        for row in KALDIRILDI: self.assertEqual(call(make([ERISIM, ROL]), row).status_code, 410)
+
+    def test_code_list_equals_decision(self):
+        from aidexa_people import ik_erisim
+        self.assertEqual({m + ' ' + r for m, r in ik_erisim.IZINLI}, IK)
+        for bad in (('GET', None), ('GET', '/admin/people'), ('HEAD', P + '/admin/people'), ('GET', P + 'x/admin/people'), ('POST', P + '/admin/people/<sub>')):
+            self.assertFalse(ik_erisim.izinli(*bad, P), bad)
+
+    def test_role_name_is_the_same_in_portal(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'portal'))
+        try: import insan_kaynaklari
+        finally: sys.path.pop(0)
+        from aidexa_people import ik_erisim
+        self.assertEqual(insan_kaynaklari.ROL_IK, ik_erisim.ROL_IK); self.assertEqual(ROL, ik_erisim.ROL_IK)
+
+    def test_hr_role_reaches_only_hr_endpoints(self):
+        c = make([ERISIM, ROL]); self.passed(c, IK); self.denied(c, YALNIZ_PORTAL)
+
+    def test_portal_admin_unchanged(self):
+        for roles in ([ERISIM, YONETICI], [ERISIM, YONETICI, ROL]):
+            for acik in (True, False): self.passed(make(roles, acik), IK | YALNIZ_PORTAL)
+
+    def test_everyone_else_is_denied(self):
+        for roles in ([], [ERISIM], [ROL], [YONETICI], [ERISIM, 'access-fleet-management']):
+            self.denied(make(roles), IK | YALNIZ_PORTAL)
+
+    def test_switch_closed_gives_nothing(self):
+        self.denied(make([ERISIM, ROL], acik=False), IK | YALNIZ_PORTAL)
+
+    def test_same_mfa_and_freshness_as_portal_admin(self):
+        for roles in ([ERISIM, ROL], [ERISIM, YONETICI]):
+            for kw in (dict(auth_age=7300), dict(auth_age=-60), dict(acr='pwd'), dict(acr=None), dict(auth_time=None), dict(active=False), dict(sub='baska')):
+                with self.subTest(roles=roles, kw=kw): self.denied(make(roles, **kw), IK)
+
+    def test_session_window_is_shared(self):
+        c = make([ERISIM, ROL], auth_age=7300); touched = []
+        c.application.extensions['aidexa_admin_session_v1'] = {'seen': lambda: time.time() - 60, 'max_age': lambda: 7200, 'touch': lambda: touched.append(1)}
+        self.assertEqual(c.get(P + '/admin/context').status_code, 200); self.assertEqual(len(touched), 1)
+        self.assertEqual(c.get(P + '/admin/duties').status_code, 403); self.assertEqual(len(touched), 1)
+        c.application.extensions['aidexa_admin_session_v1']['max_age'] = lambda: 30
+        self.assertEqual(c.get(P + '/admin/context').status_code, 403)
+
+    def test_pages_and_files_stay_closed(self):
+        from portal.page_paths import ADMIN_PAGES
+        c = make([ERISIM, ROL])
+        for path in sorted(ADMIN_PAGES.values()) + [P + '/ui/' + f for f in ('management.html', 'management.js', 'personel.html', 'personel.js', 'personel.css')]:
+            with self.subTest(path): self.assertEqual(c.get(path).status_code, 403)
+
+    def test_writes_need_csrf_and_origin(self):
+        c = make([ERISIM, ROL])
+        for row in sorted(r for r in IK if not r.startswith('GET')):
+            method, rule = row.split(' ', 1); path = P + rule.replace('<sub>', 'u1').replace('<ident>', ID)
+            for h in ({}, {**H, 'X-CSRF-Token': 'x' * 32}, {**H, 'Origin': 'https://evil.test'}):
+                with self.subTest(row): self.assertEqual(c.open(path, method=method, json={}, headers=h).status_code, 403)
+
+    def test_hr_cannot_write_own_record_but_can_read(self):
+        c = make([ERISIM, ROL]); admin = make([ERISIM, YONETICI])
+        for row in sorted(r for r in IK if '<sub>' in r):
+            with self.subTest(row):
+                if row.startswith('GET'): self.assertNotEqual(call(c, row, SUB).status_code, 403); continue
+                for own in (SUB, SUB.upper()):
+                    r = call(c, row, own); self.assertEqual(r.status_code, 403); self.assertIn('Kendi kaydınızı', r.get_json()['error'])
+                self.assertNotEqual(call(admin, row, SUB).status_code, 403)  # portal-admin kuralı değişmedi
+
+    def test_hr_cannot_decide_own_family_or_document_request(self):
+        bodies = {'/admin/family-requests/': dict(version=1, action='approve', note=None),
+                  '/admin/document-requests/': dict(version=1, action='prepare', delivery=None, note=None)}
+        for path, d in bodies.items():
+            for roles, owner, want in (([ERISIM, ROL], SUB, 403), ([ERISIM, ROL], 'u1', 409), ([ERISIM, YONETICI], SUB, 409)):
+                store = mock.MagicMock(); db = store.tx.return_value.__enter__.return_value
+                db.execute.return_value.fetchone.return_value = {'subject': owner, 'status': 'cancelled', 'version': 1}  # 409: karar aşamasına gelindi
+                with self.subTest(path=path, roles=roles, owner=owner):
+                    r = make(roles, store=store).patch(P + path + ID, json=d, headers=H); self.assertEqual(r.status_code, want)
+                    if want == 403:
+                        self.assertIn('Kendi talebinizi', r.get_json()['error']); self.assertEqual(db.execute.call_count, 1); store.audit.assert_not_called()
+
+
+if __name__ == '__main__': unittest.main()

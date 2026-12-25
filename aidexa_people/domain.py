@@ -111,8 +111,9 @@ def tenure(start,now=None):
 # panelinden ayarlanir; verilmezse varsayilan 120 dk. seen: oturumdaki son basarili yonetici istegi zamani.
 ADMIN_MFA_MAX_AGE=7200
 
-def admin_allowed(roles, claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE):
+def admin_allowed(roles, claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE, role='portal-admin'):
+    # role: EXA-121 İK yöneticisi aynı MFA ve tazelik kuralından geçer; hangi uçta geçerli olduğu ik_erisim.py'dedir.
     t=claims.get('auth_time') if isinstance(claims,dict) else None
     now=time.time() if now is None else now
     last=max(t,seen) if type(t) in (int,float) and type(seen) in (int,float) else t
-    return bool(roles and {'portal-access','portal-admin'}<=set(roles) and expected_acr and isinstance(claims,dict) and claims.get('active') is True and claims.get('sub')==sub and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-last<=max_age)
+    return bool(roles and {'portal-access',role}<=set(roles) and expected_acr and isinstance(claims,dict) and claims.get('active') is True and claims.get('sub')==sub and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-last<=max_age)

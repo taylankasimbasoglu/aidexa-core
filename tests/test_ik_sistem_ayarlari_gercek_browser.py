@@ -164,13 +164,16 @@ def sekmeler_ve_mobil(t):
     a.yetki('ik', 'İnsan Kaynakları', core=True)
     p = t.ac(a, YOL)
     p.get_by_role('tabpanel', name='Oturum süreleri').wait_for()
-    assert p.get_by_role('link', name="Yönetim Merkezi'ni aç").get_attribute('href') == '/admin'
     cek(p, '25-oturum')
-    for ad in ('Onay Akışları', 'Bildirim Kuralları', 'Talep Tanımları', 'Denetim Kaydı'):
+    # Sabit tanımlar görünür, değiştirme düğmeleri kapalıdır; denetim kaydı kendi kaynağından gelir (test_ik_rapor_ayar_gercek_browser).
+    for ad in ('Onay Akışları', 'Bildirim Kuralları', 'Talep Tanımları'):
         p.get_by_role('tab', name=ad).click()
         x = p.get_by_role('tabpanel', name=ad)
-        assert KAPALI in x.inner_text() and not x.locator('button,input,select').count(), ad
+        dugme = x.locator('button,input,select')
+        assert KAPALI.lower() in x.inner_text().lower() and dugme.count() and all(dugme.nth(i).is_disabled() for i in range(dugme.count())), ad
     cek(p, '26-kapali-sekme')
+    p.get_by_role('tab', name='Denetim Kaydı').click()
+    assert 'henüz sunucuya kaydedilmiyor' not in p.get_by_role('tabpanel', name='Denetim Kaydı').inner_text().lower() and p.url.endswith('#denetim')
     p.get_by_role('tab', name='Görev Yetkileri').click()
     p.wait_for_selector('text=1 yetki')
     assert p.url.endswith('#yetki') and not a.yazmalar and p.evaluate('localStorage.length+sessionStorage.length') == 0

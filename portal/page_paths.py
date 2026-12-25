@@ -7,7 +7,6 @@ PEOPLE_API = '/panel/people-v1'
 HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
 NOTICES = '/bildirim'              # Calisma Sayfam, bildirim penceresi acik
-ADMIN_HOME = '/personel'           # EXA-121: ekran silindi; adres Insan Kaynaklari ekranlarina yonlenir (aidexa_people/api.py)
 ISG_PAGE = '/idari-isler/isg'      # EXA-117: ISG modulu sayfasi (isg_modulu)
 
 # eski adres (PEOPLE_API altinda) -> yeni adres
@@ -20,7 +19,6 @@ SELF_PAGES = {
     '/me/releases-ui': '/yenilikler',
 }
 ADMIN_PAGES = {
-    '/admin/ui': ADMIN_HOME,
     '/admin/training-ui': '/personel/egitim',
     '/admin/development-ui': '/personel/gelisim',
     '/admin/support-ui': '/personel/destek',

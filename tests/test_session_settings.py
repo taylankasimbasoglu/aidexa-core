@@ -26,8 +26,7 @@ ENV = {
 KW = {'base_url': ORIGIN}
 ADMIN_ROLES = ['portal-access', 'portal-admin']
 CSRF = 'c' * 32
-PEOPLE_PAGES = ['/personel', '/personel/sehir']
-ACIK = {'/personel': 301}  # EXA-121: eski adres aynı kapıdan geçer, sonra yeni ekrana yönlenir; diğerleri 200
+PEOPLE_PAGES = ['/organizasyon-yonetimi', '/personel/sehir']
 MIN = 60
 
 
@@ -414,8 +413,8 @@ class HttpTests(unittest.TestCase):
             self.login(seen=now, **extra)
             self.assertEqual(self.c.get('/admin', **KW).status_code, 302, extra)
             self.assertEqual(self.c.get('/portal-admin-v128/api/context', **KW).status_code, 403, extra)
-            r = self.c.get('/personel', **KW)
-            self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/yeniden-dogrula?next=/personel'), extra)
+            r = self.c.get('/organizasyon-yonetimi', **KW)
+            self.assertEqual((r.status_code, r.headers['Location']), (302, '/giris/yeniden-dogrula?next=/organizasyon-yonetimi'), extra)
             self.assertEqual(self.session()['admin_seen'], now)  # basarisiz kontrol seen'i degistirmez
 
     def test_non_admin_never_touches_seen_or_gets_access(self):
@@ -427,7 +426,7 @@ class HttpTests(unittest.TestCase):
         for path in PEOPLE_PAGES:
             old = time.time() - 5 * 3600
             self.login(auth_time=old, seen=time.time() - 119 * MIN)
-            self.assertEqual(self.c.get(path, **KW).status_code, ACIK.get(path, 200), path)
+            self.assertEqual(self.c.get(path, **KW).status_code, 200, path)
             self.assertAlmostEqual(self.session()['admin_seen'], time.time(), delta=5)  # aidexa_people istegi de uzatir
             self.login(auth_time=old, seen=time.time() - 121 * MIN)
             r = self.c.get(path, **KW)
@@ -436,7 +435,7 @@ class HttpTests(unittest.TestCase):
 
     def test_people_and_portal_requests_extend_each_other(self):
         self.login(auth_time=time.time() - 7000)
-        self.assertEqual(self.c.get('/personel', **KW).status_code, 301)
+        self.assertEqual(self.c.get('/organizasyon-yonetimi', **KW).status_code, 200)
         self.fake.introspect['at'] = claims(auth_time=time.time() - 7500)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 200)
 
@@ -446,11 +445,11 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.api_post([{'key': 'admin_reverify_idle_minutes', 'minutes': 15, 'version': 0}]).status_code, 200)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 14 * MIN
-        self.assertEqual(self.c.get('/personel', **KW).status_code, 301)
+        self.assertEqual(self.c.get('/organizasyon-yonetimi', **KW).status_code, 200)
         with self.c.session_transaction(**KW) as s:
             s['admin_seen'] = time.time() - 16 * MIN
         self.fake.introspect['at'] = claims(auth_time=time.time() - 5 * 3600)
-        self.assertEqual(self.c.get('/personel', **KW).status_code, 302)
+        self.assertEqual(self.c.get('/organizasyon-yonetimi', **KW).status_code, 302)
         self.assertEqual(self.c.get('/admin', **KW).status_code, 302)
 
     def test_new_login_resets_admin_seen(self):
@@ -508,6 +507,21 @@ class HttpTests(unittest.TestCase):
         self.login()
         r = self.c.get('/portal-admin-v128/api/session_settings', **KW)
         self.assertEqual(r.status_code, 404)
+
+    def test_session_view_is_readonly_and_portal_admin_only(self):
+        """EXA-121: Sistem Ayarları ekranı süreleri kullanıcı listesi çekilmeden okur; İK yöneticisi göremez."""
+        yol = '/portal-admin-v128/api/session_view'
+        self.login()
+        r = self.c.get(yol, **KW)
+        self.assertEqual((r.status_code, r.get_json()), (200, {'session': self.store.session_settings()}))
+        self.assertEqual(self.c.post(yol, json={}, headers={'X-CSRF-Token': CSRF, 'Origin': ORIGIN}, **KW).status_code, 400)
+        for ek in (dict(acr='pwd'), dict(auth_time=time.time() - 8000)):
+            self.login(**ek)
+            self.assertEqual(self.c.get(yol, **KW).status_code, 403)
+        for roller in (['portal-access'], ['portal-access', 'access-human-resources']):
+            self.login(roller)
+            for y in (yol, '/portal-admin-v128/api/audit'):
+                self.assertEqual(self.c.get(y, **KW).status_code, 403, (roller, y))
 
 
 if __name__ == '__main__':

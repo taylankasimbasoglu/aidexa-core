@@ -52,6 +52,13 @@ GET /admin/hr/records/isg
 PUT /admin/hr/records/isg
 GET /admin/hr/records/egitim
 PUT /admin/hr/records/egitim
+GET /admin/hr/records/dokuman
+PUT /admin/hr/records/dokuman
+GET /admin/hr/documents/<ident>
+PUT /admin/hr/documents/folder/<ident>
+PUT /admin/hr/documents/instruction/<ident>
+PUT /admin/hr/documents/personal/<ident>
+PATCH /admin/hr/documents/personal/<ident>
 GET /admin/hr/learning
 PUT /admin/hr/people/<sub>/learning/<ident>
 GET /admin/leave-requests

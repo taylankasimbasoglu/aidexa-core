@@ -32,6 +32,10 @@ IZINLI = frozenset({
     # İSG ve Uyum, DF Eğitim Akademisi: tanımlar ve yalnız İSG eğitimlerinin geçerliliği. Genel katalog ve gelişim uçları açılmaz.
     ('GET', '/admin/hr/records/isg'), ('PUT', '/admin/hr/records/isg'),
     ('GET', '/admin/hr/records/egitim'), ('PUT', '/admin/hr/records/egitim'),
+    # Doküman Yönetimi: tanımlar rolle; dosya yükleme, açma ve personel belgesi için dokuman.py ayrıca etkin görev yetkisi arar
+    ('GET', '/admin/hr/records/dokuman'), ('PUT', '/admin/hr/records/dokuman'), ('GET', '/admin/hr/documents/<ident>'),
+    ('PUT', '/admin/hr/documents/folder/<ident>'), ('PUT', '/admin/hr/documents/instruction/<ident>'),
+    ('PUT', '/admin/hr/documents/personal/<ident>'), ('PATCH', '/admin/hr/documents/personal/<ident>'),
     ('GET', '/admin/hr/learning'), ('PUT', '/admin/hr/people/<sub>/learning/<ident>'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),

@@ -71,6 +71,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .hassas import Hassas, Kapali, BELGE_GOVDE
     hassas=Hassas(store)
     from .hr_records import ALANLAR, HrRecords, IsgEgitim
+    from .dokuman import Dokumanlar
+    dokumanlar=Dokumanlar(store,hassas)
     hr_records=HrRecords(store);isg_egitim=IsgEgitim(store,development)
     from .hr_definitions import HrDefinitions
     definitions=HrDefinitions(store)
@@ -276,7 +278,27 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             request.max_content_length=262144  # portal genel siniri 16 KB; toplu kayit (form, tutanak) yalniz bu ucta buyur
             return hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu)
         for method,fn in (('GET',oku),('PUT',yaz)): app.add_url_rule(prefix+'/admin/hr/records/'+area,'people_v1_hr_records_'+area+'_'+method.lower(),wrap(fn),methods=[method])
-    for area in ALANLAR: hr_record_routes(area)
+    for area in ALANLAR:
+        if area!='dokuman': hr_record_routes(area)
+    # EXA-121 Dokuman Yonetimi (dokuman.py): tanimlar kayit defterinde, dosyalar sifreli; dosya icin etkin Gorev Yetkisi de aranir.
+    def dokuman_liste(): return dokumanlar.listele(actor(True))
+    def dokuman_yapi():
+        a=actor(True);request.max_content_length=262144
+        return dokumanlar.yapi(a,body(262144),ik=g.aidexa_ik_rolu)
+    def dokuman_govde():
+        request.max_content_length=BELGE_GOVDE+65536
+        return body(BELGE_GOVDE+65536)
+    def dokuman_yukle(ident): a=actor(True);return dokumanlar.yukle(a,ident,dokuman_govde())
+    def dokuman_talimat(ident): a=actor(True);return dokumanlar.talimat(a,ident,dokuman_govde())
+    def dokuman_personel(ident): a=actor(True);return dokumanlar.personel(a,ident,dokuman_govde())
+    def dokuman_personel_degis(ident): a=actor(True);return dokumanlar.personel_degis(a,ident,body())
+    def dokuman_dosya(ident):
+        ad,bicim,veri=dokumanlar.dosya(actor(True),ident,request.args.get('islem'))
+        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
+    for method,path,fn in [('GET','/admin/hr/records/dokuman',dokuman_liste),('PUT','/admin/hr/records/dokuman',dokuman_yapi),('PUT','/admin/hr/documents/folder/<ident>',dokuman_yukle),('PUT','/admin/hr/documents/instruction/<ident>',dokuman_talimat),
+                           ('PUT','/admin/hr/documents/personal/<ident>',dokuman_personel),('PATCH','/admin/hr/documents/personal/<ident>',dokuman_personel_degis),('GET','/admin/hr/documents/<ident>',dokuman_dosya)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121: ISG ekraninin egitim gecerliligi; kayit ortak egitim kaydidir (development ile ayni tablo ve kurallar).
     def hr_learning(): actor(True);return isg_egitim.listing()
     def hr_learning_put(sub,ident): return isg_egitim.put(actor(True),subject(sub),ident,body())

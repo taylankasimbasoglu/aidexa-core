@@ -13,7 +13,8 @@ HAZARD=('low','medium','high')
 TYPES=('sgk','bt','zimmet','isg','ory','gorusme','ozel')
 ROLES=('Çalışan (yalnız kendi sayfası)','Birim Yöneticisi','İK','İSG Sorumlusu','Eğitim ve Yetkinlik Yöneticisi','Denetmen','Belge Koçan ve Arşiv')
 ACCESS=('Kurumsal e-posta','AIDEXA CORE','Ortak dosya alanı','Bağış kayıt sistemi','Muhasebe yazılımı','Stok ve depo yazılımı','Uzaktan erişim (VPN)','Dahili telefon hattı')
-ITEMS=('M1','M2','M3','M4','M5','M6')
+ITEM_NAMES={'M1':'İş telefonu','M2':'Dizüstü bilgisayar','M3':'Tablet','M4':'Ölçüm cihazı seti','M5':'KKD seti (baret, yelek, ayakkabı)','M6':'Araç anahtarı ve yakıt kartı'}
+ITEMS=tuple(ITEM_NAMES)
 RESULTS=('','katildi','katilmadi','ertelendi')
 KEY=re.compile(r'[A-Za-z0-9_-]{1,40}'); CLOCK=re.compile(r'([01][0-9]|2[0-3]):[0-5][0-9]')
 BODY_LIMIT=131072  # planın tamamı tek istekte gelir (görev yazıları dahil); portal genel sınırı 16 KB
@@ -119,9 +120,9 @@ def merge(old,new,now,sent=False,send_all=False):
         a=dict(a,bit=((p or {}).get('bit') or now.isoformat()) if a['bit'] else '',g=(p or {}).get('g',''),gs=(p or {}).get('gs',''),gz=(p or {}).get('gz',''),gp=(p or {}).get('gp',{}),
                hz=True if send_all or not sent else (p['hz'] if p else False))
         if a['tip']=='zimmet':
-            given={z['m']:z['v'] for z in (p or {}).get('istek',[])}
-            if any(v and m not in {z['m'] for z in a['istek']} for m,v in given.items()): raise Conflict('Verilmiş zimmet plandan çıkarılamaz')
-            a['istek']=[{'m':z['m'],'v':given.get(z['m'],'')} for z in a['istek']]
+            given={z['m']:z for z in (p or {}).get('istek',[]) if z['v']}
+            if any(m not in {z['m'] for z in a['istek']} for m in given): raise Conflict('Verilmiş zimmet plandan çıkarılamaz')
+            a['istek']=[given.get(z['m'],z) for z in a['istek']]
         if a['tip']=='ory':
             before={o['id']:o for o in (p or {}).get('prog',[])}
             for o in a['prog']:
@@ -232,10 +233,42 @@ def task_changed(c,store,actor,link,status,now=None):
     a=next((x for x in p['steps'] if x['id']==link['step_id']),None)
     if not a or a['tip']=='ory' or bool(a['bit'])==(status=='done'): return
     a['bit']=now.isoformat() if status=='done' else ''
-    for z in a.get('istek',[]): z['v']=a['bit']  # Zimmet Paneli bağlanana kadar teslim, zimmet sorumlusunun görevi bitirmesiyle işlenir
+    # Zimmet sorumlusu görevi bitirirse demirbaş kaydı olmayan kalemler de verilmiş sayılır; Zimmet Paneli'nden verilen kalem görevle geri alınmaz.
+    for z in a.get('istek',[]):
+        if not z.get('dem'): z['v']=a['bit']
     Flow(p,_names(c,_people(p)),now,_Out(c,store,link['plan'],actor)).advance()
     c.execute('UPDATE aidexa_people.onboarding_plan SET steps=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s',(json.dumps(p['steps'],ensure_ascii=False),link['plan']))
     store.audit(c,actor,link['plan'],'onboarding.step.'+('done' if status=='done' else 'reopen'))
+
+
+
+def item_code(name):
+    """Kalem tanımının adı plandaki zimmet adıyla aynıysa kodu; marka ve model serbesttir, parantez içi açıklama aranmaz."""
+    k=lambda v:' '.join(v.split('(')[0].replace('İ','i').replace('I','ı').casefold().split())
+    return next((m for m,ad in ITEM_NAMES.items() if k(ad)==k(name)),None)
+def asset_want(r):
+    """Planın Zimmet Paneli'ne düşen isteği: bildirimi gitmiş, bitmemiş zimmet adımı. Planın diğer bölümleri verilmez."""
+    a=next((x for x in r['steps'] if x['tip']=='zimmet' and x['g'] and not x['bit']),None)
+    return a and {'subject':r['subject'],'start':r['start_date'],'due':a['son'],'clothing':r['clothing_size'] or '','shoe':r['shoe_size'] or '','items':[{'m':z['m'],'ad':ITEM_NAMES[z['m']],'v':z['v'],'seri':z.get('seri','')} for z in a['istek']]}
+def asset_wanted(c): return [x for x in map(asset_want,c.execute('SELECT o.subject,o.start_date,o.steps,d.clothing_size,d.shoe_size FROM aidexa_people.onboarding_plan o LEFT JOIN aidexa_people.person_detail d ON d.subject=o.subject WHERE NOT o.removed AND o.sent_on IS NOT NULL ORDER BY o.start_date,o.subject').fetchall()) if x]
+def apply_asset(steps,ident,name,serial,given):
+    """Verilen ya da iade alınan demirbaşı planın zimmet adımına işler; değişiklik olduysa True. Tamamlanmış plan iadeyle geri açılmaz."""
+    for a in steps:
+        if a['tip']!='zimmet': continue
+        if given:
+            m=item_code(name);z=next((q for q in a['istek'] if q['m']==m and not q['v']),None)
+            if z: z.update(v=given,seri=serial,dem=ident);return True
+        elif not all(x['bit'] for x in steps):
+            z=next((q for q in a['istek'] if q.get('dem')==ident),None)
+            if z: z['v']='';del z['seri'],z['dem'];return True
+    return False
+def asset_changed(c,store,actor,sub,ident,name,serial,given,now=None):
+    """Zimmet Paneli'nde demirbaş verilince (given: teslim günü) ya da iade alınınca (given: '') çalışır; aynı işlem içinde yazılır."""
+    now=now or today();p=c.execute('SELECT * FROM aidexa_people.onboarding_plan WHERE subject=%s AND NOT removed FOR UPDATE',(sub,)).fetchone()
+    if not p or not apply_asset(p['steps'],ident,name,serial,given): return
+    Flow(p,_names(c,_people(p)),now,_Out(c,store,sub,actor)).advance()
+    c.execute('UPDATE aidexa_people.onboarding_plan SET steps=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s',(json.dumps(p['steps'],ensure_ascii=False),sub))
+    store.audit(c,actor,sub,'onboarding.asset.'+('give' if given else 'return'))
 
 
 class Onboarding:

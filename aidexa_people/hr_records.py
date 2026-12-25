@@ -8,7 +8,7 @@ Karşılığı olan bilgi burada çoğaltılmaz: eğitim ve yetkinlik ADI katalo
 """
 import re
 from psycopg.types.json import Jsonb
-from . import ik_erisim
+from . import ik_erisim, onboarding
 from .catalog import Catalog
 from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, day, shape, subject, text, today, version
@@ -153,7 +153,29 @@ EGITIM = {
     'egtesle': (Nesne(donem=Kimlik, mentor=Kisi, yet=Liste(Kimlik, 60, 1), adim=Kimlik, bas=Gun), True),
     'egtsonuc': (Nesne(donem=Kimlik, sinav=Sec(1, 2), puan=Tam(0, 100)), True),
 }
-ALANLAR = {'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM}
+
+
+def Surum(v):
+    v = text(v, 20)
+    if not re.fullmatch(r'[0-9]+(\.[0-9]+){0,2}', v): raise Invalid('Sürüm sayısal olmalı (örnek: 1.0)')
+    return v
+
+
+def surum_sirasi(v): return [int(x) for x in (v.split('.') + ['0', '0'])[:3]]
+
+
+# Doküman Yönetimi: dosyaların kendisi ve personel belgeleri burada değildir (dokuman.py, şifreli). Saklama süresi kararı
+# verilmediği için alanı yoktur. grup.uye: Lokasyon ve Birim'de birim kimliği, Görev yetkisi'nde yetki kodu, Kişi grubu'nda kişi.
+GRUP_TUR = ('Lokasyon', 'Birim', 'Görev yetkisi', 'Kişi grubu')
+HEDEF = Nesne(tum=Bool, birimler=Liste(Kimlik, 300), unvanlar=Liste(Kimlik, 300), loks=Liste(Kimlik, 60), kisiler=Liste(Kisi, 1000))
+DOKUMAN = {
+    'dkategori': (Nesne(ad=T(80), acik=T(200), ic=Sec('file', 'shield', 'lock', 'users', 'edit', 'bell'), okundu=Bool, on=Bool), None),
+    'dklasor': (Nesne(kat=Kimlik, ad=T(120), erisim=Bos(Kimlik), okundu=Sec('devral', 'evet', 'hayir'), aciklama=T(200, False), on=Bool), None),
+    'dgrup': (Nesne(ad=T(120), tur=Sec(*GRUP_TUR), uye=Liste(T(128), 1000, 1), on=Bool), None),
+    'dsablon': (Nesne(ad=T(120), klasor=Kimlik, surum=Surum, dosya=T(160), acik=T(200, False), on=Bool), None),
+    'dtalimat': (Nesne(ad=T(160), tur=Sec('kural', 'genel', 'ozel'), ozet=T(300), surum=Surum, dosya=Kimlik, yayin=Gun, hedef=HEDEF, onay=Bool, sure=Tam(0, 90), yeniden=Bool, on=Bool), None),
+}
+ALANLAR = {'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM, 'dokuman': DOKUMAN}
 # Adı katalogda duran türler: (katalog türü, yeni öğenin grubu). Kayıtta yalnız kid saklanır, ad okunurken katalogdan gelir.
 KATALOG = {'egturu': ('training', 'İş Sağlığı, Güvenlik ve İlk Yardım'), 'egticerik': ('training', 'Kurumsal Uyum ve Oryantasyon'), 'egtyetkinlik': ('competency', 'Kurumsal (Temel) Yetkinlikler')}
 # KKD kalemi ve görev tanımı İSG ve Uyum ekranında yapılır; Zimmet Paneli yalnız okur.
@@ -444,17 +466,47 @@ def egitim(D, degisen):
     if len({(r['subject'], r['data']['donem'], r['data']['sinav']) for r in so.values()}) != len(so): raise Conflict('Bu sınav sonucu zaten girilmiş')
 
 
-KURAL = {'performans': performans, 'zimmet': zimmet, 'isg': isg, 'egitim': egitim}
+def dokuman(D, degisen):
+    kat, kl, gr, sab, tal = (D[k] for k in ('dkategori', 'dklasor', 'dgrup', 'dsablon', 'dtalimat')); acik = lambda r: r['data']['on']
+    for tur, ident, eski, yeni in degisen:
+        e = eski and eski['data']; y = yeni and yeni['data']
+        if tur == 'dkategori' and e and e['on'] and not (y and y['on']) and kat and not any(acik(r) for r in kat.values()): raise Conflict('En az bir aktif kategori kalmalı')
+        if tur == 'dgrup' and y:
+            if e and e['tur'] != y['tur']: raise Invalid('Grubun türü değiştirilemez; yeni grup açın')
+            if len(set(y['uye'])) != len(y['uye']): raise Invalid('Gruba aynı üye iki kez eklenemez')
+            for u in y['uye']: (Kimlik if y['tur'] in GRUP_TUR[:2] else Kisi)(u)
+        if tur == 'dsablon' and y and not re.search(r'\.(docx|xlsx|pdf)$', y['dosya'], re.I): raise Invalid('Dosya adı .docx, .xlsx veya .pdf ile bitmeli')
+        if tur == 'dtalimat' and y:
+            h = y['hedef']; secili = h['birimler'] or h['unvanlar'] or h['loks'] or h['kisiler']
+            if h['tum'] == bool(secili): raise Invalid('Hedef kitle için tüm personeli ya da en az bir birim, unvan/görev, lokasyon veya kişi seçin')
+            if y['tur'] == 'ozel' and h['tum']: raise Invalid('İş talimatı (özel) tüm personele atanamaz')
+            if y['onay'] != (y['sure'] > 0) or (y['yeniden'] and not y['onay']): raise Invalid('Son onay süresi 1 ile 90 gün arasında olmalı')
+    if any(r['data']['kat'] not in kat for r in kl.values()): raise Conflict('Kategori kullanımda: bağlı klasör var, silinemez')
+    if any(r['data']['erisim'] and r['data']['erisim'] not in gr for r in kl.values()): raise Conflict('Hedef kitle grubu kullanımda: bir klasör bu gruba erişim veriyor, silinemez')
+    if any(acik(r) and r['data']['erisim'] and not acik(gr[r['data']['erisim']]) for r in kl.values()): raise Conflict('Grup aktif bir klasörün erişim grubu; önce klasör erişimini değiştirin')
+    if any(r['data']['klasor'] not in kl for r in sab.values()): raise Conflict('Klasör kullanımda: bağlı şablon var, silinemez')
+    tekil_ad(kat.values(), lambda r: r['data']['ad'], 'Bu adla bir kategori zaten var')
+    tekil_ad(kl.values(), lambda r: r['data']['kat'] + ' ' + r['data']['ad'], 'Bu kategoride aynı adla bir klasör var')
+    tekil_ad(gr.values(), lambda r: r['data']['ad'], 'Bu adla bir hedef kitle grubu zaten var')
+    tekil_ad(sab.values(), lambda r: r['data']['klasor'] + ' ' + r['data']['ad'], 'Bu klasörde aynı adla bir şablon var')
+    tekil_ad(tal.values(), lambda r: r['data']['ad'], 'Bu adla bir talimat/kural zaten var')
+
+
+KURAL = {'performans': performans, 'zimmet': zimmet, 'isg': isg, 'egitim': egitim, 'dokuman': dokuman}
 
 
 def birimler(tur, d):
     """Kayıttaki birim kimlikleri: gerçek birim kaydı olmalı."""
     alan = {'amir360': ('birim',), 'hedef': ('birim',), 'zdemirbas': ('loc',), 'isyeri': ('birim',), 'olay': ('loc',)}.get(tur, ())
+    if tur == 'dtalimat': return set(d['hedef']['birimler'] + d['hedef']['loks'])
+    if tur == 'dgrup': return set(d['uye']) if d['tur'] in GRUP_TUR[:2] else set()
     return {d[k] for k in alan if d[k]} | ({n['b'] for n in d['norm']} if tur == 'egtdonem' else set())
 
 
 def kisiler(tur, d):
     if tur == 'geri360': return {k['s'] for k in d['kisiler']}
+    if tur == 'dtalimat': return set(d['hedef']['kisiler'])
+    if tur == 'dgrup': return set(d['uye']) if d['tur'] == GRUP_TUR[3] else set()
     return {d[k] for k in {'egtesle': ('mentor',), 'egticerik': ('egitmen',)}.get(tur, ())}
 
 
@@ -503,6 +555,11 @@ def uygula(area, hepsi, istek, actor, ik=False):
     return degisen
 
 
+def zimmet_ek(rows, istekler):
+    """İşe başlatma planlarından gelen istekler ve hangi kalem tanımının hangi isteği karşıladığı."""
+    return {'istekler': istekler, 'kalemKodu': {r['id']: onboarding.item_code(r['data']['ad']) for r in rows if r['kind'] == 'zkalem'}}
+
+
 class HrRecords:
     def __init__(self, store): self.store = store
 
@@ -521,10 +578,11 @@ class HrRecords:
         with self.store.tx() as c:
             rows = self._oku(c, turler)
             log = c.execute('SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area=%s ORDER BY id DESC LIMIT 40', (area,)).fetchall()
-        return {'items': rows, 'log': log, 'today': today()}
+            ek = zimmet_ek(rows, onboarding.asset_wanted(c)) if area == 'zimmet' else {}
+        return {'items': rows, 'log': log, 'today': today(), **ek}
 
-    def save(self, actor, area, d, ik=False):
-        """ik: isteği İK yöneticisi rolüyle yapan kişi; kendisine ait kaydı yazamaz."""
+    def save(self, actor, area, d, ik=False, sonra=None):
+        """ik: isteği İK yöneticisi rolüyle yapan kişi; kendisine ait kaydı yazamaz. sonra(c, degisen): aynı işlemde ek denetim ve yazma."""
         konu, ozet, istek = coz(area, d)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
@@ -545,8 +603,18 @@ class HrRecords:
                     islem = 'create'
                 else: c.execute('UPDATE aidexa_people.hr_record SET subject=%s,sort=%s,data=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s', (yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor, ident)); islem = 'update'
                 self.store.audit(c, actor, (yeni or eski)['subject'] or ident, 'hr.' + tur + '.' + islem)
+            if sonra: sonra(c, degisen)
             if ozet: c.execute('INSERT INTO aidexa_people.hr_record_log(area,actor,topic,summary) VALUES(%s,%s,%s,%s)', (area, actor, konu, ozet))
+            self._ise_baslatma(c, actor, degisen, hepsi)
         return {'saved': len(degisen)}
+
+    def _ise_baslatma(self, c, actor, degisen, hepsi):
+        """Zimmet verilince ya da iade alınınca kişinin işe başlatma planındaki istek de aynı işlemde yazılır."""
+        ad = {**{i: r['data']['ad'] for i, r in hepsi.items() if r['kind'] == 'zkalem'}, **{i: y['data']['ad'] for t, i, _, y in degisen if t == 'zkalem' and y}}
+        for tur, ident, eski, yeni in degisen:
+            if tur != 'zdemirbas' or not yeni or not eski or eski['subject'] == yeni['subject']: continue
+            for r, verildi in ((eski, ''), (yeni, yeni['data']['d'])):
+                if r['subject']: onboarding.asset_changed(c, self.store, actor, r['subject'], ident, ad[r['data']['k']], r['data']['seri'], verildi)
 
     @staticmethod
     def _baglar(c, degisen):

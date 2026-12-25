@@ -129,9 +129,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 @media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
 .sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+/* Kayıt sürerken düğmeler kapalıdır; basış sessizce kaybolmaz. */
+.mesgul main button,.mesgul .ov2 button,.mesgul .ov button{opacity:.55;pointer-events:none}
 </style>
 </helmet>
-<div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -489,6 +491,7 @@ class Component extends Gercek {
       return ['IK_Butce_Raporu_' + y + '_' + per.k.toUpperCase(), [['Rapor', y + ' ' + per.l, '', '', '', ''], ['Kırılım', 'Ad', 'Bütçe (₺)', 'Gerçekleşen (₺)', 'Fark (₺)', 'Sapma']].concat(satir('Kalem', catRows), satir('Lokasyon', locRows), satir('Direktörlük', dirRows), [['Toplam', '', R(tb), R(ta), R(sap), dv(dev)], [], ['Kadro', 'Norm', 'Mevcut', 'Açık', '', '']], DIRS.map((q) => [q.name, q.m + q.o, q.m, q.o, '', '']))];
     };
     return {
+      mesgul: s.mesgul, mesgulCls: s.mesgul ? 'mesgul' : '',
       ben: G.ben(), yilOpts: [buYil, buYil - 1].map((v) => ({ v, sel: v === y })), setYear: (e) => this.setState({ year: Number(val(e)), cat: 't' }),
       periods: PER.map((p) => ({ l: p.l, on: p.k === s.per, cls: 'lt' + (p.k === s.per ? ' on' : ''), pick: () => this.setState({ per: p.k }) })),
       catTabs: [{ k: 't', l: 'Toplam' }].concat(cats.map((c) => ({ k: c.k, l: c.s }))).map((c) => ({ l: c.l, on: c.k === catSel, cls: 'lt' + (c.k === catSel ? ' on' : ''), pick: () => this.setState({ cat: c.k }) })),

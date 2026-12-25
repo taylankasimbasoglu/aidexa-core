@@ -71,6 +71,7 @@ BAGLI = {
     'HarcamaAvans': ('birim unvan sehir kisi harcama', ''),
     'BordroPuantaj': ('birim unvan sehir kisi izinozet bordro', ''),
     'IkButcesi': ('birim unvan sehir kisi butce', ''),
+    'DokumanYonetimi': ('birim tur unvan sehir kisi dokuman', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
 ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}

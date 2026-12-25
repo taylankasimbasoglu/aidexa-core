@@ -19,6 +19,7 @@ GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else '
 # Prototipin kişileri ve bu ekranlara özgü örnek işaretleri
 SAHTE = ORNEK + ('Akari Nomura', 'Asuka Murata', 'Ayaka Matsui', 'Hayato Ishii', 'Itsuki Noguchi', 'Kenta Sugiyama', 'Mai Sakamoto', 'Makoto Harada', 'Mio Taniguchi', 'Rin Okamoto', 'Tutarlar örnek', 'Sahte')
 ZEHIR = ESKI + "for (const k of ['borc-v1','personelborclari-v1','harcama-v1','harcamaavans-v1','bordro-v1','bordropuantaj-v1','butce-v1','ikbutcesi-v1']) localStorage.setItem('aidexa-prototip-'+k, d);"
+YAVAS = "(() => { const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (o && o.method && o.method !== 'GET') await new Promise((t) => setTimeout(t, 600)); return r; }; })();"
 B = '\u00a0'
 BOS = {BORC: ('Açık taksit planı yok.', 'Kayıt yok.', 'Kapanan borç yok.'), HARCAMA: ('Bu durumda harcama yok.',), BORDRO: (), BUTCE: ()}
 
@@ -80,8 +81,8 @@ def borc(t):
     expect(pn).to_contain_text('Erteleme onay bekliyor')
     assert son(a)[2]['islem'] == 'erte-iste' and set(son(a)[2]) == {'islem', 'id', 'version'}
     dugme(pn, 'Ertelemeyi onayla').click()
-    expect(pn).to_contain_text('Şub 2027')
-    assert son(a)[2]['onay'] is True and 'Oca 2027' not in pn.inner_text()
+    expect(pn).not_to_contain_text('Oca 2027')
+    assert son(a)[2]['onay'] is True and 'Şub 2027' in pn.inner_text()
     pn.get_by_role('switch').click()
     expect(pn.get_by_role('switch')).to_have_attribute('aria-checked', 'false')
     # Yeni kayıt: sunucu kuralı pencerede kalır, geçerli kayıt listeye girer
@@ -183,6 +184,20 @@ def harcama(t):
     cek(p, 'harcama-390')
     p.get_by_role('tab', name=re.compile('^Ödeme Trafiği')).click()
     saglam(p, 390)
+
+
+def yavas(t):
+    """Kayıt sürerken basılan ikinci düğme kaybolmaz: kayıt bitene kadar kapalıdır, sonra işler."""
+    a = dolu()
+    p = t.ac(a, HARCAMA, once=YAVAS)
+    satir = lambda ad: bol(p, 'Harcamalar').locator('tbody tr').filter(has_text=ad)  # noqa: E731
+    n = len(a.yazmalar)
+    satir('Yui Nakamura').get_by_role('button', name='Onayla').click()
+    assert p.locator('[aria-busy=true]').count() == 1
+    satir('Hina Abe').get_by_role('button', name='Onayla').click()
+    for ad in ('Yui Nakamura', 'Hina Abe'): expect(satir(ad)).to_contain_text('Onaylandı')
+    expect(p.locator('[aria-busy=true]')).to_have_count(0)
+    assert len(a.yazmalar) == n + 2
 
 
 def bordro(t):
@@ -384,7 +399,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (borc, harcama, bordro, butce, durumlar):
+        for f in (borc, harcama, yavas, bordro, butce, durumlar):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

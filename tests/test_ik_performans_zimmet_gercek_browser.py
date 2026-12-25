@@ -252,6 +252,49 @@ def zimmet(t):
     cek(p, 'zimmet-8-son')
 
 
+def istek(t):
+    """İşe Başlatma planından gelen zimmet isteği: form hazır dolar, verilince istek işlenir, hepsi verilince kart kalkar."""
+    a = gf.Api(gf.KISILER)
+    kat = a.kayit('zimmet', 'zkat', dict(ad='Bilgisayar', ac='', on=True))
+    kalem = [a.kayit('zimmet', 'zkalem', dict(cat=kat, ad=ad, marka='Örnek', model='A1', on=True)) for ad in ('Dizüstü bilgisayar', 'İş Telefonu')]
+    a.kayit('zimmet', 'ztutanak', {'tur': 'Zimmet teslim', 'ad': 'Teslim tutanağı', 'metin': '[KİŞİ], [DEMİRBAŞ] demirbaşını teslim aldı.', 'on': True, 'def': True})
+    dem = lambda no, k: a.kayit('zimmet', 'zdemirbas', dict(no=no, k=k, seri='SN-%d' % no, d=gun(-9), st='Depoda', tut='—', alis=gun(-9), bedel=1, loc=a.birimler[0]['id'], raf='', used=False, yen=None, tpl=None, rtpl=None, hg=''))
+    dem(1001, kalem[0])
+    p = t.ac(a, ZIM)
+    p.wait_for_selector('text=SN-1001')
+    assert 'İşe başlatmadan gelen' not in p.inner_text('main')
+    a.zimmet_planlari.append(dict(subject='kisi-4', start_date=gun(3), clothing_size='L', shoe_size='42', steps=[dict(tip='zimmet', g=gun(-2), bit='', son=gun(-1), istek=[dict(m='M2', v=''), dict(m='M1', v='')])]))
+    p = t.ac(a, ZIM)
+    b = p.get_by_role('region', name='İşe başlatmadan gelen zimmet istekleri')
+    m = b.inner_text()
+    for x in ('1 kişi bekliyor', 'Sora Mori', '0 / 2 verildi', 'Depoda hazır: SN-1001', 'Depoda boşta yok', 'Beden L · Ayakkabı 42'):
+        assert x in m, (x, m)
+    assert b.get_by_role('link', name='Planı aç').get_attribute('href') == 'IseBaslatma.dc.html#plan=kisi-4'
+    cek(p, 'zimmet-10-istek')
+    b.get_by_role('button', name='Demirbaş ekle').click()
+    assert p.get_by_role('dialog').locator('select').first.input_value() == kalem[1]
+    p.get_by_role('dialog').get_by_role('button', name='Kapat').first.click()
+    b.get_by_role('button', name='Sora Mori için Dizüstü bilgisayar zimmeti ver').click()
+    p.locator('#zmform button[type=submit]').click()
+    p.wait_for_selector('text=İşe başlatma isteği işlendi')
+    x = son(a)[0]
+    assert x['subject'] == 'kisi-4' and x['data']['seri'] == 'SN-1001', x
+    assert '1 / 2 verildi' in b.inner_text() and 'SN-1001' in b.inner_text()
+    dem(1002, kalem[1])
+    p = t.ac(a, ZIM)
+    p.get_by_role('button', name='Sora Mori için İş telefonu zimmeti ver').click()
+    p.locator('#zmform button[type=submit]').click()
+    p.wait_for_selector('text=İşe başlatma zimmet adımı tamamlandı')
+    assert not p.get_by_role('region', name='İşe başlatmadan gelen zimmet istekleri').count()
+    temiz(p)
+    a = gf.Api(gf.KISILER)
+    a.zimmet_planlari.append(dict(subject='kisi-4', start_date=gun(3), clothing_size=None, shoe_size='', steps=[dict(tip='zimmet', g=gun(-2), bit='', son=gun(1), istek=[dict(m='M3', v='')])]))
+    p = t.ac(a, ZIM, w=390)
+    p.get_by_role('button', name='Demirbaş ekle').first.click()
+    assert '“Tablet” adıyla kalem tanımı ekleyin' in p.get_by_role('dialog').inner_text()
+    cek(p, 'zimmet-11-istek-dar')
+
+
 def dar(t):
     a = gf.Api(gf.KISILER)
     formlar(a)
@@ -276,7 +319,7 @@ def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        secili = [f for f in (durumlar, performans, zimmet, dar) if f.__name__ in sys.argv] or (durumlar, performans, zimmet, dar)
+        secili = [f for f in (durumlar, performans, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, zimmet, istek, dar)
         for f in secili:
             f(t)
         b.close()

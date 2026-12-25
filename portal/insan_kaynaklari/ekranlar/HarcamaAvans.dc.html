@@ -187,9 +187,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 @media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
 .sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #3c6da8;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#e4ecf6}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
+/* Kayıt sürerken düğmeler kapalıdır; basış sessizce kaybolmaz. */
+.mesgul main button,.mesgul .ov2 button,.mesgul .ov button{opacity:.55;pointer-events:none}
 </style>
 </helmet>
-<div style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -532,6 +534,7 @@ class Component extends Gercek {
     const dopt = (arr, cur) => arr.map((v) => ({ v: v, sel: v === cur }));
     const buAy = D.bugun.slice(0, 7), ayYil = Number(D.bugun.slice(0, 4)) * 12 + Number(D.bugun.slice(5, 7)) - 1, kisiOpt = (sel) => D.kisiler.map((k) => ({ v: k.sub, l: k.ad, sel: k.sub === sel })), ilkAyTxt = (n) => ayUzun(D.ay + Number(n)) + ' bordrosu';
     return {
+      mesgul: s.mesgul, mesgulCls: s.mesgul ? 'mesgul' : '',
       ben: G.ben(), notice: s.notice || D.neden, ayBaslik: ayUzun(ayYil), kapali, kapaliN: D.neden || (kapali ? 'Kayıt açabileceğiniz personel yok.' : ''), tanK, tanKN: tanK ? D.neden || YETKI : '',
       kpis: [{ label: 'Bekleyen harcama', val: String(pend.length), sub: TL(sum(pend)) + ' · onay bekliyor', col: '#8a4b00' }, { label: 'Bekleyen avans', val: String(apend.length), sub: TL(sum(apend)) + ' talep', col: '#8a4b00' }, { label: 'Ödenecek toplam', val: TL(sum(onayN) + sum(odenecekN)), sub: (onayN.length + odenecekN.length) + ' kalem', col: '#1d4f7a' }, { label: AYL[ayYil % 12] + ' ayında ödenen', val: TL(sum(odN.filter((x) => (x.od || '').slice(0, 7) === buAy))), sub: 'Harcama ve avans', col: '#1f7a4d' }],
       tabs: [['h', 'Harcamalar', H.length], ['a', 'Avanslar', A.length], ['t', 'Ödeme Trafiği', onayN.length + odenecekN.length], ['k', 'Kategori ve Limitler', cats.length]].map((t) => ({ label: t[1], n: t[2], sel: s.tab === t[0], cls: s.tab === t[0] ? 'on' : '', ccls: s.tab === t[0] ? 'i' : 'n', pick: () => this.setState({ tab: t[0], notice: '' }) })),

@@ -63,6 +63,10 @@ BAGLI = {
     'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
     'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),
     'SistemAyarlari': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
+    'IseAlim': ('birim tur unvan sehir kisi isealim', ''),
+    'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'GirisCikis': ('birim unvan sehir kisi iktanim giriscikis', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
 ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}

@@ -1,0 +1,418 @@
+"""EXA-121 · İşe Alım, İşe Başlatma ve Oryantasyon Takibi gerçek veriyle (sentetik sunucu, gerçek CSP).
+
+İşe Alım: pozisyon talebi ve onay, aday hattı, not, puan, ret, işe başlatma, mentor, silme, tanımlar, 409, kapalı alanlar.
+İşe Başlatma: önerilen plan, kendiliğinden kayıt, eksik alan, gönderme, sıradaki adım, silme. Oryantasyon: katılım, erteleme, ekleme.
+Hepsinde tarayıcı deposu, zararlı metin ve 390 piksel. Gövdeler sunucunun gerçek doğrulayıcılarından geçer.
+"""
+import re
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import ik_gercek_fixture as gf  # noqa: E402
+import insan_kaynaklari_fixture as fx  # noqa: E402
+from ik_ise_fixture import IseApi  # noqa: E402
+from playwright.sync_api import sync_playwright  # noqa: E402
+from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
+
+ALIM, BASLATMA, ORYANTASYON, YENI = ('/insan-kaynaklari/' + a for a in ('ise-alim', 'ise-baslatma', 'oryantasyon-takibi', 'yeni-personel'))
+KAPALI = 'Henüz sunucuya kaydedilmiyor'
+GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
+ZEHIR = ESKI + "for (const k of ['isealim-v1','isebaslatma-v1','gorevler-v1','aday-aktar-v1','personel-v1']) localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({s:{log:[{who:'Sahte',op:'Sahte kayıt',when:''}]},p:[{id:'x',kisi:{ad:'Sahte Kişi'},adimlar:[],log:[]}],ek:[]}));"
+
+
+def cek(p, ad, tam=True):
+    if GORSEL:
+        p.wait_for_timeout(200)
+        p.screenshot(path='%s/%s.png' % (GORSEL, ad), full_page=tam)
+
+
+def gun(n):
+    return (date.today() + timedelta(days=n)).isoformat()
+
+
+def isgunu(n):
+    d = date.today() + timedelta(days=n)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return d.isoformat()
+
+
+def depo_bos(p):
+    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+
+
+def temiz(p):
+    m = p.inner_text('body')
+    assert not [x for x in ORNEK + ('Sahte', 'bu tarayıcıda', 'Mei Ota') if x in m], [x for x in ORNEK + ('Sahte', 'bu tarayıcıda', 'Mei Ota') if x in m]
+    assert not p.locator('.bky-ornek-veri').count() and not p.evaluate('window.__xss')
+
+
+def tasma_yok(p):
+    assert p.evaluate('document.documentElement.scrollWidth') <= 390, p.evaluate('document.documentElement.scrollWidth')
+
+
+def tost(p, metin):
+    p.wait_for_selector('.tt:has-text("%s")' % metin)
+
+
+def bol(p, ad):
+    return p.locator('section[aria-label="%s"]' % ad)
+
+
+def al(k, etiket):
+    """Etiketi bu metinle başlayan alan (seçim kutusunun etiketi seçenek adlarını da içerir)."""
+    return k.locator('label.fl', has_text=re.compile(r'^\s*' + re.escape(etiket))).locator('input,select,textarea')
+
+
+def pen(p, ad):
+    return p.get_by_role('dialog', name=ad, exact=True)
+
+
+def alim_dolu():
+    a = IseApi()
+    a.b('IKM')['city'] = 'istanbul'
+    a.unvan('İnsan Kaynakları Uzmanı')
+    p = a.poz('IKM', 'İnsan Kaynakları Yöneticisi')
+    a.ada('Emi Hayashi', p, 'Mülakat', score=88)
+    a.ada('Kaito Ueda', p, 'İşe başladı')
+    a.ada('<b>Riku</b> Mori', p)
+    return a, p
+
+
+def alim_akisi(t):
+    a, poz = alim_dolu()
+    p = t.ac(a, ALIM, once=ZEHIR)
+    p.wait_for_selector('text=Emi Hayashi')
+    temiz(p)
+    assert 'Kaynak: AIDEXA sunucusu' in p.inner_text('main') and 'Ren Kobayashi' in p.inner_text('header') and '<b>Riku</b> Mori' in p.inner_text('main')
+    cek(p, '01-ise-alim')
+    p = t.ac(a, ALIM)
+    # Pozisyon talebi: lokasyon, birim ve unvan Organizasyon Tanımları'ndan; talep sahibi birim yöneticisi önerilir.
+    p.get_by_role('button', name='Pozisyon aç').first.click()
+    f = pen(p, 'Pozisyon aç')
+    f.get_by_role('button', name=re.compile('gönder')).click()
+    assert 'Lokasyon seçin.' in f.locator('[role=alert]').inner_text() and not a.yazmalar
+    al(f, 'Lokasyon').select_option(label='İstanbul')
+    al(f, 'Birim').select_option(a.b('IKM')['id'])
+    al(f, 'Unvan').select_option(a.unvan('İnsan Kaynakları Uzmanı')['id'])
+    assert al(f, 'Talep sahibi').input_value() == 'kisi-0'
+    al(f, 'İlan şablonu').select_option(label='Standart uzman ilanı')
+    assert 'İnsan Kaynakları Uzmanı aranıyor.' in al(f, 'İlan metni').input_value() and 'İstanbul' in al(f, 'İlan metni').input_value()
+    assert KAPALI in f.inner_text() and 'Aiko Tanaka' in f.inner_text()
+    cek(p, '02-pozisyon-ac', False)
+    f.get_by_role('button', name=re.compile('gönder')).click()
+    tost(p, 'PT-2026-002 onaya gönderildi')
+    q = a.pozisyon[1]
+    assert (q['status'], q['owner'], q['quantity']) == ('pending', 'kisi-0', 1)
+    satir = p.locator('tbody tr', has_text='PT-2026-002')
+    for _ in range(3):
+        satir.get_by_role('button', name=re.compile('Onayla')).click()
+        p.wait_for_timeout(250)
+    assert q['status'] == 'open' and q['step'] == 3
+    cek(p, '03-talepler')
+    # Aday ekle
+    p.get_by_role('tab', name='Aday hattı').click()
+    p.get_by_role('button', name='Aday ekle').first.click()
+    f = pen(p, 'Aday ekle')
+    al(f, 'Ad soyad').fill('Nao Endo')
+    al(f, 'E-posta').fill('nao@example.org')
+    al(f, 'Telefon').fill('0500 000 00 00')
+    al(f, 'Kaynak').select_option(label='Referans')
+    al(f, 'Başvurulan pozisyon').select_option(q['id'])
+    assert f.locator('input[type=file]').is_disabled() and KAPALI in f.inner_text()
+    cek(p, '04-aday-ekle', False)
+    f.get_by_role('button', name='Adayı ekle').click()
+    tost(p, 'Nao Endo adayı')
+    y = a.adaylar[-1]
+    assert y['full_name'] == 'Nao Endo' and set(a.yazmalar[-1][2]) == {'name', 'email', 'phone', 'sourceId', 'positionId', 'education', 'experience', 'years', 'version'}
+    # Kart: not, puan, ileri, geri; kapalı alanlar yerinde
+    p.get_by_role('button', name='Emi Hayashi aday kartını aç').click()
+    k = pen(p, 'Aday kartı')
+    assert k.inner_text().count(KAPALI) == 3  # dil, sertifika, CV dosyası
+    al(k, 'Not ekle').fill('Görüşme olumlu.\nİkinci görüşme istendi.')
+    k.get_by_role('button', name='Notu kaydet').click()
+    tost(p, 'Not aday kartına eklendi')
+    al(k, 'Aday puanı (0–100)').fill('101')
+    k.get_by_role('button', name='Puanı kaydet').click()
+    tost(p, 'Puan 0 ile 100')
+    al(k, 'Aday puanı (0–100)').fill('91')
+    k.get_by_role('button', name='Puanı kaydet').click()
+    tost(p, '91 olarak kaydedildi')
+    k.get_by_role('button', name='İleri taşı').click()
+    tost(p, 'Teklif aşamasına taşındı')
+    e = a.adaylar[0]
+    assert e['score'] == 91 and e['notes'][0]['text'].endswith('istendi.') and 'Ren Kobayashi' in k.inner_text()
+    cek(p, '05-aday-karti', False)
+    # Başkası değiştirdiyse: sessizce üzerine yazılmaz
+    e['version'] += 1
+    k.get_by_role('button', name='Bir önceki aşamaya al' if k.get_by_role('button', name='Bir önceki aşamaya al').count() else re.compile('Geri')).click()
+    tost(p, 'siz açtıktan sonra değişti')
+    k.get_by_role('button', name='Kapat').first.click()
+    # Ret ve geri alma
+    p.get_by_role('button', name='<b>Riku</b> Mori aday kartını aç').click()
+    p.get_by_role('button', name='Adayı reddet').click()
+    d = p.get_by_role('alertdialog')
+    d.get_by_role('button', name='Adayı reddet').click()
+    assert 'Reddetme nedeni seçin.' in d.inner_text()
+    al(d, 'Reddetme nedeni').select_option(label='Başka aday tercih edildi')
+    d.get_by_role('button', name='Adayı reddet').click()
+    tost(p, 'adayı reddedildi')
+    bol(p, 'Reddedilen adaylar').get_by_role('button', name='Geri al').click()
+    tost(p, 'yeniden aday hattında')
+    # İşe başlatma, kontrol listesi, mentor
+    p.get_by_role('button', name='Kaito Ueda aday kartını aç').click()
+    p.get_by_role('button', name='Yeni personel oluştur').last.click()
+    f = pen(p, 'Yeni personel oluştur')
+    al(f, 'İşe başlama tarihi').fill(gun(3))
+    f.locator('button[type=submit]').click()
+    p.wait_for_selector('text=Sıradaki adım: personel kaydı')
+    u = a.adaylar[1]
+    assert u['start_date'] == gun(3) and p.get_by_role('link', name='Yeni Personel ekranına git').get_attribute('href').endswith('#aday=' + u['id'])
+    p.get_by_role('dialog', name='Sıradaki adım').get_by_role('button').first.click()
+    o = bol(p, 'Yeni personel oryantasyonu')
+    o.get_by_role('checkbox').first.click()
+    p.wait_for_selector('text=1 / 8')
+    o.get_by_label('Başka mentor seç').select_option('kisi-3')
+    tost(p, 'için mentor: Yui Nakamura')
+    assert u['mentor'] == 'kisi-3' and len(u['done']) == 2
+    assert 'Yui Nakamura' in o.inner_text() and 'Personel kaydı bekleniyor' in o.inner_text()
+    cek(p, '06-ise-alim-dolu')
+    with p.expect_download() as f:
+        p.get_by_role('button', name='Görünen listeyi indir (CSV)').click()
+    assert 'Kaito Ueda' in Path(f.value.path()).read_text(encoding='utf-8')
+    # Yeni Personel formu adaydan dolar; ad adreste yer almaz
+    p2 = t.ac(a, YENI + '#aday=' + u['id'])
+    p2.wait_for_selector('text=İşe Alım kaydından dolduruldu')
+    assert 'Kaito' in p2.evaluate("[...document.querySelectorAll('input')].map(e=>e.value).join('|')")
+    cek(p2, '07-yeni-personel-aday', False)
+    # Silme gerçektir; kayıtta ad kalmaz
+    p.get_by_role('button', name='Nao Endo aday kartını aç').click()
+    p.get_by_role('button', name=re.compile('Adayı sil|Sil')).last.click()
+    p.get_by_role('alertdialog').get_by_role('button', name='Adayı sil').click()
+    tost(p, 'aday kaydı silindi')
+    p.wait_for_timeout(3800)
+    assert len(a.adaylar) == 3 and 'Nao Endo' not in p.inner_text('body') and 'Silinmiş aday' in p.inner_text('body')
+    assert not [x for x in a.yazmalar if len(x) > 3]
+    depo_bos(p)
+    p = t.ac(a, ALIM, w=390, h=844)
+    p.wait_for_selector('text=Emi Hayashi')
+    tasma_yok(p)
+    cek(p, '08-ise-alim-390')
+
+
+def alim_tanimlari(t):
+    a, _ = alim_dolu()
+    p = t.ac(a, ALIM)
+    p.get_by_role('tab', name='Tanımlar').click()
+    p.get_by_role('button', name='Aşama ekle').click()
+    f = pen(p, 'Tanım düzenle')
+    al(f, 'Aşama adı').fill('mülakat')
+    f.locator('button[type=submit]').click()
+    assert 'Bu ad zaten tanımlı' in f.inner_text()
+    al(f, 'Aşama adı').fill('Vaka çalışması')
+    al(f, 'Aşama türü').select_option('mulakat')
+    f.locator('button[type=submit]').click()
+    tost(p, 'Aşama eklendi')
+    ad = lambda k: [x['name'] for x in a.alim_tanim if x['kind'] == k]  # noqa: E731
+    assert ad('stage')[-2:] == ['Vaka çalışması', 'İşe başladı']
+    p.get_by_role('button', name='Yukarı taşı: Vaka çalışması').click()
+    p.wait_for_selector('tbody tr:nth-child(4):has-text("Vaka")')
+    assert ad('stage')[3] == 'Vaka çalışması'
+    p.get_by_role('button', name='Sil: Mülakat').click()
+    tost(p, 'Silinemez')
+    p.get_by_role('button', name='Sil: Vaka çalışması').click()
+    p.get_by_role('alertdialog').locator('button[type=submit]').click()
+    tost(p, 'Tanım silindi')
+    cek(p, '09-tanimlar')
+    p.get_by_role('button', name='Aday kaynakları').click()
+    p.get_by_role('button', name='Pasife al: Referans').click()
+    tost(p, 'pasife alındı')
+    p.get_by_role('button', name='Oryantasyon şablonu').click()
+    p.get_by_role('button', name='Düzenle: Zimmet teslimi (telefon, bilgisayar)').click()
+    f = pen(p, 'Tanım düzenle')
+    al(f, 'Süre (işe başlamadan sonra gün)').fill('4')
+    f.locator('button[type=submit]').click()
+    tost(p, 'Oryantasyon maddesi güncellendi')
+    z = a.t('task', 'Zimmet teslimi (telefon, bilgisayar)')
+    assert z['due_days'] == 4 and z['link'] == 'ZimmetPaneli' and not a.t('source', 'Referans')['active']
+    assert not [x for x in a.yazmalar if len(x) > 3]
+
+
+def durumlar(t):
+    for yol, uc in ((ALIM, '/admin/recruitment'), (BASLATMA, '/admin/onboarding'), (ORYANTASYON, '/admin/onboarding')):
+        a = IseApi()
+        a.zorla = {uc: 503}
+        p = t.ac(a, yol, bekle='#bky-durum [role=alert]')
+        a.zorla = {}
+        p.get_by_role('button', name='Yeniden dene').click()
+        p.wait_for_selector('#bky-durum', state='detached')
+        a.zorla = {uc: 403}
+        p = t.ac(a, yol, bekle='#bky-durum [role=alert]')
+        assert p.get_by_role('link', name='Yeniden doğrula').get_attribute('href').endswith(yol.replace('/', '%2F'))
+        a = IseApi()
+        p = t.ac(a, yol, once=ZEHIR, bekle='h1, h2')
+        p.wait_for_timeout(300)
+        temiz(p)
+    # Kayıt yanıtı gelmezse form açık kalır ve nedeni yazar
+    a, _ = alim_dolu()
+    p = t.ac(a, ALIM)
+    p.get_by_role('button', name='Emi Hayashi aday kartını aç').click()
+    a.zorla = {('PATCH', '/admin/recruitment/candidates/' + a.adaylar[0]['id']): (403, 'Yetkiniz yok')}
+    al(pen(p, 'Aday kartı'), 'Not ekle').fill('Korunacak not')
+    p.get_by_role('button', name='Notu kaydet').click()
+    p.wait_for_selector('.tt')
+    assert al(pen(p, 'Aday kartı'), 'Not ekle').input_value() == 'Korunacak not' and not a.adaylar[0]['notes']
+
+
+def baslatma_api():
+    a = IseApi()
+    a.kisi('kisi-3').update(start=gun(5))
+    return a
+
+
+def doldur(p, a):
+    """Boş gelen sorumluları seçer."""
+    for i, (ad, sor) in enumerate((('Bilgi Teknolojileri hesabı', 'kisi-6'), ('Zimmet teslimi', 'kisi-2'), ('İSG işe başlama eğitimi', 'kisi-2'), ('Oryantasyon programı', 'kisi-1'))):
+        k = p.locator('article[aria-label="%s"]' % ad)
+        if not al(k, 'Sorumlu').count():
+            k.get_by_role('button', name='Aç').last.click() if k.get_by_role('button', name='Aç', exact=True).count() else k.locator('button.cl').click()
+        al(k, 'Sorumlu').select_option(sor)
+        if i == 0:
+            al(k, 'E-posta adresi').fill('yui.nakamura@example.org')
+        if i == 3:
+            for n in range(al(k, 'Anlatan').count()):
+                al(k, 'Anlatan').nth(n).select_option('kisi-1' if n % 2 else 'kisi-4')
+
+
+def baslatma_akisi(t):
+    a = baslatma_api()
+    p = t.ac(a, BASLATMA, once=ZEHIR)
+    p.wait_for_selector('article[aria-label="Zimmet teslimi"]')
+    temiz(p)
+    assert 'Yui Nakamura' in bol(p, 'Personel bilgisi').inner_text() and not a.yazmalar  # öneri; kaydedilene kadar yalnız ekranda
+    cek(p, '10-baslatma-oneri')
+    p.get_by_role('button', name='Kaydet ve bildirimleri gönder').click()
+    p.wait_for_selector('text=Şu alanları tamamlayın')
+    assert not a.yazmalar
+    doldur(p, a)
+    p.wait_for_timeout(1300)
+    k = a.planlar['kisi-3']['kayit']
+    assert k['sent'] is None and k['steps'][1]['sor'] == 'kisi-6' and not a.gorevli and all(x[2]['send'] is None for x in a.yazmalar)
+    p.get_by_role('button', name='Kaydet ve bildirimleri gönder').click()
+    p.wait_for_selector('text=bildirim gönderildi')
+    assert a.planlar['kisi-3']['kayit']['sent'] and {(g[0], g[1]) for g in a.gorevli if not g[2]} == {('a1', 'kisi-1'), ('a2', 'kisi-6'), ('a4', 'kisi-2'), ('a5', 'kisi-1')}  # zimmet ve 30. gün sırada
+    assert {g[1] for g in a.gorevli if g[2]} == {'kisi-1', 'kisi-4'}
+    m = p.inner_text('main')
+    assert 'adım sırada' in m and 'Bilgi Teknolojileri hesabı · Yui Nakamura' in m and 'Kullanıcı adı: yui.nakamura' in a.planlar['kisi-3']['bildirim'][1]['body']
+    cek(p, '11-baslatma-gonderildi')
+    # Adım bitince sıradaki bildirilir
+    for ad in ('SGK işe giriş bildirgesi ve sözleşme', 'Bilgi Teknolojileri hesabı'):
+        p.locator('article[aria-label="%s"]' % ad).get_by_role('button', name='Tamamlandı').click()
+        p.wait_for_selector('article[aria-label="%s"] >> text=Geri al' % ad)
+    assert ('a3', 'kisi-2', False, 'new') in a.gorevli and ('a1', 'kisi-1', False, 'done') in a.gorevli
+    # Özel adım, değişen sorumlu, metin penceresi
+    p.get_by_role('button', name='Özel adım ekle').click()
+    al(p, 'Adım adı').fill('Kartvizit basımı')
+    z = p.locator('article[aria-label="Kartvizit basımı"]')
+    al(z, 'Sorumlu').select_option('kisi-5')
+    p.wait_for_timeout(1200)
+    assert a.planlar['kisi-3']['kayit']['steps'][-1]['ad'] == 'Kartvizit basımı'
+    p.get_by_role('button', name='Kaydet ve bildirimleri gönder').click()
+    p.wait_for_selector('text=1 bildirim gönderildi')
+    assert any(g[1] == 'kisi-5' for g in a.gorevli)
+    bol(p, 'Bildirim kaydı').get_by_role('button', name=re.compile('metnini aç')).first.click()
+    assert date.today().strftime('%d.%m.%Y') in p.get_by_role('dialog').inner_text()
+    p.get_by_role('dialog').get_by_role('button', name='Kapat').click()
+    # Başka pencerede değişti: üstüne yazılmaz
+    a.planlar['kisi-3']['kayit']['version'] += 1
+    p.locator('article[aria-label="Kartvizit basımı"]').get_by_role('button', name='Tamamlandı').click()
+    p.wait_for_selector('text=Plan siz açtıktan sonra değişti')
+    # Plan ekle ve sil
+    p.get_by_role('button', name=re.compile('plan ekle', re.I)).first.click()
+    e = bol(p, 'Plan ekle')
+    al(e, 'Personel').select_option('kisi-4')
+    al(e, 'İşe giriş tarihi').fill(gun(8))
+    e.get_by_role('button', name='Planı oluştur').click()
+    tost(p, 'Sora Mori için plan oluşturuldu')
+    assert set(a.planlar) == {'kisi-3', 'kisi-4'}
+    p.get_by_role('button', name='Planı sil').click()
+    cek(p, '12-baslatma-sil', False)
+    p.get_by_role('button', name='Evet, planı sil').click()
+    tost(p, 'Plan silindi')
+    assert set(a.planlar) == {'kisi-3'} and a.silinen == ['kisi-4']
+    assert not [x for x in a.yazmalar if len(x) > 3]
+    p = t.ac(a, BASLATMA, w=390, h=844)
+    depo_bos(p)
+    p.wait_for_selector('article[aria-label="Zimmet teslimi"]')
+    tasma_yok(p)
+    cek(p, '13-baslatma-390')
+
+
+def oryantasyon_akisi(t):
+    a = baslatma_api()
+    p = t.ac(a, BASLATMA)
+    doldur(p, a)
+    p.get_by_role('button', name='Kaydet ve bildirimleri gönder').click()
+    p.wait_for_selector('text=bildirim gönderildi')
+    p = t.ac(a, ORYANTASYON, bekle='text=Kişi bazlı ilerleme', once=ZEHIR)
+    temiz(p)
+    cek(p, '14-oryantasyon')
+    prog = lambda: next(x for x in a.planlar['kisi-3']['kayit']['steps'] if x['tip'] == 'ory')['prog']  # noqa: E731
+    ilk = p.locator('tbody tr').first
+    assert 'Sora Mori' in ilk.inner_text()
+    ilk.locator('button').first.click()
+    f = p.get_by_role('dialog')
+    f.get_by_role('button', name='Katıldı', exact=True).click()
+    f.get_by_role('button', name='Kaydet').click()
+    assert f.locator('[role=alert]').count()
+    f.get_by_role('group', name='Değerlendirme').get_by_role('button').nth(3).click()
+    for x in f.locator('input[type=checkbox]').all():
+        x.check()
+    cek(p, '15-oturum-kaydi', False)
+    f.get_by_role('button', name='Kaydet').click()
+    tost(p, 'Oturum kaydedildi')
+    assert [(o['d'], o['puan'], o['onayE']) for o in prog() if o['d']] == [('katildi', 4, True)]
+    p.locator('tbody tr').nth(1).locator('button').first.click()
+    f.get_by_role('button', name='Ertelendi', exact=True).click()
+    al(f, 'Yeni tarih').fill(isgunu(20))
+    f.get_by_role('button', name='Kaydet').click()
+    tost(p, 'Oturum kaydedildi')
+    assert any(o['d'] == 'ertelendi' and o['tarih'] == isgunu(20) for o in prog())
+    p.get_by_role('button', name='Bölüm ekle').first.click()
+    al(f, 'Bölüm').select_option('Kurumsal Gelişim')
+    al(f, 'Anlatan').select_option('kisi-0')
+    al(f, 'Tarih').fill(isgunu(12))
+    f.get_by_role('button', name='Bölümü ekle').click()
+    tost(p, 'programa eklendi')
+    assert len(prog()) == 9 and ('a5', 'kisi-0', True, 'new') in a.gorevli
+    with p.expect_download() as d:
+        p.get_by_role('button', name='Listeyi indir').click()
+    assert 'Kurumsal Gelişim' in Path(d.value.path()).read_text(encoding='utf-8')
+    assert not [x for x in a.yazmalar if len(x) > 3]
+    p = t.ac(a, ORYANTASYON, w=390, h=844, bekle='text=Kişi bazlı ilerleme')
+    depo_bos(p)
+    tasma_yok(p)
+    cek(p, '16-oryantasyon-390')
+    # Eğitim Akademisi henüz bağlı değil: gömülü bölüm örnek göstermez, ekranı bozmaz.
+    p = t.ac(a, '/insan-kaynaklari/egitim-akademisi#oryantasyon')
+    p.wait_for_timeout(500)
+    assert 'Uydurma' not in p.inner_text('body')
+
+
+def main():
+    with sync_playwright() as w:
+        b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
+        t = Dizi(b)
+        secim = [x for x in sys.argv[1:] if x in globals()]
+        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_akisi, oryantasyon_akisi):
+            if not secim or f.__name__ in secim:
+                f(t)
+        assert not t.hata, t.hata
+        b.close()
+    print('PASS')
+
+
+if __name__ == '__main__':
+    main()

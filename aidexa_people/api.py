@@ -306,6 +306,44 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','/admin/hr/hassas/yeni',hassas_yeni),('GET',kok,hassas_ozet),('GET',kok+'/<alan>',hassas_goster),('PUT',kok+'/<alan>',hassas_yaz),('PUT',kok+'/belge/<ident>',hassas_belge_ekle),
                            ('GET',kok+'/belge/<ident>',hassas_belge_indir),('DELETE',kok+'/belge/<ident>',hassas_belge_sil),('GET','/admin/hassas/goruntulemeler',hassas_goruntulemeler)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121: İşe Alım, İşe Başlatma ve Oryantasyon Takibi.
+    from .recruitment import Recruitment
+    from .onboarding import BODY_LIMIT, Onboarding
+    recruitment,onboarding=Recruitment(store),Onboarding(store)
+    def recruit_list(): actor(True);return recruitment.snapshot()
+    def recruit_def_put(ident): return recruitment.put_definition(actor(True),ident,body())
+    def recruit_def_act(ident): return recruitment.act_definition(actor(True),ident,body())
+    def recruit_def_delete(ident): return recruitment.delete_definition(actor(True),ident,body())
+    def recruit_pos_put(ident): return recruitment.put_position(actor(True),ident,body())
+    def recruit_pos_act(ident): a=actor(True);return recruitment.act_position(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def recruit_pos_delete(ident): return recruitment.delete_position(actor(True),ident,body())
+    def recruit_cand_put(ident): return recruitment.put_candidate(actor(True),ident,body())
+    def recruit_cand_act(ident): return recruitment.act_candidate(actor(True),ident,body())
+    def recruit_cand_delete(ident): return recruitment.delete_candidate(actor(True),ident,body())
+    def onboard_list(): actor(True);return onboarding.listing()
+    def onboard_put(sub):
+        a=actor(True)
+        request.max_content_length=BODY_LIMIT  # yalniz bu ucta: planin tamami tek istekte gelir
+        return onboarding.put(a,subject(sub),body(limit=BODY_LIMIT))
+    def onboard_delete(sub): return onboarding.delete(actor(True),subject(sub),body())
+    for method,path,fn in [('GET','/admin/recruitment',recruit_list),('GET','/admin/onboarding',onboard_list),('PUT','/admin/onboarding/<sub>',onboard_put),('DELETE','/admin/onboarding/<sub>',onboard_delete),
+                           *[(m,'/admin/recruitment/'+k+'/<ident>',f) for k,m,f in (('definitions','PUT',recruit_def_put),('definitions','PATCH',recruit_def_act),('definitions','DELETE',recruit_def_delete),
+                             ('positions','PUT',recruit_pos_put),('positions','PATCH',recruit_pos_act),('positions','DELETE',recruit_pos_delete),('candidates','PUT',recruit_cand_put),('candidates','PATCH',recruit_cand_act),('candidates','DELETE',recruit_cand_delete))]]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121: Giriş-Çıkış.
+    from .attendance import Attendance
+    attendance=Attendance(store)
+    def attend_list(): actor(True);return attendance.snapshot()
+    def attend_week(sub,first): actor(True);return attendance.week(sub,first)
+    def attend_entry_put(ident): a=actor(True);return attendance.put_entry(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def attend_entry_undo(ident): a=actor(True);return attendance.undo_entry(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def attend_corr_put(ident): return attendance.put_correction(actor(True),ident,body())
+    def attend_corr_act(ident): a=actor(True);return attendance.act_correction(a,ident,body(),own=not g.aidexa_ik_rolu)
+    def attend_over_put(ident): return attendance.put_overtime(actor(True),ident,body())
+    def attend_over_act(ident): a=actor(True);return attendance.act_overtime(a,ident,body(),own=not g.aidexa_ik_rolu)
+    for method,path,fn in [('GET','',attend_list),('GET','/<sub>/week/<first>',attend_week),('PUT','/entries/<ident>',attend_entry_put),('PATCH','/entries/<ident>',attend_entry_undo),
+                           ('PUT','/corrections/<ident>',attend_corr_put),('PATCH','/corrections/<ident>',attend_corr_act),('PUT','/overtime/<ident>',attend_over_put),('PATCH','/overtime/<ident>',attend_over_act)]:
+        app.add_url_rule(prefix+'/admin/attendance'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def photo_response(sub):
         try: data=personnel.photo(subject(sub))
         except Missing as e: return jsonify(error=str(e)),404

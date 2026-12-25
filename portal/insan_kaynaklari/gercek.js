@@ -18,6 +18,9 @@
     /* Yönetici ucu kullanmayan ekran (Görevler): yönetici doğrulaması istemez, kendi oturumunun bilgisi yeter. */
     oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
+    isealim: ['/admin/recruitment', function (j) { return Array.isArray(j.definitions) && Array.isArray(j.positions) && Array.isArray(j.candidates) && Array.isArray(j.log) ? j : null; }],
+    isebaslatma: ['/admin/onboarding', function (j) { return Array.isArray(j.items) && Array.isArray(j.removed) ? j : null; }],
+    giriscikis: ['/admin/attendance', function (j) { return Array.isArray(j.people) && Array.isArray(j.days) && Array.isArray(j.leaves) && Array.isArray(j.entries) && Array.isArray(j.corrections) && Array.isArray(j.overtime) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],

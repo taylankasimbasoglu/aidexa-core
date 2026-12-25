@@ -211,7 +211,6 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div>
 
 <sc-if value="{{oryVar}}" hint-placeholder-val="{{ false }}"><dc-import name="OryantasyonTakip" hint-size="100%,900px"></dc-import></sc-if>
-<sc-if value="{{oryYok}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 18px 20px; margin-bottom: 16px" aria-label="Oryantasyon"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Oryantasyon</h2><p style="margin: 0; font-size: 13px; color: #44546a">Oryantasyon kayıtları, İşe Başlatma kayıtları sunucuya bağlandığında burada görünür.</p></section></sc-if>
 
 <sc-if value="{{isAll}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 18px 20px; margin-bottom: 16px" aria-label="Tüm dönemler">
 <h2 style="margin: 0 0 12px; font-size: 17px; font-weight: 600">Tüm dönemler</h2>
@@ -642,7 +641,7 @@ class Component extends DCLogic {
     const ico = { ok: 'M5 12l5 5L20 7', er: 'M12 3l10 18H2zM12 10v5M12 18v.5' };
     const sinDOpts = (PERL.length ? PERL : [DYOK]).map((p) => ({ v: p.k, l: p.name + (p.state === 'Açık' ? ' (açık)' : (p.state === 'Planlandı' ? ' (planlandı)' : p.k ? ' (kapandı)' : '')) }));
     return {
-      isKat: S.tab === 'kat', notKat: S.tab !== 'kat' && S.tab !== 'ory', isOry: S.tab === 'ory', tabO: S.tab === 'ory' ? 'on' : '', goOry: () => set({ tab: 'ory' }), oryVar: S.tab === 'ory' && !!G.veri().isebaslatma, oryYok: S.tab === 'ory' && !G.veri().isebaslatma, ben: G.ben(), kaynak: G.neZaman(), kb: kabuk(T, ['Anlık Durum: seçili dönemin başarı, tanımlama ve mentor eşleştirmeleri.', 'Oryantasyon: yeni personelin hangi bölümde, ne zaman, ne kadar eğitim alacağını takip edin; oturum sonucunu burada girin.', 'Kataloglar: alan, yetkinlik, eğitim içeriği, sınav ve gelişim adımlarını tanımlayın.']), tabC: S.tab === 'kat' ? 'on' : '', goKat: () => set({ tab: 'kat' }),
+      isKat: S.tab === 'kat', notKat: S.tab !== 'kat' && S.tab !== 'ory', isOry: S.tab === 'ory', tabO: S.tab === 'ory' ? 'on' : '', goOry: () => set({ tab: 'ory' }), oryVar: S.tab === 'ory' && !!G.veri().isebaslatma, ben: G.ben(), kaynak: G.neZaman(), kb: kabuk(T, ['Anlık Durum: seçili dönemin başarı, tanımlama ve mentor eşleştirmeleri.', 'Oryantasyon: yeni personelin hangi bölümde, ne zaman, ne kadar eğitim alacağını takip edin; oturum sonucunu burada girin.', 'Kataloglar: alan, yetkinlik, eğitim içeriği, sınav ve gelişim adımlarını tanımlayın.']), tabC: S.tab === 'kat' ? 'on' : '', goKat: () => set({ tab: 'kat' }),
       kSubs: subs.map((s) => ({ ad: s.ad, ic: s.ic, on: sub === s.id, c: sub === s.id ? 'on' : '', go: () => set({ tsub: s.id, tMsg: null, tsinD: null, tsonD: {} }) })),
       kIsAlan: sub === 'alan', kIsEgt: sub === 'egt', kIsSin: sub === 'sin', kIsSon: sub === 'son', kIsAdim: sub === 'adim',
       kMsg: !!S.tMsg, kMsgTxt: S.tMsg ? S.tMsg.m : '', kMsgBg: S.tMsg && S.tMsg.t === 'er' ? '#fbe4e4' : '#e3f4ea', kMsgFg: S.tMsg && S.tMsg.t === 'er' ? '#a12a2a' : '#14573a', kMsgIc: S.tMsg && S.tMsg.t === 'er' ? ico.er : ico.ok, kMsgKapat: () => set({ tMsg: null }),

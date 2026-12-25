@@ -43,6 +43,17 @@ IZINLI = frozenset({
     # Vekalet kaydı (yetki devretmez), mesai ve vardiya tanımları, Benim Sayfam bileşenleri
     ('GET', '/admin/hr/delegations'), ('PUT', '/admin/hr/delegations/<ident>'), ('PATCH', '/admin/hr/delegations/<ident>'),
     ('GET', '/admin/hr/definitions'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
+    # İşe Alım, İşe Başlatma, Oryantasyon
+    ('GET', '/admin/recruitment'),
+    ('PUT', '/admin/recruitment/definitions/<ident>'), ('PATCH', '/admin/recruitment/definitions/<ident>'), ('DELETE', '/admin/recruitment/definitions/<ident>'),
+    ('PUT', '/admin/recruitment/positions/<ident>'), ('PATCH', '/admin/recruitment/positions/<ident>'), ('DELETE', '/admin/recruitment/positions/<ident>'),
+    ('PUT', '/admin/recruitment/candidates/<ident>'), ('PATCH', '/admin/recruitment/candidates/<ident>'), ('DELETE', '/admin/recruitment/candidates/<ident>'),
+    ('GET', '/admin/onboarding'), ('PUT', '/admin/onboarding/<sub>'), ('DELETE', '/admin/onboarding/<sub>'),
+    # Giriş-Çıkış
+    ('GET', '/admin/attendance'), ('GET', '/admin/attendance/<sub>/week/<first>'),
+    ('PUT', '/admin/attendance/entries/<ident>'), ('PATCH', '/admin/attendance/entries/<ident>'),
+    ('PUT', '/admin/attendance/corrections/<ident>'), ('PATCH', '/admin/attendance/corrections/<ident>'),
+    ('PUT', '/admin/attendance/overtime/<ident>'), ('PATCH', '/admin/attendance/overtime/<ident>'),
 })
 
 

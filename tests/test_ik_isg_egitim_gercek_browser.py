@@ -73,7 +73,7 @@ def durumlar(t):
     for s in ('Tüm Dönemler', 'Kataloglar', 'Oryantasyon'):
         sekme(p, s)
         temiz(p)
-    assert 'İşe Başlatma kayıtları sunucuya bağlandığında' in p.inner_text('main')
+    assert 'Oryantasyon programı yok' in p.inner_text('main')
 
 
 def isg(t):

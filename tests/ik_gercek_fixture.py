@@ -278,6 +278,8 @@ class Api:
     def oku(self, yol):
         if yol == '/admin/hr/hassas/yeni':  # yetkili oturum; yetkisiz hâl ik_personel_fixture ile denenir
             return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
+        if yol == '/admin/onboarding':  # plan yok; dolu hâl ik_ise_fixture ile denenir
+            return {'today': today(), 'removed': [], 'items': []}
         if yol == '/admin/hr/learning':
             return {'items': self.egitimler}
         if yol == '/admin/duties':

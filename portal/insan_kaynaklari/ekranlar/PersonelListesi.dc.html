@@ -526,6 +526,7 @@ class Component extends DCLogic {
     super(props);
     this.state = { q: '', tab: 'aktif', f: {}, open: '', fq: '', sort: 'ad', dir: 1, sel: '', dtab: 'temel', notice: '', fk: null, pmOpen: false, pmHata: '', pmMesgul: false, ekipAll: false, view: 'list', tsub: 'tur', chg: [], np: null, nw: NW0, kw: NW0, kdOnly: false, kart: false, kartYeni: false, kartDon: false, bf: false, kayit: {}, diz: null };
     let h = ''; try { h = String(window.location.hash || '') + String(window.location.search || ''); } catch (e) { /* adres okunamazsa pencere elle açılır */ }
+    this._aday = (/[#&]aday=([0-9a-f-]{36})/.exec(h) || [])[1] || ''; // İşe Alım'dan gelen aday: yalnız kimliği adrestedir
     const m = /[#&](duzenle|kisi)=([^&]+)/.exec(h), a = /[#&]adim=(\d)/.exec(h);
     this._ilk = props && props.yeni || /yeni-personel|yeni=1/.test(h) ? () => this.npOpen('new') : m ? () => { let s = ''; try { s = decodeURIComponent(m[2]); } catch (e) { return; } if (!veriler().by[s]) { this.setState({ notice: 'Adresteki personel kaydı bulunamadı.' }); return; } if (m[1] === 'kisi') this.kisiSec(s); else { this.setState({ sel: s }); this.npOpen('edit', s, a ? Number(a[1]) : 0); } } : null;
   }
@@ -592,11 +593,21 @@ class Component extends DCLogic {
     if (this.state.np) { const ayni = this.state.np.mode === mode && (mode === 'new' || this.state.np.sub === sub); this.setState({ nw: { ...(this.state.nw || NW0), m: 'nor', uyari: ayni ? '' : 'Açık kalan formunuz geri geldi. Önce bunu kaydedin veya kapatın.' } }); return; }
     const np = { mode, sub: mode === 'edit' ? sub : '', step: step || 0, f: this.npBos(), errs: {}, msg: '', sonuc: [], bekle: mode === 'edit', taban: tabanOf(null), hId: G.kimlik(), denSil: [], sicilNot: '', sicilOto: true, hs: null, giz: gizBas(null), docHata: {} };
     this._npNo = (this._npNo || 0) + 1; this.setState({ np, nw: NW0, fk: null, pmOpen: false, notice: '' });
-    if (mode === 'new') { const no = this._npNo; this.dizinAl(); G.hassasOzet('').then((hs) => { if (this._npNo === no && this.state.np) this.setState({ np: { ...this.state.np, hs, giz: gizBas(hs) } }); }); } else this.npYukle(sub, this._npNo);
+    if (mode === 'new') { const no = this._npNo; this.dizinAl(); if (this._aday) this.adayAl(this._npNo); G.hassasOzet('').then((hs) => { if (this._npNo === no && this.state.np) this.setState({ np: { ...this.state.np, hs, giz: gizBas(hs) } }); }); } else this.npYukle(sub, this._npNo);
   }
   npYukle(sub, no) {
     G.kisiKaydi(sub).then((k) => { if (this._npNo !== no || !this.state.np) return; this.setState({ np: { ...this.state.np, f: this.npDoldur(k), taban: tabanOf(k), k, hs: k.hs, giz: gizBas(k.hs), bekle: false, msg: '' } }); },
       (e) => { if (this._npNo !== no || !this.state.np) return; this.setState({ np: { ...this.state.np, bekle: true, yuklenemedi: true, msg: 'Personel kaydı alınamadı: ' + e.message } }); });
+  }
+  /* İşe Alım'da işe başlatılan adayın bilgileriyle boş formu doldurur; kayıt yine formdan ve kullanıcı seçilerek açılır. */
+  adayAl(no) {
+    const id = this._aday; this._aday = '';
+    const koy = (y, msg) => { const np = this.state.np; if (this._npNo !== no || !np || np.mode !== 'new') return; this.setState({ np: { ...np, f: { ...np.f, ...y }, msg } }); if (y.unit) this.sicilOner(y.unit); };
+    G.oku('/admin/recruitment').then((j) => {
+      const c = (j.candidates || []).find((x) => x.id === id), q = c && (j.positions || []).find((x) => x.id === c.position_id); if (!c || !q) { koy({}, 'Aday kaydı bulunamadı; formu elle doldurun.'); return; }
+      const a = c.full_name.split(' '), soy = a.pop();
+      koy({ ad: a.join(' '), soyad: soy, unit: q.unit_id, unv: [{ id: q.title_id || '' }], giris: c.start_date || bugun(), eposta: c.email, tel: c.phone }, 'İşe Alım kaydından dolduruldu. Kullanıcıyı seçin ve bilgileri kontrol edin.');
+    }, (e) => koy({}, 'Aday bilgisi alınamadı: ' + e.message));
   }
   dizinAl() {
     this.setState({ diz: { bekle: true, l: [] } });

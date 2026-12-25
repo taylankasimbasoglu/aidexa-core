@@ -73,7 +73,8 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/personel-listesi', '/insan-kaynaklari/yeni-personel', '/insan-kaynaklari/personel-karti',
                       '/insan-kaynaklari/izin-takvimi',
                       '/insan-kaynaklari/calisan-karnesi',
-                      '/insan-kaynaklari/gorevler'})
+                      '/insan-kaynaklari/gorevler',
+                      '/insan-kaynaklari/ik-paneli', '/insan-kaynaklari/bildirimler'})
 
 
 def admin_page_path(path):

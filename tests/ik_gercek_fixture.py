@@ -14,7 +14,9 @@ import insan_kaynaklari_fixture as fx
 
 from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
+from aidexa_people.document_requests import FROM, TO, DocumentRequests
 from aidexa_people.domain import Conflict, today
+from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people import tasks
 from aidexa_people.titles import Titles, title_key
@@ -66,6 +68,7 @@ class Api:
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
+        self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
         sql = '\n'.join((fx.ROOT / 'migrations' / f).read_text(encoding='utf-8') for f in ('036_org_yapisi_a82.sql', '038_a82_uc_mudurluk.sql'))
         self.gruplar = [dict(id=kimlik('grup', g), name=g, sort_order=i * 10, active=True) for i, g in enumerate(('Üst Yönetim', 'Yönetici', 'Uzman Kadrosu', 'Destek ve Operasyon'))]
@@ -165,9 +168,34 @@ class Api:
         g.update(status=yeni, note=tasks.text(d['note'], 500) if d['note'] else '', version=g['version'] + 1)
         return 200, {'id': ident, 'status': yeni, 'version': g['version']}
 
+    def aile(self, kisi, action='add', eski=None, **ek):
+        """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, tür, gün, ay)."""
+        i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 4
+        r = dict(id=kimlik('aile', str(i)), family_id=kimlik('aile-kayit', str(i)), action=action, name='Hana', kind='child', kindName='Çocuk doğum günü', month=3, day=5, status='pending', note='', version=1,
+                 created_at='2026-12-03T08:%02d:00+03:00' % i, decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'], old_name=e[0], old_kind=e[1], old_day=e[2], old_month=e[3])
+        r.update(ek)
+        self.aile_talep.append(r)
+        return r
+
+    def belge(self, kisi, kind='employment', status='received', **ek):
+        i, p = len(self.belge_talep), next(x for x in self.kisiler if x['subject'] == kisi)
+        r = dict(id=kimlik('belge', str(i)), kind=kind, period=None, institution='', reason='Banka kredi başvurusu için', status=status, delivery=None, note='', version=1, created_at='2026-12-04T08:%02d:00+03:00' % i,
+                 updated_at='2026-12-04T09:%02d:00+03:00' % i, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], unit=(self.b(p['birim']) or {}).get('name'))
+        r.update(ek)
+        self.belge_talep.append(r)
+        return r
+
     def oku(self, yol):
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
+        if yol == '/admin/family-requests':
+            return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
+        if yol == '/admin/document-requests':
+            return {'items': self.belge_talep}
+        if yol == '/admin/hr/summary':
+            t = today()
+            return dict({'today': t, 'onLeave': [{k: r[k] for k in ('subject', 'starts', 'ends')} for r in self.talepler if r['status'] in ('approved', 'completed') and r['starts'] <= t <= r['ends']],
+                         'pending': [], 'averageAge': None, 'ageKnown': 0, 'birthdays': []}, **self.ozet)
         if yol == '/admin/leave-requests':
             ad = {p['subject']: p for p in self.kisiler}
             return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
@@ -211,7 +239,8 @@ class Api:
             for p in self.kisiler:
                 b = self.b(p['birim'])
                 out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
-                                unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date='2020-01-06', account_type='staff', active=p['active'], version=1,
+                                unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date=p.get('basla', '2020-01-06'), account_type='staff', active=p['active'], version=1,
+                                **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date')},
                                 titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=None))
             return {'items': out}
         return None
@@ -248,6 +277,16 @@ class Api:
             if n is not None:
                 o['charged'] = float(n)
             return 200, {'id': o['id'], 'status': yeni, 'version': o['version']}
+        if bol[2] in ('family-requests', 'document-requests'):
+            aile = bol[2] == 'family-requests'
+            dogrula((FamilyRequests if aile else DocumentRequests)(st).decide, 'yonetici', ident, d)
+            o = next(r for r in (self.aile_talep if aile else self.belge_talep) if r['id'] == ident)
+            if o['version'] != d['version'] or o['status'] not in (('pending',) if aile else FROM[d['action']]):
+                return 409, {'error': 'Talep güncellendi'}
+            o.update(status={'approve': 'approved', 'reject': 'rejected'}[d['action']] if aile else TO[d['action']], version=o['version'] + 1, note=d['note'] or '')
+            if not aile:
+                o['delivery'] = d['delivery']
+            return 200, {'id': ident, 'status': o['status']}
         if bol[2] == 'leave':
             dogrula(st.put_leave, 'yonetici', ident, d)
             o = next(p for p in self.kisiler if p['subject'] == ident)

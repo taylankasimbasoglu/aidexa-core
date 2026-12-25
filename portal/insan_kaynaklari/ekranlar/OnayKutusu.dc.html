@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Onay kutusu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* Onay kutusu: Bildirimler ve İK Paneli aynı parçayı kullanır (onk- önekli sınıflar yalnız buradadır). */
+.onk{min-width:0;color:var(--ds-text)}
+.onk-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.3;padding:7px 11px;border-radius:8px;border:1px solid var(--ds-edit-line);background:#fff;color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease}
+.onk-b svg{color:var(--ds-btn)}
+.onk-b:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line)}.onk-b:active{background:#e1eaf6;transform:translateY(1px)}
+.onk-b:focus-visible,.onk-t:focus-visible,.onk-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
+.onk-b.p{background:var(--ds-btn);border-color:var(--ds-btn);color:#fff}.onk-b.p svg{color:#fff}.onk-b.p:hover{background:var(--ds-btn-hover)}.onk-b.p:active{background:var(--ds-btn-active)}
+.onk-b.r{border-color:#a12a2a;color:#a12a2a}.onk-b.r svg{color:#a12a2a}.onk-b.r:hover{background:#fbe4e4}.onk-b.r:active{background:#f5cfcf}
+.onk-b[disabled]{opacity:.55;cursor:not-allowed}
+.onk-b.on{background:#e3f0fb;color:#1d4f7a;border-color:#315f97}
+.onk-t{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#44546a;border:1px solid transparent}
+.onk-t:hover{background:#e8edf3;color:#243348}.onk-t:active{background:#dbe3ed}.onk-t.on{background:#e3f0fb;color:#1d4f7a;border-color:#a9cdee}
+.onk-ib{all:unset;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#243348}.onk-ib:hover{background:#eef2f7}.onk-ib:active{background:#dfe6ef}
+.onk-av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.onk-avb{width:44px;height:44px;font-size:14px}
+.onk-s{font-size:12.5px;color:#44546a;line-height:1.4}
+.onk-g{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;padding:2px 8px;border-radius:999px;background:#eceff3;color:#34475d}
+.onk-g.izin,.onk-g.mavi{background:#e3f0fb;color:#1d4f7a}.onk-g.aile{background:#ece9fb;color:#4a3d9a}.onk-g.belge,.onk-g.yesil{background:#e3f4ea;color:#14573a}.onk-g.sari{background:#fcefd8;color:#7a4300}.onk-g.kir{background:#fbe4e4;color:#a12a2a}
+.onk-r{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #edf0f4}
+.onk-m{overflow-wrap:anywhere;min-width:0}
+.onk-k{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.4;margin-top:3px;color:#1f7a4d}.onk-k.u{color:#7a4300}
+.onk-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#44546a;font-weight:500}
+.onk-i{font:inherit;font-size:14px;color:#243348;padding:8px 10px;border:1px solid #b9c4d2;border-radius:8px;background:#fff;width:100%;box-sizing:border-box;min-width:0}
+.onk-i:focus-visible{outline:3px solid var(--ds-focus);outline-offset:1px}
+.onk-n{margin:0 0 12px;padding:9px 12px;border-radius:8px;font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;background:#e3f4ea;color:#14573a}.onk-n.h{background:#fbe4e4;color:#a12a2a}
+.onk-ort{position:fixed;inset:0;z-index:30;background:rgba(27,45,69,.38)}
+.onk-kart{position:fixed;top:0;right:0;bottom:0;width:min(580px,100vw);box-sizing:border-box;background:#fff;z-index:31;box-shadow:-8px 0 28px rgba(27,45,69,.22);overflow-y:auto;font-family:var(--ds-font);color:var(--ds-text)}
+.onk-bl{padding:14px 22px;border-top:1px solid #edf0f4}
+.onk-dl{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;margin:0;font-size:13.5px}.onk-dl dt{color:#44546a}.onk-dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.onk-pn{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.5);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.onk-kt{background:#fff;border-radius:12px;max-width:460px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:20px;box-shadow:0 12px 36px rgba(27,45,69,.3);font-family:var(--ds-font);color:var(--ds-text)}
+@media(max-width:600px){.onk-dl{grid-template-columns:1fr;gap:2px}.onk-dl dd{margin-bottom:8px}.onk-bl{padding:14px 16px}}
+</style>
+</helmet>
+<div class="onk">
+<sc-if value="{{msj.liste}}" hint-placeholder-val="{{ false }}"><div class="onk-n {{msj.c}}" role="{{msj.rol}}">{{msj.t}}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-bottom:10px">
+<div role="group" aria-label="Talep türü" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{turler}}" as="f" hint-placeholder-count="4"><button class="onk-t {{f.on}}" type="button" aria-pressed="{{f.sec}}" onClick="{{f.git}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 6h16M7 12h10M10 18h4"/></svg> {{f.ad}} ({{f.n}})</button></sc-for></div>
+<div role="group" aria-label="Talep durumu" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{durumlar}}" as="f" hint-placeholder-count="2"><button class="onk-t {{f.on}}" type="button" aria-pressed="{{f.sec}}" onClick="{{f.git}}">{{f.ad}} ({{f.n}})</button></sc-for></div>
+</div>
+<sc-for list="{{satirlar}}" as="r" hint-placeholder-count="4"><article class="onk-r" aria-label="{{r.etiketAd}}">
+<span class="onk-av" aria-hidden="true">{{r.ini}}</span>
+<div class="onk-m" style="flex:1 1 280px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px"><b style="font-size:14px">{{r.ad}}</b><span class="onk-g {{r.tur}}">{{r.turAd}}</span><span class="onk-g {{r.durumC}}">{{r.durum}}</span></div>
+<div class="onk-s">{{r.alt}}</div>
+<div style="font-size:13.5px;margin-top:3px">{{r.metin}}</div>
+<sc-if value="{{r.aile}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;margin-top:3px"><span class="onk-s">Bugünkü kayıt:</span> {{r.eski}}<br><span class="onk-s">İstenen:</span> <b>{{r.yeni}}</b></div></sc-if>
+<sc-if value="{{r.kural}}" hint-placeholder-val="{{ false }}"><div class="onk-k {{r.kuralC}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <span>{{r.kural}}</span></div></sc-if>
+<sc-if value="{{r.kendi}}" hint-placeholder-val="{{ false }}"><div class="onk-k u"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg> <span>Bu sizin talebiniz. İK yöneticisi kendi talebini sonuçlandıramaz.</span></div></sc-if>
+<sc-if value="{{r.teslimVar}}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px"><div class="onk-s" style="font-weight:600;margin-bottom:4px">Teslim şekli (teslim ederken zorunlu)</div>
+<div role="group" aria-label="Teslim şekli" style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{r.teslimler}}" as="o" hint-placeholder-count="3"><button class="onk-b {{o.on}}" type="button" aria-pressed="{{o.sec}}" onClick="{{o.git}}">{{o.ad}}</button></sc-for></div>
+<label class="onk-f" style="margin-top:8px;max-width:420px">Personele not (isteğe bağlı)<input class="onk-i" type="text" maxlength="300" value="{{r.not}}" onInput="{{r.setNot}}"></label></div></sc-if>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<button class="onk-b" type="button" onClick="{{r.ac}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> Ayrıntı</button>
+<sc-if value="{{r.basla}}" hint-placeholder-val="{{ false }}"><button class="onk-b" type="button" disabled="{{mesgul}}" onClick="{{r.hazirla}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Hazırlanıyor</button></sc-if>
+<sc-if value="{{r.bekliyor}}" hint-placeholder-val="{{ true }}"><button class="onk-b r" type="button" disabled="{{mesgul}}" onClick="{{r.reddet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button><button class="onk-b p" type="button" disabled="{{r.onayDis}}" title="{{r.onayNot}}" onClick="{{r.onayla}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg> {{r.onayAd}}</button></sc-if>
+</div>
+</article></sc-for>
+<sc-if value="{{bos}}" hint-placeholder-val="{{ false }}"><p style="margin:0;padding:16px 0;font-size:13.5px;color:#44546a;border-top:1px solid #edf0f4">{{bos}}</p></sc-if>
+<sc-if value="{{kalan}}" hint-placeholder-val="{{ false }}"><div style="border-top:1px solid #edf0f4;padding-top:10px"><button class="onk-b" type="button" onClick="{{daha}}">{{kalan}} talep daha göster</button></div></sc-if>
+
+<sc-if value="{{kart.acik}}" hint-placeholder-val="{{ false }}"><div>
+<div class="onk-ort" onClick="{{kapat}}" aria-hidden="true"></div>
+<aside class="onk-kart" role="dialog" aria-modal="true" aria-label="Talep ayrıntısı">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px"><h2 style="margin:0;font-size:17px;font-weight:600">{{kart.baslik}}</h2><button class="onk-ib" type="button" onClick="{{kapat}}" aria-label="Kartı kapat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<sc-if value="{{msj.kart}}" hint-placeholder-val="{{ false }}"><div class="onk-n {{msj.c}}" role="{{msj.rol}}" style="margin:0 22px 12px">{{msj.t}}</div></sc-if>
+<div class="onk-bl" style="display:flex;flex-wrap:wrap;align-items:center;gap:12px"><span class="onk-av" aria-hidden="true">{{kart.r.ini}}</span><div class="onk-m" style="flex:1 1 180px"><div style="font-size:15px;font-weight:600">{{kart.r.ad}}</div><div class="onk-s">{{kart.r.alt}}</div></div><span class="onk-g {{kart.r.durumC}}">{{kart.r.durum}}</span></div>
+<div class="onk-bl"><dl class="onk-dl"><sc-for list="{{kart.bilgi}}" as="b" hint-placeholder-count="4"><dt>{{b.k}}</dt><dd>{{b.d}}</dd></sc-for></dl></div>
+<sc-if value="{{kart.kuralVar}}" hint-placeholder-val="{{ false }}"><div class="onk-bl"><h3 style="margin:0 0 8px;font-size:13.5px">Onay öncesi bilgiler</h3><sc-for list="{{kart.kurallar}}" as="k" hint-placeholder-count="3"><div class="onk-k {{k.c}}"><span><b>{{k.t}}</b> {{k.d}}</span></div></sc-for></div></sc-if>
+<sc-if value="{{kart.izin}}" hint-placeholder-val="{{ false }}"><div class="onk-bl"><h3 style="margin:0 0 10px;font-size:13.5px">Onay zinciri</h3><div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px"><sc-for list="{{kart.zincir}}" as="z" hint-placeholder-count="3"><div class="onk-m" style="flex:0 1 120px;text-align:center"><span class="onk-av onk-avb" aria-hidden="true">{{z.ini}}</span><div style="font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3">{{z.ad}}</div><div style="font-size:11.5px;color:#44546a;line-height:1.3">{{z.unvan}}</div><div style="font-size:12px;font-weight:600;margin-top:3px;color:{{z.fg}}">{{z.durum}}</div><div style="font-size:11.5px;color:#44546a">{{z.zaman}}</div><sc-if value="{{z.not}}" hint-placeholder-val="{{ false }}"><div style="font-size:11.5px;color:#44546a">{{z.not}}</div></sc-if></div></sc-for></div></div></sc-if>
+<sc-if value="{{kart.r.kendi}}" hint-placeholder-val="{{ false }}"><div class="onk-bl onk-k u" style="margin:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg> <span>Bu sizin talebiniz. İK yöneticisi kendi talebini sonuçlandıramaz; işlemi başka bir yetkili yapmalıdır.</span></div></sc-if>
+<div class="onk-bl" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px">
+<sc-if value="{{kart.gunVar}}" hint-placeholder-val="{{ false }}"><label class="onk-f" style="flex:0 1 150px">Onaylanan gün<input class="onk-i" type="number" min="0.01" step="0.01" value="{{kart.gun}}" onInput="{{kart.setGun}}"></label></sc-if>
+<sc-if value="{{kart.r.teslimVar}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Teslim şekli" style="flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{kart.r.teslimler}}" as="o" hint-placeholder-count="3"><button class="onk-b {{o.on}}" type="button" aria-pressed="{{o.sec}}" onClick="{{o.git}}">{{o.ad}}</button></sc-for></div></sc-if>
+<sc-if value="{{kart.r.bekliyor}}" hint-placeholder-val="{{ false }}"><button class="onk-b r" type="button" disabled="{{mesgul}}" onClick="{{kart.r.reddet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button><button class="onk-b p" type="button" disabled="{{kart.r.onayDis}}" title="{{kart.r.onayNot}}" onClick="{{kart.r.onayla}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7"/></svg> {{kart.r.onayAd}}</button></sc-if>
+<sc-if value="{{kart.izin}}" hint-placeholder-val="{{ false }}"><a href="{{kart.takvim}}" style="font-size:13.5px;padding:8px 0">İzin Takvimi'nde aç</a></sc-if>
+<sc-if value="{{kart.kapali}}" hint-placeholder-val="{{ false }}"><span class="onk-s">Bu talep sonuçlandı.</span></sc-if></div>
+</aside></div></sc-if>
+
+<sc-if value="{{red.acik}}" hint-placeholder-val="{{ false }}"><div class="onk-pn"><div class="onk-kt" role="alertdialog" aria-modal="true" aria-label="Talep reddedilsin mi?">
+<div style="display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#a12a2a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg> Talep reddedilsin mi?</div>
+<p class="onk-m" style="margin:10px 0;font-size:13.5px;line-height:1.5"><b>{{red.ad}}</b> · {{red.metin}}</p>
+<p class="onk-s" style="margin:0 0 10px">{{red.bilgi}}</p>
+<sc-if value="{{red.notVar}}" hint-placeholder-val="{{ true }}"><label class="onk-f">{{red.notAd}}<textarea class="onk-i" rows="3" maxlength="300" value="{{red.not}}" onInput="{{red.setNot}}"></textarea></label></sc-if>
+<sc-if value="{{red.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:8px;color:#a12a2a;font-size:13px">{{red.err}}</div></sc-if>
+<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:14px"><button class="onk-b" type="button" onClick="{{red.vazgec}}">Vazgeç</button><button class="onk-b r" type="button" disabled="{{mesgul}}" onClick="{{red.evet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button></div>
+</div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+/* Onay kutusu: izin, aile bilgisi ve belge talepleri. kapsam: gösterilecek türler, sinir: ilk açılışta satır sayısı.
+   Kararın kuralı ve istek gövdesi gercek.js içindedir; ekran ancak sunucu yanıtından sonra değişir. */
+const G = window.BKY_GERCEK;
+const TUR = { izin: 'İzin', aile: 'Aile bilgisi', belge: 'Belge' };
+const YAKIN = { child: 'Çocuk doğum günü', spouse: 'Eş doğum günü', marriage: 'Evlilik yıl dönümü', self: 'Kendi doğum günü', other: 'Diğer özel gün' };
+const AILE = { add: 'Aile kaydı ekleme', update: 'Aile kaydı değişikliği', delete: 'Aile kaydı silme' };
+const BELGE = { employment: 'Çalışma belgesi', payslip: 'Bordro pusulası', sgk: 'SGK hizmet dökümü', salary: 'Maaş yazısı' };
+const BDURUM = { received: ['Talep alındı', 'sari'], preparing: ['Hazırlanıyor', 'mavi'], delivered: ['Teslim edildi', 'yesil'], rejected: ['Reddedildi', 'kir'] };
+const IDURUM = { approved: ['Onaylandı', 'yesil'], completed: ['Tamamlandı', 'yesil'], rejected: ['Reddedildi', 'kir'], cancelled: ['İptal edildi', ''] };
+const TESLIM = [['pdf', 'Elektronik (PDF)'], ['signed', 'Islak imzalı'], ['post', 'Posta ile']];
+const aileSatir = (ad, tur, gun, ay) => ad + ' · ' + (YAKIN[tur] || tur) + ' · ' + G.gunAy('2000-' + String(ay).padStart(2, '0') + '-' + String(gun).padStart(2, '0'));
+const teslimAd = (k) => (TESLIM.find((t) => t[0] === k) || ['', ''])[1];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tur: '', durum: 'bek', acik: '', red: null, gun: {}, teslim: {}, not: {}, mesgul: false, msj: null, adet: Number(props.sinir) || 25, n: 0 };
+    this._yeni = () => this.setState({ n: this.state.n + 1 });
+    this._tus = (e) => { if (e.key !== 'Escape') return; if (this.state.red) this.setState({ red: null }); else if (this.state.acik) this.setState({ acik: '' }); };
+  }
+  componentDidMount() { document.addEventListener('bky-yenilendi', this._yeni); document.addEventListener('keydown', this._tus); }
+  componentWillUnmount() { document.removeEventListener('bky-yenilendi', this._yeni); document.removeEventListener('keydown', this._tus); }
+  /* Sunucu satırlarının ortak biçimi */
+  kayitlar() {
+    const v = G.veri(), kap = String(this.props.kapsam || 'izin aile belge').split(' '), birim = {}, L = [], sinir = G.gunEkle(v.izinozet.today, -30);
+    v.birim.forEach((u) => { birim[u.id] = u.name; });
+    const ortak = (tur, r) => { const p = G.kisiBul(r.subject), ad = (r.first_name + ' ' + r.last_name).trim(); return { key: tur + '-' + r.id, tur, r, ad, ini: G.harf(ad), alt: p ? [p.title || 'Unvan girilmemiş', birim[p.unit_id] || 'Birimi yok'].join(' · ') : 'Aktif personel değil', kendi: G.kendi(r), acildi: r.created_at }; };
+    if (kap.includes('izin')) v.izintalep.forEach((r) => {
+      const bek = r.status === 'pending', amirde = bek && r.manager_status === 'pending'; if (!bek && String(r.updated_at).slice(0, 10) < sinir) return;
+      const K = G.izinKurallari(r).filter((k) => k[1] !== 'Bu sizin talebiniz.'), k = bek && (K.find((x) => !x[0]) || K[0]), d = bek ? (amirde ? ['Amir onayı bekleniyor', 'sari'] : ['İK onayı bekliyor', 'mavi']) : IDURUM[r.status] || [r.status, ''];
+      L.push({ ...ortak('izin', r), bek, amirde, durum: d[0], durumC: d[1], metin: r.kind_name + ' · ' + G.aralik(r.starts, r.ends) + ' · ' + G.gunSay(r.charged != null ? r.charged : r.requested) + ' gün', kurallar: K, kural: k ? k[1] + ' ' + k[2] : '', kuralC: k && !k[0] ? 'u' : '' });
+    });
+    if (kap.includes('aile')) v.ailetalep.forEach((r) => L.push({ ...ortak('aile', r), bek: true, amirde: false, durum: 'İK onayı bekliyor', durumC: 'mavi', metin: AILE[r.action] || r.action, aile: true,
+      eski: r.old_name ? aileSatir(r.old_name, r.old_kind, r.old_day, r.old_month) : 'Kayıt yok', yeni: r.action === 'delete' ? 'Kayıt silinsin' : aileSatir(r.name, r.kind, r.day, r.month) }));
+    if (kap.includes('belge')) v.belgetalep.forEach((r) => { const d = BDURUM[r.status] || [r.status, '']; L.push({ ...ortak('belge', r), bek: G.belgeAcik(r), amirde: false, durum: d[0], durumC: d[1], metin: [BELGE[r.kind] || r.kind, r.period && r.period.slice(5) + '/' + r.period.slice(0, 4), r.institution].filter(Boolean).join(' · ') + ' · Gerekçe: ' + r.reason }); });
+    return L;
+  }
+  gonder(k, istek, tamam) {
+    if (this.state.mesgul) return;
+    this.setState({ mesgul: true, msj: null });
+    G.yaz(istek[0], istek[1], istek[2]).then((j) => this.setState({ mesgul: false, red: null, acik: '', msj: { ok: true, t: k.ad + ' · ' + tamam + (j._eski ? ' Liste yenilenemedi, sayfayı yenileyin.' : '') } }),
+      (e) => this.setState({ mesgul: false, red: null, msj: { ok: false, t: e.message + (e.durum === 409 ? ' Liste yenilendi.' : '') } }));
+  }
+  onayla(k) {
+    const r = k.r, uyar = (t) => this.setState({ msj: { ok: false, t } });
+    if (k.tur === 'izin') {
+      const g = this.gunOf(k); if (!G.gunGecerli(g)) return uyar('Onaylanan gün sayısını girin (en çok iki ondalık).');
+      return this.gonder(k, G.izinIstegi(r, 'approve', g), G.IZIN_SONUC.approve);
+    }
+    if (k.tur === 'aile') return this.gonder(k, G.aileIstegi(r, 'approve'), 'aile bilgisi talebi onaylandı, kayda işlendi.');
+    if (!this.state.teslim[k.key]) return uyar(k.ad + ' için teslim şeklini seçin.');
+    this.gonder(k, G.belgeIstegi(r, 'deliver', this.state.teslim[k.key], this.notOf(k)), 'belge teslim edildi olarak işlendi.');
+  }
+  reddet(k) {
+    const not = this.state.red.not.trim();
+    if (k.tur === 'izin') return this.gonder(k, G.izinIstegi(k.r, 'reject'), G.IZIN_SONUC.reject);
+    if (k.tur === 'aile') return this.gonder(k, G.aileIstegi(k.r, 'reject', not), 'aile bilgisi talebi reddedildi.');
+    if (!not) return this.setState({ red: { ...this.state.red, err: 'Ret nedenini yazın.' } });
+    this.gonder(k, G.belgeIstegi(k.r, 'reject', null, not), 'belge talebi reddedildi.');
+  }
+  gunOf(k) { const g = this.state.gun[k.key]; return g === undefined ? String(Number(k.r.requested)) : g; }
+  notOf(k) { const n = this.state.not[k.key]; return (n === undefined ? k.r.note || '' : n).trim(); }
+  satir(k) {
+    const S = this.state, belge = k.tur === 'belge', dis = k.amirde || S.mesgul;
+    return { aile: false, eski: '', yeni: '', kural: '', kuralC: '', ...k, turAd: TUR[k.tur], etiketAd: k.ad + ', ' + k.metin, kendi: k.kendi && (k.bek || k.r.status === 'approved'), bekliyor: k.bek, basla: belge && k.r.status === 'received',
+      hazirla: () => this.gonder(k, G.belgeIstegi(k.r, 'prepare', null, this.notOf(k)), 'talep hazırlanıyor.'),
+      teslimVar: belge && k.bek, teslimler: TESLIM.map((t) => ({ ad: t[1], sec: S.teslim[k.key] === t[0], on: S.teslim[k.key] === t[0] ? 'on' : '', git: () => this.setState({ teslim: { ...S.teslim, [k.key]: t[0] }, msj: null }) })),
+      not: S.not[k.key] === undefined ? k.r.note || '' : S.not[k.key], setNot: (e) => this.setState({ not: { ...this.state.not, [k.key]: e.target.value } }),
+      ac: () => this.setState({ acik: k.key, msj: null }), onayAd: belge ? 'Teslim et' : 'Onayla', onayDis: dis, onayNot: k.amirde ? 'Amir onayı bekleniyor' : '', onayla: () => this.onayla(k),
+      reddet: () => this.setState({ red: { key: k.key, not: belge ? this.notOf(k) : '', err: '' }, msj: null }) };
+  }
+  bilgi(k) {
+    const r = k.r, L = [];
+    if (k.tur === 'izin') {
+      L.push(['İzin türü', r.kind_name], ['İzin tarihleri', G.aralik(r.starts, r.ends)], ['İstenen', G.gunSay(r.requested) + ' gün']);
+      if (r.charged != null) L.push(['Onaylanan', G.gunSay(r.charged) + ' gün']);
+      if (r.return_date) L.push(['İzinden sonraki gün', G.tarih(r.return_date)]);
+      const v = r.deputy && G.kisiBul(r.deputy), b = G.izinBakiye(r.subject); if (r.deputy) L.push(['Vekil', v ? (v.first_name + ' ' + v.last_name).trim() : 'Kayıt bulunamadı']);
+      L.push(['Kullanılabilir yıllık izin', b ? G.gunSay(b.kal) + ' gün' : 'Bakiye girilmemiş']);
+    } else if (k.tur === 'aile') L.push(['Talep', k.metin], ['Bugünkü kayıt', k.eski], ['İstenen', k.yeni]);
+    else {
+      L.push(['Belge', BELGE[r.kind] || r.kind]); if (r.period) L.push(['Dönem', r.period.slice(5) + '/' + r.period.slice(0, 4)]); if (r.institution) L.push(['Verileceği kurum', r.institution]);
+      L.push(['Gerekçe', r.reason]); if (r.delivery) L.push(['Teslim şekli', teslimAd(r.delivery)]); if (r.note) L.push(['İK notu', r.note]);
+    }
+    L.push(['Talep zamanı', G.zaman(r.created_at)]); if (!k.bek) L.push(['Sonuçlanma', G.zaman(r.updated_at)]);
+    return L.map((x) => ({ k: x[0], d: x[1] }));
+  }
+  renderVals() {
+    const S = this.state, H = this.kayitlar(), kap = String(this.props.kapsam || 'izin aile belge').split(' '), bek = S.durum === 'bek', D = H.filter((k) => k.bek === bek), bul = (key) => H.find((k) => k.key === key);
+    const L = D.filter((k) => !S.tur || k.tur === S.tur).sort((a, b) => (bek ? (a.amirde - b.amirde) || (a.acildi < b.acildi ? -1 : 1) : (a.r.updated_at < b.r.updated_at ? 1 : -1)));
+    const t = (key, ad, n) => ({ ad, n, sec: S.tur === key, on: S.tur === key ? 'on' : '', git: () => this.setState({ tur: key, msj: null }) });
+    const ds = (key, ad, n) => ({ ad, n, sec: S.durum === key, on: S.durum === key ? 'on' : '', git: () => this.setState({ durum: key, msj: null }) });
+    const a = bul(S.acik), r = S.red && bul(S.red.key), ar = a ? this.satir(a) : {}, K = a && a.kurallar || [];
+    return {
+      mesgul: S.mesgul, turler: kap.length > 1 ? [t('', 'Tümü', D.length)].concat(kap.map((k) => t(k, TUR[k], D.filter((x) => x.tur === k).length))) : [],
+      durumlar: [ds('bek', 'Bekleyen', H.filter((k) => k.bek).length), ds('son', 'Son 30 günde sonuçlanan', H.filter((k) => !k.bek).length)],
+      satirlar: L.slice(0, S.adet).map((k) => this.satir(k)), kalan: Math.max(0, L.length - S.adet), daha: () => this.setState({ adet: S.adet + 25 }),
+      bos: L.length ? '' : bek ? 'Bekleyen talep yok.' : 'Son 30 günde sonuçlanan talep yok.' + (kap.includes('aile') && S.tur !== 'izin' && S.tur !== 'belge' ? ' Sonuçlanan aile bilgisi talepleri sunucudan listelenmez.' : ''),
+      msj: { t: S.msj ? S.msj.t : '', c: S.msj && !S.msj.ok ? 'h' : '', rol: S.msj && !S.msj.ok ? 'alert' : 'status', liste: !!S.msj && !a, kart: !!S.msj && !!a },
+      kapat: () => this.setState({ acik: '', msj: null }),
+      kart: { acik: !!a, r: ar, baslik: a ? (a.tur === 'izin' ? 'İzin talebi' : a.tur === 'aile' ? 'Aile bilgisi talebi' : 'Belge talebi') : '', bilgi: a ? this.bilgi(a) : [], izin: !!a && a.tur === 'izin', takvim: a ? 'IzinTakvimi.dc.html#izin=' + a.r.id : '',
+        kuralVar: K.length > 0, kurallar: K.map((k) => ({ t: k[1], d: k[2], c: k[0] ? '' : 'u' })), zincir: a && a.tur === 'izin' ? G.izinZinciri(a.r).map((z) => ({ ...z, zaman: z.tarih ? G.zaman(z.tarih) : '' })) : [],
+        gunVar: !!a && a.tur === 'izin' && a.bek && !a.amirde, gun: a ? this.gunOf(a) : '', setGun: (e) => a && this.setState({ gun: { ...S.gun, [a.key]: e.target.value } }), kapali: !!a && !a.bek },
+      red: { acik: !!r, ad: r ? r.ad : '', metin: r ? r.metin : '', notVar: !!r && r.tur !== 'izin', notAd: r && r.tur === 'belge' ? 'Ret nedeni (zorunlu, personel görür)' : 'Ret nedeni (isteğe bağlı, personel görür)',
+        bilgi: r && r.tur === 'aile' ? 'Personelin bugünkü kaydı değişmez.' : 'Reddedilen talep yeniden açılamaz; personel gerekirse yeni talep oluşturur.', not: S.red ? S.red.not : '', err: S.red ? S.red.err : '',
+        setNot: (e) => this.setState({ red: { ...this.state.red, not: e.target.value, err: '' } }), vazgec: () => this.setState({ red: null }), evet: () => r && this.reddet(r) }
+    };
+  }
+}
+</script>
+</body>
+</html>

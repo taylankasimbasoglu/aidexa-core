@@ -20,6 +20,7 @@
     izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
     isealim: ['/admin/recruitment', function (j) { return Array.isArray(j.definitions) && Array.isArray(j.positions) && Array.isArray(j.candidates) && Array.isArray(j.log) ? j : null; }],
     isebaslatma: ['/admin/onboarding', function (j) { return Array.isArray(j.items) && Array.isArray(j.removed) ? j : null; }],
+    giriscikis: ['/admin/attendance', function (j) { return Array.isArray(j.people) && Array.isArray(j.days) && Array.isArray(j.leaves) && Array.isArray(j.entries) && Array.isArray(j.corrections) && Array.isArray(j.overtime) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };

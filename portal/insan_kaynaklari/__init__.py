@@ -50,6 +50,7 @@ BAGLI = {
     'IseAlim': ('birim tur unvan sehir kisi isealim', ''),
     'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),
+    'GirisCikis': ('birim unvan sehir kisi giriscikis', ''),
 }
 
 ADRESLER = json.loads((ROOT / 'adresler.json').read_text(encoding='utf-8'))

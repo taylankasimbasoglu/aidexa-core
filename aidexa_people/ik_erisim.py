@@ -36,6 +36,11 @@ IZINLI = frozenset({
     ('PUT', '/admin/recruitment/positions/<ident>'), ('PATCH', '/admin/recruitment/positions/<ident>'), ('DELETE', '/admin/recruitment/positions/<ident>'),
     ('PUT', '/admin/recruitment/candidates/<ident>'), ('PATCH', '/admin/recruitment/candidates/<ident>'), ('DELETE', '/admin/recruitment/candidates/<ident>'),
     ('GET', '/admin/onboarding'), ('PUT', '/admin/onboarding/<sub>'), ('DELETE', '/admin/onboarding/<sub>'),
+    # Giriş-Çıkış
+    ('GET', '/admin/attendance'), ('GET', '/admin/attendance/<sub>/week/<first>'),
+    ('PUT', '/admin/attendance/entries/<ident>'), ('PATCH', '/admin/attendance/entries/<ident>'),
+    ('PUT', '/admin/attendance/corrections/<ident>'), ('PATCH', '/admin/attendance/corrections/<ident>'),
+    ('PUT', '/admin/attendance/overtime/<ident>'), ('PATCH', '/admin/attendance/overtime/<ident>'),
 })
 
 

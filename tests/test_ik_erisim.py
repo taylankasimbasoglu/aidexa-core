@@ -59,6 +59,14 @@ DELETE /admin/recruitment/candidates/<ident>
 GET /admin/onboarding
 PUT /admin/onboarding/<sub>
 DELETE /admin/onboarding/<sub>
+GET /admin/attendance
+GET /admin/attendance/<sub>/week/<first>
+PUT /admin/attendance/entries/<ident>
+PATCH /admin/attendance/entries/<ident>
+PUT /admin/attendance/corrections/<ident>
+PATCH /admin/attendance/corrections/<ident>
+PUT /admin/attendance/overtime/<ident>
+PATCH /admin/attendance/overtime/<ident>
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''

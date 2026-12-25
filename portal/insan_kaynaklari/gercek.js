@@ -23,6 +23,12 @@
     giriscikis: ['/admin/attendance', function (j) { return Array.isArray(j.people) && Array.isArray(j.days) && Array.isArray(j.leaves) && Array.isArray(j.entries) && Array.isArray(j.corrections) && Array.isArray(j.overtime) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
+    /* Çalışanın kendi kayıtları (mobil ekranlar): Benim Sayfam'ın kullandığı uçlar, yönetici yetkisi istemez. */
+    ben: ['/me', function (j) { if (j.status !== 'linked' || !j.profile) throw hata(404, 'Personel kaydınız henüz tanımlanmamış; İnsan Kaynakları ile görüşün.'); return j; }],
+    benizin: ['/me/leave-requests', liste], benizintur: ['/me/leave-types', liste], benvekil: ['/me/leave-deputies', liste], benbelge: ['/me/document-requests', liste],
+    benonay: ['/me/leave-approvals', function (j) { return Array.isArray(j.items) && Array.isArray(j.team) && j.manager ? j : null; }],
+    benekip: ['/me/team', function (j) { return Array.isArray(j.team) ? j : null; }],
+    dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) ? j : null; }],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
     iktanim: ['/admin/hr/definitions', function (j) { return Array.isArray(j.items) && Array.isArray(j.log) && j.rule ? j : null; }],
@@ -345,14 +351,19 @@
   }
   function belgeYukle(sub, tur, b) { return gonder('PUT', kisiYolu(sub) + '/hassas/belge/' + b.id, { tur: tur, ad: b.ad, icerik: b.icerik }); }
   function belgeSil(sub, id) { return gonder('DELETE', kisiYolu(sub) + '/hassas/belge/' + id, {}); }
-  function belgeIndir(sub, b) {
-    return fetch(KOK + kisiYolu(sub) + '/hassas/belge/' + b.id, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
+  function dosyaAl(yol) {
+    return fetch(KOK + yol, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) {
       if (r.ok) return r.blob();
       return r.json().catch(function () { return null; }).then(function (j) { throw hata(r.status, j && j.error || varsayilan(r.status)); });
-    }, function () { throw hata(0, varsayilan(0)); }).then(function (veri) {
+    }, function () { throw hata(0, varsayilan(0)); });
+  }
+  function belgeIndir(sub, b) {
+    return dosyaAl(kisiYolu(sub) + '/hassas/belge/' + b.id).then(function (veri) {
       var u = URL.createObjectURL(veri), a = document.createElement('a'); a.href = u; a.download = b.ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
     });
   }
+  /* Doküman Yönetimi dosyası. islem: goruntule | indir; sunucu her ikisini de kaydeder. */
+  function dokumanAl(id, islem) { return dosyaAl('/admin/hr/documents/' + id + '?islem=' + islem); }
   function tl(v) { var a = String(v).split('.'); return '₺ ' + a[0].replace(/\B(?=(\d{3})+$)/g, '.') + (a[1] && a[1] !== '00' ? ',' + a[1] : ''); }
 
   /* { p: liste satırı, kart, arac, aile, hs: hassas özet }. Kayıt yoksa 404 hatası. */
@@ -547,6 +558,43 @@
       } };
   }
 
+  /* ---------- Mobil ekranlar (EXA-121): çalışanın kendi kaydı ----------
+     Kaynaklar: ben ve ben... listeleri. Günler ve bakiye Benim Sayfam ile aynı kuralla hesaplanır; son denetim sunucudadır. */
+  function kisaAy(s) { return AY[Number(s.slice(5, 7)) - 1].slice(0, 3); }
+  function kisaGun(s) { return Number(s.slice(8, 10)) + ' ' + kisaAy(s); }
+  function kisaAralik(a, b) { return a === b ? kisaGun(a) : a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8, 10)) + '–' + kisaGun(b) : kisaGun(a) + '–' + kisaGun(b); }
+  /* Türkçe yönelme eki: Mei'ye, Aoi'ye, Hara'ya, Imai'ye, Tan'a */
+  function yonelme(ad) { var u = String(ad).toLocaleLowerCase('tr').match(/[aeıioöuü]/g) || ['a'], s = u[u.length - 1], k = 'aıou'.indexOf(s) >= 0 ? 'a' : 'e'; return "'" + (/[aeıioöuü]$/i.test(ad) ? 'y' : '') + k; }
+  function yilEki(y) { return "'" + ['a', 'e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'][Number(y) % 10]; }
+  function cep() {
+    var b = veri.ben, p = b.profile, ad = (p.first + ' ' + p.last).trim(), bugun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' }).format(new Date());
+    var tatiller = b.calendar && b.calendar.holidays || [], l = b.leave, bak = null, so = b.social || {};
+    if (l) { var hak = Number(l.carry || 0) + Number(l.earned || 0), ile = Number(l.pending || 0) + Number(l.reserved || 0), kul = Number(l.used || 0), kal = l.available == null ? hak - kul - ile : Number(l.available); bak = { hak: hak, ile: ile, kul: kul, kal: kal }; }
+    function av(n, w) { return { cls: 'av', avs: 'width:' + w + 'px;height:' + w + 'px', txt: harf(n) }; }
+    function tatil(s) { var h = tatiller.find(function (x) { return x.starts <= s && x.ends >= s; }), w = new Date(s + 'T00:00:00Z').getUTCDay(); return w === 0 || w === 6 ? 1 : h ? (h.half_day ? 0.5 : 1) : 0; }
+    var okn = (so.notifications || []).filter(function (x) { return !x.read; }).length + (b.calendarInbox || []).filter(function (x) { return !x.read_at; }).length;
+    return { ad: ad, unvan: p.title || 'Unvan girilmemiş', birim: p.unit || '', bugun: bugun, bakiye: bak, tatiller: tatiller, gunler: so.dates || [], av: av,
+      ben: function (w) { return p.photo ? { cls: 'av', avs: 'width:' + w + 'px;height:' + w + 'px;background-size:cover;background-position:center;background-image:url("' + KOK + '/me/photo?v=' + encodeURIComponent(p.photo) + '")', txt: '' } : av(ad, w); },
+      amir: function () { var m = veri.benekip && veri.benekip.manager; return m ? { ad: m.name, unvan: m.title || 'Unvan girilmemiş' } : null; },
+      okn: okn, oknVar: okn > 0, oknAd: okn ? 'Bildirimler, ' + okn + ' yeni' : 'Bildirimler', tatil: tatil,
+      isGunu: function (a, z) { var n = 0; for (var s = a, i = 0; s <= z && i < 366; s = gunEkle(s, 1), i++) n += 1 - tatil(s); return n; },
+      sonraki: function (s) { var x = gunEkle(s, 1); for (var i = 0; i < 30 && tatil(x) === 1; i++) x = gunEkle(x, 1); return x; } };
+  }
+  /* Kayıtlar yenilenince ekranı yeniden çizer; sayfa yeniden görünür olunca kayıtları tazeler. Dönen işlev dinlemeyi bitirir. */
+  function izle(T) {
+    function ciz() { T.setState({}); }
+    function gorun() { if (document.visibilityState === 'visible' && !T._m) yenile().catch(function () { /* eski kayıt ekranda kalır; sonraki yazmada sunucu denetler */ }); }
+    document.addEventListener('bky-yenilendi', ciz); document.addEventListener('visibilitychange', gorun);
+    return function () { document.removeEventListener('bky-yenilendi', ciz); document.removeEventListener('visibilitychange', gorun); };
+  }
+  /* yaz() ile aynı; yanıtı kaybolan istekte kayıt listede görünüyorsa (oldu) işlem tamamlanmış sayılır. Hata metni ya da '' döner. */
+  function yazDene(yontem, yol, govde, oldu) {
+    return yaz(yontem, yol, govde).then(function () { return ''; }, function (e) {
+      if (e.durum !== 0 || !oldu) return e.message;
+      return yenile().then(function () { return oldu() ? '' : e.message; }, function () { return e.message; });
+    });
+  }
+
   /* Portal Yönetimi'nin kaydı (oturum süreleri, denetim): sunucu yalnız portal yöneticisine açar; İK yöneticisi 403 alır. */
   function yonetim(yontem, islem, govde) { return istek(yontem, islem, govde, '/portal-admin-v128/api/'); }
 
@@ -556,10 +604,10 @@
   function tanimSil(tur, kayit) { return yaz('DELETE', '/admin/hr/definitions/' + tur + '/' + kayit.id, { version: kayit.version }); }
 
   /* ---------- Ekranların kullandığı yüz ---------- */
-  window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
+  window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, cep: cep, izle: izle, yazDene: yazDene, kisaGun: kisaGun, kisaAralik: kisaAralik, yonelme: yonelme, yilEki: yilEki, harf: harf,
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
-    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, tl: tl,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

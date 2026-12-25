@@ -181,8 +181,12 @@ class LeaveWorkflow:
                            " FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind JOIN aidexa_people.person p ON p.subject=r.subject"
                            " LEFT JOIN aidexa_people.units u ON u.id=p.unit_id LEFT JOIN aidexa_people.person dp ON dp.subject=r.deputy"
                            " WHERE r.manager=%s AND r.manager_status='pending' AND r.status='pending' ORDER BY r.created_at LIMIT 200",(sub,)).fetchall()
+            # Cakisma gorunumu (mobil Onaylar): yalniz bu amire gelmis talepler; tur, neden ve gun hakki donmez.
+            team=c.execute("SELECT r.id,r.starts,r.ends,r.status,p.first_name,p.last_name,p.title FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject"
+                           " WHERE r.manager=%s AND p.active AND r.status IN ('pending','approved') AND r.ends>=%s AND r.starts<=%s ORDER BY r.starts,r.id LIMIT 500",
+                           (sub,min(r['starts'] for r in rows)-timedelta(days=6),max(r['ends'] for r in rows)+timedelta(days=6))).fetchall() if rows else []
             me=c.execute('SELECT first_name,last_name,title FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone()
-        return {'items':rows,'manager':{'name':(me['first_name']+' '+me['last_name']).strip(),'title':me['title'] or ''}}
+        return {'items':rows,'team':team,'manager':{'name':(me['first_name']+' '+me['last_name']).strip(),'title':me['title'] or ''}}
     def manager_decide(self,sub,ident,d):
         ident=uuid(ident); v,act,note=manager_values(d)
         with self.store.tx() as c:

@@ -286,7 +286,8 @@ class Api:
             return self.yetki_liste()
         if yol.startswith('/admin/hr/records/'):
             a = yol.split('/')[-1]
-            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.defter_gunluk[a], 'today': today()}
+            ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': []} if a == 'dokuman' else {}  # dosyalı hâl ik_dokuman_fixture ile denenir
+            return {'items': sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort'])), 'log': self.defter_gunluk[a], 'today': today(), **ek}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
             return self.me(yol)
         if yol == '/admin/family-requests':

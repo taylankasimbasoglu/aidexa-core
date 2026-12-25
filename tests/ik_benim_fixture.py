@@ -36,7 +36,7 @@ class BenimApi(gf.Api):
         self.kutu, self.takvim = [], dict(holidays=[], events=[], variableDatesVerified=True, notice='', reminders=[])
         self.icerik = dict(daily=None, news=[], prices=[], status=[])
         self.sehir = dict(selected=None, cities=[dict(code='istanbul', name='İstanbul'), dict(code='ankara', name='Ankara')], images=[], weather=None, weatherStatus='none', interval=9)
-        self.kutlama, self.gorseller, self.onay = [], [], []
+        self.kutlama, self.gorseller, self.onay, self.ekip_izin = [], [], [], []
         if dolu:
             self.doldur()
 
@@ -106,7 +106,7 @@ class BenimApi(gf.Api):
         if yol == '/me/leave-requests':
             return {'items': [self.izin_satir(r) for r in self.talepler if r['subject'] == self.ben]}
         if yol == '/me/leave-approvals':
-            return {'items': self.onay, 'manager': {'name': 'Ren Kobayashi', 'title': ''}}
+            return {'items': self.onay, 'team': self.ekip_izin, 'manager': {'name': 'Ren Kobayashi', 'title': ''}}
         if yol == '/me/leave-types':
             alan = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
             return {'items': [dict(zip(alan, t)) for t in gf.IZIN_TURLERI]}

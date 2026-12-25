@@ -52,6 +52,13 @@ GET /admin/hr/records/isg
 PUT /admin/hr/records/isg
 GET /admin/hr/records/egitim
 PUT /admin/hr/records/egitim
+GET /admin/hr/records/dokuman
+PUT /admin/hr/records/dokuman
+GET /admin/hr/documents/<ident>
+PUT /admin/hr/documents/folder/<ident>
+PUT /admin/hr/documents/instruction/<ident>
+PUT /admin/hr/documents/personal/<ident>
+PATCH /admin/hr/documents/personal/<ident>
 GET /admin/hr/learning
 PUT /admin/hr/people/<sub>/learning/<ident>
 GET /admin/leave-requests
@@ -314,7 +321,8 @@ class EkranKaynaklari(unittest.TestCase):
         finally: sys.path.remove(portal)
         from aidexa_people import ik_erisim
         # Yönetici ucu olmayan kaynaklar tek tek yazılır: yalnız oturum sahibinin kendi bilgisi.
-        kisisel = {'oturum': '/context'}
+        kisisel = {'oturum': '/context', 'ben': '/me', 'benizin': '/me/leave-requests', 'benizintur': '/me/leave-types', 'benvekil': '/me/leave-deputies',
+                   'benbelge': '/me/document-requests', 'benonay': '/me/leave-approvals', 'benekip': '/me/team'}
         js = (Path(__file__).resolve().parents[1] / 'portal/insan_kaynaklari/gercek.js').read_text(encoding='utf-8')
         kaynak = dict(re.findall(r"(\w+): \['(/admin/[^'?]+)", js))
         self.assertEqual({k: y for k, y in re.findall(r"(\w+): \['(/[^'?]+)", js) if not y.startswith('/admin/')}, kisisel)

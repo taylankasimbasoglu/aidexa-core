@@ -11,6 +11,7 @@ import ik_benim_fixture as bf  # noqa: E402
 from ik_giris_cikis_fixture import GirisCikisApi  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
+from test_ik_mobil_gercek_browser import onay_kaydi  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 
@@ -19,6 +20,7 @@ def main():
         pass
     api = Api().oryantasyon('kisi-3')
     api.hassas = dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True)
+    api.onay = [onay_kaydi()]  # mobil Onaylar ekranı dolu açılsın
     handle = api.handler(fx.handler(fx.make_app(fx.YONETICI)))
     bad = []
     with sync_playwright() as w:

@@ -305,15 +305,16 @@ class Hassas:
         with self.store.tx() as c:
             self.erisim(c, actor, sub, saglik, 'yaz'); self._kisi(c, sub)
             deger = None if d['deger'] is None else dogrula(d['deger'])
-            if alan == 'ucret_brut': self._ucret_gecmisi(c, actor, sub, deger)
             eski = c.execute('SELECT version FROM aidexa_people.hassas_deger WHERE subject=%s AND alan=%s FOR UPDATE', (sub, alan)).fetchone()
             if (eski['version'] if eski else None) != (version(d['version']) if d['version'] is not None else None): raise Conflict('Bilgi değişti. Güncel kaydı yeniden alın.')
             if deger is None:
                 if eski: c.execute('DELETE FROM aidexa_people.hassas_deger WHERE subject=%s AND alan=%s', (sub, alan)); self.store.audit(c, actor, sub, 'hassas.sil:' + alan)
+                if alan == 'ucret_brut': self._ucret_gecmisi(c, actor, sub, None)
                 return {'alan': alan, 'version': None}
             no, veri = self.sifrele(c, 'hassas_deger', alan, sub, json.dumps(deger, ensure_ascii=False).encode())
             v = c.execute('INSERT INTO aidexa_people.hassas_deger(subject,alan,anahtar_no,veri,updated_by) VALUES(%s,%s,%s,%s,%s) ON CONFLICT(subject,alan) DO UPDATE SET anahtar_no=EXCLUDED.anahtar_no,veri=EXCLUDED.veri,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp(),version=aidexa_people.hassas_deger.version+1 RETURNING version', (sub, alan, no, veri, actor)).fetchone()['version']
             self.store.audit(c, actor, sub, 'hassas.yaz:' + alan)
+            if alan == 'ucret_brut': self._ucret_gecmisi(c, actor, sub, deger)
         return {'alan': alan, 'version': v}
 
     # ---- Ücret geçmişi (para_kayit, tur='ucret'; Bordro ve Puantaj ekranı). Geçerli ücret her zaman hassas_deger'dedir.

@@ -28,6 +28,7 @@ class ParaTaban(unittest.TestCase):
         cls.owner = os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']; cls.dizin = tempfile.TemporaryDirectory(); cls.yol = O.anahtar_yaz(os.path.join(cls.dizin.name, 'anahtar'), O.anahtar())
         with psycopg.connect(cls.owner) as c:
             cls.aktif = [r[0] for r in c.execute("SELECT subject FROM aidexa_people.person WHERE active AND account_type='staff'").fetchall()]
+            cls.cikis = c.execute('SELECT subject,leave_date FROM aidexa_people.person_detail WHERE leave_date IS NOT NULL').fetchall()  # bu ay ayrılan da bordroya girer
             cls.tanim = c.execute('SELECT ekran,tur,id,sira,veri,version FROM aidexa_people.para_tanim').fetchall()
 
     @classmethod
@@ -38,6 +39,7 @@ class ParaTaban(unittest.TestCase):
             for r in cls.tanim: c.execute('INSERT INTO aidexa_people.para_tanim(ekran,tur,id,sira,veri,version) VALUES(%s,%s,%s,%s,%s,%s)', (*r[:4], json.dumps(r[4]), r[5]))
             c.execute("DELETE FROM aidexa_people.duty_assignment WHERE duty_code='ik'"); c.execute("DELETE FROM aidexa_people.duty WHERE code='ik'")
             c.execute("UPDATE aidexa_people.person SET active=%s WHERE subject=ANY(%s)", (son, cls.aktif))
+            for sub, t in cls.cikis: c.execute('UPDATE aidexa_people.person_detail SET leave_date=%s WHERE subject=%s', (t if son else None, sub))
             c.execute("UPDATE aidexa_people.person SET active=false WHERE subject LIKE 'para-%%'")
 
     @classmethod

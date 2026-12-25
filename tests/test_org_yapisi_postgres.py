@@ -65,10 +65,10 @@ class OrgYapisiPostgres(unittest.TestCase):
     def test_staff_titles(self):
         names = lambda code: [t['name'] for t in self.units[code]['titles']]
         self.assertEqual(names('RDK'), ['İç Denetçi'])
-        self.assertEqual(names('IKM'), ['İnsan Kaynakları Yöneticisi'])
-        self.assertEqual(names('IDM')[0], 'İdari İşler Yöneticisi'); self.assertEqual(len(names('IDM')), 9)
-        self.assertEqual(names('YETIM'), ['Yetim İlişkileri Uzmanı', 'Yetim İlişkileri Uzman Yardımcısı'])
-        self.assertEqual(len(names('KIM')), 10); self.assertEqual(len(names('UFM')), 8)
+        self.assertEqual(names('IKM'), ['İnsan Kaynakları Yöneticisi', 'İnsan Kaynakları Uzmanı', 'İnsan Kaynakları Uzman Yardımcısı', 'İnsan Kaynakları Personeli'])  # 058: her alanda Uzman, Uzman Yardımcısı, Personel
+        self.assertEqual(names('IDM')[0], 'İdari İşler Yöneticisi'); self.assertEqual(len(names('IDM')), 13)
+        self.assertEqual(names('YETIM'), ['Yetim İlişkileri Uzmanı', 'Yetim İlişkileri Uzman Yardımcısı', 'Yetim İlişkileri Personeli'])
+        self.assertEqual(len(names('KIM')), 11); self.assertEqual(len(names('UFM')), 9)
         self.assertEqual(names('KBIM'), [])  # A-81: yalniz mudur
         every = {t for u in self.units.values() for t in (x['name'] for x in u['titles'])}
         for t in every:  # A-74: her Uzman Yardimcisi unvaninin Uzman karsiligi katalogda da kadroda da var
@@ -91,9 +91,9 @@ class OrgYapisiPostgres(unittest.TestCase):
 
     def test_a82_038_uc_mudurluk_kadro_ve_idempotent(self):
         import psycopg
-        for code, titles in {'AKM': ['Arama Kurtarma Müdürü', 'Arama Kurtarma Uzmanı'],
-                             'KGM': ['Kurumsal Gelişim Müdürü', 'Kurumsal Gelişim Uzmanı'],
-                             'BTM': ['Bilgi Teknolojileri Müdürü', 'Bilgi Teknolojileri Uzmanı']}.items():
+        for code, titles in {'AKM': ['Arama Kurtarma Müdürü', 'Arama Kurtarma Uzmanı', 'Arama Kurtarma Uzman Yardımcısı', 'Arama Kurtarma Personeli'],
+                             'KGM': ['Kurumsal Gelişim Müdürü', 'Kurumsal Gelişim Uzmanı', 'Kurumsal Gelişim Uzman Yardımcısı', 'Kurumsal Gelişim Personeli'],
+                             'BTM': ['Bilgi Teknolojileri Müdürü', 'Bilgi Teknolojileri Uzmanı', 'Bilgi Teknolojileri Uzman Yardımcısı', 'Bilgi Teknolojileri Personeli']}.items():
             self.assertEqual([t['name'] for t in self.units[code]['titles']], titles, code)
             self.assertEqual(self.units[code]['manager_title_raw'], titles[0], code)
             self.assertEqual(self.units[code]['city_code'], 'istanbul', code)
@@ -108,7 +108,7 @@ class OrgYapisiPostgres(unittest.TestCase):
             nt2 = c.execute("SELECT count(*) FROM aidexa_people.unit_titles ut JOIN aidexa_people.units u ON u.id=ut.unit_id WHERE u.code IN ('AKM','KGM','BTM')").fetchone()
             c.rollback()
         self.assertEqual(before, after); self.assertEqual(len(after), 3); self.assertEqual(rev, rev2)
-        self.assertEqual(nt, nt2); self.assertEqual(nt[0], 6)
+        self.assertEqual(nt, nt2); self.assertEqual(nt[0], 12)  # 038: 6 satır, 058: +6
 
 
 if __name__ == '__main__':

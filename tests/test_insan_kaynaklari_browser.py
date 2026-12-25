@@ -28,9 +28,12 @@ def main():
             p.on('request', lambda r, n=name: bad.append((n, 'dis', r.url[:120])) if not r.url.startswith((fx.BASE, 'data:', 'blob:')) else None)
             p.on('response', lambda r, n=name: bad.append((n, r.status, r.url[:120])) if r.status >= 400 else None)
             p.goto(fx.BASE + ik.TABAN + '/' + e['adres'])
-            try:
-                p.wait_for_function("document.body.innerText.length>200", timeout=15000)
-            except Exception:
+            # wait_for_function ilk yoklamadan sonra sayfada eval çalıştırır; ekranın CSP'si (doğru olarak) engeller. Buradan yoklanır.
+            for _ in range(150):
+                if p.evaluate('document.body.innerText.length') > 200:
+                    break
+                p.wait_for_timeout(100)
+            else:
                 bad.append((name, 'bos', p.inner_text('body')[:200]))
             p.wait_for_timeout(150)
             if p.locator('.bky-ornek-veri').is_visible() == (name in ik.BAGLI):

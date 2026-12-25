@@ -35,6 +35,7 @@ class Harcama:
     def _cfg(self, d): return d.tanim('harcama', 'cfg', 'genel')
     def _kat(self, d): return {r['id']: r['veri'] for r in d.tanimlar('harcama', 'kategori')}
 
+    # None: brüt ücret kayıtlı değil, sınır denetlenemez; talep istisna onayı ister
     def _net_asim(self, d, ucretler, sub, v, oran):
         b = ucretler.get(sub)
         return None if b is None else v['tutar'] * 100 > tahmini_net(b) * oran * v['tk']
@@ -49,10 +50,10 @@ class Harcama:
             for k in out['kategoriler']: k['n'] = sum(r['tur'] == 'harcama' and r['veri']['kat'] == k['id'] for r in hepsi)
             out['kisiler'] = [s for s, p in d.kisiler().items() if p['calisiyor'] and (d.izin(s, 'yaz') or s == d.actor and d.kapsam()['yaz'])]
             out['acikAvans'] = sorted({r['subject'] for r in d.kayitlar('plan') if r['acik'] and r['veri']['tur'] == 'avans' and d.izin(r['subject'])})
-            L = [r for r in d.kayitlar('harcama', 'avans') if d.izin(r['subject'])]; U = d.ucretler()
+            L = [r for r in d.kayitlar('harcama', 'avans') if d.izin(r['subject'])]; U = d.ucretler(); iban = d.ibanli()
             for r in L:
                 v = r['veri']
-                out['items'].append({**v, 'id': r['id'], 'tur': r['tur'], 'subject': r['subject'], 'ad': d.ad(r['subject']), 'version': r['version'], 'at': r['created_at'], 'yaz': d.izin(r['subject'], 'yaz'), 'onay': d.izin(r['subject'], 'onay'),
+                out['items'].append({**v, 'id': r['id'], 'tur': r['tur'], 'subject': r['subject'], 'ad': d.ad(r['subject']), 'version': r['version'], 'at': r['created_at'], 'iban': r['subject'] in iban, 'yaz': d.izin(r['subject'], 'yaz'), 'onay': d.izin(r['subject'], 'onay'),
                                      **({'netAsim': self._net_asim(d, U, r['subject'], v, cfg['veri']['kesintiOran'])} if r['tur'] == 'avans' and v['durum'] == 'bekliyor' else {})})
             d.goruldu([r['subject'] for r in L], 'harcama')
         return out
@@ -105,7 +106,7 @@ class Harcama:
 
     def _kural_disi(self, d, r, c):
         v = r['veri']
-        return v['tutar'] > c['maxTutar'] or v['tk'] > c['maxTaksit'] or v['tutar'] > c['maxAylik'] * v['tk'] or bool(c['acikAvans'] and acik_avans(d, r['subject'])) or bool(self._net_asim(d, {r['subject']: d.ucret(r['subject'])}, r['subject'], v, c['kesintiOran']))
+        return v['tutar'] > c['maxTutar'] or v['tk'] > c['maxTaksit'] or v['tutar'] > c['maxAylik'] * v['tk'] or bool(c['acikAvans'] and acik_avans(d, r['subject'])) or self._net_asim(d, {r['subject']: d.ucret(r['subject'])}, r['subject'], v, c['kesintiOran']) is not False
 
     # ---- karar
     def _karar(self, d, b, durumlar, *ek):

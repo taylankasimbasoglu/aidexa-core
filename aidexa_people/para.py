@@ -206,6 +206,8 @@ class Defter:
     def ucretler(self):
         return {r['subject']: kurus(self.h._deger(r, r['subject'])) for r in self.c.execute("SELECT subject,alan,anahtar_no,veri FROM aidexa_people.hassas_deger WHERE alan='ucret_brut'").fetchall()}
 
+    def ibanli(self): return {r['subject'] for r in self.c.execute("SELECT subject FROM aidexa_people.hassas_deger WHERE alan='iban'").fetchall()}
+
     def ucret_yaz(self, sub, kr): self.h._ucret_yaz(self.c, self.actor, sub, '%d.%02d' % divmod(kr, 100))
 
     def ucret_gecmisi(self, sub=None):

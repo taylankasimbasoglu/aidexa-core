@@ -63,7 +63,7 @@ class PersonelOrgPostgresTests(unittest.TestCase):
         self.assertEqual([x['vehicle_use'] for x in self.listed(sub)['titles']], [True])
 
     def test_family_hr_record_cannot_be_changed_by_staff(self):
-        sub = self.person(); rid = str(uuid4()); rec = dict(name='Elif', kind='child', month=4, day=23)
+        sub = self.person(); rid = str(uuid4()); rec = dict(name='Elif', kind='child', event='birth', date='2015-04-23')
         self.s.put_family_hr(self.actor, sub, rid, dict(version=None, record=rec))
         items = self.s.family_hr_list(sub)['items']; self.assertEqual([(x['id'], x['source']) for x in items], [(rid, 'hr')])
         snap = self.s.snapshot(sub); self.assertEqual([(f['id'], f['source']) for f in snap['family']], [(rid, 'hr')])
@@ -100,8 +100,18 @@ class PersonelOrgPostgresTests(unittest.TestCase):
         fr.propose_delete(sub, own, dict(version=ver())); self.assertIn(own, ids()); decide('approve')
         self.assertNotIn(own, [x['id'] for x in self.s.family_hr_list(sub)['items']])
 
+    def test_family_event_and_year(self):
+        sub = self.person(); rid = str(uuid4())
+        self.s.put_family_hr(self.actor, sub, rid, dict(version=None, record=dict(name='Deniz', kind='other', event='death', date='2019-11-12')))
+        r, = self.s.family_hr_list(sub)['items']; self.assertEqual((r['kind'], r['event'], r['year'], r['month'], r['day']), ('other', 'death', 2019, 11, 12))
+        f, = self.s.snapshot(sub)['family']; self.assertEqual((f['kindCode'], f['event'], f['year'], f['kind']), ('other', 'death', 2019, 'Vefat günü'))
+        fr = FamilyRequests(self.s); fr.propose(sub, str(uuid4()), dict(version=self.listed(sub)['version'], record=dict(name='Yıl dönümü', kind='spouse', event='marriage', date='2012-06-09')))
+        q, = [x for x in fr.pending()['items'] if x['subject'] == sub]; self.assertEqual((q['event'], q['year'], q['old_event'], q['kindName']), ('marriage', 2012, None, 'Evlilik yıl dönümü'))
+        fr.decide(self.actor, q['id'], dict(version=q['version'], action='approve', note=None))
+        self.assertIn(('marriage', 2012, 'self'), [(x['event'], x['year'], x['source']) for x in self.s.family_hr_list(sub)['items']])
+
     def test_family_hr_cannot_target_other_person_record(self):
-        a = self.person(); b = self.person(); rid = str(uuid4()); rec = dict(name='Eş', kind='spouse', month=1, day=2)
+        a = self.person(); b = self.person(); rid = str(uuid4()); rec = dict(name='Eş', kind='spouse', event='birth', date='1990-01-02')
         self.s.put_family_hr(self.actor, a, rid, dict(version=None, record=rec))
         with self.assertRaises(Forbidden): self.s.put_family_hr(self.actor, b, rid, dict(version=None, record=rec))
 

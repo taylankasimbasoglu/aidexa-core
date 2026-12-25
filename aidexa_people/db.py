@@ -61,8 +61,8 @@ class Store:
             pref=c.execute('SELECT settings FROM aidexa_people.preference WHERE subject=%s',(sub,)).fetchone()
             f=[]; l=None; t=None
             if p['account_type']=='staff':
-                for r in c.execute('SELECT id,name,kind,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall():
-                    n=next_day(r['month'],r['day']); f.append(dict(r,id=str(r['id']),kind=KINDS[r['kind']],kindCode=r['kind'],nextDate=n.isoformat(),remainingDays=(n-today()).days))
+                for r in c.execute('SELECT id,name,kind,event,year,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall():
+                    n=next_day(r['month'],r['day']); f.append(dict(r,id=str(r['id']),kind=family_label(r['kind'],r['event']),kindCode=r['kind'],nextDate=n.isoformat(),remainingDays=(n-today()).days))
                 l=c.execute('SELECT carry,earned,used,pending,as_of,reference FROM aidexa_people.leave_balance WHERE subject=%s',(sub,)).fetchone()
                 if l:
                     sums=c.execute("SELECT COALESCE(SUM(charged) FILTER(WHERE status='approved'),0) AS reserved, COALESCE(SUM(requested) FILTER(WHERE status='pending'),0) AS requested FROM aidexa_people.leave_request WHERE subject=%s AND kind IN (SELECT code FROM aidexa_people.leave_type WHERE uses_balance)",(sub,)).fetchone()
@@ -220,7 +220,7 @@ class Store:
             return {'version':r['version']}
     def family_hr_list(self,sub):
         with self.tx() as c:
-            rows=c.execute('SELECT id,name,kind,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall()
+            rows=c.execute('SELECT id,name,kind,event,year,month,day,source FROM aidexa_people.family_day WHERE subject=%s ORDER BY month,day,id',(sub,)).fetchall()
         return {'items':[dict(r,id=str(r['id'])) for r in rows]}
     def put_family_hr(self,actor,sub,ident,d):
         """A-60: İK aile kaydı girer. Kayıt source='hr' olur; personel değiştiremez, silemez."""
@@ -230,7 +230,7 @@ class Store:
             if not c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone(): raise Missing('Personel kartı bulunamadı')
             old=c.execute('SELECT subject,source FROM aidexa_people.family_day WHERE id=%s',(ident,)).fetchone()
             if old and old['subject']!=sub: raise Forbidden('Kayıt bu personele ait değil')
-            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,month=EXCLUDED.month,day=EXCLUDED.day,source=EXCLUDED.source WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'hr')).fetchone()
+            r=c.execute('INSERT INTO aidexa_people.family_day(id,subject,name,kind,event,year,month,day,source) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET name=EXCLUDED.name,kind=EXCLUDED.kind,event=EXCLUDED.event,year=EXCLUDED.year,month=EXCLUDED.month,day=EXCLUDED.day,source=EXCLUDED.source WHERE aidexa_people.family_day.subject=EXCLUDED.subject RETURNING id',(ident,sub,*vals,'hr')).fetchone()
             if not r: raise Missing('Özel gün bulunamadı')
             self.audit(c,actor,sub,'family.hr_upsert');return {'id':str(ident)}
     def put_prefs(self,sub,d):

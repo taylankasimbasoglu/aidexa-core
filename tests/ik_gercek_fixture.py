@@ -70,6 +70,7 @@ class Api:
 
     def __init__(self, kisiler=(), bos=False):
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
+        self.fotolar = {}  # subject -> fotoğraf sürümü
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
@@ -175,10 +176,10 @@ class Api:
         return 200, {'id': ident, 'status': yeni, 'version': g['version']}
 
     def aile(self, kisi, action='add', eski=None, **ek):
-        """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, tür, gün, ay)."""
-        i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 4
-        r = dict(id=kimlik('aile', str(i)), family_id=kimlik('aile-kayit', str(i)), action=action, name='Hana', kind='child', kindName='Çocuk doğum günü', month=3, day=5, status='pending', note='', version=1,
-                 created_at='2026-12-03T08:%02d:00+03:00' % i, decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'], old_name=e[0], old_kind=e[1], old_day=e[2], old_month=e[3])
+        """Bekleyen aile bilgisi talebi; eski: bugünkü kayıt (ad, yakınlık, gün, ay, gün türü, yıl)."""
+        i, p, e = len(self.aile_talep), next(x for x in self.kisiler if x['subject'] == kisi), eski or (None,) * 6
+        r = dict(id=kimlik('aile', str(i)), family_id=kimlik('aile-kayit', str(i)), action=action, name='Hana', kind='child', kindName='Çocuk doğum günü', event='birth', year=2016, month=3, day=5, status='pending', note='', version=1,
+                 created_at='2026-12-03T08:%02d:00+03:00' % i, decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'], old_name=e[0], old_kind=e[1], old_day=e[2], old_month=e[3], old_event=e[4], old_year=e[5])
         r.update(ek)
         self.aile_talep.append(r)
         return r
@@ -232,6 +233,8 @@ class Api:
         return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
 
     def oku(self, yol):
+        if yol == '/admin/hr/hassas/yeni':  # yetkili oturum; yetkisiz hâl ik_personel_fixture ile denenir
+            return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
         if yol == '/admin/duties':
             return self.yetki_liste()
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
@@ -294,7 +297,7 @@ class Api:
                 out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
                                 unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date=p.get('basla', '2020-01-06'), account_type='staff', active=p['active'], version=1,
                                 **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date')},
-                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=None))
+                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=self.fotolar.get(p['subject'])))
             return {'items': out}
         return None
 
@@ -478,6 +481,8 @@ class Api:
             if not r.url.startswith(fx.BASE + KOK):
                 return sonraki(route)
             yol = yol[len(KOK):]
+            if r.method == 'GET' and '/photo?v=' in yol:
+                return route.fulfill(status=200, content_type='image/png', body=(fx.ROOT / 'portal/insan_kaynaklari/gorsel/kisiler.png').read_bytes())
             z = self.zorla.get((r.method, yol)) or self.zorla.get(yol)
             if z == 'kes':
                 return route.abort()

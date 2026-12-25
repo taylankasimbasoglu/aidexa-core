@@ -47,7 +47,7 @@ def kisi_doldur(p, a, sub='yeni-1', birim='IKM', unvan='İnsan Kaynakları Yöne
     p.wait_for_selector('#np-sub option[value="%s"]' % sub, state='attached')
     doldur(p, sub=sub, dogum='1994-05-06', cins='kadin')
     adim(p, 2)
-    doldur(p, tel='+90 500 000 00 00', eposta='ad.soyad@aidexa.example', adres='Örnek Mah. No: 1', acilAd='Rin Sato', acilTel='0500 111 00 00')
+    doldur(p, tel='+90 500 000 00 00', eposta='ad.soyad@aidexa.example', adres='Örnek Mah. No: 1', acil__0__ad='Rin Sato', acil__0__tel='0500 111 00 00', acil__0__sehir='Antalya')
     adim(p, 3)
     doldur(p, unit=a.b(birim)['id'])
     doldur(p, unv__0__id=a.unvan(unvan)['id'], giris='2026-01-05')
@@ -86,10 +86,10 @@ def bos_ve_ilk_kisi(t):
     cek(p, '02-form-gorev')
     adim(p, 2)
     p.get_by_role('button', name=re.compile('Kayıt ekle')).click()
-    doldur(p, aile__0__name='Riku Sato', aile__0__kind='child', aile__0__day='31', aile__0__month='4')
+    doldur(p, aile__0__name='Riku Sato', aile__0__kind='child', aile__0__tur='birth', aile__0__tarih='2999-04-30')
     kaydet(p)
-    p.wait_for_selector('text=Bu ayda böyle bir gün yok.')
-    doldur(p, aile__0__day='30')
+    p.wait_for_selector('text=Tarih 1900 yılından önce ve bugünden sonra olamaz.')
+    doldur(p, aile__0__tarih='2016-04-30')
     adim(p, 5)
     p.get_by_role('button', name=re.compile('Deneyim ekle')).click()
     doldur(p, den__0__title='Uzman', den__0__company='Örnek Lojistik', den__0__starts='2018-01-01', den__0__ends='2020-12-31')
@@ -112,20 +112,21 @@ def bos_ve_ilk_kisi(t):
     assert a.yazmalar[0][2] == {'first': 'Hana', 'last': 'Sato', 'title': 'İnsan Kaynakları Yöneticisi', 'unitId': a.b('IKM')['id'], 'start': '2026-01-05', 'type': 'staff', 'active': True, 'version': None,
                                 'registryNo': 'P0034001', 'titleIds': [a.unvan('İnsan Kaynakları Yöneticisi')['id']], 'hazardClass': None, 'vehicleUse': True}
     d = a.yazmalar[1][2]
+    assert d['detail']['nationality'] == 'Türkiye' and d['detail']['emergency_contacts'] == [{'name': 'Rin Sato', 'relation': 'Eş', 'phone': '0500 111 00 00', 'city': 'Antalya'}], d['detail']
     assert d['version'] is None and (d['detail']['contract_type'], d['detail']['probation_end'], d['detail']['contract_end']) == ('belirsiz', '2026-03-05', None)
     assert a.yazmalar[3][2] == {'version': None, 'license': {'until': '2030-06-01', 'classes': [{'class': 'B', 'issued': '2015-06-01'}]}, 'src': [], 'psycho': {'date': '2025-01-01', 'until': '2030-01-01', 'suitable': True},
                                 'required': {'license': True, 'src': False, 'psycho': True}, 'manual': None}
-    assert a.yazmalar[5][2] == {'version': None, 'record': {'name': 'Riku Sato', 'kind': 'child', 'month': 4, 'day': 30}}
+    assert a.yazmalar[5][2] == {'version': None, 'record': {'name': 'Riku Sato', 'kind': 'child', 'event': 'birth', 'date': '2016-04-30'}}
     cek(p, '05-yeni-kart')
     p.get_by_role('button', name='Ehliyet, SRC ve saha').click()
     assert '01.06.2030' in p.inner_text('.pkart')
     p.get_by_role('button', name='Kapat').click()
     assert p.locator('.row.plg').count() == 1 and '1 / 1 kişi' in p.inner_text('body')
     p.get_by_role('tab', name='Aile ve özel günler').click()
-    p.wait_for_selector('text=Riku Sato · 30 Nisan')
-    for s in ('Ücret', 'Zimmet', 'Sağlık ve İSG', 'Disiplin'):
+    p.wait_for_selector('text=Riku Sato · 30.04.2016')
+    for s, metin in (('Zimmet', KAPALI), ('Disiplin', KAPALI), ('Ücret', 'Ücret yetkisi yok'), ('Belgeler', 'Bu bölümü göremezsiniz.'), ('Sağlık ve İSG', 'Sağlık verisi izni yok')):
         p.get_by_role('tab', name=s, exact=True).click()
-        assert KAPALI in p.inner_text('[role=tabpanel]')
+        assert metin in p.inner_text('[role=tabpanel]'), s
     cek(p, '06-secili-kisi')
     assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled()
     assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
@@ -192,7 +193,7 @@ def duzenleme(t):
     p.get_by_role('listitem').filter(has_text='Yui Nakamura').click()
     p.wait_for_selector('.pkart h2:has-text("Yui Nakamura")')
     p.get_by_role('button', name='İletişim ve acil durum').click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('text=2 / 10 · ')
     doldur(p, tel='0500 222 00 00')
     kaydet(p)
@@ -203,7 +204,7 @@ def duzenleme(t):
     assert d['version'] == 4 and d['detail']['mobile'] == '0500 222 00 00' and d['detail']['group_start'] == '2019-05-01'
     # Birim değişikliği kariyer hareketi olarak yazılır; elle amir atanır.
     p.locator('.pkart .sk', has_text='Görev').first.click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-unit')
     a.yazmalar.clear()
     doldur(p, unit=a.b('BTM')['id'])
@@ -225,7 +226,7 @@ def duzenleme(t):
     cek(p, '09-gorev-gecmisi')
     # Kişi kartı açıkken başkası değiştirdi: üzerine habersiz yazılmaz.
     p.locator('.pkart .sk', has_text='İletişim').click()
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-tel')
     a.yazmalar.clear()
     k = a.kisi('kisi-3')
@@ -237,7 +238,7 @@ def duzenleme(t):
     cek(p, '10-cakisma')
     p.get_by_role('button', name='Vazgeç').click()
     # Kapatılan formun yerine kart döner. Okuma ile yazma arasında değişen kayıt: sunucunun 409 metni görünür.
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-ad')
     adim(p, 2)
     assert p.input_value('#np-adres') == 'Başkasının yazdığı'
@@ -249,6 +250,80 @@ def duzenleme(t):
     kaydet(p)
     p.wait_for_selector('text=Yui Nakamura kaydı güncellendi.')
     assert k['detay']['mobile'] == '0500 444 00 00' and k['detay']['address'] == 'Başkasının yazdığı'
+    depo_bos(p)
+
+
+def ozel_gun_acil_uyruk(t):
+    a = pf.PersonelApi(gf.KISILER)
+    k, eski = a.kisi('kisi-3'), gf.kimlik('aile-eski')
+    ilk = dict(name='Rin', relation='Eş', phone='0500 111 00 00', city='')
+    k['detay'] = dict(dict.fromkeys(pf.FIELDS), nationality='T.C.', emergency_contacts=[ilk], version=1)
+    k['aile'] = {eski: dict(name='Yıl dönümü', kind='marriage', event='marriage', year=None, month=11, day=19)}
+    p = t.ac(a, LISTE + '#duzenle=kisi-3&adim=1')
+    p.wait_for_selector('#np-acil-0-ad')
+    # Yılı bilinmeyen eski kayıt kendi hâliyle durur, yıl uydurulmaz; dokunulmazsa kaydı engellemez.
+    assert p.input_value('#np-aile-0-tarih') == '' and p.input_value('#np-aile-0-tur') == 'marriage' and p.input_value('#np-aile-0-kind') == 'spouse' and 'Kayıtlı gün: 19 Kasım' in p.inner_text('body')
+    p.get_by_role('button', name=re.compile('Kişi ekle')).click()
+    kaydet(p)
+    p.wait_for_selector('text=Ad soyad yazın veya satırı silin.')
+    doldur(p, acil__1__ad='Mio Sato', acil__1__yak='Kardeş', acil__1__tel='abc', acil__1__sehir='İzmir')
+    kaydet(p)
+    p.wait_for_selector('text=Yalnız rakam yazın')
+    doldur(p, acil__1__tel='0500 222 00 00')
+    for i, (ad, yak, tur, g) in enumerate((('Riku', 'child', 'birth', '2016-12-11'), ('Aki', 'other', 'death', '2019-03-05')), 1):
+        p.get_by_role('button', name=re.compile('Kayıt ekle')).click()
+        doldur(p, **{'aile__%d__name' % i: ad, 'aile__%d__kind' % i: yak, 'aile__%d__tur' % i: tur, 'aile__%d__tarih' % i: g})
+    cek(p, '12-ozel-gun-acil')
+    kaydet(p)
+    p.wait_for_selector('text=Yui Nakamura kaydı güncellendi.')
+    assert yollar(a) == ['PUT /admin/hr/people/kisi-3/detail'] + ['PUT /admin/people/kisi-3/family/*'] * 2, yollar(a)
+    d = a.yazmalar[0][2]['detail']
+    assert d['emergency_contacts'] == [ilk, dict(name='Mio Sato', relation='Kardeş', phone='0500 222 00 00', city='İzmir')], d
+    assert sorted((y[2]['record']['kind'], y[2]['record']['event'], y[2]['record']['date']) for y in a.yazmalar[1:]) == [('child', 'birth', '2016-12-11'), ('other', 'death', '2019-03-05')]
+    p.get_by_role('button', name='İletişim ve acil durum').click()
+    m = p.inner_text('.pkart')
+    assert 'Mio Sato · Kardeş · 0500 222 00 00 · İzmir' in m, m
+    p.get_by_role('button', name='Aile ve özel günler').click()
+    m = p.inner_text('.pkart')
+    assert '11.12.2016' in m and '05.03.2019' in m and '19 Kasım' in m and 'Vefat günü' in m, m
+    # Eski kayda dokunulursa yıl istenir.
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
+    p.wait_for_selector('[aria-label="Form adımları"]')
+    adim(p, 2)
+    sira = [i for i in range(3) if p.input_value('#np-aile-%d-tarih' % i) == ''][0]
+    doldur(p, **{'aile__%d__name' % sira: 'Evliliğimiz'})
+    kaydet(p)
+    p.wait_for_selector('text=Tarihi gün, ay ve yılıyla girin.')
+    # Uyruk: Türkiye başta, liste alfabetik, yazdıkça süzülür; yarım yazı kaydedilmez.
+    adim(p, 1)
+    u, l = p.locator('#np-uyruk'), p.locator('#np-uyruk-liste [role=option]')
+    assert u.input_value() == 'Türkiye'
+    u.click()
+    adlar = l.all_inner_texts()
+    assert adlar[:2] == ['Türkiye', 'Afganistan'] and len(adlar) == len(set(adlar)) == 198, adlar[:3]
+    assert l.nth(0).get_attribute('aria-selected') == 'true'
+    for yazi in ('Sur', 'sur', 'SUR'):
+        u.fill(yazi)
+        assert l.all_inner_texts() == ['Surinam', 'Suriye'], l.all_inner_texts()
+    cek(p, '13-uyruk')
+    u.fill('ISP')
+    assert l.all_inner_texts() == ['İspanya']
+    u.fill('ispanya')
+    assert l.all_inner_texts() == ['İspanya']
+    u.fill('xyz')
+    p.wait_for_selector('text=Eşleşen ülke yok.')
+    u.press('Escape')
+    assert u.input_value() == 'Türkiye' and p.locator('#np-uyruk').is_visible() and not l.count()
+    u.press('ArrowDown')
+    u.fill('sur')
+    u.press('ArrowDown')
+    u.press('Enter')
+    assert u.input_value() == 'Suriye' and not l.count()
+    p.wait_for_selector('#np-izinBitis')
+    u.click()
+    u.fill('türk')
+    l.first.click()
+    assert u.input_value() == 'Türkiye' and not p.locator('#np-izinBitis').count()
     depo_bos(p)
 
 
@@ -286,7 +361,7 @@ def yetki(t):
     p.wait_for_selector('#np-tel')
     doldur(p, tel='0500 000 00 11')
     p.get_by_role('button', name=re.compile('Kayıt ekle')).click()
-    doldur(p, aile__0__name='Mio', aile__0__kind='child', aile__0__day='1', aile__0__month='1')
+    doldur(p, aile__0__name='Mio', aile__0__kind='child', aile__0__tur='birth', aile__0__tarih='2016-01-01')
     kaydet(p)
     p.wait_for_selector('[data-sonuc] >> text=Kendi kaydınızı buradan değiştiremezsiniz')
     assert len(a.yazmalar) == 1 and p.input_value('#np-tel') == '0500 000 00 11' and p.locator('[data-sonuc] li').count() == 2
@@ -309,16 +384,19 @@ def yetki(t):
 def kapali_alanlar(t):
     a = pf.PersonelApi(gf.KISILER)
     p = t.ac(a, YENI)
-    kapali = {1: ['tc', 'askerlik', 'engel', 'izinBitis'], 3: ['haftalik', 'meslek', 'sgkTur', 'beden', 'ayak'], 4: ['uc0', 'uc1', 'uc2'], 5: ['og0', 'og1', 'og2', 'og3'], 6: ['sg0', 'sg2'], 7: ['sh0', 'sh2']}
+    # Görev yetkisi olmayan İK: hassas alanlar kilitli, geri kalan her alan açıktır.
     for n in range(1, 11):
         adim(p, n)
         g = p.get_by_role('dialog')
-        for k in kapali.get(n, []):
-            e = p.locator('#np-kp-' + k)
-            assert e.is_disabled() and e.input_value() == '' and KAPALI in e.locator('xpath=ancestor::div[contains(@class,"fld")]').inner_text(), k
-        if n in (4, 6, 9, 10):
-            assert KAPALI in g.inner_text() and not g.locator('.nwbody .grid2 .inp:not([disabled]), li input:not([disabled]), li select:not([disabled])').count(), n
-        assert ' *' not in ''.join(p.locator('.fld:has(#np-kp-tc) label').all_inner_texts())
+        for k in {1: ['tc', 'engel'], 7: ['pasNo']}.get(n, []):
+            e = p.locator('#np-' + k)
+            assert e.is_disabled() and e.input_value() == '' and 'görev yetkisi gerekli' in e.locator('xpath=ancestor::div[contains(@class,"fld")]').inner_text(), k
+        if n in (4, 6, 9):
+            assert 'adımı kilitli.' in g.inner_text() and 'görev yetkisi gerekli' in g.inner_text() and not g.locator('.nwbody .grid2 .inp, .nwbody li input').count(), n
+        if n == 10:
+            assert KAPALI in g.inner_text() and not g.locator('li input:not([disabled]), li select:not([disabled])').count()
+        else:
+            assert KAPALI not in g.inner_text().replace('Lokasyon', ''), n
         if n in (1, 4, 10):
             cek(p, '12-kapali-%d' % n)
     p.get_by_role('button', name='Vazgeç').click()
@@ -380,8 +458,10 @@ def liste_guvenlik_mobil(t):
         p.locator('.sk').nth(i).click()
         x = p.inner_text('.pkart')
         assert 'undefined' not in x and 'NaN' not in x and '[object' not in x, i
-        if i in (3, 5, 8, 9, 10):
+        if i in (9, 10):
             assert KAPALI in x
+        if i in (3, 5, 8):
+            assert 'görev yetkisi gerekli' in x and not p.locator('.pkart').get_by_role('button', name='Göster').count()
     p.locator('.sk').nth(1).click()
     p.get_by_role('link', name='Düzenle').click()
     p.wait_for_url('**' + LISTE + '#*')
@@ -461,7 +541,7 @@ def eski_ekrandan_tasinan(t):
                                                                                         'manual': {'status': 'aktif', 'reason': 'Geçici görevlendirme'}}, a.yazmalar
     p.locator('.pkart').get_by_role('button', name='Ehliyet, SRC ve saha').click()
     assert 'Elle değiştirildi: Geçici görevlendirme' in p.inner_text('.pkart')
-    p.locator('.pkart').get_by_role('button', name='Düzenle').click()
+    p.locator('.pkart').get_by_role('button', name='Düzenle').first.click()
     p.wait_for_selector('#np-elN')
     assert (p.input_value('#np-elD'), p.input_value('#np-elN')) == ('aktif', 'Geçici görevlendirme')
     doldur(p, elD='')
@@ -497,7 +577,7 @@ def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        for f in (bos_ve_ilk_kisi, kismi_hata, dizin_hatasi, duzenleme, pasif_deneyim_amir, yetki, kapali_alanlar, liste_guvenlik_mobil, eski_ekrandan_tasinan):
+        for f in (bos_ve_ilk_kisi, kismi_hata, dizin_hatasi, duzenleme, ozel_gun_acil_uyruk, pasif_deneyim_amir, yetki, kapali_alanlar, liste_guvenlik_mobil, eski_ekrandan_tasinan):
             f(t)
             for c in b.contexts:
                 c.close()

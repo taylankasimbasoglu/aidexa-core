@@ -1,14 +1,16 @@
 """EXA-97 Paket 1: Personel Listesi, Calisan Karnesi, Personel Karti ve Panel verisi.
 
-Yetki API katmanindadir (portal-admin + taze MFA). TC kimlik, IBAN, ucret ve saglik bilgisi burada tutulmaz.
+Yetki API katmanindadir (portal-admin + taze MFA). TC kimlik, IBAN, ucret ve saglik bilgisi burada tutulmaz (sifreli: hassas.py).
 Amir kurali (A-102): elle atanmis dogrudan amir > birim basi > ust birim basi. Mesleki amir (A-78): fonksiyonel bagli birimin basi.
 """
 import base64
 import binascii
 import hashlib
 import io
+import json
 import re
 from datetime import date
+from decimal import Decimal
 from .domain import Invalid, Conflict, Missing, day, next_day, shape, subject, text, today, version
 from .db import uuid
 
@@ -16,20 +18,65 @@ PHOTO_BYTES = 512 * 1024
 PHOTO_ENCODED = 700 * 1024
 PHOTO_MIN = (600, 720)
 KINDS = {'terfi': 'Terfi', 'unvan': 'Unvan değişikliği', 'nakil': 'Birim / lokasyon değişikliği', 'duzeltme': 'Kayıt düzeltme'}
-CHOICES = {'gender': ('kadin', 'erkek'), 'marital_status': ('bekar', 'evli'), 'contract_type': ('belirsiz', 'belirli'), 'work_mode': ('tam', 'kismi'), 'work_place': ('ofis', 'saha', 'karma')}
+CHOICES = {'gender': ('kadin', 'erkek'), 'marital_status': ('bekar', 'evli'), 'contract_type': ('belirsiz', 'belirli'), 'work_mode': ('tam', 'kismi'), 'work_place': ('ofis', 'saha', 'karma'),
+           'military_status': ('yapildi', 'tecilli', 'muaf', 'yukumlu_degil'), 'insurance_type': ('4a', 'sgdp', 'stajyer'), 'clothing_size': ('XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'),
+           'education_level': ('ilkokul', 'ortaokul', 'lise', 'on_lisans', 'lisans', 'yuksek_lisans', 'doktora'), 'field_suitability': ('uygun', 'uygun_degil')}
 TEXTS = {'birth_place': 100, 'nationality': 60, 'work_email': 200, 'extension': 10, 'corporate_line': 20, 'mobile': 20, 'address': 400,
-         'emergency_name': 120, 'emergency_relation': 60, 'emergency_phone': 20, 'leave_reason': 200}
-DATES = ('birth_date', 'contract_end', 'probation_end', 'group_start', 'leave_date')
-FIELDS = tuple(CHOICES) + tuple(TEXTS) + DATES
+         'leave_reason': 200, 'sgk_code': 60, 'shoe_size': 10, 'school': 200, 'rescue_team': 120}
+DATES = ('birth_date', 'contract_end', 'probation_end', 'group_start', 'leave_date', 'work_permit_until')
+LISTS = ('languages', 'trainings', 'emergency_contacts')
+CONTACTS = 5
+LEVELS = ('A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Ana dil')
+FIELDS = tuple(CHOICES) + tuple(TEXTS) + DATES + LISTS + ('weekly_hours',)
 # Calisan: aktif kart ve ayrilis tarihi gecmemis. Tek parametre: bugun.
 WORKING = '(p.active AND NOT EXISTS(SELECT 1 FROM aidexa_people.person_detail x WHERE x.subject=p.subject AND x.leave_date<%s))'
-PHONES = ('extension', 'corporate_line', 'mobile', 'emergency_phone')
+PHONES = ('extension', 'corporate_line', 'mobile')
+PHONE_RE = re.compile(r'\+?[0-9 ()-]{2,20}')
 
 
 def upcoming_birthdays(rows, now, days=30):
     """EXA-121: İK Paneli'nin yaklaşan doğum günleri. Yalnız kişi ve gün döner; doğum yılı ve yaş dönmez."""
     out = [{'subject': r['subject'], 'on': next_day(r['birth_date'].month, r['birth_date'].day, now)} for r in rows]
     return sorted((x for x in out if (x['on'] - now).days <= days), key=lambda x: (x['on'], x['subject']))
+
+
+def clean_languages(v):
+    if not isinstance(v, list) or len(v) > 20: raise Invalid('Yabancı dil listesi geçersiz')
+    out = []
+    for r in v:
+        shape(r, ('name', 'level', 'document'))
+        if r['level'] not in LEVELS: raise Invalid('Yabancı dil seviyesini seçin')
+        out.append({'name': text(r['name'], 60), 'level': r['level'], 'document': text(r['document'], 120, False)})
+    names = [r['name'].casefold() for r in out if r['name'] != 'Diğer']
+    if len(set(names)) != len(names): raise Invalid('Aynı yabancı dil iki kez eklenemez')
+    return out
+
+
+def clean_trainings(v):
+    if not isinstance(v, list) or len(v) > 50: raise Invalid('Eğitim listesi geçersiz')
+    out = []
+    for r in v:
+        shape(r, ('name', 'provider', 'taken', 'until')); a = day(r['taken']); b = day(r['until']) if r['until'] not in (None, '') else None
+        if a > today(): raise Invalid('Eğitim tarihi bugünden ileri olamaz')
+        if b and b <= a: raise Invalid('Eğitim geçerliliği alış tarihinden sonra olmalı')
+        out.append({'name': text(r['name'], 200), 'provider': text(r['provider'], 200, False), 'taken': a.isoformat(), 'until': b.isoformat() if b else None})
+    return out
+
+
+def clean_contacts(v):
+    if not isinstance(v, list) or len(v) > CONTACTS: raise Invalid('En çok 5 acil durum kişisi eklenebilir')
+    out = []
+    for r in v:
+        shape(r, ('name', 'relation', 'phone', 'city')); n = text(r['phone'], 20, False)
+        if n and not PHONE_RE.fullmatch(n): raise Invalid('Telefon alanlarına yalnız rakam yazın')
+        out.append({'name': text(r['name'], 120), 'relation': text(r['relation'], 60, False), 'phone': n, 'city': text(r['city'], 100, False)})
+    return out
+
+
+def weekly_hours(v):
+    if v in (None, ''): return None
+    if isinstance(v, bool) or not re.fullmatch(r'[0-9]{1,2}(\.[0-9]{1,2})?', str(v)) or not 1 <= Decimal(str(v)) <= 45: raise Invalid('Haftalık süre 1–45 saat olmalıdır')
+    return Decimal(str(v))
 
 
 def clean_detail(d):
@@ -43,8 +90,10 @@ def clean_detail(d):
         else: raise Invalid('Geçersiz seçim')
     for k, limit in TEXTS.items(): out[k] = text(d[k] if d[k] is not None else '', limit, False)
     for k in DATES: out[k] = day(d[k]) if d[k] not in (None, '') else None
+    out['languages'], out['trainings'], out['weekly_hours'] = clean_languages(d['languages'] or []), clean_trainings(d['trainings'] or []), weekly_hours(d['weekly_hours'])
+    out['emergency_contacts'] = clean_contacts(d['emergency_contacts'] or [])
     for k in PHONES:
-        if out[k] and not re.fullmatch(r'\+?[0-9 ()-]{2,20}', out[k]): raise Invalid('Telefon alanlarına yalnız rakam yazın')
+        if out[k] and not PHONE_RE.fullmatch(out[k]): raise Invalid('Telefon alanlarına yalnız rakam yazın')
     if out['work_email'] and not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', out['work_email']): raise Invalid('Kurumsal e-posta adresi geçersiz')
     if out['birth_date'] and not date(1900, 1, 1) <= out['birth_date'] < today(): raise Invalid('Doğum tarihi geçersiz')
     if out['contract_type'] != 'belirli' and out['contract_end']: raise Invalid('Sözleşme bitişi yalnız belirli süreli sözleşmede girilir')
@@ -107,6 +156,9 @@ def manager_line(sub, links):
     while cur and cur not in seen and len(out) < 20:
         seen.add(cur); out.append(cur); cur = links.get(cur, {}).get('manager')
     return out
+
+
+def _isaret(k): return '%s::jsonb' if k in LISTS else '%s'
 
 
 class Personnel:
@@ -176,14 +228,16 @@ class Personnel:
 
     def put_detail(self, actor, sub, d):
         shape(d, ('version', 'detail')); v = clean_detail(d['detail'])
+        ilk = (v['emergency_contacts'] or [{'name': '', 'relation': '', 'phone': ''}])[0]  # eski tek kişilik sütunlar ilk kişiyi tutar
+        for k in LISTS: v[k] = json.dumps(v[k], ensure_ascii=False)
         with self.store.tx() as c:
             p = self._person(c, sub, lock=True)
             if v['leave_date'] and p['start_date'] and v['leave_date'] < p['start_date']: raise Invalid('Ayrılış tarihi işe girişten önce olamaz')
             old = c.execute('SELECT version FROM aidexa_people.person_detail WHERE subject=%s FOR UPDATE', (sub,)).fetchone()
             if (old is None) != (d['version'] is None) or (old and old['version'] != version(d['version'])): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
             # Sutun adlari sabit FIELDS listesinden gelir; degerler parametredir.
-            if old: c.execute('UPDATE aidexa_people.person_detail SET ' + ','.join(k + '=%s' for k in FIELDS) + ',version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE subject=%s', (*[v[k] for k in FIELDS], actor, sub))
-            else: c.execute('INSERT INTO aidexa_people.person_detail(' + ','.join(FIELDS) + ',updated_by,subject) VALUES(' + ','.join(['%s'] * (len(FIELDS) + 2)) + ')', (*[v[k] for k in FIELDS], actor, sub))
+            if old: c.execute('UPDATE aidexa_people.person_detail SET ' + ','.join(k + '=' + _isaret(k) for k in FIELDS) + ',emergency_name=%s,emergency_relation=%s,emergency_phone=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE subject=%s', (*[v[k] for k in FIELDS], ilk['name'], ilk['relation'], ilk['phone'], actor, sub))
+            else: c.execute('INSERT INTO aidexa_people.person_detail(' + ','.join(FIELDS) + ',emergency_name,emergency_relation,emergency_phone,updated_by,subject) VALUES(' + ','.join([_isaret(k) for k in FIELDS] + ['%s'] * 5) + ')', (*[v[k] for k in FIELDS], ilk['name'], ilk['relation'], ilk['phone'], actor, sub))
             self.store.audit(c, actor, sub, 'person.detail'); return {'version': old['version'] + 1 if old else 1}
 
     def put_photo(self, actor, sub, d):

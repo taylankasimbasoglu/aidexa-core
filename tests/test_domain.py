@@ -1,5 +1,5 @@
 import unittest
-from datetime import date,datetime
+from datetime import date,datetime,timedelta
 from decimal import Decimal
 from aidexa_people.domain import *
 from aidexa_people.api import jsonable
@@ -9,12 +9,19 @@ class DomainTests(unittest.TestCase):
     def test_bad_amounts(self):
         for x in (True,-1,'NaN','Infinity','1.234',100000,None):
             with self.subTest(x=x),self.assertRaises(Invalid): amount(x)
-    def test_family_valid(self): self.assertEqual(family(dict(name='Deniz',kind='child',month=2,day=29)),('Deniz','child',2,29))
+    def test_family_valid(self):
+        self.assertEqual(family(dict(name='Deniz',kind='child',event='birth',date='2016-02-29')),('Deniz','child','birth',2016,2,29))
+        self.assertEqual(family(dict(name='Deniz',kind='spouse',event='marriage',date=today().isoformat()))[1:3],('spouse','marriage'))
     def test_family_bad(self):
-        for m,d in ((2,30),(4,31),(0,1),(1,True),(13,1)):
-            with self.subTest(m=m,d=d),self.assertRaises(Invalid): family(dict(name='D',kind='child',month=m,day=d))
+        for t in ('2015-02-30','2015-04-31','2015-13-01','1899-12-31',(today()+timedelta(days=1)).isoformat(),'11.12.2016','',None,True):
+            with self.subTest(t=t),self.assertRaises(Invalid): family(dict(name='D',kind='child',event='birth',date=t))
+        for k,e in (('marriage','marriage'),('kuzen','birth'),('child','nisan'),(None,'birth'),('child',None)):
+            with self.subTest(k=k,e=e),self.assertRaises(Invalid): family(dict(name='D',kind=k,event=e,date='2016-01-01'))
+        with self.assertRaises(Invalid): family(dict(name='D',kind='child',month=1,day=1))
+    def test_family_label(self):
+        self.assertEqual([family_label(k,e) for k,e in (('child','birth'),('spouse','marriage'),('other','death'),('marriage','marriage'),('other','other'))],['Çocuğumun doğum günü','Evlilik yıl dönümü','Vefat günü','Evlilik yıl dönümü','Özel gün'])
     def test_no_extra_family_data(self):
-        with self.assertRaises(Invalid): family(dict(name='D',kind='child',month=1,day=1,identity='not permitted'))
+        with self.assertRaises(Invalid): family(dict(name='D',kind='child',event='birth',date='2016-01-01',identity='not permitted'))
     def test_leap(self): self.assertEqual(next_day(2,29,date(2027,2,1)),date(2027,2,28))
     def test_next_year(self): self.assertEqual(next_day(1,1,date(2026,12,10)),date(2027,1,1))
     def test_today(self): self.assertEqual(next_day(12,10,date(2026,12,10)),date(2026,12,10))

@@ -30,6 +30,19 @@ class PersonnelPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): self.p.put_detail(self.a, sub, {'version': 2, 'detail': self.detail(leave_date='2019-01-01')})
         s = self.p.summary(); self.assertEqual(s['today'], today()); self.assertNotIn('changes', s)
 
+    def test_extra_fields_round_trip(self):
+        sub = self.person(); dil = [{'name': 'Diğer', 'level': 'A1', 'document': 'x'}]; egt = [{'name': 'İlk yardım', 'provider': '', 'taken': '2024-01-01', 'until': '2027-01-01'}]
+        self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(weekly_hours='22.5', military_status='muaf', sgk_code='4321', languages=dil, trainings=egt, field_suitability='uygun')})
+        d = self.p.card(sub)['detail']; self.assertEqual((float(d['weekly_hours']), d['military_status'], d['sgk_code'], d['languages'], d['trainings'], d['field_suitability']), (22.5, 'muaf', '4321', dil, egt, 'uygun'))
+        self.p.put_detail(self.a, sub, {'version': 1, 'detail': self.detail()}); d = self.p.card(sub)['detail']; self.assertEqual((d['weekly_hours'], d['languages'], d['trainings'], d['school']), (None, [], [], ''))
+
+    def test_emergency_contacts_round_trip(self):
+        sub = self.person(); k = [{'name': 'Rin', 'relation': 'Eş', 'phone': '0500 111 00 00', 'city': 'Antalya'}, {'name': 'Mio', 'relation': 'Kardeş', 'phone': '0500 222 00 00', 'city': ''}]
+        eski = lambda: (lambda d: (d['emergency_contacts'], d['emergency_name'], d['emergency_relation'], d['emergency_phone']))(self.p.card(sub)['detail'])
+        self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(emergency_contacts=k)}); self.assertEqual(eski(), (k, 'Rin', 'Eş', '0500 111 00 00'))
+        self.p.put_detail(self.a, sub, {'version': 1, 'detail': self.detail(emergency_contacts=k[1:])}); self.assertEqual(eski(), (k[1:], 'Mio', 'Kardeş', '0500 222 00 00'))
+        self.p.put_detail(self.a, sub, {'version': 2, 'detail': self.detail()}); self.assertEqual(eski(), ([], '', '', ''))
+
     def test_summary_birthdays_carry_no_birth_year(self):
         near, far = self.person(), self.person(); d = today() + timedelta(days=5); e = today() + timedelta(days=90)
         for sub, x in ((near, d), (far, e)): self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(birth_date='1990-%02d-%02d' % (x.month, min(x.day, 28)))})

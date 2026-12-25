@@ -13,7 +13,10 @@ class Forbidden(Exception): pass
 TZ = ZoneInfo('Europe/Istanbul')
 LEVELS = ((1,'İlk Yılımız'),(3,'Deneyim'),(5,'Kurumsal Birikim'),(10,'Kurumsal Kıdem'),(15,'Değerli Yolculuk'),(20,'Kurumsal Emektar'))
 PREFS = frozenset('city tenure badge leave family holidays events announcements celebrate auto images weather clock development recognition inspiration achievements feedback support colleagues news aidPrices sidebarCollapsed shareBirthday shareService calendarReminders'.split())
-KINDS={'child':'Çocuğumun doğum günü','spouse':'Eşimin doğum günü','marriage':'Evlilik yıl dönümü','self':'Doğum günüm','other':'Özel gün'}
+KINDS={'child':'Çocuğumun doğum günü','spouse':'Eşimin doğum günü','marriage':'Evlilik yıl dönümü','self':'Doğum günüm','other':'Doğum günü'}
+EVENTS={'birth':'Doğum günü','marriage':'Evlilik yıl dönümü','death':'Vefat günü','other':'Özel gün'}
+
+def family_label(kind,event): return KINDS[kind] if event=='birth' else EVENTS[event]
 
 def text(v, limit=100, required=True):
     if not isinstance(v,str): raise Invalid('Geçersiz metin')
@@ -61,11 +64,13 @@ def amount(v):
     return d
 
 def family(d):
-    shape(d,('name','kind','month','day'))
-    if not isinstance(d['kind'],str) or d['kind'] not in KINDS: raise Invalid('Geçersiz özel gün türü')
-    m,k=d['month'],d['day']
-    if type(m) is not int or type(k) is not int or not 1<=m<=12 or not 1<=k<=calendar.monthrange(2000,m)[1]: raise Invalid('Geçersiz özel gün tarihi')
-    return (text(d['name']),d['kind'],m,k)
+    """kind: yakınlık, event: günün türü, date: yılıyla tarih. 'marriage' yakınlığı yalnız eski kayıtlarda vardır."""
+    shape(d,('name','kind','event','date'))
+    if not isinstance(d['kind'],str) or d['kind'] not in KINDS or d['kind']=='marriage': raise Invalid('Yakınlığı seçin')
+    if not isinstance(d['event'],str) or d['event'] not in EVENTS: raise Invalid('Günün türünü seçin')
+    t=day(d['date'])
+    if not date(1900,1,1)<=t<=today(): raise Invalid('Tarih 1900 yılından önce ve bugünden sonra olamaz')
+    return (text(d['name']),d['kind'],d['event'],t.year,t.month,t.day)
 
 def prefs(d):
     shape(d,(),PREFS|{'cityName','cityMode','celebrationDays','calendarReminderDays'})

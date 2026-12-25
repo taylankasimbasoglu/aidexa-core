@@ -234,6 +234,21 @@ def semalar(t):
     assert p.evaluate('localStorage.length+sessionStorage.length') == 0
 
 
+def resimler(t):
+    """Şema kartında fotoğrafı olanın resmi, olmayanın baş harfi görünür (prototipteki kişi resmi)."""
+    a = gf.Api(gf.KISILER)
+    a.fotolar['kisi-0'] = 3
+    for yol in (SEMA, TAM):
+        p = t.ac(a, yol)
+        p.get_by_text('Aiko Tanaka').first.wait_for()
+        r = p.evaluate("""() => [...document.querySelectorAll('main .av, body .av')].filter((e) => ['AT', 'RK'].includes(e.textContent.trim()) && !e.closest('.sh-user'))
+          .map((e) => [e.textContent.trim(), getComputedStyle(e).backgroundImage, getComputedStyle(e).color])""")
+        at, rk = [x for x in r if x[0] == 'AT'], [x for x in r if x[0] == 'RK']
+        assert at and all('/admin/hr/people/kisi-0/photo?v=3' in x[1] and x[2] == 'rgba(0, 0, 0, 0)' for x in at), (yol, at)
+        assert rk and all(x[1] == 'none' for x in rk), (yol, rk)
+        p.context.close()
+
+
 def main():
     assert set(ik.BAGLI) >= {'OrganizasyonTanimlari', 'OrganizasyonSemasi', 'OrganizasyonSemasiTam'}  # diğer bağlı ekranların kendi testi vardır
     with sync_playwright() as w:
@@ -242,6 +257,7 @@ def main():
         durumlar(t)
         turler_unvanlar(t, *birimler(t))
         semalar(t)
+        resimler(t)
         b.close()
         assert not t.hata, t.hata
     print('PASS')

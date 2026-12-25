@@ -503,9 +503,7 @@ class Component extends DCLogic {
     const st = (id) => zc(id) + (act ? (hits.has(id) ? ' ht' : ' dm') : '');
     const vis = (id) => !exSet.has(id);
     const av = (p, w) => {
-      if (p.av < 0) return { avc: 'av', avs: 'width:' + w + 'px;height:' + w + 'px;font-size:' + Math.round(w * 0.32) + 'px', ini: p.ini };
-      const c = p.av % 12, r = Math.floor(p.av / 12);
-      return { avc: 'av avi', avs: 'width:' + w + 'px;height:' + w + 'px;background-size:' + (12 * w) + 'px auto;background-position:-' + (c * w) + 'px -' + (r * w * 1.2 + w * 0.1) + 'px', ini: '' };
+      return { avc: 'av', avs: 'width:' + w + 'px;height:' + w + 'px;font-size:' + Math.round(w * 0.32) + 'px' + G.resim(p.sub), ini: p.ini };
     };
     const pick = (id) => () => this.setState(Object.assign({ sel: id }, this.revealFor(P[id].sub)));
     const bos = (p) => (p.bos ? ' bos' : '');

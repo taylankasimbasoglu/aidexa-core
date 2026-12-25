@@ -254,9 +254,8 @@ H['home-settings']={celebrationDays:T('Özel gün geçtikten sonra kutlamanın k
 for(const k of ['city','tenure','badge','leave','family','holidays','events','announcements','colleagues','recognition','aidPrices','development','feedback','support','inspiration'])H['home-settings'][k]=cardHelp;
 H['home-family']={
  'Ad / açıklama':T('Özel günün kime veya neye ait olduğunu belirten ad veya kısa açıklama. En fazla 100 karakter.','Ayşe’nin doğum günü',true),
- 'Tür':T('Özel günün türü: çocuk veya eş doğum günü, evlilik yıl dönümü, kendi doğum günüm veya diğer.',null,true),
- 'Ay':T('Özel günün ayı, 1–12 arası sayı.','5',true),
- 'Gün':T('Özel günün ayın kaçıncı günü olduğu, 1–31 arası sayı.','14',true)
+ 'Tür':T('Özel günün türü: çocuk veya eş doğum günü, evlilik yıl dönümü, vefat günü, kendi doğum günüm veya diğer.',null,true),
+ 'Tarih':T('Özel günün tarihi: gün, ay ve yıl.','14.05.1990',true)
 };
 H['home-news']={
  category:T('Haberin türü. Listeden uygun olanı seçin.',null,true),

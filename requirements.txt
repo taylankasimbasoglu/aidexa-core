@@ -3,3 +3,4 @@ psycopg[binary]>=3.2,<4
 requests>=2.32,<3
 beautifulsoup4>=4.12,<5
 Pillow>=11.3,<13
+cryptography==51.0.1

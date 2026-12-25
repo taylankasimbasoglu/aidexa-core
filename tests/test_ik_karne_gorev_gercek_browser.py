@@ -93,9 +93,9 @@ def karne_okuma(t):
     b = bol(p, 'Bağlılık').inner_text()
     assert 'Aiko Tanaka' in b and 'Haruto Sato' in b and 'Birim ağacından hesaplandı' in b and KAPALI in b and 'Genel Merkez\'deki' in b
     d = bol(p, 'Diğer bölümler')
-    for s in ('Eğitim ve yetkinlik', 'Sağlık ve İSG', 'Belgeler'):
+    for s in ('Sağlık ve İSG', 'Belgeler'):
         d.get_by_role('tab', name=s, exact=True).click()
-        assert KAPALI in d.inner_text() and not d.get_by_role('button', name='Güncelle').count(), s
+        assert 'görev yetkisi gerekli' in d.inner_text() and not d.get_by_role('button', name='Güncelle').count(), s
     d.get_by_role('tab', name='Görev', exact=True).click()
     assert 'Kalite Temsilcisi' in d.inner_text() and 'Belirli süreli' in d.inner_text() and '30.06.2027' in d.inner_text()
     d.get_by_role('tab', name='İzin', exact=True).click()

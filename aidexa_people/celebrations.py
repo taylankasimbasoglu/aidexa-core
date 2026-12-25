@@ -18,7 +18,8 @@ def celebrations(profile, family, prefs, on=None):
         start=day(profile['start']); a=last(start.month,start.day); years=a.year-start.year
         if years>0: add('service',a,f'Birlikte {years} yılı geride bıraktık. Emekleriniz için teşekkür ederiz.')
     for f in family:
-        kind=f['kindCode']; a=last(f['month'],f['day'])
+        if f['event']=='death': continue  # vefat günü kutlama mesajı üretmez
+        kind=f['kindCode'] if f['event']=='birth' else f['event']; a=last(f['month'],f['day'])
         msg={'marriage':'Evlilik yıl dönümünüz kutlu olsun. Birlikteliğiniz daim olsun.', 'self':'Doğum gününüz kutlu olsun. Sağlıklı ve mutlu nice yıllara.', 'other':f"{f['name']} özel gününüz kutlu olsun."}.get(kind,f"İyi ki doğdun {f['name']}! Sağlık, huzur ve mutluluk dolu nice yıllara.")
         add('family:'+str(f['id']),a,msg)
     return sorted(out,key=lambda x:(x['age'],x['id']))

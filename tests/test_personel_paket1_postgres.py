@@ -30,6 +30,12 @@ class PersonnelPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): self.p.put_detail(self.a, sub, {'version': 2, 'detail': self.detail(leave_date='2019-01-01')})
         s = self.p.summary(); self.assertEqual(s['today'], today()); self.assertNotIn('changes', s)
 
+    def test_summary_birthdays_carry_no_birth_year(self):
+        near, far = self.person(), self.person(); d = today() + timedelta(days=5); e = today() + timedelta(days=90)
+        for sub, x in ((near, d), (far, e)): self.p.put_detail(self.a, sub, {'version': None, 'detail': self.detail(birth_date='1990-%02d-%02d' % (x.month, min(x.day, 28)))})
+        rows = {b['subject']: b for b in self.p.summary()['birthdays']}
+        self.assertEqual(set(rows[near]), {'subject', 'on'}); self.assertTrue(today() <= rows[near]['on'] <= d); self.assertNotIn(far, rows)
+
     def move(self, sub, **kw):
         v = self.p.card(sub)['version']; return self.p.move(self.a, sub, str(uuid4()), {**dict(version=v, kind='terfi', effective=self.day, titleIds=[self.titles[1]], unitId=str(self.units[0]['id']), reason='Deneme', documentNo=''), **kw})
     def test_movement_updates_card_and_history(self):

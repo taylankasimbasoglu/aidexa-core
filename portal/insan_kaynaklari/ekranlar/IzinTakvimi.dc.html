@@ -531,15 +531,12 @@ class Component extends DCLogic {
     });
   }
   karar(l, islem) {
-    const g = { version: l.v, action: islem };
-    if (islem === 'approve') g.charged = this.gunOf(l);
-    this.gonder('PATCH', '/admin/leave-requests/' + encodeURIComponent(l.sub) + '/' + l.id, g,
-      l.ad + ' · ' + l.tur + ' · ' + { approve: 'talep onaylandı.', reject: 'talep reddedildi.', cancel: 'onaylı izin iptal edildi.', complete: 'izin tamamlandı olarak işlendi.' }[islem]);
+    const i = G.izinIstegi({ subject: l.sub, id: l.id, version: l.v }, islem, this.gunOf(l));
+    this.gonder(i[0], i[1], i[2], l.ad + ' · ' + l.tur + ' · ' + G.IZIN_SONUC[islem]);
   }
   gunOf(l) { const g = this.state.gun[l.id]; return g === undefined ? String(l.ist) : g; }
   onayla(l) {
-    const n = Number(this.gunOf(l));
-    if (!(n > 0) || !/^\d+(\.\d{1,2})?$/.test(this.gunOf(l))) return this.setState({ msj: { ok: false, t: 'Onaylanan gün sayısını girin (en çok iki ondalık).' } });
+    if (!G.gunGecerli(this.gunOf(l))) return this.setState({ msj: { ok: false, t: 'Onaylanan gün sayısını girin (en çok iki ondalık).' } });
     this.karar(l, 'approve');
   }
   dzSec(sub) {
@@ -580,19 +577,8 @@ class Component extends DCLogic {
     return { var: true, yok: false, kal: say(b.kal), ile: say(b.rez + b.pending), kul: say(b.used), wKal: w(b.kal), wIle: w(b.rez + b.pending), wKul: w(b.used), asOf: dUzun(b.asOf) };
   }
   panel(l) {
-    const S = this.state, d = S.d, t = d.tur[l.kod], bek = l.st === 'pending', amirde = bek && l.ms === 'pending', b = d.bk[l.sub], benim = d.by[l.sub] && G.veri().baglam.subject === l.sub;
-    const dur = DURUM[l.st], bitmedi = l.e >= d.bugun, K = [];
-    if (amirde) K.push([0, 'Amir onayı bekleniyor.', 'İK onayı, amir onayladıktan sonra açılır; şimdi yalnız reddedebilirsiniz.']);
-    else if (l.ms === 'approved') K.push([1, 'Amir onayladı.', l.amir]);
-    else if (l.ms === 'none' && bek) K.push([1, 'Amir adımı yok.', 'Personelin amiri tanımlı olmadığı için talep doğrudan İK onayına geldi.']);
-    if (bek && t && t.uses_balance) {
-      if (!b || !b.var) K.push([0, 'Doğrulanmış bakiye yok.', 'Onaydan önce izin bakiyesi girilmeli.']);
-      else K.push(b.kal >= l.ist ? [1, 'Bakiye yeterli.', 'Onaydan sonra ' + say(b.kal - l.ist) + ' gün kalır.'] : [0, 'Bakiye yetersiz.', 'Kullanılabilir ' + say(b.kal) + ' gün, istenen ' + say(l.ist) + ' gün.']);
-    } else if (bek && t) K.push([1, 'Bakiyeden düşmez.', t.name + ' yıllık izin bakiyesini etkilemez.']);
-    if (bek && t && l.s < d.bugun && !t.backdate_days) K.push([0, 'Başlangıç tarihi geçmiş.', 'Bu tür için sunucu geçmiş başlangıçlı talebi onaylamaz.']);
-    if (bek && t && t.yearly_days) K.push([1, 'Yıllık sınır var.', 'Takvim yılında en çok ' + t.yearly_days + ' gün; onayda sunucu denetler.']);
-    if (l.st === 'approved') K.push([1, 'İK onayladı.', 'Onaylanan ' + say(l.say) + ' gün.' + (bitmedi ? ' Bitiş gününden sonra "Tamamla" ile kapatılır.' : ' İzin bitti; "Tamamla" ile kapatabilirsiniz.')]);
-    if (benim && (bek || l.st === 'approved')) K.push([0, 'Bu sizin talebiniz.', 'İK yöneticisi kendi talebini sonuçlandıramaz; işlemi başka bir yetkili yapmalıdır.']);
+    const S = this.state, d = S.d, bek = l.st === 'pending', amirde = bek && l.ms === 'pending', b = d.bk[l.sub], ham = G.veri().izintalep.find((x) => x.id === l.id);
+    const dur = DURUM[l.st], bitmedi = l.e >= d.bugun, K = ham ? G.izinKurallari(ham) : [];
     let w0 = l.s; while (dowOf(w0) !== 1) w0 = addDays(w0, -1);
     const wd = rng(w0, addDays(w0, 6)), bos = 'background:#fafbfc;';
     const others = d.talep.filter((x) => x.id !== l.id && x.sub !== l.sub && x.aktif && x.bid === l.bid && l.bid && this.izinli(x) && x.s <= wd[6] && x.e >= wd[0]);
@@ -601,15 +587,7 @@ class Component extends DCLogic {
     if (wd.some((g) => d.tatil[g])) wr.push({ ad: 'Resmî tatil', fw: 400, c: wd.map((g) => ({ st: d.tatil[g] ? 'background:' + OZEL.rt.bg + ';' : bos })) });
     if (!others.length) wr.push({ ad: 'Çakışan yok', fw: 400, c: wd.map(() => ({ st: bos })) });
     if (others.length > 6) wr.push({ ad: '+' + (others.length - 6) + ' kişi daha', fw: 400, c: wd.map(() => ({ st: bos })) });
-    const Z = (o) => ({ avc: '', avs: '', not: '', done: false, rej: false, wait: false, next: true, fg: '#44546a', ...o });
-    const zincir = [Z({ ini: G.harf(l.ad), ad: l.ad, unvan: l.unvan, rol: 'Talep eden', durum: 'Talep etti', tarih: zaman(l.acildi), done: true, fg: '#1f7a4d' })];
-    if (l.ms !== 'none') {
-      const on = l.ms === 'approved', ret = l.ms === 'rejected', bekle = l.ms === 'pending' && bek;
-      zincir.push(Z({ ini: G.harf(l.amir || '–'), ad: l.amir, unvan: l.amirUnvan, rol: 'Amir', durum: on ? 'Onayladı' : ret ? 'Reddetti' : bekle ? 'Bekliyor' : 'Karar vermedi', tarih: l.amirAt ? zaman(l.amirAt) : '—', not: l.amirNot ? 'Not: ' + l.amirNot : '', done: on, rej: ret, wait: bekle, fg: on ? '#1f7a4d' : ret ? '#a12a2a' : bekle ? '#8a4b00' : '#44546a' }));
-    }
-    const amirRet = l.ms === 'rejected', ikOk = l.st === 'approved' || l.st === 'completed';
-    zincir.push(Z({ ini: 'İK', ad: 'İnsan Kaynakları', unvan: 'Son onay', rol: 'İK', next: false, done: ikOk, rej: l.st === 'rejected' && !amirRet, wait: bek && !amirde,
-      durum: bek ? (amirde ? 'Amirden sonra' : 'Sırada') : l.st === 'completed' ? 'Tamamlandı' : ikOk ? 'Onayladı' : l.st === 'cancelled' ? 'İptal edildi' : amirRet ? 'Süreç durdu' : 'Reddetti', tarih: bek || amirRet ? '—' : zaman(l.degisti), fg: ikOk ? '#1f7a4d' : l.st === 'rejected' && !amirRet ? '#a12a2a' : bek && !amirde ? '#8a4b00' : '#44546a' }));
+    const zincir = (ham ? G.izinZinciri(ham) : []).map((z) => ({ avc: '', avs: '', ...z, tarih: z.tarih ? zaman(z.tarih) : '—' }));
     const son = d.talep.filter((x) => x.sub === l.sub).slice().sort((x, y) => (x.s < y.s ? 1 : -1)).slice(0, 5);
     return { ...avi(l.ad), ad: l.ad, unvan: l.unvan, konum: l.aktif ? l.yer + ' › ' + l.birim : l.birim, durum: dur[0], durumC: dur[1], tur: l.tur, tarih: rLabel(l.s, l.e),
       sure: say(l.ist) + ' gün istendi' + (l.say != null ? ' · ' + say(l.say) + ' gün onaylandı' : ''), donus: l.donus ? dLabel(l.donus) + ' ' + GUN[dowOf(l.donus)] : 'Girilmedi',

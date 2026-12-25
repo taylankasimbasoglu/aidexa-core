@@ -9,7 +9,7 @@ import hashlib
 import io
 import re
 from datetime import date
-from .domain import Invalid, Conflict, Missing, day, shape, subject, text, today, version
+from .domain import Invalid, Conflict, Missing, day, next_day, shape, subject, text, today, version
 from .db import uuid
 
 PHOTO_BYTES = 512 * 1024
@@ -24,6 +24,12 @@ FIELDS = tuple(CHOICES) + tuple(TEXTS) + DATES
 # Calisan: aktif kart ve ayrilis tarihi gecmemis. Tek parametre: bugun.
 WORKING = '(p.active AND NOT EXISTS(SELECT 1 FROM aidexa_people.person_detail x WHERE x.subject=p.subject AND x.leave_date<%s))'
 PHONES = ('extension', 'corporate_line', 'mobile', 'emergency_phone')
+
+
+def upcoming_birthdays(rows, now, days=30):
+    """EXA-121: İK Paneli'nin yaklaşan doğum günleri. Yalnız kişi ve gün döner; doğum yılı ve yaş dönmez."""
+    out = [{'subject': r['subject'], 'on': next_day(r['birth_date'].month, r['birth_date'].day, now)} for r in rows]
+    return sorted((x for x in out if (x['on'] - now).days <= days), key=lambda x: (x['on'], x['subject']))
 
 
 def clean_detail(d):
@@ -136,7 +142,8 @@ class Personnel:
             leave = c.execute("SELECT r.subject,r.starts,r.ends FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject WHERE p.active AND r.status IN ('approved','completed') AND %s BETWEEN r.starts AND r.ends ORDER BY r.ends LIMIT 200", (now,)).fetchall()
             pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
             ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
-        return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n']}
+            births = c.execute("SELECT d.subject,d.birth_date FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE d.birth_date IS NOT NULL AND p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (now,)).fetchall()
+        return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
 
     def card(self, sub):
         with self.store.tx() as c:

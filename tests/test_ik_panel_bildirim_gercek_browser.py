@@ -271,7 +271,7 @@ def panel(t):
         p.get_by_role('menuitem', name='Excel indir').click()
     assert d.value.suggested_filename == 'lokasyon-dagilimi-%s.xlsx' % b.isoformat()
     p.get_by_role('tab', name='Görev atama').click()
-    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == '/benim-sayfam?ekran=gorevler' and 'Henüz sunucuya kaydedilmiyor' in p.inner_text('main')
+    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == 'Gorevler.dc.html' and 'Henüz sunucuya kaydedilmiyor' in p.inner_text('main')
     temiz(p)
     # Rozet listeleri kendisi almayan bağlı ekranda da gerçek sayıyı gösterir; alınamazsa sayı yazmaz.
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')

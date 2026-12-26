@@ -70,6 +70,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
+    from .yetki import Yetki
+    yetki=Yetki(store,catalog)
     from .hassas import Hassas, Kapali, BELGE_GOVDE
     hassas=Hassas(store)
     from .hr_records import ALANLAR, HrRecords, IsgEgitim
@@ -368,6 +370,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),
                            ('GET','/admin/hr/definitions',hr_definitions),('PUT','/admin/hr/definitions/<kind>/<ident>',hr_definition_put),('DELETE','/admin/hr/definitions/<kind>/<ident>',hr_definition_delete),
                            ('GET','/admin/hr/delegations',hr_delegations),('PUT','/admin/hr/delegations/<ident>',hr_delegation_put),('PATCH','/admin/hr/delegations/<ident>',hr_delegation_cancel)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # A-263: yetki duzeni kayitlari (yetki.py). Yalniz portal yoneticisi; IK yoneticisi rolu bu uclari acamaz.
+    def yetki_liste(): actor(True);return yetki.listing()
+    def yetki_kisi(sub): actor(True);return yetki.kisi(subject(sub))
+    def yetki_rol(code): return yetki.rol(actor(True),code,body())
+    def yetki_unvanlar(): a=actor(True);request.max_content_length=131072;return yetki.unvanlar(a,body(131072))
+    def yetki_oneri(): return yetki.oneri_uygula(actor(True),body())
+    for method,path,fn in [('GET','/admin/yetki',yetki_liste),('GET','/admin/yetki/kisi/<sub>',yetki_kisi),('PUT','/admin/yetki/rol/<code>',yetki_rol),('PUT','/admin/yetki/unvanlar',yetki_unvanlar),('PUT','/admin/yetki/oneri',yetki_oneri)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
     def hassas_yeni(): return hassas.yeni(actor(True))

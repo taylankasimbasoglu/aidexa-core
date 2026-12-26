@@ -76,6 +76,18 @@ PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
 PUT /admin/hr/definitions/<kind>/<ident>
 DELETE /admin/hr/definitions/<kind>/<ident>
+GET /admin/hr/page
+PUT /admin/hr/page/texts/<group>
+PUT /admin/hr/page/topics/<ident>
+DELETE /admin/hr/page/topics/<ident>
+POST /admin/hr/page/reset
+PUT /admin/hr/announcements/<ident>
+DELETE /admin/hr/announcements/<ident>
+GET /admin/feedback
+PATCH /admin/feedback/<ident>
+GET /admin/hr/reminders
+POST /admin/hr/reminders/read
+PUT /admin/hr/reminders/preferences
 GET /admin/recruitment
 PUT /admin/recruitment/definitions/<ident>
 PATCH /admin/recruitment/definitions/<ident>
@@ -111,6 +123,9 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+DELETE /admin/page-items/<kind>/<ident>
+POST /admin/life-news/<ident>/revise
+POST /admin/recognition/<ident>/revise
 GET /admin/calendar
 POST /admin/calendar-audience-count
 GET /admin/calendar-candidates/<int:year>
@@ -139,8 +154,6 @@ GET /admin/duties
 PUT /admin/duties/<code>
 PATCH /admin/duty-assignments/<ident>
 PUT /admin/duty-assignments/<ident>
-GET /admin/feedback
-PATCH /admin/feedback/<ident>
 GET /admin/hassas/goruntulemeler
 GET /admin/life-news
 PATCH /admin/life-news/<ident>

@@ -31,6 +31,9 @@
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
     iktanim: ['/admin/hr/definitions', function (j) { return Array.isArray(j.items) && Array.isArray(j.log) && j.rule ? j : null; }],
+    /* Benim Sayfam Yönetimi'nin kart metni, konu ve duyuruları; Bildirimler'in hatırlatmaları (iş 85). */
+    sayfa: ['/admin/hr/page', function (j) { return j.texts && Array.isArray(j.topics) && Array.isArray(j.announcements) ? j : null; }],
+    hatirlatma: ['/admin/hr/reminders', function (j) { return Array.isArray(j.items) && j.preferences ? j : null; }],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);
@@ -454,8 +457,10 @@
   function bekleyenAl() {
     if (kisisel) return Promise.resolve(okunmamis); // yönetici ucu kullanmayan ekran (Görevler) onay listelerini istemez
     var k = ['izintalep', 'ailetalep', 'belgetalep'];
-    return Promise.all(k.map(function (x) { return veri[x] || istek('GET', KAYNAK[x][0]).then(KAYNAK[x][1]); })).then(function (l) {
-      return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2] }).toplam;
+    // Okunmamış hatırlatmalar da sayılır; kişinin sessiz saatinde sayılmaz, alınamazsa onay sayısı yine görünür.
+    var h = veri.hatirlatma || istek('GET', KAYNAK.hatirlatma[0]).then(KAYNAK.hatirlatma[1]).catch(function () { return null; });
+    return Promise.all(k.map(function (x) { return veri[x] || istek('GET', KAYNAK[x][0]).then(KAYNAK[x][1]); }).concat([h])).then(function (l) {
+      return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2] }).toplam + (l[3] && !l[3].quietNow ? l[3].unread : 0);
     });
   }
   /* Bugünden sonraki `gun` gün: başlayacak onaylı izin, deneme süresi bitişi, çalışma yılı dönümü, doğum günü, resmî tatil. */

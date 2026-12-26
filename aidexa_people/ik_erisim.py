@@ -47,6 +47,11 @@ IZINLI = frozenset({
     # Vekalet kaydı (yetki devretmez), mesai ve vardiya tanımları, Benim Sayfam bileşenleri
     ('GET', '/admin/hr/delegations'), ('PUT', '/admin/hr/delegations/<ident>'), ('PATCH', '/admin/hr/delegations/<ident>'),
     ('GET', '/admin/hr/definitions'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
+    # Benim Sayfam Yönetimi: duyuru, kart metinleri, konular; personelin görüşleri. Diğer içerik ve destek talepleri portal-admin'dedir.
+    ('GET', '/admin/hr/page'), ('PUT', '/admin/hr/page/texts/<group>'), ('PUT', '/admin/hr/page/topics/<ident>'), ('DELETE', '/admin/hr/page/topics/<ident>'), ('POST', '/admin/hr/page/reset'),
+    ('PUT', '/admin/hr/announcements/<ident>'), ('DELETE', '/admin/hr/announcements/<ident>'), ('GET', '/admin/feedback'), ('PATCH', '/admin/feedback/<ident>'),
+    # Bildirimler: kişinin kendi okundu işareti ve tercihi
+    ('GET', '/admin/hr/reminders'), ('POST', '/admin/hr/reminders/read'), ('PUT', '/admin/hr/reminders/preferences'),
     # İşe Alım, İşe Başlatma, Oryantasyon
     ('GET', '/admin/recruitment'),
     ('PUT', '/admin/recruitment/definitions/<ident>'), ('PATCH', '/admin/recruitment/definitions/<ident>'), ('DELETE', '/admin/recruitment/definitions/<ident>'),

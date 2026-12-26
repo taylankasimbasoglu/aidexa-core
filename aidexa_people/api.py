@@ -76,6 +76,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     hr_records=HrRecords(store);isg_egitim=IsgEgitim(store,development)
     from .hr_definitions import HrDefinitions
     definitions=HrDefinitions(store)
+    from .benim import Page
+    page_settings=Page(store)
     from .delegations import Delegations
     delegations=Delegations(store)
     from .calendar_notifications import CalendarNotifications
@@ -147,7 +149,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from .celebrations import celebrations
         a=actor()
         snapshot=store.snapshot(a)
-        snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}))
+        snapshot['page']=page_settings.mine(a) if snapshot.get('status')=='linked' else None
+        snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}),texts=(snapshot['page'] or {}).get('texts'))
         snapshot['familyRequests']=family_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else []
         snapshot['social']=social.snapshot(a)
         snapshot['content']=content.snapshot() if snapshot.get('status')=='linked' else None
@@ -492,6 +495,30 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def recognition_revoke(ident): return social.revoke(actor(True),ident,body())
     for method,path,fn in [('GET','/me/life-news',social_mine),('PUT','/me/life-news/<ident>',social_submit),('PATCH','/me/life-news/<ident>',social_owner_decide),('POST','/me/life-news/<ident>/react',social_react),('POST','/me/social-read',social_read),('GET','/admin/life-news',social_admin_list),('PUT','/admin/life-news/<sub>/<ident>',social_admin_create),('PATCH','/admin/life-news/<ident>',social_admin_decide),('GET','/admin/recognition',recognition_list),('PUT','/admin/recognition/<sub>/<ident>',recognition_create),('PATCH','/admin/recognition/<ident>',recognition_revoke)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121 (iş 85): Benim Sayfam Yönetimi, İK hatırlatmaları ve kişinin kendi hedefleri.
+    from .bildirim import Goals,Reminders
+    hr_reminders,goals=Reminders(store),Goals(store)
+    def page_manage(): actor(True);return page_settings.manage()
+    def page_text_put(group): return page_settings.put_text(actor(True),group,body())
+    def page_topic_put(ident): return page_settings.put_topic(actor(True),ident,body())
+    def page_topic_delete(ident): return page_settings.delete_topic(actor(True),ident,body())
+    def page_reset(): return page_settings.reset(actor(True),body())
+    def announcement_put(ident): return page_settings.put_announcement(actor(True),ident,body())
+    def announcement_delete(ident): return page_settings.remove(actor(True),'announcement',ident,body())
+    def page_item_delete(kind,ident): return page_settings.remove(actor(True),kind,ident,body())
+    def life_news_revise(ident): return page_settings.revise_news(actor(True),ident,body())
+    def recognition_revise(ident): return page_settings.revise_recognition(actor(True),ident,body())
+    def reminder_list(): return hr_reminders.listing(actor(True))
+    def reminder_mark(): return hr_reminders.mark(actor(True),body(524288))
+    def reminder_prefs(): return hr_reminders.put_preferences(actor(True),body())
+    def asset_list(): return page_settings.assets(actor())
+    def goal_list(): return goals.mine(actor())
+    def goal_update(ident): return goals.update(actor(),ident,body())
+    for method,path,fn in [('GET','/admin/hr/page',page_manage),('PUT','/admin/hr/page/texts/<group>',page_text_put),('PUT','/admin/hr/page/topics/<ident>',page_topic_put),('DELETE','/admin/hr/page/topics/<ident>',page_topic_delete),
+                           ('POST','/admin/hr/page/reset',page_reset),('PUT','/admin/hr/announcements/<ident>',announcement_put),('DELETE','/admin/hr/announcements/<ident>',announcement_delete),
+                           ('DELETE','/admin/page-items/<kind>/<ident>',page_item_delete),('POST','/admin/life-news/<ident>/revise',life_news_revise),('POST','/admin/recognition/<ident>/revise',recognition_revise),
+                           ('GET','/admin/hr/reminders',reminder_list),('POST','/admin/hr/reminders/read',reminder_mark),('PUT','/admin/hr/reminders/preferences',reminder_prefs),
+                           ('GET','/me/assets',asset_list),('GET','/me/goals',goal_list),('PUT','/me/goals/<ident>',goal_update)]: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def content_list(kind): actor(True);return {'items':content.list(kind)}
     def content_put(kind,ident): return content.put(actor(True),kind,ident,body())
     def content_history(ident): actor(True);return {'items':content.history(ident)}

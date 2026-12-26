@@ -5,7 +5,7 @@ Yazma gövdeleri sunucunun gerçek doğrulayıcılarından geçer; kişiler ve t
 import json
 import re
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -110,7 +110,7 @@ def metin_ve_tur(t):
     adim(p, 10)
     assert '0 / 9 imzalandı' in p.inner_text('[role=dialog]')  # araç taahhüdü yalnız araç kullananda
     p.select_option('#np-mt-m1', 'imza')
-    assert p.input_value('#np-mt-m1-t') == date.today().isoformat()
+    assert p.input_value('#np-mt-m1-t') == gf.today().isoformat()
     p.select_option('#np-mt-m4', 'red')
     p.fill('#np-mt-m1-t', '2099-01-01')
     kaydet(p)
@@ -141,7 +141,7 @@ def metin_ve_tur(t):
 
 def hareket_ve_aile(t):
     a = pf.PersonelApi(gf.KISILER)
-    ile = (date.today() + timedelta(days=40)).isoformat()
+    ile = (gf.today() + timedelta(days=40)).isoformat()
     a.kisi('kisi-3')['aile'][gf.kimlik('aile-1')] = dict(name='Ren Nakamura', kind='child', event='birth', year=2015, month=4, day=30)
     p = t.ac(a, LISTE + '#duzenle=kisi-3&adim=1')
     p.wait_for_selector('#np-tel')

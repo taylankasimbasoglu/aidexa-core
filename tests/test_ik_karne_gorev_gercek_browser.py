@@ -6,7 +6,7 @@ Görevler: ekle, başla, tamamla, yeniden aç, listeden çıkar, 409, kayıtsız
 """
 import re
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -20,7 +20,7 @@ from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 KARNE, GOREV, LISTE, TAM = ('/insan-kaynaklari/' + a for a in ('calisan-karnesi', 'gorevler', 'personel-listesi', 'organizasyon-semasi-tam-sayfa'))
 KAPALI = 'Henüz sunucuya kaydedilmiyor'
-BUGUN = date.today().isoformat()
+BUGUN = gf.today().isoformat()
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 ZEHIR = ESKI + "for (const k of ['gorevler-v1','hedefler-v1','karne-v1']) localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({ek:[{id:'x',baslik:'Sahte Görev',son:'2026-01-01'}],dur:{},h1:{il:99}}));"
 
@@ -337,7 +337,7 @@ def gorev_akisi(t):
     y, yol, b = a.yazmalar[-1]
     assert y == 'PUT' and re.fullmatch('/me/tasks/[0-9a-f-]{36}', yol) and b == dict(to=None, title='Yeni liste', description='', due=None, priority='normal')
     ekle()
-    son = (date.today() + timedelta(days=4)).isoformat()
+    son = (gf.today() + timedelta(days=4)).isoformat()
     d.get_by_label('Kime').select_option(label='Sora Mori · ' + a.b('3435')['name'])
     d.get_by_label('Görev başlığı').fill('Saha ziyareti')
     d.get_by_label('Açıklama').fill('Bir\nİki')

@@ -40,7 +40,7 @@ class Tarayici:
         self.b, self.hata, self.cikislar = b, [], []
 
     def ac(self, api, roles, yol='/benim-sayfam', w=1440, h=1000, bekle='h1:has-text("Ren Kobayashi")'):
-        c, yollar = self.b.new_context(viewport={'width': w, 'height': h}), []
+        c, yollar = self.b.new_context(timezone_id='Europe/Istanbul', viewport={'width': w, 'height': h}), []
         asil, dosya = api.handler(fx.handler(uygulama(roles))), fx.handler(uygulama(roles))
 
         def yonlendir(route):

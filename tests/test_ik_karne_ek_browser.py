@@ -4,7 +4,7 @@
 """
 import re
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -15,7 +15,7 @@ from playwright.sync_api import expect, sync_playwright  # noqa: E402
 from test_ik_karne_gorev_gercek_browser import KARNE, bol, tasma_yok  # noqa: E402
 from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 
-BUGUN = date.today()
+BUGUN = gf.today()
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 
 

@@ -5,7 +5,7 @@ amir bekleyen, kendi talebi, 409, kesilen yanıt; panel sayıları; kök adresin
 etkisizliği; zararlı metin; 390 piksel. E-posta ve mobil bildirim gönderiliyormuş gibi gösterilmez.
 """
 import sys
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -13,7 +13,7 @@ import ik_gercek_fixture as gf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import mfa_policy  # noqa: E402
 from aidexa_people import ik_erisim  # noqa: E402
-from aidexa_people.attendance import overtime_values  # noqa: E402
+from aidexa_people.attendance import clock, overtime_values  # noqa: E402
 from aidexa_people.domain import today  # noqa: E402
 from aidexa_people.leave import request_values  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
@@ -325,7 +325,7 @@ def adina_talep(t):
 
     def yaz(yontem, yol, d):
         if yontem == 'PUT' and yol.startswith('/admin/attendance/overtime/'):
-            overtime_values(d, datetime.now())
+            overtime_values(d, clock())
             return 200, {'id': yol.split('/')[-1], 'version': 1}
         if yol == '/admin/para/harcama':
             assert set(d) == {'islem', 'subject', 'tutar', 'taksit', 'ack'}

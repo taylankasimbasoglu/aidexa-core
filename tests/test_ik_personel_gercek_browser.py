@@ -7,7 +7,6 @@ Yazma gövdeleri sunucunun gerçek doğrulayıcılarından geçer.
 import json
 import re
 import sys
-from datetime import date
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -19,7 +18,7 @@ from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 LISTE, YENI, KART = ('/insan-kaynaklari/' + a for a in ('personel-listesi', 'yeni-personel', 'personel-karti'))
 KAPALI = 'Henüz sunucuya kaydedilmiyor'
-BUGUN = date.today().isoformat()
+BUGUN = gf.today().isoformat()
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 
 

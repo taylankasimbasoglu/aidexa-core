@@ -5,7 +5,7 @@ Okuma, kart tercihleri, aile onayı, destek, geri bildirim, yaşam haberi, duyur
 """
 import json
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -274,7 +274,7 @@ def iletisim(t):
 
 
 def pazartesi(n):
-    g = date.today() + timedelta(days=n)
+    g = gf.today() + timedelta(days=n)
     return g + timedelta(days=(7 - g.weekday()) % 7)
 
 
@@ -343,7 +343,7 @@ def belge(t):
     cek(p, 'belge-formu', False)
     w.locator('button.bp').last.click()
     p.wait_for_selector('text=Belge talebiniz kaydedildi')
-    assert son(a)[2] == {'kind': 'payslip', 'period': don, 'institution': None, 'reason': 'Kira sözleşmesi için gerekli'} and don < date.today().isoformat()[:7]
+    assert son(a)[2] == {'kind': 'payslip', 'period': don, 'institution': None, 'reason': 'Kira sözleşmesi için gerekli'} and don < gf.today().isoformat()[:7]
     p.locator('[aria-label="Belge talebini iptal et"]').first.click()
     p.locator('button:has-text("Talebi iptal et"):visible').last.click()
     p.wait_for_selector('text=Belge talebi iptal edildi.')
@@ -373,7 +373,7 @@ def destek_ve_talep(t):
         w = pencere(p, 'Yeni talep')
         w.locator('.g select').nth(0).select_option('Yeni zimmet')
         w.locator('.g select').nth(1).select_option('Monitör')
-        w.locator('.g input[type=date]').fill((date.today() + timedelta(days=30)).isoformat())
+        w.locator('.g input[type=date]').fill((gf.today() + timedelta(days=30)).isoformat())
         w.locator('textarea').fill('İkinci ekran gerekiyor')
         w.locator('button:has-text("Talebi gönder")').click()
         return w

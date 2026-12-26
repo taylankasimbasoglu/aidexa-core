@@ -29,6 +29,17 @@ def main():
         pop=p.locator('#'+h.get_attribute('aria-controls'));assert pop.is_visible() and dlg.locator('.fh-pop').count()>=1
         assert pop.evaluate("e=>e.closest('dialog')!==null") and p.locator('#admDialog form button.fh-btn').count()==4
         p.keyboard.press('Escape');assert pop.is_hidden() and dlg.evaluate('d=>d.open')  # Esc yalniz yardimi kapatir
+        # A-262: İK yöneticisi yalnız modül açıkken listede; verirken onay sorulur, vazgeçilirse istek gitmez.
+        def yetkiler(hr):
+            q=b.new_page(viewport={'width':1440,'height':900});q.on('pageerror',lambda e:errors.append(str(e)));q.route('https://portal.test/**',handler)
+            ctx=CTX.replace('roles:[],',"roles:['access-x','portal-access'],hr_role:%s,"%("'access-human-resources'" if hr else 'null'),1)
+            q.add_init_script("window.__posts=[];window.fetch=async(u,o)=>{if(o&&o.method==='POST'){window.__posts.push([u,JSON.parse(o.body)]);return {ok:true,status:200,json:async()=>({})}}return {ok:true,status:200,json:async()=>u.includes('/roles?')?['portal-access']:(%s)}}"%ctx)
+            q.goto('https://portal.test/admin');q.locator('[data-tab="roles"]').click();q.get_by_label('Yönetilen kullanıcı').select_option('1');q.locator('.adm-role').first.wait_for();return q
+        q=yetkiler(False);assert q.locator('.adm-role').all_inner_texts()==['Uygulama','Portala giriş'];q.close()
+        q=yetkiler(True);assert q.locator('.adm-role').all_inner_texts()==['İK yöneticisi','Uygulama','Portala giriş']
+        ik=q.get_by_label('İK yöneticisi',exact=True);q.once('dialog',lambda d:d.dismiss());ik.click();assert not ik.is_checked() and q.evaluate('window.__posts')==[]
+        q.once('dialog',lambda d:d.accept());ik.click();q.wait_for_function('window.__posts.length===1')
+        assert ik.is_checked() and q.evaluate('window.__posts[0]')==['/portal-admin-v128/api/role',{'id':'1','role':'access-human-resources','grant':True}]
         assert not errors,errors;b.close()
     print('PASS: portal yönetim merkezi Ekle/Düzenle düğmeleri ve kullanıcı formu yardımı (dialog içinde)')
 main()

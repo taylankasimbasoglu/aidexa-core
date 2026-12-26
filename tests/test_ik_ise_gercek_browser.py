@@ -19,6 +19,7 @@ from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 ALIM, BASLATMA, ORYANTASYON, YENI = ('/insan-kaynaklari/' + a for a in ('ise-alim', 'ise-baslatma', 'oryantasyon-takibi', 'yeni-personel'))
 KAPALI = 'Henüz sunucuya kaydedilmiyor'
+CV = b'%PDF-1.4\n% kurgu\n%%EOF\n'
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 ZEHIR = ESKI + "for (const k of ['isealim-v1','isebaslatma-v1','gorevler-v1','aday-aktar-v1','personel-v1']) localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({s:{log:[{who:'Sahte',op:'Sahte kayıt',when:''}]},p:[{id:'x',kisi:{ad:'Sahte Kişi'},adimlar:[],log:[]}],ek:[]}));"
 
@@ -88,6 +89,20 @@ def alim_dolu():
 
 def alim_akisi(t):
     a, poz = alim_dolu()
+    # Norm sayısı girilmişse açık yer hesaplanır; açık yer yoksa gerekçe zorunludur.
+    a.norm['IKM', 'İnsan Kaynakları Uzmanı'] = 0
+    if 'İnsan Kaynakları Uzmanı' not in a.b('IKM')['titles']:
+        a.b('IKM')['titles'].append('İnsan Kaynakları Uzmanı')
+    p = t.ac(a, ALIM)
+    p.get_by_role('button', name='Pozisyon aç').first.click()
+    f = pen(p, 'Pozisyon aç')
+    al(f, 'Lokasyon').select_option(label='İstanbul')
+    al(f, 'Birim').select_option(a.b('IKM')['id'])
+    al(f, 'Unvan').select_option(a.unvan('İnsan Kaynakları Uzmanı')['id'])
+    al(f, 'İlan şablonu').select_option(label='Standart uzman ilanı')
+    f.get_by_role('button', name=re.compile('gönder')).click()
+    assert 'Norm kadroda açık yer yok' in f.locator('[role=alert]').last.inner_text() and not a.yazmalar
+    a.norm.clear()
     p = t.ac(a, ALIM, once=ZEHIR)
     p.wait_for_selector('text=Emi Hayashi')
     temiz(p)
@@ -105,7 +120,7 @@ def alim_akisi(t):
     assert al(f, 'Talep sahibi').input_value() == 'kisi-0'
     al(f, 'İlan şablonu').select_option(label='Standart uzman ilanı')
     assert 'İnsan Kaynakları Uzmanı aranıyor.' in al(f, 'İlan metni').input_value() and 'İstanbul' in al(f, 'İlan metni').input_value()
-    assert KAPALI in f.inner_text() and 'Aiko Tanaka' in f.inner_text()
+    assert KAPALI not in f.inner_text() and 'Norm kadro sayısı girilmemiş' in f.inner_text() and 'Aiko Tanaka' in f.inner_text()
     cek(p, '02-pozisyon-ac', False)
     f.get_by_role('button', name=re.compile('gönder')).click()
     tost(p, 'PT-2026-002 onaya gönderildi')
@@ -126,16 +141,26 @@ def alim_akisi(t):
     al(f, 'Telefon').fill('0500 000 00 00')
     al(f, 'Kaynak').select_option(label='Referans')
     al(f, 'Başvurulan pozisyon').select_option(q['id'])
-    assert f.locator('input[type=file]').is_disabled() and KAPALI in f.inner_text()
+    assert KAPALI not in f.inner_text()
+    f.locator('input[type=file]').set_input_files({'name': 'cv.docx', 'mimeType': 'application/msword', 'buffer': b'PK'})
+    f.locator('[role=alert]:has-text("Yalnız PDF, JPEG ve PNG")').wait_for()
+    f.locator('input[type=file]').set_input_files({'name': 'nao-cv.pdf', 'mimeType': 'application/pdf', 'buffer': CV})
+    f.locator('text=nao-cv.pdf').wait_for()
     cek(p, '04-aday-ekle', False)
     f.get_by_role('button', name='Adayı ekle').click()
     tost(p, 'Nao Endo adayı')
     y = a.adaylar[-1]
-    assert y['full_name'] == 'Nao Endo' and set(a.yazmalar[-1][2]) == {'name', 'email', 'phone', 'sourceId', 'positionId', 'education', 'experience', 'years', 'version'}
+    assert a.yazmalar[-1][:2] == ('PUT', '/admin/recruitment/candidates/%s/cv' % y['id']) and a.cv[y['id']] == CV
+    p.get_by_role('button', name='Nao Endo aday kartını aç').click()
+    with p.expect_download() as d:
+        pen(p, 'Aday kartı').get_by_role('button', name=re.compile('^PDF')).click()
+    assert Path(d.value.path()).read_bytes() == CV and d.value.suggested_filename == 'CV_Nao_Endo.pdf'
+    pen(p, 'Aday kartı').get_by_role('button', name=re.compile('^Kapat')).first.click()
+    assert y['full_name'] == 'Nao Endo' and set(a.yazmalar[-2][2]) == {'name', 'email', 'phone', 'sourceId', 'positionId', 'education', 'experience', 'years', 'version'}
     # Kart: not, puan, ileri, geri; kapalı alanlar yerinde
     p.get_by_role('button', name='Emi Hayashi aday kartını aç').click()
     k = pen(p, 'Aday kartı')
-    assert k.inner_text().count(KAPALI) == 3  # dil, sertifika, CV dosyası
+    assert KAPALI not in k.inner_text() and 'Yüklenmedi' in k.inner_text()
     al(k, 'Not ekle').fill('Görüşme olumlu.\nİkinci görüşme istendi.')
     k.get_by_role('button', name='Notu kaydet').click()
     tost(p, 'Not aday kartına eklendi')

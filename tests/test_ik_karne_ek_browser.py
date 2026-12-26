@@ -7,7 +7,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import ik_gercek_fixture as gf  # noqa: E402
 import ik_personel_fixture as pf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402

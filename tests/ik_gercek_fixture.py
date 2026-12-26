@@ -84,6 +84,7 @@ class Api:
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
         self.degisiklik = []
+        self.norm = {}  # (birim kodu, unvan): norm kadro sayısı; yoksa alan hiç gelmez
         self.kart_tohum()
         self.zimmet_planlari = []  # işe başlatma planlarının zimmet adımı
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
@@ -360,7 +361,7 @@ class Api:
                                          unit_type_id=t['id'] if t else None, type_name=t and t['name'], type_active=t and t['active'], type_default_title=t and t['default_manager_title'],
                                          manager_title_raw=u['mt'], manager_subject=u['yon'], manager_first=y and y['first_name'], manager_last=y and y['last_name'],
                                          functional_unit_id=u['fb'], functional_code=f and f['code'], functional_name=f and f['name'], city_code=u['city'], hazard_class=u['hazard'],
-                                         sort_order=u['ord'], titles=[{'id': self.unvan(x)['id'], 'name': x} for x in u['titles']])))
+                                         sort_order=u['ord'], titles=[dict({'id': self.unvan(x)['id'], 'name': x}, **({'norm': self.norm[u['code'], x]} if (u['code'], x) in self.norm else {})) for x in u['titles']])))
             return {'items': out}
         if yol == '/admin/directory-users':
             return {'items': []}

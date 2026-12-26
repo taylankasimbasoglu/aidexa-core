@@ -375,7 +375,6 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 /* EXA-121 · Personel Listesi, Yeni personel formu ve kişi kartı. Kayıtlar yalnız sunucudan gelir (gercek.js); tarayıcıda saklanmaz.
    Sunucuda karşılığı olmayan alanlar kapalıdır ve bunu yazar. */
 const G = window.BKY_GERCEK;
-const KAPALI = G.KAYITSIZ + '.';
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const bugun = () => iso(new Date());
@@ -882,7 +881,7 @@ class Component extends DCLogic {
     const F = (k, l, o) => SECIM(np, set, 'np-', k, l, o), GEN = 'grid-column: 1 / -1';
     const I = (k, l, o) => F(k, l, Object.assign({ isIn: true }, o)), D = (k, l, o) => F(k, l, Object.assign({ isDate: true }, o));
     const S = (k, l, list, o) => F(k, l, Object.assign({ isSel: true, opts: optsOf(list, f[k]) }, o));
-    const K = (k, l, o) => F('kp-' + k, l, Object.assign({ isIn: true, dis: true, value: '', hint: KAPALI }, o)); // sunucuda karşılığı yok: veri almaz
+    const K = (k, l, o) => F('kp-' + k, l, Object.assign({ isIn: true, dis: true, value: '' }, o)); // birimden okunur; burada değişmez
     const SF = (l, i, a, ad, o) => F(l + '.' + i + '.' + a, ad, Object.assign({ id: 'np-' + l + '-' + i + '-' + a, value: f[l][i][a] }, o));
     const ACT = (ad, btn, on, sil) => Object.assign(HEADF(ad), { isHead: false, isAct: true, btn, btnTog: on, sil: !!sil, ekle: !sil, btnVar: !!btn });
     const liste = (l, bas, tek, yok, ekle, alan, sil, sinir) => { out.push(HEADF(bas)); f[l].forEach((r, i) => { out.push(ACT((i + 1) + '. ' + tek, sil && !sil(r, i) ? '' : 'Sil', () => this.npSatir(l, i), true)); alan(r, i); }); out.push(ACT(f[l].length ? f[l].length + ' kayıt' : yok, f[l].length < (sinir || 30) ? ekle : '', () => this.npSatir(l))); };

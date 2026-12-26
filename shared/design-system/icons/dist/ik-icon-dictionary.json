@@ -489,6 +489,7 @@
    "source": "shared/design-system/icons/src/ik/check-mark-3.svg",
    "screens": [
     "BenimSayfam",
+    "CalisanKarnesi",
     "GorevYetkileri",
     "OnayKutusu",
     "Panel",
@@ -2687,6 +2688,7 @@
    "screens": [
     "BenimSayfam",
     "BordroPuantaj",
+    "CalisanKarnesi",
     "GirisCikis",
     "HarcamaAvans",
     "IkButcesi",
@@ -3173,7 +3175,8 @@
    "symbol": "aidx-ik-trash-outline-5",
    "source": "shared/design-system/icons/src/ik/trash-outline-5.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "CalisanKarnesi"
    ]
   },
   {

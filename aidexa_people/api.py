@@ -311,6 +311,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','/admin/hr/records/dokuman',dokuman_liste),('PUT','/admin/hr/records/dokuman',dokuman_yapi),('PUT','/admin/hr/documents/folder/<ident>',dokuman_yukle),('PUT','/admin/hr/documents/instruction/<ident>',dokuman_talimat),
                            ('PUT','/admin/hr/documents/personal/<ident>',dokuman_personel),('PATCH','/admin/hr/documents/personal/<ident>',dokuman_personel_degis),('GET','/admin/hr/documents/<ident>',dokuman_dosya)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    from .ik_uclar import kaydet as ik_uclar
+    ik_uclar(app,prefix,wrap,actor,body,store,hassas,dokumanlar,definitions)
     # EXA-121: ISG ekraninin egitim gecerliligi; kayit ortak egitim kaydidir (development ile ayni tablo ve kurallar).
     def hr_learning(): actor(True);return isg_egitim.listing()
     def hr_learning_put(sub,ident): return isg_egitim.put(actor(True),subject(sub),ident,body())

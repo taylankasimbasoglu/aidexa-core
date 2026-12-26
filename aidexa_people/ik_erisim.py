@@ -36,6 +36,9 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/records/dokuman'), ('PUT', '/admin/hr/records/dokuman'), ('GET', '/admin/hr/documents/<ident>'),
     ('PUT', '/admin/hr/documents/folder/<ident>'), ('PUT', '/admin/hr/documents/instruction/<ident>'),
     ('PUT', '/admin/hr/documents/personal/<ident>'), ('PATCH', '/admin/hr/documents/personal/<ident>'),
+    ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
+    # İSG sağlık gözetimi: isg_saglik.py ayrıca sağlık yetkisi arar, her listeleme kayda geçer
+    ('GET', '/admin/hr/safety/health'), ('PUT', '/admin/hr/safety/health/<ident>'), ('DELETE', '/admin/hr/safety/health/<ident>'), ('PUT', '/admin/hr/safety/health/<ident>/remind'),
     ('GET', '/admin/hr/learning'), ('PUT', '/admin/hr/people/<sub>/learning/<ident>'),
     # İzin, aile ve belge
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),

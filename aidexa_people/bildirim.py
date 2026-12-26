@@ -11,9 +11,11 @@ METIN = {
     'leave_deputy': ('Vekil seçildiniz', 'İzin talebinde seçilen vekil', 'Talep gönderilince', 'Vekâlet · {kisi} izinde, vekili sizsiniz · {tarih}', ('kisi', 'tarih'), True),
     'hr_reminder': ('Akıllı hatırlatma', 'Kuralda seçilen alıcılar', 'Kuralın eşiği gelince', '{olay}: {kayit} · {tarih}', ('olay', 'kayit', 'tarih'), False),
     'hr_report': ('Zamanlı rapor hazır', 'Şablonun alıcıları', 'Şablonun saati gelince', 'Rapor hazır: {rapor} · Raporlar ekranından indirebilirsiniz', ('rapor',), False),
-    'performance': ('Performans hatırlatması', 'Kuralda seçilen kişiler', 'Kuralın günü gelince', 'Performans · {asama} · son gün {tarih}', ('asama', 'tarih'), False),
+    'performance': ('Performans hatırlatması', 'Seçilen gruptaki kişiler ve yöneticileri', 'Kuralın günü gelince ya da Hatırlat ile', 'Performans · {asama} · son gün {tarih}', ('asama', 'tarih'), False),
     'isg': ('İSG geçerlilik uyarısı', 'Uyarı kuralında seçilen roller', 'Kuralın günü gelince', 'İSG · {uyari}: {kisi} · {kayit} · {tarih}', ('uyari', 'kisi', 'kayit', 'tarih'), False),
-    'document': ('Okundu onayı bekleyen talimat', 'Talimatı onaylamayan kişi', 'Yayımlanınca ve hatırlatma gününde', 'Okundu onayınız bekleniyor · {talimat} · son gün {tarih}', ('talimat', 'tarih'), False),
+    'isg_request': ('İSG rapor ve test talebi', 'Talebin istendiği kişi', 'Talep gönderilince, değişince ve Hatırlat ile', 'İSG rapor ve test talebi · {durum} · son gün {tarih}', ('durum', 'tarih'), False),
+    'isg_program': ('İSG yıllık programı', 'Bütün etkin personel', 'Programı personele bildir ile', 'İSG · {yil} yıllık eğitim programı · {sayi} eğitim', ('yil', 'sayi'), False),
+    'document': ('Okundu onayı bekleyen talimat', 'Talimatı onaylamayan kişi', 'Yayımlanınca ve Hatırlat ile', 'Okundu onayınız bekleniyor · {talimat} · son gün {tarih}', ('talimat', 'tarih'), False),
 }
 DEGISKEN = re.compile(r'\{([a-z]*)\}')
 

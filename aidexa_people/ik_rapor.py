@@ -217,4 +217,8 @@ class IkRapor:
                     else: A = kimler([x for x in v['recipients'] if x != 'yonetici']) | (set() if 'yonetici' not in v['recipients'] else {m['manager'] for m in amir.values() if m['manager']})
                     bildir(c, A, str(i), metin(c, 'hr_report', rapor=v['name']), t, 'hr_report')
             except Exception: out['failed'] += 1
+        from . import ik_bildirim
+        try:
+            with self.store.tx() as c: out['reminders'] += ik_bildirim.zamanla(self.store, c, t, amir, self.hassas)
+        except Exception: out['failed'] += 1
         return out

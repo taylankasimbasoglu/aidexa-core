@@ -402,7 +402,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
 
 /* Kayıtlar sunucudadır (/admin/para/harcama); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz. */
-const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const G = window.BKY_GERCEK;
 const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);

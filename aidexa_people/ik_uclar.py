@@ -6,15 +6,16 @@ from .okundu import Okundu
 from .vardiya import BirimVardiya
 
 
+def dosya(app, ad, bicim, veri):
+    r = app.response_class(veri, mimetype=bicim); r.headers.set('Content-Disposition', 'attachment', filename=ad)
+    r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; return r
+
+
 def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definitions):
     okundu, gonder, saglik, vardiya = Okundu(store, dokumanlar), IkBildirim(store), IsgSaglik(store, hassas), BirimVardiya(store, definitions)
 
-    def dosya(ident):
-        ad, bicim, veri = okundu.dosya(actor(), ident, request.args.get('islem'))
-        r = app.response_class(veri, mimetype=bicim); r.headers.set('Content-Disposition', 'attachment', filename=ad)
-        r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; return r
     # Personelin kendisi: yalnız kendisine yönelen belge, kendi talebi, yönettiği birim
-    U = [('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', dosya), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
+    U = [('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', lambda ident: dosya(app, *okundu.dosya(actor(), ident, request.args.get('islem')))), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
          ('GET', '/me/safety-requests', lambda: saglik.benim(actor())),
          ('GET', '/me/unit-shifts', lambda: vardiya.listele(actor())), ('PUT', '/me/unit-shifts/<ident>', lambda ident: vardiya.ata(actor(), ident, body())), ('DELETE', '/me/unit-shifts/<ident>', lambda ident: vardiya.kaldir(actor(), ident, body())),
          # Yönetim: rol ve taze MFA; belge ve sağlık için modül ayrıca etkin görev yetkisi arar

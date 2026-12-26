@@ -22,3 +22,15 @@ CREATE TABLE IF NOT EXISTS aidexa_people.isg_saglik (
  silindi_at timestamptz
 );
 CREATE INDEX IF NOT EXISTS isg_saglik_subject_idx ON aidexa_people.isg_saglik(subject) WHERE silindi_at IS NULL;
+
+-- Giris-Cikis: duzeltme talebi, fazla mesai talebi ve elle kayit icin istege bagli destekleyici belge. Dosya ve adi 055'teki yontemle sifrelenir; degismez, silinmez.
+CREATE TABLE IF NOT EXISTS aidexa_people.giris_cikis_belge (
+ id uuid PRIMARY KEY,
+ tur varchar(12) NOT NULL CHECK(tur IN ('corrections','overtime','entries')), talep uuid NOT NULL,
+ subject varchar(128) NOT NULL REFERENCES aidexa_people.person(subject) ON DELETE RESTRICT,
+ bicim text NOT NULL CHECK(bicim IN ('application/pdf','image/jpeg','image/png')), boyut integer NOT NULL CHECK(boyut BETWEEN 1 AND 716800),
+ anahtar_no char(16) NOT NULL REFERENCES aidexa_people.hassas_anahtar(anahtar_no) ON DELETE RESTRICT,
+ ad bytea NOT NULL CHECK(octet_length(ad) BETWEEN 29 AND 1024), veri bytea NOT NULL CHECK(octet_length(veri)=boyut+28),
+ created_by varchar(128) NOT NULL, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ UNIQUE(tur,talep)
+);

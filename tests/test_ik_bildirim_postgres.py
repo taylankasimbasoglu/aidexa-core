@@ -27,7 +27,7 @@ class IkBildirimPostgres(D.DokumanPostgres):
 
     def temizle(self):
         with psycopg.connect(self.owner) as c:
-            for q in ('dokuman_onay', 'isg_saglik'): c.execute('DELETE FROM aidexa_people.' + q)
+            for q in ('dokuman_onay', 'isg_saglik', 'giris_cikis_belge'): c.execute('DELETE FROM aidexa_people.' + q)
             c.execute("DELETE FROM aidexa_people.calendar_notification"); c.execute("DELETE FROM aidexa_people.hr_record WHERE kind IN ('donem','degerlendirme','hatirlatma','olay','program','dtalimat') OR updated_by='test-e'")
             c.execute("DELETE FROM aidexa_people.hr_definition WHERE kind IN ('shift_unit','shift','worktime','org_setting','notice_template')"); c.execute('DELETE FROM aidexa_people.hr_definition_log')
 
@@ -157,6 +157,22 @@ class IkBildirimPostgres(D.DokumanPostgres):
         V.ata(m, i, d); self.assertEqual([x['id'] for x in map(lambda x: dict(x, id=str(x['id'])), V.listele(m)['items'])], [i])
         with self.assertRaises(Forbidden): V.kaldir(self.u, i, dict(version=1))
         V.kaldir(m, i, dict(version=1)); self.assertFalse(V.listele(m)['items'])
+
+    # ---- giriş-çıkış belgesi
+    def test_giris_cikis_belgesi(self):
+        from aidexa_people.giris_cikis_belge import GirisCikisBelge
+        B, t, i = GirisCikisBelge(self.s, self.h), str(uuid4()), str(uuid4()); d = dict(ad='kanıt.pdf', icerik=O.b64(O.pdf())); b = self.kisi(); self.yetki(b)
+        with self.assertRaises(Missing): B.ekle(self.ik, 'corrections', t, i, d)
+        with psycopg.connect(self.owner) as c: c.execute("INSERT INTO aidexa_people.attendance_correction(id,subject,day,kind,time_at,reason,created_by) VALUES(%s,%s,%s,'missing_out','17:00','Çıkış unutuldu',%s)", (t, self.u, gun(-1), self.ik))
+        with self.assertRaisesRegex(Forbidden, 'açan kişi'): B.ekle(b, 'corrections', t, i, d)
+        for x in (dict(ad='a.exe', icerik=O.b64(b'MZ')), dict(ad='a.pdf')):
+            with self.assertRaises(Invalid): B.ekle(self.ik, 'corrections', t, i, x)
+        B.ekle(self.ik, 'corrections', t, i, d); self.assertEqual(B.ozet(self.ik), {'files': {t: {'id': i, 'name': 'kanıt.pdf'}}, 'filesClosed': ''}); self.assertNotIn(b'%PDF', bytes(self.tablo('SELECT veri FROM aidexa_people.giris_cikis_belge WHERE id=%s', i)[0][0]))
+        with self.assertRaisesRegex(Conflict, 'zaten'): B.ekle(self.ik, 'corrections', t, str(uuid4()), d)
+        self.assertEqual(B.ac(self.ik, i), ('kanıt.pdf', 'application/pdf', O.pdf())); self.assertEqual([x['alan_ad'] for x in self.h.goruntulemeler(self.u)['items']], ['Giriş-Çıkış destekleyici belgesi'])
+        k = self.kisi(); self.assertTrue(B.ozet(k)['filesClosed']); self.assertFalse(B.ozet(k)['files'])
+        with self.assertRaises(Forbidden): B.ac(k, i)
+        self.assertTrue(GirisCikisBelge(self.s, Hassas(self.s, Kasa(''))).ozet(self.ik)['filesClosed'])
 
 
 # Miras alınan Doküman testleri kendi modülünde koşar; burada yalnız yukarıdakiler.

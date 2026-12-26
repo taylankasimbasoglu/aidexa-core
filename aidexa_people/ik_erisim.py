@@ -60,6 +60,7 @@ IZINLI = frozenset({
     ('GET', '/admin/onboarding'), ('PUT', '/admin/onboarding/<sub>'), ('DELETE', '/admin/onboarding/<sub>'),
     # Giriş-Çıkış
     ('GET', '/admin/attendance'), ('GET', '/admin/attendance/<sub>/week/<first>'),
+    ('PUT', '/admin/attendance/<tur>/<talep>/file/<ident>'), ('GET', '/admin/attendance/files/<ident>'),  # belge: etkin İK görev yetkisi de aranır
     ('PUT', '/admin/attendance/entries/<ident>'), ('PATCH', '/admin/attendance/entries/<ident>'),
     ('PUT', '/admin/attendance/corrections/<ident>'), ('PATCH', '/admin/attendance/corrections/<ident>'),
     ('PUT', '/admin/attendance/overtime/<ident>'), ('PATCH', '/admin/attendance/overtime/<ident>'),

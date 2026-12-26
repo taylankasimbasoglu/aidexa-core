@@ -769,7 +769,7 @@ class Component extends DCLogic {
       { label: 'Eğitimi geçerli', tag: 'kişi', chip: 'ch ok', big: '%' + pct, sub: okP.size + ' / ' + persons.size + ' kişi · zorunlu eğitimleri geçerli' },
       { label: 'Süresi dolmak üzere', tag: thrE + ' gün', chip: 'ch wn', big: String(wn.length), sub: 'kayıt · süresi geçen ' + er.length + ' · kayıt yok ' + na.length }
     ];
-    if (showSag) kpis.push({ label: 'Periyodik muayene', tag: 'bu ay', chip: 'ch in', big: sagK.kapali ? '—' : String(sagMonth.length), sub: sagK.kapali || 'yenileme günü bu ay içinde · toplam ' + sag.length + ' kayıt' });
+    if (showSag) kpis.push({ label: 'Periyodik muayene', tag: 'bu ay', chip: 'ch in', big: sagK.kapali ? '—' : String(sagMonth.length), sub: sagK.kapali || 'kişi · yalnız tarih ve durum izlenir' });
     kpis.push({ label: 'Ramak kala', tag: 'bu ay', chip: 'ch er', big: String(olayDec.filter((o) => o.type === 'Ramak kala').length), sub: 'bildirilen iç kayıt' });
     const sc = { '': scope.length, er: er.length, wn: wn.length, na: na.length, ok: scope.length - er.length - wn.length - na.length };
     const stOpts = [['', 'Tümü'], ['er', 'Süresi geçti'], ['wn', 'Dolmak üzere'], ['na', 'Kayıt yok'], ['ok', 'Geçerli']].map((o) => ({ label: o[1] + ' (' + sc[o[0]] + ')', on: s.st === o[0], cls: s.st === o[0] ? 'on' : '', pick: () => this.setState({ st: o[0], n: 15 }) }));

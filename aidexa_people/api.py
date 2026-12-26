@@ -311,8 +311,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('GET','/admin/hr/records/dokuman',dokuman_liste),('PUT','/admin/hr/records/dokuman',dokuman_yapi),('PUT','/admin/hr/documents/folder/<ident>',dokuman_yukle),('PUT','/admin/hr/documents/instruction/<ident>',dokuman_talimat),
                            ('PUT','/admin/hr/documents/personal/<ident>',dokuman_personel),('PATCH','/admin/hr/documents/personal/<ident>',dokuman_personel_degis),('GET','/admin/hr/documents/<ident>',dokuman_dosya)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
-    from .ik_uclar import kaydet as ik_uclar
-    ik_uclar(app,prefix,wrap,actor,body,store,hassas,dokumanlar,definitions)
+    from . import ik_uclar
+    ik_uclar.kaydet(app,prefix,wrap,actor,body,store,hassas,dokumanlar,definitions)
     # EXA-121: ISG ekraninin egitim gecerliligi; kayit ortak egitim kaydidir (development ile ayni tablo ve kurallar).
     def hr_learning(): actor(True);return isg_egitim.listing()
     def hr_learning_put(sub,ident): return isg_egitim.put(actor(True),subject(sub),ident,body())
@@ -368,8 +368,12 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121: Giriş-Çıkış.
     from .attendance import Attendance
-    attendance=Attendance(store)
-    def attend_list(): actor(True);return attendance.snapshot()
+    from .giris_cikis_belge import GirisCikisBelge
+    attendance=Attendance(store);attend_belge=GirisCikisBelge(store,hassas)
+    def attend_belge_put(tur,talep,ident): a=actor(True);return attend_belge.ekle(a,tur,talep,ident,dokuman_govde())
+    def attend_belge_ac(ident): return ik_uclar.dosya(app,*attend_belge.ac(actor(True),ident))
+    for method,path,fn in (('PUT','/<tur>/<talep>/file/<ident>',attend_belge_put),('GET','/files/<ident>',attend_belge_ac)): app.add_url_rule(prefix+'/admin/attendance'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    def attend_list(): actor(True);return dict(attendance.snapshot(),**attend_belge.ozet(actor()))
     def attend_week(sub,first): actor(True);return attendance.week(sub,first)
     def attend_entry_put(ident): a=actor(True);return attendance.put_entry(a,ident,body(),own=not g.aidexa_ik_rolu)
     def attend_entry_undo(ident): a=actor(True);return attendance.undo_entry(a,ident,body(),own=not g.aidexa_ik_rolu)

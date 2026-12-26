@@ -181,7 +181,7 @@ BELGELER = {
 PARA_ALAN = {'borc': 'Borç ve alacak kayıtları', 'harcama': 'Harcama ve avans talepleri', 'bordro': 'Bordro tutarları', 'ucretler': 'Ücret kayıtları', 'isg_saglik': 'İSG sağlık gözetimi kayıtları'}
 PARA_BELGE = {'harcama_fis': 'Harcama fişi', 'harcama_ek': 'Harcama ek belgesi'}
 # Başka modülün aynı kasayla sakladığı belge; görüntüleme kaydında adı okunsun diye
-DIS_BELGE = {'dokuman': 'Personel belgesi (Doküman Yönetimi)'}
+DIS_BELGE = {'giris_cikis': 'Giriş-Çıkış destekleyici belgesi', 'dokuman': 'Personel belgesi (Doküman Yönetimi)'}
 
 
 def belge_coz(v):

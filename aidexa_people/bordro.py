@@ -1,8 +1,8 @@
 """EXA-121: Bordro ve Puantaj. Dönem, gün kodları, puantaj onayı, ücret geçmişi, bordro kalemleri ve tahmini bordro.
 
 Hesap prototipteki tahmindir; vergi ve SGK hesabı yapılmaz, sonuç resmî bordro değildir ve bankaya gitmez.
-Puantaj izin, tatil ve onaylı fazla mesai kayıtlarından kurulur; kaydı olmayan iş günü 'Çalıştı' sayılır. Kart cihazı ve konum
-verisi kullanılmaz. Bordro hazırlanınca kişi satırı dondurulur ve borç taksitleri kesilir; 'yeniden aç' ikisini de geri alır.
+Puantaj izin, tatil ve onaylı fazla mesai kayıtlarından kurulur; kaydı olmayan iş günü 'Çalıştı' sayılır. Haftalık iş günü,
+birime atanmış vardiyanın mesai şablonundan gelir; atama yoksa hafta içi beş gündür. Kart cihazı ve konum verisi kullanılmaz. Bordro hazırlanınca kişi satırı dondurulur ve borç taksitleri kesilir; 'yeniden aç' ikisini de geri alır.
 """
 import re
 from datetime import date, timedelta
@@ -66,14 +66,14 @@ def puantaj(d, dn, subs):
     for r in d.izinler(bas, bit): izin.setdefault(r['subject'], []).append(r)
     onay = d.onaylar(dn['id']); bekle = {}
     for r in d.bekleyenler(bas, bit): bekle[r['subject']] = max(r['created_at'], bekle.get(r['subject'], r['created_at']))
-    T = [bas + timedelta(days=n) for n in range((bit - bas).days + 1)]; out = {}
+    T = [bas + timedelta(days=n) for n in range((bit - bas).days + 1)]; out = {}; plan = d.vardiyalar()
     for s in subs:
         p, G = P[s], []
         for t in T:
             g = {'t': t, 'k': '', 'dk': 0}; e = elle.get((s, t)); G.append(g)
             if (p['giris'] and t < p['giris']) or (p['cikis'] and t > p['cikis']): g['yok'] = 'işe girişten önce' if p['giris'] and t < p['giris'] else 'ayrılıştan sonra'; continue
             if e: g.update(k=e['kod'], dk=e['dakika'], elle=True); continue
-            z = next((x for x in izin.get(s, ()) if x['starts'] <= t <= x['ends']), None); m = mesai.get((s, t), 0); off = t in tatil or t.weekday() >= 5
+            z = next((x for x in izin.get(s, ()) if x['starts'] <= t <= x['ends']), None); m = mesai.get((s, t), 0); v = plan(p['birim'], t); off = t in tatil or t.weekday() >= (v['gun'] if v else 5)
             if m: g.update(k='M', dk=m, **({'kat': 'rt' if t in tatil else 'hs'} if off and ('rt' if t in tatil else 'hs') in KAT else {}))
             elif off: g.update(k='H', **({'not': 'Resmî tatil'} if t in tatil else {}))
             elif z: g.update(k='R' if z['kind'] == 'sick' else 'I', **({} if z['paid'] else {'uz': True}), **({'not': z['ad']} if z['kind'] != 'sick' else {}))

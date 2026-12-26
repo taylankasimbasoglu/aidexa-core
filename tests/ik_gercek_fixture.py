@@ -24,6 +24,7 @@ from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people import hr_records, onboarding, tasks
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
+from aidexa_people.ik_rapor import IkRapor, aralik
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -91,6 +92,7 @@ class Api:
             self.kayit('isg', tur, json.loads(d), sort=i, ad=str(i))
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
+        self.rapor_aday, self.raporlar, self.hatirlat, self.rapor_veri = [], [], {}, {}  # /admin/hr/reports: puantör adayları, çalıştırmalar, olay -> [{date,text}], kaynak -> satırlar
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.tanim, self.gunluk, self.vekalet = [], [], []  # İK tanımları, günlükleri ve izin dışı vekaletler
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
@@ -306,6 +308,15 @@ class Api:
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
         if yol == '/admin/document-requests':
             return {'items': self.belge_talep}
+        if yol == '/admin/hr/reports':
+            ad, pu = {p['subject']: p for p in self.kisiler}, [r['data']['subject'] for r in self.tanim if r['kind'] == 'timekeeper' and r['active']]
+            return {'today': today(), 'actor': 'kisi-0', 'timekeeper': 'kisi-0' in pu, 'candidates': [dict(subject=s, name=ad[s]['first_name'] + ' ' + ad[s]['last_name'], title=', '.join(ad[s]['unvan'])) for s in dict.fromkeys(self.rapor_aday + pu)],
+                    'reminders': {r['id']: self.hatirlat.get(r['data']['event'], []) for r in self.tanim if r['kind'] == 'report_rule' and r['active']}, 'runs': self.raporlar[::-1][:20], 'lastRuns': {r['template_id']: r['created_at'] for r in self.raporlar if r['template_id']}}
+        if yol.startswith('/admin/hr/reports/data/'):
+            k, q = yol.split('/')[-1].split('?')
+            a, b = (x.split('=')[1] for x in q.split('&'))
+            aralik(a, b)
+            return {'from': a, 'to': b, 'items': [r for r in self.rapor_veri.get(k, []) if a <= r.get('day', a) <= b]}
         if yol == '/admin/hr/definitions':
             return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1]}
         if yol == '/admin/hr/delegations':
@@ -387,6 +398,10 @@ class Api:
         if bol[2] in ('duties', 'duty-assignments'):
             return self.yetki_yaz(yontem, bol[2], ident, d)
         surum = lambda o: (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'}) if (o['version'] if o else None) != d['version'] else None  # noqa: E731
+        if bol[2:4] == ['hr', 'reports']:
+            dogrula(IkRapor(st, None).calisti, 'kisi-0', bol[5], d)
+            self.raporlar.append(dict(id=bol[5], template_id=d['templateId'], origin='elle', by='Aiko Tanaka', title='', created_at='2026-12-07T09:%02d:00+03:00' % len(self.raporlar), **{k: d[k] for k in ('name', 'source', 'format', 'params', 'rows')}))
+            return 200, {'id': bol[5]}
         if bol[2:4] == ['hr', 'definitions']:
             return self.tanim_yaz(yontem, bol[4], bol[5], d)
         if bol[2:4] == ['hr', 'delegations']:
@@ -493,6 +508,8 @@ class Api:
         dogrula(h.put if yontem == 'PUT' else h.delete, 'kisi-0', kind, ident, d)
         if (o['version'] if o else None) != d['version']:
             return 409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın'}
+        if kind == 'timekeeper' and o and not d.get('active') and sum(r['kind'] == kind and r['active'] for r in self.tanim) == 1:
+            return 409, {'error': 'En az bir puantör kalmalı'}
         eski = dict(o['data'], active=o['active']) if o else None
         if yontem == 'DELETE':
             self.tanim.remove(o)

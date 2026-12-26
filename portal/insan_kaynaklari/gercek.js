@@ -31,6 +31,7 @@
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
     iktanim: ['/admin/hr/definitions', function (j) { return Array.isArray(j.items) && Array.isArray(j.log) && j.rule ? j : null; }],
+    rapor: ['/admin/hr/reports', function (j) { return Array.isArray(j.candidates) && Array.isArray(j.runs) && j.reminders && j.lastRuns ? j : null; }],
     ikozet: ['/admin/hr/summary', function (j) { return Array.isArray(j.onLeave) && Array.isArray(j.pending) ? j : null; }]
   };
   var istenen = (el.getAttribute('data-bky-gercek') || '').split(' ').filter(Boolean);

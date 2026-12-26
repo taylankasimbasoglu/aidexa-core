@@ -59,7 +59,7 @@ BAGLI = {
     'ZimmetPaneli': ('birim tur unvan sehir kisi zimmet', ''),
     'IsgEgitimleri': ('birim tur unvan sehir kisi isg isgegitim', ''),
     'EgitimAkademisi': ('birim tur unvan sehir kisi egitim', ''),
-    'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet', ''),
+    'Raporlar': ('birim tur unvan sehir kisi izintalep izinozet iktanim rapor', ''),
     'Vekalet': ('birim tur unvan sehir kisi vekalet iktanim', ''),
     'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
     'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),

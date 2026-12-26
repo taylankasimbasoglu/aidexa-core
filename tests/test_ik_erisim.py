@@ -74,6 +74,9 @@ GET /admin/hr/delegations
 PUT /admin/hr/delegations/<ident>
 PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
+GET /admin/hr/reports
+GET /admin/hr/reports/data/<source>
+PUT /admin/hr/reports/runs/<ident>
 PUT /admin/hr/definitions/<kind>/<ident>
 DELETE /admin/hr/definitions/<kind>/<ident>
 GET /admin/recruitment

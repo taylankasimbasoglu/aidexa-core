@@ -239,6 +239,10 @@ class Defter:
                 if not h['half_day']: out |= {x for n in range((h['ends'] - h['starts']).days + 1) if bas <= (x := h['starts'] + timedelta(days=n)) <= bit}
         return out
 
+    def vardiyalar(self):
+        from .vardiya import oku
+        return oku(self.c)
+
     def gunler(self, bas, bit): return self.c.execute('SELECT subject,gun,kod,dakika FROM aidexa_people.puantaj_gun WHERE gun BETWEEN %s AND %s', (bas, bit)).fetchall()
     def kod_kullanimi(self, kod): return self.c.execute('SELECT count(*) AS n FROM aidexa_people.puantaj_gun WHERE kod=%s', (kod,)).fetchone()['n']
 

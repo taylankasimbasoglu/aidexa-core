@@ -759,6 +759,7 @@
     "Performans",
     "PersonelBorclari",
     "PersonelListesi",
+    "Raporlar",
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "TalepMenu",
@@ -826,6 +827,7 @@
    "symbol": "aidx-ik-columns-lines",
    "source": "shared/design-system/icons/src/ik/columns-lines.svg",
    "screens": [
+    "Raporlar",
     "SistemAyarlari"
    ]
   },
@@ -866,7 +868,8 @@
    "symbol": "aidx-ik-copy-4",
    "source": "shared/design-system/icons/src/ik/copy-4.svg",
    "screens": [
-    "IkButcesi"
+    "IkButcesi",
+    "Raporlar"
    ]
   },
   {
@@ -2496,7 +2499,8 @@
    "source": "shared/design-system/icons/src/ik/play.svg",
    "screens": [
     "Gorevler",
-    "Performans"
+    "Performans",
+    "Raporlar"
    ]
   },
   {
@@ -2687,7 +2691,8 @@
     "GirisCikis",
     "HarcamaAvans",
     "IkButcesi",
-    "PersonelBorclari"
+    "PersonelBorclari",
+    "Raporlar"
    ]
   },
   {

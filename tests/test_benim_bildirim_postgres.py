@@ -31,12 +31,13 @@ class BenimBildirimPostgres(unittest.TestCase):
         ust = {str(self.unit['id'])}; u = self.unit
         while u and u['parent_id']: ust.add(str(u['parent_id'])); u = next((x for x in self.units if x['id'] == u['parent_id']), None)
         self.other = next(u for u in self.units if str(u['id']) not in ust)
+        with self.s.tx() as c: self.onceki = [r['id'] for r in c.execute("SELECT id FROM aidexa_people.hr_record").fetchall()]  # hazır kayıtlar korunur
         self.addCleanup(self.temizle)
 
     def temizle(self):
         with self.s.tx() as c:
             c.execute("DELETE FROM aidexa_people.page_definition WHERE kind='page_text'"); c.execute("DELETE FROM aidexa_people.hr_definition WHERE kind='component'")
-            c.execute("DELETE FROM aidexa_people.hr_record WHERE kind IN ('hedef','hkategori','donem')")
+            c.execute("DELETE FROM aidexa_people.hr_record WHERE kind IN ('hedef','hkategori','donem') AND NOT id = ANY(%s)", (self.onceki,))
 
     def person(self, unit=None):
         sub = 'test-' + uuid4().hex

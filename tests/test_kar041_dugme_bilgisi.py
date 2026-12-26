@@ -36,5 +36,13 @@ class DugmeBilgisi(unittest.TestCase):
         for ok in re.findall(r"'(m1[^']+)'", js): self.assertIn(ok, kod)
 
 
+class TarihSecici(unittest.TestCase):
+    def test_kopyalanacak_kod_ortak_dosyayla_ayni(self):
+        g = next(g for a, g in BOLUM if 'id="sec-tarih"' in a)
+        kod = html.unescape(re.search(r'<code>(.*?)</code>', g, re.S)[1])
+        for t in ('css', 'js'): self.assertIn((ROOT / f'aidexa_people/static/tarih-secici.{t}').read_text(encoding='utf-8').strip(), kod, t)
+        for b in ('Özellikler', 'Nasıl çalışır'): self.assertIn(f'<h3>{b}</h3>', g)
+
+
 if __name__ == '__main__':
     unittest.main()

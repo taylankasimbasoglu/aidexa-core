@@ -1,0 +1,67 @@
+/* AIDEXA tarih seçici (KAR-042). Kullanımı tarih-secici.js başındadır. */
+.tarih{position:relative}
+.tarih label{display:block;font-weight:600;margin-bottom:6px}
+.tarih-kutular{display:flex;gap:12px}
+.tarih-kutular>div{flex:1;min-width:0}
+.tarih-kutu{display:flex;align-items:center;height:42px;border:1px solid #c5cad1;border-radius:8px;background:#fff}
+.tarih-kutu:focus-within{border-color:#1d63ed;box-shadow:0 0 0 1px #1d63ed}
+.tarih-kutu input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 0 0 12px;font:inherit;color:inherit}
+.tarih-kutu input::placeholder{color:#5b6573}
+.tarih-kutu.hatali{border-color:#c4232b}
+.tarih-not{min-height:22px;margin:4px 0 0;font-size:13px;color:#39424e}
+.tarih-not.hata{color:#b3151d}
+.tarih button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.tarih svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tarih button:focus-visible{outline:2px solid #1552d0;outline-offset:1px}
+.tarih-ac{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px}
+.tarih-ac:hover{background:#eceef1}
+.tarih-pencere{position:absolute;z-index:20;top:100%;left:0;margin-top:-20px;width:476px;padding:16px;background:#fff;border:1px solid #dfe3e8;border-radius:12px;box-shadow:0 12px 32px rgba(11,15,20,.16)}
+.tarih-pencere[hidden]{display:none}
+.tarih-pencere.sagdan{left:auto;right:0}
+.tarih-bolumler{display:grid;grid-template-columns:252px 1fr;gap:20px}
+.tarih-bas{display:flex;align-items:center;justify-content:space-between;height:32px;margin-bottom:8px;font-weight:700}
+.tarih-ok{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:6px}
+.tarih-ok:hover,.tarih-yil:hover{background:#eceef1}
+.tarih-ok:disabled{opacity:.3;cursor:default;background:none}
+.tarih .tarih-yil{display:flex;align-items:center;gap:4px;height:32px;padding:0 8px;margin-left:-8px;border-radius:6px;font-weight:700}
+.tarih-yil svg{width:16px;height:16px;transition:transform .14s}
+.tarih-yil[aria-expanded=true] svg{transform:rotate(180deg)}
+.tarih-gunler{display:grid;grid-template-columns:repeat(7,36px)}
+.tarih-gunler span{height:26px;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:#4a5462}
+.tarih .tarih-gun{position:relative;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:14.5px}
+.tarih .tarih-gun:hover:not(:disabled):not(.secili){background:#eceef1}
+.tarih .tarih-gun.hafta-sonu{color:#5b6573}
+.tarih .tarih-gun.tatil{color:#b3151d;font-weight:600}
+.tarih .tarih-gun.tatil::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.tarih .tarih-gun.bugun:not(.secili):not(.tatil){color:#0b0f14}
+.tarih .tarih-gun.bugun{box-shadow:inset 0 0 0 2px #1d63ed;font-weight:700}
+.tarih .tarih-gun.arada{background:#dbe6fc;border-radius:0}
+.tarih .tarih-gun.secili{background:#1d63ed;color:#fff;font-weight:700}
+.tarih .tarih-gun:disabled{color:#a9b0ba;cursor:not-allowed;text-decoration:line-through}
+.tarih-aylar,.tarih-yillar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tarih-yillar{max-height:236px;overflow:auto;padding:2px}
+.tarih-aylar button,.tarih-yillar button{height:42px;border-radius:8px}
+.tarih-aylar button{height:52px}
+.tarih-aylar button:hover:not(.secili):not(:disabled),.tarih-yillar button:hover:not(.secili){background:#eceef1}
+.tarih-aylar .secili,.tarih-yillar .secili{background:#1d63ed;color:#fff;font-weight:700}
+.tarih-aylar button:disabled{color:#a9b0ba;cursor:not-allowed}
+.tarih-bilgi{min-height:22px;margin:8px 0 0;font-size:13px;color:#b3151d}
+.tarih-alt{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid #e4e7eb}
+.tarih-ozet{flex:1;align-self:center;font-size:13px;line-height:18px;color:#39424e}
+.tarih:has(.tarih-pencere:not([hidden]))>.tarih-not:not(.hata){visibility:hidden}
+.tarih-alt button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid #c5cad1;border-radius:8px}
+.tarih-alt button:hover{background:#f1f3f5}
+@media(max-width:560px){
+.tarih-pencere,.tarih-pencere.sagdan{left:0;right:0;width:auto;padding:12px}
+.tarih-bolumler{grid-template-columns:1fr;gap:12px}
+.tarih-gunler{grid-template-columns:repeat(7,1fr)}
+.tarih .tarih-gun{width:100%;height:42px}
+.tarih-aylar{grid-template-columns:repeat(6,1fr)}
+.tarih-aylar button{height:42px}
+.tarih-yillar{grid-template-columns:repeat(4,1fr);max-height:140px}
+.tarih-alt{flex-wrap:wrap}
+.tarih-ozet:not(:empty){flex:1 0 100%}
+.tarih-ozet:empty{display:none}
+.tarih-alt button{flex:1;justify-content:center;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.tarih-yil svg{transition:none}}

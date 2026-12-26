@@ -57,3 +57,5 @@ h2{font-size:18px;margin:0 0 8px}
 .dugme-kod summary{display:list-item;width:max-content;padding:4px 0;font-weight:600;cursor:pointer}
 .dugme-kod summary:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
 .dugme-kod pre{max-height:360px;overflow:auto;margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:#f7f8f9;font:12px/18px Consolas,monospace}
+/* KAR-042: tarih seçici örnekleri */
+.tarih-ornek{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px 24px}

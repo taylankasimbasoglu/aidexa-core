@@ -21,10 +21,73 @@ def serve(route, requests):
         return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers=h,
                              body=(static / 'design-catalog.html').read_text(encoding='utf-8'))
     name = u[len(P) + 1:] if u.startswith(P + '/') else ''
-    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js') and (static / name).is_file():
+    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js', 'tarih-secici.js', 'tarih-secici.css') and (static / name).is_file():
         ctype = 'text/css' if name.endswith('.css') else 'text/javascript'
         return route.fulfill(status=200, content_type=ctype, headers=h, body=(static / name).read_text(encoding='utf-8'))
     route.fulfill(status=404, body='')
+
+
+def tarih_calisir(b):
+    """KAR-042: yazma, yıl listesi, sınır, aralık, klavye; dar ekranda taşma yok."""
+    hata = []
+    c = b.new_context(viewport={'width': 1280, 'height': 900}, timezone_id='Europe/Istanbul')
+    p = c.new_page()
+    p.on('pageerror', lambda e: hata.append(str(e)))
+    p.on('console', lambda m: hata.append(m.text) if m.type == 'error' else None)
+    p.route('https://portal.test/**', lambda r: serve(r, []))
+    p.clock.set_fixed_time('2026-12-26T12:00:00+03:00')
+    p.goto('https://portal.test' + PAGE)
+    tek, dogum, ara = p.locator('#ornek-tarih'), p.locator('#ornek-dogum'), p.locator('#ornek-aralik')
+    k = tek.locator('input')
+    k.click()
+    p.keyboard.type('25122026')
+    assert k.input_value() == '25.12.2026' and tek.locator('.tarih-not').inner_text() == '25 Aralık 2026, Cuma'
+    p.locator('#st', has_text='2026-12-25').wait_for()
+    k.fill('31.02.2026')
+    k.press('Tab')
+    assert 'gün.ay.yıl' in tek.locator('.tarih-not').inner_text() and k.get_attribute('aria-invalid') == 'true'
+    k.fill('25.12.2026')
+    tek.locator('.tarih-ac').click()
+    assert tek.locator('.bugun').inner_text() == '26' and tek.locator('.tarih-gun.secili').inner_text() == '25'
+    assert tek.locator('.tarih-pencere .ui-btn').count() == 0  # ortak düğme biçimi seçicinin düğmelerine karışmaz
+    p.keyboard.press('PageDown')
+    assert '1 Ocak: Yılbaşı' in tek.locator('.tarih-bilgi').inner_text()
+    tek.get_by_text('Bugüne git').click()
+    p.keyboard.press('ArrowRight')
+    p.keyboard.press('Enter')
+    assert k.input_value() == '27.12.2026' and tek.locator('.tarih-pencere').is_hidden()
+    dogum.locator('.tarih-ac').click()
+    dogum.locator('.tarih-yillar').get_by_text('1985').click()
+    dogum.locator('.tarih-aylar').get_by_text('Haz').click()
+    dogum.locator('[data-t="1985-06-14"]').click()
+    assert dogum.locator('input').input_value() == '14.06.1985'
+    dogum.locator('input').fill('27.12.2026')
+    dogum.locator('input').press('Tab')
+    assert 'En son 26.12.2026' in dogum.locator('.tarih-not').inner_text()
+    ara.locator('.tarih-ac').first.click()
+    ara.locator('[data-ok="Sonraki ay"]').click()
+    ara.locator('[data-t="2027-01-11"]').click()
+    ara.locator('[data-t="2027-01-20"]').hover()
+    assert ara.locator('.arada').count() == 8
+    ara.locator('[data-t="2027-01-20"]').click()
+    assert ara.locator('input').nth(1).input_value() == '20.01.2027' and ara.locator('.tarih-not').inner_text() == '10 takvim günü'
+    ara.locator('.tarih-ac').last.click()
+    q = ara.locator('.tarih-pencere').bounding_box()
+    assert q['x'] >= 0 and q['x'] + q['width'] <= 1280, q
+    p.keyboard.press('Escape')
+    p.set_viewport_size({'width': 390, 'height': 900})
+    tek.locator('.tarih-ac').click()
+    assert p.evaluate('document.documentElement.scrollWidth') == 390 and not hata, hata
+    if os.getenv('AIDEXA_EKRAN_TARIH'): p.screenshot(path=os.environ['AIDEXA_EKRAN_TARIH'])
+    # Kopyalanacak kod boş sayfada çalışır.
+    kod = p.locator('#sec-tarih code').text_content()
+    q = c.new_page()
+    q.on('pageerror', lambda e: hata.append(str(e)))
+    q.route('https://kod.test/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body='<!doctype html><meta charset="utf-8">' + kod))
+    q.goto('https://kod.test/')
+    q.locator('#izin .tarih-ac').first.click()
+    assert q.locator('#izin .tarih-gun').count() >= 28 and not hata, hata
+    c.close()
 
 
 def kod_calisir(b, kodlar):
@@ -133,13 +196,14 @@ def main():
             for c, baslik in (('ozellik', 'Özellikler'), ('calisma', 'Nasıl çalışır')):
                 k = dugmeler.nth(i).locator('.dugme-' + c)
                 assert k.is_visible() and k.locator('h3').inner_text() == baslik and k.locator('li').count() >= 3
-        kodlar = [k.text_content() for k in p.locator('.dugme-kod code').all()]
+        kodlar = [k.text_content() for k in p.locator('section[data-dugme] .dugme-kod code').all()]
         assert len(kodlar) == 2
         p.locator('.dugme-kod summary').first.click()
         p.locator('.dugme-kod button').first.click()
         p.locator('#st', has_text='Kod').wait_for()
         p.locator('.dugme-kod summary').first.click()
         kod_calisir(b, kodlar)
+        tarih_calisir(b)
 
         sp = p.locator('#bolunmus-alani .ui-split')
         ana, ok, mn = sp.locator('.ui-split-main'), sp.locator('.ui-split-arrow'), sp.locator('[role=menu]')

@@ -131,6 +131,14 @@
     satir.after(alt);
   });
 
+  // 10) KAR-042: tarih seçici; tek tarih, geçmiş tarih ve aralık.
+  function tarihSoyle(t) { say('Seçilen tarih: ' + ([].concat(t).filter(Boolean).join(' – ') || 'yok')); }
+  var g = new Date(), bugun = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0') + '-' + String(g.getDate()).padStart(2, '0');
+  [['ornek-tarih', { etiketler: ['Son tarih'], tatil: true }], ['ornek-dogum', { etiketler: ['Doğum tarihi'], enCok: bugun, baslangicYili: 1990 }], ['ornek-aralik', { etiketler: ['İzin başlangıcı', 'İzin bitişi'], tatil: true }]].forEach(function (x) {
+    x[1].degisince = tarihSoyle;
+    window.aidexaTarih(document.getElementById(x[0]), x[1]);
+  });
+
   // 9) KAR-041: kodu kopyala.
   document.querySelectorAll('.dugme-kod').forEach(function (d) {
     var kod = d.querySelector('code'), b = document.createElement('button');

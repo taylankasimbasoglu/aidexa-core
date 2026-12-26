@@ -6,8 +6,10 @@
 <title>Bileşen kataloğu</title>
 <link rel="stylesheet" href="/panel/people-v1/ui/design-catalog.css">
 <link rel="stylesheet" href="/panel/people-v1/ui/ui-kit.css">
+<link rel="stylesheet" href="/panel/people-v1/ui/tarih-secici.css">
 <script defer src="/panel/people-v1/ui/aidx-icons.js"></script>
 <script defer src="/panel/people-v1/ui/ui-kit.js"></script>
+<script defer src="/panel/people-v1/ui/tarih-secici.js"></script>
 <script defer src="/panel/people-v1/ui/design-catalog.js"></script>
 </head>
 <body>
@@ -398,12 +400,12 @@
 <div class="dugme-ozellik"><h3>Özellikler</h3><ul>
 <li>Kaydet, Sil, Vazgeç, Onayla, Reddet, Dışa aktar, Yenile ve Filtrele hazır gelir.</li>
 <li>Her düğmede simge ve yazı birlikte durur.</li>
-<li>En az 38 px yüksekliktedir.</li>
+<li>Kaydet ve Onayla dolu mavi, Sil ve Reddet kırmızı yazılıdır; köşeler 8 px yuvarlaktır.</li>
 </ul></div>
 <div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
 <li>Basınca işlem bir kez başlar; bitene kadar düğme kilitlenir.</li>
 <li>Sil ve Reddet önce onay sorar.</li>
-<li>İşlem başarısız olursa hata yazısı gösterilir, düğme yeniden açılır.</li>
+<li>İşlem başarısız olursa hata ekrana iletilir, düğme yeniden açılır.</li>
 <li>Yetkisi olmayan kişide düğme görünmez.</li>
 </ul></div>
 </div>
@@ -594,6 +596,276 @@ body:has(.aidexa-menu:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.
 <h2 id="h-form">Form alanları</h2>
 <p class="note">Zorunlu alanlar * ile işaretlenir. Gönderim tek seferde yapılır; hatalar alanın yanında görünür.</p>
 <form id="ornek-form"></form>
+</section>
+
+<section id="sec-tarih" aria-labelledby="h-tarih">
+<h2 id="h-tarih">Tarih seçici</h2>
+<p class="note">Tarih kutuya yazılır ya da takvimden seçilir (KAR-042). Mevcut ekranlardaki tarih kutularına kendiliğinden uygulanmaz.</p>
+<div class="tarih-ornek"><div class="tarih" id="ornek-tarih"></div><div class="tarih" id="ornek-dogum"></div><div class="tarih" id="ornek-aralik"></div></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Solda günler, sağda aylar durur; altta Temizle ve Bugüne git vardır.</li>
+<li>Ana renk #1d63ed, aralık zemini #dbe6fc.</li>
+<li>Pencere 476 px genişliktedir; telefonda aylar günlerin altına iner, gün kutuları 42 px olur.</li>
+<li>Üç kullanımı vardır: tek tarih, geçmiş tarih (doğum gibi) ve başlangıç–bitiş aralığı.</li>
+<li>Kutuların adı ekrana göre değişir; değer YYYY-AA-GG olarak verilir.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Kutuya yazılabilir; noktalar kendiliğinden gelir. Olmayan tarihte uyarı çıkar.</li>
+<li>Takvim simgesine basınca pencere açılır; Esc ya da dışarı basınca kapanır.</li>
+<li>Yıla basınca yıl listesi açılır.</li>
+<li>Bugün mavi çerçeveli, seçili gün dolu mavidir.</li>
+<li>Aralıkta ilk basış başlangıcı, ikinci basış bitişi seçer; aradaki günler boyanır, takvim günü sayısı yazar.</li>
+<li>İstenen ekranda hafta sonu gri, resmî tatil kırmızı ve noktalı görünür. Dinî bayramlar henüz işaretli değildir.</li>
+<li>Seçilemeyen günler soluk ve üstü çizilidir.</li>
+<li>Bugüne git yalnız takvimi bugüne getirir, günü seçmez.</li>
+<li>Klavyede ok tuşlarıyla günler, Page Up ve Page Down ile aylar arasında gezilir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · Tarih seçici (KAR-042) --&gt;
+&lt;style&gt;
+/* AIDEXA tarih seçici (KAR-042). Kullanımı tarih-secici.js başındadır. */
+.tarih{position:relative}
+.tarih label{display:block;font-weight:600;margin-bottom:6px}
+.tarih-kutular{display:flex;gap:12px}
+.tarih-kutular&gt;div{flex:1;min-width:0}
+.tarih-kutu{display:flex;align-items:center;height:42px;border:1px solid #c5cad1;border-radius:8px;background:#fff}
+.tarih-kutu:focus-within{border-color:#1d63ed;box-shadow:0 0 0 1px #1d63ed}
+.tarih-kutu input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;padding:0 0 0 12px;font:inherit;color:inherit}
+.tarih-kutu input::placeholder{color:#5b6573}
+.tarih-kutu.hatali{border-color:#c4232b}
+.tarih-not{min-height:22px;margin:4px 0 0;font-size:13px;color:#39424e}
+.tarih-not.hata{color:#b3151d}
+.tarih button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.tarih svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block}
+.tarih button:focus-visible{outline:2px solid #1552d0;outline-offset:1px}
+.tarih-ac{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:6px}
+.tarih-ac:hover{background:#eceef1}
+.tarih-pencere{position:absolute;z-index:20;top:100%;left:0;margin-top:-20px;width:476px;padding:16px;background:#fff;border:1px solid #dfe3e8;border-radius:12px;box-shadow:0 12px 32px rgba(11,15,20,.16)}
+.tarih-pencere[hidden]{display:none}
+.tarih-pencere.sagdan{left:auto;right:0}
+.tarih-bolumler{display:grid;grid-template-columns:252px 1fr;gap:20px}
+.tarih-bas{display:flex;align-items:center;justify-content:space-between;height:32px;margin-bottom:8px;font-weight:700}
+.tarih-ok{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:6px}
+.tarih-ok:hover,.tarih-yil:hover{background:#eceef1}
+.tarih-ok:disabled{opacity:.3;cursor:default;background:none}
+.tarih .tarih-yil{display:flex;align-items:center;gap:4px;height:32px;padding:0 8px;margin-left:-8px;border-radius:6px;font-weight:700}
+.tarih-yil svg{width:16px;height:16px;transition:transform .14s}
+.tarih-yil[aria-expanded=true] svg{transform:rotate(180deg)}
+.tarih-gunler{display:grid;grid-template-columns:repeat(7,36px)}
+.tarih-gunler span{height:26px;display:grid;place-items:center;font-size:12.5px;font-weight:600;color:#4a5462}
+.tarih .tarih-gun{position:relative;width:36px;height:36px;display:grid;place-items:center;border-radius:8px;font-size:14.5px}
+.tarih .tarih-gun:hover:not(:disabled):not(.secili){background:#eceef1}
+.tarih .tarih-gun.hafta-sonu{color:#5b6573}
+.tarih .tarih-gun.tatil{color:#b3151d;font-weight:600}
+.tarih .tarih-gun.tatil::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.tarih .tarih-gun.bugun:not(.secili):not(.tatil){color:#0b0f14}
+.tarih .tarih-gun.bugun{box-shadow:inset 0 0 0 2px #1d63ed;font-weight:700}
+.tarih .tarih-gun.arada{background:#dbe6fc;border-radius:0}
+.tarih .tarih-gun.secili{background:#1d63ed;color:#fff;font-weight:700}
+.tarih .tarih-gun:disabled{color:#a9b0ba;cursor:not-allowed;text-decoration:line-through}
+.tarih-aylar,.tarih-yillar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tarih-yillar{max-height:236px;overflow:auto;padding:2px}
+.tarih-aylar button,.tarih-yillar button{height:42px;border-radius:8px}
+.tarih-aylar button{height:52px}
+.tarih-aylar button:hover:not(.secili):not(:disabled),.tarih-yillar button:hover:not(.secili){background:#eceef1}
+.tarih-aylar .secili,.tarih-yillar .secili{background:#1d63ed;color:#fff;font-weight:700}
+.tarih-aylar button:disabled{color:#a9b0ba;cursor:not-allowed}
+.tarih-bilgi{min-height:22px;margin:8px 0 0;font-size:13px;color:#b3151d}
+.tarih-alt{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid #e4e7eb}
+.tarih-ozet{flex:1;align-self:center;font-size:13px;line-height:18px;color:#39424e}
+.tarih:has(.tarih-pencere:not([hidden]))&gt;.tarih-not:not(.hata){visibility:hidden}
+.tarih-alt button{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid #c5cad1;border-radius:8px}
+.tarih-alt button:hover{background:#f1f3f5}
+@media(max-width:560px){
+.tarih-pencere,.tarih-pencere.sagdan{left:0;right:0;width:auto;padding:12px}
+.tarih-bolumler{grid-template-columns:1fr;gap:12px}
+.tarih-gunler{grid-template-columns:repeat(7,1fr)}
+.tarih .tarih-gun{width:100%;height:42px}
+.tarih-aylar{grid-template-columns:repeat(6,1fr)}
+.tarih-aylar button{height:42px}
+.tarih-yillar{grid-template-columns:repeat(4,1fr);max-height:140px}
+.tarih-alt{flex-wrap:wrap}
+.tarih-ozet:not(:empty){flex:1 0 100%}
+.tarih-ozet:empty{display:none}
+.tarih-alt button{flex:1;justify-content:center;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.tarih-yil svg{transition:none}}
+&lt;/style&gt;
+
+&lt;div class="tarih" id="dogum"&gt;&lt;/div&gt;
+&lt;div class="tarih" id="izin"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+/* AIDEXA tarih seçici (KAR-042).
+   Kullanım: &lt;div class="tarih" id="dogum"&gt;&lt;/div&gt;  ve  aidexaTarih(document.getElementById('dogum'), { etiketler: ['Doğum tarihi'] });
+   Dönen nesne: deger() -&gt; 'YYYY-AA-GG' (aralıkta [başlangıç, bitiş]), yaz(tarih) ya da yaz(başlangıç, bitiş). */
+(function () {
+  'use strict';
+  var AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  var GUN = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'], KISA = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz'];
+  // Tarihi her yıl aynı olan resmî tatiller. Dinî bayramlar her yıl değiştiği için burada yoktur.
+  var TATIL = { '01-01': 'Yılbaşı', '04-23': 'Ulusal Egemenlik ve Çocuk Bayramı', '05-01': 'Emek ve Dayanışma Günü', '05-19': "Atatürk'ü Anma, Gençlik ve Spor Bayramı", '07-15': 'Demokrasi ve Millî Birlik Günü', '08-30': 'Zafer Bayramı', '10-29': 'Cumhuriyet Bayramı' };
+  var IKON = { takvim: 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4', yukari: 'M6 15l6-6 6 6', asagi: 'M6 9l6 6 6-6', sil: 'M6 6l12 12M18 6L6 18' };
+  var iki = function (n) { return String(n).padStart(2, '0'); };
+  var iso = function (y, a, g) { return y + '-' + iki(a + 1) + '-' + iki(g); };
+  var tarihten = function (d) { return iso(d.getFullYear(), d.getMonth(), d.getDate()); };
+  var tarihe = function (s) { var p = s.split('-'); return new Date(+p[0], p[1] - 1, +p[2], 12); };
+  var yaz = function (s) { return s ? s.split('-').reverse().join('.') : ''; };
+  var uzun = function (s) { var d = tarihe(s); return d.getDate() + ' ' + AY[d.getMonth()] + ' ' + d.getFullYear() + ', ' + GUN[(d.getDay() + 6) % 7]; };
+  function oku(m) {
+    var p = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(m); if (!p) return '';
+    var d = new Date(+p[3], p[2] - 1, +p[1], 12);
+    return d.getDate() === +p[1] &amp;&amp; d.getMonth() === p[2] - 1 &amp;&amp; d.getFullYear() === +p[3] ? tarihten(d) : '';
+  }
+  function el(ad, o, cocuk) {
+    var e = document.createElement(ad), k;
+    for (k in o || {}) if (k in e &amp;&amp; k.indexOf('aria') !== 0) e[k] = o[k]; else e.setAttribute(k, o[k]);
+    (cocuk || []).forEach(function (c) { e.append(c); });
+    return e;
+  }
+  function ikon(ad) { var s = el('span'); s.innerHTML = '&lt;svg viewBox="0 0 24 24" aria-hidden="true"&gt;&lt;path d="' + IKON[ad] + '"/&gt;&lt;/svg&gt;'; return s.firstChild; }
+  function dugme(o, cocuk) { o.type = 'button'; o['data-ui'] = 'tarih'; return el('button', o, cocuk); }
+
+  /* secenek: etiketler [bir ya da iki ad; iki ad aralık seçtirir], enAz, enCok ('YYYY-AA-GG'), tatil (true: hafta sonu ve tatil işaretli),
+     baslangicYili (yıl listesi bu yılda açılır), degisince(deger) */
+  window.aidexaTarih = function (kok, secenek) {
+    var aralik = secenek.etiketler.length === 2, bugun = tarihten(new Date()), deger = ['', ''], aktif = 0, yilAcik = false, uzerinde = '';
+    var enAz = secenek.enAz || '1930-01-01', enCok = secenek.enCok || (new Date().getFullYear() + 10) + '-12-31';
+    var bas = tarihe(bugun), yil = secenek.baslangicYili || bas.getFullYear(), ay = bas.getMonth();
+    var not = el('p', { className: 'tarih-not', role: 'status' }), pencere = el('div', { className: 'tarih-pencere', hidden: true, role: 'dialog', 'aria-label': 'Tarih seç' });
+    var kutular = secenek.etiketler.map(function (ad, i) {
+      var id = kok.id + '-' + i, g = el('input', { id: id, type: 'text', inputMode: 'numeric', autocomplete: 'off', placeholder: 'gg.aa.yyyy', maxLength: 10 });
+      var ac = dugme({ className: 'tarih-ac', 'aria-label': ad + ': takvimi aç', 'aria-expanded': 'false' }, [ikon('takvim')]);
+      var kutu = el('div', { className: 'tarih-kutu' }, [g, ac]);
+      g.addEventListener('input', function (e) {
+        // Noktalar kendiliğinden gelir; silerken karışmaz.
+        if (!/^delete/.test(e.inputType || '') &amp;&amp; g.selectionStart === g.value.length) {
+          var v = g.value;
+          if (/^\d{2}$/.test(v) || /^\d{1,2}\.\d{2}$/.test(v)) g.value = v + '.';
+          else if (/^\d{8}$/.test(v)) g.value = v.slice(0, 2) + '.' + v.slice(2, 4) + '.' + v.slice(4);
+        }
+        if (g.value.length &gt;= 8 &amp;&amp; oku(g.value)) yazilan(i); else { hata(i, ''); }
+      });
+      g.addEventListener('change', function () { yazilan(i); });
+      g.addEventListener('focus', function () { aktif = i; });
+      ac.addEventListener('click', function () { if (!pencere.hidden &amp;&amp; aktif === i) kapat(true); else { aktif = i; ac_(); } });
+      kutu.g = g; kutu.ac = ac;
+      return kutu;
+    });
+    kok.append(el('div', { className: 'tarih-kutular' }, kutular.map(function (k, i) { return el('div', {}, [el('label', { htmlFor: kok.id + '-' + i, textContent: secenek.etiketler[i] }), k]); })), not, pencere);
+
+    function hata(i, m) { kutular[i].classList.toggle('hatali', !!m); kutular[i].g.setAttribute('aria-invalid', String(!!m)); not.classList.toggle('hata', !!m); not.textContent = m || ozet(); bildir(); }
+    function ozet() {
+      if (!aralik) return deger[0] ? uzun(deger[0]) : '';
+      if (deger[0] &amp;&amp; deger[1]) return Math.round((tarihe(deger[1]) - tarihe(deger[0])) / 864e5) + 1 + ' takvim günü';
+      return deger[0] ? 'Şimdi bitiş gününü seçin.' : '';
+    }
+    function yazilan(i) {
+      var m = kutular[i].g.value.trim(), t = oku(m);
+      if (!m) { deger[i] = ''; hata(i, ''); }
+      else if (!t) return hata(i, 'Tarih gün.ay.yıl olmalı. Örnek: 25.12.2026');
+      else if (t &lt; enAz || t &gt; enCok) return hata(i, t &gt; enCok ? 'En son ' + yaz(enCok) + ' seçilebilir.' : 'En erken ' + yaz(enAz) + ' seçilebilir.');
+      else if (aralik &amp;&amp; (i ? deger[0] &amp;&amp; t &lt; deger[0] : deger[1] &amp;&amp; t &gt; deger[1])) return hata(i, 'Bitiş, başlangıçtan önce olamaz.');
+      else { deger[i] = t; kutular[i].g.value = yaz(t); hata(i, ''); git(t); }
+      if (!pencere.hidden) ciz();
+    }
+    function deger_() { return aralik ? deger.slice() : deger[0]; }
+    var onceki = String(deger_());
+    function bildir() { var y = String(deger_()); if (y !== onceki) { onceki = y; if (secenek.degisince) secenek.degisince(deger_()); } }
+    function git(t) { var d = tarihe(t); yil = d.getFullYear(); ay = d.getMonth(); }
+    function sec(t) {
+      if (!aralik) { deger[0] = t; kutular[0].g.value = yaz(t); hata(0, ''); return kapat(true); }
+      if (!deger[0] || deger[1] || t &lt; deger[0]) { deger = [t, '']; aktif = 1; } else { deger[1] = t; }
+      kutular.forEach(function (k, i) { k.g.value = yaz(deger[i]); hata(i, ''); });
+      if (deger[1]) return kapat(true);
+      ciz(t);
+    }
+    function kaydir(n) { var d = new Date(yil, ay + n, 1); if (sinirda(d.getFullYear(), d.getMonth())) { yil = d.getFullYear(); ay = d.getMonth(); return true; } return false; }
+    function sinirda(y, a) { return iso(y, a, 31) &gt;= enAz &amp;&amp; iso(y, a, 1) &lt;= enCok; }
+    function ok(ad, yon, n) {
+      var d = new Date(yil, ay + n, 1), b = dugme({ className: 'tarih-ok', 'aria-label': ad, title: ad, disabled: !sinirda(d.getFullYear(), d.getMonth()), 'data-ok': ad }, [ikon(yon)]);
+      b.addEventListener('click', function () { kaydir(n); ciz(null, '[data-ok="' + ad + '"]'); });
+      return b;
+    }
+    function boya() {
+      var son = deger[1] || (aralik &amp;&amp; deger[0] &amp;&amp; uzerinde &gt; deger[0] ? uzerinde : '');
+      pencere.querySelectorAll('.tarih-gun').forEach(function (b) { b.classList.toggle('arada', !!(aralik &amp;&amp; deger[0] &amp;&amp; son &amp;&amp; b.dataset.t &gt; deger[0] &amp;&amp; b.dataset.t &lt; son)); });
+    }
+    function ciz(odak, secici) {
+      var ilk = (new Date(yil, ay, 1).getDay() + 6) % 7, adet = new Date(yil, ay + 1, 0).getDate(), i, bilgi = [];
+      var gunler = el('div', { className: 'tarih-gunler' }, KISA.map(function (k, n) { return el('span', { textContent: k, title: GUN[n] }); }));
+      var durak = odak || [deger[aktif], deger[0], bugun].find(function (t) { return t &amp;&amp; t.slice(0, 7) === iso(yil, ay, 1).slice(0, 7); }) || iso(yil, ay, 1);
+      for (i = 1; i &lt;= adet; i++) (function (g) {
+        var t = iso(yil, ay, g), ad = secenek.tatil &amp;&amp; TATIL[t.slice(5)], b = dugme({ className: 'tarih-gun', textContent: g, disabled: t &lt; enAz || t &gt; enCok, tabIndex: t === durak ? 0 : -1, 'data-t': t, 'aria-label': uzun(t) + (ad ? ', ' + ad : '') + (t === bugun ? ', bugün' : '') });
+        if (g === 1) b.style.gridColumnStart = ilk + 1;
+        if (secenek.tatil &amp;&amp; (ilk + g - 1) % 7 &gt; 4) b.classList.add('hafta-sonu');
+        if (ad) { b.classList.add('tatil'); b.title = ad; bilgi.push(g + ' ' + AY[ay] + ': ' + ad); }
+        if (t === bugun) b.classList.add('bugun');
+        if (deger.indexOf(t) &gt; -1) { b.classList.add('secili'); b.setAttribute('aria-pressed', 'true'); }
+        b.addEventListener('click', function () { sec(t); });
+        b.addEventListener('mouseenter', function () { uzerinde = t; boya(); });
+        gunler.append(b);
+      })(i);
+      gunler.addEventListener('mouseleave', function () { uzerinde = ''; boya(); });
+      gunler.addEventListener('keydown', function (e) {
+        var n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], t = e.target.dataset.t; if (!t) return;
+        var d = tarihe(t);
+        if (n) d.setDate(d.getDate() + n); else if (e.key === 'PageUp' || e.key === 'PageDown') d.setMonth(d.getMonth() + (e.key === 'PageUp' ? -1 : 1)); else return;
+        e.preventDefault(); t = tarihten(d);
+        if (t &lt; enAz || t &gt; enCok) return;
+        git(t); uzerinde = t; ciz(t);
+      });
+      var yilD = dugme({ className: 'tarih-yil', 'aria-expanded': String(yilAcik), title: 'Yıl seç', 'aria-label': yil + ', yıl seç' }, [String(yil), ikon('asagi')]);
+      yilD.addEventListener('click', function () { yilAcik = !yilAcik; ciz(null, '.tarih-yil'); });
+      var sag = el('div', { className: yilAcik ? 'tarih-yillar' : 'tarih-aylar' });
+      if (yilAcik) for (i = +enAz.slice(0, 4); i &lt;= +enCok.slice(0, 4); i++) (function (y) {
+        var b = dugme({ textContent: y, className: y === yil ? 'secili' : '' });
+        b.addEventListener('click', function () { yil = y; while (!sinirda(yil, ay)) ay += iso(yil, ay, 1) &gt; enCok ? -1 : 1; yilAcik = false; ciz(null, '.tarih-aylar .secili'); });
+        sag.append(b);
+      })(i);
+      else AY.forEach(function (a, n) {
+        var b = dugme({ textContent: a.slice(0, 3), title: a, 'aria-label': a, className: n === ay ? 'secili' : '', disabled: !sinirda(yil, n) });
+        b.addEventListener('click', function () { ay = n; ciz(null, '.tarih-aylar .secili'); });
+        sag.append(b);
+      });
+      var temizle = dugme({}, [ikon('sil'), 'Temizle']), don = dugme({}, [ikon('takvim'), 'Bugüne git']);
+      temizle.addEventListener('click', function () { deger = ['', '']; aktif = 0; kutular.forEach(function (k, n) { k.g.value = ''; hata(n, ''); }); ciz(); kutular[0].g.focus(); });
+      don.addEventListener('click', function () { yilAcik = false; git(bugun); ciz(bugun); });
+      don.hidden = bugun &lt; enAz || bugun &gt; enCok;
+      pencere.replaceChildren(el('div', { className: 'tarih-bolumler' }, [
+        el('div', {}, [el('div', { className: 'tarih-bas' }, [el('span', { textContent: AY[ay] + ' ' + yil, 'aria-live': 'polite' }), el('span', {}, [ok('Önceki ay', 'yukari', -1), ok('Sonraki ay', 'asagi', 1)])]), gunler]),
+        el('div', {}, [el('div', { className: 'tarih-bas' }, [yilD, el('span', {}, [ok('Önceki yıl', 'yukari', -12), ok('Sonraki yıl', 'asagi', 12)])]), sag])
+      ]));
+      if (secenek.tatil) pencere.append(el('p', { className: 'tarih-bilgi', textContent: bilgi.join(' · ') }));
+      pencere.append(el('div', { className: 'tarih-alt' }, [el('span', { className: 'tarih-ozet', textContent: ozet() }), temizle, don]));
+      boya();
+      if (yilAcik) { var s = sag.querySelector('.secili'); if (s) sag.scrollTop = s.offsetTop - sag.offsetTop - 90; }
+      var o = odak ? pencere.querySelector('[data-t="' + odak + '"]') : secici ? pencere.querySelector(secici) : null;
+      if (o) o.focus();
+    }
+    function ac_() {
+      if (deger[aktif] || deger[0]) git(deger[aktif] || deger[0]);
+      yilAcik = !!secenek.baslangicYili &amp;&amp; !deger[0];
+      pencere.hidden = false; pencere.classList.remove('sagdan');
+      ciz();
+      if (pencere.getBoundingClientRect().right &gt; document.documentElement.clientWidth - 8) pencere.classList.add('sagdan');
+      kutular.forEach(function (k, i) { k.ac.setAttribute('aria-expanded', String(i === aktif)); });
+      var o = pencere.querySelector(yilAcik ? '.tarih-yillar .secili' : '.tarih-gun[tabindex="0"]'); if (o) o.focus({ preventScroll: true });
+    }
+    function kapat(odakla) { if (pencere.hidden) return; pencere.hidden = true; kutular.forEach(function (k) { k.ac.setAttribute('aria-expanded', 'false'); }); if (odakla) kutular[aktif].ac.focus(); }
+    kok.addEventListener('keydown', function (e) { if (e.key === 'Escape' &amp;&amp; !pencere.hidden) { e.stopPropagation(); kapat(true); } });
+    document.addEventListener('pointerdown', function (e) { if (!kok.contains(e.target)) kapat(false); }, true);
+    kok.addEventListener('focusout', function (e) { if (e.relatedTarget &amp;&amp; !kok.contains(e.relatedTarget)) kapat(false); });
+    return { deger: deger_, yaz: function (b, s) { deger = [b || '', s || '']; onceki = String(deger_()); kutular.forEach(function (k, i) { k.g.value = yaz(deger[i]); hata(i, ''); }); } };
+  };
+})();
+aidexaTarih(document.getElementById('dogum'), { etiketler: ['Doğum tarihi'], baslangicYili: 1990 });
+aidexaTarih(document.getElementById('izin'), { etiketler: ['Başlangıç', 'Bitiş'], tatil: true });
+&lt;/script&gt;</code></pre>
+</details>
 </section>
 
 <section id="sec-sayfalama" aria-labelledby="h-sayfalama">

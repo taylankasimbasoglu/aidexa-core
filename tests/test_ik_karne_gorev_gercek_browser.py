@@ -408,6 +408,8 @@ def hedefler(t):
     assert 'Genel ilerleme: %69' in h.inner_text() and 'On dosyanın eksiği tamamlandı' in h.inner_text()
     a.zorla = {'/me/goals': 503}
     p = t.ac(a, GOREV)
+    bol(p, 'Hedeflerim').get_by_text('Hedefler alınamadı').wait_for()  # hedefler ayrı istekle gelir; yanıtı beklenir
+    p.locator('button:enabled', has_text='Görev ekle').first.wait_for()
     assert 'Hedefler alınamadı' in bol(p, 'Hedeflerim').inner_text() and p.get_by_role('button', name='Görev ekle').is_enabled()
 
 

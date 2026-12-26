@@ -3497,7 +3497,8 @@
    "source": "shared/design-system/icons/src/ik/warning-2.svg",
    "screens": [
     "BenimSayfam",
-    "IsgEgitimleri"
+    "IsgEgitimleri",
+    "OrganizasyonSemasiTam"
    ]
   },
   {

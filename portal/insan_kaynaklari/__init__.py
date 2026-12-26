@@ -43,9 +43,9 @@ KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'm
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
 BAGLI = {
-    'OrganizasyonTanimlari': ('birim tur unvan sehir kisi', ''),
-    'OrganizasyonSemasi': ('birim tur unvan kisi', 'birim'),
-    'OrganizasyonSemasiTam': ('birim tur unvan kisi', 'birim'),
+    'OrganizasyonTanimlari': ('birim tur unvan sehir kisi lokasyon orggunluk', ''),
+    'OrganizasyonSemasi': ('birim tur unvan kisi gizli', 'birim'),
+    'OrganizasyonSemasiTam': ('birim tur unvan kisi gizli gecmis', 'birim'),
     'PersonelListesi': ('birim tur unvan sehir kisi', ''),
     'YeniPersonel': ('birim tur unvan sehir kisi', ''),
     'PersonelKarti': ('birim tur unvan sehir kisi', ''),

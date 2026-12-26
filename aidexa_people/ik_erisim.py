@@ -15,6 +15,9 @@ IZINLI = frozenset({
     ('GET', '/admin/people'), ('PUT', '/admin/people/<sub>'),
     ('GET', '/admin/directory-users'), ('GET', '/admin/registry-no/suggest'),
     ('GET', '/admin/units'), ('GET', '/admin/unit-types'), ('GET', '/admin/titles'), ('GET', '/admin/cities'),  # yalnız okuma
+    # Organizasyon ekranlarının okuduğu kayıtlar; yazma yalnız şemada gizleme (kayıt silmez, yetki vermez)
+    ('GET', '/admin/locations'), ('GET', '/admin/org/changes'), ('GET', '/admin/org/history'), ('GET', '/admin/org/history/<gun>'),
+    ('GET', '/admin/org/hidden'), ('PUT', '/admin/org/hidden'),
     # Personel kartı
     ('GET', '/admin/hr/people'), ('GET', '/admin/hr/summary'), ('GET', '/admin/hr/people/<sub>'),
     ('PUT', '/admin/hr/people/<sub>/detail'),

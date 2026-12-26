@@ -255,6 +255,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     for method,path,fn in [('PUT','/admin/leave-requests/<sub>/<ident>',leave_enter),('PATCH','/admin/leave-requests/<sub>/<ident>/deputy',leave_deputy_put),('PUT','/admin/leave-types/<code>',leave_type_put),
                            ('PATCH','/admin/leave-types/<code>',leave_type_active),('DELETE','/admin/leave-types/<code>',leave_type_delete),('PATCH','/admin/leave-type-order',leave_type_order),('PUT','/admin/leave-settings/<key>',leave_setting_put)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121: lokasyon, birim sirasi/silme, norm kadro, gecmis yapi, semada gizlenenler (organizasyon.py)
+    from .organizasyon import yollar as organizasyon_yollari
+    organizasyon_yollari(app,prefix,store,actor,body,wrap)
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin (EXA-121: IK yoneticisi, ik_erisim.py) + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
     def hr_summary(): actor(True);return personnel.summary()

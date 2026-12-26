@@ -131,6 +131,11 @@
     satir.after(alt);
   });
 
+  // 11) KAR-043: ayar aç/kapat düğmesi.
+  [['Bildirimler açık olsun', '', true], ['Haftalık özet gönderilsin', 'Her pazartesi sabahı gönderilir.', false], ['Güvenlik uyarıları', '', true, true]].forEach(function (x) {
+    document.getElementById('ayar-dugmesi-alani').append(U.switchRow({ label: x[0], note: x[1], checked: x[2], disabled: !!x[3], reason: x[3] ? 'Bu ayar kapatılamaz' : '', onChange: function (v) { say(x[0] + ': ' + (v ? 'açık' : 'kapalı')); } }));
+  });
+
   // 10) KAR-042: tarih seçici; tek tarih, geçmiş tarih ve aralık.
   function tarihSoyle(t) { say('Seçilen tarih: ' + ([].concat(t).filter(Boolean).join(' – ') || 'yok')); }
   var g = new Date(), bugun = g.getFullYear() + '-' + String(g.getMonth() + 1).padStart(2, '0') + '-' + String(g.getDate()).padStart(2, '0');

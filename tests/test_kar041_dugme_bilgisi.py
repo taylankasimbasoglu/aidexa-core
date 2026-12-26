@@ -36,6 +36,20 @@ class DugmeBilgisi(unittest.TestCase):
         for ok in re.findall(r"'(m1[^']+)'", js): self.assertIn(ok, kod)
 
 
+class AyarDugmesi(unittest.TestCase):
+    """KAR-043: aç/kapat düğmesi her yerde aynıdır."""
+    def test_tek_bicim(self):
+        blok = lambda yol: re.search(r'/\* KAR-043 baş.*?/\* KAR-043 son \*/', (ROOT / yol).read_text(encoding='utf-8'), re.S)[0]
+        self.assertEqual(blok('aidexa_people/static/ui-kit.css'), blok('portal/insan_kaynaklari/menu.css'))
+        kod = html.unescape(re.search(r'<code>(.*?)</code>', DUGME['switchToggle'], re.S)[1])
+        sec = ':is(.ui-switch,[data-bky-ekran] button[role=switch])'
+        for satir in blok('aidexa_people/static/ui-kit.css').splitlines()[1:]: self.assertIn(satir.replace(sec, '.ayar-dugmesi'), kod)
+
+    def test_her_dugme_durumunu_soyler(self):
+        for f in sorted((ROOT / 'portal/insan_kaynaklari/ekranlar').glob('*.html')):
+            for b in re.findall(r'<button[^>]*role="switch"[^>]*>', f.read_text(encoding='utf-8')): self.assertIn('aria-checked="{{', b, f.name)
+
+
 class TarihSecici(unittest.TestCase):
     def test_kopyalanacak_kod_ortak_dosyayla_ayni(self):
         g = next(g for a, g in BOLUM if 'id="sec-tarih"' in a)

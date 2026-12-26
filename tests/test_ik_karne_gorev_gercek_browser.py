@@ -93,7 +93,7 @@ def karne_okuma(t):
         assert x in m, x
     assert 'Toplam deneyim: 2 yıl 5 ay' in m  # çakışan altı ay bir kez sayılır
     b = bol(p, 'Bağlılık').inner_text()
-    assert 'Aiko Tanaka' in b and 'Haruto Sato' in b and 'Birim ağacından hesaplandı' in b and KAPALI in b and 'Genel Merkez\'deki' in b
+    assert 'Aiko Tanaka' in b and 'Haruto Sato' in b and 'Birim ağacından hesaplandı' in b and 'Yui Nakamura' in b and KAPALI not in b and 'Genel Merkez\'deki' in b
     d = bol(p, 'Diğer bölümler')
     for s in ('Sağlık ve İSG', 'Belgeler'):
         d.get_by_role('tab', name=s, exact=True).click()
@@ -102,16 +102,14 @@ def karne_okuma(t):
     assert 'Kalite Temsilcisi' in d.inner_text() and 'Belirli süreli' in d.inner_text() and '30.06.2027' in d.inner_text()
     d.get_by_role('tab', name='İzin', exact=True).click()
     x = d.inner_text()
-    assert '15,5 gün' in x and 'Onaylandı' in x and 'Yui Nakamura' in x and d.locator('tbody tr').count() == 1 and d.get_by_role('button', name='İzin ver').is_disabled()
+    assert '15,5 gün' in x and 'Onaylandı' in x and 'Yui Nakamura' in x and d.locator('tbody tr').count() == 1 and d.get_by_role('link', name='İzin ver').get_attribute('href') == 'IzinTakvimi.dc.html#izinver=kisi-1'
     assert d.locator('tbody a').get_attribute('href') == 'IzinTakvimi.dc.html#izin=' + a.talepler[0]['id']
     cek(p, '02-karne-izin', False)
     d.get_by_role('tab', name='Kurum aracı yetkisi').click()
     assert d.get_by_role('link', name='Personel formunda düzenle').get_attribute('href') == 'PersonelListesi.dc.html#duzenle=kisi-1&adim=6'
-    assert p.get_by_role('button', name='İşten ayrılış başlat').is_disabled()
+    assert p.get_by_role('button', name='İşten ayrılış başlat').is_enabled()
     p.get_by_role('button', name='Diğer işlemler').click()
-    for s in ('İzin ver', 'Vekalet ata'):
-        e = p.get_by_role('menuitem', name=re.compile(s))
-        assert e.is_disabled() and KAPALI in e.inner_text()
+    assert p.get_by_role('menuitem', name='İzin ver').get_attribute('href') == 'IzinTakvimi.dc.html#izinver=kisi-1' and p.get_by_role('menuitem', name='Vekalet ata').is_enabled()
     assert p.get_by_role('menuitem', name='Düzenle').get_attribute('href') == 'PersonelListesi.dc.html#duzenle=kisi-1&adim=0'
     p.get_by_role('menuitem', name='Karne PDF').click()
     p.wait_for_selector('text=TC kimlik, IBAN, ücret ve sağlık bilgisi PDF')
@@ -210,7 +208,7 @@ def karne_yazma(t):
     k = bol(p, 'Kurum kariyer hareketi')
     k.get_by_role('button', name='Yeni hareket').click()
     g = p.get_by_role('dialog')
-    kaydet = g.get_by_role('button', name='Hareketi işle')
+    kaydet = g.get_by_role('button', name='Kaydet ve işle')
     g.get_by_role('button', name='Nakil', exact=True).click()
     p.locator('#mv-ger').fill('Kadro ihtiyacı')
     kaydet.click()
@@ -255,7 +253,7 @@ def karne_yazma(t):
     p.wait_for_selector('.ok:has-text("Deneyim satırı silindi")')
     assert a.yazmalar[n][0] == 'DELETE' and a.yazmalar[n][2] == {'version': 2} and not any(len(y) > 3 for y in a.yazmalar)
     e.locator('text=Stajyer').wait_for(state='detached')
-    assert 'Deneyim satırı silindi' in bol(p, 'Kurum kariyer hareketi').inner_text()  # oturumdaki son değişiklikler
+    bol(p, 'Kurum kariyer hareketi').locator('text=İş deneyimi satırı silindi').wait_for()  # sunucunun denetim kaydından
     cek(p, '08-karne-son')
     depo_bos(p)
 

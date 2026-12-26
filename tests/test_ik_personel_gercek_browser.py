@@ -461,8 +461,9 @@ def liste_guvenlik_mobil(t):
         p.locator('.sk').nth(i).click()
         x = p.inner_text('.pkart')
         assert 'undefined' not in x and 'NaN' not in x and '[object' not in x, i
+        assert KAPALI not in x, i
         if i in (9, 10):
-            assert KAPALI in x
+            assert {9: 'İmza', 10: 'Kişiye bağlı zimmet yok.'}[i] in x, x[:600]
         if i in (3, 5, 8):
             assert 'görev yetkisi gerekli' in x and not p.locator('.pkart').get_by_role('button', name='Göster').count()
     p.locator('.sk').nth(1).click()

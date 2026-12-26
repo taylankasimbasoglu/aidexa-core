@@ -78,6 +78,17 @@ class PersonelEkPostgres(unittest.TestCase):
         o = self.e.hareketler(self.u)['items'][0]; self.assertEqual(o['status'], 'planned'); self.assertIn('Pasif', o['note'])
         self.assertEqual(self.e.hareket_karar(self.a, self.u, ident, {'version': o['version'], 'action': 'cancel', 'note': ''})['status'], 'cancelled')
 
+    def test_deneme_bitisi_hatirlatilir(self):
+        amir = self.kisi(); bitis = today() + timedelta(days=20)
+        eski = self.sahip("SELECT manager_subject FROM aidexa_people.units WHERE id=%s", self.units[0])[0][0]
+        self.sahip('INSERT INTO aidexa_people.person_detail(subject,probation_end,updated_by) VALUES(%s,%s,%s)', self.u, bitis, 'test')
+        self.sahip('UPDATE aidexa_people.units SET manager_subject=%s WHERE id=%s', amir, self.units[0])
+        try:
+            for _ in range(2): self.e._gun = None; self.e.vadesi_gelen()
+            self.assertEqual(self.sahip('SELECT kind,starts,title FROM aidexa_people.calendar_notification WHERE subject=%s', amir), [('trial_end', bitis, 'Deneme süresi bitiyor · T P · ' + bitis.strftime('%d.%m.%Y'))])
+            self.assertEqual(self.sahip("SELECT count(*) FROM aidexa_people.calendar_notification WHERE subject=%s", self.u)[0][0], 0)
+        finally: self.sahip('UPDATE aidexa_people.units SET manager_subject=%s WHERE id=%s', eski, self.units[0])
+
     def test_onay_akisi(self):
         ident = str(uuid4()); self.assertEqual(self.e.hareket_ac(self.a, self.u, ident, {**self.hareket(), 'mode': 'akis'})['status'], 'pending')
         with self.assertRaises(Invalid): self.e.hareket_karar(self.a, self.u, ident, {'version': 1, 'action': 'reject', 'note': 'yok'})

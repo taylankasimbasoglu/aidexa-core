@@ -577,7 +577,8 @@
     "EgitimAkademisi",
     "HarcamaAvans",
     "IkButcesi",
-    "Performans"
+    "Performans",
+    "PersonelListesi"
    ]
   },
   {
@@ -1680,6 +1681,7 @@
    "screens": [
     "BenimSayfam",
     "OrganizasyonTanimlari",
+    "PersonelListesi",
     "SistemAyarlari",
     "TakvimMesaiTanimlari"
    ]
@@ -2533,6 +2535,7 @@
    "source": "shared/design-system/icons/src/ik/power-2.svg",
    "screens": [
     "DokumanYonetimi",
+    "PersonelListesi",
     "ZimmetPaneli"
    ]
   },
@@ -2854,7 +2857,8 @@
    "symbol": "aidx-ik-shield-outline",
    "source": "shared/design-system/icons/src/ik/shield-outline.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "PersonelListesi"
    ]
   },
   {
@@ -3124,6 +3128,7 @@
     "OrganizasyonTanimlari",
     "Performans",
     "PersonelBorclari",
+    "PersonelListesi",
     "TakvimMesaiTanimlari",
     "ZimmetPaneli"
    ]
@@ -3234,7 +3239,8 @@
     "IseBaslatma",
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
-    "OryantasyonTakip"
+    "OryantasyonTakip",
+    "PersonelListesi"
    ]
   },
   {

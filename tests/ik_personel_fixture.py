@@ -224,6 +224,7 @@ class PersonelApi(gf.Api):
             return DEGISTI
         if yontem == 'DELETE':
             del p['den'][b[6]]
+            self.degisiklik.insert(0, {'kim': 'Aiko Tanaka', 'islem': 'İş deneyimi satırı silindi', 'kisi': p['first_name'] + ' ' + p['last_name'], 'at': '2026-12-21T09:00:00+03:00'})  # sunucunun denetim kaydı
             return 200, {'deleted': True}
         p['den'][b[6]] = dict({k: d[k] for k in ('title', 'company', 'sector', 'starts', 'ends')}, version=(d['version'] or 0) + 1)
         return 200, {'id': b[6]}

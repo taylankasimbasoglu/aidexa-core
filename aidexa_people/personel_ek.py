@@ -6,9 +6,11 @@
 - Disiplin kaydı ve aday özgeçmişi: hassas.py kasasıyla şifreli; etkin görev yetkisi ister, her açılış görüntüleme kaydına yazılır.
 - Son değişiklikler: denetim kaydının yalnız personele ait satırları (personnel_change görünümü); değer dönmez.
 """
+import hashlib
 import json
 import re
 import threading
+from datetime import timedelta
 from uuid import uuid4
 from psycopg.types.json import Jsonb
 from .db import uuid
@@ -195,7 +197,24 @@ class PersonelEk:
                         self._isle(c, r['created_by'], r); self._durum(c, r['id'], 'applied', 'Geçerlilik tarihi geldi, işlendi.', r['steps'])
                 except (Invalid, Conflict, Missing) as e:
                     with self.store.tx() as c: c.execute("UPDATE aidexa_people.movement_request SET note=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s AND status='planned' AND note IS DISTINCT FROM %s", (('İşlenemedi: ' + str(e))[:300],) + (x['id'], ('İşlenemedi: ' + str(e))[:300]))
+            with self.store.tx() as c: self._deneme_hatirlat(c, t)
             self._gun = t
+
+    def _deneme_hatirlat(self, c, t):
+        """Deneme bitişi yaklaşan kişinin amirine ve İnsan Kaynakları biriminin başına uygulama içi bildirim. Aynı eşik için bir kez gider."""
+        k = c.execute("SELECT data FROM aidexa_people.hr_record WHERE kind='kdeneme' LIMIT 1").fetchone()
+        gunler = sorted(int(x) for x in re.findall(r'\d+', k['data'].get('hatirlat') or '')) if k else []
+        if not gunler: return
+        L = c.execute('SELECT d.subject,d.probation_end,p.first_name,p.last_name FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE p.active AND d.probation_end BETWEEN %s AND %s ORDER BY d.probation_end LIMIT 1000', (t, t + timedelta(days=gunler[-1]))).fetchall()
+        if not L: return
+        amir = self.personnel._graph(c)[3]
+        ik = {r['manager_subject'] for r in c.execute("SELECT manager_subject FROM aidexa_people.units WHERE active AND manager_subject IS NOT NULL AND name LIKE %s", ('İnsan Kaynakları%',)).fetchall()}
+        for r in L:
+            kalan = (r['probation_end'] - t).days; esik = next(g for g in gunler if g >= kalan)
+            ad = 'Deneme süresi bitiyor · ' + ' '.join(filter(None, (r['first_name'], r['last_name']))) + ' · ' + r['probation_end'].strftime('%d.%m.%Y')
+            for hedef in (ik | {amir.get(r['subject'], {}).get('manager')}) - {None, r['subject']}:
+                key = hashlib.sha256(('deneme:%s:%s:%d' % (r['subject'], r['probation_end'], esik)).encode()).hexdigest()
+                c.execute('INSERT INTO aidexa_people.calendar_notification(subject,notification_key,title,kind,starts) VALUES(%s,%s,%s,%s,%s) ON CONFLICT(subject,notification_key) DO NOTHING', (hedef, key, ad[:300], 'trial_end', r['probation_end']))
 
     # ---------- Aile kaydı (İK) silme
     def aile_sil(self, actor, sub, ident, d):

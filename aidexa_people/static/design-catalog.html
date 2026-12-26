@@ -598,6 +598,73 @@ body:has(.aidexa-menu:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.
 <form id="ornek-form"></form>
 </section>
 
+<section id="sec-ayar-dugmesi" data-dugme="switchToggle" aria-labelledby="h-ayar-dugmesi">
+<h2 id="h-ayar-dugmesi">Ayar aç/kapat düğmesi</h2>
+<p class="note">Bir ayarı, izni ya da yetkiyi açıp kapatır (KAR-043). Ayarlarda, formlarda ve yetki listelerinde bu düğme kullanılır.</p>
+<div id="ayar-dugmesi-alani" class="ayar-dugmesi-ornek"></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Satırın sağ ucunda durur; ayarın adı solda yazar.</li>
+<li>Açıkken yuvarlak sağda ve mavi #1d63ed, çizgisi açık mavi #8fb0f7.</li>
+<li>Kapalıyken yuvarlak solda ve kırmızı #dc2626, çizgisi açık kırmızı #f3a6a6.</li>
+<li>Çizgi 34 × 14 px, yuvarlak 20 px; basılan alan 44 × 28 px.</li>
+<li>Değişen satırda adın yanında mavi noktalı "Değişti", düğmenin solunda "Geri al" çıkar.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Basınca yuvarlak kayarak karşı uca geçer, rengi değişir.</li>
+<li>Üstüne gelince yuvarlağın çevresinde halka belirir.</li>
+<li>"Geri al" ayarı son kaydedilen hâline döndürür; elle eski hâline getirilince de işaret kalkar.</li>
+<li>"Değişti" ve "Geri al" kaydet düğmesi olan ekranlarda kullanılır. Hemen kaydedilen ayarda yalnız düğme bulunur.</li>
+<li>Kullanılamayan düğme soluk görünür; nedeni üstüne gelince yazar.</li>
+<li>Klavyeyle de çalışır: Tab ile gelinir, boşluk ya da Enter ile değişir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · Ayar aç/kapat düğmesi (KAR-043) --&gt;
+&lt;style&gt;
+/* KAR-043 baş: ayar aç/kapat düğmesi. */
+.ayar-dugmesi{all:unset!important;box-sizing:border-box!important;position:relative!important;flex:none!important;display:inline-block!important;width:44px!important;height:28px!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+.ayar-dugmesi&gt;*{display:none!important}
+.ayar-dugmesi::before{content:"";position:absolute;left:5px;top:7px;width:34px;height:14px;border-radius:7px;background:#f3a6a6;transition:background-color .15s ease}
+.ayar-dugmesi::after{content:"";position:absolute;left:2px;top:4px;width:20px;height:20px;border-radius:50%;background:#dc2626;box-shadow:0 1px 3px #0b0f1433;transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+.ayar-dugmesi[aria-checked=true]::before{background:#8fb0f7}
+.ayar-dugmesi[aria-checked=true]::after{background:#1d63ed;transform:translateX(20px)}
+.ayar-dugmesi:hover:not(:disabled)::after{box-shadow:0 0 0 5px #dc26262e}
+.ayar-dugmesi[aria-checked=true]:hover:not(:disabled)::after{box-shadow:0 0 0 5px #1d63ed2e}
+.ayar-dugmesi:focus-visible{outline:3px solid #1d63ed!important;outline-offset:1px!important;border-radius:14px!important}
+.ayar-dugmesi:disabled{cursor:not-allowed!important;opacity:.5!important}
+@media(prefers-reduced-motion:reduce){.ayar-dugmesi::before,.ayar-dugmesi::after{transition:none}}
+@media(forced-colors:active){.ayar-dugmesi::before{border:1px solid ButtonText}.ayar-dugmesi::after{background:ButtonText}.ayar-dugmesi[aria-checked=true]::after{background:Highlight}}
+/* KAR-043 son */
+.ayar-satir{display:flex;align-items:center;gap:10px;min-height:44px;color:#0b0f14}
+.ayar-ad{flex:1;min-width:0}
+.ayar-ad b{font-weight:600}
+.ayar-ad small{display:block;color:#39424e}
+.ayar-degisti{display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:#39424e;white-space:nowrap}
+.ayar-degisti::before{content:"";width:8px;height:8px;border-radius:50%;background:#1d63ed}
+.ayar-geri{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 6px;border-radius:6px;color:#39424e;cursor:pointer;white-space:nowrap}
+.ayar-geri:hover{background:#eceef1;color:#0b0f14}
+.ayar-geri:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+.ayar-geri svg{width:16px;height:16px;flex:none}
+.ayar-degisti[hidden],.ayar-geri[hidden]{display:none}
+&lt;/style&gt;
+&lt;div class="ayar-satir"&gt;
+  &lt;div class="ayar-ad"&gt;&lt;b id="ayar-1"&gt;Bildirimler açık olsun&lt;/b&gt;&lt;span class="ayar-degisti" hidden&gt;Değişti&lt;/span&gt;&lt;/div&gt;
+  &lt;button class="ayar-geri" type="button" hidden&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M9 14 4 9l5-5"/&gt;&lt;path d="M4 9h10a6 6 0 0 1 0 12h-3"/&gt;&lt;/svg&gt;Geri al&lt;/button&gt;
+  &lt;button class="ayar-dugmesi" type="button" role="switch" aria-checked="true" aria-labelledby="ayar-1"&gt;&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll('.ayar-satir').forEach(function (s) {
+  var d = s.querySelector('.ayar-dugmesi'), g = s.querySelector('.ayar-geri'), m = s.querySelector('.ayar-degisti'), kayitli = d.getAttribute('aria-checked');
+  function yaz(v) { d.setAttribute('aria-checked', v); m.hidden = g.hidden = v === kayitli; }
+  d.addEventListener('click', function () { yaz(d.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); });
+  g.addEventListener('click', function () { yaz(kayitli); d.focus(); });
+});
+&lt;/script&gt;</code></pre>
+</details>
+</section>
+
 <section id="sec-tarih" aria-labelledby="h-tarih">
 <h2 id="h-tarih">Tarih seçici</h2>
 <p class="note">Tarih kutuya yazılır ya da takvimden seçilir (KAR-042). Mevcut ekranlardaki tarih kutularına kendiliğinden uygulanmaz.</p>

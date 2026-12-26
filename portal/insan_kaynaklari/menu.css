@@ -27,3 +27,17 @@ html .sh-side~* main,html .sh-side~main{padding-left:32px!important}
 @media(max-width:760px){#menu-dar{display:none}}
 @media print{#menu-dar{display:none}}
 @media(prefers-reduced-motion:reduce){html .sh-side,#menu-dar{transition:none}#menu-dar:hover{transform:none}}
+/* KAR-043 baş: ayar aç/kapat düğmesi. Aynı blok ui-kit.css ve insan_kaynaklari/menu.css içindedir; birlikte değişir. */
+:is(.ui-switch,[data-bky-ekran] button[role=switch]){all:unset!important;box-sizing:border-box!important;position:relative!important;flex:none!important;display:inline-block!important;width:44px!important;height:28px!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])>*{display:none!important}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])::before{content:"";position:absolute;left:5px;top:7px;width:34px;height:14px;border-radius:7px;background:#f3a6a6;transition:background-color .15s ease}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{content:"";position:absolute;left:2px;top:4px;width:20px;height:20px;border-radius:50%;background:#dc2626;box-shadow:0 1px 3px #0b0f1433;transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::before{background:#8fb0f7}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::after{background:#1d63ed;transform:translateX(20px)}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):hover:not(:disabled)::after{box-shadow:0 0 0 5px #dc26262e}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]:hover:not(:disabled)::after{box-shadow:0 0 0 5px #1d63ed2e}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):focus-visible{outline:3px solid #1d63ed!important;outline-offset:1px!important;border-radius:14px!important}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):disabled{cursor:not-allowed!important;opacity:.5!important}
+@media(prefers-reduced-motion:reduce){:is(.ui-switch,[data-bky-ekran] button[role=switch])::before,:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{transition:none}}
+@media(forced-colors:active){:is(.ui-switch,[data-bky-ekran] button[role=switch])::before{border:1px solid ButtonText}:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{background:ButtonText}:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::after{background:Highlight}}
+/* KAR-043 son */

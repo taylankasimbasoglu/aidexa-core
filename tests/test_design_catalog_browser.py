@@ -92,7 +92,7 @@ def tarih_calisir(b):
 
 def kod_calisir(b, kodlar):
     """Kopyalanacak iki kod boş bir sayfaya birlikte yapıştırılınca çalışır."""
-    kalp, ok = kodlar
+    kalp, ok = kodlar[:2]
     i = ok.index('<div class="menu-satir">')
     menu = ok[i:ok.index('<!-- Menüden sonra')]
     sayfa = '<!doctype html><meta charset="utf-8"><body style="margin:0;display:flex">' + kalp.replace('</nav>', menu + '</nav>') + ok[:i] + ok[ok.index('<!-- Menüden sonra'):]
@@ -190,6 +190,23 @@ def main():
         ak.first.click()
         p.evaluate('document.activeElement.blur()')
 
+        # KAR-043: ayar aç/kapat düğmesi: basınca değişir, "Değişti" ve "Geri al" çıkar, geri alınca kaybolur; kapalı düğme basılmaz.
+        satirlar = p.locator('#ayar-dugmesi-alani .ui-switch-row')
+        assert satirlar.count() == 3
+        bir = satirlar.first; dg, gd, dm = bir.locator('[role=switch]'), bir.locator('.ui-switch-undo'), bir.locator('.ui-switch-mark')
+        renk = lambda d: d.evaluate("e => { e.getAnimations({subtree: true}).forEach(a => a.finish()); return getComputedStyle(e, '::after').backgroundColor }")
+        assert dg.get_attribute('aria-checked') == 'true' and renk(dg) == 'rgb(29, 99, 237)' and gd.is_hidden() and dm.is_hidden()
+        dg.click()
+        assert dg.get_attribute('aria-checked') == 'false' and renk(dg) == 'rgb(220, 38, 38)' and gd.is_visible() and dm.inner_text() == 'Değişti'
+        p.locator('#st', has_text='Bildirimler açık olsun: kapalı').wait_for()
+        gd.click()
+        assert dg.get_attribute('aria-checked') == 'true' and gd.is_hidden() and p.evaluate("document.activeElement.getAttribute('role')") == 'switch'
+        dg.press('Space'); dg.press('Enter')
+        assert dg.get_attribute('aria-checked') == 'true' and gd.is_hidden()
+        assert satirlar.last.locator('[role=switch]').is_disabled()
+        k = dg.bounding_box(); assert (k['width'], k['height']) == (44, 28), k
+        p.evaluate('document.activeElement.blur()')
+
         # KAR-041: her düğme bölümünde Özellikler ve Nasıl çalışır vardır.
         dugmeler = p.locator('section[data-dugme]')
         for i in range(dugmeler.count()):
@@ -197,7 +214,7 @@ def main():
                 k = dugmeler.nth(i).locator('.dugme-' + c)
                 assert k.is_visible() and k.locator('h3').inner_text() == baslik and k.locator('li').count() >= 3
         kodlar = [k.text_content() for k in p.locator('section[data-dugme] .dugme-kod code').all()]
-        assert len(kodlar) == 2
+        assert len(kodlar) == 3
         p.locator('.dugme-kod summary').first.click()
         p.locator('.dugme-kod button').first.click()
         p.locator('#st', has_text='Kod').wait_for()
@@ -284,7 +301,7 @@ def main():
         p.locator('#sayfalama-alani .ui-pager-info', has_text='3').wait_for()
 
         # 6b) Görünür her düğmede SVG simge var (durum, sıralama, sayfalama dahil).
-        visible = p.locator('main button:visible')
+        visible = p.locator('main button:not([role=switch]):visible')  # aç/kapat düğmesi (KAR-043) yazısız ve simgesizdir
         assert visible.count() >= 15, visible.count()
         for i in range(visible.count()):
             btn = visible.nth(i)

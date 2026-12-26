@@ -87,10 +87,18 @@ def okuma(t):
     assert not a.yazmalar
     p = ac(t, bf.BenimApi())
     assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    # A-260: yalnız üstte tek sıra kutu; sayılar kutunun içinde, altta ikinci sıra yok
+    k = [x.replace('\n', ' ') for x in p.locator('[role=tab]').all_inner_texts()]
+    assert len(k) == 8 and p.locator('main button.tile').count() == 0, k
+    assert '3 Zimmet ve KKD 3 bekleyen iş' in ' '.join(k[3].split()) and '12,5' in k[7] and 'Kalan izin (gün)' in k[7], k
+    assert p.locator('#bs-tab-zimmet').get_attribute('aria-label') == 'Zimmet ve KKD: 3, 3 bekleyen iş'
+    p.locator('#bs-tab-izin').click()
+    p.locator('#bs-panel-izin').wait_for()
+    assert p.locator('#bs-tab-izin').get_attribute('aria-selected') == 'true'
     # klavye ile sekmeler
     p.locator('#bs-tab-ozet').focus()
     p.keyboard.press('End')
-    bekle(p, "document.activeElement.id === 'bs-tab-talimat' && location.hash === '#talimat'")
+    bekle(p, "document.activeElement.id === 'bs-tab-izin' && location.hash === '#izin'")
     p.keyboard.press('ArrowRight')
     bekle(p, "document.activeElement.id === 'bs-tab-ozet'")
 

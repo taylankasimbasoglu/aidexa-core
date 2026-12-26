@@ -1,6 +1,6 @@
-# Canlı işçiler (EXA-119, EXA-68)
+# Canlı işçiler (EXA-119, EXA-68, EXA-121)
 
-Eski `deploy/aidexa-weather.*` dosyaları Docker öncesi düzen içindir; canlıda bu klasör kullanılır.
+Eski `deploy/aidexa-weather.*` ve `deploy/aidexa-calendar.*` dosyaları Docker öncesi düzen içindir; canlıda bu klasör kullanılır.
 
 Hassas veri anahtarı: [HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)
 
@@ -23,6 +23,18 @@ Yalnız dokunulmamış boş yuvalar dolar. Yöneticinin yüklediği veya kaldır
 5. Onay varsa: `systemctl enable --now aidexa-hava-durumu.timer`.
 
 Geri dönüş: `systemctl disable --now aidexa-hava-durumu.timer`. Sıcaklık 75 dakika sonra "Son doğrulanmış veri" olarak işaretlenir, 150 dakika sonra ekrandan kalkar; eski veri güncelmiş gibi gösterilmez.
+
+## Hatırlatmalar ve zamanlı raporlar (saatte bir)
+
+**Zamanlayıcının kurulması ve saatte bir çalışması kullanıcı tarafından onaylandı (27.12.2026, EXA-121).** Takvim hatırlatmalarını, İK hatırlatma kurallarını ve zamanı gelen raporları üretir. Yalnız portal içi bildirim ve rapor kaydı yazar. Aynı olay aynı kişiye bir kez bildirilir; işçi yeniden çalışırsa tekrar bildirim çıkmaz. Kurumun sessiz saatinde İK hatırlatması ve rapor üretilmez.
+
+1. `hatirlatma.sh` → `/opt/aidexa/canli/` (sahibi root, izin 755).
+2. `/etc/aidexa/hatirlatma.env` (sahibi root, izin 600): `AIDEXA_PORTAL_KONTEYNER`, `AIDEXA_CALENDAR_WORKER_ENABLED=YES`. Bu dosyada parola yoktur.
+3. İki `aidexa-hatirlatma` dosyası → `/etc/systemd/system/`, ardından `systemctl daemon-reload`.
+4. Önce tek deneme: `systemctl start aidexa-hatirlatma.service`. Günlükteki iki `failed` değeri de `0` olmalı.
+5. Deneme temizse: `systemctl enable --now aidexa-hatirlatma.timer`.
+
+Geri dönüş: `systemctl disable --now aidexa-hatirlatma.timer`. Üretilmiş bildirimler silinmez.
 
 ## Fotoğraf seçimi
 

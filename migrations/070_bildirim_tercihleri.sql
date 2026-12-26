@@ -15,4 +15,9 @@ CREATE TABLE aidexa_people.goal_progress (
  progress integer NOT NULL CHECK(progress BETWEEN 0 AND 100), note varchar(300) NOT NULL CHECK(note<>''),
  created_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+-- Izin talebinin aciklamasi: ekranda vardi, kayitta yoktu. Yalniz talep sahibi yazar; talep sahibi ve talebin amiri okur.
+CREATE TABLE aidexa_people.leave_note (
+ request uuid PRIMARY KEY REFERENCES aidexa_people.leave_request(id) ON DELETE CASCADE,
+ note varchar(500) NOT NULL CHECK(note<>''), version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
 CREATE INDEX goal_progress_own ON aidexa_people.goal_progress(subject,goal,id DESC);

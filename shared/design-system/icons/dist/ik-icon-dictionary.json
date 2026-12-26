@@ -500,6 +500,7 @@
    "screens": [
     "BenimSayfam",
     "GorevYetkileri",
+    "Gorevler",
     "OnayKutusu",
     "Panel",
     "Raporlar"
@@ -2273,6 +2274,7 @@
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
+    "Gorevler",
     "PersonelBorclari",
     "PersonelListesi",
     "ZimmetPaneli"

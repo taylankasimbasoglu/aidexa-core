@@ -5,7 +5,7 @@ amir bekleyen, kendi talebi, 409, kesilen yanıt; panel sayıları; kök adresin
 etkisizliği; zararlı metin; 390 piksel. E-posta ve mobil bildirim gönderiliyormuş gibi gösterilmez.
 """
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -13,7 +13,9 @@ import ik_gercek_fixture as gf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import mfa_policy  # noqa: E402
 from aidexa_people import ik_erisim  # noqa: E402
+from aidexa_people.attendance import overtime_values  # noqa: E402
 from aidexa_people.domain import today  # noqa: E402
+from aidexa_people.leave import request_values  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 
@@ -284,11 +286,11 @@ def panel(t):
     a, b = sunucu(), today()
     p = t.ac(a, PANEL, once=ESKI)
     m = p.inner_text('main')
-    for x in ('Aiko', 'Aktif personel\n7', '1 kişi deneme süresinde', 'Bugün izinli\n1', 'Personelin yüzde 14,3', 'Onay bekleyen\n8', '2 izin · 3 aile · 3 belge (ayrıca 1 izin amir onayında)', 'Aylık brüt ücret\n—', 'Açık vekalet\n—',
-              'Kadın · 3 kişi · %50', 'Erkek · 3 kişi · %50', '1 kişinin cinsiyet bilgisi girilmemiş', '16 gün', 'Doğum günü', 'Haruto Sato', 'Deneme süresi bitişi', 'İzin başlangıcı', 'Avans, harcama ve fazla mesai onayları: Henüz sunucuya kaydedilmiyor'):
+    for x in ('Aiko', 'Aktif personel\n7', '1 kişi deneme süresinde', 'Bugün izinli\n1', 'Personelin yüzde 14,3', 'Onay bekleyen\n8', '2 izin · 3 aile · 3 belge (ayrıca 1 izin amir onayında)', 'Aylık brüt ücret\n—', 'Açık vekalet\n2', '1 tanesi bugün sürüyor', 'Sonuçlanmamış: 1 avans · 2 harcama', '3 fazla mesai',
+              'Kadın · 3 kişi · %50', 'Erkek · 3 kişi · %50', '1 kişinin cinsiyet bilgisi girilmemiş', '16 gün', 'Doğum günü', 'Haruto Sato', 'Deneme süresi bitişi', 'İzin başlangıcı'):
         assert x in m, x
     assert 'Mei Kimura' in p.locator('section[aria-label="Bugün izinde"]').inner_text() and 'Sahte Tarayıcı' not in p.inner_text('body')
-    assert p.get_by_role('button', name='Personel adına talep').is_disabled()
+    assert 'Henüz sunucuya kaydedilmiyor' not in m
     cek(p, '6-panel')
     # Karar panelden de verilir; sayılar ve rozet sunucu yanıtından sonra değişir.
     satir(p, 'Ren Kobayashi', 'Yıllık izin').get_by_role('button', name='Onayla').click()
@@ -305,7 +307,7 @@ def panel(t):
         p.get_by_role('menuitem', name='Excel indir').click()
     assert d.value.suggested_filename == 'lokasyon-dagilimi-%s.xlsx' % b.isoformat()
     p.get_by_role('tab', name='Görev atama').click()
-    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == 'Gorevler.dc.html' and 'Henüz sunucuya kaydedilmiyor' in p.inner_text('main')
+    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == 'Gorevler.dc.html' and 'Henüz sunucuya kaydedilmiyor' not in p.inner_text('main')
     temiz(p)
     # Rozet listeleri kendisi almayan bağlı ekranda da gerçek sayıyı gösterir; alınamazsa sayı yazmaz.
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')
@@ -314,6 +316,61 @@ def panel(t):
     a.zorla = {'/admin/family-requests': 503}
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')
     assert rozet(p) == ''
+
+
+def adina_talep(t):
+    """Personel adına talep: her tür kendi ucuna yazılır; gövde sunucunun gerçek doğrulayıcısından geçer."""
+    a, b = sunucu(), today()
+    asil = a.yaz
+
+    def yaz(yontem, yol, d):
+        if yontem == 'PUT' and yol.startswith('/admin/attendance/overtime/'):
+            overtime_values(d, datetime.now())
+            return 200, {'id': yol.split('/')[-1], 'version': 1}
+        if yol == '/admin/para/harcama':
+            assert set(d) == {'islem', 'subject', 'tutar', 'taksit', 'ack'}
+            return 200, {'id': 'x'}
+        if yontem == 'PUT' and yol.startswith('/admin/leave-requests/'):
+            request_values(d)
+            return 200, {'id': yol.split('/')[-1]}
+        if yol.startswith('/admin/leave-notes/'):
+            return 200, {'version': 1}
+        return asil(yontem, yol, d)
+    a.yaz = yaz
+    p = t.ac(a, PANEL)
+
+    def form(tur, **k):
+        p.get_by_role('button', name='Personel adına talep').click()
+        w = p.locator('[role=dialog][aria-label="Personel adına talep"]')
+        w.get_by_label('Personel', exact=True).select_option('kisi-2')
+        w.get_by_label('Talep türü').select_option(tur)
+        for ad, d in k.items():
+            w.get_by_label({'s': 'Başlangıç ya da tarih', 'e': 'Bitiş', 'tutar': 'Tutar', 'saat': 'Süre', 'ac': 'Açıklama'}[ad], exact=True).fill(d)
+        return w, w.get_by_role('button', name='Talebi ekle')
+    pzt = b + timedelta(days=(7 - b.weekday()) % 7 + 210)
+    w, k = form('ya', s=pzt.isoformat(), e=(pzt + timedelta(days=6)).isoformat(), ac='Kısa')
+    k.click()
+    w.get_by_text('en az 5 karakter').wait_for()
+    w.get_by_label('Açıklama', exact=True).fill('Telefonla bildirdi')
+    cek(p, '9-adina-talep')
+    k.click()
+    p.get_by_text('adına yıllık izin talebi eklendi.').wait_for()
+    (y, yol, g), (_, yol2, n) = a.yazmalar[-2:]
+    assert y == 'PUT' and yol.startswith('/admin/leave-requests/kisi-2/') and g['kind'] == 'annual' and float(g['days']) <= 5 and g['returnDate'] >= (pzt + timedelta(days=7)).isoformat(), g
+    assert yol2 == '/admin/leave-notes/' + yol.split('/')[-1] and n == {'version': None, 'note': 'Telefonla bildirdi'}
+    w, k = form('avans', tutar='3.500', ac='Taşınma gideri')
+    k.click()
+    p.get_by_text('adına avans talebi eklendi.').wait_for()
+    assert a.yazmalar[-1][2] == {'islem': 'avans-ekle', 'subject': 'kisi-2', 'tutar': 350000, 'taksit': 1, 'ack': 'Taşınma gideri'}
+    w, k = form('mesai', s=b.isoformat(), saat='9', ac='Yıl sonu sayımı')
+    k.click()
+    w.get_by_text('1 ile 8 saat').wait_for()
+    w.get_by_label('Süre').fill('2')
+    k.click()
+    p.get_by_text('adına fazla mesai talebi eklendi.').wait_for()
+    assert a.yazmalar[-1][2]['minutes'] == 120 and a.yazmalar[-1][2]['shift']['weekDays'] in range(1, 7)
+    w, k = form('harcama')
+    w.get_by_text('Harcama kategori ve fiş ister').wait_for()
 
 
 def dar(t):
@@ -344,6 +401,7 @@ def main():
         aile(t)
         belge(t)
         panel(t)
+        adina_talep(t)
         dar(t)
         b.close()
         assert not t.hata, t.hata

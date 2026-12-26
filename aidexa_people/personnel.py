@@ -195,7 +195,12 @@ class Personnel:
             pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
             ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
             births = c.execute("SELECT d.subject,d.birth_date FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE d.birth_date IS NOT NULL AND p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (now,)).fetchall()
-        return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
+            dv = c.execute("""SELECT count(*) AS n,count(*) FILTER (WHERE starts<=%s) AS now FROM (SELECT starts,ends FROM aidexa_people.staff_delegation WHERE status='active' UNION ALL
+                SELECT starts,ends FROM aidexa_people.leave_request WHERE deputy IS NOT NULL AND status='approved') x WHERE ends>=%s""", (now, now)).fetchone()
+            # yalnız sayı: para kayıtlarının içeriği açılmaz, görüntüleme günlüğüne satır düşmez
+            wait = c.execute("""SELECT (SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='avans' AND acik) AS advance,(SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='harcama' AND acik) AS expense,
+                (SELECT count(*) FROM aidexa_people.overtime_request WHERE status='pending') AS overtime""").fetchone()
+        return {'today': now, 'delegations': dv, 'waiting': wait, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
 
     def card(self, sub):
         with self.store.tx() as c:

@@ -5,11 +5,15 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 from aidexa_people.benim import Page
 from aidexa_people.bildirim import DEFAULT, Goals, Reminders
+from aidexa_people.calendar_reminders import reminders
+from aidexa_people.calendar_service import CalendarService
 from aidexa_people.content import Content
 from aidexa_people.db import Store
-from aidexa_people.domain import Conflict, Invalid, Missing, today
+from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
 from aidexa_people.feedback import Feedback
 from aidexa_people.hr_definitions import HrDefinitions
+from aidexa_people.personnel import Personnel
+from aidexa_people.sayfam import OwnPage
 from aidexa_people.social import Social
 from aidexa_people.support import Support
 
@@ -147,6 +151,62 @@ class BenimBildirimPostgres(unittest.TestCase):
                 c.execute('INSERT INTO aidexa_people.hr_record(id,kind,subject,data,updated_by) VALUES(%s,%s,%s,%s,%s)', (i, t, s, Jsonb(v), A))
             self.addCleanup(self.sil, [z, k, g])
         r = self.p.assets(ben)['items']; self.assertEqual([(x['name'], x['category'], x['serial']) for x in r], [('Dizüstü', 'Bilgisayar', 'S1')]); self.assertNotIn('bedel', str(r)); self.assertEqual(self.p.assets(es)['items'], [])
+
+    def amir(self, sub, m):
+        with self.s.tx() as c: c.execute("INSERT INTO aidexa_people.person_manager(subject,manager_subject,starts,reason,created_by) VALUES(%s,%s,%s,'Deneme ataması',%s)", (sub, m, gun(-5), A))
+
+    def test_own_page_shows_only_permitted_records(self):
+        o = OwnPage(self.s); ben, es, dis = self.person(), self.person(), self.person(self.other); u = str(self.unit['id']); t1, t2 = str(uuid4()), str(uuid4())
+        hedef = dict(tum=False, birimler=[], unvanlar=[], loks=[], kisiler=[])
+        with self.s.tx() as c:
+            for s, d in ((es, ben), (dis, None)):
+                c.execute("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,charged,status,deputy) VALUES(%s,%s,'annual',%s,%s,2,2,'approved',%s)", (str(uuid4()), s, gun(3), gun(4), d))
+            for i, h in ((t1, dict(hedef, birimler=[u])), (t2, dict(hedef, kisiler=[dis]))):
+                c.execute("INSERT INTO aidexa_people.hr_record(id,kind,data,updated_by) VALUES(%s,'dtalimat',%s,%s)", (i, Jsonb(dict(ad='Kural', tur='genel', ozet='x', surum='1.0', dosya=i, yayin='2026-01-02', hedef=h, onay=False, sure=0, yeniden=False, on=True)), A))
+            self.addCleanup(self.sil, [t1, t2])
+        r = o.mine(ben)
+        self.assertEqual(len(r['leaves']), 1); self.assertEqual(set(r['leaves'][0]), {'name', 'title', 'starts', 'ends', 'days'})
+        self.assertEqual([(x['starts'].isoformat(), x['pending']) for x in r['deputyOf']], [(gun(3), False)])
+        self.assertEqual([x['id'] for x in r['rules']], [t1]); self.assertEqual([x['id'] for x in o.mine(dis)['rules']], [t2])
+        self.assertEqual(sum(x['count'] for x in r['units']), r['total']); self.assertLessEqual(len(r['units']), 9); self.assertEqual(r['events'], {'units': [], 'own': []})
+
+    def test_leave_note_owner_writes_manager_reads(self):
+        o = OwnPage(self.s); ben, m, es = self.person(), self.person(), self.person(); i = str(uuid4())
+        with self.s.tx() as c: c.execute("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,status,manager,manager_status) VALUES(%s,%s,'annual',%s,%s,2,'pending',%s,'pending')", (i, ben, gun(3), gun(4), m))
+        with self.assertRaises(Missing): o.put_leave_note(m, i, dict(version=None, note='x'))
+        o.put_leave_note(ben, i, dict(version=None, note='Aile ziyareti'))
+        with self.assertRaises(Conflict): o.put_leave_note(ben, i, dict(version=None, note='y'))
+        o.put_leave_note(ben, i, dict(version=1, note='Aile ziyareti, 2 gün'))
+        self.assertEqual(o.mine(m)['leaveNotes'], {i: {'note': 'Aile ziyareti, 2 gün', 'version': 2}}); self.assertEqual(o.mine(es)['leaveNotes'], {}); self.assertIn(i, o.mine(ben)['leaveNotes'])
+        o.put_leave_note(es, i, dict(version=2, note='İK girişi'), hr=True)
+        once = Personnel(self.s).summary()
+        with self.s.tx() as c:
+            c.execute("INSERT INTO aidexa_people.overtime_request(id,subject,day,minutes,reason,shift_name,shift_start,shift_end,week_days,created_by) VALUES(%s,%s,%s,60,'Yıl sonu sayımı','Gündüz','09:00','18:00',5,%s)", (str(uuid4()), ben, gun(0), m))
+            c.execute("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,charged,status,deputy) VALUES(%s,%s,'annual',%s,%s,1,1,'approved',%s)", (str(uuid4()), es, gun(0), gun(0), m))
+        son = Personnel(self.s).summary()
+        with self.s.tx() as c:  # bu testin eklediği satırlar öteki testlerin sayımına karışmasın
+            c.execute("UPDATE aidexa_people.leave_request SET status='cancelled',charged=NULL WHERE subject=%s", (es,))
+        self.assertEqual((son['waiting']['overtime'] - once['waiting']['overtime'], son['delegations']['n'] - once['delegations']['n'], son['delegations']['now'] - once['delegations']['now']), (1, 1, 1))
+        with self.s.tx() as c: c.execute("UPDATE aidexa_people.leave_request SET status='rejected' WHERE id=%s", (i,))
+        self.assertEqual(o.mine(m)['leaveNotes'], {})
+        with self.assertRaises(Conflict): o.put_leave_note(ben, i, dict(version=3, note='z'))
+
+    def test_manager_event_scope_ownership_and_reminder(self):
+        o = OwnPage(self.s); m, es, dis = self.person(), self.person(), self.person(self.other); self.amir(es, m); u = str(self.unit['id']); i = str(uuid4())
+        d = dict(version=None, title='Tanışma', date=gun(5), start='10:00', end='11:00', place='Salon', category='toplanti', units=[u], remind=['hafta'], note='')
+        self.assertIn(u, [x['id'] for x in o.mine(m)['events']['units']])
+        with self.assertRaises(Forbidden): o.put_event(es, i, d)
+        with self.assertRaises(Forbidden): o.put_event(m, i, dict(d, units=[str(self.other['id'])]))
+        for ek in (dict(date=gun(-1)), dict(end='09:00'), dict(end=None), dict(category='x'), dict(units=[]), dict(remind=['yil']), dict(place='')):
+            with self.assertRaises(Invalid): o.put_event(m, i, dict(d, **ek))
+        o.put_event(m, i, d); cal = CalendarService(self.s); bak = lambda s: next((x for x in cal.snapshot(sub=s)['events'] if str(x.get('id')) == i), None)
+        self.assertEqual((bak(es)['category'], bak(es)['remind'], bak(es)['place']), ('toplanti', ['hafta'], 'Salon')); self.assertNotIn('created_by', bak(es)); self.assertIsNone(bak(dis))
+        var = lambda: any(x['title'] == 'Tanışma' for x in reminders(cal.snapshot(sub=es), {}))
+        self.assertTrue(var()); o.put_event(m, i, dict(d, version=1, remind=[])); self.assertFalse(var())
+        with self.assertRaises(Conflict): o.put_event(m, i, dict(d, version=1))
+        with self.assertRaises(Forbidden): o.delete_event(es, i, dict(version=2))
+        o.delete_event(m, i, dict(version=2)); self.assertIsNone(bak(es))
+        with self.assertRaises(Conflict): o.put_event(m, i, d)
 
     def sil(self, l):
         with self.s.tx() as c: c.execute('DELETE FROM aidexa_people.hr_record WHERE id=ANY(%s::uuid[])', (l,))

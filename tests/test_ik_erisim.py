@@ -85,6 +85,7 @@ PUT /admin/hr/announcements/<ident>
 DELETE /admin/hr/announcements/<ident>
 GET /admin/feedback
 PATCH /admin/feedback/<ident>
+PUT /admin/leave-notes/<ident>
 GET /admin/hr/reminders
 POST /admin/hr/reminders/read
 PUT /admin/hr/reminders/preferences

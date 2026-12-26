@@ -3,6 +3,9 @@ from .domain import today
 from .calendar_notifications import notification_key
 
 
+REMIND_DAYS = {'hafta': 7, 'gun': 1, 'saat': 0}
+
+
 def reminders(calendar, prefs, now=None):
     now = now or today()
     if not calendar or prefs.get('calendarReminders', True) is False:
@@ -16,7 +19,8 @@ def reminders(calendar, prefs, now=None):
             continue
         for row in calendar.get(group, []):
             days = (row['starts'] - now).days
-            if not 0 <= days <= lead:
+            own = row.get('remind')  # etkinliği ekleyen seçtiyse kişinin genel süresi yerine o geçer
+            if not 0 <= days <= (lead if own is None else max((REMIND_DAYS[x] for x in own), default=-1)):
                 continue
             key = notification_key(row)
             result[key] = dict(title=row['title'], kind=row['kind'], starts=row['starts'], days=days, key=key)

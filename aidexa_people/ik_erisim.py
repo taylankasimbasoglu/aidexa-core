@@ -51,6 +51,7 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/page'), ('PUT', '/admin/hr/page/texts/<group>'), ('PUT', '/admin/hr/page/topics/<ident>'), ('DELETE', '/admin/hr/page/topics/<ident>'), ('POST', '/admin/hr/page/reset'),
     ('PUT', '/admin/hr/announcements/<ident>'), ('DELETE', '/admin/hr/announcements/<ident>'), ('GET', '/admin/feedback'), ('PATCH', '/admin/feedback/<ident>'),
     # Bildirimler: kişinin kendi okundu işareti ve tercihi
+    ('PUT', '/admin/leave-notes/<ident>'),
     ('GET', '/admin/hr/reminders'), ('POST', '/admin/hr/reminders/read'), ('PUT', '/admin/hr/reminders/preferences'),
     # İşe Alım, İşe Başlatma, Oryantasyon
     ('GET', '/admin/recruitment'),

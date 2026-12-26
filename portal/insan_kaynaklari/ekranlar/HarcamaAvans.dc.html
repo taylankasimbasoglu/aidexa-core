@@ -460,7 +460,7 @@ const oku = () => { const h = G.veri().harcama, c = h.cfg; const say = {}; h.kat
   return { neden: h.neden, kurum: h.kurum, bugun: h.bugun, ay: h.ay, log: h.log, acikAvans: h.acikAvans, enCok: h.enCokBayt, cfgV: h.cfgSurum, kisiler: G.kadro().filter((k) => h.kisiler.indexOf(k.sub) >= 0),
     cfg: Object.assign({}, c, { maxTutar: lira(c.maxTutar), maxAylik: lira(c.maxAylik) }),
     cats: h.kategoriler.map((k) => Object.assign({}, k.veri, { id: k.id, v: k.version, n: k.n || 0, limit: k.veri.limit == null ? null : lira(k.veri.limit), fis: lira(k.veri.fis) })),
-    it: h.items.map((x) => Object.assign({}, x, { v: x.version, avans: x.tur === 'avans', tur: x.tur === 'avans' ? 'Avans' : 'Harcama', name: kart(x.subject, x.ad, 34).name, tutar: lira(x.tutar), katAd: x.tur === 'avans' ? 'Avans' : say[x.kat] || x.katAd, ack: x.tur === 'avans' ? 'Aylık ' + TL(lira(x.tutar) / x.tk) + ' · ' + x.tk + ' taksit' : x.ack })) }; };
+    it: h.items.map((x) => Object.assign({}, x, { v: x.version, avans: x.tur === 'avans', tur: x.tur === 'avans' ? 'Avans' : 'Harcama', name: kart(x.subject, x.ad, 34).name, tutar: lira(x.tutar), katAd: x.tur === 'avans' ? 'Avans' : say[x.kat] || x.katAd, ack: x.tur === 'avans' ? 'Aylık ' + TL(lira(x.tutar) / x.tk) + ' · ' + x.tk + ' taksit' + (x.ack ? ' · ' + x.ack : '') : x.ack })) }; };
 class Component extends Gercek {
   constructor(props) {
     super(props);

@@ -91,6 +91,7 @@ class Api:
             self.kayit('isg', tur, json.loads(d), sort=i, ad=str(i))
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
+        self.hedefler = []  # /me/goals
         self.metin, self.duyurular, self.silinen, self.sayfa_gunluk = {}, [], [], []  # Benim Sayfam Yönetimi (iş 85)
         self.konular = [dict(id=kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Öneri'), ('feedback', 'Sorun'), ('support', 'İdari işler'))]
         self.okunan, self.tercih, self.hedefler = set(), None, []
@@ -206,6 +207,8 @@ class Api:
         if not p:
             return 404, {'error': 'Personel kaydı bulunamadı'}
         ad = {x['subject']: x['first_name'] + ' ' + x['last_name'] for x in self.kisiler}
+        if yol == '/me/goals':
+            return {'items': [dict(h) for h in self.hedefler], 'period': '2026 yıl sonu'}
         if yol == '/me/task-people':
             return {'items': [dict(key=tasks.key(x['subject']), name=ad[x['subject']], unit=(self.b(x['birim']) or {'name': ''})['name']) for x in self.kisiler if x['active'] and x is not p]}
         out = lambda g, kim: dict({k: g[k] for k in ('id', 'title', 'description', 'due', 'priority', 'status', 'note', 'version')}, daysLeft=(g['due'] - today()).days if g['due'] else None,  # noqa: E731
@@ -303,7 +306,7 @@ class Api:
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
             if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': []}  # dosyalı hâl ik_dokuman_fixture ile denenir
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
-        if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
+        if yol in ('/context', '/me', '/me/tasks', '/me/task-people', '/me/goals'):
             return self.me(yol)
         if yol == '/admin/family-requests':
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
@@ -322,7 +325,7 @@ class Api:
         if yol == '/admin/hr/summary':
             t = today()
             return dict({'today': t, 'onLeave': [{k: r[k] for k in ('subject', 'starts', 'ends')} for r in self.talepler if r['status'] in ('approved', 'completed') and r['starts'] <= t <= r['ends']],
-                         'pending': [], 'averageAge': None, 'ageKnown': 0, 'birthdays': []}, **self.ozet)
+                         'delegations': {'n': 2, 'now': 1}, 'waiting': {'advance': 1, 'expense': 2, 'overtime': 3}, 'pending': [], 'averageAge': None, 'ageKnown': 0, 'birthdays': []}, **self.ozet)
         if yol == '/admin/leave-requests':
             ad = {p['subject']: p for p in self.kisiler}
             return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
@@ -383,6 +386,13 @@ class Api:
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
+        if yol.startswith('/me/goals/'):
+            h = next(x for x in self.hedefler if x['id'] == yol.split('/')[3])
+            dogrula(bildirim.Goals(DogrulayanStore()).update, self.ben, h['id'], d)
+            if d['version'] != h['version']:
+                return 409, {'error': 'Hedef ilerlemesi değişti. Güncel bilgiyi yeniden alın'}
+            h.update(progress=d['progress'], note=d['note'], version=(h['version'] or 0) + 1, updatedAt=today().isoformat())
+            return 200, {'version': h['version']}
         if bol[2:4] == ['hr', 'records']:
             return self.kayit_yaz(bol[4], d)
         if bol[2:4] == ['hr', 'people'] and bol[5] == 'learning':
@@ -510,7 +520,7 @@ class Api:
                   for r in self.talepler if r['status'] == 'approved' and r['ends'] < today()]
         for tur, alan in (('probation', 'probation_end'), ('contract', 'contract_end')):
             for p in self.kisiler:
-                g = p.get(alan) and (p[alan] - today()).days
+                g = p.get(alan) and (date.fromisoformat(str(p[alan])) - today()).days
                 k = bildirim.stage(s['lead'][tur], g) if g is not None and s['portal'][tur] else None
                 if k is not None:
                     l.append(dict(key='%s:%s:%s:%d' % (tur, p['subject'], p[alan], k), kind=tur, ref=p['subject'], subject=p['subject'], name=ad[p['subject']], title='', date=p[alan], left=g))

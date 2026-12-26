@@ -23,6 +23,10 @@ ALTER TABLE aidexa_people.content ADD CONSTRAINT content_kind_check CHECK(kind I
 -- Etkinligin saati ve yeri, takdirin tarihi: onaylanan ekranda var, kayitta yoktu.
 ALTER TABLE aidexa_people.calendar_entry ADD COLUMN start_time time, ADD COLUMN end_time time, ADD COLUMN place varchar(160) NOT NULL DEFAULT '',
  ADD CHECK((start_time IS NULL)=(end_time IS NULL)), ADD CHECK(end_time>start_time);
+-- Birim amirinin Benim Sayfam'dan ekledigi etkinlik: ekleyen, kategori, aciklama ve secilen hatirlatma (bos dizi: hatirlatma yok, NULL: kisinin tercihi).
+ALTER TABLE aidexa_people.calendar_entry ADD COLUMN created_by varchar(128) REFERENCES aidexa_people.person(subject),
+ ADD COLUMN category varchar(20) CHECK(category IN ('egitim','toplanti','sosyal','isg','resmi')), ADD COLUMN note varchar(500) NOT NULL DEFAULT '',
+ ADD COLUMN remind text[] CHECK(remind <@ ARRAY['hafta','gun','saat']);
 ALTER TABLE aidexa_people.recognition ADD COLUMN given_on date;
 ALTER TABLE aidexa_people.life_news ADD COLUMN event_date date;
 ALTER TABLE aidexa_people.life_reaction ADD COLUMN message varchar(300) CHECK(message<>'');

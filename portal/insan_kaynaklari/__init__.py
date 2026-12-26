@@ -53,7 +53,7 @@ BAGLI = {
     'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
     'Gorevler': ('oturum', ''),
     'BenimSayfam': ('oturum', ''),
-    'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet', ''),
+    'Panel': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet iktanim', ''),
     'Bildirimler': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep ikozet hatirlatma', ''),
     'Performans': ('birim tur unvan sehir kisi performans', ''),
     'ZimmetPaneli': ('birim tur unvan sehir kisi zimmet', ''),

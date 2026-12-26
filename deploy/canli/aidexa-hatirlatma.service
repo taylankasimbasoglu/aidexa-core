@@ -1,0 +1,13 @@
+[Unit]
+Description=AIDEXA hatirlatmalar ve zamanli raporlar (canli portal konteyneri)
+After=docker.service network-online.target
+Requires=docker.service
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/aidexa/hatirlatma.env
+ExecStart=/opt/aidexa/canli/hatirlatma.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+TimeoutStartSec=240

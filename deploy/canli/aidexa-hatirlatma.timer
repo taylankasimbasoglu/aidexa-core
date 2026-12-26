@@ -1,0 +1,7 @@
+[Unit]
+Description=AIDEXA hatirlatmalari ve zamanli raporlari saat basi calistirir
+[Timer]
+OnCalendar=hourly
+AccuracySec=1min
+[Install]
+WantedBy=timers.target

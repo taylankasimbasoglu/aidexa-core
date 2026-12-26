@@ -109,13 +109,40 @@
   kpis.append(U.kpi({ label: 'Örnek toplam', value: '128', hint: 'Sentetik veri' }));
   kpis.append(U.kpi({ label: 'Örnek bekleyen', value: '7', hint: 'Sentetik veri' }));
 
-  // 8) KAR-040: aç/kapat düğmesi (iç içe liste).
-  [['Örnek bölge A', ['Örnek birim A1', 'Örnek birim A2']], ['Örnek bölge B', ['Örnek birim B1']]].forEach(function (x) {
-    var li = document.createElement('li'), alt = document.createElement('ul'), ad = document.createElement('span');
-    ad.textContent = x[0];
-    x[1].forEach(function (a) { var s = document.createElement('li'); s.textContent = a; alt.append(s); });
-    li.append(U.treeToggle({ label: x[0], target: alt }), ad, alt);
-    document.getElementById('ac-kapat-alani').append(li);
+  // 8) KAR-040: aç/kapat düğmesi; menü satırının sağ ucunda. Alt menüsü olmayan satırda düğme yoktur.
+  function menuSatiri(ad, simge) {
+    var a = document.createElement('a'), y = document.createElement('span');
+    a.href = '#sec-ac-kapat';
+    y.textContent = ad;
+    if (simge) a.append(sharedIcon(simge));
+    a.append(y);
+    a.addEventListener('click', function (e) { e.preventDefault(); say('Örnek sayfa açılır: ' + ad); });
+    return a;
+  }
+  [['Takvim', 'calendar', []], ['Personel', 'users', ['Personel Listesi', 'Çalışan Karnesi']], ['İzin', 'calendar', ['İzin Takvimi']]].forEach(function (x, i) {
+    var satir = document.createElement('div'), alt = document.createElement('div');
+    satir.className = 'ui-toggle-row';
+    satir.append(menuSatiri(x[0], x[1]));
+    document.getElementById('ac-kapat-alani').append(satir);
+    if (!x[2].length) return;
+    alt.className = 'alt';
+    x[2].forEach(function (a) { alt.append(menuSatiri(a)); });
+    satir.append(U.treeToggle({ label: x[0], target: alt, remember: 'aidexa-katalog-alt-' + i }));
+    satir.after(alt);
+  });
+
+  // 9) KAR-041: kodu kopyala.
+  document.querySelectorAll('.dugme-kod').forEach(function (d) {
+    var kod = d.querySelector('code'), b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ui-btn btn-secondary';
+    b.append(sharedIcon('file'), 'Kodu kopyala');
+    b.addEventListener('click', function () {
+      function sec() { var s = window.getSelection(); s.removeAllRanges(); s.selectAllChildren(kod); say('Kod seçildi. Ctrl + C ile kopyalayın.'); }
+      if (!navigator.clipboard) return sec();
+      navigator.clipboard.writeText(kod.textContent).then(function () { say('Kod kopyalandı.'); }, sec);
+    });
+    d.querySelector('.ui-actions').append(b);
   });
 
   // 7) KAR-039: menü daraltma düğmesi (AIDEXA'ya özel).

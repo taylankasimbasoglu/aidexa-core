@@ -268,13 +268,16 @@ function button(kind,{label=null,onClick=null,onError=null,confirm=undefined,all
 /* EXA-120: bölünmüş düğme. Sol parça ana işlemi yapar; sağdaki ok diğer seçenekleri açar (menü düğmesi deseni).
    items: [{label, icon, onClick, disabled}] ya da {group:'Başlık'}. Dönen kapta open() ve close() vardır. */
 // Aç/kapat düğmesi (KAR-040): iç içe listede alt satırları açar, kapatır. Açıkken ok aşağı, kapalıyken sağa bakar; düğme dönerek geçer.
+// Satırın sağ ucunda durur: satıra .ui-toggle-row verilir, düğme sona eklenir. Alt satırı olmayan satıra eklenmez.
+// remember: verilirse açık/kapalı seçimi o tarayıcıda bu adla hatırlanır.
 // target: açılıp kapanan öğe. onToggle(open): kalıcı seçim ya da sunucudan okuma gerekiyorsa çağıran ekranındır.
-function treeToggle({label,target,open=true,onToggle=null}={}){
+function treeToggle({label,target,open=true,onToggle=null,remember=''}={}){
  if(!label||!target)throw new TypeError('treeToggle: label ve target gerekli');
  const b=document.createElement('button');b.type='button';b.dataset.ui='toggle';b.className='ui-toggle';b.append(icon('chevronDown'));
  if(!target.id)target.id='ui-toggle-'+(++seq);b.setAttribute('aria-controls',target.id);
  const set=v=>{open=!!v;target.hidden=!open;b.setAttribute('aria-expanded',String(open));const t=label+(open?': alt listeyi kapat':': alt listeyi aç');b.setAttribute('aria-label',t);b.title=t};
- b.addEventListener('click',()=>{set(!open);if(onToggle)onToggle(open)});
+ if(remember)try{const k=localStorage.getItem(remember);if(k)open=k==='1'}catch{/* seçim yalnız bu sayfada kalır */}
+ b.addEventListener('click',()=>{set(!open);if(remember)try{localStorage.setItem(remember,open?'1':'0')}catch{/* yok */}if(onToggle)onToggle(open)});
  set(open);return b;
 }
 function splitButton({label,icon:ico='plus',onClick=null,items=[],menuLabel='Diğer seçenekler',onError=null,busyText=null,allowed=true,deniedMode='hide',deniedReason=TEXT.denied}={}){

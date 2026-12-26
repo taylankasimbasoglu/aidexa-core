@@ -390,29 +390,193 @@
 <!-- IK-ICONS:END --></ul>
 </section>
 
-<section id="sec-eylem" aria-labelledby="h-eylem">
+<section id="sec-eylem" data-dugme="button" aria-labelledby="h-eylem">
 <h2 id="h-eylem">Eylem düğmeleri</h2>
 <p class="note">Kaydet, sil, vazgeç, onayla, reddet, dışa aktar, yenile, filtrele. Her düğmede simge vardır. Sil ve Reddet onay ister. Çift gönderime karşı korunur.</p>
 <div id="eylemler" class="ui-actions"></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Kaydet, Sil, Vazgeç, Onayla, Reddet, Dışa aktar, Yenile ve Filtrele hazır gelir.</li>
+<li>Her düğmede simge ve yazı birlikte durur.</li>
+<li>En az 38 px yüksekliktedir.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Basınca işlem bir kez başlar; bitene kadar düğme kilitlenir.</li>
+<li>Sil ve Reddet önce onay sorar.</li>
+<li>İşlem başarısız olursa hata yazısı gösterilir, düğme yeniden açılır.</li>
+<li>Yetkisi olmayan kişide düğme görünmez.</li>
+</ul></div>
+</div>
 </section>
 
-<section id="sec-bolunmus" aria-labelledby="h-bolunmus">
+<section id="sec-bolunmus" data-dugme="splitButton" aria-labelledby="h-bolunmus">
 <h2 id="h-bolunmus">Bölünmüş düğme</h2>
 <p class="note">Bir ana işlem ve ona yakın diğer seçenekler varsa kullanılır. Sol parça en sık yapılan işlemi hemen başlatır; sağdaki ok diğer seçenekleri açar. Tek işlem varsa normal düğme kullanın.</p>
 <div id="bolunmus-alani" class="ui-actions"></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>İki parçalıdır: solda ana işlem, sağda aşağı ok.</li>
+<li>İki parça aynı yüksekliktedir (38 px), arada 2 px boşluk vardır.</li>
+<li>Dış köşeler yuvarlaktır.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Sol parçaya basınca ana işlem hemen başlar.</li>
+<li>Oka basınca diğer seçenekler açılır.</li>
+<li>Seçince, dışarı basınca ya da Esc tuşuyla liste kapanır.</li>
+<li>Klavyede ok tuşlarıyla seçenekler arasında gezilir.</li>
+<li>Liste ekranın dışına taşmaz.</li>
+</ul></div>
+</div>
 </section>
 
-<section id="sec-menu-dar" aria-labelledby="h-menu-dar">
+<section id="sec-menu-dar" data-dugme="menuDar" aria-labelledby="h-menu-dar">
 <h2 id="h-menu-dar">Menü daraltma düğmesi</h2>
 <p class="note">AIDEXA'ya özel bileşen (KAR-039): logodaki köşeli kalp, içinde menünün gideceği yönü gösteren ok. Fare menüye gelince çıkar, ayrılınca kaybolur; menü daralmışken ve dokunmatik ekranda hep görünür. İnsan Kaynakları ve Benim Sayfam ekranlarında kullanılır.</p>
 <div class="menu-dar-ornek"><div id="ornek-menu"><span></span><span></span><span></span></div><button type="button" id="ornek-menu-dar" aria-controls="ornek-menu" aria-expanded="true" aria-label="Örnek menüyü daralt"><svg width="42" height="42" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="dis" stroke-width="1" d="M12 21.500 2.500 12V7L6 3.500h3.500L12 6l2.500-2.500H18L21.500 7v5z"/><path class="ok" stroke-width="1.700" d="m13.250 8.500-3 3 3 3"/></svg></button></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Logodaki köşeli kalp biçimindedir; başka daraltma düğmesi çizilmez.</li>
+<li>42 px, mavi #1d63ed; üzerine gelince #1552d0. İnce beyaz kenarı vardır.</li>
+<li>İçindeki beyaz ok menünün gideceği yönü gösterir.</li>
+<li>Menü 248 px iken 68 px olur.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Fare menüye gelince çıkar, ayrılınca kaybolur.</li>
+<li>Menü daralmışken ve dokunmatik ekranda hep görünür.</li>
+<li>Basınca menü daralır, yalnız simgeler kalır; yeniden basınca açılır.</li>
+<li>Dar menüde simgenin üzerinde bekleyince adı çıkar.</li>
+<li>Seçim o tarayıcıda hatırlanır.</li>
+<li>Telefonda görünmez; telefonun kendi Menü düğmesi kullanılır.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · Menü daraltma düğmesi (KAR-039) --&gt;
+&lt;style&gt;
+:root{--menu-acik:248px;--menu-kapali:68px}
+.aidexa-menu{box-sizing:border-box;flex:0 0 var(--menu-acik);width:var(--menu-acik);transition:width .18s ease,flex-basis .18s ease}
+#menu-dar{all:unset;box-sizing:border-box;position:fixed;z-index:6;top:73px;left:calc(var(--menu-acik) - 21px);width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease,opacity .12s,transform .12s}
+#menu-dar .dis{fill:currentColor;stroke:#fff}
+#menu-dar .ok{fill:none;stroke:#fff}
+body:has(.aidexa-menu:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.menu-dar #menu-dar{opacity:1;pointer-events:auto}
+#menu-dar:hover{color:#1552d0;transform:scale(1.08)}
+#menu-dar:focus-visible{outline:3px solid #1d63ed;outline-offset:2px;border-radius:8px}
+@media(hover:none){#menu-dar{opacity:1;pointer-events:auto}}
+@media screen and (min-width:761px){
+.menu-dar .aidexa-menu{flex-basis:var(--menu-kapali);width:var(--menu-kapali)}
+.menu-dar #menu-dar{left:calc(var(--menu-kapali) - 21px)}
+.menu-dar .menu-logo{justify-content:center;padding-left:0;padding-right:0}
+.menu-dar .menu-logo&gt;:not(:first-child){display:none}
+.menu-dar .menu-baslik{font-size:0;padding:0;height:1px;background:#e0e3e7;margin:8px 4px}
+.menu-dar .menu-oge{position:relative;gap:0;justify-content:center}
+.menu-dar .menu-oge&gt;span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(max-width:760px){#menu-dar{display:none}}
+@media print{#menu-dar{display:none}}
+@media(prefers-reduced-motion:reduce){.aidexa-menu,#menu-dar{transition:none}#menu-dar:hover{transform:none}}
+&lt;/style&gt;
+
+&lt;nav class="aidexa-menu"&gt;
+  &lt;div class="menu-logo"&gt;&lt;svg&gt;&lt;!-- logo --&gt;&lt;/svg&gt;&lt;b&gt;AIDEXA CORE&lt;/b&gt;&lt;/div&gt;
+  &lt;div class="menu-baslik"&gt;Bölüm başlığı&lt;/div&gt;
+  &lt;a class="menu-oge" href="#"&gt;&lt;svg&gt;&lt;!-- menünün kendi simgesi --&gt;&lt;/svg&gt;&lt;span&gt;Menü adı&lt;/span&gt;&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;!-- Menüden sonra, sayfanın sonunda --&gt;
+&lt;script&gt;
+(function () {
+  'use strict';
+  var ANAHTAR = 'aidexa-menu-dar', kok = document.documentElement, dugme;
+  function oku() { try { return localStorage.getItem(ANAHTAR) === '1'; } catch (e) { return false; } }
+  function yaz(dar) { try { localStorage.setItem(ANAHTAR, dar ? '1' : '0'); } catch (e) { /* tercih yalnız bu sayfada kalır */ } }
+  function uygula(dar) {
+    var ad = dar ? 'Menüyü aç' : 'Menüyü daralt';
+    kok.classList.toggle('menu-dar', dar);
+    dugme.title = ad;
+    dugme.setAttribute('aria-label', ad);
+    dugme.setAttribute('aria-expanded', String(!dar));
+    dugme.querySelector('.ok').setAttribute('d', dar ? 'm10.750 8.500 3 3-3 3' : 'm13.250 8.500-3 3 3 3');
+  }
+  dugme = document.createElement('button');
+  dugme.type = 'button';
+  dugme.id = 'menu-dar';
+  dugme.innerHTML = '&lt;svg width="42" height="42" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;'
+    + '&lt;path class="dis" stroke-width="1" d="M12 21.500 2.500 12V7L6 3.500h3.500L12 6l2.500-2.500H18L21.500 7v5z"/&gt;&lt;path class="ok" stroke-width="1.700" d=""/&gt;&lt;/svg&gt;';
+  uygula(oku());
+  dugme.addEventListener('click', function () { var dar = !kok.classList.contains('menu-dar'); yaz(dar); uygula(dar); });
+  document.body.appendChild(dugme);
+  // Dar menüde simgenin üzerinde bekleyince adı görünür.
+  document.addEventListener('mouseover', function (e) {
+    var m = e.target.closest &amp;&amp; e.target.closest('.menu-oge');
+    if (!m) return;
+    var y = m.querySelector('span');
+    if (kok.classList.contains('menu-dar') &amp;&amp; y) m.title = y.textContent.trim(); else m.removeAttribute('title');
+  });
+})();
+&lt;/script&gt;</code></pre>
+</details>
 </section>
 
-<section id="sec-ac-kapat" aria-labelledby="h-ac-kapat">
+<section id="sec-ac-kapat" data-dugme="treeToggle" aria-labelledby="h-ac-kapat">
 <h2 id="h-ac-kapat">Aç/kapat düğmesi</h2>
-<p class="note">İç içe listede alt satırları açar ve kapatır (KAR-040). Açıkken ok aşağı, kapalıyken sağa bakar; düğme dönerek geçer. Fare üstüne gelince zemin grileşir, basınca koyulaşır; son basılan düğme mavi çerçeveyle belli olur.</p>
-<ul id="ac-kapat-alani" class="ac-kapat-ornek"></ul>
+<p class="note">Menüde ya da iç içe listede alt satırları açıp kapatır (KAR-040). Satırın sağ ucunda durur.</p>
+<div id="ac-kapat-alani" class="ac-kapat-ornek"></div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Menü satırının sağ ucunda durur: solda simge ve menü adı, sağda ok.</li>
+<li>24 px kare, ok 16 px.</li>
+<li>Çerçeve mavi #1552d0, 2 px.</li>
+<li>Alt menüsü olmayan satırda ok görünmez.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Alt menü açıkken ok aşağı, kapalıyken sağa bakar; dönerek değişir.</li>
+<li>Üstüne gelince zemini grileşir, basınca mavi kare çerçeve çıkar.</li>
+<li>Menü adına basınca sayfa açılır; oka basınca yalnız alt menü açılıp kapanır.</li>
+<li>Hangi alt menünün açık kaldığı hatırlanır.</li>
+<li>Menü kalp düğmesiyle daralınca oklar ve alt menüler gizlenir, yalnız simgeler kalır.</li>
+<li>Klavyeyle de çalışır: Tab ile gelinir, Enter ile açılır.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · Aç/kapat düğmesi (KAR-040) --&gt;
+&lt;style&gt;
+.menu-satir{display:flex;align-items:center;gap:2px;border-radius:6px}
+.menu-satir&gt;.menu-oge{flex:1;min-width:0}
+.ac-kapat{all:unset;box-sizing:border-box;position:relative;flex:none;margin-left:auto;margin-right:6px;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;color:#0b0f14;cursor:pointer;transition:transform .14s ease,background-color .12s ease,box-shadow .12s ease}
+.ac-kapat::before{content:"";position:absolute;inset:-6px}
+.ac-kapat svg{width:16px;height:16px}
+.ac-kapat:hover{background:#e1e4e8}
+.ac-kapat:focus{box-shadow:inset 0 0 0 2px #1552d0}
+.ac-kapat:active{background:#d2d6db;box-shadow:none}
+.ac-kapat[aria-expanded=false]{transform:rotate(-90deg)}
+.alt-menu{padding-left:34px}
+.alt-menu[hidden]{display:none}
+.alt-menu .menu-oge{min-height:34px;padding:6px 10px}
+@media screen and (min-width:761px){.menu-dar .ac-kapat,.menu-dar .alt-menu{display:none}}
+@media(prefers-reduced-motion:reduce){.ac-kapat{transition:none}}
+&lt;/style&gt;
+
+&lt;div class="menu-satir"&gt;&lt;a class="menu-oge" href="#"&gt;&lt;svg&gt;&lt;!-- menünün kendi simgesi --&gt;&lt;/svg&gt;&lt;span&gt;Personel&lt;/span&gt;&lt;/a&gt;&lt;button type="button" class="ac-kapat" aria-controls="alt-personel" aria-expanded="true" aria-label="Personel alt menüsü"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 9l6 6 6-6"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+&lt;div class="alt-menu" id="alt-personel"&gt;&lt;a class="menu-oge" href="#"&gt;&lt;span&gt;Personel Listesi&lt;/span&gt;&lt;/a&gt;&lt;a class="menu-oge" href="#"&gt;&lt;span&gt;Yeni Personel&lt;/span&gt;&lt;/a&gt;&lt;/div&gt;
+
+&lt;!-- Menüden sonra, sayfanın sonunda --&gt;
+&lt;script&gt;
+(function () {
+  'use strict';
+  // Alt menüyü açıp kapatan düğme; açık/kapalı durumu hatırlanır.
+  document.querySelectorAll('.ac-kapat').forEach(function (b) {
+    var alt = document.getElementById(b.getAttribute('aria-controls')), k = 'aidexa-alt-menu-' + alt.id;
+    function koy(acik) { alt.hidden = !acik; b.setAttribute('aria-expanded', String(acik)); b.title = acik ? 'Alt menüyü kapat' : 'Alt menüyü aç'; }
+    var kayit = null; try { kayit = localStorage.getItem(k); } catch (e) { /* tercih yok */ }
+    koy(kayit === null ? !alt.hidden : kayit === '1');
+    b.addEventListener('click', function () { var acik = alt.hidden; koy(acik); try { localStorage.setItem(k, acik ? '1' : '0'); } catch (e) { /* yalnız bu sayfada */ } });
+  });
+})();
+&lt;/script&gt;</code></pre>
+</details>
 </section>
+
 <section id="sec-durum" aria-labelledby="h-durum">
 <h2 id="h-durum">Durumlar</h2>
 <p class="note">Yükleniyor, boş, hata ve temiz durumları aynı alanda gösterilir. Hata durumu "Tekrar dene" düğmesi taşır.</p>

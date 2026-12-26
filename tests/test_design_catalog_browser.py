@@ -27,6 +27,41 @@ def serve(route, requests):
     route.fulfill(status=404, body='')
 
 
+def kod_calisir(b, kodlar):
+    """Kopyalanacak iki kod boş bir sayfaya birlikte yapıştırılınca çalışır."""
+    kalp, ok = kodlar
+    i = ok.index('<div class="menu-satir">')
+    menu = ok[i:ok.index('<!-- Menüden sonra')]
+    sayfa = '<!doctype html><meta charset="utf-8"><body style="margin:0;display:flex">' + kalp.replace('</nav>', menu + '</nav>') + ok[:i] + ok[ok.index('<!-- Menüden sonra'):]
+    hata = []
+    c = b.new_context(viewport={'width': 1000, 'height': 700})
+    q = c.new_page()
+    q.on('pageerror', lambda e: hata.append(str(e)))
+    q.route('https://kod.test/**', lambda r: r.fulfill(status=200, content_type='text/html; charset=utf-8', body=sayfa))
+    q.goto('https://kod.test/')
+    d, o, alt = q.locator('#menu-dar'), q.locator('.ac-kapat'), q.locator('.alt-menu')
+    gor = lambda: q.wait_for_timeout(300) or d.evaluate('e=>getComputedStyle(e).opacity')
+    q.mouse.move(900, 600)
+    assert gor() == '0'
+    q.mouse.move(100, 300)
+    assert gor() == '1' and alt.is_visible()
+    o.click()
+    assert alt.is_hidden() and o.get_attribute('aria-expanded') == 'false'
+    q.reload()
+    assert alt.is_hidden()
+    o.click()
+    q.mouse.move(100, 300)
+    d.click()
+    q.mouse.move(900, 600)
+    assert gor() == '1' and q.locator('.aidexa-menu').bounding_box()['width'] == 68 and o.is_hidden() and alt.is_hidden()
+    q.reload()
+    assert gor() == '1' and q.locator('.aidexa-menu').bounding_box()['width'] == 68
+    d.click()
+    q.wait_for_timeout(300)
+    assert o.is_visible() and alt.is_visible() and not hata, hata
+    c.close()
+
+
 def main():
     # Kaynak denetimi: sentetik sayfa ağ çağrısı yapmaz.
     src = (static / 'design-catalog.js').read_text(encoding='utf-8')
@@ -69,14 +104,42 @@ def main():
         cerceve = lambda d: d.evaluate("e => { e.getAnimations().forEach(a => a.finish()); return getComputedStyle(e).boxShadow }")
         aci = lambda d: d.evaluate("e => { e.getAnimations().forEach(a => a.finish()); const m = new DOMMatrix(getComputedStyle(e).transform); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI) }")
         assert ilk.get_attribute('aria-expanded') == 'true' and alt.is_visible() and aci(ilk) == 0 and cerceve(ilk) == 'none'
-        assert ilk.get_attribute('aria-label') == 'Örnek bölge A: alt listeyi kapat'
+        assert ilk.get_attribute('aria-label') == 'Personel: alt listeyi kapat'
         ilk.click()
         assert ilk.get_attribute('aria-expanded') == 'false' and alt.is_hidden() and aci(ilk) == -90
         assert 'rgb(21, 82, 208)' in cerceve(ilk) and cerceve(ak.last) == 'none'
-        assert ilk.get_attribute('aria-label') == 'Örnek bölge A: alt listeyi aç'
+        assert ilk.get_attribute('aria-label') == 'Personel: alt listeyi aç'
         ilk.press('Enter')
         assert ilk.get_attribute('aria-expanded') == 'true' and alt.is_visible()
+        # Düğme satırın sağ ucunda; alt menüsü olmayan satırda yok; ada basınca alt menü değişmez; seçim yenilenince kalır.
+        satir = p.locator('#ac-kapat-alani > .ui-toggle-row')
+        assert satir.count() == 3 and satir.nth(0).locator('button').count() == 0
+        assert aci(ilk) == 0  # dönüş biter, sonra ölçülür
+        sb, tb, ad = satir.nth(1).bounding_box(), ilk.bounding_box(), satir.nth(1).locator('a').bounding_box()
+        assert tb['x'] >= ad['x'] + ad['width'] and round(sb['x'] + sb['width'] - tb['x'] - tb['width']) == 6, (sb, tb, ad)
+        satir.nth(1).locator('a').click()
+        p.locator('#st', has_text='Örnek sayfa açılır: Personel').wait_for()
+        assert alt.is_visible()
+        ilk.click()
+        p.reload()
+        p.locator('#ac-kapat-alani .ui-toggle').first.wait_for()
+        assert ak.first.get_attribute('aria-expanded') == 'false' and ak.last.get_attribute('aria-expanded') == 'true'
+        ak.first.click()
         p.evaluate('document.activeElement.blur()')
+
+        # KAR-041: her düğme bölümünde Özellikler ve Nasıl çalışır vardır.
+        dugmeler = p.locator('section[data-dugme]')
+        for i in range(dugmeler.count()):
+            for c, baslik in (('ozellik', 'Özellikler'), ('calisma', 'Nasıl çalışır')):
+                k = dugmeler.nth(i).locator('.dugme-' + c)
+                assert k.is_visible() and k.locator('h3').inner_text() == baslik and k.locator('li').count() >= 3
+        kodlar = [k.text_content() for k in p.locator('.dugme-kod code').all()]
+        assert len(kodlar) == 2
+        p.locator('.dugme-kod summary').first.click()
+        p.locator('.dugme-kod button').first.click()
+        p.locator('#st', has_text='Kod').wait_for()
+        p.locator('.dugme-kod summary').first.click()
+        kod_calisir(b, kodlar)
 
         sp = p.locator('#bolunmus-alani .ui-split')
         ana, ok, mn = sp.locator('.ui-split-main'), sp.locator('.ui-split-arrow'), sp.locator('[role=menu]')

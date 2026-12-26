@@ -41,8 +41,19 @@ h2{font-size:18px;margin:0 0 8px}
 .menu-dar-ornek.dar #ornek-menu{width:68px}
 .menu-dar-ornek.dar #ornek-menu-dar{left:47px}
 @media(prefers-reduced-motion:reduce){#ornek-menu,#ornek-menu-dar{transition:none}}
-.ac-kapat-ornek,.ac-kapat-ornek ul{list-style:none;margin:0;padding:0}
-.ac-kapat-ornek>li{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center;padding:4px 0}
-.ac-kapat-ornek ul{grid-column:2;padding-left:18px}
-.ac-kapat-ornek ul[hidden]{display:none}
-.ac-kapat-ornek ul li{padding:4px 0}
+.ac-kapat-ornek{width:248px;max-width:100%;box-sizing:border-box;padding:12px;border:1px solid #e4e7eb;border-radius:8px;background:#f7f8f9}
+.ac-kapat-ornek a{display:flex;align-items:center;gap:12px;min-height:40px;box-sizing:border-box;padding:8px 10px;border-radius:6px;color:#0b0f14;text-decoration:none}
+.ac-kapat-ornek a:hover{background:#eceef1}
+.ac-kapat-ornek a:focus-visible{outline:3px solid #1d63ed;outline-offset:-2px}
+.ac-kapat-ornek .alt{padding-left:30px}
+.ac-kapat-ornek .alt[hidden]{display:none}
+.ac-kapat-ornek .alt a{min-height:34px;padding:6px 10px}
+/* KAR-041: her düğmenin özellikleri, nasıl çalıştığı ve varsa kopyalanacak kodu */
+.dugme-bilgi{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 32px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.dugme-bilgi h3{font-size:14px;margin:0 0 4px}
+.dugme-bilgi ul{margin:0;padding-left:18px}
+.dugme-bilgi li{padding:2px 0}
+.dugme-kod{margin-top:12px}
+.dugme-kod summary{display:list-item;width:max-content;padding:4px 0;font-weight:600;cursor:pointer}
+.dugme-kod summary:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
+.dugme-kod pre{max-height:360px;overflow:auto;margin:8px 0 0;padding:12px;border:1px solid var(--line);border-radius:6px;background:#f7f8f9;font:12px/18px Consolas,monospace}

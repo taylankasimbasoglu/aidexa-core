@@ -230,6 +230,9 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 .ui-split-menu button[role=menuitem]:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-3px}
 .ui-split-menu button[role=menuitem]:disabled{opacity:.6;cursor:not-allowed}
 /* Aç/kapat düğmesi (KAR-040): çerçeve yalnız son basılan ya da klavyeyle gelinen düğmededir. */
+.ui-toggle-row{display:flex;align-items:center;gap:8px}
+.ui-toggle-row>:first-child{flex:1;min-width:0}
+.ui-toggle-row>button.ui-toggle{margin-left:auto;margin-right:6px}
 button.ui-toggle{all:unset;box-sizing:border-box;position:relative;flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;color:#0b0f14;cursor:pointer;transition:transform .14s ease,background-color .12s ease,box-shadow .12s ease;-webkit-tap-highlight-color:transparent}
 button.ui-toggle::before{content:"";position:absolute;inset:-4px}
 button.ui-toggle .ui-ico{width:16px;height:16px;margin:0}

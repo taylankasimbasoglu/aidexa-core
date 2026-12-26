@@ -1,6 +1,7 @@
 """EXA-121: İşe Alım. Pozisyon talebi, aday hattı, işe başlatma öncesi kontrol listesi ve bu ekranın tanımları.
 
-Aday için yalnız ekrandaki gerekli alanlar tutulur; özgeçmiş dosyası, kimlik no, sağlık ve ücret bilgisi tutulmaz. Aday adı
+Aday için yalnız ekrandaki gerekli alanlar tutulur; kimlik no, sağlık ve ücret bilgisi tutulmaz. Özgeçmiş dosyası şifreli
+durur (personel_ek.py), aday silinince silinir. Aday adı
 denetim kaydına ve "Son değişiklikler" kaydına yazılmaz: aday silinince adı hiçbir yerde kalmaz. Hesap açılmaz, dışarıya
 ileti gönderilmez.
 """
@@ -133,13 +134,14 @@ class Recruitment:
             cand=c.execute('SELECT * FROM aidexa_people.candidate ORDER BY created_at,id LIMIT 5000').fetchall()
             notes=c.execute('SELECT n.id,n.candidate_id,n.body,n.created_at,p.first_name,p.last_name,p.title FROM aidexa_people.candidate_note n LEFT JOIN aidexa_people.person p ON p.subject=n.author ORDER BY n.created_at,n.id').fetchall()
             done=c.execute('SELECT candidate_id,task_id FROM aidexa_people.candidate_task').fetchall()
+            cv={r['candidate_id']:{'bicim':r['bicim'],'boyut':r['boyut']} for r in c.execute('SELECT candidate_id,bicim,boyut FROM aidexa_people.candidate_cv').fetchall()}
             log=c.execute('SELECT l.action,l.detail,l.created_at,p.first_name,p.last_name,a.full_name,q.year,q.serial,coalesce(t.name,q.title_name) AS title FROM (SELECT * FROM aidexa_people.recruitment_log ORDER BY created_at DESC LIMIT 40) l LEFT JOIN aidexa_people.person p ON p.subject=l.actor LEFT JOIN aidexa_people.candidate a ON a.id=l.object LEFT JOIN aidexa_people.position_request q ON q.id=l.object LEFT JOIN aidexa_people.titles t ON t.id=q.title_id ORDER BY l.created_at DESC').fetchall()
         who=lambda r:' '.join(filter(None,(r['first_name'],r['last_name'])))
         P=[{**{k:r[k] for k in ('id','unit_id','title_id','title','quantity','owner','template_id','advert','reason','status','step','reject_note','opened_on','version')},'no':number(r),'owner_name':who(r),'owner_title':r['owner_title'] or '',
             'approvals':[{k:a[k] for k in ('step','decision','decided_at')} for a in appr if a['position_id']==r['id']]} for r in pos]
         C=[{**{k:r[k] for k in ('id','position_id','full_name','email','phone','source_id','education','experience','years','stage_id','score','reject_reason','reject_note','start_date','mentor','version')},
             'notes':[{'id':n['id'],'text':n['body'],'by':' · '.join(filter(None,(who(n),n['title']))),'at':n['created_at']} for n in notes if n['candidate_id']==r['id']],
-            'done':[x['task_id'] for x in done if x['candidate_id']==r['id']]} for r in cand]
+            'done':[x['task_id'] for x in done if x['candidate_id']==r['id']],'cv':cv.get(r['id'])} for r in cand]
         return {'today':today(),'definitions':defs,'positions':P,'candidates':C,
                 'log':[{'action':r['action'],'detail':r['detail'],'at':r['created_at'],'by':who(r),'candidate':r['full_name'],'position':(number(r)+' · '+r['title']) if r['year'] else None} for r in log]}
 

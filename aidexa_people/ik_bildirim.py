@@ -4,7 +4,7 @@ Elle gönderim ekrandaki "Hatırlat" düğmesidir; kurala bağlı gönderimi tak
 Kanal yalnız portaldır: e-posta ve mobil kanal seçilse de gönderim yapılmaz. Aynı kişiye aynı olay için bir kez bildirim gider.
 """
 from datetime import date, timedelta
-from .bildirim import metin
+from .bildirim_metni import metin
 from .domain import Conflict, Invalid, Missing, shape, today
 from .ik_rapor import IK_LISTE, bildir
 from .personnel import WORKING, Personnel

@@ -3,6 +3,7 @@ from uuid import uuid4
 from .domain import Invalid, Conflict, Missing, Forbidden, shape, text, version
 from .db import uuid
 from .ik_ayar import acik_mi
+from .benim import topic
 CATEGORIES=('hr','it','administration','other')
 PRIORITIES=('normal','high','urgent')
 STATES=('open','in_progress','waiting','resolved','closed','cancelled')
@@ -16,7 +17,7 @@ def choice(v,allowed):
     return v
 
 def new_values(d):
-    shape(d,('category','priority','title','description'))
+    shape(d,('category','priority','title','description'),('topicId',))
     return choice(d['category'],CATEGORIES),choice(d['priority'],PRIORITIES),text(d['title'],180),text(d['description'],2000)
 
 def command(d,state,admin):
@@ -40,7 +41,8 @@ class Support:
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
             acik_mi(c,'destek',vals[0])
-            r=c.execute('INSERT INTO aidexa_people.support_ticket(id,subject,category,priority,title,description) VALUES(%s,%s,%s,%s,%s,%s) RETURNING id,version,status',(ident,sub,*vals)).fetchone()
+            name,unit=topic(c,'support',d['topicId']) if d.get('topicId') else (None,None)  # konunun birimi talebi yönlendirir
+            r=c.execute('INSERT INTO aidexa_people.support_ticket(id,subject,category,priority,title,description,topic,unit_id) VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,version,status',(ident,sub,*vals,name,unit)).fetchone()
             self._event(c,ident,sub,False,'created','','open');self.store.audit(c,sub,sub,'support.create');self.store.bump(c,sub);return r
     def list(self,actor,admin=False,page=1,status='',category=''):
         if type(page) is not int or not 1<=page<=10000: raise Invalid('Geçersiz sayfa')
@@ -49,8 +51,8 @@ class Support:
         if status: conditions.append('t.status=%s');args.append(choice(status,STATES))
         if category: conditions.append('t.category=%s');args.append(choice(category,CATEGORIES))
         where=' WHERE '+' AND '.join(conditions) if conditions else ''
-        fields='t.id,t.category,t.priority,t.title,t.status,t.version,t.created_at,t.updated_at,t.resolved_at,t.unit_id,u.name AS unit'
-        if admin: fields+=',t.subject,p.first_name,p.last_name'
+        fields='t.id,t.category,t.priority,t.title,t.status,t.version,t.created_at,t.updated_at,t.resolved_at,t.unit_id,u.name AS unit,t.topic'
+        if admin: fields+=',t.description,t.subject,p.first_name,p.last_name'
         with self.store.tx() as c:
             if not admin:self.store.lock(c,actor,staff=True)
             rows=c.execute('SELECT '+fields+' FROM aidexa_people.support_ticket t JOIN aidexa_people.person p ON p.subject=t.subject LEFT JOIN aidexa_people.units u ON u.id=t.unit_id'+where+' ORDER BY t.updated_at DESC,t.id LIMIT 51 OFFSET %s',(*args,(page-1)*50)).fetchall()

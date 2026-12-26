@@ -2,13 +2,15 @@
 
 Kişiler ve kayıtlar uydurmadır. Her yazma gövdesi önce sunucunun gerçek doğrulayıcısından geçer.
 """
+import json
 from datetime import timedelta
 from hashlib import md5
 
 import ik_gercek_fixture as gf
 from ik_gercek_fixture import DogrulayanStore, dogrula, today
 
-from aidexa_people import feedback, social, support
+from aidexa_people import benim, feedback, social, support
+from aidexa_people.sayfam import OwnPage, event_values
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import prefs, text
 from aidexa_people.family_requests import FamilyRequests
@@ -37,6 +39,11 @@ class BenimApi(gf.Api):
         self.icerik = dict(daily=None, news=[], prices=[], status=[])
         self.sehir = dict(selected=None, cities=[dict(code='istanbul', name='İstanbul'), dict(code='ankara', name='Ankara')], images=[], weather=None, weatherStatus='none', interval=9)
         self.kutlama, self.gorseller, self.onay = [], [], []
+        self.kartlar, self.hiz, self.notlar = dict(hidden=[], locked=[]), None, {}
+        self.zimmetler, self.kkdler = [], []
+        self.kurallar, self.isg_istek, self.belge_kapali, self.acilan = [], [], '', []
+        self.sayfam = dict(deputyOf=[], leaves=[], units=[], total=0, contact=dict(work_email='', extension='', corporate_line='', mobile=''), rules=[], events=dict(units=[], own=[]))
+        self.konular += [dict(id=gf.kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Memnuniyet'), ('support', 'Teknik destek'))]
         if dolu:
             self.doldur()
 
@@ -67,6 +74,17 @@ class BenimApi(gf.Api):
                                  dict(date='2026-11-19', title='Sahte adresli haber', body='x', url='https://kotu.example/1', image=None)],
                            prices=[dict(title='Katarakt ameliyatı', region='Afrika', unit='Adet', kind='listed', amount=2500, currency='TRY', url='https://www.denizfeneri.org.tr/bagis/1', stale=False, origin='site', verifiedAt=AN)],
                            status=[dict(kind='news', successful=AN, attempted_at=AN)])
+        self.zimmetler = [dict(id=gf.kimlik('z', str(n)), no=n, name=ad, brand=m, model='S1', category=k, serial='SR-%d' % n, given=gun(-90), state='Zimmette', receipt=t)
+                          for n, ad, m, k, t in ((1001, 'Dizüstü bilgisayar', 'Kurgu', 'Bilgisayar', 'İmzalı'), (1002, 'Giriş kartı', '', 'Giriş kartı', 'İmza bekliyor'))]
+        self.kkdler = [dict(id=gf.kimlik('k', '1'), name='Baret', standard='EN 397', given=gun(-300), renew=gun(10), receipt='İmzalı')]
+        self.kurallar = [dict(id=gf.kimlik('r', n), ad=ad, ozet='', tur=t, surum=s, yayin=gun(g), kapsam=k, onay=o, son=gun(5) if o else None, onaylandi=None, kategori='Politikalar' if t == 'belge' else None, klasor=None)
+                         for n, ad, t, s, g, k, o in (('1', 'Kurumsal iletişim kuralı', 'kural', '1.2', -40, 'tum', True), ('2', 'Arşiv kullanım talimatı', 'ozel', '2.0', -9, 'secili', False),
+                                                      ('3', 'Bilgi güvenliği politikası', 'belge', '1.0', -20, 'secili', False))]
+        self.isg_istek = [dict(id=gf.kimlik('isgt', '1'), set='Yüksekte çalışma', tests=['Göz muayenesi'], requested=gun(-3), due=gun(12), status='Bekliyor', note='Aç gelinmeli')]
+        self.sayfam.update(deputyOf=[dict(name='Aiko Tanaka', starts=gun(5), ends=gun(7), pending=True)], leaves=[dict(name='Haruto Sato', title='Genel Müdür', starts=gun(3), ends=gun(4), days=2)],
+                           units=[dict(name='İnsan Kaynakları', count=3), dict(name='Yetim Birimi', count=2)], total=5, contact=dict(work_email='ren@kurum.example', extension='1204', corporate_line='', mobile='0500 000 00 00'),
+                           rules=[dict(id=gf.kimlik('r', '1'), kind='kural', name='Kurumsal iletişim kuralı', version='1.2', published=gun(-40), all=True), dict(id=gf.kimlik('r', '2'), kind='ozel', name='Arşiv kullanım talimatı', version='2.0', published=gun(-9), all=False)],
+                           events=dict(units=[dict(id=gf.kimlik('b', 'IKM'), name='İnsan Kaynakları')], own=[]))
         self.sehir.update(selected='İstanbul', weather=dict(temperature=11.4, label='Parçalı bulutlu', stale=False), weatherStatus='ok',
                           images=[dict(city='istanbul', slot=i, version=1, title='Manzara %d' % i, note='Sentetik görsel', attribution='Test') for i in (1, 2, 3)])
 
@@ -80,6 +98,8 @@ class BenimApi(gf.Api):
         j['profile'].update(start='2019-04-15')
         j.update(revision=self.rev, leave=i, prefs=dict(self.ayar), family=self.ailem, familyRequests=[r for r in self.aile_talep if r['subject'] == self.ben and r['status'] != 'withdrawn'],
                  celebrations=self.kutlama, social=self.sosyal, calendarInbox=self.kutu, calendarUnread=0, calendar=self.takvim, content=self.icerik, city=self.sehir)
+        j['page'] = dict(cards=self.kartlar, texts={k: v for g, d in benim.TEXTS.items() for k, v in {**d, **self.metin.get(g, ({},))[0]}.items()}, speed=self.hiz,
+                         topics={t: [dict(id=x['id'], name=x['name']) for x in self.konular if x['type'] == t and x['active']] for t in ('feedback', 'support')})
         for k in self.eksik:  # sunucuda alınamayan bölüm yanıtta hiç yer almaz ya da boş gelir
             j[k] = None
         return j
@@ -91,6 +111,11 @@ class BenimApi(gf.Api):
             if gf.KOK + '/city-image/' in route.request.url:
                 self.gorseller.append(route.request.url.split(gf.KOK)[1])
                 return route.fulfill(status=200, content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5"><rect width="8" height="5" fill="#6d8fb3"/></svg>')
+            if gf.KOK + '/me/documents/' in route.request.url and route.request.method == 'GET':
+                self.acilan.append(route.request.url.split(gf.KOK)[1])
+                if self.belge_kapali:
+                    return route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': self.belge_kapali}))
+                return route.fulfill(status=200, content_type='application/pdf', body=b'%PDF-1.4 sentetik')
             return asil(route)
         return handle
 
@@ -117,6 +142,14 @@ class BenimApi(gf.Api):
         if yol == '/me/team':
             return dict(manager=dict(name='Aiko Tanaka', title='İnsan Kaynakları ve İdari İşler Müdürü', unit='İnsan Kaynakları'), functional=None, line=['Aiko Tanaka', 'Haruto Sato'],
                         team=[dict(name='Mei Kimura', title='Yetim Birimi Yöneticisi', unit='Yetim Birimi')], teamCount=1)
+        if yol == '/me/page':
+            return dict(self.sayfam, leaveNotes=self.notlar)
+        if yol == '/me/documents':
+            return dict(today=gun(0), kapali=self.belge_kapali, items=self.kurallar)
+        if yol == '/me/safety-requests':
+            return dict(kapali='', items=self.isg_istek)
+        if yol == '/me/assets':
+            return dict(items=self.zimmetler, gear=self.kkdler, today=gun(0))
         if yol == '/me/vehicle':
             return self.arac
         if yol == '/me/development/learning':
@@ -137,6 +170,14 @@ class BenimApi(gf.Api):
         if bol[1] != 'me' or bol[2] == 'tasks':
             return super().yaz(yontem, yol, d)
         uc, ident = bol[2], bol[3] if len(bol) > 3 else None
+        if bol[-1] == 'note':
+            dogrula(OwnPage(st).put_leave_note, self.ben, ident, d)
+            o = self.notlar.get(ident)
+            assert next(r for r in self.talepler if r['id'] == ident)['subject'] == self.ben
+            if (o['version'] if o else None) != d['version']:
+                return DEGISTI
+            self.notlar[ident] = dict(note=text(d['note'], 500), version=(d['version'] or 0) + 1)
+            return 200, {'version': self.notlar[ident]['version']}
         if 'version' in d and uc in ('settings', 'family', 'family-requests') or uc == 'leave-requests' and yontem == 'PUT':
             if d['version'] != self.rev:
                 return DEGISTI
@@ -144,6 +185,14 @@ class BenimApi(gf.Api):
         if sonuc[0] == 200:
             self.rev += 1
         return sonuc
+
+    def _documents(self, yontem, ident, d, st, bol):
+        assert (yontem, bol[-1], d) == ('PUT', 'ack', {})
+        k = next((x for x in self.kurallar if x['id'] == ident and x['onay']), None)
+        if not k:
+            return 404, {'error': 'Belge bulunamadı'}
+        k['onaylandi'] = AN
+        return 200, {'id': ident}
 
     def _settings(self, yontem, ident, d, st, bol):
         assert yontem == 'PATCH' and set(d) == {'version', 'settings'}
@@ -195,6 +244,23 @@ class BenimApi(gf.Api):
         self.talep(self.ben, kind, a, (b - a).days + 1, amir='pending', id=ident, requested=float(n), return_date=ret, deputy=next((p['subject'] for p in self.kisiler if kunye(p['subject']) == dep), None))
         return 200, {'id': ident, 'version': 1}
 
+    def _events(self, yontem, ident, d, st, bol):
+        E, own = OwnPage(st), self.sayfam['events']['own']
+        o = next((x for x in own if x['id'] == ident), None)
+        if (o['version'] if o else None) != d['version']:
+            return DEGISTI
+        if o:
+            own.remove(o)
+            self.takvim['events'] = [x for x in self.takvim['events'] if x.get('id') != ident]
+        if yontem == 'DELETE':
+            dogrula(E.delete_event, self.ben, ident, d)
+            return 200, {'removed': True}
+        ad, g, a, b, yer, kat, birim, hat, ac = event_values(d)
+        dogrula(E.put_event, self.ben, ident, d)
+        own.append(dict(id=ident, version=(d['version'] or 0) + 1, units=birim))
+        self.takvim['events'].append(dict(id=ident, title=ad, starts=g.isoformat(), ends=g.isoformat(), half_day=False, kind='event', source='Birim etkinliği', start_time=a and a.isoformat(), end_time=b and b.isoformat(), place=yer, category=kat, remind=hat, note=ac))
+        return 200, {'id': ident}
+
     def _document_requests(self, yontem, ident, d, st, bol):
         D = DocumentRequests(st)
         dogrula(D.create if yontem == 'PUT' else D.cancel, self.ben, ident, d)
@@ -209,6 +275,9 @@ class BenimApi(gf.Api):
             r.update(status='cancelled', version=2)
         return 200, {'id': ident}
 
+    def _konu(self, d):
+        return next(x['name'] for x in self.konular if x['id'] == d['topicId']) if d.get('topicId') else None
+
     def _support(self, yontem, ident, d, st, bol):
         S = support.Support(st)
         if yontem == 'PUT':
@@ -216,7 +285,7 @@ class BenimApi(gf.Api):
             dogrula(S.create, self.ben, ident, d)
             if any(x['id'] == ident for x in self.destek):
                 return 409, {'error': 'Kayıt zaten var'}
-            self.destek.insert(0, dict(id=ident, category=c, priority=p, title=t, description=a, status='open', version=1, created_at=AN, updated_at=AN, resolved_at=None, unit_id=None, unit=None))
+            self.destek.insert(0, dict(id=ident, category=c, priority=p, title=t, description=a, topic=self._konu(d), status='open', version=1, created_at=AN, updated_at=AN, resolved_at=None, unit_id=None, unit=None))
             return 200, {'id': ident, 'version': 1, 'status': 'open'}
         dogrula(S.change, self.ben, ident, d)
         x = next(x for x in self.destek if x['id'] == ident)
@@ -228,7 +297,7 @@ class BenimApi(gf.Api):
 
     def _feedback(self, yontem, ident, d, st, bol):
         dogrula(feedback.Feedback(st).create, self.ben, d)
-        self.geri.insert(0, dict(id=gf.kimlik('g', str(len(self.geri))), category=d['category'], title=d['title'], message=d['message'], status='new', action_note='', version=1, created_on=gun(0)))
+        self.geri.insert(0, dict(id=gf.kimlik('g', str(len(self.geri))), category=d['category'], title=d['title'], message=d['message'], topic=self._konu(d), status='new', action_note='', version=1, created_on=gun(0)))
         return 200, {'ok': True}
 
     def _life_news(self, yontem, ident, d, st, bol):
@@ -238,7 +307,7 @@ class BenimApi(gf.Api):
             n = next(x for x in self.sosyal['news'] if x['id'] == ident)
             if d['kind'] != social.reaction_for(n['category']):
                 raise gf.Invalid('Bu haber için mesaj türü geçersiz')
-            n['reacted'] = d['kind']
+            n['reacted'], n['mesaj'] = d['kind'], d.get('message')
         elif yontem == 'PUT':
             dogrula(S.create, self.ben, self.ben, ident, d, True)
             self.haberim.insert(0, dict(d, id=ident, status='pending', version=1, decision_note='', created_at=AN))

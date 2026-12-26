@@ -130,7 +130,7 @@ def degerler(kind, d):
         shape(d, ('name', 'on')); n = sec(d['name'], KURUM_AYARI, 'Ayar bulunamadı')
         return n, {'name': n, 'on': boolean(d['on'])}
     if kind == 'notice_template':
-        from .bildirim import DEGISKEN, METIN
+        from .bildirim_metni import DEGISKEN, METIN
         shape(d, ('event', 'title', 'reason')); o = sec(d['event'], METIN, 'Olay seçin'); m = _ad(d['title'], 5, 200); V = METIN[o][4]
         if any(x not in V for x in DEGISKEN.findall(m)) or '{' in DEGISKEN.sub('', m) or '}' in DEGISKEN.sub('', m): raise Invalid('Metinde yalnız şu değişkenler kullanılabilir: ' + ', '.join('{%s}' % x for x in V))
         return o, {'event': o, 'title': m, 'reason': _ad(d['reason'], 5, 200)}
@@ -159,7 +159,7 @@ def _calisan(c, subs):
 
 def denetle(c, actor, kind, data, active, old, siliniyor=False):
     if kind == 'notice_template' and not active:
-        from .bildirim import METIN
+        from .bildirim_metni import METIN
         if METIN[data['event']][5]: raise Conflict('Bu bildirim zorunludur; kapatılamaz')
     if kind in ('approval_flow', 'org_setting', 'quiet_hours') and not active: raise Conflict('Bu tanım pasife alınamaz')
     if kind == 'request_type' and not active and not siliniyor:

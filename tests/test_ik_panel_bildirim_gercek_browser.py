@@ -5,7 +5,7 @@ amir bekleyen, kendi talebi, 409, kesilen yanıt; panel sayıları; kök adresin
 etkisizliği; zararlı metin; 390 piksel. E-posta ve mobil bildirim gönderiliyormuş gibi gösterilmez.
 """
 import sys
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -13,7 +13,9 @@ import ik_gercek_fixture as gf  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 import mfa_policy  # noqa: E402
 from aidexa_people import ik_erisim  # noqa: E402
+from aidexa_people.attendance import overtime_values  # noqa: E402
 from aidexa_people.domain import today  # noqa: E402
+from aidexa_people.leave import request_values  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 
@@ -107,8 +109,8 @@ def izin(t):
     a = sunucu()
     p = t.ac(a, BILDIRIM, once=ESKI)
     m = p.inner_text('main')
-    assert '8 talep İK onayı bekliyor' in m and p.locator('.sh-count').inner_text() == '8' and 'Sahte Tarayıcı' not in p.inner_text('body')
-    for x in ('Emi · Çocuk · Doğum günü · 4 Şubat', 'Emi Kobayashi · Çocuk · Doğum günü · 05.02.2016', 'Kayıt silinsin', 'Gönderilmiyor', 'Henüz sunucuya kaydedilmiyor', 'Deneme süresi bitiyor', 'İzin tamamlanacak'):
+    assert '8 talep İK onayı bekliyor' in m and p.locator('.sh-count').inner_text() == '10' and 'Sahte Tarayıcı' not in p.inner_text('body')
+    for x in ('Emi · Çocuk · Doğum günü · 4 Şubat', 'Emi Kobayashi · Çocuk · Doğum günü · 05.02.2016', 'Kayıt silinsin', 'Gönderilmiyor', '2 okunmamış hatırlatma', 'Sessiz saatler', 'Deneme süresi bitiyor', 'İzin tamamlanacak'):
         assert x in m, x
     cek(p, '2-bildirimler')
     temiz(p)
@@ -157,6 +159,40 @@ def izin(t):
     assert p.evaluate('localStorage.length') == 6 and 'Kobayashi' not in p.evaluate('JSON.stringify(localStorage)')
 
 
+def tercih(t):
+    a = sunucu()
+    p = t.ac(a, BILDIRIM)
+    k = p.locator('section[aria-label="Hatırlatmalar"]')
+    assert k.locator('.rp').count() == 2 and k.get_by_role('button', name='Deneme süresi bitiyor: okundu say').count() == 1
+    k.get_by_role('button', name='Deneme süresi bitiyor: okundu say').click()
+    k.get_by_role('button', name='Deneme süresi bitiyor: okunmadı say').wait_for()
+    assert a.yazmalar[-1][1:] == ('/admin/hr/reminders/read', {'keys': ['probation:kisi-6:%s:30' % a.kisiler[6]['probation_end']], 'read': True}), a.yazmalar[-1]
+    assert '1 okunmamış hatırlatma' in p.inner_text('main') and p.locator('.sh-count').inner_text() == '9'
+    p.get_by_role('button', name='Tümünü okundu say').click()
+    p.wait_for_selector('main h1 + span:not(:has-text("okunmamış"))')
+    assert p.get_by_role('button', name='Tümünü okundu say').is_disabled() and p.locator('.sh-count').inner_text() == '8'
+    # Onay bildirimi kapatılamaz; hatırlatma kapatılınca listeden ve rozetten düşer, tercih kişiye yazılır.
+    s = p.locator('#tercihler')
+    assert s.get_by_role('switch', name='İzin talepleri: portal bildirimi').is_disabled()
+    s.get_by_role('switch', name='Deneme süresi bitişi: portal bildirimi').click()
+    s.get_by_label('Sözleşme bitişi: zamanlama').select_option('7-1')
+    s.get_by_role('switch', name='Sessiz saatler').click()
+    assert not a.tercih  # kaydedilene kadar yazılmaz
+    s.get_by_role('button', name='Tercihleri kaydet').click()
+    mesaj(p, 'Bildirim tercihleri kaydedildi')
+    y = a.yazmalar[-1]
+    assert y[:2] == ('PUT', '/admin/hr/reminders/preferences') and y[2]['version'] is None and y[2]['quiet'] is False and y[2]['portal']['probation'] is False and y[2]['lead']['contract'] == '7-1', y
+    assert k.locator('.rp').count() == 1
+    cek(p, '6-tercih')
+    a.tercih = (a.tercih[0], 9)
+    s.get_by_role('button', name='Varsayılana dön').click()
+    mesaj(p, 'başka bir oturumda değişti')
+    s.get_by_role('button', name='Varsayılana dön').click()
+    mesaj(p, 'Bildirim tercihleri kaydedildi')
+    assert a.tercih[0]['portal']['probation'] is True and k.locator('.rp').count() == 2
+    temiz(p)
+
+
 def aile(t):
     a = sunucu()
     p = t.ac(a, BILDIRIM)
@@ -203,7 +239,7 @@ def belge(t):
     a = sunucu()
     p = t.ac(a, PANEL)
     kutu = p.locator('#gelen-belge-talepleri')
-    assert '3 açık' in kutu.inner_text() and rozet(p) == '8'
+    assert '3 açık' in kutu.inner_text() and rozet(p) == '10'
     s = lambda ad: kutu.locator('article', has_text=ad).first  # noqa: E731
     assert 'Bordro pusulası · 10/2026' in s('Yui Nakamura').inner_text() and 'Örnek Bankası' in s('Sora Mori').inner_text()
     assert '<b>Vize</b> başvurusu' in s('Yui Nakamura').inner_text() and 'İdari İşler Müdürlüğü' in s('Yui Nakamura').inner_text()
@@ -236,7 +272,7 @@ def belge(t):
     s('Sora Mori').get_by_role('button', name='Teslim et').click()
     mesaj(p, 'Liste yenilendi', 'alert')
     assert a.yazmalar[-1][2] == {'version': 1, 'action': 'deliver', 'delivery': 'post', 'note': 'İmza bekliyor'}
-    assert a.belge_talep[1]['status'] == 'preparing' and rozet(p) == '6' and '1 açık' in kutu.inner_text()
+    assert a.belge_talep[1]['status'] == 'preparing' and rozet(p) == '8' and '1 açık' in kutu.inner_text()
     kutu.get_by_role('button', name='Son 30 günde sonuçlanan').click()
     kutu.locator('article', has_text='Ren Kobayashi').get_by_role('button', name='Ayrıntı').click()
     assert 'Elektronik (PDF)' in p.get_by_role('dialog').inner_text() and not p.get_by_role('dialog').get_by_role('button', name='Reddet').count()
@@ -250,16 +286,16 @@ def panel(t):
     a, b = sunucu(), today()
     p = t.ac(a, PANEL, once=ESKI)
     m = p.inner_text('main')
-    for x in ('Aiko', 'Aktif personel\n7', '1 kişi deneme süresinde', 'Bugün izinli\n1', 'Personelin yüzde 14,3', 'Onay bekleyen\n8', '2 izin · 3 aile · 3 belge (ayrıca 1 izin amir onayında)', 'Aylık brüt ücret\n—', 'Açık vekalet\n—',
-              'Kadın · 3 kişi · %50', 'Erkek · 3 kişi · %50', '1 kişinin cinsiyet bilgisi girilmemiş', '16 gün', 'Doğum günü', 'Haruto Sato', 'Deneme süresi bitişi', 'İzin başlangıcı', 'Avans, harcama ve fazla mesai onayları: Henüz sunucuya kaydedilmiyor'):
+    for x in ('Aiko', 'Aktif personel\n7', '1 kişi deneme süresinde', 'Bugün izinli\n1', 'Personelin yüzde 14,3', 'Onay bekleyen\n8', '2 izin · 3 aile · 3 belge (ayrıca 1 izin amir onayında)', 'Aylık brüt ücret\n—', 'Açık vekalet\n2', '1 tanesi bugün sürüyor', 'Sonuçlanmamış: 1 avans · 2 harcama', '3 fazla mesai',
+              'Kadın · 3 kişi · %50', 'Erkek · 3 kişi · %50', '1 kişinin cinsiyet bilgisi girilmemiş', '16 gün', 'Doğum günü', 'Haruto Sato', 'Deneme süresi bitişi', 'İzin başlangıcı'):
         assert x in m, x
     assert 'Mei Kimura' in p.locator('section[aria-label="Bugün izinde"]').inner_text() and 'Sahte Tarayıcı' not in p.inner_text('body')
-    assert p.get_by_role('button', name='Personel adına talep').is_disabled()
+    assert 'Henüz sunucuya kaydedilmiyor' not in m
     cek(p, '6-panel')
     # Karar panelden de verilir; sayılar ve rozet sunucu yanıtından sonra değişir.
     satir(p, 'Ren Kobayashi', 'Yıllık izin').get_by_role('button', name='Onayla').click()
     mesaj(p, 'talep onaylandı')
-    assert a.yazmalar[-1][2] == {'version': 1, 'action': 'approve', 'charged': '5'} and 'Onay bekleyen\n7' in p.inner_text('main') and rozet(p) == '7'
+    assert a.yazmalar[-1][2] == {'version': 1, 'action': 'approve', 'charged': '5'} and 'Onay bekleyen\n7' in p.inner_text('main') and rozet(p) == '9'
     temiz(p)
     p.get_by_role('tab', name='İK Analitiği').click()
     m = p.inner_text('main')
@@ -271,15 +307,70 @@ def panel(t):
         p.get_by_role('menuitem', name='Excel indir').click()
     assert d.value.suggested_filename == 'lokasyon-dagilimi-%s.xlsx' % b.isoformat()
     p.get_by_role('tab', name='Görev atama').click()
-    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == 'Gorevler.dc.html' and 'Henüz sunucuya kaydedilmiyor' in p.inner_text('main')
+    assert p.get_by_role('link', name='Görevler sayfasını aç').get_attribute('href') == 'Gorevler.dc.html' and 'Henüz sunucuya kaydedilmiyor' not in p.inner_text('main')
     temiz(p)
     # Rozet listeleri kendisi almayan bağlı ekranda da gerçek sayıyı gösterir; alınamazsa sayı yazmaz.
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')
     p.wait_for_selector('.sh-top .urz')
-    assert rozet(p) == '7'
+    assert rozet(p) == '9'
     a.zorla = {'/admin/family-requests': 503}
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')
     assert rozet(p) == ''
+
+
+def adina_talep(t):
+    """Personel adına talep: her tür kendi ucuna yazılır; gövde sunucunun gerçek doğrulayıcısından geçer."""
+    a, b = sunucu(), today()
+    asil = a.yaz
+
+    def yaz(yontem, yol, d):
+        if yontem == 'PUT' and yol.startswith('/admin/attendance/overtime/'):
+            overtime_values(d, datetime.now())
+            return 200, {'id': yol.split('/')[-1], 'version': 1}
+        if yol == '/admin/para/harcama':
+            assert set(d) == {'islem', 'subject', 'tutar', 'taksit', 'ack'}
+            return 200, {'id': 'x'}
+        if yontem == 'PUT' and yol.startswith('/admin/leave-requests/'):
+            request_values(d)
+            return 200, {'id': yol.split('/')[-1]}
+        if yol.startswith('/admin/leave-notes/'):
+            return 200, {'version': 1}
+        return asil(yontem, yol, d)
+    a.yaz = yaz
+    p = t.ac(a, PANEL)
+
+    def form(tur, **k):
+        p.get_by_role('button', name='Personel adına talep').click()
+        w = p.locator('[role=dialog][aria-label="Personel adına talep"]')
+        w.get_by_label('Personel', exact=True).select_option('kisi-2')
+        w.get_by_label('Talep türü').select_option(tur)
+        for ad, d in k.items():
+            w.get_by_label({'s': 'Başlangıç ya da tarih', 'e': 'Bitiş', 'tutar': 'Tutar', 'saat': 'Süre', 'ac': 'Açıklama'}[ad], exact=True).fill(d)
+        return w, w.get_by_role('button', name='Talebi ekle')
+    pzt = b + timedelta(days=(7 - b.weekday()) % 7 + 210)
+    w, k = form('ya', s=pzt.isoformat(), e=(pzt + timedelta(days=6)).isoformat(), ac='Kısa')
+    k.click()
+    w.get_by_text('en az 5 karakter').wait_for()
+    w.get_by_label('Açıklama', exact=True).fill('Telefonla bildirdi')
+    cek(p, '9-adina-talep')
+    k.click()
+    p.get_by_text('adına yıllık izin talebi eklendi.').wait_for()
+    (y, yol, g), (_, yol2, n) = a.yazmalar[-2:]
+    assert y == 'PUT' and yol.startswith('/admin/leave-requests/kisi-2/') and g['kind'] == 'annual' and float(g['days']) <= 5 and g['returnDate'] >= (pzt + timedelta(days=7)).isoformat(), g
+    assert yol2 == '/admin/leave-notes/' + yol.split('/')[-1] and n == {'version': None, 'note': 'Telefonla bildirdi'}
+    w, k = form('avans', tutar='3.500', ac='Taşınma gideri')
+    k.click()
+    p.get_by_text('adına avans talebi eklendi.').wait_for()
+    assert a.yazmalar[-1][2] == {'islem': 'avans-ekle', 'subject': 'kisi-2', 'tutar': 350000, 'taksit': 1, 'ack': 'Taşınma gideri'}
+    w, k = form('mesai', s=b.isoformat(), saat='9', ac='Yıl sonu sayımı')
+    k.click()
+    w.get_by_text('1 ile 8 saat').wait_for()
+    w.get_by_label('Süre').fill('2')
+    k.click()
+    p.get_by_text('adına fazla mesai talebi eklendi.').wait_for()
+    assert a.yazmalar[-1][2]['minutes'] == 120 and a.yazmalar[-1][2]['shift']['weekDays'] in range(1, 7)
+    w, k = form('harcama')
+    w.get_by_text('Harcama kategori ve fiş ister').wait_for()
 
 
 def dar(t):
@@ -310,6 +401,7 @@ def main():
         aile(t)
         belge(t)
         panel(t)
+        adina_talep(t)
         dar(t)
         b.close()
         assert not t.hata, t.hata

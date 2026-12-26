@@ -351,7 +351,7 @@ def ayarlar(t):
         assert 'Eklendi · İki onay yeterli' in p.inner_text('main')
         p.get_by_role('button', name='Tümünü okundu say').click()
         p.wait_for_selector('.tt:has-text("okundu sayıldı")')
-        assert a.okunan == 1 and p.get_by_role('button', name='Tümünü okundu say').is_disabled()
+        assert a.tanim_okunan == 1 and p.get_by_role('button', name='Tümünü okundu say').is_disabled()
         s2.get_by_role('button', name='Düzenle').click()
         d.get_by_label('Koşul: tutar farkı', exact=False).fill('0')
         d.get_by_label('Değişiklik gerekçesi', exact=False).fill('Hatalı eşik')

@@ -29,6 +29,11 @@ IZINLI = frozenset({
     # Hassas veri: rol yetmez, hassas.py ayrıca etkin görev yetkisi arar. Görüntüleme kaydını okuma ucu burada bilerek yoktur (yalnız portal-admin).
     ('GET', '/admin/hr/hassas/yeni'), ('GET', '/admin/hr/people/<sub>/hassas'), ('GET', '/admin/hr/people/<sub>/hassas/<alan>'), ('PUT', '/admin/hr/people/<sub>/hassas/<alan>'),
     ('PUT', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('GET', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('DELETE', '/admin/hr/people/<sub>/hassas/belge/<ident>'),
+    # Personel kayıtları (personel_ek.py): tanımlar ve kart kaydı, hareket talebi, son değişiklikler rolle; disiplin ve aday özgeçmişi ayrıca etkin görev yetkisi arar
+    ('GET', '/admin/hr/records/kart'), ('PUT', '/admin/hr/records/kart'), ('GET', '/admin/hr/changes'),
+    ('GET', '/admin/hr/people/<sub>/movement-requests'), ('PUT', '/admin/hr/people/<sub>/movement-requests/<ident>'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>'),
+    ('GET', '/admin/hr/people/<sub>/discipline'), ('GET', '/admin/hr/people/<sub>/discipline/<ident>'), ('PUT', '/admin/hr/people/<sub>/discipline/<ident>'), ('GET', '/admin/hr/people/<sub>/discipline/<ident>/file'),
+    ('DELETE', '/admin/people/<sub>/family/<ident>'), ('GET', '/admin/recruitment/candidates/<ident>/cv'), ('PUT', '/admin/recruitment/candidates/<ident>/cv'),
     # Performans ve Zimmet Paneli kayıtları (kendi kaydı hr_records.save içinde denetlenir)
     ('GET', '/admin/hr/records/performans'), ('PUT', '/admin/hr/records/performans'),
     ('GET', '/admin/hr/records/zimmet'), ('PUT', '/admin/hr/records/zimmet'),
@@ -47,6 +52,9 @@ IZINLI = frozenset({
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
     ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler
     ('GET', '/admin/leave/<sub>'), ('PUT', '/admin/leave/<sub>'),
+    ('PUT', '/admin/leave-requests/<sub>/<ident>'), ('PATCH', '/admin/leave-requests/<sub>/<ident>/deputy'),  # İK adına giriş, vekil
+    ('PUT', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-types/<code>'), ('DELETE', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-type-order'),
+    ('PUT', '/admin/leave-settings/<key>'),  # kıdem hakkı, devir, birim eşiği
     ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
     ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),
     ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),
@@ -55,6 +63,12 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/definitions'), ('GET', '/admin/hr/definitions/<kind>/log'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
     # Raporlar: tarih aralıklı veri, çalıştırma kaydı ve hatırlatmalar. Puantaj verisi ayrıca puantör yetkisi arar (ik_rapor.py).
     ('GET', '/admin/hr/reports'), ('GET', '/admin/hr/reports/data/<source>'), ('PUT', '/admin/hr/reports/runs/<ident>'),
+    # Benim Sayfam Yönetimi: duyuru, kart metinleri, konular; personelin görüşleri. Diğer içerik ve destek talepleri portal-admin'dedir.
+    ('GET', '/admin/hr/page'), ('PUT', '/admin/hr/page/texts/<group>'), ('PUT', '/admin/hr/page/topics/<ident>'), ('DELETE', '/admin/hr/page/topics/<ident>'), ('POST', '/admin/hr/page/reset'),
+    ('PUT', '/admin/hr/announcements/<ident>'), ('DELETE', '/admin/hr/announcements/<ident>'), ('GET', '/admin/feedback'), ('PATCH', '/admin/feedback/<ident>'),
+    # Bildirimler: kişinin kendi okundu işareti ve tercihi
+    ('PUT', '/admin/leave-notes/<ident>'),
+    ('GET', '/admin/hr/reminders'), ('POST', '/admin/hr/reminders/read'), ('PUT', '/admin/hr/reminders/preferences'),
     # İşe Alım, İşe Başlatma, Oryantasyon
     ('GET', '/admin/recruitment'),
     ('PUT', '/admin/recruitment/definitions/<ident>'), ('PATCH', '/admin/recruitment/definitions/<ident>'), ('DELETE', '/admin/recruitment/definitions/<ident>'),

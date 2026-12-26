@@ -5,7 +5,7 @@ Teşhis, ölçüm değeri ve rapor içeriği tutulmaz. Silme satırı kaldırmaz
 """
 import json
 from datetime import timedelta
-from .bildirim import metin
+from .bildirim_metni import metin
 from .db import uuid
 from .domain import Conflict, Invalid, Missing, day, shape, subject, text, today, version
 from .hassas import SAGLIK_YOK, Forbidden, Kapali

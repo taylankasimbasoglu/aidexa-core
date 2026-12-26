@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 SAYFA = '/insan-kaynaklari/benim-sayfam'
-KAPALI = 'Henüz sunucuya kaydedilmiyor'
+KAPALI, DOSYA = 'Henüz sunucuya kaydedilmiyor', 'şifreleme anahtarı onaylanınca açılır'
 SEKMELER = ('ozet', 'profil', 'belge', 'zimmet', 'egitim', 'isg', 'talimat', 'kurum', 'izin')
 GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 ZEHIR = ESKI + ("for (const k of ['benim-sayfam-v1','izin-talepleri-v1','belge-talepleri-v1','talepler-v1','aile-v1','destek-v1','karsilama-v8','duyurular-v1'])"
@@ -74,12 +74,13 @@ def okuma(t):
     for k in SEKMELER:
         sekme(p, k)
         hepsi += p.inner_text('main')
-        if k in ('belge', 'zimmet', 'isg', 'talimat', 'kurum'):
-            assert KAPALI in p.inner_text('main'), k
+        assert KAPALI not in p.inner_text('main'), k
+        if k == 'belge':
+            assert DOSYA in p.inner_text('main'), k
         cek(p, k)
     for x in tuple(ORNEK) + ('Sahte Kayıt', 'örnek', 'Örnek', 'rototip', 'Sakura', 'undefined', 'NaN', '[object', '{{'):
         assert x not in hepsi, x
-    for x in ('Yui Nakamura', 'Maaş yazısı · Kurgu Bankası', 'Ekim 2026', 'Etkili İletişim', 'İlk Yardım'):
+    for x in ('ZMT-1001', 'Baret', 'Yenileme yaklaşıyor', 'Kurumsal iletişim kuralı', 'Arşiv kullanım talimatı', 'Bilgi güvenliği politikası', 'Onayınız bekleniyor', 'Yüksekte çalışma', 'Göz muayenesi · Aç gelinmeli', 'Haruto Sato', 'Onay bekliyor', '2 gün', 'Yui Nakamura', 'Maaş yazısı · Kurgu Bankası', 'Ekim 2026', 'Etkili İletişim', 'İlk Yardım'):
         assert x in hepsi, x
     assert 'SGK hizmet dökümü' not in p.inner_text('main')  # başkasının talebi
     assert p.evaluate("['aidexa-prototip-benim-sayfam-v1'].every(k => localStorage.getItem(k) !== null)")  # eski kayıt okunmaz, yazılmaz
@@ -192,24 +193,24 @@ def iletisim(t):
         p.locator('.v8 [data-open="%s"]:visible' % k).last.click()
         return d.locator('form[data-form="%s"]' % ad)
     f = form('feedback', 'feedback')
-    f.locator('[name=category]').select_option('Memnuniyet')
+    f.locator('[name=category]').select_option(label='Memnuniyet')
     f.locator('[name=title]').fill('Yemekhane')
     f.locator('[name=body]').fill('Yeni düzen\nçok iyi')
     f.locator('button').last.click()
     p.wait_for_selector('text=Geri bildiriminiz İK’ya iletildi')
-    assert son(a) == ('POST', '/me/feedback', {'category': 'other', 'title': 'Memnuniyet · Yemekhane', 'message': 'Yeni düzen çok iyi', 'anonymous': False})
-    assert 'Memnuniyet · Yemekhane' in d.inner_text()
+    assert son(a) == ('POST', '/me/feedback', {'category': 'other', 'topicId': bf.gf.kimlik('konu', 'Memnuniyet'), 'title': 'Yemekhane', 'message': 'Yeni düzen çok iyi', 'anonymous': False})
+    assert 'Yemekhane' in d.inner_text() and 'Memnuniyet' in d.inner_text()
     p.locator('#close').click()
     f = form('support', 'support')
     f.locator('[name=title]').fill('<img src=x onerror=window.__xss=1>')
     f.locator('[name=body]').fill('Ekran açılmıyor')
     f.locator('button').last.click()
     p.wait_for_selector('text=Destek talebiniz gönderildi')
-    assert son(a)[2]['category'] == 'it' and '<img src=x' in d.inner_text() and not p.evaluate('window.__xss')
+    assert son(a)[2]['category'] == 'it' and son(a)[2]['topicId'] == bf.gf.kimlik('konu', 'Teknik destek') and '<img src=x' in d.inner_text() and not p.evaluate('window.__xss')
     p.locator('#close').click()
     p.locator('.v8 [data-open="myNews"]:visible').click()
     f = d.locator('form[data-form="lifeSubmit"]')
-    assert f.locator('[name=event]').is_disabled()
+    f.locator('[name=event]').fill('2026-06-20')
     f.locator('[name=title]').fill('Yüksek lisans bitti')
     f.locator('[name=body]').fill('Mezun oldum')
     f.locator('button').last.click()
@@ -218,16 +219,17 @@ def iletisim(t):
     f.locator('button').last.click()
     p.wait_for_selector('text=Haberiniz İK incelemesine alındı')
     y, yol, g = son(a)
-    assert yol.startswith('/me/life-news/') and g['category'] == 'graduation' and g['consent'] is True and g['audience'] == 'all', g
+    assert yol.startswith('/me/life-news/') and g['category'] == 'graduation' and g['consent'] is True and g['audience'] == 'all' and g['event'] == '2026-06-20', g
     d.locator('[data-news-revoke]').click()
     p.wait_for_selector('text=Paylaşım geri çekildi')
     assert son(a)[0] == 'PATCH' and son(a)[2] == {'version': 1, 'action': 'withdraw'}
     p.locator('#close').click()
     p.locator('[data-life-view]').first.click()
     d.locator('[data-life-reply]').click()
+    d.locator('form[data-form="lifeReply"] textarea').fill('Çabuk iyileşin')
     d.locator('form[data-form="lifeReply"] button').last.click()
     p.wait_for_selector('text=Mesajınız iletildi')
-    assert son(a)[1].endswith('/react') and son(a)[2] == {'kind': 'support'}
+    assert son(a)[1].endswith('/react') and son(a)[2] == {'kind': 'support', 'message': 'Çabuk iyileşin'}
     p.locator('#close').click()
     sekme(p, 'kurum')
     for ad, uc in (('Bahar Dönemi Toplantısı', '/me/calendar-read'), ('Yeni takdir kaydınız var', '/me/social-read')):
@@ -235,12 +237,40 @@ def iletisim(t):
         p.locator('[aria-label="%s okundu işaretle"]' % ad).wait_for(state='detached')
         assert son(a)[:2] == ('POST', uc)
     assert p.evaluate("document.querySelector('[data-card=\"announcements\"]').dataset.okn === undefined")
-    # etkinlik ekleme formu durur ama kaydetmez
+    # birim amirinin etkinliği: denetim, kayıt, düzenleme, silme
     n = len(a.yazmalar)
     p.locator('button:has-text("Etkinlik ekle"):visible').first.click()
-    assert KAPALI in p.locator('[role=dialog]:visible').last.inner_text()
+    w = pencere(p, 'Etkinlik')
+    kaydet = w.locator('button.bp').last
+    kaydet.click()
+    w.locator('text=Etkinlik adı en az 3 karakter olmalıdır.').wait_for()
+    assert len(a.yazmalar) == n and 'Lokasyon ekle' not in w.inner_text()
+    w.locator('input[type=text], input:not([type])').first.fill('Birim kahvaltısı')
+    w.locator('input[type=date]').fill(bf.gun(20))
+    w.locator('input[type=time]').nth(0).fill('09:00')
+    w.locator('input[type=time]').nth(1).fill('10:30')
+    w.locator('label:has-text("Yer") input').first.fill('Toplantı salonu')
+    w.locator('button:has-text("Sosyal")').click()
+    w.locator('button:has-text("Ekle")').first.click()
+    w.locator('text=1 gün önce').click()
     cek(p, 'etkinlik', False)
-    assert len(a.yazmalar) == n
+    kaydet.click()
+    w.wait_for(state='detached')
+    y, yol, g = son(a)
+    birim = bf.gf.kimlik('b', 'IKM')
+    assert y == 'PUT' and yol.startswith('/me/events/') and g == dict(version=None, title='Birim kahvaltısı', date=bf.gun(20), start='09:00', end='10:30', place='Toplantı salonu', category='sosyal', units=[birim], remind=['gun'], note=''), g
+    m = p.inner_text('main')
+    assert 'Birim kahvaltısı' in m and '09:00–10:30 · Toplantı salonu' in m and 'Hatırlatma: 1 gün önce' in m, m
+    p.locator('[aria-label="Etkinliği düzenle"]').click()
+    w = pencere(p, 'Etkinlik')
+    w.locator('label:has-text("Yer") input').first.fill('Bahçe')
+    w.locator('button.bp').last.click()
+    w.wait_for(state='detached')
+    assert son(a)[2]['version'] == 1 and son(a)[2]['place'] == 'Bahçe'
+    p.locator('[aria-label="Etkinliği sil"]').first.click()
+    p.locator('button:has-text("Etkinliği sil"):visible').last.click()
+    p.wait_for_selector('text=Etkinlik silindi.')
+    assert son(a)[0] == 'DELETE' and son(a)[2] == {'version': 2}
 
 
 def pazartesi(n):
@@ -261,21 +291,27 @@ def izin(t):
     w.locator('input[type=date]').nth(0).fill(b.isoformat())
     w.locator('input[type=date]').nth(1).fill(s.isoformat())
     w.locator('select').first.select_option(label='Aiko Tanaka · İnsan Kaynakları ve İdari İşler Müdürü')
-    assert w.locator('textarea').is_disabled()
+    w.locator('textarea').fill('Aile ziyareti')
     cek(p, 'izin-formu', False)
     gonder = w.locator('button.bp').last
     gonder.click()
     p.wait_for_selector('text=İzin talebiniz gönderildi')
-    y, yol, g = son(a)
+    assert son(a)[1].endswith('/note') and son(a)[2] == {'version': None, 'note': 'Aile ziyareti'}
+    y, yol, g = a.yazmalar[-2]
     assert y == 'PUT' and yol.startswith('/me/leave-requests/') and g == {'version': 7, 'kind': 'annual', 'start': b.isoformat(), 'end': s.isoformat(), 'days': 3,
                                                                           'returnDate': (b + timedelta(days=3)).isoformat(), 'deputy': bf.kunye('kisi-0')}, g
     sekme(p, 'izin')
     satir = p.locator('button[aria-label^="Yıllık izin, 3 gün"][aria-label*="Bekliyor"]')
     satir.click()
     k = p.locator('[role=dialog]:visible').last
-    for x in ('Ren Kobayashi', 'Aiko Tanaka', 'Bekleniyor', KAPALI):
+    for x in ('Ren Kobayashi', 'Aiko Tanaka', 'Bekleniyor', 'Aile ziyareti'):
         assert x in k.inner_text(), x
     cek(p, 'izin-karti', False)
+    k.locator('[aria-label="Açıklamayı düzenle"]').click()
+    k.locator('textarea').fill('Aile ziyareti, Bursa')
+    k.locator('[aria-label="Açıklamayı kaydet"]').click()
+    p.wait_for_selector('text=Açıklama kaydedildi.')
+    assert son(a)[2] == {'version': 1, 'note': 'Aile ziyareti, Bursa'}
     k.locator('button:has-text("geri çek")').first.click()
     p.locator('[role=alertdialog]:visible button, [role=dialog]:visible button').filter(has_text='geri çek').last.click()
     p.wait_for_selector('text=Talep geri çekildi.')
@@ -452,7 +488,76 @@ def dar_ekran(t):
     cek(p, 'dar-ozet')
 
 
-SIRA = (okuma, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
+def yonetim_ayari(t):
+    """Benim Sayfam Yönetimi'nde kaydedilen kart görünürlüğü, metin ve konu ekrana yansır."""
+    a = bf.BenimApi()
+    a.kartlar = dict(hidden=['family'], locked=['leave'])
+    a.ayar = {'leave': False}
+    a.metin['sayac'] = (dict(together='Nice birlikte yıllara.', tenure='Emeğinize teşekkürler.'), 1)
+    p = ac(t, a)
+    m = p.inner_text('main')
+    assert 'Nice birlikte yıllara.' in m and p.locator('[data-card="family"]').first.is_hidden() and p.locator('[data-card="leave"]').first.is_visible()
+    p.click('button:has-text("Kartlarımı seç")')
+    assert not p.locator('#drawer [data-pref="family"]').count() and p.locator('#drawer [data-pref="leave"]').is_disabled()
+    cek(p, 'yonetim-ayari', False)
+
+
+def zimmet_ve_iletisim(t):
+    """Zimmet iade ve arıza, KKD yenileme ve iletişim bilgisi talepleri destek kaydı olur; satırda durumu görünür."""
+    a = bf.BenimApi()
+    p = ac(t, a)
+
+    def gonder(dugme, kat, bas, deger=None):
+        dugme.click()
+        w = p.locator('[role=dialog]:visible').last
+        if deger:
+            w.locator('input').first.fill(deger)
+        w.locator('textarea').fill('Gerekli açıklama metni')
+        w.locator('button.bp').last.click()
+        w.wait_for(state='detached')
+        assert son(a)[2]['category'] == kat and son(a)[2]['title'].startswith(bas), son(a)
+    sekme(p, 'zimmet')
+    gonder(p.locator('div:has(> div:has-text("ZMT-1001")) button:has-text("rıza")').last, 'it', 'Zimmet arızası · Dizüstü bilgisayar · ZMT-1001')
+    p.wait_for_selector('text=Arıza bildirildi')
+    gonder(p.locator('[aria-label="Baret için yenileme talebi"]'), 'hr', 'KKD talebi · Baret')
+    p.locator('text=Talep gönderildi').first.wait_for()
+    cek(p, 'zimmet-talep', False)
+    sekme(p, 'profil')
+    gonder(p.locator('button[title="İletişim bilgilerinizi düzenleyin"]'), 'hr', 'İletişim bilgisi değişikliği · 0500 111 11 11', '0500 111 11 11')
+
+
+def talimat_onayi(t):
+    """Kural PDF'i sunucudan açılır; onay kutusu işaretlenmeden onay gitmez, onaydan sonra düğme kalkar ve saat görünür."""
+    a = bf.BenimApi()
+    p = ac(t, a)
+    sekme(p, 'talimat')
+    k = kart(p, 'Genel kurumsal kurallar')
+    d = k.locator('button:has-text("Okudum, anladım")')
+    assert d.is_disabled() and not a.yazmalar
+    with p.context.expect_page() as yeni:
+        k.locator('button[aria-label="Kurumsal iletişim kuralı PDF aç"]').click()
+    bekle(p, 'true')
+    for _ in range(40):
+        if a.acilan:
+            break
+        p.wait_for_timeout(50)
+    assert a.acilan == ['/me/documents/%s?islem=goruntule' % a.kurallar[0]['id']], a.acilan
+    yeni.value.close()
+    k.locator('input[type=checkbox], [role=checkbox]').first.click()
+    cek(p, 'talimat-onay', False)
+    d.click()
+    d.wait_for(state='detached')
+    assert son(a)[:2] == ('PUT', '/me/documents/%s/ack' % a.kurallar[0]['id']) and son(a)[2] == {}, son(a)
+    assert 'Onaylandı' in k.inner_text()
+    kb = kart(p, 'Kurum belgeleri')
+    assert 'Bilgi güvenliği politikası' in kb.inner_text() and 'Politikalar' in kb.inner_text()
+    a.belge_kapali = 'Belge dosyaları şifreleme anahtarı onaylanınca açılır'
+    with p.context.expect_page() as yeni:
+        kb.locator('button[aria-label="Bilgi güvenliği politikası PDF aç"]').click()
+    p.locator('text=Bilgi güvenliği politikası açılamadı').wait_for()
+
+
+SIRA = (okuma, talimat_onayi, yonetim_ayari, zimmet_ve_iletisim, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
 
 
 def main():

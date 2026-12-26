@@ -2,7 +2,7 @@
 import unittest
 from datetime import timedelta
 from uuid import uuid4
-from aidexa_people import bildirim, denetim, ik_ayar
+from aidexa_people import bildirim_metni, denetim, ik_ayar
 from aidexa_people.delegations import Delegations
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import Conflict, Forbidden, Invalid, today
@@ -19,14 +19,14 @@ class IkAyarPostgres(T.ParaTaban):
         super().setUp(); self.K = R.HrDefinitions(self.s); self.sil(); self.addCleanup(self.sil)
 
     def test_bildirim_metni_ve_kurali(self):
-        with self.s.tx() as c: self.assertEqual(bildirim.metin(c, 'leave_deputy', kisi='A B', tarih='1 Oca'), 'Vekâlet · A B izinde, vekili sizsiniz · 1 Oca')
+        with self.s.tx() as c: self.assertEqual(bildirim_metni.metin(c, 'leave_deputy', kisi='A B', tarih='1 Oca'), 'Vekâlet · A B izinde, vekili sizsiniz · 1 Oca')
         i = self.put('notice_template', dict(event='leave_deputy', title='{kisi} yerine vekilsiniz', reason='Metin kısaltıldı'))
-        with self.s.tx() as c: self.assertEqual(bildirim.metin(c, 'leave_deputy', kisi='{tarih}', tarih='X'), '{tarih} yerine vekilsiniz')  # değer içindeki süslü ayraç yeniden yorumlanmaz
+        with self.s.tx() as c: self.assertEqual(bildirim_metni.metin(c, 'leave_deputy', kisi='{tarih}', tarih='X'), '{tarih} yerine vekilsiniz')  # değer içindeki süslü ayraç yeniden yorumlanmaz
         with self.assertRaisesRegex(Conflict, 'zorunlu'): self.put('notice_template', dict(event='leave_deputy', title='{kisi} yerine vekilsiniz', reason='Kapatma denemesi'), i, 1, False)
         for t in ('{tc} yazılmaz', 'yarım {kisi', 'abc'):
             with self.assertRaises(Invalid): self.put('notice_template', dict(event='leave_deputy', title=t, reason='Hatalı metin'), i, 1)
         self.put('notice_template', dict(event='hr_report', title='Rapor: {rapor}', reason='Kapatıldı'), active=False)
-        with self.s.tx() as c: self.assertIsNone(bildirim.metin(c, 'hr_report', rapor='X'))
+        with self.s.tx() as c: self.assertIsNone(bildirim_metni.metin(c, 'hr_report', rapor='X'))
 
     def test_talep_turu_kapaninca_yeni_talep_acilmaz(self):
         D = DocumentRequests(self.s); v = lambda k: dict(kind=k, period=None, institution=None, reason='Deneme amaçlı belge talebi')

@@ -231,8 +231,23 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{verilenYok}}"><p style="margin: 4px 0; color: #39424e">Başkasına verdiğiniz görev yok.</p></sc-if></section></sc-if></div>
 <section class="card" style="padding: 16px 18px" aria-label="Hedeflerim">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px"><h2>Hedeflerim</h2><a class="b bs bsm a-btn" href="Performans.dc.html"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M3 20h18"/></svg>Performans</a></div>
-<div class="fm" style="margin: 0; font-size: 13.5px; line-height: 1.5"><b>{{kayitsizNot}}</b><p style="margin: 4px 0 0">Hedef ve ilerleme kayıtlarının sunucuda karşılığı yok. Bu bölüm, Performans ekranı gerçek kayda bağlanınca açılır.</p></div></section>
+<sc-if value="{{hd.bosMu}}"><p style="margin: 4px 0; color: #39424e">{{hd.bos}}</p></sc-if><sc-if value="{{hd.dolu}}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 13px; color: #39424e; margin-bottom: 14px"><span>Dönem: <b style="color: #0b0f14">{{hd.donem}}</b></span><span>Genel ilerleme: <b style="color: #0b0f14">%{{hd.genel}}</b></span><div class="hb" style="min-width: 120px" role="img" aria-label="Genel ilerleme yüzde {{hd.genel}}"><div style="{{hd.bar}}"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{hd.rows}}" as="h"><article class="gt" style="border-left-color: {{h.renk}}" aria-label="{{h.ad}}"><div style="flex: 1 1 300px; min-width: 0; line-height: 1.4">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px"><b style="font-size: 14.5px; font-weight: 600">{{h.ad}}</b><span class="ch">Ağırlık %{{h.ag}}</span><span class="ch in">{{h.tip}}</span></div>
+<div style="font-size: 13.5px; margin-top: 3px">{{h.acik}}</div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 8px"><div class="hb" role="img" aria-label="{{h.ad}} ilerleme yüzde {{h.il}}"><div style="{{h.bar}}"></div></div><b style="font-size: 13.5px; min-width: 40px; text-align: right">%{{h.il}}</b></div>
+<div style="font-size: 12.5px; color: #39424e; margin-top: 6px">Gerçekleşen: {{h.gercek}}</div>
+<sc-if value="{{h.hasU}}"><div style="font-size: 13px; margin-top: 6px; color: #0e6b2f">{{h.uTxt}}</div></sc-if></div>
+<button class="b bs bsm" type="button" onClick="{{h.upd}}" aria-label="{{h.ad}} ilerlemesini güncelle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.500 6.500l4 4"/></svg>İlerlemeyi güncelle</button></article></sc-for></div>
+<p style="margin: 12px 0 0; font-size: 12.5px; color: #39424e">Hedefleri İK ve amiriniz Performans ekranında tanımlar. Burada yalnız ilerlemenizi güncellersiniz.</p></sc-if></section>
 </div>
+<sc-if value="{{hm.open}}"><div class="ov" role="dialog" aria-modal="true" aria-label="Hedef ilerlemesini güncelle"><div class="md2" style="max-width: 500px">
+<h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">Hedef ilerlemesini güncelle</h2><p style="margin: 0 0 14px; font-size: 13.5px; color: #39424e">{{hm.ad}}</p>
+<label class="fl">İlerleme (%)<input class="f" type="number" min="0" max="100" value="{{hm.v}}" onInput="{{hm.setV}}"></label>
+<label class="fl" style="margin-top: 12px">İlerleme notu (zorunlu)<textarea class="f" rows="3" maxlength="300" value="{{hm.not}}" onInput="{{hm.setNot}}" placeholder="Ne yaptığınızı kısaca yazın"></textarea></label>
+<sc-if value="{{hm.err}}"><p role="alert" style="margin: 10px 0 0; font-size: 13px; color: #b10e1c">{{hm.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px"><button class="b bs" type="button" onClick="{{hm.close}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{hm.save}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Kaydet</button></div></div></div></sc-if>
 <sc-if value="{{tm.open}}"><div class="ov" role="dialog" aria-modal="true" aria-label="Görevi tamamla"><div class="md2" style="max-width: 500px">
 <h2 style="margin: 0 0 4px; font-size: 18px; font-weight: 600">Görevi tamamla</h2><p style="margin: 0 0 14px; font-size: 13.5px; color: #39424e">{{tm.baslik}}</p>
 <label class="fl">Not (isteğe bağlı)<textarea class="f" rows="3" maxlength="500" value="{{tm.not}}" onInput="{{tm.setNot}}" placeholder="Yaptığınız işi kısaca yazın"></textarea></label>
@@ -271,7 +286,7 @@ const YENI = { to: '', title: '', description: '', due: '', priority: 'normal' }
 const hal = (t) => (t.status !== 'done' && t.daysLeft !== null && t.daysLeft < 0 ? 'gecikti' : t.status);
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { evre: 'yuk', hata: '', ben: null, mine: [], given: [], kisiler: [], fd: 'acik', fk: 'all', tm: null, ye: null, ck: null, mesgul: false, uyari: '', toast: '' }; }
+  constructor(props) { super(props); this.state = { evre: 'yuk', hata: '', ben: null, mine: [], given: [], kisiler: [], fd: 'acik', fk: 'all', tm: null, ye: null, ck: null, hm: null, hedef: null, hHata: '', mesgul: false, uyari: '', toast: '' }; }
   componentDidMount() { this._gor = () => { if (!document.hidden && this.state.evre === 'var' && !this.state.mesgul) this.listeAl().catch((e) => this.dustu(e)); }; document.addEventListener('visibilitychange', this._gor); this.basla(); }
   componentWillUnmount() { document.removeEventListener('visibilitychange', this._gor); clearTimeout(this._t); }
   toast(m) { this.setState({ toast: m }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
@@ -281,14 +296,26 @@ class Component extends DCLogic {
       const me = await G.oku('/me'); if (!me.profile) { this.setState({ evre: 'kayitsiz' }); return; }
       const ad = (me.profile.first + ' ' + me.profile.last).trim(); this.setState({ ben: { ad, alt: me.profile.title || '', ini: G.harf(ad) } });
       const p = await G.oku('/me/task-people'); this.setState({ kisiler: Array.isArray(p.items) ? p.items : [] });
-      await this.listeAl(); this.setState({ evre: 'var' });
+      await this.listeAl(); await this.hedefAl(); this.setState({ evre: 'var' });
     } catch (e) { this.dustu(e, true); }
   }
   async listeAl() { const no = (this._no = (this._no || 0) + 1), j = await G.oku('/me/tasks'); if (no === this._no) this.setState({ mine: Array.isArray(j.mine) ? j.mine : [], given: Array.isArray(j.given) ? j.given : [] }); return j; }
+  /* Hedefler Performans ekranındaki kayıttır; ilerleme kişinin kendi bildirimidir (/me/goals). Alınamazsa görevler durur. */
+  async hedefAl() { try { const j = await G.oku('/me/goals'); this.setState({ hedef: j, hHata: '' }); return j; } catch (e) { if (e.durum === 401 || e.durum === 403) throw e; this.setState({ hHata: e.message }); return null; } }
+  async hedefYaz() {
+    const q = this.state.hm, v = String(q.v).trim(), n = temiz(q.not), E = (err) => this.setState({ hm: { ...this.state.hm, err } }); if (this.state.mesgul) return;
+    if (!/^\d{1,3}$/.test(v) || Number(v) > 100) return E('İlerleme 0 ile 100 arasında tam sayı olmalı.'); if (n.length < 10) return E('En az 10 karakterlik not yazın.');
+    this.setState({ mesgul: true }); let h = null; try { await G.gonder('PUT', '/me/goals/' + encodeURIComponent(q.id), { version: q.version, progress: Number(v), note: n }); } catch (e) { h = e; }
+    let j = null; try { if (h && (h.durum === 401 || h.durum === 403)) throw h; j = await this.hedefAl(); } catch (e) { this.setState({ mesgul: false }); this.dustu(e); return; }
+    const y = j && j.items.find((x) => x.id === q.id); this.setState({ mesgul: false });
+    if (h && h.durum === 0 && y && y.version !== q.version && y.note === n && y.progress === Number(v)) h = null; /* yanıt kayboldu ama kayıt yazıldı */
+    if (h) { if (y) this.setState({ hm: { ...this.state.hm, version: y.version, err: h.message } }); else E(h.message); return; }
+    this.setState({ hm: null }); this.toast('Hedef ilerlemesi %' + Number(v) + ' olarak kaydedildi.');
+  }
   /* Oturum veya yetki düşerse ekrandaki görevler silinir; geçici hatada liste durur, uyarı çıkar. */
   dustu(e, ilk) {
     if (e.durum === 404) { this.setState({ evre: 'kayitsiz', mine: [], given: [] }); return; }
-    if (e.durum === 401 || e.durum === 403) { this.setState({ evre: e.durum === 401 ? 'oturum' : 'yetki', hata: e.durum === 401 ? '' : e.message, mine: [], given: [], tm: null, ye: null, ck: null }); return; }
+    if (e.durum === 401 || e.durum === 403) { this.setState({ evre: e.durum === 401 ? 'oturum' : 'yetki', hata: e.durum === 401 ? '' : e.message, mine: [], given: [], hedef: null, hm: null, tm: null, ye: null, ck: null }); return; }
     this.setState(ilk ? { evre: 'hata', hata: e.message } : { uyari: 'Liste yenilenemedi, ekrandaki bilgi eski olabilir: ' + e.message });
   }
   async gonder(yontem, id, govde, oldu, hata) {
@@ -320,8 +347,12 @@ class Component extends DCLogic {
     const s = this.state, v = s.evre === 'var', H = s.mine.map((t) => ({ t, k: hal(t) })), inD = (x, k) => (k === 'all' ? true : k === 'acik' ? x.k !== 'done' : x.k === k), inK = (x, k) => k === 'all' || (k === 'own') === x.t.own;
     const S = (a, L, say) => L.map((q) => ({ l: q[1], n: say(q[0]), on: s[a] === q[0], cls: 'lt' + (s[a] === q[0] ? ' on' : ''), pick: () => this.setState({ [a]: q[0] }) })), tarS = (a, b) => ((a.t.due || '9999') < (b.t.due || '9999') ? -1 : (a.t.due || '9999') > (b.t.due || '9999') ? 1 : 0);
     const rows = H.filter((x) => inD(x, s.fd) && inK(x, s.fk)).sort((a, b) => SIRA[a.k] - SIRA[b.k] || tarS(a, b)).map((x) => this.satir(x.t, false)), acik = H.filter((x) => x.k !== 'done').length, gec = H.filter((x) => x.k === 'gecikti').length;
+    const hrk = (n) => (n >= 80 ? '#0e6b2f' : n >= 60 ? '#1d63ed' : '#c7882a'), hbar = (n) => 'width: ' + n + '%; background: ' + hrk(n), hL = s.hedef ? s.hedef.items : [];
+    const hR = hL.map((h) => ({ ad: h.name, acik: h.detail, ag: h.weight, tip: h.type, gercek: h.actual || '—', il: h.progress, renk: hrk(h.progress), bar: hbar(h.progress), hasU: !!h.updatedAt, uTxt: h.updatedAt ? 'Güncellendi (' + tar(h.updatedAt) + '): ' + h.note : '', upd: () => this.setState({ hm: { id: h.id, version: h.version, ad: h.name, v: String(h.progress), not: '', err: '' }, uyari: '' }) }));
+    const hGen = Math.round(hL.reduce((a, h) => a + h.progress * h.weight, 0) / Math.max(1, hL.reduce((a, h) => a + h.weight, 0))), hq = s.hm, hs = (o) => { if (!this.state.mesgul) this.setState({ hm: { ...this.state.hm, err: '', ...o } }); };
     const tm = s.tm, ye = s.ye, ck = s.ck, Y = (a) => (e) => this.setState({ ye: { ...this.state.ye, [a]: e.target.value, err: '' } });
-    return { ben: s.ben || { ad: 'Oturumunuz', alt: 'Personel kaydı eşleşmemiş', ini: '–' }, kayitsizNot: G.KAYITSIZ, var: v, yuk: s.evre === 'yuk', kayitYok: s.evre === 'kayitsiz', oturum: s.evre === 'oturum', yetki: s.evre === 'yetki', hataVar: s.evre === 'hata', hata: s.hata, tekrar: () => this.basla(), uyari: s.uyari, toast: s.toast, mesgul: s.mesgul,
+    return { ben: s.ben || { ad: 'Oturumunuz', alt: 'Personel kaydı eşleşmemiş', ini: '–' }, hd: { rows: hR, dolu: hR.length > 0, bosMu: !hR.length, bos: s.hHata ? 'Hedefler alınamadı: ' + s.hHata : v ? 'Size veya biriminize tanımlı hedef yok.' : '', donem: (s.hedef && s.hedef.period) || '—', genel: hGen, bar: hbar(hGen) },
+      hm: !hq ? { open: false } : { open: true, ad: hq.ad, v: hq.v, not: hq.not, err: hq.err, setV: (e) => hs({ v: e.target.value }), setNot: (e) => hs({ not: e.target.value }), close: () => { if (!this.state.mesgul) this.setState({ hm: null }); }, save: () => this.hedefYaz() }, var: v, yuk: s.evre === 'yuk', kayitYok: s.evre === 'kayitsiz', oturum: s.evre === 'oturum', yetki: s.evre === 'yetki', hataVar: s.evre === 'hata', hata: s.hata, tekrar: () => this.basla(), uyari: s.uyari, toast: s.toast, mesgul: s.mesgul,
       acikTxt: acik + ' açık görev', gecVar: gec > 0, gecTxt: gec + ' gecikmiş', rows, noRows: v && !rows.length, bosTxt: s.mine.length ? 'Bu süzgeçte görev yok.' : 'Henüz göreviniz yok.',
       durumlar: S('fd', [['acik', 'Açık'], ['gecikti', 'Geciken'], ['done', 'Tamamlanan'], ['all', 'Tümü']], (k) => H.filter((x) => inD(x, k) && inK(x, s.fk)).length), kaynaklar: S('fk', [['all', 'Hepsi'], ['given', 'Bana verilen'], ['own', 'Kendi görevim']], (k) => H.filter((x) => inD(x, s.fd) && inK(x, k)).length),
       verilen: s.given.map((t) => ({ t, k: hal(t) })).sort((a, b) => SIRA[a.k] - SIRA[b.k] || tarS(a, b)).map((x) => this.satir(x.t, true)), verilenYok: v && !s.given.length,

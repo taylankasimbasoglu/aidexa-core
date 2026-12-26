@@ -5,7 +5,7 @@ lokasyonudur. Personel yalnız kendisine yönelen, yayında olan belgeyi görür
 Onay dosyaya (sürüme) verilir ve geri alınmaz. "Yeni sürümde yeniden" kapalıysa eski sürüme verilen onay sayılır.
 """
 from datetime import date, timedelta
-from .bildirim import metin
+from .bildirim_metni import metin
 from .db import uuid
 from .domain import Conflict, Invalid, Missing, shape, today
 from .hassas import Kapali

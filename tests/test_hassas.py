@@ -48,6 +48,7 @@ class Taklit:
         elif 'count(*) AS n FROM aidexa_people.hassas_belge' in q: self.sonuc = [{'n': len(t['belge'])}]
         elif 'aidexa_people.hassas_belge WHERE id' in q: self.sonuc = [r for r in t['belge'].values() if str(r['id']) == str(a[0]) and r['subject'] == a[1]]
         elif 'FROM aidexa_people.hassas_belge' in q: self.sonuc = [r for r in t['belge'].values() if r['subject'] == a[0]]
+        elif "kind='kbelge'" in q: pass  # tanım yok: sabit on belge türü
         else: raise AssertionError(q)
         return self
     def fetchone(self): return self.sonuc[0] if self.sonuc else None

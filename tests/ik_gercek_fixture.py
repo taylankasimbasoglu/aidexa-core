@@ -22,7 +22,8 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import bildirim, hr_records, isg_saglik, onboarding, tasks
+from aidexa_people.leave_admin import LeaveAdmin, carry_due, entitlement, type_code, type_values
+from aidexa_people import benim, bildirim, bildirim_metni, hassas, hr_records, isg_saglik, onboarding, tasks
 from aidexa_people.denetim import MODUL
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
@@ -41,6 +42,16 @@ IZIN_TURLERI = [('annual', 'Yıllık izin', True, True, None, 0, None, '4857 say
                 ('marriage', 'Evlilik izni', True, False, 3, 0, None, '4857 sayılı Kanun ek md. 2', 'Üç gün.'),
                 ('unpaid', 'Ücretsiz izin', False, False, None, 0, None, None, 'Kurum onayıyla.'),
                 ('sick', 'Rapor izni', True, False, None, 30, None, None, 'Rapor tarihleri girilir.')]
+IZIN_BOS = dict(paid=True, uses_balance=False, fixed_days=None, backdate_days=0, yearly_days=None, legal_ref=None, hint='', max_days=None, max_run=0, notice_days=0, document_name='', approval='manager_hr',
+                duration_kind='request', sgk=False, locked=False, active=True, version=1)
+
+
+def izin_turleri():
+    k = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
+    sure = {'annual': 'tenure', 'marriage': 'fixed', 'sick': 'report'}
+    return [dict(IZIN_BOS, **dict(zip(k, t)), duration_kind=sure.get(t[0], 'request'), locked=t[0] in sure) for t in IZIN_TURLERI]
+
+
 SEHIRLER = ['Ankara', 'Antalya', 'Erzurum', 'Gaziantep', 'İstanbul', 'İzmir', 'Kastamonu', 'Kocaeli']
 
 
@@ -82,12 +93,15 @@ class Api:
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.fotolar = {}  # subject -> fotoğraf sürümü
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
+        self.izin_turleri, self.izin_ayar = izin_turleri(), {}
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
         self.saglik, self.saglik_kapali, self.hatirlatilan = [], '', set()  # İSG sağlık gözetimi; günde bir giden hatırlatmalar
+        self.degisiklik = []
+        self.kart_tohum()
         self.zimmet_planlari = []  # işe başlatma planlarının zimmet adımı
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
         self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
@@ -96,8 +110,11 @@ class Api:
             self.kayit('isg', tur, json.loads(d), sort=i, ad=str(i))
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
-        self.okunan, self.denetim = 0, []  # tanım değişikliğinde okunan son kayıt; /admin/hr/audit satırları
+        self.tanim_okunan, self.denetim = 0, []  # tanım değişikliğinde okunan son kayıt; /admin/hr/audit satırları
         self.rapor_aday, self.raporlar, self.hatirlat, self.rapor_veri = [], [], {}, {}  # /admin/hr/reports: puantör adayları, çalıştırmalar, olay -> [{date,text}], kaynak -> satırlar
+        self.metin, self.duyurular, self.silinen, self.sayfa_gunluk = {}, [], [], []  # Benim Sayfam Yönetimi (iş 85)
+        self.konular = [dict(id=kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Öneri'), ('feedback', 'Sorun'), ('support', 'İdari işler'))]
+        self.okunan, self.tercih, self.hedefler = set(), None, []
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.tanim, self.gunluk, self.vekalet = [], [], []  # İK tanımları, günlükleri ve izin dışı vekaletler
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
@@ -191,8 +208,9 @@ class Api:
         a = bas if isinstance(bas, date) else today() + timedelta(days=bas)
         i, p = len(self.talepler), next(x for x in self.kisiler if x['subject'] == kisi)
         r = dict(id=kimlik('talep', str(i)), subject=kisi, starts=a, ends=a + timedelta(days=gun - 1), requested=gun, charged=charged, status=st, kind=kind,
-                 kind_name=next(t[1] for t in IZIN_TURLERI if t[0] == kind), return_date=a + timedelta(days=gun), deputy=None, manager=self.amir(p) if amir != 'none' else None,
+                 kind_name=next(t['name'] for t in self.izin_turleri if t['code'] == kind), return_date=a + timedelta(days=gun), deputy=None, manager=self.amir(p) if amir != 'none' else None,
                  manager_status=amir, manager_at=None if amir in ('none', 'pending') else '2026-12-01T09:00:00+03:00', manager_note=None, version=1,
+                 approval='manager_hr', entered_by=None, document_ref='', deputy_by=None, deputy_at=None,
                  created_at='2026-12-01T08:%02d:00+03:00' % i, updated_at='2026-12-01T10:%02d:00+03:00' % i)
         r.update(ek)
         self.talepler.append(r)
@@ -219,6 +237,8 @@ class Api:
         if not p:
             return 404, {'error': 'Personel kaydı bulunamadı'}
         ad = {x['subject']: x['first_name'] + ' ' + x['last_name'] for x in self.kisiler}
+        if yol == '/me/goals':
+            return {'items': [dict(h) for h in self.hedefler], 'period': '2026 yıl sonu'}
         if yol == '/me/task-people':
             return {'items': [dict(key=tasks.key(x['subject']), name=ad[x['subject']], unit=(self.b(x['birim']) or {'name': ''})['name']) for x in self.kisiler if x['active'] and x is not p]}
         out = lambda g, kim: dict({k: g[k] for k in ('id', 'title', 'description', 'due', 'priority', 'status', 'note', 'version')}, daysLeft=(g['due'] - today()).days if g['due'] else None,  # noqa: E731
@@ -301,6 +321,13 @@ class Api:
                     status='bitti' if a['ended_at'] or (a['ends'] and a['ends'] < t) else 'planli' if a['starts'] > t else 'etkin') for a in self.atamalar]
         return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
 
+    def kart_tohum(self):  # migration 067 ile gelen tanımlar
+        for i, (kod, ad, den, bel) in enumerate((('kadrolu', 'Kadrolu', False, False), ('deneme', 'Deneme süreli', True, False), ('sozlesmeli', 'Sözleşmeli', False, True))):
+            self.kayit('kart', 'kturu', dict(kod=kod, ad=ad, ack='', deneme=den, belirli=bel, aktif=True), sort=i, ad=kod)
+        for i, (kod, (ad, saglik)) in enumerate(hassas.BELGELER.items()):
+            self.kayit('kart', 'kbelge', dict(kod=kod, ad=ad, zorunlu=True, kosul='tum', saglik=saglik, aktif=True), sort=i, ad=kod)
+        self.kayit('kart', 'kdeneme', dict(varsayilan=2, azami=2, hatirlat='30, 7, 0', bitis='ik'), ad='kural')
+
     def oku(self, yol):
         if yol == '/admin/hr/hassas/yeni':  # yetkili oturum; yetkisiz hâl ik_personel_fixture ile denenir
             return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
@@ -308,6 +335,8 @@ class Api:
             return {'today': today(), 'removed': [], 'items': []}
         if yol == '/admin/hr/safety/health':
             return {'items': [] if self.saglik_kapali else self.saglik, 'kapali': self.saglik_kapali, 'yaz': True, 'sil': True}
+        if yol == '/admin/hr/changes':
+            return {'items': self.degisiklik, 'belgeler': {}}
         if yol == '/admin/hr/learning':
             return {'items': self.egitimler}
         if yol == '/admin/duties':
@@ -318,7 +347,7 @@ class Api:
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
             if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': [], 'onaylar': {}}  # dosyalı hâl ik_dokuman_fixture ile denenir
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
-        if yol in ('/context', '/me', '/me/tasks', '/me/task-people'):
+        if yol in ('/context', '/me', '/me/tasks', '/me/task-people', '/me/goals'):
             return self.me(yol)
         if yol == '/admin/family-requests':
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
@@ -334,7 +363,7 @@ class Api:
             aralik(a, b)
             return {'from': a, 'to': b, 'items': [r for r in self.rapor_veri.get(k, []) if a <= r.get('day', a) <= b]}
         if yol == '/admin/hr/definitions':
-            return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1], 'notices': bildirim.liste(), 'seen': self.okunan}
+            return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1], 'notices': bildirim_metni.liste(), 'seen': self.tanim_okunan}
         if yol.startswith('/admin/hr/definitions/') and yol.endswith('/log'):
             return {'items': [r for r in self.gunluk[::-1] if r['kind'] == yol.split('/')[4]]}
         if yol.split('?')[0] == '/admin/hr/audit':
@@ -347,14 +376,20 @@ class Api:
                 if x['duty_code'] in ver and not x['ended_at']:
                     elde.setdefault(x['subject'], []).append(x['duty_code'])
             return {'today': today(), 'duties': [{k: y[k] for k in ('code', 'name', 'scope', 'health', 'delegable')} for y in self.yetkiler if y['active']], 'held': elde, 'items': self.vekalet + izin}
+        if yol == '/admin/hr/page':
+            t = {g: dict(values={**v, **self.metin.get(g, ({}, None))[0]}, version=self.metin.get(g, ({}, None))[1]) for g, v in benim.TEXTS.items()}
+            return {'today': today(), 'texts': t, 'topics': self.konular, 'announcements': [d for d in self.duyurular if {'kind': 'announcement', 'id': d['id']} not in self.silinen], 'removed': self.silinen, 'log': self.sayfa_gunluk[::-1]}
+        if yol == '/admin/hr/reminders':
+            return self.hatirlatma()
         if yol == '/admin/hr/summary':
             t = today()
             return dict({'today': t, 'onLeave': [{k: r[k] for k in ('subject', 'starts', 'ends')} for r in self.talepler if r['status'] in ('approved', 'completed') and r['starts'] <= t <= r['ends']],
-                         'pending': [], 'averageAge': None, 'ageKnown': 0, 'birthdays': []}, **self.ozet)
+                         'delegations': {'n': 2, 'now': 1}, 'waiting': {'advance': 1, 'expense': 2, 'overtime': 3}, 'pending': [], 'averageAge': None, 'ageKnown': 0, 'birthdays': []}, **self.ozet)
         if yol == '/admin/leave-requests':
             ad = {p['subject']: p for p in self.kisiler}
             return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
-                                   manager_last=r['manager'] and ad[r['manager']]['last_name']) for r in sorted(self.talepler, key=lambda r: r['status'] != 'pending')]}
+                                   manager_last=r['manager'] and ad[r['manager']]['last_name'], entered_first=r['entered_by'] and ad[r['entered_by']]['first_name'],
+                                   entered_last=r['entered_by'] and ad[r['entered_by']]['last_name']) for r in sorted(self.talepler, key=lambda r: r['status'] != 'pending')]}
         if yol == '/admin/leave-overview':
             now, people = today(), []
             for p in self.kisiler:
@@ -362,8 +397,10 @@ class Api:
                     b, t = self.bakiye.get(p['subject'], {}), [r for r in self.talepler if r['subject'] == p['subject'] and r['kind'] == 'annual']
                     people.append(dict(subject=p['subject'], version=p['version'], **{k: b.get(k) for k in ('carry', 'earned', 'used', 'pending', 'as_of', 'reference')},
                                        reserved=sum(r['charged'] for r in t if r['status'] == 'approved'), requested=sum(r['requested'] for r in t if r['status'] == 'pending')))
-            k = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
-            return {'today': now, 'types': [dict(zip(k, t)) for t in IZIN_TURLERI], 'notice': '', 'people': people, 'total': len(self.talepler) if self.talep_toplam is None else self.talep_toplam,
+                    people[-1].update(entitled=entitlement(date.fromisoformat(str(p['start_date'])[:10]) if p.get('start_date') else None, None, (self.izin_ayar.get('tenure') or {'data': {'b1': 0, 'b2': 0, 'b3': 0}})['data'], now),
+                                      carry_due=carry_due((self.izin_ayar.get('carry') or {'data': None})['data'], dict(b, as_of=b.get('as_of')), None, now))
+            return {'today': now, 'types': [t for t in self.izin_turleri if t['active']], 'settings': self.izin_ayar,
+                    'allTypes': [dict(t, used=sum(r['kind'] == t['code'] for r in self.talepler)) for t in self.izin_turleri], 'notice': '', 'people': people, 'total': len(self.talepler) if self.talep_toplam is None else self.talep_toplam,
                     'holidays': [{x: h[x] for x in ('title', 'starts', 'ends', 'half_day')} for y in (now.year - 1, now.year, now.year + 1) for h in fixed(y)]}
         tur = {t['code']: t for t in self.turler}
         if yol == '/admin/context':
@@ -418,9 +455,72 @@ class Api:
             b = self.b(b['parent']) if b['parent'] else None
         return None
 
+    def izin_yonet(self, yontem, bol, d):
+        """İzin tanımları, İK adına giriş ve vekil; gövde leave_admin.py'nin gerçek doğrulayıcısından geçer."""
+        m, k, eski = LeaveAdmin(DogrulayanStore()), bol[3] if len(bol) > 3 else None, (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'})
+        if bol[2] == 'leave-settings':
+            dogrula(m.put_setting, 'yonetici', k, d)
+            o = self.izin_ayar.get(k)
+            if (o['version'] if o else None) != d['version']:
+                return eski
+            if d['data'] is None:
+                del self.izin_ayar[k]
+            else:
+                self.izin_ayar[k] = {'data': d['data'], 'version': (o['version'] if o else 0) + 1}
+            return 200, {'key': k}
+        if bol[2] == 'leave-type-order':
+            dogrula(m.order, 'yonetici', d)
+            if d['previous'] != [t['code'] for t in self.izin_turleri]:
+                return eski
+            self.izin_turleri.sort(key=lambda t: d['codes'].index(t['code']))
+            return 200, {'codes': d['codes']}
+        if bol[2] == 'leave-types':
+            o = next((t for t in self.izin_turleri if t['code'] == k), None)
+            if yontem == 'PUT':
+                if d['version'] is None:
+                    v = type_values(d)
+                    self.izin_turleri.append(dict(IZIN_BOS, **v, code=type_code(k)))
+                    return 200, {'code': type_code(k), 'version': 1}
+                if o['version'] != d['version']:
+                    return eski
+                o.update(type_values(d, o), version=o['version'] + 1)
+                return 200, {'code': k, 'version': o['version']}
+            dogrula(m.set_active if yontem == 'PATCH' else m.delete_type, 'yonetici', k, d)
+            if o['version'] != d['version']:
+                return eski
+            assert not o['locked']
+            if yontem == 'PATCH':
+                o.update(active=d['active'], version=o['version'] + 1)
+            else:
+                assert not any(r['kind'] == k for r in self.talepler)
+                self.izin_turleri.remove(o)
+            return 200, {'code': k}
+        sub, ident, p = bol[3], bol[4], next(x for x in self.kisiler if x['subject'] == bol[3])
+        if yontem == 'PUT':
+            dogrula(m.enter, 'yonetici', sub, ident, d)
+            if p['version'] != d['version']:
+                return eski
+            r = self.talep(sub, d['kind'], date.fromisoformat(d['start']), (date.fromisoformat(d['end']) - date.fromisoformat(d['start'])).days + 1, entered_by='kisi-0', document_ref=d['document'], id=ident,
+                           return_date=date.fromisoformat(d['returnDate']))
+            r['requested'] = float(d['days'])
+            return 200, {'id': ident, 'status': 'pending', 'version': 1}
+        dogrula(m.deputy, 'yonetici', sub, ident, d)
+        o = next(r for r in self.talepler if r['id'] == ident)
+        if o['version'] != d['version']:
+            return eski
+        o.update(deputy=d['deputy'], deputy_by='kisi-0', version=o['version'] + 1)
+        return 200, {'id': ident, 'version': o['version']}
+
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
         ident = bol[3] if len(bol) > 3 else None
+        if yol.startswith('/me/goals/'):
+            h = next(x for x in self.hedefler if x['id'] == yol.split('/')[3])
+            dogrula(bildirim.Goals(DogrulayanStore()).update, self.ben, h['id'], d)
+            if d['version'] != h['version']:
+                return 409, {'error': 'Hedef ilerlemesi değişti. Güncel bilgiyi yeniden alın'}
+            h.update(progress=d['progress'], note=d['note'], version=(h['version'] or 0) + 1, updatedAt=today().isoformat())
+            return 200, {'version': h['version']}
         if bol[2:4] == ['hr', 'records']:
             return self.kayit_yaz(bol[4], d)
         if yol in ('/admin/hr/performance/remind', '/admin/hr/safety/program/notify') or yol.endswith('/remind'):  # günde bir kez
@@ -443,12 +543,27 @@ class Api:
             self.raporlar.append(dict(id=bol[5], template_id=d['templateId'], origin='elle', by='Aiko Tanaka', title='', created_at='2026-12-07T09:%02d:00+03:00' % len(self.raporlar), **{k: d[k] for k in ('name', 'source', 'format', 'params', 'rows')}))
             return 200, {'id': bol[5]}
         if bol[2:] == ['hr', 'definitions', 'seen']:
-            self.okunan = max(self.okunan, d['logId'])
-            return 200, {'seen': self.okunan}
+            self.tanim_okunan = max(self.tanim_okunan, d['logId'])
+            return 200, {'seen': self.tanim_okunan}
+        if bol[2:4] in (['hr', 'page'], ['hr', 'announcements']):
+            return self.sayfa_yaz(yontem, bol, d)
+        if bol[2:4] == ['hr', 'reminders']:
+            R = bildirim.Reminders(DogrulayanStore())
+            if bol[4] == 'read':
+                dogrula(R.mark, self.ben, d)
+                self.okunan = self.okunan | set(d['keys']) if d['read'] else self.okunan - set(d['keys'])
+                return 200, {'ok': True}
+            dogrula(R.put_preferences, self.ben, d)
+            if (self.tercih or (0, None))[1] != d['version']:
+                return 409, {'error': 'Tercihler başka bir oturumda değişti. Güncel bilgiyi yeniden alın'}
+            self.tercih = (bildirim.preference_values(d), (d['version'] or 0) + 1)
+            return 200, {'version': self.tercih[1]}
         if bol[2:4] == ['hr', 'definitions']:
             return self.tanim_yaz(yontem, bol[4], bol[5], d)
         if bol[2:4] == ['hr', 'delegations']:
             return self.vekalet_yaz(yontem, bol[4], d)
+        if bol[2] in ('leave-types', 'leave-type-order', 'leave-settings') or bol[2] == 'leave-requests' and (yontem == 'PUT' or bol[-1] == 'deputy'):
+            return self.izin_yonet(yontem, bol, d)
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
             o = next(r for r in self.talepler if r['id'] == bol[4] and r['subject'] == ident)
@@ -555,6 +670,61 @@ class Api:
         v = isg_saglik.muayene(d['data']) if d['tur'] == 'muayene' else isg_saglik.talep(d['data'], o and o['data'])
         self.saglik = [x for x in self.saglik if x is not o] + [{'id': ident, 'subject': d['subject'], 'tur': d['tur'], 'version': (d['version'] or 0) + 1, 'data': v}]
         return 200, {'id': ident, 'version': (d['version'] or 0) + 1, 'sent': int(d['tur'] == 'talep')}
+    def hatirlatma(self):
+        s, v = (self.tercih or (bildirim.DEFAULT, None))
+        l, ad = [], {p['subject']: p['first_name'] + ' ' + p['last_name'] for p in self.kisiler}
+        if s['portal']['completed']:
+            l += [dict(key='completed:' + r['id'], kind='completed', ref=r['id'], subject=r['subject'], name=ad[r['subject']], title=r['kind_name'], starts=r['starts'], date=r['ends'], left=(r['ends'] - today()).days)
+                  for r in self.talepler if r['status'] == 'approved' and r['ends'] < today()]
+        for tur, alan in (('probation', 'probation_end'), ('contract', 'contract_end')):
+            for p in self.kisiler:
+                g = p.get(alan) and (date.fromisoformat(str(p[alan])) - today()).days
+                k = bildirim.stage(s['lead'][tur], g) if g is not None and s['portal'][tur] else None
+                if k is not None:
+                    l.append(dict(key='%s:%s:%s:%d' % (tur, p['subject'], p[alan], k), kind=tur, ref=p['subject'], subject=p['subject'], name=ad[p['subject']], title='', date=p[alan], left=g))
+        for i in l:
+            i['read'] = i['key'] in self.okunan
+        return {'items': l, 'unread': sum(not i['read'] for i in l), 'quietNow': False, 'preferences': dict(s, version=v), 'defaults': bildirim.DEFAULT, 'linked': self.ben in ad}
+
+    def sayfa_yaz(self, yontem, bol, d):
+        """Benim Sayfam Yönetimi yazmaları; gövde sunucunun gerçek doğrulayıcısından geçer."""
+        P, ayni = benim.Page(DogrulayanStore()), (409, {'error': benim.CHANGED})
+        gunluk = lambda kind, act, old, new: self.sayfa_gunluk.append(dict(id=1000 + len(self.sayfa_gunluk), kind=kind, action=act, old=old, new=new, by='Aiko Tanaka', at='2026-12-06T10:%02d:00+03:00' % len(self.sayfa_gunluk)))  # noqa: E731
+        if bol[3] == 'announcements':
+            o = next((x for x in self.duyurular if x['id'] == bol[4]), None)
+            dogrula(P.put_announcement, 'a', bol[4], d) if yontem == 'PUT' else dogrula(P.remove, 'a', 'announcement', bol[4], d)
+            if (o['version'] if o else None) != d['version']:
+                return ayni
+            if yontem == 'DELETE':
+                self.silinen.append({'kind': 'announcement', 'id': bol[4]})
+                gunluk('announcement', 'delete', {'title': o['payload']['title'], 'active': o['active']}, None)
+                return 200, {'removed': True}
+            y = dict(id=bol[4], payload=benim.announcement_values(d['payload']), active=d['active'], version=(o['version'] if o else 0) + 1)
+            gunluk('announcement', 'update' if o else 'add', o and {'title': o['payload']['title'], 'active': o['active']}, {'title': y['payload']['title'], 'active': y['active']})
+            self.duyurular = [y] + [x for x in self.duyurular if x is not o]
+            return 200, {'id': bol[4]}
+        if bol[4] == 'reset':
+            dogrula(P.reset, 'a', d)
+            self.metin, self.tanim = {}, [r for r in self.tanim if r['kind'] != 'component']
+            return 200, {'reset': 1}
+        if bol[4] == 'texts':
+            dogrula(P.put_text, 'a', bol[5], d)
+            if self.metin.get(bol[5], (0, None))[1] != d['version']:
+                return ayni
+            self.metin[bol[5]] = (benim.text_values(bol[5], d['values']), (d['version'] or 0) + 1)
+            gunluk('page_text', 'update', None, dict(d['values'], active=True))
+            return 200, {'version': self.metin[bol[5]][1]}
+        o = next((x for x in self.konular if x['id'] == bol[5]), None)
+        dogrula(P.put_topic if yontem == 'PUT' else P.delete_topic, 'a', bol[5], d)
+        if (o['version'] if o else None) != d['version']:
+            return ayni
+        if yontem == 'DELETE':
+            self.konular.remove(o)
+        else:
+            _, ad, birim, aktif = benim.topic_values(d)
+            y = dict(id=bol[5], type=d['type'], name=ad, unitId=birim, active=aktif, version=(d['version'] or 0) + 1)
+            self.konular = [y if x is o else x for x in self.konular] + ([] if o else [y])
+        return 200, {'id': bol[5]}
 
     def tanim_ekle(self, kind, data, active=True):
         key, data = values(kind, data)
@@ -602,9 +772,9 @@ class Api:
             if any(r['principal'] == d['principal'] and r['status'] == 'active' and r['starts'] <= b and r['ends'] >= a for r in self.vekalet):
                 return 409, {'error': 'Bu kişinin seçilen tarihlerde başka vekili var'}
             elde = [x['duty_code'] for x in self.atamalar if x['subject'] == d['principal'] and not x['ended_at']]
-            if set(d['duties']) - set(elde):
+            if set(d.get('duties', ())) - set(elde):
                 return 400, {'error': 'Vekil edenin bugün geçerli ve devredilebilir olmayan bir yetkisi seçildi'}
-            self.vekalet.append(dict({k: v for k, v in d.items() if k != 'duties'}, duties=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler if y['code'] in d['duties']], id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
+            self.vekalet.append(dict({k: v for k, v in d.items() if k != 'duties'}, duties=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler if y['code'] in d.get('duties', ())], id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
             return 200, {'id': ident, 'version': 1}
         o = next(r for r in self.vekalet if r['id'] == ident)
         if o['version'] != d['version'] or o['status'] != 'active':
@@ -689,7 +859,7 @@ class Api:
             if not r.url.startswith(fx.BASE + KOK):
                 return sonraki(route)
             yol = yol[len(KOK):]
-            if r.method == 'GET' and '/photo?v=' in yol:
+            if r.method == 'GET' and ('/photo?v=' in yol or '/admin/city-image/' in yol):
                 return route.fulfill(status=200, content_type='image/png', body=(fx.ROOT / 'portal/insan_kaynaklari/gorsel/kisiler.png').read_bytes())
             z = self.zorla.get((r.method, yol)) or self.zorla.get(yol)
             if z == 'kes':

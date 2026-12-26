@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta
 from uuid import NAMESPACE_URL, uuid5
 from psycopg.types.json import Jsonb
 from . import ik_ayar
-from .bildirim import metin
+from .bildirim_metni import metin
 from .attendance import Attendance, extra, day_off
 from .db import uuid
 from .domain import TZ, Conflict, Forbidden, Invalid, day, shape, text, today

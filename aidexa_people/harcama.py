@@ -99,10 +99,10 @@ class Harcama:
 
     # ---- avans talebi
     def _avans_ekle(self, d, b):
-        govde(b, 'subject', 'tutar', 'taksit'); sub = d.calisan(b['subject']); d.ister(sub, kendi=True); t = tutar(b['tutar'], 'Avans tutarını girin.'); n = tam(b['taksit'], 1, 12, 'Taksit sayısı 1 ile 12 arasında tam sayı olmalı.')
+        b = dict(b); ack = metin(b.pop('ack', ''), 0, '', 200); govde(b, 'subject', 'tutar', 'taksit'); sub = d.calisan(b['subject']); d.ister(sub, kendi=True); t = tutar(b['tutar'], 'Avans tutarını girin.'); n = tam(b['taksit'], 1, 12, 'Taksit sayısı 1 ile 12 arasında tam sayı olmalı.')
         if t < n * 100: raise Invalid('Tutar bu taksit sayısına bölünemez.')
         if any(r['acik'] and r['veri']['durum'] in ('bekliyor', 'istisna') for r in d.kayitlar('avans', sub=sub)): raise Conflict(d.ad(sub) + ' için sonuçlanmamış bir avans talebi var; önce o sonuçlanmalı.')
-        i = d.ekle('avans', sub, {'tutar': t, 'tk': n, 'tarih': d.bugun.isoformat(), 'durum': 'bekliyor', 'not': '', 'od': None}); d.log('harcama', 'Avans talebi gönderildi', sub, 'ekle'); return {'id': i}
+        i = d.ekle('avans', sub, {**({'ack': ack} if ack else {}), 'tutar': t, 'tk': n, 'tarih': d.bugun.isoformat(), 'durum': 'bekliyor', 'not': '', 'od': None}); d.log('harcama', 'Avans talebi gönderildi', sub, 'ekle'); return {'id': i}
 
     def _kural_disi(self, d, r, c):
         v = r['veri']

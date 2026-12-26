@@ -124,11 +124,15 @@ def bos_ve_ilk_kisi(t):
     assert p.locator('.row.plg').count() == 1 and '1 / 1 kişi' in p.inner_text('body')
     p.get_by_role('tab', name='Aile ve özel günler').click()
     p.wait_for_selector('text=Riku Sato · 30.04.2016')
-    for s, metin in (('Zimmet', KAPALI), ('Disiplin', KAPALI), ('Ücret', 'Ücret yetkisi yok'), ('Belgeler', 'Bu bölümü göremezsiniz.'), ('Sağlık ve İSG', 'Sağlık verisi izni yok')):
+    for s, metin in (('Zimmet', 'Kişiye bağlı zimmet yok.'), ('Disiplin', 'Disiplin kayıtlarını yalnız İK yetkisi olan roller görür'), ('Performans', 'Henüz değerlendirme yok'), ('Ücret', 'Ücret yetkisi yok'), ('Belgeler', 'Bu bölümü göremezsiniz.'), ('Sağlık ve İSG', 'Sağlık verisi izni yok')):
         p.get_by_role('tab', name=s, exact=True).click()
-        assert metin in p.inner_text('[role=tabpanel]'), s
+        p.wait_for_selector('[role=tabpanel] >> text=' + metin)
     cek(p, '06-secili-kisi')
-    assert p.get_by_role('button', name='Kıdem tazminatı hesapla').is_disabled()
+    # Kıdem hesabı brüt ücret ister; ücret yetkisi olmayan oturumda nedeni yazar, tutar göstermez.
+    p.get_by_role('button', name='Kıdem tazminatı hesapla').click()
+    p.wait_for_selector('[role=dialog][aria-label="Kıdem tazminatı hesapla"] [role=alert]')
+    assert '₺' not in p.inner_text('[role=dialog][aria-label="Kıdem tazminatı hesapla"]').replace('₺ 0', '')
+    p.locator('[role=dialog][aria-label="Kıdem tazminatı hesapla"]').get_by_role('button', name='Kapat').click()
     assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
     depo_bos(p)
 
@@ -393,15 +397,14 @@ def kapali_alanlar(t):
             assert e.is_disabled() and e.input_value() == '' and 'görev yetkisi gerekli' in e.locator('xpath=ancestor::div[contains(@class,"fld")]').inner_text(), k
         if n in (4, 6, 9):
             assert 'adımı kilitli.' in g.inner_text() and 'görev yetkisi gerekli' in g.inner_text() and not g.locator('.nwbody .grid2 .inp, .nwbody li input').count(), n
+        assert KAPALI not in g.inner_text().replace('Lokasyon', ''), n
         if n == 10:
-            assert KAPALI in g.inner_text() and not g.locator('li input:not([disabled]), li select:not([disabled])').count()
-        else:
-            assert KAPALI not in g.inner_text().replace('Lokasyon', ''), n
+            assert '0 / 8 imzalandı' in g.inner_text() and g.locator('li select:not([disabled])').count() == 8 and not g.locator('li input:not([disabled])').count()
         if n in (1, 4, 10):
             cek(p, '12-kapali-%d' % n)
     p.get_by_role('button', name='Vazgeç').click()
     p.get_by_role('tab', name='Tanımlar').click()
-    assert KAPALI in p.inner_text('main')
+    assert KAPALI not in p.inner_text('main')
     p.get_by_role('tab', name='Kadro doluluğu').click()
     p.wait_for_selector('text=İnsan Kaynakları Müdürlüğü · İnsan Kaynakları Yöneticisi')
 
@@ -458,8 +461,9 @@ def liste_guvenlik_mobil(t):
         p.locator('.sk').nth(i).click()
         x = p.inner_text('.pkart')
         assert 'undefined' not in x and 'NaN' not in x and '[object' not in x, i
+        assert KAPALI not in x, i
         if i in (9, 10):
-            assert KAPALI in x
+            assert {9: 'İmza', 10: 'Kişiye bağlı zimmet yok.'}[i] in x, x[:600]
         if i in (3, 5, 8):
             assert 'görev yetkisi gerekli' in x and not p.locator('.pkart').get_by_role('button', name='Göster').count()
     p.locator('.sk').nth(1).click()

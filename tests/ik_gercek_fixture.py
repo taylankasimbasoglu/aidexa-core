@@ -22,7 +22,7 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import bildirim, hr_records, onboarding, tasks
+from aidexa_people import bildirim, hr_records, isg_saglik, onboarding, tasks
 from aidexa_people.denetim import MODUL
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
@@ -86,6 +86,7 @@ class Api:
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
+        self.saglik, self.saglik_kapali, self.hatirlatilan = [], '', set()  # İSG sağlık gözetimi; günde bir giden hatırlatmalar
         self.zimmet_planlari = []  # işe başlatma planlarının zimmet adımı
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
         self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
@@ -295,6 +296,8 @@ class Api:
             return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
         if yol == '/admin/onboarding':  # plan yok; dolu hâl ik_ise_fixture ile denenir
             return {'today': today(), 'removed': [], 'items': []}
+        if yol == '/admin/hr/safety/health':
+            return {'items': [] if self.saglik_kapali else self.saglik, 'kapali': self.saglik_kapali, 'yaz': True, 'sil': True}
         if yol == '/admin/hr/learning':
             return {'items': self.egitimler}
         if yol == '/admin/duties':
@@ -400,6 +403,11 @@ class Api:
         ident = bol[3] if len(bol) > 3 else None
         if bol[2:4] == ['hr', 'records']:
             return self.kayit_yaz(bol[4], d)
+        if yol in ('/admin/hr/performance/remind', '/admin/hr/safety/program/notify') or yol.endswith('/remind'):  # günde bir kez
+            ilk, self.hatirlatilan = (yol, str(d)) not in self.hatirlatilan, self.hatirlatilan | {(yol, str(d))}
+            return 200, {'sent': int(ilk), 'managers': 0, 'waiting': 1}
+        if bol[2:5] == ['hr', 'safety', 'health']:
+            return self.saglik_yaz(yontem, bol[5], d)
         if bol[2:4] == ['hr', 'people'] and bol[5] == 'learning':
             hr_records.shape(d, ('trainingId', 'completed', 'expires'))
             assert d['trainingId'] in {x['data']['kid'] for x in self.defter['isg'].values() if x['kind'] == 'egturu'} and d['expires'] > d['completed'] <= today().isoformat()
@@ -510,6 +518,18 @@ class Api:
             return surum(t)
         t.update(name=d.get('name', t['name']), group_id=d.get('groupId', t['group_id']), active=d.get('active', t['active']), version=t['version'] + 1)
         return 200, {'id': ident, 'version': t['version']}
+
+    def saglik_yaz(self, yontem, ident, d):
+        """Şifresiz bellek kaydı; alan kuralı isg_saglik.py'den (şifreleme, yetki ve kayıt PostgreSQL testinde)."""
+        o = next((x for x in self.saglik if x['id'] == ident), None)
+        if (o['version'] if o else None) != d['version']:
+            return 409, {'error': isg_saglik.DEGISTI}
+        if yontem == 'DELETE':
+            self.saglik = [x for x in self.saglik if x is not o]
+            return 200, {'silindi': True}
+        v = isg_saglik.muayene(d['data']) if d['tur'] == 'muayene' else isg_saglik.talep(d['data'], o and o['data'])
+        self.saglik = [x for x in self.saglik if x is not o] + [{'id': ident, 'subject': d['subject'], 'tur': d['tur'], 'version': (d['version'] or 0) + 1, 'data': v}]
+        return 200, {'id': ident, 'version': (d['version'] or 0) + 1, 'sent': int(d['tur'] == 'talep')}
 
     def tanim_ekle(self, kind, data, active=True):
         key, data = values(kind, data)

@@ -1,7 +1,7 @@
 """EXA-121 · İSG ve Uyum ile DF Eğitim Akademisi gerçek veriyle (sentetik yönetici API'si, gerçek CSP).
 
 Kayıt kuralları gerçek sunucu modülünden (hr_records: coz, uygula) çalışır. Boş, 401, 403, sunucu hatası; kayıt, ret, sayfa yenilenince
-kaydın durması; sağlık kaydı düğmelerinin kapalı olması; ortak eğitim ve birim kaydına yazma; zararlı metin; 390 piksel.
+kaydın durması; muayene kaydı ve rapor/test talebi; programın bildirilmesi; ortak eğitim ve birim kaydına yazma; zararlı metin; 390 piksel.
 """
 import sys
 from datetime import timedelta
@@ -94,12 +94,54 @@ def isg(t):
     p.reload()
     p.wait_for_selector('main h1, .sh-ttl')
     assert '.'.join(reversed(gun(900).split('-'))) in p.inner_text('main')
-    # Sağlık: kayıt ve talep düğmeleri kapalıdır.
+    # Sağlık: muayene kaydı ve rapor/test talebi kendi ucuna yazar; silme ve durum değişikliği sunucu yanıtından sonra görünür.
+    a.kayit('isg', 'testset', dict(ad='Gıda seti', testler=['Portör'], aktif=True))
+    p.reload()
+    p.wait_for_selector('main h1, .sh-ttl')
     bolum = p.locator('[aria-label="İSG bölümleri"] [role=tab]').all_inner_texts()
     sekme(p, next(b for b in bolum if 'ağlık' in b).strip())
+    p.get_by_role('button', name='Muayene kaydı ekle').click()
+    d = p.locator('form.fm')
+    d.locator('[type=submit]').click()
+    p.locator('form.fm:has-text("Personel seçin")').wait_for()
+    sec(d.get_by_label('Personel'), 'Yui Nakamura')
+    d.locator('[type=submit]').click()
+    p.wait_for_selector('.tt:has-text("Muayene kaydı eklendi: Yui Nakamura")')
+    y = a.yazmalar[-1]
+    assert y[1].startswith('/admin/hr/safety/health/') and (y[2]['version'], y[2]['subject'], y[2]['tur'], y[2]['data']['sonuc'], y[2]['data']['taken']) == (None, 'kisi-3', 'muayene', 'Uygun', gun(0))
+    p.get_by_role('button', name='Rapor / test iste').click()
+    d = p.get_by_label('Rapor ve test talebi formu')
+    sec(d.locator('select').first, 'Ren Kobayashi')
+    d.locator('[type=submit]').click()
+    p.wait_for_selector('.tt:has-text("Rapor/test istendi: Ren Kobayashi")')
+    assert a.yazmalar[-1][2]['data'] == {'tsid': a.saglik[-1]['data']['tsid'], 'son': gun(14), 'durum': 'Bekliyor', 'not': ''}
+    satir = p.locator('tr:has-text("Ren Kobayashi"):has-text("Gıda seti")')
+    for metin in ('hatırlatma bildirimi gitti', 'bugün zaten'):
+        satir.get_by_role('button', name='Hatırlat').click()
+        p.wait_for_selector('.tt:has-text("%s")' % metin)
+    p.reload()
+    p.wait_for_selector('main h1, .sh-ttl')
+    sekme(p, next(b for b in bolum if 'ağlık' in b).strip())
+    satir.get_by_role('button', name='Teslim').click()
+    p.get_by_role('alertdialog').locator('.b.bx, .b.bp').first.click()
+    p.wait_for_selector('.tt:has-text("teslim alındı")')
+    assert a.yazmalar[-1][2]['data']['durum'] == 'Teslim alındı' and a.yazmalar[-1][2]['version'] == 1
+    a.zorla = {('DELETE', '/admin/hr/safety/health/' + next(x['id'] for x in a.saglik if x['tur'] == 'muayene')): (403, 'Silme yetkiniz yok')}
+    for metin in ('Silme yetkiniz yok', 'Muayene kaydı silindi'):
+        p.locator('tr:has-text("Yui Nakamura")').get_by_role('button', name='Sil').click()
+        p.get_by_role('alertdialog').locator('.b.bx, .b.bp').first.click()
+        p.wait_for_selector('.tt:has-text("%s")' % metin)
+        a.zorla = {}
+    # Yetkisi ya da anahtarı olmayan oturum: kayıt görünmez, nedeni yazar, düğmeler kapalıdır.
+    a.saglik_kapali = 'Sağlık bilgisi için ayrıca sağlık yetkisi gerekli'
+    p.reload()
+    p.wait_for_selector('main h1, .sh-ttl')
+    sekme(p, next(b for b in bolum if 'ağlık' in b).strip())
+    assert 'Ren Kobayashi' not in p.locator('main').inner_text() and a.saglik_kapali in p.inner_text('main')
     for ad in ('Muayene kaydı ekle', 'Rapor / test iste'):
         d = p.get_by_role('button', name=ad)
-        assert d.is_disabled() and d.get_attribute('title') == 'Henüz sunucuya kaydedilmiyor'
+        assert d.is_disabled() and d.get_attribute('title') == a.saglik_kapali
+    a.saglik_kapali = ''
     temiz(p)
     cek(p, 'isg-2-saglik')
     # Olay: DÖF'süz iş kazası kaydedilmez; DÖF ile kaydedilir.

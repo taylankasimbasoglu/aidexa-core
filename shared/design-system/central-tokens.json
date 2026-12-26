@@ -226,7 +226,7 @@
         "#8fb4e3": "#8fb3f8"
       }
     },
-    "KAR-038": {
+    "KAR-039": {
       "title": "Sol menü daraltma düğmesi (köşeli kalp)",
       "note": "Kullanıcı kararı 26.12.2026. Düğme logodaki köşeli kalp biçimindedir, içindeki beyaz ok menünün gideceği yönü gösterir. Fare menüye gelince çıkar, ayrılınca kaybolur; menü daralmışken ve dokunmatik ekranda hep görünür. Kapsam: portal/insan_kaynaklari (menu.css, menu.js).",
       "tokens": {

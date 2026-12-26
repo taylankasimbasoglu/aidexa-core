@@ -75,7 +75,7 @@ class MenuDugmesi(unittest.TestCase):
         self.assertIn(f' d="{kalp}"', ds['html'])
         for ok in re.findall(r"'(m1[^']+)'", js): self.assertIn(ok, ds['js'])
         for ad in ('zemin', 'uzerinde', 'boyut', 'menu-dar'):
-            for t in (css, ds['css']): self.assertIn(KARAR['KAR-038']['tokens'][ad], t, ad)
+            for t in (css, ds['css']): self.assertIn(KARAR['KAR-039']['tokens'][ad], t, ad)
 
     def test_menu_renkleri_referansla_ayni(self):
         css = (ROOT / 'portal/insan_kaynaklari/menu.css').read_text(encoding='utf-8')

@@ -109,7 +109,7 @@
   kpis.append(U.kpi({ label: 'Örnek toplam', value: '128', hint: 'Sentetik veri' }));
   kpis.append(U.kpi({ label: 'Örnek bekleyen', value: '7', hint: 'Sentetik veri' }));
 
-  // 7) KAR-038: menü daraltma düğmesi (AIDEXA'ya özel).
+  // 7) KAR-039: menü daraltma düğmesi (AIDEXA'ya özel).
   var dar = document.getElementById('ornek-menu-dar');
   dar.addEventListener('click', function () {
     var kapali = dar.parentNode.classList.toggle('dar');

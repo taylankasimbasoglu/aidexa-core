@@ -1,4 +1,4 @@
-"""KAR-038 (kullanıcı kararı, 26.12.2026): sol menünün köşeli kalp daraltma düğmesi, portalın güvenlik kuralı altında. Sentetik veri."""
+"""KAR-039 (kullanıcı kararı, 26.12.2026): sol menünün köşeli kalp daraltma düğmesi, portalın güvenlik kuralı altında. Sentetik veri."""
 import sys
 from pathlib import Path
 

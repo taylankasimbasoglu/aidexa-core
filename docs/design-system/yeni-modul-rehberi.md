@@ -34,7 +34,7 @@ Yeni modülde dosyalar `aidexa_people/static/` altında modül adıyla açılır
 - Kenarlık ve yüzey: zemin `#F3F5F7`, kart `#FFFFFF`, kenarlık `#DFE5EC`. Ana metin `#243348`, ikincil metin `#44546A`.
 - Kart ve düğme köşe yarıçapı 8px (KAR-024 bileşen tablosu).
 
-- Menü daraltma düğmesi (KAR-038) AIDEXA'ya özel köşeli kalptir: `portal/insan_kaynaklari/menu.css` ve `menu.js`. Yeni alınan prototip aynı düğmeyi kullanır; başka daraltma düğmesi çizilmez. Çalışan örnek "Bileşen kataloğu" ekranındadır.
+- Menü daraltma düğmesi (KAR-039) AIDEXA'ya özel köşeli kalptir: `portal/insan_kaynaklari/menu.css` ve `menu.js`. Yeni alınan prototip aynı düğmeyi kullanır; başka daraltma düğmesi çizilmez. Çalışan örnek "Bileşen kataloğu" ekranındadır.
 
 ## 4. Simge
 

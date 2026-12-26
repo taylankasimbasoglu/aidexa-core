@@ -1,4 +1,4 @@
-/* KAR-036 / KAR-038 (kullanıcı kararı, 26.12.2026): sol menünün görünümü ve kalp biçimli daraltma düğmesi. Ekranların ortak menü stilinin üstüne biner. */
+/* KAR-036 / KAR-039 (kullanıcı kararı, 26.12.2026): sol menünün görünümü ve kalp biçimli daraltma düğmesi. Ekranların ortak menü stilinin üstüne biner. */
 html .sh-side{background:#f7f8f9;border-right:0;padding:13px 12px;transition:width .18s ease,flex-basis .18s ease}
 html .sh-mi{font-size:14.5px;color:#0b0f14;min-height:40px;gap:14px;border-radius:6px;padding:9px 10px}
 html .sh-mi svg{width:20px;height:20px;color:#39424e;stroke-width:1.8}

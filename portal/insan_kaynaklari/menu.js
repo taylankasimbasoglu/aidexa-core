@@ -1,4 +1,4 @@
-/* KAR-038: sol menünün kalp biçimli daraltma düğmesi. Tarayıcıda yalnız menünün açık/dar tercihi tutulur; kişisel veri yazılmaz. */
+/* KAR-039: sol menünün kalp biçimli daraltma düğmesi. Tarayıcıda yalnız menünün açık/dar tercihi tutulur; kişisel veri yazılmaz. */
 (function () {
   'use strict';
   var ANAHTAR = 'aidexa-ik-menu-dar', kok = document.documentElement, dugme;

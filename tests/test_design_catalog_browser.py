@@ -61,6 +61,23 @@ def main():
             assert acts.nth(i).locator('svg.ui-ico').count() == 1, i
 
         # 1b) EXA-120 bölünmüş düğme: iki parça, ana işlem menüyü açmaz; klavye ve fare davranışı, dar ekranda taşma yok.
+        # KAR-040: aç/kapat düğmesi: açıkken aşağı, kapalıyken sağa; çerçeve yalnız odaktaki düğmede; klavyeyle çalışır.
+        ak = p.locator('#ac-kapat-alani .ui-toggle')
+        assert ak.count() == 2
+        ilk = ak.first
+        alt = p.locator('#' + ilk.get_attribute('aria-controls'))
+        cerceve = lambda d: d.evaluate("e => { e.getAnimations().forEach(a => a.finish()); return getComputedStyle(e).boxShadow }")
+        aci = lambda d: d.evaluate("e => { e.getAnimations().forEach(a => a.finish()); const m = new DOMMatrix(getComputedStyle(e).transform); return Math.round(Math.atan2(m.b, m.a) * 180 / Math.PI) }")
+        assert ilk.get_attribute('aria-expanded') == 'true' and alt.is_visible() and aci(ilk) == 0 and cerceve(ilk) == 'none'
+        assert ilk.get_attribute('aria-label') == 'Örnek bölge A: alt listeyi kapat'
+        ilk.click()
+        assert ilk.get_attribute('aria-expanded') == 'false' and alt.is_hidden() and aci(ilk) == -90
+        assert 'rgb(21, 82, 208)' in cerceve(ilk) and cerceve(ak.last) == 'none'
+        assert ilk.get_attribute('aria-label') == 'Örnek bölge A: alt listeyi aç'
+        ilk.press('Enter')
+        assert ilk.get_attribute('aria-expanded') == 'true' and alt.is_visible()
+        p.evaluate('document.activeElement.blur()')
+
         sp = p.locator('#bolunmus-alani .ui-split')
         ana, ok, mn = sp.locator('.ui-split-main'), sp.locator('.ui-split-arrow'), sp.locator('[role=menu]')
         assert ana.inner_text().strip() == 'Talep' and ok.get_attribute('aria-label') == 'Diğer talep türleri'

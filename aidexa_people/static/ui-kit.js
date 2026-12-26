@@ -267,6 +267,16 @@ function button(kind,{label=null,onClick=null,onError=null,confirm=undefined,all
 }
 /* EXA-120: bölünmüş düğme. Sol parça ana işlemi yapar; sağdaki ok diğer seçenekleri açar (menü düğmesi deseni).
    items: [{label, icon, onClick, disabled}] ya da {group:'Başlık'}. Dönen kapta open() ve close() vardır. */
+// Aç/kapat düğmesi (KAR-040): iç içe listede alt satırları açar, kapatır. Açıkken ok aşağı, kapalıyken sağa bakar; düğme dönerek geçer.
+// target: açılıp kapanan öğe. onToggle(open): kalıcı seçim ya da sunucudan okuma gerekiyorsa çağıran ekranındır.
+function treeToggle({label,target,open=true,onToggle=null}={}){
+ if(!label||!target)throw new TypeError('treeToggle: label ve target gerekli');
+ const b=document.createElement('button');b.type='button';b.dataset.ui='toggle';b.className='ui-toggle';b.append(icon('chevronDown'));
+ if(!target.id)target.id='ui-toggle-'+(++seq);b.setAttribute('aria-controls',target.id);
+ const set=v=>{open=!!v;target.hidden=!open;b.setAttribute('aria-expanded',String(open));const t=label+(open?': alt listeyi kapat':': alt listeyi aç');b.setAttribute('aria-label',t);b.title=t};
+ b.addEventListener('click',()=>{set(!open);if(onToggle)onToggle(open)});
+ set(open);return b;
+}
 function splitButton({label,icon:ico='plus',onClick=null,items=[],menuLabel='Diğer seçenekler',onError=null,busyText=null,allowed=true,deniedMode='hide',deniedReason=TEXT.denied}={}){
  if(!label)throw new Error('Düğme metni gerekli');
  const w=document.createElement('div');w.className='ui-split';
@@ -543,6 +553,6 @@ function start(){
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,splitButton,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
+window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,splitButton,treeToggle,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

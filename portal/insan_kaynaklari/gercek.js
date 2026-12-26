@@ -14,6 +14,9 @@
     unvan: ['/admin/titles?all=1', function (j) { return Array.isArray(j.items) && Array.isArray(j.groups) ? j : null; }],
     kisi: ['/admin/hr/people', liste],
     sehir: ['/admin/cities', function (j) { return Array.isArray(j.cities) ? j.cities : null; }],
+    /* Organizasyon Tanımları ve Şeması: lokasyonlar, son değişiklikler, şemada gizlenenler, yapının değiştiği günler */
+    lokasyon: ['/admin/locations', liste], orggunluk: ['/admin/org/changes', liste],
+    gizli: ['/admin/org/hidden', function (j) { return Array.isArray(j.items) && j.version ? j : null; }], gecmis: ['/admin/org/history', function (j) { return Array.isArray(j.days) ? j : null; }],
     izintalep: ['/admin/leave-requests', liste],
     /* Yönetici ucu kullanmayan ekran (Görevler): yönetici doğrulaması istemez, kendi oturumunun bilgisi yeter. */
     oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
@@ -79,8 +82,18 @@
     })).then(function (l) {
       var y = {}; istenen.forEach(function (k, i) { y[k] = l[i]; });
       if (kisisel) y.baglam = y.oturum;
+      return y.gecmis && gecmisGun ? istek('GET', '/admin/org/history/' + gecmisGun).then(function (g) { return gecmiseCevir(y, g); }) : y;
+    }).then(function (y) {
       veri = y; alindi = new Date(); document.dispatchEvent(new Event('bky-yenilendi')); return y;
     });
+  }
+  /* Geçmiş tarihli yapı (?tarih=YYYY-AA-GG): birimler, kadro ve kişilerin yeri o günün kaydından gelir; kişi adı ve resmi bugünkü karttandır. */
+  var gecmisGun = istenen.indexOf('gecmis') >= 0 ? (/[?&]tarih=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec(location.search) || [])[1] || '' : '';
+  function gecmiseCevir(y, g) {
+    var o = {}; g.people.forEach(function (p) { o[p.subject] = p; });
+    y.birim = g.units;
+    y.kisi = y.kisi.filter(function (p) { return o[p.subject]; }).map(function (p) { var e = o[p.subject]; return Object.assign({}, p, { unit_id: e.unit_id, active: e.active, titles: e.titles, manager: e.manager, title: e.titles.map(function (t) { return t.name; }).join(', ') }); });
+    return y;
   }
   /* Sunucuya yazar, sonra güncel kayıtları yeniden alır. Dönen söz ancak sunucu yanıtından sonra çözülür.
      Sonuçta _eski=true ise kayıt yazılmış, ama liste yenilenememiştir. */
@@ -148,7 +161,7 @@
       return { id: p.subject, ad: adi(p), u: kod[p.unit_id] || '', t: (p.titles || []).map(function (t) { return t.id; }), tam: p.title || '', amir: p.manager || null };
     });
     var units = veri.birim.map(function (u) {
-      return { k: u.code, id: u.id, v: u.version, ad: u.name, tur: turKod[u.unit_type_id] || '', turAd: u.unit_type ? u.unit_type.name : '', ust: kod[u.parent_id] || '', lok: u.city_code || '',
+      return { k: u.code, id: u.id, v: u.version, ad: u.name, tur: turKod[u.unit_type_id] || '', turAd: u.unit_type ? u.unit_type.name : '', ust: kod[u.parent_id] || '', lok: u.city_code || '', yer: u.location_id || '',
         mt: u.manager_title_raw || '', mtv: u.manager_title || '', yon: u.manager_subject || '', fb: kod[u.functional_unit_id] || '', ord: u.sort_order || 0, aktif: u.active };
     });
     var kadro = [];
@@ -156,11 +169,12 @@
       var satir = {};
       function ekle(t, bas) {
         if (!t) return null;
-        if (!satir[t.id]) { satir[t.id] = { u: u.code, t: t.id, ad: t.ad, grup: t.grup || '', bas: !!bas, f: [] }; kadro.push(satir[t.id]); }
+        if (!satir[t.id]) { satir[t.id] = { u: u.code, t: t.id, ad: t.ad, grup: t.grup || '', bas: !!bas, f: [], n: null, v: null, uid: u.id }; kadro.push(satir[t.id]); }
         return satir[t.id];
       }
       if (u.manager_title) ekle(hedef(unvanAd[kucuk(u.manager_title)]) || { id: 'm:' + u.manager_title, ad: u.manager_title, grup: '' }, true);
-      (u.titles || []).forEach(function (t) { ekle(hedef(unvanId[t.id]) || { id: t.id, ad: t.name, grup: '' }); });
+      /* n: norm kadro sayısı (null = girilmemiş), v: kadro satırının sürümü (null = birime henüz bağlanmamış) */
+      (u.titles || []).forEach(function (t) { var r = ekle(hedef(unvanId[t.id]) || { id: t.id, ad: t.name, grup: '' }); if (r.t === t.id) { r.n = t.norm == null ? null : t.norm; r.v = t.version || null; } });
       kisi.forEach(function (p) {
         if (p.u !== u.code) return;
         if (!p.t.length) { ekle({ id: '-', ad: 'Unvan girilmemiş', grup: '' }).f.push(p); return; }
@@ -168,6 +182,8 @@
       });
     });
     return { units: units, titles: titles, kadro: kadro, kisi: kisi,
+      yerler: (veri.lokasyon || []).map(function (l) { return { id: l.id, v: l.version, ad: l.name, tur: l.kind, sehir: l.city_code || '', sehirAd: l.city || '', adres: l.address, bagli: l.parent_id || '', aktif: l.active }; }),
+      gunluk: (veri.orggunluk || []).map(function (a) { return { tab: a.tab, rec: a.target, name: a.name, op: a.op, who: a.by || 'Yönetici oturumu', sub: a.subject || '', when: zaman(a.at) }; }),
       types: (veri.tur || []).map(function (t) { return { k: t.code, id: t.id, v: t.version, ad: t.name, myon: t.default_manager_title, ord: t.sort_order, aktif: t.active }; }),
       groups: veri.unvan.groups.map(function (g) { return { id: g.id, ad: g.name, aktif: g.active }; }),
       locs: sirala((veri.sehir || []).map(function (c) { return { id: c.code, ad: c.name, aktif: c.active !== false }; }), function (c) { return c.ad; }) };
@@ -178,7 +194,7 @@
   var MAKAM = { gb: 'YK', sb: 'SBK', sm: '0006', gm: '0034', rdk: 'RDK' };
   var GM = 'Genel Merkez';
   function sema() {
-    var T = tanim(), U = {}, alt = {}, P = [], yer = {};
+    var T = tanim(), U = {}, alt = {}, P = [], yer = {}, bosNo = {};
     var dolu = {}; T.kisi.forEach(function (p) { dolu[p.u] = 1; });
     T.units.filter(function (u) { return u.aktif || dolu[u.k]; }).forEach(function (u) { U[u.k] = u; });
     Object.keys(U).forEach(function (k) { var a = U[U[k].ust] ? U[k].ust : ''; (alt[a] = alt[a] || []).push(U[k]); });
@@ -199,6 +215,9 @@
     var satirlar = {}; T.kadro.forEach(function (r) { (satirlar[r.u] = satirlar[r.u] || []).push(r); });
     function koy(u, o) {
       var p = Object.assign({ id: P.length, sub: '', name: 'Boş kadro', title: '', full: '', loc: GM, tag: u.ad, birim: u.ad, kod: u.k, u: no[u.k], d: 'mk', f: fonk[u.k] ? [fonk[u.k]] : [], head: false, kad: true, bos: true, av: -1, ini: '–' }, o);
+      /* Şemada gizleme anahtarı: kişi kimliği; boş kadroda birim, unvan ve kaçıncı boş kutu olduğu. */
+      var b = u.id + ':' + (p.unv && p.unv.indexOf('m:') ? p.unv : 'm'); if (p.bos) bosNo[b] = (bosNo[b] || 0) + 1;
+      p.anahtar = p.bos ? 'b:' + b + ':' + (bosNo[b] - 1) : 'k:' + p.sub;
       p.full = p.full || p.title; P.push(p); return p.id;
     }
     function pozisyon(k, ek) {
@@ -207,13 +226,15 @@
       if (y) bas = kisi(y, true);
       (satirlar[k] || []).forEach(function (r) {
         var f = r.f.filter(function (p) { return !gorulen[p.id]; });
+        var bosluk = r.n == null ? (r.f.length ? 0 : 1) : Math.max(0, r.n - r.f.length); // sayı girilmemişse boş unvan tek kutudur
+        function boslar() { while (bosluk-- > 0) l.push(koy(u, Object.assign({ title: r.ad, unv: r.t }, ek))); }
         if (r.bas) {
-          if (bas === null) { bas = f.length ? kisi(f.shift(), true) : koy(u, Object.assign({ title: r.ad, head: true }, ek)); }
-          f.forEach(function (p) { l.push(kisi(p, false)); });
+          if (bas === null) { if (f.length) bas = kisi(f.shift(), true); else { bas = koy(u, Object.assign({ title: r.ad, head: true, unv: r.t }, ek)); bosluk--; } }
+          else if (y && !r.f.some(function (p) { return p.id === y.id; })) bosluk--; // birim yöneticisi atanmış; makam kadrosu onundur
+          f.forEach(function (p) { l.push(kisi(p, false)); }); boslar();
           return;
         }
-        if (!r.f.length) l.push(koy(u, Object.assign({ title: r.ad }, ek)));
-        else f.forEach(function (p) { l.push(kisi(p, false)); });
+        f.forEach(function (p) { l.push(kisi(p, false)); }); boslar();
       });
       return { bas: bas, l: l, hepsi: (bas === null ? [] : [bas]).concat(l) };
     }
@@ -288,7 +309,7 @@
     function ekip(s) { return s ? T.kisi.filter(function (p) { return amir(p.id) === s; }).map(function (p) { return p.id; }) : []; }
     function tum(s) { var l = [], q = [s]; while (q.length) ekip(q.shift()).forEach(function (x) { if (l.indexOf(x) < 0 && x !== s) { l.push(x); q.push(x); } }); return l; }
     function mesleki(k, s) { var n = 0, u = U[k]; while (u && n++ < 50) { if (u.fb && U[u.fb]) { var y = kisiler[U[u.fb].yon]; return y && y.id !== s ? y.ad : ''; } u = U[u.ust]; } return ''; }
-    D.P = P;
+    D.P = P; D.EX = gizliler(P);
     D.ORG = { chain: zincir, altTum: tum, ekip: ekip, amirAd: function (s) { var a = amir(s); return a ? kisiler[a].ad : ''; }, mesleki: mesleki };
     D.birimsiz = T.kisi.filter(function (p) { return !U[p.u]; }).length;
     D.kisiSay = T.kisi.length;
@@ -557,6 +578,21 @@
       } };
   }
 
+  /* Şemada gizlenenler: iki şemanın ortak kurum listesi. Ekrandaki pozisyon numarası ile sunucudaki anahtar burada eşlenir. */
+  function gizliler(P) { var l = (veri.gizli || { items: [] }).items; return P.filter(function (p) { return l.indexOf(p.anahtar) >= 0; }).map(function (p) { return p.id; }); }
+  function gizliYaz(P, idler) { // idler boşsa liste tümüyle boşalır; değilse şemada karşılığı olmayan anahtarlar korunur
+    var var_ = {}; P.forEach(function (p) { var_[p.anahtar] = 1; });
+    var l = idler.length ? veri.gizli.items.filter(function (k) { return !var_[k]; }).concat(idler.map(function (i) { return P[i].anahtar; })) : [];
+    return yaz('PUT', '/admin/org/hidden', { items: l, version: veri.gizli.version });
+  }
+  /* "Yapı tarihi" seçimi: yapının değiştiği günler. Kayıt başlamadan önceki tarih listede yoktur. */
+  function yapiTarihi() {
+    var g = veri.gecmis, nk = function (s) { return s.split('-').reverse().join('.'); }, gun = g.days.slice();
+    if (gecmisGun && gun.indexOf(gecmisGun) < 0) gun.unshift(gecmisGun);
+    return { secili: gecmisGun, ad: gecmisGun ? nk(gecmisGun) : '', baslangic: g.since ? nk(g.since) : '', secenek: [{ v: '', l: ne_zaman().slice(0, 10) + ' (güncel)' }].concat(gun.map(function (d) { return { v: d, l: nk(d) }; })),
+      ac: function (d) { location.search = d ? '?tarih=' + d : ''; } };
+  }
+
   /* Portal Yönetimi'nin kaydı (oturum süreleri, denetim): sunucu yalnız portal yöneticisine açar; İK yöneticisi 403 alır. */
   function yonetim(yontem, islem, govde) { return istek(yontem, islem, govde, '/portal-admin-v128/api/'); }
 
@@ -567,7 +603,7 @@
 
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
-    neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, kisiSay: kisiSay, arama: arama,
+    neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,

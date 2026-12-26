@@ -16,6 +16,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **EXA-109 (kullanıcı kararı, 25.12.2026):** "Görevler" sol menüde Benim Sayfam'ın hemen altında ayrı bir öğedir; "Görev ekle" düğmesi portalın üst çubuğunda Bildirimler'in yanında simge olarak durur. Sayfa `/benim-sayfam?ekran=gorevler` adresindedir. Her aktif personel kendine ve diğer aktif personele görev verebilir; bildirim portaldan gelir, e-posta gitmez. Hedeflerim, Benim Sayfam'da sekme olarak kalır.
 
+**A-262 (kullanıcı kararı, 27.12.2026, "Admin ekranına ekle"; Linear EXA-121):** Yönetim › Kullanıcılar ve Roller › Uygulama yetkileri listesinin başında "İK yöneticisi" yer alır (yalnız İnsan Kaynakları modülü açıkken); verirken onay sorulur. Portal yöneticisi rolü bu ekrandan verilmez.
+
 **EXA-121 (kullanıcı kararı, 25.12.2026, "Eski sayfa değişsin"):** Girişten sonra açılan `/benim-sayfam`, bütün personelde onaylanan prototipin Benim Sayfam ekranıdır; V8 sayfası yalnız İnsan Kaynakları anahtarı (`AIDEXA_IK_ACIK`) kapalıyken açılır. İK yetkisi olmayan personelin sol menüsünde yalnız Benim Sayfam, Görevler, Bildirimler, Çalışma Sayfam ve Yenilikler bulunur. V8'deki amir izin onayı, Personel kartım ve Oturumu kapat işlemleri korunur.
 
 **A-260 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam'da kutular yalnız üstte ve tek sıradadır: Benim Sayfam, Bilgilerim, Belgelerim, Zimmet ve KKD, Eksik veya bekleyen eğitim, İSG, Kural ve talimat, Kalan izin (gün). Kutuda simge, varsa sayı, ad ve "Tümünü gör" ya da "Aç" bulunur; bekleyen iş varsa kırmızı "… bekleyen iş" yazar. Altta ikinci bir kutu sırası bulunmaz. Dar ekranda kutular alt satıra iner.

@@ -9,10 +9,13 @@ from urllib.error import HTTPError
 from urllib.request import Request, build_opener, HTTPRedirectHandler, HTTPSHandler, ProxyHandler
 import envconfig
 import mfa_policy
+from insan_kaynaklari import ROL_IK
 from portal_backend import CATALOG
 ROOT=Path(__file__).resolve().parent
 APPS={a['slug']:a for g in CATALOG for a in g['apps']}
 ROLES={'portal-access',*('access-'+s for s in APPS)}
+# A-262 (EXA-121): IK yoneticisi rolu yalniz tek tek verilir/alinir (yeni kullanici formunda ve MFA listesinde yoktur; MFA'si security.mount'ta hep zorunlu).
+def assignable():return ROLES|({ROL_IK} if os.environ.get('AIDEXA_IK_ACIK','')=='1' else set())
 MFA_ROLES=('portal-access','portal-admin',*sorted(ROLES-{'portal-access'}))
 SESSION_KEYS=('portal_session_idle_minutes','admin_reverify_idle_minutes')
 STATES={'unpublished','in_development','review_ready'}
@@ -114,7 +117,7 @@ class Keycloak:
         if user.get('serviceAccountClientId') or user.get('federationLink'):raise Rejected('Korunan hesap.')
         # Fail closed for any non-portal effective realm privilege or client mapping.
         effective=self.call('/users/'+target+'/role-mappings/realm/composite')
-        safe=ROLES|{'default-roles-'+self.realm,'offline_access','uma_authorization'}
+        safe=ROLES|{ROL_IK,'default-roles-'+self.realm,'offline_access','uma_authorization'}
         if any(r['name'] not in safe for r in effective):raise Rejected('Korunan veya kapsam dışı rol.')
         # Refuse accounts with unexpected client role mappings (including realm-management).
         mappings=self.call('/users/'+target+'/role-mappings').get('clientMappings',{})
@@ -162,10 +165,15 @@ class Keycloak:
         self.call('/users/'+target,'PUT',fields)
     def role(self,target,role,grant,actor):
         self.safe_target(target,actor)
-        if role not in ROLES or type(grant) is not bool:raise Rejected('Yalnızca tanımlı uygulama rolleri değiştirilebilir.')
+        # Modul kapaliyken IK rolu verilmez ama geri alinabilir.
+        if type(grant) is not bool or role not in (assignable() if grant else ROLES|{ROL_IK}):raise Rejected('Yalnızca tanımlı uygulama rolleri değiştirilebilir.')
         path='/users/'+target+'/role-mappings/realm'
         if any(r['name']==role for r in self.call(path)) is grant:return  # zaten istenen durumda
-        self.call(path,'POST' if grant else 'DELETE',self.role_reps(target,{role},'/available' if grant else ''))
+        try:reps=self.role_reps(target,{role},'/available' if grant else '')
+        except UpstreamError as exc:
+            if role==ROL_IK and grant and exc.step is None:raise Incomplete('İK yöneticisi rolü sunucuda henüz oluşturulmamış veya bu panelin rolü verme izni yok. Hiçbir yetki değişmedi.',exc) from exc
+            raise
+        self.call(path,'POST' if grant else 'DELETE',reps)
     def activate(self,target,password,actor):
         old=self.safe_target(target,actor)
         if old.get('enabled') is not False:raise Rejected('Yalnızca devre dışı hesap etkinleştirilebilir.')
@@ -183,7 +191,7 @@ class Keycloak:
         if self.safe_target(target,actor).get('enabled') is not False:raise UpstreamError('Devre dışı bırakma doğrulanamadı.')
     def roles(self,target,actor):
         self.safe_target(target,actor)
-        return [r['name'] for r in self.call('/users/'+target+'/role-mappings/realm') if r['name'] in ROLES]
+        return [r['name'] for r in self.call('/users/'+target+'/role-mappings/realm') if r['name'] in ROLES|{ROL_IK}]
     def sessions(self,target,actor):
         self.safe_target(target,actor)
         return [{k:s.get(k) for k in ('id','start','lastAccess')} for s in self.call('/users/'+target+'/sessions')]
@@ -379,7 +387,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'hr_role':ROL_IK if ROL_IK in assignable() else None,'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='session_view':data={'session':service.store.session_settings()}  # EXA-121: Sistem Ayarları; kullanıcı listesi çekilmez
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)

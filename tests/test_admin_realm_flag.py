@@ -148,6 +148,60 @@ class SafeTargetRealmTest(unittest.TestCase):
                 os.environ["OIDC_ISSUER"] = old
 
 
+class HrRoleTest(unittest.TestCase):
+    """A-262: İK yöneticisi rolü panelden tek tek verilir ve alınır; portal yöneticisi rolü kapsam dışı kalır."""
+    ROL = admin_backend.ROL_IK
+
+    def setUp(self):
+        self.old = os.environ.get("AIDEXA_IK_ACIK")
+        os.environ["AIDEXA_IK_ACIK"] = "1"
+
+    def tearDown(self):
+        os.environ.pop("AIDEXA_IK_ACIK") if self.old is None else os.environ.__setitem__("AIDEXA_IK_ACIK", self.old)
+
+    def kc(self, var=True):
+        kc = FakeKeycloak("aidexa", ["default-roles-aidexa", "portal-access"])
+        if var:
+            kc.mappable = sorted({*kc.mappable, self.ROL})
+        return kc
+
+    def test_grant_and_revoke(self):
+        kc = self.kc()
+        kc.role(UID, self.ROL, True, ACTOR)
+        self.assertEqual(kc.fake_assigned, [self.ROL])
+        kc.fake_roles.append(self.ROL)  # rolü olan hesap panelden yönetilebilir kalır
+        self.assertEqual(kc.roles(UID, ACTOR), [self.ROL])
+        kc.role(UID, self.ROL, False, ACTOR)
+        self.assertEqual(kc.fake_assigned, [])
+
+    def test_closed_module_only_revokes(self):
+        kc = self.kc()
+        kc.fake_assigned = [self.ROL]
+        os.environ["AIDEXA_IK_ACIK"] = "0"
+        self.assertNotIn(self.ROL, admin_backend.assignable())
+        with self.assertRaises(Rejected):
+            kc.role(UID, self.ROL, True, ACTOR)
+        kc.role(UID, self.ROL, False, ACTOR)
+        self.assertEqual(kc.fake_assigned, [])
+
+    def test_missing_role_is_explained_and_nothing_is_written(self):
+        kc = self.kc(False)
+        with self.assertRaisesRegex(Incomplete, "henüz oluşturulmamış"):
+            kc.role(UID, self.ROL, True, ACTOR)
+        self.assertFalse([m for m, p in kc.calls if m == "POST" and "/role-mappings/" in p])
+
+    def test_admin_role_self_grant_and_new_user_form_stay_closed(self):
+        kc = self.kc()
+        for role in ("portal-admin", "realm-admin", None):
+            with self.assertRaises(Rejected):
+                kc.role(UID, role, True, ACTOR)
+        with self.assertRaises(Rejected):
+            kc.role(ACTOR, self.ROL, True, ACTOR)
+        with self.assertRaises(Rejected):
+            kc.create({"firstName": "A", "lastName": "B", "email": "a@b.co", "username": "yeni.kisi", "apps": ["human-resources"]}, ACTOR)
+        self.assertNotIn(self.ROL, admin_backend.MFA_ROLES)
+
+
 class RoleLookupTest(unittest.TestCase):
     """EXA-116: hizmet hesabi GET /roles/{ad} cagiramaz (403); roller kullanicinin rol listesinden alinir."""
     app = sorted(admin_backend.APPS)[0]

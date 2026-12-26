@@ -15,6 +15,9 @@ IZINLI = frozenset({
     ('GET', '/admin/people'), ('PUT', '/admin/people/<sub>'),
     ('GET', '/admin/directory-users'), ('GET', '/admin/registry-no/suggest'),
     ('GET', '/admin/units'), ('GET', '/admin/unit-types'), ('GET', '/admin/titles'), ('GET', '/admin/cities'),  # yalnız okuma
+    # Organizasyon ekranlarının okuduğu kayıtlar; yazma yalnız şemada gizleme (kayıt silmez, yetki vermez)
+    ('GET', '/admin/locations'), ('GET', '/admin/org/changes'), ('GET', '/admin/org/history'), ('GET', '/admin/org/history/<gun>'),
+    ('GET', '/admin/org/hidden'), ('PUT', '/admin/org/hidden'),
     # Personel kartı
     ('GET', '/admin/hr/people'), ('GET', '/admin/hr/summary'), ('GET', '/admin/hr/people/<sub>'),
     ('PUT', '/admin/hr/people/<sub>/detail'),
@@ -46,12 +49,21 @@ IZINLI = frozenset({
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
     ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler
     ('GET', '/admin/leave/<sub>'), ('PUT', '/admin/leave/<sub>'),
+    ('PUT', '/admin/leave-requests/<sub>/<ident>'), ('PATCH', '/admin/leave-requests/<sub>/<ident>/deputy'),  # İK adına giriş, vekil
+    ('PUT', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-types/<code>'), ('DELETE', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-type-order'),
+    ('PUT', '/admin/leave-settings/<key>'),  # kıdem hakkı, devir, birim eşiği
     ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
     ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),
     ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),
     # Vekalet kaydı (yetki devretmez), mesai ve vardiya tanımları, Benim Sayfam bileşenleri
     ('GET', '/admin/hr/delegations'), ('PUT', '/admin/hr/delegations/<ident>'), ('PATCH', '/admin/hr/delegations/<ident>'),
     ('GET', '/admin/hr/definitions'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
+    # Benim Sayfam Yönetimi: duyuru, kart metinleri, konular; personelin görüşleri. Diğer içerik ve destek talepleri portal-admin'dedir.
+    ('GET', '/admin/hr/page'), ('PUT', '/admin/hr/page/texts/<group>'), ('PUT', '/admin/hr/page/topics/<ident>'), ('DELETE', '/admin/hr/page/topics/<ident>'), ('POST', '/admin/hr/page/reset'),
+    ('PUT', '/admin/hr/announcements/<ident>'), ('DELETE', '/admin/hr/announcements/<ident>'), ('GET', '/admin/feedback'), ('PATCH', '/admin/feedback/<ident>'),
+    # Bildirimler: kişinin kendi okundu işareti ve tercihi
+    ('PUT', '/admin/leave-notes/<ident>'),
+    ('GET', '/admin/hr/reminders'), ('POST', '/admin/hr/reminders/read'), ('PUT', '/admin/hr/reminders/preferences'),
     # İşe Alım, İşe Başlatma, Oryantasyon
     ('GET', '/admin/recruitment'),
     ('PUT', '/admin/recruitment/definitions/<ident>'), ('PATCH', '/admin/recruitment/definitions/<ident>'), ('DELETE', '/admin/recruitment/definitions/<ident>'),

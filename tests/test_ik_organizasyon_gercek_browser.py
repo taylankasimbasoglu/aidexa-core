@@ -91,8 +91,9 @@ def birimler(t):
     p = t.ac(a, TANIM)
     assert '39 / 39 birim aktif' in p.inner_text('main') and p.locator('tbody tr').count() == 39
     assert 'Aiko Tanaka' in p.inner_text('.sh-user')
-    for b in p.locator('tbody button[aria-label="Sil"], tbody button[aria-label="Yukarı taşı"]').all():
-        assert b.is_disabled() and b.get_attribute('title') == 'Henüz sunucuya kaydedilmiyor'
+    assert 'Henüz sunucuya kaydedilmiyor' not in p.content()
+    kok = p.locator('tbody tr', has=p.locator('code', has_text='YK')).first
+    assert kok.get_by_label('Yukarı taşı').is_disabled() and kok.get_by_label('Aşağı taşı').is_disabled() and kok.get_by_label('Sil').is_enabled()
     p.get_by_role('button', name='Birim ekle').click()
     kaydet_btn = p.get_by_role('dialog').get_by_role('button', name='Kaydet')
     kaydet_btn.click()
@@ -100,16 +101,16 @@ def birimler(t):
     form(p, 'Birim kodu').fill('veri')
     form(p, 'Birim adı').fill('Veri Birimi')
     form(p, 'Üst birim').select_option('BTM')
-    form(p, 'Şehir').select_option('istanbul')
+    form(p, 'Lokasyon').select_option(label='Genel Merkez')
     form(p, 'Birim yöneticisi unvanı').select_option('Temsilci')
     form(p, 'Fonksiyonel bağ').select_option('IKM')
     kaydet(p, 'Birim sunucuya kaydedildi')
     m, y, g = a.yazmalar[-1]
     assert m == 'PUT' and y.startswith('/admin/units/') and g == {
         'code': 'VERI', 'name': 'Veri Birimi', 'parentId': a.b('BTM')['id'], 'active': True, 'version': None, 'typeId': gf.kimlik('tur', 'BIRIM'),
-        'managerTitle': 'Temsilci', 'functionalUnitId': a.b('IKM')['id'], 'cityCode': 'istanbul'}, g
+        'managerTitle': 'Temsilci', 'functionalUnitId': a.b('IKM')['id'], 'locationId': gf.kimlik('lok', '0034')}, g
     satir = p.locator('tbody tr', has=p.locator('code', has_text='VERI'))
-    assert 'Veri Birimi' in satir.inner_text()
+    assert 'Veri Birimi' in satir.inner_text() and 'Genel Merkez' in satir.inner_text()
     # Düzenleme: yalnız değişen ek alan gider, birim yöneticisi gibi alanlar gövdede yer almaz.
     satir.get_by_label('Düzenle').click()
     assert form(p, 'Birim kodu').is_disabled()
@@ -184,10 +185,156 @@ def turler_unvanlar(t, a, p):
     p.locator('button.pk', has_text='Bilgi Teknolojileri Müdürlüğü').click()
     m = p.inner_text('main')
     assert '<img src=x' in m and 'Veri Kıdemli Uzmanı' in m and p.evaluate('window.__xss') is None
-    assert p.get_by_role('button', name='Kadro ekle').is_disabled() and p.get_by_label('Kadroyu artır').first.is_disabled()
-    p.get_by_role('tab', name='Lokasyonlar').click()
-    assert p.get_by_role('button', name='Lokasyon ekle').is_disabled() and 'İstanbul' in p.inner_text('main')
     assert not any('RED' in x for x in a.yazmalar)
+
+
+def tost(p, metin):
+    p.wait_for_selector('.tt:has-text("%s")' % metin)
+
+
+def sayi(satir, n):
+    satir.locator('td').nth(1).get_by_text(str(n), exact=True).wait_for()
+
+
+def sira_ve_silme(t):
+    a = gf.Api(gf.KISILER)
+    p = t.ac(a, TANIM)
+    satir = lambda k: p.locator('tbody tr', has=p.locator('code', has_text=k))
+    kodlar = lambda: [x for x in p.locator('tbody code').all_inner_texts() if x in ('IKM', 'IDM', 'MIFM')]
+    assert kodlar() == ['IKM', 'IDM', 'MIFM'] and satir('IKM').get_by_label('Yukarı taşı').is_disabled()
+    satir('IDM').get_by_label('Yukarı taşı').click()
+    tost(p, 'sıra yukarı alındı')
+    assert a.yazmalar[-1] == ('POST', '/admin/units/%s/move' % a.b('IDM')['id'], {'direction': 'up', 'version': 1}) and kodlar() == ['IDM', 'IKM', 'MIFM']
+    p.reload()  # sıra sunucudan gelir
+    p.wait_for_selector('tbody code')
+    assert kodlar() == ['IDM', 'IKM', 'MIFM'] and 'Sıra değiştirildi (yukarı)' in p.inner_text('aside.au')
+    # Bağlı kişi ve alt birim: istek gitmeden nedeni yazılır.
+    n = len(a.yazmalar)
+    satir('IKM').get_by_label('Sil').click()
+    assert '2 personel bu birime bağlı' in p.inner_text('[role=dialog]') and len(a.yazmalar) == n
+    p.get_by_role('button', name='Tamam').click()
+    satir('KGID').get_by_label('Sil').click()
+    assert 'alt birim bu birime bağlı' in p.inner_text('[role=dialog]') and len(a.yazmalar) == n
+    p.get_by_role('button', name='Tamam').click()
+    # Ekranda görünmeyen bağın nedenini sunucu yazar.
+    a.b('KBIM')['titles'] = ['Temsilci']
+    satir('KBIM').get_by_label('Sil').click()
+    p.get_by_role('dialog').get_by_role('button', name='Sil').click()
+    p.wait_for_selector('[role=dialog]:has-text("İşlem yapılamadı")')
+    assert '1 unvan kadrosu tanımlı' in p.inner_text('[role=dialog]') and satir('KBIM').count() == 1
+    p.get_by_role('button', name='Tamam').click()
+    a.b('KBIM')['titles'] = []
+    satir('KBIM').get_by_label('Sil').click()
+    p.get_by_role('dialog').get_by_role('button', name='Sil').click()
+    tost(p, 'silindi')
+    assert a.yazmalar[-1] == ('DELETE', '/admin/units/' + gf.kimlik('birim', 'KBIM'), {'version': 1}) and not satir('KBIM').count() and 'Birim silindi' in p.inner_text('aside.au')
+    p.context.close()
+
+
+def lokasyon_kadro(t):
+    a = gf.Api(gf.KISILER)
+    p = t.ac(a, TANIM)
+    p.get_by_role('tab', name='Lokasyonlar').click()
+    satir = lambda ad: p.locator('tbody tr', has=p.locator('button.nm', has_text=ad))
+    assert p.locator('thead th').all_inner_texts() == ['Ad', 'Tür', 'Şehir', 'Adres', 'Bağlı olduğu yer', 'Personel', 'Durum', 'İşlem']
+    assert [x.strip() for x in satir('Ege Temsilciliği').locator('td').all_inner_texts()][:7] == ['Ege Temsilciliği', 'Temsilcilik', 'İzmir', '—', 'Genel Merkez', '1', 'Aktif']
+    p.get_by_role('button', name='Lokasyon ekle').click()
+    p.get_by_role('dialog').get_by_role('button', name='Kaydet').click()
+    assert 'Lokasyon adı boş olamaz' in p.inner_text('[role=dialog]')
+    form(p, 'Ad').first.fill('Deneme Şubesi')
+    form(p, 'Tür').select_option('sube')
+    form(p, 'Şehir').select_option('ankara')
+    form(p, 'Bağlı olduğu yer').select_option(label='Ankara Şube')
+    form(p, 'Adres').fill('Örnek Mah. No 1')
+    kaydet(p, 'Lokasyon sunucuya kaydedildi')
+    m, y, g = a.yazmalar[-1]
+    assert m == 'PUT' and y.startswith('/admin/locations/') and g == {'name': 'Deneme Şubesi', 'kind': 'sube', 'cityCode': 'ankara', 'address': 'Örnek Mah. No 1', 'parentId': gf.kimlik('lok', '0006'), 'active': True, 'version': None}, g
+    assert 'Örnek Mah. No 1' in satir('Deneme Şubesi').inner_text() and 'Lokasyon eklendi' in p.inner_text('aside.au')
+    satir('Genel Merkez').first.get_by_label('Düzenle').click()  # kendisine bağlı olan seçilemez
+    assert 'Ege Temsilciliği' not in form(p, 'Bağlı olduğu yer').inner_text()
+    p.get_by_role('button', name='Vazgeç').click()
+    satir('Ege Temsilciliği').get_by_label('Pasife al').click()
+    assert '1 personel ve 1 aktif birim bu lokasyona bağlı' in p.inner_text('[role=dialog]')
+    p.get_by_role('dialog').get_by_role('button', name='Pasife al').click()
+    tost(p, 'pasife alındı')
+    assert a.yazmalar[-1][2]['active'] is False and a.yazmalar[-1][2]['version'] == 1
+
+    p.get_by_role('tab', name='Kadro').click()
+    p.locator('button.pk', has_text='İnsan Kaynakları Müdürlüğü').click()
+    ky = p.locator('tbody tr', has_text='İnsan Kaynakları Yöneticisi')
+    huc = lambda r: [x.strip() for x in r.locator('td').all_inner_texts()][1:4]
+    assert huc(ky) == ['—', '1', '0'] and ky.get_by_label('Kadroyu azalt').is_disabled()
+    for n, v in ((1, 1), (2, 2), (3, 3)):
+        ky.get_by_label('Kadroyu artır').click()
+        sayi(ky, n)
+        assert a.yazmalar[-1][2] == {'norm': n, 'version': v}, a.yazmalar[-1]
+    assert huc(ky) == ['3', '1', '2']
+    for n in (2, 1):
+        ky.get_by_label('Kadroyu azalt').click()
+        sayi(ky, n)
+    assert ky.get_by_label('Kadroyu azalt').is_disabled() and ky.get_by_label('Kadroyu azalt').get_attribute('title') == 'Dolu kadro azaltılamaz'
+    p.get_by_label('Eklenecek unvan').select_option(label='Temsilci (%s)' % next(g['name'] for g in a.gruplar if g['id'] == a.unvan('Temsilci')['group_id']))
+    p.get_by_role('button', name='Kadro ekle').click()
+    tost(p, 'Temsilci kadrosu eklendi')
+    tm = p.locator('tbody tr', has_text='Temsilci')
+    assert huc(tm) == ['1', '0', '1'] and a.yazmalar[-1] == ('PUT', '/admin/units/%s/titles/%s' % (a.b('IKM')['id'], a.unvan('Temsilci')['id']), {'norm': 1, 'version': None})
+    tm.get_by_label('Kadroyu azalt').click()
+    tm.wait_for(state='detached')
+    assert 'Kadro: Temsilci 1 → 0' in p.inner_text('aside.au') and 'Seçili kayıt: İnsan Kaynakları Müdürlüğü' in p.inner_text('aside.au')
+    assert not any('RED' in x for x in a.yazmalar)
+    p.context.close()
+
+
+def gizle_ve_gecmis(t):
+    a = gf.Api(gf.KISILER)
+    a.norm['IKM', 'İnsan Kaynakları Yöneticisi'] = [3, 1]
+    if 'İnsan Kaynakları Yöneticisi' not in a.b('IKM')['titles']:
+        a.b('IKM')['titles'].append('İnsan Kaynakları Yöneticisi')
+    for yol in (SEMA, TAM):
+        p = t.ac(a, yol)
+        p.get_by_role('button', name='İstisnalar').first.click()
+        sec = p.get_by_label('Pozisyon ekle')
+        l = [x for x in sec.locator('option').all_inner_texts() if 'İnsan Kaynakları Yöneticisi' in x]
+        assert len(l) == 3 and sum('Boş kadro' in x for x in l) == 2, (yol, l)  # norm 3, dolu 1: iki boş kadro
+        sec.select_option(label=next(x for x in l if 'Ren Kobayashi' in x))
+        p.get_by_role('button', name='Şemada gösterme').click()
+        tost(p, 'şemada gösterilmeyecek')
+        assert a.gizli['items'] == ['k:kisi-1'], a.gizli
+        p.reload()
+        p.wait_for_selector('text=Genel Müdürlük')
+        assert 'Ren Kobayashi' not in p.inner_text('body'), yol
+        diger = t.ac(a, TAM if yol == SEMA else SEMA)  # liste iki şemada ortaktır
+        diger.wait_for_selector('text=Genel Müdürlük')
+        assert 'Ren Kobayashi' not in diger.inner_text('body')
+        diger.context.close()
+        p.get_by_role('button', name='İstisnalar').first.click()
+        a.gizli['version'] += 1  # başka oturum değiştirdi: uyarı, liste yenilenir
+        p.get_by_role('button', name='İstisnaları kaldır').click()
+        tost(p, 'Gizlenenler listesi değişti')
+        assert a.gizli['items'] == ['k:kisi-1']
+        p.get_by_role('button', name='İstisnaları kaldır').click()
+        tost(p, 'İstisnalar kaldırıldı')
+        assert a.gizli['items'] == [] and 'Ren Kobayashi' in p.inner_text('body')
+        p.context.close()
+    # Geçmiş tarihli yapı: o günün birimleri ve yerleşimi; güncel kayıt değişmez.
+    import copy
+    eski = copy.deepcopy(a)
+    eski.b('BTM')['name'] = 'Bilgi İşlem Müdürlüğü'
+    eski.kisiler[1]['birim'] = 'BTM'
+    a.gecmis['2026-12-01'] = {'day': '2026-12-01', 'units': eski.oku('/admin/units')['items'], 'people': [{k: x[k] for k in ('subject', 'unit_id', 'active', 'titles', 'manager')} for x in eski.oku('/admin/hr/people')['items'][:6]]}
+    p = t.ac(a, TAM)
+    assert 'Bilgi Teknolojileri Müdürlüğü' in p.inner_text('body') and p.get_by_label('Yapı tarihi').locator('option').all_inner_texts()[1:] == ['01.12.2026']
+    p.get_by_label('Yapı tarihi').select_option('2026-12-01')
+    p.wait_for_url('**?tarih=2026-12-01')
+    p.wait_for_selector('text=Yapı tarihi 01.12.2026')
+    m = p.inner_text('body')
+    assert 'Bilgi İşlem Müdürlüğü' in m and 'Bilgi Teknolojileri Müdürlüğü' not in m and '6 personel' in m and p.get_by_label('Yapı tarihi').input_value() == '2026-12-01'
+    p.get_by_label('Yapı tarihi').select_option('')
+    p.wait_for_function('() => document.body && document.body.innerText.includes("Bilgi Teknolojileri Müdürlüğü")')
+    assert 'tarih=' not in p.url
+    p = t.ac(a, TAM + '?tarih=2020-01-01', bekle='#bky-durum [role=alert]')
+    assert 'Bu tarih için yapı kaydı yok' in p.inner_text('body')
+    p.context.close()
 
 
 def semalar(t):
@@ -256,6 +403,9 @@ def main():
         t = Dizi(b)
         durumlar(t)
         turler_unvanlar(t, *birimler(t))
+        sira_ve_silme(t)
+        lokasyon_kadro(t)
+        gizle_ve_gecmis(t)
         semalar(t)
         resimler(t)
         b.close()

@@ -28,7 +28,7 @@ def multi_targets(d):
 
 
 def validate(d):
-    shape(d,('kind','title','starts','ends','half_day','source','active','version'),('audience_subject','audience_unit','audience_subjects','audience_units','include_descendants'))
+    shape(d,('kind','title','starts','ends','half_day','source','active','version'),('audience_subject','audience_unit','audience_subjects','audience_units','include_descendants','start_time','end_time','place'))
     if d['kind'] not in ('religious_holiday','event','institutional'):raise Invalid('Geçersiz takvim türü')
     a,b=day(d['starts']),day(d['ends']); h=boolean(d['half_day']); active=boolean(d['active'])
     if not date(2000,1,1)<=a<=b<=date(2100,12,31) or (b-a).days>31 or (h and a!=b):raise Invalid('Geçersiz tarih aralığı')
@@ -39,6 +39,19 @@ def validate(d):
     multi_targets(d)
     return (d['kind'],text(d['title'],180),a,b,h,text(d['source'],500),active,target,unit)
 
+def hours(d):
+    """Etkinliğin saati ve yeri; gönderilmezse mevcut kayıt değişmez (None)."""
+    if not {'start_time','end_time','place'}&set(d): return None
+    from datetime import time
+    out=[]
+    for k in ('start_time','end_time'):
+        v=d.get(k)
+        if v is None: out.append(None);continue
+        try: out.append(time.fromisoformat(v) if isinstance(v,str) and len(v)==5 else 1/0)
+        except (ValueError,ZeroDivisionError): raise Invalid('Saat geçersiz') from None
+    if (out[0] is None)!=(out[1] is None) or (out[0] and (d['starts']!=d['ends'] or out[1]<=out[0])): raise Invalid('Bitiş saati başlangıçtan sonra olmalı; saat yalnız tek günlük etkinlikte yazılır')
+    return out[0],out[1],text(d.get('place') or '',160,False)
+
 class CalendarService:
     def __init__(self,store):self.store=store
     def snapshot(self,now=None,sub=None,c=None):
@@ -46,7 +59,7 @@ class CalendarService:
         now=now or today(); end=date(now.year+1,12,31)
         with (nullcontext(c) if c is not None else self.store.tx()) as c:
             rows=c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE active AND ends >= %s AND starts <= %s AND ( (audience_subject IS NULL AND audience_unit IS NULL AND cardinality(audience_subjects)=0 AND cardinality(audience_units)=0) OR EXISTS (SELECT 1 FROM aidexa_people.person p WHERE p.subject=%s AND p.active AND p.account_type=\'staff\' AND (p.subject=audience_subject OR p.unit_id=audience_unit OR p.subject=ANY(audience_subjects) OR p.unit_id=ANY(audience_units) OR (include_descendants AND EXISTS (WITH RECURSIVE ancestors AS (SELECT id,parent_id FROM aidexa_people.units WHERE id=p.unit_id AND active UNION SELECT u.id,u.parent_id FROM aidexa_people.units u JOIN ancestors a ON u.id=a.parent_id WHERE u.active) SELECT 1 FROM ancestors WHERE id=ANY(audience_units)))))) ORDER BY starts,id',(now,end,sub)).fetchall()
-            rows=[{k:v for k,v in r.items() if k not in ('audience_subject','audience_unit','audience_subjects','audience_units','include_descendants')} for r in rows]
+            rows=[{k:v for k,v in r.items() if k not in ('audience_subject','audience_unit','audience_subjects','audience_units','include_descendants','created_by')} for r in rows]
             bundles=c.execute('SELECT year,source,ramadan,sacrifice FROM aidexa_people.calendar_review WHERE withdrawn_at IS NULL AND year BETWEEN %s AND %s',(now.year-1,now.year+2)).fetchall()
             published=c.execute("SELECT year,source,ramadan,sacrifice FROM aidexa_people.calendar_source_candidate WHERE published_at IS NOT NULL AND unpublished_at IS NULL AND year BETWEEN %s AND %s",(now.year-1,now.year+2)).fetchall()
             from .calendar_verified import reconcile_bundles,coverage_missing
@@ -65,7 +78,7 @@ class CalendarService:
     def list(self):
         with self.store.tx() as c:return c.execute('SELECT * FROM aidexa_people.calendar_entry ORDER BY starts,id LIMIT 5000').fetchall()
     def put(self,actor,ident,d):
-        p=validate(d); targets=multi_targets(d); ident=uuid(ident)
+        p=validate(d); targets=multi_targets(d); saat=hours(d); ident=uuid(ident)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216005)')
             old=c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE id=%s FOR UPDATE',(ident,)).fetchone()
@@ -78,6 +91,7 @@ class CalendarService:
                 if not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active',(unit,)).fetchone(): raise Invalid('Aktif birim bulunamadı')
             c.execute('INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,half_day,source,active,audience_subject,audience_unit) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO UPDATE SET kind=EXCLUDED.kind,title=EXCLUDED.title,starts=EXCLUDED.starts,ends=EXCLUDED.ends,half_day=EXCLUDED.half_day,source=EXCLUDED.source,active=EXCLUDED.active,audience_subject=EXCLUDED.audience_subject,audience_unit=EXCLUDED.audience_unit,version=aidexa_people.calendar_entry.version+1',(ident,*p))
             c.execute('UPDATE aidexa_people.calendar_entry SET audience_subjects=%s,audience_units=%s,include_descendants=%s WHERE id=%s',(*targets,ident))
+            if saat is not None: c.execute('UPDATE aidexa_people.calendar_entry SET start_time=%s,end_time=%s,place=%s WHERE id=%s',(*saat,ident))
             if old and (any(old.get(k,default)!=v for k,default,v in zip(('audience_subjects','audience_units','include_descendants'),([],[],False),targets)) or any(old[k]!=v for k,v in zip(('kind','title','starts','ends','half_day','source','active','audience_subject','audience_unit'),p))):
                 # Cosmetic edits preserve read state; schedule or audience changes revoke.
                 stable_fields=('kind','starts','ends','half_day','active','audience_subject','audience_unit')

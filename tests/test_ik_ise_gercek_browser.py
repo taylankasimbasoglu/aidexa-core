@@ -90,7 +90,7 @@ def alim_dolu():
 def alim_akisi(t):
     a, poz = alim_dolu()
     # Norm sayısı girilmişse açık yer hesaplanır; açık yer yoksa gerekçe zorunludur.
-    a.norm['IKM', 'İnsan Kaynakları Uzmanı'] = 0
+    a.norm['IKM', 'İnsan Kaynakları Uzmanı'] = [0, 1]
     if 'İnsan Kaynakları Uzmanı' not in a.b('IKM')['titles']:
         a.b('IKM')['titles'].append('İnsan Kaynakları Uzmanı')
     p = t.ac(a, ALIM)

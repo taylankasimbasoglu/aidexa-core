@@ -1,5 +1,5 @@
 {
- "version": "ik-ef46a220988f",
+ "version": "ik-5d64d01595a8",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 304,
+  "ik": 308,
   "ui_shared": 5
  },
  "entries": [
@@ -31,6 +31,7 @@
     "DokumanYonetimi",
     "IseAlim",
     "IseBaslatma",
+    "IzinTakvimi",
     "SistemAyarlari",
     "ZimmetPaneli"
    ]
@@ -70,6 +71,7 @@
     "DokumanYonetimi",
     "IseAlim",
     "IseBaslatma",
+    "IzinTakvimi",
     "SistemAyarlari",
     "ZimmetPaneli"
    ]
@@ -442,11 +444,20 @@
    ]
   },
   {
+   "id": "ik/check-double",
+   "symbol": "aidx-ik-check-double",
+   "source": "shared/design-system/icons/src/ik/check-double.svg",
+   "screens": [
+    "Bildirimler"
+   ]
+  },
+  {
    "id": "ik/check-mark",
    "symbol": "aidx-ik-check-mark",
    "source": "shared/design-system/icons/src/ik/check-mark.svg",
    "screens": [
     "BenimSayfam",
+    "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
@@ -470,6 +481,7 @@
    "symbol": "aidx-ik-check-mark-2",
    "source": "shared/design-system/icons/src/ik/check-mark-2.svg",
    "screens": [
+    "Bildirimler",
     "DokumanYonetimi",
     "EgitimAkademisi",
     "IkButcesi",
@@ -491,6 +503,7 @@
     "BenimSayfam",
     "CalisanKarnesi",
     "GorevYetkileri",
+    "Gorevler",
     "OnayKutusu",
     "Panel",
     "Raporlar"
@@ -741,6 +754,7 @@
    "source": "shared/design-system/icons/src/ik/close.svg",
    "screens": [
     "BenimSayfam",
+    "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
@@ -1019,6 +1033,7 @@
    "source": "shared/design-system/icons/src/ik/eye-3.svg",
    "screens": [
     "BenimSayfam",
+    "Bildirimler",
     "BordroPuantaj",
     "IseAlim"
    ]
@@ -1072,6 +1087,14 @@
    "source": "shared/design-system/icons/src/ik/eye-off-3.svg",
    "screens": [
     "PersonelKarti"
+   ]
+  },
+  {
+   "id": "ik/eye-off-4",
+   "symbol": "aidx-ik-eye-off-4",
+   "source": "shared/design-system/icons/src/ik/eye-off-4.svg",
+   "screens": [
+    "BenimSayfamYonetimi"
    ]
   },
   {
@@ -2239,6 +2262,14 @@
    ]
   },
   {
+   "id": "ik/pause",
+   "symbol": "aidx-ik-pause",
+   "source": "shared/design-system/icons/src/ik/pause.svg",
+   "screens": [
+    "IzinTakvimi"
+   ]
+  },
+  {
    "id": "ik/pause-circle",
    "symbol": "aidx-ik-pause-circle",
    "source": "shared/design-system/icons/src/ik/pause-circle.svg",
@@ -2256,6 +2287,7 @@
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
+    "Gorevler",
     "PersonelBorclari",
     "PersonelListesi",
     "ZimmetPaneli"
@@ -2511,6 +2543,14 @@
    ]
   },
   {
+   "id": "ik/play-3",
+   "symbol": "aidx-ik-play-3",
+   "source": "shared/design-system/icons/src/ik/play-3.svg",
+   "screens": [
+    "IzinTakvimi"
+   ]
+  },
+  {
    "id": "ik/play-circle",
    "symbol": "aidx-ik-play-circle",
    "source": "shared/design-system/icons/src/ik/play-circle.svg",
@@ -2630,6 +2670,7 @@
    "screens": [
     "EgitimAkademisi",
     "GorevYetkileri",
+    "IzinTakvimi",
     "Performans"
    ]
   },
@@ -2732,6 +2773,7 @@
    "screens": [
     "BordroPuantaj",
     "DokumanYonetimi",
+    "IzinTakvimi",
     "OrganizasyonTanimlari",
     "PersonelListesi",
     "TakvimMesaiTanimlari",
@@ -3125,6 +3167,7 @@
     "DokumanYonetimi",
     "IseAlim",
     "IsgEgitimleri",
+    "IzinTakvimi",
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
     "OrganizasyonTanimlari",
@@ -3226,6 +3269,7 @@
    "symbol": "aidx-ik-undo",
    "source": "shared/design-system/icons/src/ik/undo.svg",
    "screens": [
+    "Bildirimler",
     "IseAlim",
     "SistemAyarlari",
     "ZimmetPaneli"
@@ -3485,7 +3529,8 @@
    "source": "shared/design-system/icons/src/ik/warning-2.svg",
    "screens": [
     "BenimSayfam",
-    "IsgEgitimleri"
+    "IsgEgitimleri",
+    "OrganizasyonSemasiTam"
    ]
   },
   {
@@ -3606,6 +3651,7 @@
    "symbol": "aidx-ui-save",
    "source": "shared/design-system/icons/src/ui/save.svg",
    "screens": [
+    "Bildirimler",
     "OrganizasyonTanimlari",
     "PersonelListesi",
     "SistemAyarlari",

@@ -315,7 +315,7 @@ def gorev_akisi(t):
     m = p.inner_text('main')
     assert '3 açık görev' in m and '1 gecikmiş' in m and '3 gün geçti' in m and 'ilk satır\nikinci satır' in m and 'Sahte' not in m and not any(x in m for x in ORNEK)
     assert p.evaluate('window.__xss') is None and not p.locator('.bky-ornek-veri').count() and 'Aiko Tanaka' in p.inner_text('.sh-user')
-    assert KAPALI in bol(p, 'Hedeflerim').inner_text() and '%' not in bol(p, 'Hedeflerim').inner_text()
+    assert 'Size veya biriminize tanımlı hedef yok.' in bol(p, 'Hedeflerim').inner_text()
     assert v.locator('article').count() == 1 and 'Yui Nakamura' in v.inner_text() and not v.get_by_role('button', name=re.compile('tamamla')).count()
     assert not g.get_by_role('button', name='Geciken rapor görevini listeden çıkar').count()  # başkasının verdiği görev çıkarılamaz
     cek(p, '10-gorevler')
@@ -379,6 +379,38 @@ def gorev_akisi(t):
     assert not [k for k in p.evaluate('Object.keys(localStorage)') if not k.startswith('aidexa-prototip-')]
 
 
+def hedefler(t):
+    """Hedeflerim: Performans kaydındaki hedefler; ilerleme kişinin kendi bildirimi olarak yazılır."""
+    a = gf.Api(gf.KISILER)
+    a.hedefler = [dict(id=gf.kimlik('h', str(i)), name=ad, detail='Sentetik hedef.', type='Sayısal', weight=ag, actual='37 / 50', progress=il, note='', updatedAt=None, version=None) for i, ad, ag, il in ((1, 'Taleplerin zamanında sonuçlanması', 40, 74), (2, 'Dosya tamamlama', 60, 40))]
+    p = t.ac(a, GOREV)
+    h = bol(p, 'Hedeflerim')
+    for x in ('2026 yıl sonu', 'Genel ilerleme: %54', 'Ağırlık %40', 'Gerçekleşen: 37 / 50'):
+        assert x in h.inner_text(), x
+    h.get_by_role('button', name='Dosya tamamlama ilerlemesini güncelle').click()
+    w = p.get_by_role('dialog')
+    w.get_by_label('İlerleme (%)').fill('101')
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('0 ile 100 arasında').wait_for()
+    w.get_by_label('İlerleme (%)').fill('65')
+    w.get_by_label('İlerleme notu (zorunlu)').fill('kısa')
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('En az 10 karakterlik not yazın.').wait_for()
+    w.get_by_label('İlerleme notu (zorunlu)').fill('On dosyanın eksiği tamamlandı')
+    cek(p, '14-hedef')
+    a.zorla = {('PUT', '/me/goals/' + a.hedefler[1]['id']): (409, 'Hedef ilerlemesi değişti. Güncel bilgiyi yeniden alın')}
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('Hedef ilerlemesi değişti').wait_for()
+    a.zorla = {}
+    w.get_by_role('button', name='Kaydet').click()
+    w.wait_for(state='detached')
+    assert a.yazmalar[-1] == ('PUT', '/me/goals/' + a.hedefler[1]['id'], {'version': None, 'progress': 65, 'note': 'On dosyanın eksiği tamamlandı'})
+    assert 'Genel ilerleme: %69' in h.inner_text() and 'On dosyanın eksiği tamamlandı' in h.inner_text()
+    a.zorla = {'/me/goals': 503}
+    p = t.ac(a, GOREV)
+    assert 'Hedefler alınamadı' in bol(p, 'Hedeflerim').inner_text() and p.get_by_role('button', name='Görev ekle').is_enabled()
+
+
 def gorev_durumlari(t):
     # Kaydı olmayan yönetici: açık mesaj, yazma düğmesi yok, örnek veri yok.
     a = gf.Api(gf.KISILER)
@@ -440,7 +472,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, gorev_durumlari):
+        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, hedefler, gorev_durumlari):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

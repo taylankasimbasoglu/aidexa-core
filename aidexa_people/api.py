@@ -48,6 +48,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .document_requests import DocumentRequests
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
+    from .leave_admin import LeaveAdmin
+    leave_admin=LeaveAdmin(store)
     from .social import Social
     social=Social(store)
     from .content import Content
@@ -78,6 +80,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     personel_ek=PersonelEk(store,personnel,hassas,hr_records)
     from .hr_definitions import HrDefinitions
     definitions=HrDefinitions(store)
+    from .benim import Page
+    page_settings=Page(store)
     from .delegations import Delegations
     delegations=Delegations(store)
     from .calendar_notifications import CalendarNotifications
@@ -149,7 +153,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from .celebrations import celebrations
         a=actor()
         snapshot=store.snapshot(a)
-        snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}))
+        snapshot['page']=page_settings.mine(a) if snapshot.get('status')=='linked' else None
+        snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}),texts=(snapshot['page'] or {}).get('texts'))
         snapshot['familyRequests']=family_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else []
         snapshot['social']=social.snapshot(a)
         snapshot['content']=content.snapshot() if snapshot.get('status')=='linked' else None
@@ -240,10 +245,24 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def leave_approval_decide(ident): return leave.manager_decide(actor(),ident,body())
     def admin_leave(sub): actor(True);return store.read_leave(subject(sub))
     def admin_requests(): actor(True);return {'items':leave.list()}
-    def leave_overview(): actor(True);return leave.overview()
+    def leave_overview(): actor(True);return leave_admin.overview()
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
     routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('GET','/me/leave-types',leave_types),('GET','/me/leave-deputies',leave_deputies),('GET','/me/leave-approvals',leave_approvals),('PATCH','/me/leave-approvals/<ident>',leave_approval_decide),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('GET','/admin/leave-overview',leave_overview),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121 Izin Takvimi (leave_admin.py): IK adina giris, vekil degistirme, tur ve kural tanimlari.
+    def leave_enter(sub,ident): return leave_admin.enter(actor(True),subject(sub),ident,body())
+    def leave_deputy_put(sub,ident): a=actor(True);return leave_admin.deputy(a,subject(sub),ident,body(),own=not g.aidexa_ik_rolu)
+    def leave_type_put(code): return leave_admin.put_type(actor(True),code,body())
+    def leave_type_active(code): return leave_admin.set_active(actor(True),code,body())
+    def leave_type_delete(code): return leave_admin.delete_type(actor(True),code,body())
+    def leave_type_order(): return leave_admin.order(actor(True),body())
+    def leave_setting_put(key): return leave_admin.put_setting(actor(True),key,body())
+    for method,path,fn in [('PUT','/admin/leave-requests/<sub>/<ident>',leave_enter),('PATCH','/admin/leave-requests/<sub>/<ident>/deputy',leave_deputy_put),('PUT','/admin/leave-types/<code>',leave_type_put),
+                           ('PATCH','/admin/leave-types/<code>',leave_type_active),('DELETE','/admin/leave-types/<code>',leave_type_delete),('PATCH','/admin/leave-type-order',leave_type_order),('PUT','/admin/leave-settings/<key>',leave_setting_put)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121: lokasyon, birim sirasi/silme, norm kadro, gecmis yapi, semada gizlenenler (organizasyon.py)
+    from .organizasyon import yollar as organizasyon_yollari
+    organizasyon_yollari(app,prefix,store,actor,body,wrap)
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin (EXA-121: IK yoneticisi, ik_erisim.py) + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
     def hr_summary(): actor(True);return personnel.summary()
@@ -523,6 +542,36 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def recognition_revoke(ident): return social.revoke(actor(True),ident,body())
     for method,path,fn in [('GET','/me/life-news',social_mine),('PUT','/me/life-news/<ident>',social_submit),('PATCH','/me/life-news/<ident>',social_owner_decide),('POST','/me/life-news/<ident>/react',social_react),('POST','/me/social-read',social_read),('GET','/admin/life-news',social_admin_list),('PUT','/admin/life-news/<sub>/<ident>',social_admin_create),('PATCH','/admin/life-news/<ident>',social_admin_decide),('GET','/admin/recognition',recognition_list),('PUT','/admin/recognition/<sub>/<ident>',recognition_create),('PATCH','/admin/recognition/<ident>',recognition_revoke)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-121 (iş 85): Benim Sayfam Yönetimi, İK hatırlatmaları ve kişinin kendi hedefleri.
+    from .bildirim import Goals,Reminders
+    from .sayfam import OwnPage
+    hr_reminders,goals,own=Reminders(store),Goals(store),OwnPage(store)
+    def page_manage(): actor(True);return page_settings.manage()
+    def page_text_put(group): return page_settings.put_text(actor(True),group,body())
+    def page_topic_put(ident): return page_settings.put_topic(actor(True),ident,body())
+    def page_topic_delete(ident): return page_settings.delete_topic(actor(True),ident,body())
+    def page_reset(): return page_settings.reset(actor(True),body())
+    def announcement_put(ident): return page_settings.put_announcement(actor(True),ident,body())
+    def announcement_delete(ident): return page_settings.remove(actor(True),'announcement',ident,body())
+    def page_item_delete(kind,ident): return page_settings.remove(actor(True),kind,ident,body())
+    def life_news_revise(ident): return page_settings.revise_news(actor(True),ident,body())
+    def recognition_revise(ident): return page_settings.revise_recognition(actor(True),ident,body())
+    def reminder_list(): return hr_reminders.listing(actor(True))
+    def reminder_mark(): return hr_reminders.mark(actor(True),body(524288))
+    def reminder_prefs(): return hr_reminders.put_preferences(actor(True),body())
+    def asset_list(): return page_settings.assets(actor())
+    def own_page(): return own.mine(actor())
+    def own_leave_note(ident): return own.put_leave_note(actor(),ident,body())
+    def hr_leave_note(ident): return own.put_leave_note(actor(True),ident,body(),hr=True)
+    def own_event_put(ident): return own.put_event(actor(),ident,body())
+    def own_event_delete(ident): return own.delete_event(actor(),ident,body())
+    def goal_list(): return goals.mine(actor())
+    def goal_update(ident): return goals.update(actor(),ident,body())
+    for method,path,fn in [('GET','/admin/hr/page',page_manage),('PUT','/admin/hr/page/texts/<group>',page_text_put),('PUT','/admin/hr/page/topics/<ident>',page_topic_put),('DELETE','/admin/hr/page/topics/<ident>',page_topic_delete),
+                           ('POST','/admin/hr/page/reset',page_reset),('PUT','/admin/hr/announcements/<ident>',announcement_put),('DELETE','/admin/hr/announcements/<ident>',announcement_delete),
+                           ('DELETE','/admin/page-items/<kind>/<ident>',page_item_delete),('POST','/admin/life-news/<ident>/revise',life_news_revise),('POST','/admin/recognition/<ident>/revise',recognition_revise),
+                           ('GET','/admin/hr/reminders',reminder_list),('POST','/admin/hr/reminders/read',reminder_mark),('PUT','/admin/hr/reminders/preferences',reminder_prefs),
+                           ('GET','/me/assets',asset_list),('GET','/me/page',own_page),('PUT','/me/leave-requests/<ident>/note',own_leave_note),('PUT','/admin/leave-notes/<ident>',hr_leave_note),('PUT','/me/events/<ident>',own_event_put),('DELETE','/me/events/<ident>',own_event_delete),('GET','/me/goals',goal_list),('PUT','/me/goals/<ident>',goal_update)]: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def content_list(kind): actor(True);return {'items':content.list(kind)}
     def content_put(kind,ident): return content.put(actor(True),kind,ident,body())
     def content_history(ident): actor(True);return {'items':content.history(ident)}

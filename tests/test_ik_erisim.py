@@ -22,6 +22,12 @@ PUT /admin/people/<sub>/family/<ident>
 GET /admin/directory-users
 GET /admin/registry-no/suggest
 GET /admin/units
+GET /admin/locations
+GET /admin/org/changes
+GET /admin/org/history
+GET /admin/org/history/<gun>
+GET /admin/org/hidden
+PUT /admin/org/hidden
 GET /admin/unit-types
 GET /admin/titles
 GET /admin/cities
@@ -79,6 +85,13 @@ PATCH /admin/leave-requests/<sub>/<ident>
 GET /admin/leave-overview
 GET /admin/leave/<sub>
 PUT /admin/leave/<sub>
+PUT /admin/leave-requests/<sub>/<ident>
+PATCH /admin/leave-requests/<sub>/<ident>/deputy
+PUT /admin/leave-types/<code>
+PATCH /admin/leave-types/<code>
+DELETE /admin/leave-types/<code>
+PATCH /admin/leave-type-order
+PUT /admin/leave-settings/<key>
 GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
 GET /admin/document-requests
@@ -89,6 +102,19 @@ PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
 PUT /admin/hr/definitions/<kind>/<ident>
 DELETE /admin/hr/definitions/<kind>/<ident>
+GET /admin/hr/page
+PUT /admin/hr/page/texts/<group>
+PUT /admin/hr/page/topics/<ident>
+DELETE /admin/hr/page/topics/<ident>
+POST /admin/hr/page/reset
+PUT /admin/hr/announcements/<ident>
+DELETE /admin/hr/announcements/<ident>
+GET /admin/feedback
+PATCH /admin/feedback/<ident>
+PUT /admin/leave-notes/<ident>
+GET /admin/hr/reminders
+POST /admin/hr/reminders/read
+PUT /admin/hr/reminders/preferences
 GET /admin/recruitment
 PUT /admin/recruitment/definitions/<ident>
 PATCH /admin/recruitment/definitions/<ident>
@@ -124,6 +150,9 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+DELETE /admin/page-items/<kind>/<ident>
+POST /admin/life-news/<ident>/revise
+POST /admin/recognition/<ident>/revise
 GET /admin/calendar
 POST /admin/calendar-audience-count
 GET /admin/calendar-candidates/<int:year>
@@ -152,8 +181,6 @@ GET /admin/duties
 PUT /admin/duties/<code>
 PATCH /admin/duty-assignments/<ident>
 PUT /admin/duty-assignments/<ident>
-GET /admin/feedback
-PATCH /admin/feedback/<ident>
 GET /admin/hassas/goruntulemeler
 GET /admin/life-news
 PATCH /admin/life-news/<ident>
@@ -209,6 +236,10 @@ POST /admin/trainings/<ident>/merge
 DELETE /admin/unit-types/<ident>
 PUT /admin/unit-types/<ident>
 PUT /admin/units/<ident>
+DELETE /admin/units/<ident>
+POST /admin/units/<ident>/move
+PUT /admin/units/<ident>/titles/<title>
+PUT /admin/locations/<ident>
 GET /admin/vehicle-notice
 PUT /admin/vehicle-notice
 '''.strip().splitlines())

@@ -4,6 +4,7 @@ from uuid import uuid4
 from .domain import Invalid, Conflict, Missing, shape, text, boolean, version, day, today
 from .db import uuid
 from .support import choice
+from .benim import topic
 CATEGORIES=('suggestion','expectation','complaint','other')
 STATES=('new','reviewing','action','closed')
 TRANSITIONS={'new':('reviewing',),'reviewing':('action','closed'),'action':('reviewing','closed'),'closed':()}
@@ -16,7 +17,7 @@ def paragraph(v,limit=2000):
     return v
 
 def feedback_values(d):
-    shape(d,('category','title','message','anonymous'))
+    shape(d,('category','title','message','anonymous'),('topicId',))
     return choice(d['category'],CATEGORIES),text(d['title'],180),paragraph(d['message']),boolean(d['anonymous'])
 
 def feedback_change(d,state):
@@ -58,7 +59,8 @@ class Feedback:
         cat,title,msg,anon=feedback_values(d); ident=uuid4()
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
-            c.execute('INSERT INTO aidexa_people.staff_feedback(id,subject,category,title,message) VALUES(%s,%s,%s,%s,%s)',(ident,None if anon else sub,cat,title,msg))
+            name=topic(c,'feedback',d['topicId'])[0] if d.get('topicId') else None
+            c.execute('INSERT INTO aidexa_people.staff_feedback(id,subject,category,title,message,topic) VALUES(%s,%s,%s,%s,%s,%s)',(ident,None if anon else sub,cat,title,msg,name))
             if not anon:self.store.audit(c,sub,sub,'feedback.create');self.store.bump(c,sub)
             return {'accepted':True} if anon else {'accepted':True,'id':ident}
     def list(self,sub,admin=False,page=1,status='',category=''):
@@ -67,7 +69,7 @@ class Feedback:
         if not admin:cond.append('f.subject=%s');args.append(sub)
         if status:cond.append('f.status=%s');args.append(choice(status,STATES))
         if category:cond.append('f.category=%s');args.append(choice(category,CATEGORIES))
-        fields='f.id,f.category,f.title,f.message,f.status,f.action_note,f.version,f.created_on'
+        fields='f.id,f.category,f.title,f.message,f.status,f.action_note,f.version,f.created_on,f.topic'
         if admin:fields+=',f.subject,p.first_name,p.last_name'
         with self.store.tx() as c:
             if not admin:self.store.lock(c,sub,staff=True)

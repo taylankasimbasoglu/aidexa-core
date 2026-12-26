@@ -152,9 +152,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px">
 <div><h1 style="margin: 0; font-size: 26px; font-weight: 600">{{selam}}</h1><p style="margin: 4px 0 0; font-size: 14px; color: #39424e">{{today}} · Personel paneli</p></div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
-<button class="bs" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor" style="opacity:.6;cursor:not-allowed"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg> Personel adına talep</button>
+<button class="bs" type="button" onClick="{{tl.ac}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg> Personel adına talep</button>
 <a class="bp" href="YeniPersonel.dc.html" title="Yeni personel formunu açar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Yeni personel</a>
 </div></div>
+<sc-if value="{{tlNot}}"><div role="status" style="margin-bottom: 14px; font-size: 13.5px; font-weight: 600; color: #0e6b2f">{{tlNot}}</div></sc-if>
 <div role="tablist" aria-label="Panel sekmeleri" style="display: flex; gap: 6px; margin-bottom: 16px">
 <button class="tab {{genelOn}}" type="button" role="tab" onClick="{{goGenel}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Genel</button>
 <button class="tab {{analizOn}}" type="button" role="tab" onClick="{{goAnaliz}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> İK Analitiği</button>
@@ -165,15 +166,15 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div class="card" style="flex: 1 1 220px"><div class="sub">Aktif personel</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">{{kpi.aktif}}</div><div class="sub">{{kpi.aktifAlt}}</div></div>
 <div class="card" style="flex: 1 1 220px"><div class="sub">Bugün izinli</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">{{kpi.izinli}}</div><div class="sub">{{kpi.izinliAlt}}</div></div>
 <div class="card" style="flex: 1 1 220px"><div class="sub">Onay bekleyen</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">{{kpi.bekleyen}}</div><div class="sub">{{kpi.bekleyenAlt}}</div></div>
-<div class="card" style="flex: 1 1 220px"><div class="sub">Aylık brüt ücret</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">—</div><div class="sub">{{kayitsiz}}</div></div>
-<div class="card" style="flex: 1 1 220px"><div class="sub">Açık vekalet</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">—</div><div class="sub">{{kayitsiz}} · <a href="Vekalet.dc.html">Vekalet ekranı</a></div></div>
+<div class="card" style="flex: 1 1 220px"><div class="sub">Aylık brüt ücret</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">—</div><div class="sub">Şifreli kayıt; yalnız yetkili İK, <a href="BordroPuantaj.dc.html">Bordro ekranında</a> görür</div></div>
+<div class="card" style="flex: 1 1 220px"><div class="sub">Açık vekalet</div><div style="font-size: 30px; font-weight: 600; margin: 2px 0">{{kpi.vekalet}}</div><div class="sub">{{kpi.vekaletAlt}} · <a href="Vekalet.dc.html">Vekalet ekranı</a></div></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <section class="card" aria-label="Onay bekleyenler">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px"><h2 class="h2" style="margin: 0">Onay bekleyenler</h2><a href="Bildirimler.dc.html" style="font-size: 13px">Tümünü Bildirimler'de aç</a></div>
 <dc-import name="OnayKutusu" kapsam="izin aile" sinir="6"></dc-import>
-<p class="sub" style="margin: 10px 0 0">Avans, harcama ve fazla mesai onayları: {{kayitsiz}}.</p>
+<p class="sub" style="margin: 10px 0 0">Sonuçlanmamış: {{kpi.para}} (<a href="HarcamaAvans.dc.html">Harcama ve Avans</a>) · {{kpi.mesai}} (<a href="GirisCikis.dc.html">Giriş-Çıkış</a>)</p>
 </section>
 <section class="card" id="gelen-belge-talepleri" aria-label="Gelen belge talepleri">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px"><h2 class="h2" style="margin: 0">Gelen belge talepleri</h2><span class="tag" style="background: #ffedcc; color: #7a4300">{{kpi.belge}} açık</span><span class="tag" style="background: #eceff3; color: #14181d">Karşılar: İK</span></div>
@@ -241,10 +242,24 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{showGorev}}" hint-placeholder-val="{{ false }}">
 <section class="card" id="gorev-atama" aria-label="Görev atama">
 <h2 class="h2" style="margin: 0 0 8px">Görev atama</h2>
-<p style="margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; max-width: 760px">Personele görev verme, izleme ve geri alma Görevler sayfasında gerçek kayıtla çalışır. Bu sekmedeki birime toplu atama, hatırlatma ve ek belge bölümleri: {{kayitsiz}}.</p>
+<p style="margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; max-width: 760px">Personele görev verme, izleme ve geri alma Görevler sayfasında gerçek kayıtla çalışır.</p>
 <a class="bp" href="Gorevler.dc.html">Görevler sayfasını aç</a>
 </section>
 </sc-if>
+<sc-if value="{{tl.open}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 40; background: rgba(11,15,20,.5); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box">
+<div role="dialog" aria-modal="true" aria-label="Personel adına talep" style="background: #fff; border-radius: 12px; max-width: 520px; width: 100%; max-height: 100%; overflow: auto; box-sizing: border-box; padding: 20px; box-shadow: 0 12px 36px rgba(11,15,20,.3); font-family: var(--ds-font); color: var(--ds-text)">
+<div style="font-size: 16px; font-weight: 600; margin-bottom: 12px">Personel adına talep</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<label class="fld" style="flex: 1 1 100%">Personel<select class="inp" style="width: 100%; min-width: 0; box-sizing: border-box" aria-label="Personel" onChange="{{tl.setKisi}}"><sc-for list="{{tl.kisiOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<label class="fld" style="flex: 1 1 100%">Talep türü<select class="inp" aria-label="Talep türü" onChange="{{tl.setTur}}"><sc-for list="{{tl.turOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<label class="fld" style="flex: 1 1 180px">{{tl.sLbl}}<input class="inp" type="date" aria-label="Başlangıç ya da tarih" value="{{tl.s}}" onChange="{{tl.setS}}"></label>
+<sc-if value="{{tl.izin}}" hint-placeholder-val="{{ true }}"><label class="fld" style="flex: 1 1 180px">Bitiş<input class="inp" type="date" aria-label="Bitiş" value="{{tl.e}}" onChange="{{tl.setE}}"></label></sc-if>
+<sc-if value="{{tl.para}}" hint-placeholder-val="{{ false }}"><label class="fld" style="flex: 1 1 180px">Tutar (₺)<input class="inp" type="text" inputmode="decimal" aria-label="Tutar" value="{{tl.tutar}}" onInput="{{tl.setTutar}}" placeholder="Örnek: 3.500"></label></sc-if>
+<sc-if value="{{tl.mesai}}" hint-placeholder-val="{{ false }}"><label class="fld" style="flex: 1 1 180px">Süre (saat)<input class="inp" type="number" min="1" max="8" aria-label="Süre" value="{{tl.saat}}" onInput="{{tl.setSaat}}"></label></sc-if>
+<label class="fld" style="flex: 1 1 100%">Açıklama<textarea class="ta" rows="2" aria-label="Açıklama" value="{{tl.acik}}" onInput="{{tl.setAcik}}" placeholder="Talebin nedenini yazın"></textarea></label></div>
+<sc-if value="{{tl.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 8px; color: #b10e1c; font-size: 13px">{{tl.err}}</div></sc-if>
+<div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px"><button class="bs" type="button" onClick="{{tl.kapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Vazgeç</button><button class="bp" type="button" onClick="{{tl.kaydet}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Talebi ekle</button></div>
+</div></div></sc-if>
 </main>
 </div>
 </div>
@@ -328,9 +343,46 @@ const dilim = (L) => { const M = L.length <= 8 ? L : L.slice(0, 7).concat([['Di�
 const halkaRenk = (D) => { let a = 0; const t = D.reduce((x, d) => x + d.n, 0); return t ? 'conic-gradient(' + D.map((d) => { const s = a; a += d.n * 100 / t; return d.renk + ' ' + s + '% ' + a + '%'; }).join(', ') + ')' : '#edf1f6'; };
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { tab: 'genel', hMenu: null, hNot: null, n: 0 }; this._yeni = () => this.setState({ n: this.state.n + 1 }); }
+  constructor(props) { super(props); this.state = { tab: 'genel', hMenu: null, hNot: null, n: 0, tlF: null, tlNot: '', mesgul: false }; this._yeni = () => this.setState({ n: this.state.n + 1 }); }
   componentDidMount() { document.addEventListener('bky-yenilendi', this._yeni); }
   componentWillUnmount() { document.removeEventListener('bky-yenilendi', this._yeni); }
+  /* Personel adına talep: kayıt ilgili ekranın kendi ucuna yazılır, onay zinciri orada işler. */
+  turler() { const L = G.veri().izinozet.types.filter((t) => t.active !== false), y = L.find((t) => t.code === 'annual'), m = L.find((t) => /mazeret/i.test(t.name)); return [y && ['ya', y.name, 'izin', y], m && ['ma', m.name, 'izin', m], ['avans', 'Avans', 'avans'], ['harcama', 'Harcama', 'harcama'], ['mesai', 'Fazla mesai', 'mesai']].filter(Boolean); }
+  gunSay(s, e, t) {
+    const dol = {}; G.veri().izinozet.holidays.forEach((h) => { for (let d = h.starts; d <= h.ends; d = G.gunEkle(d, 1)) if (!h.half_day || dol[d] === undefined) dol[d] = h.half_day ? 0.5 : 1; });
+    const bos = (d) => (new Date(d + 'T00:00:00Z').getUTCDay() % 6 === 0 ? 1 : dol[d] || 0); let n = 0, d = s; for (; d <= e; d = G.gunEkle(d, 1)) n += t.fixed_days ? 1 : 1 - bos(d);
+    while (bos(d) === 1) d = G.gunEkle(d, 1); return { n, don: d };
+  }
+  async talepYaz() {
+    const f = this.state.tlF, v = G.veri(), bad = (err) => this.setState({ tlF: { ...this.state.tlF, err } }), T = this.turler().find((x) => x[0] === f.tur), a = f.acik.replace(/\s+/g, ' ').trim(), bug = v.izinozet.today; if (this.state.mesgul) return;
+    if (T[2] === 'harcama') { window.location.href = window.BKY_KISA('HarcamaAvans.dc.html'); return; }
+    if (!f.kisi) return bad('Personel seçin.'); if (!f.s) return bad(T[2] === 'izin' ? 'Başlangıç tarihini seçin.' : 'Tarih seçin.');
+    if (a.length < (T[2] === 'mesai' ? 10 : 5)) return bad('Kısa bir açıklama yazın (en az ' + (T[2] === 'mesai' ? 10 : 5) + ' karakter).'); if (a.length > 200) return bad('Açıklama en fazla 200 karakter olabilir.');
+    const id = this._id = this._id || G.kimlik(), sub = encodeURIComponent(f.kisi); let i, ek = null;
+    if (T[2] === 'izin') {
+      if (!f.e) return bad('Bitiş tarihini seçin.'); if (f.e < f.s) return bad('Bitiş tarihi başlangıçtan önce olamaz.'); if ((Date.parse(f.e) - Date.parse(f.s)) / 864e5 > 60) return bad('Tek talep en fazla 60 gün olabilir.');
+      if (v.izintalep.some((r) => r.subject === f.kisi && ['pending', 'approved', 'completed'].indexOf(r.status) >= 0 && r.starts <= f.e && r.ends >= f.s)) return bad('Bu tarihlerde zaten bir izin kaydı var.');
+      const g = this.gunSay(f.s, f.e, T[3]), p = v.izinozet.people.find((x) => x.subject === f.kisi); if (!p) return bad('Bu kişi için izin kaydı açılamıyor.'); if (!g.n) return bad('Seçilen aralıkta iş günü yok.');
+      i = ['PUT', '/admin/leave-requests/' + sub + '/' + id, { version: p.version, kind: T[3].code, start: f.s, end: f.e, days: String(g.n), returnDate: g.don }]; ek = ['PUT', '/admin/leave-notes/' + id, { version: null, note: a }];
+    } else if (T[2] === 'mesai') {
+      const h = Number(f.saat); if (!(h >= 1 && h <= 8 && Number.isInteger(h * 4))) return bad('Fazla mesai 1 ile 8 saat arasında olmalı.'); if (f.s > bug) return bad('Gelecek tarih için talep açılamaz.');
+      const al = (k) => G.tanimlar(k).filter((r) => r.active), M = al('worktime'), m = M.find((r) => r.data.default) || M[0], s = m && (al('shift').find((r) => r.data.worktimeId === m.id) || m); /* kişinin vardiyası Giriş-Çıkış ekranındaki varsayılanla aynıdır */
+      i = ['PUT', '/admin/attendance/overtime/' + id, { subject: f.kisi, day: f.s, minutes: h * 60, reason: a, shift: m ? { name: s.data.name, start: s.data.start, end: s.data.end, weekDays: m.data.days } : { name: 'Gündüz', start: '09:00', end: '18:00', weekDays: 5 } }];
+    } else {
+      const t = Number(String(f.tutar).replace(/\./g, '').replace(',', '.')); if (!(t > 0 && t <= 500000)) return bad('Tutar 0 ile 500.000 ₺ arasında olmalı.'); if (f.s !== bug) return bad('Avans talebi bugünün tarihiyle açılır.');
+      i = ['PATCH', '/admin/para/harcama', { islem: 'avans-ekle', subject: f.kisi, tutar: Math.round(t * 100), taksit: 1, ack: a }];
+    }
+    this.setState({ mesgul: true }); let son = '';
+    try { if (ek) { await G.gonder(...i); try { await G.gonder(...ek); } catch (e) { son = ' Açıklama kaydedilemedi: ' + e.message; } await G.yenile().catch(() => { son += ' Liste yenilenemedi.'; }); } else await G.yaz(...i); } catch (e) { this.setState({ mesgul: false }); if (this.state.tlF) bad(e.message); return; }
+    this._id = ''; const p = G.kisiBul(f.kisi); this.setState({ mesgul: false, tlF: null, tlNot: (p ? adi(p) : 'Personel') + ' adına ' + T[1].toLocaleLowerCase('tr') + ' talebi eklendi.' + son });
+  }
+  talep() {
+    const f = this.state.tlF, L = this.turler(), T = f && (L.find((x) => x[0] === f.tur) || L[0])[2], set = (k) => (e) => { if (this.state.mesgul) return; this._id = ''; this.setState({ tlF: { ...this.state.tlF, [k]: e.target.value, err: '' } }); }, F = f || {}, bug = G.veri().izinozet.today;
+    return { open: !!f, ac: () => { this._id = ''; this.setState({ tlNot: '', tlF: { kisi: '', tur: L[0][0], s: '', e: '', tutar: '', saat: '', acik: '', err: '' } }); }, kapat: () => { if (!this.state.mesgul) this.setState({ tlF: null }); },
+      kisiOpts: !f ? [] : [{ v: '', l: 'Personel seçin', sel: !f.kisi }].concat(G.veri().kisi.filter(G.calisan).slice().sort((a, b) => adi(a).localeCompare(adi(b), 'tr')).map((p) => ({ v: p.subject, l: adi(p) + (p.title ? ' · ' + p.title : ''), sel: f.kisi === p.subject }))), turOpts: L.map((t) => ({ v: t[0], l: t[1], sel: F.tur === t[0] })),
+      s: F.s || '', e: F.e || '', tutar: F.tutar || '', saat: F.saat || '', acik: F.acik || '', err: F.err || (T === 'harcama' ? 'Harcama kategori ve fiş ister; “Talebi ekle” sizi Harcama ve Avans ekranına götürür.' : ''), izin: T === 'izin', para: T === 'avans', mesai: T === 'mesai', sLbl: T === 'izin' ? 'Başlangıç' : 'Tarih',
+      setKisi: set('kisi'), setTur: (e) => { set('tur')(e); if (e.target.value === 'avans') this.setState({ tlF: { ...this.state.tlF, tur: 'avans', s: bug, err: '' } }); }, setS: set('s'), setE: set('e'), setTutar: set('tutar'), setSaat: set('saat'), setAcik: set('acik'), kaydet: () => this.talepYaz() };
+  }
   renderVals() {
     const st = this.state, v = G.veri(), bugun = v.izinozet.today, L = v.kisi.filter(G.calisan), n = L.length, ben = G.ben(), kayit = G.kisiBul(v.baglam.subject);
     const birim = {}, sehir = {}, grupAd = {}, grup = {}; v.birim.forEach((u) => { birim[u.id] = u; }); v.sehir.forEach((c) => { sehir[c.code] = c.name; });
@@ -353,10 +405,10 @@ class Component extends DCLogic {
     const H = [['Lokasyon dağılımı', 'Birimin bağlı olduğu şehre göre', loks], ['Direktörlük dağılımı', 'Hiyerarşik bağlılığa göre', say(L, (p) => ustTur(p, 'Direktörlük'))], ['Müdürlük dağılımı', 'Birim ağacındaki en yakın müdürlüğe göre', say(L, (p) => ustTur(p, 'Müdürlük'))],
       ['Unvan grubu dağılımı', 'Kişinin ilk unvanının grubuna göre', say(L, (p) => (p.titles && p.titles[0] && grup[p.titles[0].id]) || 'Unvan girilmemiş')]];
     return {
-      ben, kaynak: G.neZaman(), kayitsiz: G.KAYITSIZ, selam: (saat < 5 || saat >= 18 ? 'İyi akşamlar' : saat < 12 ? 'Günaydın' : 'İyi günler') + (kayit ? ', ' + kayit.first_name : ''), today: G.tarih(bugun) + ' ' + GUN[new Date(bugun + 'T00:00:00Z').getUTCDay()],
+      ben, kaynak: G.neZaman(), tl: this.talep(), tlNot: st.tlNot, selam: (saat < 5 || saat >= 18 ? 'İyi akşamlar' : saat < 12 ? 'Günaydın' : 'İyi günler') + (kayit ? ', ' + kayit.first_name : ''), today: G.tarih(bugun) + ' ' + GUN[new Date(bugun + 'T00:00:00Z').getUTCDay()],
       genelOn: tG.on, analizOn: tA.on, gorevOn: tR.on, goGenel: tG.git, goAnaliz: tA.git, goGorev: tR.git, showGenel: st.tab === 'genel', showAnaliz: st.tab === 'analiz', showGorev: st.tab === 'gorev',
       kpi: { aktif: String(n), aktifAlt: deneme ? deneme + ' kişi deneme süresinde' : 'Deneme süresinde kayıtlı kişi yok', izinli: String(izinde.length), izinliAlt: n ? 'Personelin yüzde ' + ond(izinde.length * 100 / n) : 'Henüz aktif personel yok',
-        bekleyen: String(B.toplam), bekleyenAlt: B.izin + ' izin · ' + B.aile + ' aile · ' + B.belge + ' belge' + (B.amirde ? ' (ayrıca ' + B.amirde + ' izin amir onayında)' : ''), belge: B.belge,
+        bekleyen: String(B.toplam), bekleyenAlt: B.izin + ' izin · ' + B.aile + ' aile · ' + B.belge + ' belge' + (B.amirde ? ' (ayrıca ' + B.amirde + ' izin amir onayında)' : ''), belge: B.belge, vekalet: String(ozet.delegations.n), vekaletAlt: ozet.delegations.now + ' tanesi bugün sürüyor', para: ozet.waiting.advance + ' avans · ' + ozet.waiting.expense + ' harcama', mesai: ozet.waiting.overtime + ' fazla mesai',
         yeni: yeni + ' kişi son 12 ayda işe başladı', yas: ozet.averageAge == null ? '—' : ond(Number(ozet.averageAge)), yasAlt: ozet.ageKnown ? 'yıl · doğum tarihi girilen ' + ozet.ageKnown + ' kişi' : 'Doğum tarihi girilmemiş', kidem: ort === null ? '—' : ond(ort), kidemAlt: ort === null ? 'İşe giriş tarihi girilmemiş' : 'yıl · yalnız kurum içi çalışma' },
       lokasyon: loks.map((x) => ({ ad: x[0], n: x[1], w: x[1] * 100 / mx + '%' })), lokBos: !loks.length,
       ortKidem: ort === null ? '—' : ond(ort) + ' yıl', kidem: KID.map((k, i) => ({ ad: k[0], n: kd[i], h: Math.round(kd[i] * 110 / km) + 'px' })), kidemNot: n > gir.length ? (n - gir.length) + ' kişinin işe giriş tarihi girilmemiş.' : '',

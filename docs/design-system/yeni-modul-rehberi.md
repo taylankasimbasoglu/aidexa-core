@@ -38,6 +38,7 @@ Yeni modülde dosyalar `aidexa_people/static/` altında modül adıyla açılır
 
 - Tek simge kaynağı KAR-014'tür: `aidx-icons.js` içindeki ortak sözlük (`window.AIDX_ICONS.icon(ad)`).
 - Sözlükte olmayan simge eklenmez; yeni simge gerekiyorsa KAR-014 kapsamında önce sözlüğe eklenir.
+- İnsan Kaynakları ekranlarında `ik` seti kullanılır (`shared/design-system/icons/src/ik`); yeni çizim eklendikten sonra `python3 shared/design-system/icons/ik_icons.py` çalıştırılır.
 - Fluent simge paketi eklenmez (KAR-024 D4).
 - **Her düğmede simge vardır**, metinli düğmeler dahil (Düzenle, Kaydet, Vazgeç, Kayıt ekle). `AidexaUI.button(tür)` kullanılan türe göre simge koyar.
 - **Bilinen boşluk:** `ui-kit` sözlüğünde `edit` ve `add` türleri yoktur. Şablonda Düzenle düğmesi `save` türüyle (kaydet simgesi) kurulmuştur. Doğru simgeler için sözlüğe `edit` ve `add` eklenmesi DS-03/04 alanında ayrı onay ister.

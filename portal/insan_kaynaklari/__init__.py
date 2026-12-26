@@ -37,7 +37,8 @@ PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', '
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
-KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'gorsel/logo.png'})
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png'})
+KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css'}
 
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
@@ -155,6 +156,8 @@ def kabuk(dosya, giris=False, calisan=False):
             '<title>' + escape(AD[dosya]) + (' · AIDEXA CORE' if giris else ' · İnsan Kaynakları Yönetimi') + '</title>\n'
             '<link rel="icon" href="/portal-v127/assets/favicon.ico">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'bky.css">\n'
+            '<link rel="stylesheet" href="' + VARLIK + 'menu.css">\n'
+            '<script src="' + VARLIK + 'menu.js" defer></script>\n'
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'
             + ('<script src="' + VARLIK + 'gercek.js" defer></script>\n' if kaynak else '') +
@@ -218,8 +221,8 @@ def register(app, guard, acik, bulunamadi, kisisel_guard=None):
     def varlik(dosya):
         if dosya == 'adresler.js':
             return ver('window.BKY_ADRES = ' + json.dumps(DOSYA_ADRES, ensure_ascii=False, sort_keys=True) + ';\n', 'text/javascript')
-        if dosya == 'gercek.js':
-            return ver((ROOT / 'gercek.js').read_text(encoding='utf-8'), 'text/javascript')
+        if dosya in KENDI_VARLIK:
+            return ver((ROOT / dosya).read_text(encoding='utf-8'), KENDI_VARLIK[dosya])
         gorsel = dosya.startswith('gorsel/')
         kok = GORSELLER if gorsel else STATIK
         hedef = kok / (dosya[len('gorsel/'):] if gorsel else dosya)

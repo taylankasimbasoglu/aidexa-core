@@ -29,3 +29,15 @@ h2{font-size:18px;margin:0 0 8px}
 .ik-simgeler li{display:flex;align-items:center;gap:8px;min-width:0}
 .ik-simgeler svg{width:20px;height:20px;flex:none}
 .ik-simgeler code{font:11px/16px Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
+/* KAR-039 menü daraltma düğmesi örneği; ölçü ve renk portal/insan_kaynaklari/menu.css ile aynıdır */
+.menu-dar-ornek{position:relative;height:150px;border:1px solid #e4e7eb;border-radius:8px;overflow:hidden;background:#fff}
+#ornek-menu{box-sizing:border-box;width:200px;height:100%;padding:24px 16px;background:#f7f8f9;display:grid;gap:14px;align-content:start;transition:width .18s ease}
+#ornek-menu span{height:12px;border-radius:6px;background:#dbe6fc}
+#ornek-menu-dar{all:unset;box-sizing:border-box;position:absolute;top:54px;left:179px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease}
+#ornek-menu-dar .dis{fill:currentColor;stroke:#fff}
+#ornek-menu-dar .ok{fill:none;stroke:#fff}
+#ornek-menu-dar:hover{color:#1552d0}
+#ornek-menu-dar:focus-visible{outline:3px solid #1d63ed;outline-offset:2px;border-radius:8px}
+.menu-dar-ornek.dar #ornek-menu{width:68px}
+.menu-dar-ornek.dar #ornek-menu-dar{left:47px}
+@media(prefers-reduced-motion:reduce){#ornek-menu,#ornek-menu-dar{transition:none}}

@@ -11,76 +11,76 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#0f6cbd}
+a{color:#1d63ed}
 .mn{display:flex;flex-direction:column;gap:2px;padding:0 12px}
 .mg{font-size:11px;letter-spacing:.8px;font-weight:600;color:#9db3cc;padding:14px 12px 6px}
 .mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px}
 .mi:hover{background:rgba(255,255,255,.12)}.mi:active{background:rgba(255,255,255,.22)}
-.mi:focus-visible{outline:3px solid #77b7f7;outline-offset:1px}
-.mi.on{background:#fff;color:#1b2d45;font-weight:600}
+.mi:focus-visible{outline:3px solid #8fb3f8;outline-offset:1px}
+.mi.on{background:#fff;color:#0b0f14;font-weight:600}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;border:1px solid transparent;line-height:1.2}
-.b:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.bp{background:#0f6cbd;color:#fff}.bp:hover{background:#115ea3}.bp:active{background:#0f548c}
-.bs{background:#fff;border-color:#c5cfdb;color:#243348}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
+.b:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.bp{background:#1d63ed;color:#fff}.bp:hover{background:#1552d0}.bp:active{background:#1147b8}
+.bs{background:#fff;border-color:#c5cfdb;color:#0b0f14}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
 .bx{background:#fff;border-color:#b10e1c;color:#b10e1c}.bx:hover{background:#fde0e1}.bx:active{background:#f1a0a4}
 .bsm{padding:6px 10px;font-size:13px}
-.f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#243348;max-width:100%}
-.f:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
-.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#44546a}
-.av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#0b0f14;max-width:100%}
+.f:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:500;color:#39424e}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:#dbe4ef;color:#0b0f14;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px}
-.ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#34475d}
-.ok{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.wn{background:#ffedcc;color:#8a4500;border-color:#f7b955}.er{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.in{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
-.tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#1b2d45;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(27,45,69,.35);max-width:360px}
+.ch{display:inline-flex;align-items:center;white-space:nowrap;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#14181d}
+.ok{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.wn{background:#ffedcc;color:#8a4500;border-color:#f7b955}.er{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.in{background:#dbe6fc;color:#1147b8;border-color:#8fb3f8}
+.tt{position:fixed;right:20px;bottom:20px;z-index:50;background:#0b0f14;color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 24px rgba(11,15,20,.35);max-width:360px}
 
-.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;color:#243348}
-.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.tab.on{background:#fff;color:#0f6cbd;box-shadow:0 1px 3px rgba(27,45,69,.2)}
-.lt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#243348}
-.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.lt.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:7px;color:#0b0f14}
+.tab:hover{background:#d8e0ea}.tab:active{background:#cbd6e3}.tab:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.tab.on{background:#fff;color:#1d63ed;box-shadow:0 1px 3px rgba(11,15,20,.2)}
+.lt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#0b0f14}
+.lt:hover{background:#eef2f7}.lt:active{background:#e0e7f0}.lt:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.lt.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
 .tbl{width:100%;border-collapse:collapse;font-size:13px}
-.tbl th{text-align:left;font-weight:600;font-size:12px;color:#44546a;padding:8px 10px;border-bottom:1px solid #dfe5ec}
+.tbl th{text-align:left;font-weight:600;font-size:12px;color:#39424e;padding:8px 10px;border-bottom:1px solid #dfe5ec}
 .tbl td{padding:8px 10px;border-bottom:1px solid #eef1f5;vertical-align:middle}
-.ov{position:fixed;inset:0;z-index:40;background:rgba(27,45,69,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
-.md2{background:#fff;border-radius:14px;max-width:880px;width:100%;box-shadow:0 12px 40px rgba(27,45,69,.35);padding:20px 22px}
+.ov{position:fixed;inset:0;z-index:40;background:rgba(11,15,20,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;overflow:auto}
+.md2{background:#fff;border-radius:14px;max-width:880px;width:100%;box-shadow:0 12px 40px rgba(11,15,20,.35);padding:20px 22px}
 .rp{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;font-size:12.5px;line-height:1.3}
 .rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
-.sm2{font-size:11.5px;color:#44546a;line-height:1.3}
-.fm{border:1px solid #b4d6fa;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.sm2{font-size:11.5px;color:#39424e;line-height:1.3}
+.fm{border:1px solid #bcd1fb;background:#f4f8fd;border-radius:10px;padding:14px 16px;margin-bottom:14px}
 
 .avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;background-size:calc(var(--w,30px)*12) auto;background-position:calc(var(--w,30px)*var(--c)*-1) calc(var(--w,30px)*(var(--r)*-1.2 - .05));font-size:0!important;color:transparent!important}
 .av.avi{--w:30px}
 
 .mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
-.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
-.mi.sel{background:#fff;color:#1b2d45}
+.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb3f8;outline-offset:2px}
+.mi.sel{background:#fff;color:#0b0f14}
 .gh{font-size:10.5px;letter-spacing:.8px;color:#a9b9cc;margin:10px 12px 3px;font-weight:600}
 .avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
 .bar{height:10px;border-radius:6px;background:#e6ebf1;position:relative}
-.sw{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:24px;border-radius:12px;background:#5f7088;position:relative;flex:none}
-.sw.on{background:#0f6cbd}
-.sw .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#0f6cbd}
+.sw{all:unset;box-sizing:border-box;cursor:pointer;width:42px;height:24px;border-radius:12px;background:#4b5563;position:relative;flex:none}
+.sw.on{background:#1d63ed}
+.sw .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;color:#1d63ed}
 .sw.on .kn{left:21px}
-.sw:hover{filter:brightness(.92)}.sw:active{filter:brightness(.82)}.sw:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.sw:hover{filter:brightness(.92)}.sw:active{filter:brightness(.82)}.sw:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .b[disabled]{opacity:.55;cursor:not-allowed;box-shadow:none}.sw[disabled]{opacity:.55;cursor:not-allowed}
 .kc{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:14px 16px}
 .kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:14px}
 .cl{all:unset;box-sizing:border-box;cursor:pointer}
-.cl:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.cl:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .a-btn{text-decoration:none}
-.ib{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid #c5cfdb;background:#fff;color:#0f6cbd}
-.ib:hover{background:#ebf3fc;border-color:#479ef5}.ib:active{background:#dcecfb}.ib:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}.ib[disabled]{opacity:.4;cursor:not-allowed}
+.ib{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid #c5cfdb;background:#fff;color:#1d63ed}
+.ib:hover{background:#edf3ff;border-color:#5b8ff5}.ib:active{background:#dbe6fc}.ib:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.ib[disabled]{opacity:.4;cursor:not-allowed}
 .f[disabled]{background:#eef1f5;cursor:not-allowed}
-.sel2{box-shadow:0 0 0 2px #0f6cbd}
+.sel2{box-shadow:0 0 0 2px #1d63ed}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#1d63ed}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -115,25 +115,25 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-/*KYC*/.kyb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;font:500 13px/1.2 'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid #b8c4d2;color:#243348}.kyb svg{color:#0f6cbd;flex:none}.kyb:hover{background:#ebf3fc;border-color:#479ef5}.kyb:active{background:#dcecfb}.kyb:focus-visible,.kysn a:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.kyb.p{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.kyb.p svg{color:#fff}.kyb.p:hover{background:#115ea3}.kyb.r{color:#b10e1c;border-color:#d13438}.kyb.r svg{color:#b10e1c}.kyb.r:hover{background:#fde0e1}
-.kybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kybar>span{color:#44546a;font-size:12.5px;margin-right:auto}
+/*KYC*/.kyb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;font:500 13px/1.2 'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid #b8c4d2;color:#0b0f14}.kyb svg{color:#1d63ed;flex:none}.kyb:hover{background:#edf3ff;border-color:#5b8ff5}.kyb:active{background:#dbe6fc}.kyb:focus-visible,.kysn a:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.kyb.p{background:#1d63ed;border-color:#1d63ed;color:#fff}.kyb.p svg{color:#fff}.kyb.p:hover{background:#1552d0}.kyb.r{color:#b10e1c;border-color:#d13438}.kyb.r svg{color:#b10e1c}.kyb.r:hover{background:#fde0e1}
+.kybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kybar>span{color:#39424e;font-size:12.5px;margin-right:auto}
 .kyst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:8px 12px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kyst>span{flex:1 1 220px}
-.kyov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 24px;z-index:80;overflow:auto;font-family:'Segoe UI',Arial,sans-serif;color:#243348}.kymd{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:560px;padding:18px 20px;box-sizing:border-box;font-size:14px;line-height:1.5}.kymd h2{margin:0;font-size:17px;font-weight:600}.kyhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kyft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
-.kyta{width:100%;box-sizing:border-box;border:1px solid #9aa6b6;border-radius:8px;padding:8px 10px;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#243348;background:#fff;min-height:40px}.kyta:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}.kylb{display:block;font-size:12.5px;color:#44546a;margin:8px 0 3px}.kyer{background:#fde0e1;color:#b10e1c;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
-.kyara{position:relative;width:36%;min-width:220px}.kyara .sh-search{width:100%}.kysn{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9aa6b6;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:6px;z-index:70;max-height:340px;overflow:auto}.kysn a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;color:#243348;text-decoration:none;font-size:13px}.kysn a:hover{background:#ebf3fc}.kysn small{color:#44546a;font-size:12px;white-space:nowrap}.kysn p{margin:0;padding:8px 10px;color:#44546a;font-size:13px}
+.kyov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 24px;z-index:80;overflow:auto;font-family:'Segoe UI',Arial,sans-serif;color:#0b0f14}.kymd{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:560px;padding:18px 20px;box-sizing:border-box;font-size:14px;line-height:1.5}.kymd h2{margin:0;font-size:17px;font-weight:600}.kyhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kyft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.kyta{width:100%;box-sizing:border-box;border:1px solid #9aa6b6;border-radius:8px;padding:8px 10px;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#0b0f14;background:#fff;min-height:40px}.kyta:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}.kylb{display:block;font-size:12.5px;color:#39424e;margin:8px 0 3px}.kyer{background:#fde0e1;color:#b10e1c;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+.kyara{position:relative;width:36%;min-width:220px}.kyara .sh-search{width:100%}.kysn{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9aa6b6;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:6px;z-index:70;max-height:340px;overflow:auto}.kysn a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;color:#0b0f14;text-decoration:none;font-size:13px}.kysn a:hover{background:#edf3ff}.kysn small{color:#39424e;font-size:12px;white-space:nowrap}.kysn p{margin:0;padding:8px 10px;color:#39424e;font-size:13px}
 @media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
-.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#0b0f14;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #1d63ed;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dbe6fc}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
 /* Kayıt sürerken düğmeler kapalıdır; basış sessizce kaybolmaz. */
 .mesgul main button,.mesgul .ov2 button,.mesgul .ov button{opacity:.55;pointer-events:none}
 </style>
 </helmet>
-<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; color: #0b0f14; display: flex; flex-wrap: wrap">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -214,11 +214,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" style="padding: 16px 18px; margin-bottom: 14px" aria-label="Aylık trend"><div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Aylık trend</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 6px" role="group" aria-label="Kalem">
 <sc-for list="{{catTabs}}" as="c" hint-placeholder-count="5"><button class="{{c.cls}}" type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>{{c.l}}</button></sc-for></div></div>
-<div style="display: flex; gap: 14px; font-size: 12px; color: #44546a; margin-bottom: 8px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #b4d6fa"></span>Bütçe</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0f6cbd"></span>Gerçekleşen</span><span>* Bordrosu henüz hazırlanmadı</span></div>
+<div style="display: flex; gap: 14px; font-size: 12px; color: #39424e; margin-bottom: 8px"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #bcd1fb"></span>Bütçe</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #1d63ed"></span>Gerçekleşen</span><span>* Bordrosu henüz hazırlanmadı</span></div>
 <div style="display: flex; align-items: flex-end; gap: 6px; height: 190px; padding: 0 4px; border-bottom: 1px solid #dfe5ec; overflow-x: auto">
 <sc-for list="{{trend}}" as="m" hint-placeholder-count="12"><div title="{{m.tip}}" style="flex: 1 0 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%"><div style="display: flex; align-items: flex-end; gap: 3px; height: 100%; width: 100%; justify-content: center"><div style="{{m.sb}}"></div><div style="{{m.sa}}"></div></div></div></sc-for></div>
 <div style="display: flex; gap: 6px; padding: 4px 4px 0; overflow-x: auto">
-<sc-for list="{{trend}}" as="m" hint-placeholder-count="12"><div style="flex: 1 0 44px; text-align: center; font-size: 12px; color: #44546a">{{m.l}}<div style="font-size: 11px; color: #243348">{{m.dev}}</div></div></sc-for></div></section>
+<sc-for list="{{trend}}" as="m" hint-placeholder-count="12"><div style="flex: 1 0 44px; text-align: center; font-size: 12px; color: #39424e">{{m.l}}<div style="font-size: 11px; color: #0b0f14">{{m.dev}}</div></div></sc-for></div></section>
 
 <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 14px; align-items: flex-start">
 <section class="card" style="flex: 1 1 420px; padding: 16px 18px" aria-label="Lokasyon bazında"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Lokasyon bazında</h2>
@@ -241,7 +241,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><button class="b bs" type="button" disabled="{{yazK}}" title="{{yazN}}" onClick="{{pCopy}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Önceki yıldan kopyala</button><button class="b bs" type="button" disabled="{{yazK}}" title="{{yazN}}" onClick="{{pAdd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Kalem ekle</button><button class="b bp" type="button" disabled="{{onK}}" title="{{onN}}" onClick="{{pApprove}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Planı onayla</button></sc-if>
 <sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><button class="b bp" type="button" disabled="{{yazK}}" title="{{yazN}}" onClick="{{pRevReq}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Bütçe revizyonu iste</button></sc-if></div></div>
 <sc-if value="{{pDraft}}" hint-placeholder-val="{{ true }}"><div class="rp" style="margin-bottom:12px;background:#ffedcc;border-color:#f7b955"><span class="sm2" style="color:#8a4500">Taslak plan: kalemler serbestçe eklenir, düzenlenir, silinir. Onaylandıktan sonra tutar değişiklikleri Bütçe revizyonu ile yapılır.</span></div></sc-if>
-<sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><div class="rp" style="margin-bottom:12px;background:#dcecfb;border-color:#77b7f7"><span class="sm2" style="color:#0f548c">Onaylı plan: tutar değişikliği için kalem satırından “Revizyon iste” kullanılır. Pay dağılımı düzenlenebilir.</span></div></sc-if>
+<sc-if value="{{pAppr}}" hint-placeholder-val="{{ false }}"><div class="rp" style="margin-bottom:12px;background:#dbe6fc;border-color:#8fb3f8"><span class="sm2" style="color:#1147b8">Onaylı plan: tutar değişikliği için kalem satırından “Revizyon iste” kullanılır. Pay dağılımı düzenlenebilir.</span></div></sc-if>
 <sc-if value="{{pClosed}}" hint-placeholder-val="{{ false }}"><div class="rp" style="margin-bottom:12px"><span class="sm2">Kapanmış dönem: plan yalnız görüntülenir.</span></div></sc-if>
 <div class="kg"><div class="kc"><div class="sm2">Plan toplamı (yıllık)</div><div style="font-size:24px;font-weight:600;margin:4px 0 2px">{{pTotal}}</div><div class="sm2"><span class="ch in">{{pDurum}}</span> {{py}} · brüt</div></div><div class="kc"><div class="sm2">Kalemler</div><div style="font-size:24px;font-weight:600;margin:4px 0 2px">{{pCount}}</div><div class="sm2">Genel Görünüm bu kalemlerden beslenir</div></div></div>
 
@@ -295,7 +295,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display:flex;flex-wrap:wrap;gap:12px"><label class="fl" style="flex:1 1 220px">Hesap yöntemi<select class="f" onChange="{{setPmBaz}}"><sc-for list="{{bazOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
 <sc-if value="{{pmSabit}}" hint-placeholder-val="{{ true }}"><label class="fl" style="flex:1 1 220px">Yıllık tutar (₺)<input class="f" type="number" min="0" value="{{pm.yillik}}" onInput="{{setPmYillik}}"></label></sc-if>
 <sc-if value="{{pmNorm}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex:1 1 220px">{{pmKisiLbl}}<input class="f" type="number" min="0" value="{{pm.kisi}}" onInput="{{setPmKisi}}"></label></sc-if></div>
-<div class="rp"><span class="sm2">Hesaplanan yıllık tutar: <b style="font-size:14px;color:#243348">{{pmAnn}}</b></span></div>
+<div class="rp"><span class="sm2">Hesaplanan yıllık tutar: <b style="font-size:14px;color:#0b0f14">{{pmAnn}}</b></span></div>
 <label class="fl" style="max-width:260px">Aylık dağılım<select class="f" onChange="{{setPmDagit}}"><sc-for list="{{dagitOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
 <sc-if value="{{pmElle}}" hint-placeholder-val="{{ false }}"><div><div class="rg" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))"><sc-for list="{{pmW}}" as="m" hint-placeholder-count="12"><label class="fl">{{m.l}} %<input class="f" type="number" min="0" step="0.1" value="{{m.v}}" onInput="{{m.set}}"></label></sc-for></div><div class="sm2" style="margin-top:6px">Toplam %{{pmWsum}} (100 olmalı)</div></div></sc-if>
 <label class="fl">Not<input class="f" type="text" value="{{pm.not}}" onInput="{{setPmNot}}"></label>
@@ -314,7 +314,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{rv.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-bottom:10px;padding:8px 12px;border-radius:8px;background:#fde0e1;color:#b10e1c;font-size:13px">{{rv.err}}</div></sc-if>
 <div style="display:flex;flex-direction:column;gap:12px">
 <div style="display:flex;flex-wrap:wrap;gap:12px"><label class="fl" style="flex:1 1 120px">Plan yılı<select class="f" onChange="{{setRvYil}}"><sc-for list="{{rvYearOpts}}" as="o" hint-placeholder-count="1"><option value="{{o.v}}" selected="{{o.sel}}">{{o.v}}</option></sc-for></select></label><label class="fl" style="flex:2 1 240px">Bütçe kalemi<select class="f" onChange="{{setRvKalem}}"><sc-for list="{{rvKalemOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label></div>
-<div style="display:flex;flex-wrap:wrap;gap:12px"><div class="fl" style="flex:1 1 160px">Eski tutar (yıllık)<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#243348">{{rvEski}}</div></div><label class="fl" style="flex:1 1 160px">Yeni tutar (₺, yıllık)<input class="f" type="number" min="0" value="{{rv.yeni}}" onInput="{{setRvYeni}}"></label><div class="fl" style="flex:1 1 200px">Fark<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#243348">{{rvFarkTxt}}</div></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px"><div class="fl" style="flex:1 1 160px">Eski tutar (yıllık)<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#0b0f14">{{rvEski}}</div></div><label class="fl" style="flex:1 1 160px">Yeni tutar (₺, yıllık)<input class="f" type="number" min="0" value="{{rv.yeni}}" onInput="{{setRvYeni}}"></label><div class="fl" style="flex:1 1 200px">Fark<div style="padding:8px 10px;border:1px solid #dfe5ec;border-radius:8px;background:#f4f6f9;font-size:14px;color:#0b0f14">{{rvFarkTxt}}</div></div></div>
 <label class="fl">Gerekçe (en az 20 karakter)<textarea class="f" rows="3" style="resize:vertical" value="{{rv.gerek}}" onInput="{{setRvGerek}}"></textarea></label>
 <label class="fl">Onay akışı<select class="f" onChange="{{setRvAkis}}"><sc-for list="{{rvAkisOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
 <div class="sm2">Akış adımları: <sc-for list="{{rvSteps}}" as="st" hint-placeholder-count="2"><span class="ch" style="margin-right:4px">{{st.n}}. {{st.t}}</span></sc-for></div>
@@ -429,7 +429,7 @@ class Component extends Gercek {
       const b = topla(cs, (c) => topla(ms, (m) => c.mo[m])), a = M.length ? topla(M, (m) => topla(alan, (k) => GER[m][k])) : null, kb = topla(L, (c) => topla(M, (m) => c.mo[m])); return { b, a, kb, d: a != null && kb > 0 ? a / kb - 1 : null };
     };
     const neden = (c) => (!KAYNAKLI[c.tur] ? 'Gerçekleşen kaynağı bağlı değil' : !tek(c) ? 'Aynı türde birden çok kalem var' : D.neden ? 'Yetki gerekir' : 'Hazırlanan bordro yok');
-    const bars = (rows) => { const mx = Math.max.apply(null, rows.map((r) => Math.max(r.b || 0, r.a || 0)).concat([1])); return rows.map((r) => { const t = stt(r.d); return Object.assign({}, r, { bud: r.b == null ? '—' : mm(r.b), act: r.a == null ? '—' : mm(r.a), dev: r.d == null ? r.neden : pc(r.d), chip: t.chip, tag: t.tag, fill: 'height:10px;border-radius:6px;width:' + ((r.a || 0) / mx * 100).toFixed(1) + '%;background:' + t.col, mark: 'position:absolute;top:-3px;bottom:-3px;width:2px;background:#243348;left:' + ((r.b || 0) / mx * 100).toFixed(1) + '%;' + (r.b == null ? 'display:none' : '') }); }); };
+    const bars = (rows) => { const mx = Math.max.apply(null, rows.map((r) => Math.max(r.b || 0, r.a || 0)).concat([1])); return rows.map((r) => { const t = stt(r.d); return Object.assign({}, r, { bud: r.b == null ? '—' : mm(r.b), act: r.a == null ? '—' : mm(r.a), dev: r.d == null ? r.neden : pc(r.d), chip: t.chip, tag: t.tag, fill: 'height:10px;border-radius:6px;width:' + ((r.a || 0) / mx * 100).toFixed(1) + '%;background:' + t.col, mark: 'position:absolute;top:-3px;bottom:-3px;width:2px;background:#0b0f14;left:' + ((r.b || 0) / mx * 100).toFixed(1) + '%;' + (r.b == null ? 'display:none' : '') }); }); };
     const catRows = bars(cats.map((c) => Object.assign({ name: c.n, tur: c.tur, neden: neden(c) }, olc([c], months))));
     const T = olc(cats, months, true), tb = T.b, ta = T.a, dev = T.d, sap = dev == null ? null : ta - T.kb, kt = stt(dev), yilTop = topla(cats, (c) => c.yil);
     const payB = (k, id) => { const p = OP.pay && OP.pay[k][id]; return p == null || !cats.length ? null : tb * p / 100; };
@@ -443,7 +443,7 @@ class Component extends Gercek {
       { label: 'Yıllık bütçe kullanımı', big: ta == null || !yilTop ? '—' : '%' + (ta / yilTop * 100).toFixed(1).replace('.', ','), chip: 'ch in', tag: String(y), sub: 'yıllık bütçenin payı' },
       { label: 'Kişi başı aylık brüt', big: kisiAy ? tl(topla(HM, (m) => GER[m].ucret) / kisiAy) : '—', chip: 'ch wn', tag: 'Brüt', sub: kisiAy ? Math.round(kisiAy / HM.length) + ' kişi ortalaması' : yokT }];
     const tc = catSel === 't' ? cats : cats.filter((c) => c.k === catSel), TR = AYK.map((l, m) => olc(tc, [m], catSel === 't')), mxm = Math.max.apply(null, TR.map((x) => Math.max(x.b, x.a || 0)).concat([1]));
-    const trend = AYK.map((l, m) => { const x = TR[m], inP = m >= per.m[0] && m <= per.m[1], eksik = !hazir(m) && (y < buYil || (y === buYil && m <= buAy)); return { l: l + (eksik ? '*' : ''), dev: x.d == null ? '—' : pc(x.d), tip: l + ' · bütçe ' + tl(x.b) + ' · gerçekleşen ' + (x.a == null ? '—' : tl(x.a)), sb: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:#b4d6fa;height:' + (x.b / mxm * 100).toFixed(1) + '%', sa: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:' + (inP ? '#0f6cbd' : '#8fa6c4') + ';height:' + ((x.a || 0) / mxm * 100).toFixed(1) + '%' }; });
+    const trend = AYK.map((l, m) => { const x = TR[m], inP = m >= per.m[0] && m <= per.m[1], eksik = !hazir(m) && (y < buYil || (y === buYil && m <= buAy)); return { l: l + (eksik ? '*' : ''), dev: x.d == null ? '—' : pc(x.d), tip: l + ' · bütçe ' + tl(x.b) + ' · gerçekleşen ' + (x.a == null ? '—' : tl(x.a)), sb: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:#bcd1fb;height:' + (x.b / mxm * 100).toFixed(1) + '%', sa: 'width:40%;max-width:18px;border-radius:4px 4px 0 0;background:' + (inP ? '#1d63ed' : '#8fa6c4') + ';height:' + ((x.a || 0) / mxm * 100).toFixed(1) + '%' }; });
     const alerts = catRows.filter((r) => r.d != null && (r.d >= 0.04 || r.d <= -0.055)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6).map((r) => ({ chip: r.chip, tag: r.tag, title: 'Kalem: ' + r.name + ' ' + pc(r.d), sub: r.d > 0 ? 'Bütçe ' + mm(r.kb) + ', gerçekleşen ' + r.act + '. Revizyon veya önlem değerlendirilmeli.' : 'Gerçekleşme düşük (' + r.act + ' / ' + mm(r.kb) + '). Boş kadro veya ertelenen harcama olabilir.' }));
     const py = s.py, PL = this.plan(py), draft = PL.durum === 'Taslak', K = { yil: py, version: PL.version }, yazN = D.yaz ? '' : YETKI, payN = PL.durum === 'Kapalı' ? 'Kapanmış yılın payları değiştirilemez.' : yazN;
     const kay = (k, L) => L.map((x) => { const v = PL.pay && PL.pay[k][x.id]; return v == null ? '' : String(v); }), shv = s.shd || { loc: kay('loc', LOCS), dir: kay('dir', DIRS) };
@@ -481,7 +481,7 @@ class Component extends Gercek {
         geri: () => this.is('rev-geri', B, () => this.toast(r.no + ' geri çekildi'))
       };
     });
-    const kadroRows = DIRS.map((d) => { const norm = d.m + d.o; return Object.assign({}, d, { title: d.who === '—' ? d.title : d.who + ' · ' + d.title, norm, mevcut: d.m, open: d.o, fill: 'height:10px;border-radius:6px;background:' + (d.o > 1 ? '#d98a1c' : d.o === 1 ? '#0f6cbd' : '#2f7d57') + ';width:' + (norm ? d.m / norm * 100 : 0).toFixed(1) + '%', chip: d.o > 1 ? 'ch wn' : d.o === 1 ? 'ch in' : 'ch ok', tag: d.o > 1 ? d.o + ' açık · öncelikli' : d.o === 1 ? '1 açık' : 'Dolu' }); });
+    const kadroRows = DIRS.map((d) => { const norm = d.m + d.o; return Object.assign({}, d, { title: d.who === '—' ? d.title : d.who + ' · ' + d.title, norm, mevcut: d.m, open: d.o, fill: 'height:10px;border-radius:6px;background:' + (d.o > 1 ? '#d98a1c' : d.o === 1 ? '#1d63ed' : '#2f7d57') + ';width:' + (norm ? d.m / norm * 100 : 0).toFixed(1) + '%', chip: d.o > 1 ? 'ch wn' : d.o === 1 ? 'ch in' : 'ch ok', tag: d.o > 1 ? d.o + ' açık · öncelikli' : d.o === 1 ? '1 açık' : 'Dolu' }); });
     const kTot = { norm: topla(DIRS, (d) => d.m + d.o), mevcut: topla(DIRS, (d) => d.m), open: topla(DIRS, (d) => d.o) };
     const tablo = () => {
       const R = (n) => (n == null ? '' : Math.round(n)), dv = (d) => (d == null ? '' : pc(d).replace('−', '-'));

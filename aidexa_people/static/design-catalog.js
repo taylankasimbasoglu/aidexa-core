@@ -108,4 +108,13 @@
   var kpis = document.getElementById('kpi-alani');
   kpis.append(U.kpi({ label: 'Örnek toplam', value: '128', hint: 'Sentetik veri' }));
   kpis.append(U.kpi({ label: 'Örnek bekleyen', value: '7', hint: 'Sentetik veri' }));
+
+  // 7) KAR-039: menü daraltma düğmesi (AIDEXA'ya özel).
+  var dar = document.getElementById('ornek-menu-dar');
+  dar.addEventListener('click', function () {
+    var kapali = dar.parentNode.classList.toggle('dar');
+    dar.setAttribute('aria-expanded', String(!kapali));
+    dar.setAttribute('aria-label', kapali ? 'Örnek menüyü aç' : 'Örnek menüyü daralt');
+    dar.querySelector('.ok').setAttribute('d', kapali ? 'm10.750 8.500 3 3-3 3' : 'm13.250 8.500-3 3 3 3');
+  });
 })();

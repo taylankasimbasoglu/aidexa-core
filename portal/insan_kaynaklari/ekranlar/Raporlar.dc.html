@@ -10,68 +10,68 @@
 <helmet>
 <style>
 body{margin:0}
-a{color:#0f6cbd}
+a{color:#1d63ed}
 .mi{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:14px;font-weight:500}
-.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
-.mi.sel{background:#fff;color:#1b2d45}
+.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb3f8;outline-offset:2px}
+.mi.sel{background:#fff;color:#0b0f14}
 .gh{font-size:11px;letter-spacing:.8px;color:#a9b9cc;margin:16px 12px 6px;font-weight:600}
-.bp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#0f6cbd;color:#fff;border:1px solid #0f6cbd;text-decoration:none}
-.bp:hover{background:#115ea3}.bp:active{background:#0f548c}.bp:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.bs{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#fff;color:#243348;border:1px solid #b9c4d2;text-decoration:none}
-.bs:hover{background:#eef2f7;border-color:#8fa0b5}.bs:active{background:#dfe6ef}.bs:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.bp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#1d63ed;color:#fff;border:1px solid #1d63ed;text-decoration:none}
+.bp:hover{background:#1552d0}.bp:active{background:#1147b8}.bp:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.bs{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#fff;color:#0b0f14;border:1px solid #b9c4d2;text-decoration:none}
+.bs:hover{background:#eef2f7;border-color:#8fa0b5}.bs:active{background:#dfe6ef}.bs:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .br[disabled]{opacity:.5;cursor:not-allowed}
 .br{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#fff;color:#b10e1c;border:1px solid #b10e1c}
-.br:hover{background:#fde0e1}.br:active{background:#f1a0a4}.br:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.bo{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#0f6cbd;color:#fff;border:1px solid #0f6cbd}
-.bo:hover{background:#115ea3}.bo:active{background:#0f548c}.bo:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#44546a;border:1px solid transparent}
-.tab:hover{background:#e8edf3;color:#243348}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.tab.on{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
+.br:hover{background:#fde0e1}.br:active{background:#f1a0a4}.br:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.bo{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#1d63ed;color:#fff;border:1px solid #1d63ed}
+.bo:hover{background:#1552d0}.bo:active{background:#1147b8}.bo:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#39424e;border:1px solid transparent}
+.tab:hover{background:#e8edf3;color:#0b0f14}.tab:active{background:#dbe3ed}.tab:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.tab.on{background:#dbe6fc;color:#1147b8;border-color:#8fb3f8}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:16px}
-.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#0b0f14;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .av.sm{width:26px;height:26px;font-size:10.5px}
-.ut{font-size:11.5px;color:#44546a;line-height:1.25}
+.ut{font-size:11.5px;color:#39424e;line-height:1.25}
 .tg{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;width:46px;height:26px;border-radius:999px;padding:3px;transition:background .15s;flex:none}
-.tg:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}.tg span{width:20px;height:20px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s;color:#0f6cbd}
-.h2{margin:0 0 12px;font-size:15px;font-weight:600;color:#243348}
-.sub{font-size:12.5px;color:#44546a}
+.tg:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.tg span{width:20px;height:20px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;transition:transform .15s;color:#1d63ed}
+.h2{margin:0 0 12px;font-size:15px;font-weight:600;color:#0b0f14}
+.sub{font-size:12.5px;color:#39424e}
 .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px}
-.t-izin{background:#dcecfb;color:#0f548c}.t-avans{background:#ffedcc;color:#8a4500}.t-harcama{background:#dcf5e3;color:#0e6b2f}.t-mesai{background:#ece9fb;color:#4a3d9a}
-.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#44546a;font-weight:500;min-width:0}
-.inp{font:inherit;font-size:14px;color:#243348;padding:8px 10px;border:1px solid #b9c4d2;border-radius:8px;background:#fff;min-width:0;max-width:100%}
-.inp:hover{border-color:#8fa0b5}.inp:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
-.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#243348}.ib:hover{background:#eef2f7}.ib:active{background:#dfe6ef}.ib:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.t-izin{background:#dbe6fc;color:#1147b8}.t-avans{background:#ffedcc;color:#8a4500}.t-harcama{background:#dcf5e3;color:#0e6b2f}.t-mesai{background:#ece9fb;color:#4a3d9a}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#39424e;font-weight:500;min-width:0}
+.inp{font:inherit;font-size:14px;color:#0b0f14;padding:8px 10px;border:1px solid #b9c4d2;border-radius:8px;background:#fff;min-width:0;max-width:100%}
+.inp:hover{border-color:#8fa0b5}.inp:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+.ib{all:unset;position:relative;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#0b0f14}.ib:hover{background:#eef2f7}.ib:active{background:#dfe6ef}.ib:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 @keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite}
 .ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.ch.g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.ch.a{background:#ffedcc;color:#8a4500;border-color:#f7b955}.ch.r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.ch.i{background:#dcecfb;color:#0f548c;border-color:#77b7f7}.ch.n{background:#eceff3;color:#34475d;border-color:#cbd4de}
+.ch.g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.ch.a{background:#ffedcc;color:#8a4500;border-color:#f7b955}.ch.r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}.ch.i{background:#dbe6fc;color:#1147b8;border-color:#8fb3f8}.ch.n{background:#eceff3;color:#14181d;border-color:#cbd4de}
 .ch.nd::before{display:none}
-.ov2{font-family:'Segoe UI', Arial, sans-serif;color:#243348;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
+.ov2{font-family:'Segoe UI', Arial, sans-serif;color:#0b0f14;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
 .mdl2{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:820px;padding:20px 24px}
 .mdl2.sm{max-width:460px}
 .err{color:#b10e1c;font-size:12.5px;margin-top:2px;font-weight:400}
-.cp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b9c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.cp:hover{background:#ebf3fc;border-color:#479ef5}.cp:active{background:#dcecfb}.cp:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.cp.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
+.cp{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b9c4d2;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif}
+.cp:hover{background:#edf3ff;border-color:#5b8ff5}.cp:active{background:#dbe6fc}.cp:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.cp.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
 .cp .bx{width:15px;height:15px;border:1px solid #9aa6b6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#fff;flex:none}
-.cp.on .bx{background:#0f6cbd;border-color:#0f6cbd}
-.ibt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid #b9c4d2;background:#fff;color:#0f6cbd}
-.ibt:hover{background:#ebf3fc;border-color:#479ef5}.ibt:active{background:#dcecfb}.ibt:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.cp.on .bx{background:#1d63ed;border-color:#1d63ed}
+.ibt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid #b9c4d2;background:#fff;color:#1d63ed}
+.ibt:hover{background:#edf3ff;border-color:#5b8ff5}.ibt:active{background:#dbe6fc}.ibt:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .ibt.dg{color:#b10e1c}.ibt.dg:hover{background:#fde0e1;border-color:#b10e1c}
 .ibt[aria-disabled=true]{opacity:.5;cursor:not-allowed}
-.tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 8px;border-bottom:1px solid #cbd4de;white-space:nowrap}.tb td{padding:9px 8px;border-bottom:1px solid #edf0f4;vertical-align:middle}.tb tr:last-child td{border-bottom:0}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}.tb th{text-align:left;font-size:12px;font-weight:500;color:#39424e;padding:8px 8px;border-bottom:1px solid #cbd4de;white-space:nowrap}.tb td{padding:9px 8px;border-bottom:1px solid #edf0f4;vertical-align:middle}.tb tr:last-child td{border-bottom:0}
 .pnl{border:1px solid #dfe5ec;border-radius:10px;padding:10px 12px;background:#f8fafc;font-size:13px;line-height:1.5}
-.sec{font-size:13px;font-weight:600;color:#0f548c;margin:16px 0 8px;padding-bottom:4px;border-bottom:2px solid #cfe4fa}
+.sec{font-size:13px;font-weight:600;color:#1147b8;margin:16px 0 8px;padding-bottom:4px;border-bottom:2px solid #d3e1fd}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid #dfe5ec;padding-bottom:8px}
 textarea.inp{resize:vertical}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#1d63ed}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -106,16 +106,16 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
-.bp[disabled],.bs[disabled],.tg[disabled],.ibt[disabled]{opacity:.5;cursor:not-allowed;pointer-events:none}.inp[disabled]{background:#eef1f5;color:#5b6b80;cursor:not-allowed}
+.bp[disabled],.bs[disabled],.tg[disabled],.ibt[disabled]{opacity:.5;cursor:not-allowed;pointer-events:none}.inp[disabled]{background:#eef1f5;color:#4b5563;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#0b0f14;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #1d63ed;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dbe6fc}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
 </style>
 </helmet>
-<div style="min-height: 100vh; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap; align-items: stretch">
+<div style="min-height: 100vh; background: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; color: #0b0f14; display: flex; flex-wrap: wrap; align-items: stretch">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -162,13 +162,13 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
 <header class="sh-top"><div class="sh-ttl"><b>Raporlar</b><small>AIDEXA CORE / Personel ve Organizasyon</small></div><div class="sh-search" style="background: none; border: 0; padding: 0"><dc-import name="UstArama" hint-size="100%,36px" style="width: 100%"></dc-import></div><div class="sh-actions"><dc-import name="UstYardim" ekran="Raporlar" hint-size="36px,36px"></dc-import><a class="sh-ib" href="Bildirimler.dc.html" aria-label="Bildirimler"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg><span style="position: absolute; top: -4px; right: -4px; display: inline-flex"><dc-import name="UstRozet" hint-size="18px,18px"></dc-import></span></a><div class="sh-user"><span class="av" aria-hidden="true">{{ben.ini}}</span><div><b>{{ben.ad}}</b><small>{{ben.alt}}</small></div></div></div></header>
 <main style="flex: 1 1 auto; min-width: 0; padding: 20px; box-sizing: border-box; max-width: 1800px; width: 100%; box-sizing: border-box; margin: 0 auto">
-<div style="text-align: right; font-size: 11.5px; color: #5d6b7e; margin-bottom: 8px">Kaynak: AIDEXA sunucusu · {{kaynak}}</div>
-<div style="margin-bottom: 16px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Raporlar</h1><p style="margin: 4px 0 0; font-size: 14px; color: #44546a">Raporlar sunucudaki gerçek kayıtlardan bu sayfada hazırlanır. Hazır raporu seçin ya da süzgeçlerle kendi raporunuzu oluşturun.</p></div>
+<div style="text-align: right; font-size: 11.5px; color: #4b5563; margin-bottom: 8px">Kaynak: AIDEXA sunucusu · {{kaynak}}</div>
+<div style="margin-bottom: 16px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Raporlar</h1><p style="margin: 4px 0 0; font-size: 14px; color: #39424e">Raporlar sunucudaki gerçek kayıtlardan bu sayfada hazırlanır. Hazır raporu seçin ya da süzgeçlerle kendi raporunuzu oluşturun.</p></div>
 <div class="tabs" role="tablist" aria-label="Rapor bölümleri"><button class="tab {{cUret}}" type="button" role="tab" aria-selected="{{isUret}}" onClick="{{goUret}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg> Rapor oluştur</button><button class="tab {{cSab}}" type="button" role="tab" aria-selected="{{isSab}}" onClick="{{goSab}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 4h16v6H4zM4 14h10v6H4zM18 14v6M15 17h6"/></svg> Şablonlarım <span class="ch n nd" style="padding:1px 8px">{{tmplN}}</span></button></div>
 <sc-if value="{{isUret}}" hint-placeholder-val="{{ true }}">
 <h2 class="h2">Hazır raporlar</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 24px">
-<sc-for list="{{hazir}}" as="h" hint-placeholder-count="7"><div class="card" style="flex: 1 1 220px; max-width: 320px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 8px; color: #0f6cbd"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><b style="color: #243348; font-size: 14.5px">{{h.ad}}</b></div><div class="sub" style="flex: 1">{{h.not}}</div><button class="bs" type="button" disabled="{{h.kapali}}" title="{{h.neden}}" onClick="{{h.sec}}" style="align-self: flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg> Seç</button></div></sc-for>
+<sc-for list="{{hazir}}" as="h" hint-placeholder-count="7"><div class="card" style="flex: 1 1 220px; max-width: 320px; display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; gap: 8px; color: #1d63ed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><b style="color: #0b0f14; font-size: 14.5px">{{h.ad}}</b></div><div class="sub" style="flex: 1">{{h.not}}</div><button class="bs" type="button" disabled="{{h.kapali}}" title="{{h.neden}}" onClick="{{h.sec}}" style="align-self: flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg> Seç</button></div></sc-for>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 2 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
@@ -190,15 +190,15 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{isReady}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: #dcf5e3; color: #0e6b2f; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Rapor hazır</span><button class="bp" type="button" onClick="{{indir}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg> İndir ({{lastName}})</button></div></sc-if>
 </div></section>
 <section class="card" id="son" aria-label="Son oluşturulan raporlar"><h2 class="h2" style="margin-bottom:4px">Son oluşturulan raporlar</h2><p class="sub" style="margin:0 0 10px">Bu liste yalnız sayfa açıkken durur; rapor dosyası sunucuda saklanmaz.</p><sc-if value="{{sonBos}}" hint-placeholder-val="{{ true }}"><p class="sub" style="margin:0;font-size:13.5px">Bu oturumda henüz rapor oluşturulmadı.</p></sc-if><sc-if value="{{sonVar}}" hint-placeholder-val="{{ false }}">
-<div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px"><thead><tr style="text-align: left; color: #44546a; font-size: 12.5px"><th style="padding: 6px 8px">Rapor</th><th style="padding: 6px 8px">Format</th><th style="padding: 6px 8px">Oluşturan</th><th style="padding: 6px 8px">Tarih</th><th style="padding: 6px 8px">Durum</th><th style="padding: 6px 8px"></th></tr></thead><tbody>
+<div style="overflow-x: auto"><table style="width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 640px"><thead><tr style="text-align: left; color: #39424e; font-size: 12.5px"><th style="padding: 6px 8px">Rapor</th><th style="padding: 6px 8px">Format</th><th style="padding: 6px 8px">Oluşturan</th><th style="padding: 6px 8px">Tarih</th><th style="padding: 6px 8px">Durum</th><th style="padding: 6px 8px"></th></tr></thead><tbody>
 <sc-for list="{{son}}" as="r" hint-placeholder-count="5"><tr style="border-top: 1px solid #edf0f4"><td style="padding: 8px"><b>{{r.ad}}</b></td><td style="padding: 8px">{{r.fmt}}</td><td style="padding: 8px"><div style="display: flex; align-items: center; gap: 8px"><span class="av sm" aria-hidden="true">{{r.ini}}</span><span><span style="font-weight: 500">{{r.kim}}</span><div class="ut">{{r.unvan}}</div></span></div></td><td style="padding: 8px">{{r.tarih}}</td><td style="padding: 8px"><span class="tag" style="background: #dcf5e3; color: #0e6b2f">Hazır</span></td><td style="padding: 8px; text-align: right"><button class="bs" type="button" onClick="{{r.dl}}" style="padding: 5px 10px; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>İndir</button></td></tr></sc-for></tbody></table></div></sc-if></section>
 </div>
 <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <section class="card" aria-label="Akıllı hatırlatmalar"><h2 class="h2" style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg> Akıllı hatırlatmalar</h2><div style="display: flex; flex-direction: column; gap: 10px">
 <sc-for list="{{hatirlat}}" as="h" hint-placeholder-count="4"><div style="display: flex; gap: 10px; font-size: 13.5px"><span style="flex: none; width: 8px; height: 8px; border-radius: 50%; background: #c98a1b; margin-top: 6px"></span><div><b>{{h.ad}}</b><div class="sub">{{h.not}}</div></div></div></sc-for><sc-if value="{{hatirlatBos}}" hint-placeholder-val="{{ false }}"><p class="sub" style="margin:0;font-size:13px">Önümüzdeki 30 günde hatırlatılacak kayıt yok.</p></sc-if><button class="bs" type="button" onClick="{{goSabKural}}" style="align-self:flex-start"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg> Kuralları yönet</button></div></section>
-<section class="card" aria-label="Puantör yetkilendirme"><h2 class="h2" style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Puantör yetkilendirme</h2><div style="font-size: 12.5px; color: #44546a; margin-bottom: 10px">Puantaj raporu ve puantör yetkisi henüz sunucuya kaydedilmiyor. Bağlandığında puantaj raporlarını yalnız burada yetki verilen kişiler oluşturacak.</div>
+<section class="card" aria-label="Puantör yetkilendirme"><h2 class="h2" style="display: flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg> Puantör yetkilendirme</h2><div style="font-size: 12.5px; color: #39424e; margin-bottom: 10px">Puantaj raporu ve puantör yetkisi henüz sunucuya kaydedilmiyor. Bağlandığında puantaj raporlarını yalnız burada yetki verilen kişiler oluşturacak.</div>
 </section>
-<section class="card" aria-label="Yetki notu" style="background: #f8fafc"><div style="display: flex; gap: 8px; font-size: 13px; color: #44546a; line-height: 1.5"><span style="color: #0f6cbd; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Rapor, yetkiniz olan kayıtlardan tarayıcınızda hazırlanır; dışarıya gönderilmez. TC kimlik no, ücret ve sağlık bilgisi raporlara girmez. Bordroya uygun izin raporu İzin Takvimi ekranından indirilir.</span></div></section>
+<section class="card" aria-label="Yetki notu" style="background: #f8fafc"><div style="display: flex; gap: 8px; font-size: 13px; color: #39424e; line-height: 1.5"><span style="color: #1d63ed; flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>Rapor, yetkiniz olan kayıtlardan tarayıcınızda hazırlanır; dışarıya gönderilmez. TC kimlik no, ücret ve sağlık bilgisi raporlara girmez. Bordroya uygun izin raporu İzin Takvimi ekranından indirilir.</span></div></section>
 </div></div>
 </sc-if>
 <sc-if value="{{isSab}}" hint-placeholder-val="{{ false }}">
@@ -227,10 +227,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <span class="ch g">Etkin</span></div>
 <div style="display:flex;gap:6px;margin-top:8px"><button class="bs" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor" style="padding:5px 10px;font-size:13px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg> Düzenle</button><button class="br" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Sil</button></div></div></sc-for></div>
 </section>
-<section class="card" aria-label="Yetki notu" style="background:#f8fafc"><div style="display:flex;gap:8px;font-size:13px;color:#44546a;line-height:1.5"><span style="color:#0f6cbd;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>İlkyardım belgesi, periyodik muayene, eksik çıkış, zimmet iadesi ve eğitim geçerliliği hatırlatmaları, ilgili ekranlar sunucuya bağlanınca eklenecek.</span></div></section>
+<section class="card" aria-label="Yetki notu" style="background:#f8fafc"><div style="display:flex;gap:8px;font-size:13px;color:#39424e;line-height:1.5"><span style="color:#1d63ed;flex:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><span>İlkyardım belgesi, periyodik muayene, eksik çıkış, zimmet iadesi ve eğitim geçerliliği hatırlatmaları, ilgili ekranlar sunucuya bağlanınca eklenecek.</span></div></section>
 </div></div>
 </sc-if>
-<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; right: 20px; bottom: 20px; z-index: 50; background: #1b2d45; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 24px rgba(27,45,69,.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg><span>{{toast}}</span></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: fixed; right: 20px; bottom: 20px; z-index: 50; background: #0b0f14; color: #fff; border-radius: 10px; padding: 12px 16px; font-size: 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 24px rgba(11,15,20,.35)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg><span>{{toast}}</span></div></sc-if>
 </main>
 </div>
 </div>
@@ -243,10 +243,10 @@ const inAd = (s) => String(s).toLocaleLowerCase('tr').replace(/ı/g, 'i').replac
 const inCsv = (bas, sat) => '\ufeff' + [bas].concat(sat).map((r) => r.map((x) => { const s = String(x == null ? '' : x), t = typeof x !== 'number' && /^[=+\-@\t]/.test(s) ? "'" + s : s; /* tabloda formül olarak çalışmasın */ return /[";\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\r\n');
 const inYedek = (ad, metin) => {
   const o = document.createElement('div'); o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', ad); o.style.cssText = 'position:fixed;inset:0;z-index:99;background:rgba(20,30,45,.5);display:flex;align-items:center;justify-content:center;padding:16px';
-  const k = document.createElement('div'); k.style.cssText = 'background:#fff;border-radius:10px;padding:16px;width:min(720px,100%);font:14px Inter,sans-serif;color:#243348';
+  const k = document.createElement('div'); k.style.cssText = 'background:#fff;border-radius:10px;padding:16px;width:min(720px,100%);font:14px Inter,sans-serif;color:#0b0f14';
   const b = document.createElement('p'); b.textContent = 'Tarayıcı indirmeye izin vermedi. İçeriği buradan kopyalayabilirsiniz: ' + ad; b.style.margin = '0 0 8px';
   const t = document.createElement('textarea'); t.value = metin; t.readOnly = true; t.setAttribute('aria-label', 'Dosya içeriği'); t.style.cssText = 'width:100%;height:300px;box-sizing:border-box';
-  const d = (l, f) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = l; x.style.cssText = 'margin:8px 8px 0 0;padding:9px 14px;border-radius:7px;border:1px solid #0f6cbd;background:#0f6cbd;color:#fff;font:inherit;cursor:pointer'; x.onclick = f; return x; };
+  const d = (l, f) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = l; x.style.cssText = 'margin:8px 8px 0 0;padding:9px 14px;border-radius:7px;border:1px solid #1d63ed;background:#1d63ed;color:#fff;font:inherit;cursor:pointer'; x.onclick = f; return x; };
   k.append(b, t, d('Kopyala', () => { t.select(); try { navigator.clipboard.writeText(metin); } catch (e) { document.execCommand('copy'); } }), d('Kapat', () => o.remove())); o.append(k); document.body.append(o);
 };
 const inVer = (ad, icerik, tur, yedek) => {
@@ -279,9 +279,9 @@ const inSayfalar = (baslik, alt, bas, sat) => {
   const W = 1123, H = 794, K = 2, m = 36, L = [], o = document.createElement('canvas').getContext('2d'), F = (b, s) => (b ? '600 ' : '') + s + 'px Inter, Arial, sans-serif'; o.font = F(0, 12);
   const olc = bas.map((b, j) => Math.min(260, Math.max(o.measureText(String(b)).width * 1.1, ...sat.slice(0, 300).map((r) => o.measureText(String(r[j] == null ? '' : r[j])).width)) + 14)), top = olc.reduce((a, b) => a + b, 0), en = olc.map((x) => x * (W - 2 * m) / top);
   const bol = (t, w) => { const k = String(t == null ? '' : t).split(' '), s = ['']; k.forEach((q) => { const d = s[s.length - 1] ? s[s.length - 1] + ' ' + q : q; if (o.measureText(d).width > w && s[s.length - 1]) s.push(q); else s[s.length - 1] = d; }); return s.slice(0, 3); };
-  let c, g, y; const yeni = () => { c = document.createElement('canvas'); c.width = W * K; c.height = H * K; g = c.getContext('2d'); g.scale(K, K); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#243348'; g.font = F(1, 18); g.fillText(baslik, m, 48); g.fillStyle = '#44546a'; g.font = F(0, 12); g.fillText(alt, m, 68, W - 2 * m); y = 84; satir(bas, true); L.push(c); };
-  const satir = (r, ust) => { const h = r.map((x, j) => bol(x, en[j] - 10)), b = Math.max(...h.map((x) => x.length)) * 15 + 8; if (!ust && y + b > H - 40) yeni(); if (ust) { g.fillStyle = '#eaf0f7'; g.fillRect(m, y, W - 2 * m, b); } g.fillStyle = '#243348'; g.font = F(ust, 12); let x = m; h.forEach((q, j) => { q.forEach((t, i) => g.fillText(t, x + 5, y + 16 + i * 15, en[j] - 8)); x += en[j]; }); y += b; g.fillStyle = '#d5dde7'; g.fillRect(m, y, W - 2 * m, 1); };
-  yeni(); sat.forEach((r) => satir(r)); L.forEach((q, i) => { const z = q.getContext('2d'); z.fillStyle = '#44546a'; z.font = F(0, 11); z.fillText('AIDEXA Core · ' + G.neZaman() + ' · Sayfa ' + (i + 1) + ' / ' + L.length, m, H - 18); }); return L;
+  let c, g, y; const yeni = () => { c = document.createElement('canvas'); c.width = W * K; c.height = H * K; g = c.getContext('2d'); g.scale(K, K); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#0b0f14'; g.font = F(1, 18); g.fillText(baslik, m, 48); g.fillStyle = '#39424e'; g.font = F(0, 12); g.fillText(alt, m, 68, W - 2 * m); y = 84; satir(bas, true); L.push(c); };
+  const satir = (r, ust) => { const h = r.map((x, j) => bol(x, en[j] - 10)), b = Math.max(...h.map((x) => x.length)) * 15 + 8; if (!ust && y + b > H - 40) yeni(); if (ust) { g.fillStyle = '#eaf0f7'; g.fillRect(m, y, W - 2 * m, b); } g.fillStyle = '#0b0f14'; g.font = F(ust, 12); let x = m; h.forEach((q, j) => { q.forEach((t, i) => g.fillText(t, x + 5, y + 16 + i * 15, en[j] - 8)); x += en[j]; }); y += b; g.fillStyle = '#d5dde7'; g.fillRect(m, y, W - 2 * m, 1); };
+  yeni(); sat.forEach((r) => satir(r)); L.forEach((q, i) => { const z = q.getContext('2d'); z.fillStyle = '#39424e'; z.font = F(0, 11); z.fillText('AIDEXA Core · ' + G.neZaman() + ' · Sayfa ' + (i + 1) + ' / ' + L.length, m, H - 18); }); return L;
 };
 /* Çizilen sayfalardan PDF üretir. */
 const inPdf = (say) => {

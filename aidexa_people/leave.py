@@ -7,6 +7,7 @@ import hashlib
 from datetime import timedelta
 from .domain import *
 from .db import uuid
+from .bildirim import metin
 
 ACTIVE=('pending','approved')
 RETURN_WINDOW=14
@@ -169,8 +170,8 @@ class LeaveWorkflow:
             r=c.execute("INSERT INTO aidexa_people.leave_request(id,subject,starts,ends,requested,status,kind,return_date,deputy,manager,manager_status) VALUES(%s,%s,%s,%s,%s,'pending',%s,%s,%s,%s,%s) RETURNING id,version,manager_status",
                         (ident,sub,a,b,n,kind,ret,deputy['subject'] if deputy else None,manager,'pending' if manager else 'none')).fetchone()
             who=(p['first_name']+' '+p['last_name']).strip(); span=a.strftime('%d.%m.%Y')+' – '+b.strftime('%d.%m.%Y')
-            if manager: self._notify(c,manager,ident,'manager','Yeni İzin Talebi · '+who+' · '+t['name']+' · '+span,a)
-            if deputy: self._notify(c,deputy['subject'],ident,'deputy','Vekâlet · '+who+' izinde, vekili sizsiniz · '+span,a)
+            if manager: self._notify(c,manager,ident,'manager',metin(c,'leave_manager',kisi=who,tur=t['name'],tarih=span),a)
+            if deputy: self._notify(c,deputy['subject'],ident,'deputy',metin(c,'leave_deputy',kisi=who,tarih=span),a)
             self.store.audit(c,sub,sub,'leave.request');self.store.bump(c,sub);return r
     def approvals(self,sub):
         """Amirin onayini bekleyen talepler (Benim Sayfam > Izin > Onayimi bekleyen izinler)."""

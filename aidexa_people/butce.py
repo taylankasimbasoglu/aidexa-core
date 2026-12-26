@@ -10,8 +10,17 @@ from .para import DEGISTI, donem_no, dogru, govde, kucuk, metin, secim, tam
 TURLER = ('Ücret', 'Fazla mesai', 'Eğitim', 'İSG', 'İşe alım', 'Yan haklar', 'Diğer')
 AKIS = (('Bütçe revizyonu · İK Müdürü → Mali İşler ve Finans Müdürü', ('İK Müdürü', 'Mali İşler ve Finans Müdürü')),
         ('Bütçe revizyonu (yüksek tutar) · İK Müdürü → Mali İşler ve Finans Müdürü → Genel Müdür', ('İK Müdürü', 'Mali İşler ve Finans Müdürü', 'Genel Müdür')))
-ESIK = 10  # yüzde; prototipteki örnek eşik
+ESIK = 10  # yüzde; prototipteki örnek eşik. Adım adları ve eşik Sistem Ayarları › Onay Akışları'ndan değişebilir (ik_ayar.akislar).
+AKIS_KOD = ('butce', 'butce_yuksek')
 UST = 100_000_000_000
+
+
+def akis_oku(d):
+    """(adımlar, eşik): kayıtlı akış, yoksa varsayılan."""
+    K = d.akislar()
+    return [list(K[k]['steps']) if k in K else list(AKIS[i][1]) for i, k in enumerate(AKIS_KOD)], K['butce_yuksek']['limit'] if 'butce_yuksek' in K else ESIK
+
+
 KENDI = 'Kendi revizyon talebinizi sonuçlandıramazsınız; işlemi başka bir yetkili yapmalıdır'
 
 
@@ -64,8 +73,9 @@ class Butce:
                 for r in d.kayitlar('bordro', hepsi=True):
                     i = donem_no(r['donem']); m = G.setdefault(str(i // 12), {}).setdefault(str(i % 12), {'ucret': 0, 'mesai': 0, 'kisi': 0}); m['ucret'] += r['veri']['brut']; m['mesai'] += r['veri']['mesai']; m['kisi'] += 1
             planlar = [{'yil': y, 'durum': self._durum(d, y, P.get(y)), 'version': P[y]['version'] if y in P else None, 'kalemler': [{**k, 'tutar': yillik(k, norm, acik)} for k in P[y]['veri']['kalemler']] if y in P else [], 'pay': P[y]['veri']['pay'] if y in P else None} for y in self._yillar(d)]
-            return {'bugun': d.bugun, 'yaz': d.kurum(), 'onay': d.kurum('onay'), 'neden': neden, 'bolumler': L, 'norm': norm, 'acikKadro': acik, 'planlar': planlar, 'gercek': {y: {m: {'ucret': v['ucret'] / 100, 'mesai': v['mesai'] / 100, 'kisi': v['kisi']} for m, v in M.items()} for y, M in G.items()},
-                    'revizyonlar': [{**r['veri'], 'no': no(r), 'yil': r['yil'], 'sira': r['sira'], 'durum': r['durum'], 'version': r['version'], 'kim': d.ad(r['created_by']), 'benim': r['created_by'] == d.actor, 'at': r['created_at']} for r in d.revizyonlar()], 'log': d.loglar('butce')}
+            adim, esik = akis_oku(d)
+            return {'bugun': d.bugun, 'akislar': adim, 'esik': esik, 'yaz': d.kurum(), 'onay': d.kurum('onay'), 'neden': neden, 'bolumler': L, 'norm': norm, 'acikKadro': acik, 'planlar': planlar, 'gercek': {y: {m: {'ucret': v['ucret'] / 100, 'mesai': v['mesai'] / 100, 'kisi': v['kisi']} for m, v in M.items()} for y, M in G.items()},
+                    'revizyonlar': [{**r['veri'], 'adimlar': r['veri'].get('adimlar') or AKIS[r['veri']['akis']][1], 'no': no(r), 'yil': r['yil'], 'sira': r['sira'], 'durum': r['durum'], 'version': r['version'], 'kim': d.ad(r['created_by']), 'benim': r['created_by'] == d.actor, 'at': r['created_at']} for r in d.revizyonlar()], 'log': d.loglar('butce')}
 
     def yaz(self, actor, b):
         f = getattr(self, '_' + b['islem'].replace('-', '_')) if isinstance(b, dict) and isinstance(b.get('islem'), str) and b['islem'] in ISLEMLER else None
@@ -162,15 +172,16 @@ class Butce:
         if k['baz'] != 'sabit' and not k['kadro']: raise Conflict('Bu kalemin bağlı olduğu kadro sayısı sıfır; tutarı değiştirilemez.')
         g = metin(b['gerekce'], 20, 'Gerekçe en az 20 karakter olmalı.', 500); a = tam(b['akis'], 0, 1, 'Onay akışını seçin.'); R = [r for r in d.revizyonlar() if r['yil'] == y]
         if any(r['durum'] == 'bekliyor' and r['veri']['kalem'] == k['id'] for r in R): raise Conflict('Bu kalem için onay bekleyen bir revizyon var; önce o sonuçlanmalı.')
-        if a == 0 and (not eski or abs(yeni - eski) * 100 > ESIK * eski): raise Invalid('Fark %%%d üzerinde (örnek eşik): “yüksek tutar” onay akışını seçin.' % ESIK)
-        r = {'yil': y, 'sira': max([x['sira'] for x in R], default=0) + 1, 'durum': 'bekliyor', 'version': None, 'veri': {'kalem': k['id'], 'kalemAd': k['ad'], 'eski': eski, 'yeni': yeni, 'gerek': g, 'akis': a, 'adim': 0, 'not': ''}}
+        adim, esik = akis_oku(d)
+        if a == 0 and (not eski or abs(yeni - eski) * 100 > esik * eski): raise Invalid('Fark %%%d üzerinde: “yüksek tutar” onay akışını seçin.' % esik)
+        r = {'yil': y, 'sira': max([x['sira'] for x in R], default=0) + 1, 'durum': 'bekliyor', 'version': None, 'veri': {'kalem': k['id'], 'kalemAd': k['ad'], 'eski': eski, 'yeni': yeni, 'gerek': g, 'akis': a, 'adimlar': adim[a], 'adim': 0, 'not': ''}}
         d.revizyon_yaz(r); d.log('butce', '%s revizyon talebi: %s %s → %s' % (no(r), k['ad'], tl(eski), tl(yeni)), kod='revizyon'); return {'no': no(r)}
 
     def _rev(self, d, b, *ek):
         govde(b, 'yil', 'sira', 'version', *ek); r = next((x for x in d.revizyonlar() if (x['yil'], x['sira']) == (b['yil'], b['sira'])), None)
         if not r: raise Missing('Revizyon bulunamadı')
         if r['version'] != version(b['version']) or r['durum'] != 'bekliyor': raise Conflict(DEGISTI)
-        return r, r['veri'], AKIS[r['veri']['akis']][1]
+        return r, r['veri'], r['veri'].get('adimlar') or AKIS[r['veri']['akis']][1]  # talep açıldığı akışla sonuçlanır
 
     def _rev_onay(self, d, b):
         d.kurum_ister('onay'); r, v, adimlar = self._rev(d, b)

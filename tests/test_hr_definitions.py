@@ -15,7 +15,9 @@ VARDIYA = dict(name='Gece', start='22:00', end='06:00', rest=60, worktimeId=U)
 YER = dict(unitId=U, mode='required', lat=41.0, lng=29.0, radius=200)
 SABLON = dict(name='Aylık izin', source='izin', fields=['ad', 'kalan'], city=None, unitId=None, worker='hepsi', period='bu_ay', format='Excel', schedule=dict(type='elle'), recipients=[], access='hr', owner='ik-1')
 KURAL = dict(event='probation', threshold=30, recipients=['ik'])
-AYAR = {'report_template': SABLON, 'report_rule': KURAL, 'timekeeper': dict(subject='ik-1'), 'quiet_hours': dict(on=True, start='22:00', end='07:00'), 'org_setting': dict(name='unit_manager_shift', on=False)}
+AYAR = {'report_template': SABLON, 'report_rule': KURAL, 'timekeeper': dict(subject='ik-1'), 'quiet_hours': dict(on=True, start='22:00', end='07:00'), 'org_setting': dict(name='unit_manager_shift', on=False),
+        'notice_template': dict(event='leave_manager', title='İzin talebi · {kisi} · {tarih}', reason='Metin kısaltıldı'), 'request_type': dict(group='belge', code='sgk', reason='Dönem kapandı'),
+        'approval_flow': dict(code='butce_yuksek', steps=['İK Müdürü', 'Genel Müdür'], limit=15, reason='Adım çıkarıldı')}
 KART = dict(name='support', on=True, hideable=True, ownerUnitId=None, all=True, unitIds=[])
 
 

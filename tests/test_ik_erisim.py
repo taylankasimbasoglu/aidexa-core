@@ -74,6 +74,7 @@ GET /admin/hr/delegations
 PUT /admin/hr/delegations/<ident>
 PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
+GET /admin/hr/definitions/<kind>/log
 GET /admin/hr/reports
 GET /admin/hr/reports/data/<source>
 PUT /admin/hr/reports/runs/<ident>
@@ -114,6 +115,8 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+GET /admin/hr/audit
+PUT /admin/hr/definitions/seen
 GET /admin/calendar
 POST /admin/calendar-audience-count
 GET /admin/calendar-candidates/<int:year>

@@ -165,12 +165,15 @@ def sekmeler_ve_mobil(t):
     p = t.ac(a, YOL)
     p.get_by_role('tabpanel', name='Oturum süreleri').wait_for()
     cek(p, '25-oturum')
-    # Sabit tanımlar görünür, değiştirme düğmeleri kapalıdır; denetim kaydı kendi kaynağından gelir (test_ik_rapor_ayar_gercek_browser).
+    # Kapalı kalan her düğme nedenini yazar; "kaydedilmiyor" diyen alan kalmadı (değiştirme akışları test_ik_rapor_ayar_gercek_browser içindedir).
     for ad in ('Onay Akışları', 'Bildirim Kuralları', 'Talep Tanımları'):
         p.get_by_role('tab', name=ad).click()
         x = p.get_by_role('tabpanel', name=ad)
-        dugme = x.locator('button,input,select')
-        assert KAPALI.lower() in x.inner_text().lower() and dugme.count() and all(dugme.nth(i).is_disabled() for i in range(dugme.count())), ad
+        kapali = x.locator('button[disabled]')
+        assert KAPALI.lower() not in x.inner_text().lower() and x.locator('button:not([disabled])').count() and kapali.count(), ad
+        for i in range(kapali.count()):
+            b = kapali.nth(i)
+            assert len(b.get_attribute('title') or '') > 10 or b.inner_text() == 'Kaydet', (ad, b.inner_text())
     cek(p, '26-kapali-sekme')
     p.get_by_role('tab', name='Denetim Kaydı').click()
     assert 'henüz sunucuya kaydedilmiyor' not in p.get_by_role('tabpanel', name='Denetim Kaydı').inner_text().lower() and p.url.endswith('#denetim')

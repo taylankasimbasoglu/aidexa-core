@@ -2,6 +2,7 @@
 from uuid import uuid4
 from .domain import Invalid, Conflict, Missing, Forbidden, shape, text, version
 from .db import uuid
+from .ik_ayar import acik_mi
 CATEGORIES=('hr','it','administration','other')
 PRIORITIES=('normal','high','urgent')
 STATES=('open','in_progress','waiting','resolved','closed','cancelled')
@@ -38,6 +39,7 @@ class Support:
         ident=uuid(ident); vals=new_values(d)
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
+            acik_mi(c,'destek',vals[0])
             r=c.execute('INSERT INTO aidexa_people.support_ticket(id,subject,category,priority,title,description) VALUES(%s,%s,%s,%s,%s,%s) RETURNING id,version,status',(ident,sub,*vals)).fetchone()
             self._event(c,ident,sub,False,'created','','open');self.store.audit(c,sub,sub,'support.create');self.store.bump(c,sub);return r
     def list(self,actor,admin=False,page=1,status='',category=''):

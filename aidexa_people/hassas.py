@@ -223,11 +223,28 @@ class Hassas:
                       'FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code JOIN aidexa_people.person p ON p.subject=a.subject '
                       'WHERE a.subject=%s AND d.active AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) '
                       'AND (%s::text IS NULL OR a.unit_id IS NULL OR a.unit_id=(SELECT k.unit_id FROM aidexa_people.person k WHERE k.subject=%s)) AND ' + WORKING, (actor, t, t, sub, sub, t)).fetchone()
+        r = dict(r)
+        for v in self.devralinan(c, actor):  # sağlık ve silme devredilmez; vekil, yetkisini kullandığı kişinin kaydını açamaz
+            if sub is None or v['principal'] != sub and (v['unit_id'] is None or v['unit_id'] == self._birim(c, sub)): r.update(gor=True, yaz=r['yaz'] or v['yaz'])
         kendi = sub is not None and actor.casefold() == sub.casefold()
         return {k: bool(r[k]) and not (kendi and k not in ('gor', 'saglik')) for k in ('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil')}
 
+    @staticmethod
+    def _birim(c, sub): return (c.execute('SELECT unit_id FROM aidexa_people.person WHERE subject=%s', (sub,)).fetchone() or {}).get('unit_id')
+
+    @staticmethod
+    def devralinan(c, actor):
+        """Süren vekaletle devralınan İK görev yetkisi. Yalnız vekil edenin doğrudan atanmış, bugün geçerli ve devredilebilir yetkisi okunur:
+        devralınan yetki yeniden devredilemez, atama ya da vekalet bitince kendiliğinden biter. Sağlık ve silme hiçbir durumda gelmez."""
+        t = today()
+        return c.execute("SELECT s.principal,a.unit_id,true AS gor,d.can_edit AS yaz,d.can_approve AS onay,d.can_close AS kapat,false AS sil FROM aidexa_people.staff_delegation s JOIN aidexa_people.staff_delegation_duty y ON y.delegation_id=s.id "
+                         "JOIN aidexa_people.duty d ON d.code=y.duty_code JOIN aidexa_people.duty_assignment a ON a.subject=s.principal AND a.duty_code=d.code JOIN aidexa_people.person p ON p.subject=s.deputy JOIN aidexa_people.person k ON k.subject=s.principal "
+                         "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.code='ik' AND d.active AND d.delegable AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND "
+                         + WORKING + ' AND ' + WORKING.replace('p.', 'k.'), (actor, t, t, t, t, t, t)).fetchall()
+
     def kapsam(self, c, actor):
-        """Kişinin İK görev yetkisi, bir kerede: işlem -> True (bütün kurum) veya birim kimlikleri kümesi (boşsa yetki yok)."""
+        """Kişinin İK görev yetkisi, bir kerede: işlem -> True (bütün kurum) veya birim kimlikleri kümesi (boşsa yetki yok).
+        'vekil': (yetkisi devralınan kişiler, yalnız doğrudan yetki); bu kişilerin kendi kaydında devralınan yetki sayılmaz."""
         t = today(); out = {k: set() for k in ('gor', 'yaz', 'onay', 'kapat', 'sil')}
         for r in c.execute("SELECT a.unit_id,true AS gor,d.can_edit AS yaz,d.can_approve AS onay,d.can_close AS kapat,d.can_delete AS sil FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code "
                            "JOIN aidexa_people.person p ON p.subject=a.subject WHERE a.subject=%s AND d.code='ik' AND d.active AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND " + WORKING, (actor, t, t, t)).fetchall():
@@ -235,6 +252,15 @@ class Hassas:
                 if r[k] and out[k] is not True:
                     if r['unit_id'] is None: out[k] = True
                     else: out[k].add(r['unit_id'])
+        V = self.devralinan(c, actor)
+        if V:
+            dogrudan = {k: v if v is True else set(v) for k, v in out.items()}
+            for r in V:
+                for k in dogrudan:
+                    if r[k] and out[k] is not True:
+                        if r['unit_id'] is None: out[k] = True
+                        else: out[k].add(r['unit_id'])
+            out['vekil'] = ({r['principal'] for r in V}, dogrudan)
         return out
 
     def erisim(self, c, actor, sub, saglik=False, islem='gor'):

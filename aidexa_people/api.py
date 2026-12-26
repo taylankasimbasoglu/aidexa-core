@@ -75,7 +75,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     dokumanlar=Dokumanlar(store,hassas)
     hr_records=HrRecords(store);isg_egitim=IsgEgitim(store,development)
     from .hr_definitions import HrDefinitions
-    from . import ik_ayar
+    from . import bildirim,denetim,ik_ayar
     definitions=HrDefinitions(store)
     from .ik_rapor import IkRapor
     ik_rapor=IkRapor(store,hassas)
@@ -264,9 +264,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def hr_vehicle_put(sub): return vehicle.put(actor(True),subject(sub),body())
     def hr_manager(sub): return personnel.put_manager(actor(True),subject(sub),body())
     # EXA-121 2. asama: IK tanimlari ve izin disi vekalet; vekalet yetki devretmez.
-    def hr_definitions(): return ik_ayar.gorunur(definitions.listing(),actor(True))
+    def hr_definitions(): return dict(ik_ayar.gorunur(definitions.listing(),actor(True)),notices=bildirim.liste(),**ik_ayar.okundu(store,actor(True)))
+    def hr_definition_log(kind): actor(True);return ik_ayar.gecmis(store,kind)
+    def hr_definition_seen(): return ik_ayar.okundu(store,actor(True),body())
+    for method,path,fn in (('GET','/<kind>/log',hr_definition_log),('PUT','/seen',hr_definition_seen)): app.add_url_rule(prefix+'/admin/hr/definitions'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def hr_definition_put(kind,ident): return definitions.put(actor(True),kind,ident,body())
     def hr_definition_delete(kind,ident): return definitions.delete(actor(True),kind,ident,body())
+    def hr_audit(): actor(True);return denetim.liste(store,*(request.args.get(k,'') for k in ('module','from','to','before','q')))
+    app.add_url_rule(prefix+'/admin/hr/audit','people_v1_hr_audit',wrap(hr_audit),methods=['GET'])
     def hr_reports(): return ik_rapor.ozet(actor(True))
     def hr_report_data(source): return ik_rapor.veri(actor(True),source,request.args.get('from'),request.args.get('to'))
     def hr_report_run(ident): return ik_rapor.calisti(actor(True),ident,body())

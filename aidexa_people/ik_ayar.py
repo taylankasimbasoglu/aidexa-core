@@ -30,9 +30,21 @@ YETKI = ('self', 'hr', 'managers', 'all', 'timekeeper')
 OLAY = {'first_aid': ('İlkyardım belgesi süresi doluyor', 365, 'gün önce'), 'probation': ('Deneme süresi bitişi', 365, 'gün önce'), 'anniversary': ('Çalışma yılı dönümü', 365, 'gün önce'),
         'leave_low': ('Kalan izin bakiyesi eşik altında', 60, 'gün kaldığında'), 'missing_out': ('Eksik çıkış kaydı', 100, 'kişi'), 'asset_return': ('Zimmet iade tarihi yaklaşıyor', 365, 'gün önce'),
         'training': ('Eğitim geçerlilik bitişi', 365, 'gün önce')}
-TURLER = ('report_template', 'report_rule', 'timekeeper', 'quiet_hours', 'org_setting')
+TURLER = ('report_template', 'report_rule', 'timekeeper', 'quiet_hours', 'org_setting', 'notice_template', 'request_type', 'approval_flow')
 # Kurum geneli açık/kapalı ayarlar; kayıt yoksa kapalıdır.
 KURUM_AYARI = ('unit_manager_shift',)
+# Talep tanımları: tür listesi koddadır (alan ve kural taşır); İK burada türü talebe açar ya da kapatır. Kayıt yoksa açıktır.
+TALEP = {'belge': ('employment', 'payslip', 'sgk', 'salary'), 'destek': ('hr', 'it', 'administration', 'other'), 'etkinlik': ('birthday', 'marriage', 'graduation', 'school', 'military', 'return', 'support', 'condolence', 'other')}
+# Onay akışları: adım adları ve yüksek tutar eşiği. Kayıt yoksa butce.py içindeki varsayılan geçerlidir; açılmış talep açıldığı akışla biter.
+AKISLAR = ('butce', 'butce_yuksek')
+
+
+def akislar(c): return {r['data']['code']: r['data'] for r in c.execute("SELECT data FROM aidexa_people.hr_definition WHERE kind='approval_flow' AND active").fetchall()}
+
+
+def acik_mi(c, grup, kod):
+    r = c.execute("SELECT active FROM aidexa_people.hr_definition WHERE kind='request_type' AND key=%s", (grup + ':' + kod,)).fetchone()
+    if r and not r['active']: raise Invalid('Bu tür şu anda yeni talebe kapalı; İnsan Kaynakları ile görüşün')
 
 
 def ayar(c, ad):
@@ -117,6 +129,21 @@ def degerler(kind, d):
     if kind == 'org_setting':
         shape(d, ('name', 'on')); n = sec(d['name'], KURUM_AYARI, 'Ayar bulunamadı')
         return n, {'name': n, 'on': boolean(d['on'])}
+    if kind == 'notice_template':
+        from .bildirim import DEGISKEN, METIN
+        shape(d, ('event', 'title', 'reason')); o = sec(d['event'], METIN, 'Olay seçin'); m = _ad(d['title'], 5, 200); V = METIN[o][4]
+        if any(x not in V for x in DEGISKEN.findall(m)) or '{' in DEGISKEN.sub('', m) or '}' in DEGISKEN.sub('', m): raise Invalid('Metinde yalnız şu değişkenler kullanılabilir: ' + ', '.join('{%s}' % x for x in V))
+        return o, {'event': o, 'title': m, 'reason': _ad(d['reason'], 5, 200)}
+    if kind == 'request_type':
+        shape(d, ('group', 'code', 'reason')); g = sec(d['group'], TALEP, 'Tanım grubu geçersiz'); k = sec(d['code'], TALEP[g], 'Tanım bulunamadı')
+        return g + ':' + k, {'group': g, 'code': k, 'reason': _ad(d['reason'], 5, 200)}
+    if kind == 'approval_flow':
+        shape(d, ('code', 'steps', 'limit', 'reason')); k = sec(d['code'], AKISLAR, 'Akış bulunamadı'); L = d['steps']
+        if not isinstance(L, list) or not 1 <= len(L) <= 5: raise Invalid('Akışta 1 ile 5 arasında adım olmalı')
+        L = [_ad(x, 2, 60) for x in L]
+        if len({katla(x) for x in L}) != len(L): raise Invalid('Aynı onaylayan iki adımda yer alamaz')
+        if (k == 'butce_yuksek') != (d['limit'] is not None): raise Invalid('Eşik yalnız yüksek tutar akışında girilir')
+        return k, {'code': k, 'steps': L, 'limit': tam(d['limit'], 1, 100, 'Eşik') if d['limit'] is not None else None, 'reason': _ad(d['reason'], 5, 200)}
     return None
 
 
@@ -131,6 +158,13 @@ def _calisan(c, subs):
 
 
 def denetle(c, actor, kind, data, active, old, siliniyor=False):
+    if kind == 'notice_template' and not active:
+        from .bildirim import METIN
+        if METIN[data['event']][5]: raise Conflict('Bu bildirim zorunludur; kapatılamaz')
+    if kind in ('approval_flow', 'org_setting', 'quiet_hours') and not active: raise Conflict('Bu tanım pasife alınamaz')
+    if kind == 'request_type' and not active and not siliniyor:
+        acik = {r['data']['code'] for r in c.execute("SELECT data FROM aidexa_people.hr_definition WHERE kind='request_type' AND NOT active AND data->>'group'=%s", (data['group'],)).fetchall()} | {data['code']}
+        if not set(TALEP[data['group']]) - acik: raise Conflict('En az bir tür açık kalmalı')
     if kind == 'report_template':
         P = puantorler(c)
         for x in (old or {}).get('data'), data:
@@ -164,3 +198,24 @@ def gorunur(j, actor):
 
     def acik(kind, d): return kind != 'report_template' or not d or (d['access'] != 'self' or d['owner'] == actor) and (d['source'] != 'puantaj' or actor in P)
     return dict(j, items=[r for r in j['items'] if acik(r['kind'], r['data'])], log=[l for l in j['log'] if acik(l['kind'], l['old']) and acik(l['kind'], l['new'])])
+
+
+GECMIS = ('notice_template', 'request_type', 'approval_flow', 'quiet_hours', 'org_setting')
+
+
+def gecmis(store, kind):
+    """Tanımın bütün sürümleri, yeniden eskiye. Kişisel rapor şablonu ve kurallar burada yoktur."""
+    if kind not in GECMIS: raise Invalid('Bu türün sürüm geçmişi açılmaz')
+    with store.tx() as c: L = c.execute("SELECT l.id,l.action,l.old_data AS old,l.new_data AS new,l.created_at AS at,NULLIF(concat_ws(' ',p.first_name,p.last_name),'') AS by FROM aidexa_people.hr_definition_log l LEFT JOIN aidexa_people.person p ON p.subject=l.actor WHERE l.kind=%s ORDER BY l.id DESC LIMIT 1000", (kind,)).fetchall()
+    return {'items': L}
+
+
+def okundu(store, actor, d=None):
+    """Portal yöneticisinin tanım değişikliği bildirimlerini okuduğu son kayıt; d yoksa yalnız okur."""
+    with store.tx() as c:
+        if d is not None:
+            shape(d, ('logId',)); n = tam(d['logId'], 1, 2 ** 53, 'Kayıt')
+            if not c.execute('SELECT 1 FROM aidexa_people.hr_definition_log WHERE id=%s', (n,)).fetchone(): raise Invalid('Kayıt bulunamadı')
+            c.execute('INSERT INTO aidexa_people.hr_definition_seen(subject,log_id) VALUES(%s,%s) ON CONFLICT(subject) DO UPDATE SET log_id=GREATEST(aidexa_people.hr_definition_seen.log_id,EXCLUDED.log_id),updated_at=clock_timestamp()', (actor, n))
+        r = c.execute('SELECT log_id FROM aidexa_people.hr_definition_seen WHERE subject=%s', (actor,)).fetchone()
+    return {'seen': r['log_id'] if r else 0}

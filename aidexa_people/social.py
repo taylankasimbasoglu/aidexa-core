@@ -3,6 +3,7 @@ from datetime import timedelta
 from .domain import *
 from .db import uuid
 from . import tasks
+from .ik_ayar import acik_mi
 
 CATEGORIES={'birthday':'Doğum günü','marriage':'Evlilik / nişan','graduation':'Mezuniyet','school':'Okula başlangıç','military':'Askerlik','return':'Askerlik dönüşü','support':'Geçmiş olsun','condolence':'Başsağlığı','other':'Diğer yaşam haberi'}
 REACTIONS={'congrats':'Tebrik ederim','support':'Geçmiş olsun','condolence':'Başınız sağ olsun'}
@@ -40,6 +41,7 @@ class Social:
         if owner!=consent: raise Invalid('Personel onayı gerekli; İK yalnız onay taslağı oluşturabilir')
         with self.store.tx() as c:
             p=self.store.lock(c,sub,staff=True)
+            acik_mi(c,'etkinlik',category)
             if audience=='unit' and not p['unit_id']: raise Invalid('Personelin birimi tanımlanmamış')
             c.execute("INSERT INTO aidexa_people.life_news(id,subject,category,title,message,audience,unit_id,starts,ends,status,consent_at) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,CASE WHEN %s THEN now() ELSE NULL END)",(ident,sub,category,title,message,audience,p['unit_id'] if audience=='unit' else None,a,b,'pending' if owner else 'consent',consent))
             self.store.audit(c,actor,sub,'life_news.create'); return {'id':ident,'version':1}

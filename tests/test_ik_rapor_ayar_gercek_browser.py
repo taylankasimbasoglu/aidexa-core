@@ -24,7 +24,6 @@ GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if '--gorsel' in sys.argv else
 YASAK = ('Sakura', 'Kazuki', 'Prototip', 'Örnek veri', '(örnek)', 'undefined', 'NaN', '[object', '{{', 'null')
 ESKI = """for (const k of ['raporlar-v1','rapor-v1','sistem-ayarlari-v1','ayarlar-v1','personel-v1','talepler-v1'])
 localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({v:1,sab:[{ad:'Sahte Tarayıcı Şablonu'}],son:[{ad:'Sahte Tarayıcı Raporu'}],p:[{ad:'Sahte Tarayıcı Kişisi'}]}));"""
-KAPALI_NOT = 'Henüz sunucuya kaydedilmiyor'
 P, Y = 'portal_session_idle_minutes', 'admin_reverify_idle_minutes'
 
 
@@ -315,16 +314,109 @@ def ayarlar(t):
         p.locator('main input[type=date]').first.fill('2999-01-01')
         assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
         p.get_by_role('button', name='Süzgeci temizle').click()
-        assert satir.count() == hepsi and p.get_by_role('button', name='Dışa aktar (CSV)').is_disabled()
+        assert satir.count() == hepsi
+        # Modüllerin işlem kayıtları: sunucu süzer, sayfa sayfa gelir; dışa aktarma görünen satırları yazar.
+        a.denetim = [dict(module=m, action=i, object=o, at='2026-12-%02dT09:00:00+03:00' % g, by=k, target=h) for m, i, o, g, k, h in (
+            ('tanim', 'update', 'quiet_hours', 5, 'Ren Kobayashi', None), ('hassas', 'view', 'IBAN', 4, 'Aiko Tanaka', 'Yui Sato'), ('borc', 'Yeni avans kaydı', None, 3, 'Aiko Tanaka', '<img src=x onerror=window.__xss=1>'))]
+        p.get_by_role('combobox', name='Modül').select_option('hassas')
+        p.wait_for_selector('main tbody tr:has-text("IBAN")')
+        assert satir.count() == 1 and 'Yui Sato' in satir.inner_text() and 'Hassas bilgi görüntüleme' in satir.inner_text()
+        p.get_by_role('button', name='Süzgeci temizle').click()
+        p.wait_for_selector('main tbody tr:has-text("Sessiz saat")')
+        p.get_by_role('button', name='Daha fazla göster').click()
+        p.wait_for_selector('main tbody tr:has-text("Yeni avans kaydı")')
+        assert not p.get_by_role('button', name='Daha fazla göster').count() and satir.count() == hepsi + 3
+        with p.expect_download() as ind:
+            p.get_by_role('button', name='Dışa aktar (CSV)').click()
+        metin = Path(ind.value.path()).read_text('utf-8')
+        assert metin.startswith('\ufeffTarih;Kişi;Modül') and 'IBAN' in metin and ind.value.suggested_filename == 'Denetim_Kaydi.csv'
         assert 'Yetki tanımları' in sekme('Görev Yetkileri', '5-yetki')
+
+        # Onay akışları: bütçe akışı düzenlenir; adım kaldırma, sıra, eşik, gerekçe zorunluluğu.
         m = sekme('Onay Akışları', '6-akis')
-        assert all(x[1] in m for x in gf.IZIN_TURLERI) and '1 açık' in m and 'Aile bilgisi değişikliği' in m
+        assert all(x[1] in m for x in gf.IZIN_TURLERI) and '1 açık' in m and 'Aile bilgisi değişikliği' in m and 'Harcama (İK onaylı)' in m
+        s2 = p.locator('main tbody tr', has_text='Bütçe revizyonu (yüksek tutar)')
+        assert 'Varsayılan' in s2.inner_text() and s2.get_by_role('button', name='Sil').is_disabled() and p.locator('main tbody tr', has_text='Belge talebi').get_by_role('button', name='Düzenle').is_disabled()
+        s2.get_by_role('button', name='Düzenle').click()
+        d = p.get_by_role('dialog', name='Onay akışı')
+        cek(p, 'ayar-6a-akis-pencere')
+        d.get_by_role('button', name='Kaydet').click()
+        assert 'gerekçesini yazın' in d.inner_text()
+        d.get_by_role('button', name='Adımı sil').nth(1).click()
+        d.get_by_label('Koşul: tutar farkı', exact=False).fill('15')
+        d.get_by_label('Değişiklik gerekçesi', exact=False).fill('İki onay yeterli')
+        d.get_by_role('button', name='Kaydet').click()
+        p.wait_for_selector('.tt:has-text("akışı kaydedildi")')
+        assert a.yazmalar[-1][2]['data'] == {'code': 'butce_yuksek', 'steps': ['İK Müdürü', 'Genel Müdür'], 'limit': 15, 'reason': 'İki onay yeterli'} and 'v1' in s2.inner_text() and '%15' in s2.inner_text()
+        assert 'Eklendi · İki onay yeterli' in p.inner_text('main')
+        p.get_by_role('button', name='Tümünü okundu say').click()
+        p.wait_for_selector('.tt:has-text("okundu sayıldı")')
+        assert a.okunan == 1 and p.get_by_role('button', name='Tümünü okundu say').is_disabled()
+        s2.get_by_role('button', name='Düzenle').click()
+        d.get_by_label('Koşul: tutar farkı', exact=False).fill('0')
+        d.get_by_label('Değişiklik gerekçesi', exact=False).fill('Hatalı eşik')
+        d.get_by_role('button', name='Kaydet').click()
+        d.get_by_role('alert').wait_for()
+        d.get_by_label('Koşul: tutar farkı', exact=False).fill('25')
+        d.get_by_role('button', name='Kaydet').click()
+        d.wait_for(state='detached')
+        s2.get_by_role('button', name='Sürüm geçmişi').click()
+        h = p.get_by_role('dialog', name='Sürüm geçmişi')
+        h.locator('tbody tr').first.wait_for()
+        assert 'Güncel' in h.locator('tbody tr').first.inner_text() and 'Eşik (%)' in h.inner_text()
+        cek(p, 'ayar-6b-surum')
+        h.get_by_role('button', name='Bu sürüme geri al').click()
+        p.wait_for_selector('.tt:has-text("sürümüne geri alındı")')
+        assert a.yazmalar[-1][2]['data']['limit'] == 15 and 'v3' in s2.inner_text()
+        s2.get_by_role('button', name='Sil').click()
+        p.get_by_role('dialog').get_by_role('button', name='Kaydet').click()
+        p.wait_for_selector('.tt:has-text("varsayılana döndü")')
+        assert 'Varsayılan' in s2.inner_text() and '%10' in s2.inner_text()
+
+        # Bildirim: zorunlu kural kapatılamaz; metin ve değişken; sessiz saat.
         m2 = sekme('Bildirim Kuralları', '7-bildirim')
-        assert 'E-posta ve SMS gönderilmez' in m2 and 'Bildirim şablonları' in m2 and 'Sessiz saat henüz sunucuya kaydedilmiyor' in m2
+        assert 'E-posta ve SMS gönderilmez' in m2 and 'Bildirim şablonları' in m2
+        assert p.get_by_role('switch', name='Yeni izin talebi bildirimi').is_disabled()
+        p.get_by_role('switch', name='Akıllı hatırlatma bildirimi').click()
+        g = p.get_by_role('dialog')
+        g.get_by_label('Değişiklik gerekçesi', exact=False).fill('Şimdilik kapalı')
+        g.get_by_role('button', name='Kaydet').click()
+        p.wait_for_selector('.tt:has-text("bildirimi kapatıldı")')
+        assert p.get_by_role('switch', name='Akıllı hatırlatma bildirimi').get_attribute('aria-checked') == 'false' and a.yazmalar[-1][2]['active'] is False
+        sb = p.get_by_role('region', name='Bildirim şablonları').locator('tbody tr', has_text='Vekil seçildiniz')
+        sb.get_by_role('button', name='Düzenle').click()
+        k = p.get_by_role('dialog', name='Bildirim şablonu')
+        k.get_by_label('Konu', exact=False).fill('{tc} yerine')
+        k.get_by_label('Değişiklik gerekçesi', exact=False).fill('Metin kısaltıldı')
+        k.get_by_role('button', name='Kaydet').click()
+        k.get_by_role('alert').wait_for()
+        assert 'yalnız şu değişkenler' in k.inner_text()
+        k.get_by_label('Konu', exact=False).fill('Vekilsiniz:')
+        k.get_by_role('button', name='{kisi}').click()
+        assert 'Vekilsiniz: Ad Soyad' in k.inner_text()
+        cek(p, 'ayar-7a-sablon')
+        k.get_by_role('button', name='Kaydet').click()
+        k.wait_for(state='detached')
+        assert 'Vekilsiniz: {kisi}' in sb.inner_text()
+        ss = p.get_by_role('region', name='Sessiz saat varsayılanı')
+        assert ss.get_by_role('button', name='Kaydet').is_disabled()
+        ss.get_by_label('Sessiz saat uygula').check()
+        ss.get_by_label('Başlangıç').fill('21:30')
+        ss.get_by_role('button', name='Kaydet').click()
+        p.wait_for_selector('.tt:has-text("Sessiz saat varsayılanı kaydedildi")')
+        assert a.yazmalar[-1][2]['data'] == {'on': True, 'start': '21:30', 'end': '07:00'} and ss.get_by_role('button', name='Kaydet').is_disabled()
+
+        # Talep türü: pasife alma gerekçeyle; ad ve form alanları sabittir.
         m3 = sekme('Talep Tanımları', '8-talep')
         assert 'Çalışma belgesi' in m3 and 'Bilgi İşlem' in m3 and 'Mezuniyet' in m3
-        for b in p.locator('main section button').all():
-            assert b.is_disabled() and b.get_attribute('title') == KAPALI_NOT
+        tr = p.locator('main tbody tr', has_text='SGK hizmet dökümü')
+        assert tr.get_by_role('button', name='Düzenle').is_disabled()
+        tr.get_by_role('button', name='Pasife al').click()
+        g.get_by_label('Değişiklik gerekçesi', exact=False).fill('Artık e-Devlet’ten alınıyor')
+        g.get_by_role('button', name='Kaydet').click()
+        p.wait_for_selector('.tt:has-text("pasife alındı")')
+        assert 'Pasif' in tr.inner_text() and tr.get_by_role('button', name='Etkinleştir').is_enabled() and a.yazmalar[-1][2] == {'version': None, 'active': False, 'data': {'group': 'belge', 'code': 'sgk', 'reason': 'Artık e-Devlet’ten alınıyor'}}
+        assert not p.evaluate('window.__xss') and p.evaluate('JSON.stringify(localStorage)').find('approval_flow') < 0
         tasma(t, a, AYAR, 'ayar', ('Onay Akışları', 'Denetim Kaydı'))
     kapilar(t, AYAR, '/admin/leave-overview')
 

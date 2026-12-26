@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from uuid import NAMESPACE_URL, uuid5
 from psycopg.types.json import Jsonb
 from . import ik_ayar
+from .bildirim import metin
 from .attendance import Attendance, extra, day_off
 from .db import uuid
 from .domain import TZ, Conflict, Forbidden, Invalid, day, shape, text, today
@@ -112,7 +113,8 @@ def donem(kod, bugun):
 
 
 def bildir(c, kime, anahtar, baslik, gun, tur='hr_reminder'):
-    """Çalışan personelin portal gelen kutusuna bir kez düşer; aynı anahtar ikinci kez yazılmaz."""
+    """Çalışan personelin portal gelen kutusuna bir kez düşer; aynı anahtar ikinci kez yazılmaz. Başlık boşsa bildirim kuralı kapalıdır."""
+    if not baslik: return 0
     if not kime: return 0
     k = hashlib.sha256(('ik-rapor:' + anahtar).encode()).hexdigest()
     return len(c.execute("INSERT INTO aidexa_people.calendar_notification(subject,notification_key,title,kind,starts) SELECT p.subject,%s,%s,%s,%s FROM aidexa_people.person p WHERE p.subject=ANY(%s) AND p.account_type='staff' AND " + WORKING
@@ -203,7 +205,7 @@ class IkRapor:
                     c.execute('SELECT pg_advisory_xact_lock(8216050)')
                     if not c.execute('SELECT 1 FROM aidexa_people.hr_definition WHERE id=%s AND active AND updated_at=%s', (r['id'], r['updated_at'])).fetchone(): continue
                     if r['kind'] == 'report_rule':
-                        for x in olaylar(c, v, t): out['reminders'] += bildir(c, kimler(v['recipients'], x['subject']), f"{r['id']}:{x['subject'] or '-'}:{x['date']}", f"{ik_ayar.OLAY[v['event']][0]}: {x['text']} · {x['date'].strftime('%d.%m.%Y')}", x['date'])
+                        for x in olaylar(c, v, t): out['reminders'] += bildir(c, kimler(v['recipients'], x['subject']), f"{r['id']}:{x['subject'] or '-'}:{x['date']}", metin(c, 'hr_reminder', olay=ik_ayar.OLAY[v['event']][0], kayit=x['text'], tarih=x['date'].strftime('%d.%m.%Y')), x['date'])
                         continue
                     z = v['schedule']; n = son_zaman(z, an) if z['type'] != 'elle' else None
                     if not n or n < r['updated_at'] or an - n > timedelta(days=1): continue
@@ -213,6 +215,6 @@ class IkRapor:
                     out['reports'] += 1
                     if v['source'] == 'puantaj': A = {x[5:] for x in v['recipients']} & ik_ayar.puantorler(c)
                     else: A = kimler([x for x in v['recipients'] if x != 'yonetici']) | (set() if 'yonetici' not in v['recipients'] else {m['manager'] for m in amir.values() if m['manager']})
-                    bildir(c, A, str(i), f"Rapor hazır: {v['name']} · Raporlar ekranından indirebilirsiniz", t, 'hr_report')
+                    bildir(c, A, str(i), metin(c, 'hr_report', rapor=v['name']), t, 'hr_report')
             except Exception: out['failed'] += 1
         return out

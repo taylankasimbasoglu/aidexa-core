@@ -63,7 +63,7 @@ BAGLI = {
     'Vekalet': ('birim tur unvan sehir kisi vekalet iktanim', ''),
     'TakvimMesaiTanimlari': ('birim tur unvan sehir kisi izinozet iktanim', ''),
     'BenimSayfamYonetimi': ('birim tur unvan sehir kisi iktanim', ''),
-    'SistemAyarlari': ('birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
+    'SistemAyarlari': ('iktanim birim unvan sehir kisi izintalep izinozet ailetalep belgetalep', ''),
     'IseAlim': ('birim tur unvan sehir kisi isealim', ''),
     'IseBaslatma': ('birim unvan sehir kisi izinozet isebaslatma', ''),
     'OryantasyonTakip': ('birim unvan sehir kisi izinozet isebaslatma', ''),

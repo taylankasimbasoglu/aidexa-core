@@ -46,7 +46,7 @@ IZINLI = frozenset({
     ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),
     # Vekalet kaydı (yetki devretmez), mesai ve vardiya tanımları, Benim Sayfam bileşenleri
     ('GET', '/admin/hr/delegations'), ('PUT', '/admin/hr/delegations/<ident>'), ('PATCH', '/admin/hr/delegations/<ident>'),
-    ('GET', '/admin/hr/definitions'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
+    ('GET', '/admin/hr/definitions'), ('GET', '/admin/hr/definitions/<kind>/log'), ('PUT', '/admin/hr/definitions/<kind>/<ident>'), ('DELETE', '/admin/hr/definitions/<kind>/<ident>'),
     # Raporlar: tarih aralıklı veri, çalıştırma kaydı ve hatırlatmalar. Puantaj verisi ayrıca puantör yetkisi arar (ik_rapor.py).
     ('GET', '/admin/hr/reports'), ('GET', '/admin/hr/reports/data/<source>'), ('PUT', '/admin/hr/reports/runs/<ident>'),
     # İşe Alım, İşe Başlatma, Oryantasyon

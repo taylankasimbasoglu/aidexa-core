@@ -49,6 +49,8 @@ class BellekDefter(P.Defter):
 
     def kapsam(self): return self.a.para_yetki
 
+    def akislar(self): return getattr(self.a, 'akis_tanim', {})  # ik_ayar.akislar
+
     def vardiyalar(self): return lambda birim, gun: None  # vardiya ataması yok: hafta içi çalışılır
 
     def neden(self): return P.YETKI_YOK if not self.kapsam()['gor'] else self.a.para_kapali

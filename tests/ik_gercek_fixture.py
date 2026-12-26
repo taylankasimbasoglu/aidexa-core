@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
+from urllib.parse import parse_qsl
 from uuid import NAMESPACE_URL, uuid5
 
 import insan_kaynaklari_fixture as fx
@@ -21,7 +22,8 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import hr_records, onboarding, tasks
+from aidexa_people import bildirim, hr_records, onboarding, tasks
+from aidexa_people.denetim import MODUL
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
 from aidexa_people.ik_rapor import IkRapor, aralik
@@ -92,6 +94,7 @@ class Api:
             self.kayit('isg', tur, json.loads(d), sort=i, ad=str(i))
         for i, (ad, t) in enumerate((('Tüm çalışanlar', 'all'), ('Lokasyon', 'yer'), ('Birim', 'birim'))):
             self.kayit('performans', 'hkategori', dict(ad=ad, tur=t, aktif=True), sort=i)
+        self.okunan, self.denetim = 0, []  # tanım değişikliğinde okunan son kayıt; /admin/hr/audit satırları
         self.rapor_aday, self.raporlar, self.hatirlat, self.rapor_veri = [], [], {}, {}  # /admin/hr/reports: puantör adayları, çalıştırmalar, olay -> [{date,text}], kaynak -> satırlar
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.tanim, self.gunluk, self.vekalet = [], [], []  # İK tanımları, günlükleri ve izin dışı vekaletler
@@ -318,10 +321,19 @@ class Api:
             aralik(a, b)
             return {'from': a, 'to': b, 'items': [r for r in self.rapor_veri.get(k, []) if a <= r.get('day', a) <= b]}
         if yol == '/admin/hr/definitions':
-            return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1]}
+            return {'today': today(), 'rule': RULE, 'items': [{k: r[k] for k in ('id', 'kind', 'data', 'active', 'version', 'updated_at')} for r in self.tanim], 'log': self.gunluk[::-1], 'notices': bildirim.liste(), 'seen': self.okunan}
+        if yol.startswith('/admin/hr/definitions/') and yol.endswith('/log'):
+            return {'items': [r for r in self.gunluk[::-1] if r['kind'] == yol.split('/')[4]]}
+        if yol.split('?')[0] == '/admin/hr/audit':
+            q = dict(parse_qsl(yol.partition('?')[2])); L = [r for r in self.denetim if q.get('module', r['module']) == r['module'] and q.get('q', '') in r['by'] and r['at'] < q.get('before', '9')]
+            return {'modules': [{'code': k, 'name': v} for k, v in MODUL.items()], 'more': len(L) > 2, 'items': L[:2]}
         if yol == '/admin/hr/delegations':
             izin = [dict({k: r[k] for k in ('id', 'deputy', 'starts', 'ends', 'status', 'manager_status', 'created_at', 'updated_at')}, principal=r['subject'], source='leave') for r in self.talepler if r['deputy']]
-            return {'today': today(), 'items': self.vekalet + izin}
+            ver, elde = {y['code'] for y in self.yetkiler if y['delegable']}, {}
+            for x in self.atamalar:
+                if x['duty_code'] in ver and not x['ended_at']:
+                    elde.setdefault(x['subject'], []).append(x['duty_code'])
+            return {'today': today(), 'duties': [{k: y[k] for k in ('code', 'name', 'scope', 'health', 'delegable')} for y in self.yetkiler if y['active']], 'held': elde, 'items': self.vekalet + izin}
         if yol == '/admin/hr/summary':
             t = today()
             return dict({'today': t, 'onLeave': [{k: r[k] for k in ('subject', 'starts', 'ends')} for r in self.talepler if r['status'] in ('approved', 'completed') and r['starts'] <= t <= r['ends']],
@@ -402,6 +414,9 @@ class Api:
             dogrula(IkRapor(st, None).calisti, 'kisi-0', bol[5], d)
             self.raporlar.append(dict(id=bol[5], template_id=d['templateId'], origin='elle', by='Aiko Tanaka', title='', created_at='2026-12-07T09:%02d:00+03:00' % len(self.raporlar), **{k: d[k] for k in ('name', 'source', 'format', 'params', 'rows')}))
             return 200, {'id': bol[5]}
+        if bol[2:] == ['hr', 'definitions', 'seen']:
+            self.okunan = max(self.okunan, d['logId'])
+            return 200, {'seen': self.okunan}
         if bol[2:4] == ['hr', 'definitions']:
             return self.tanim_yaz(yontem, bol[4], bol[5], d)
         if bol[2:4] == ['hr', 'delegations']:
@@ -500,7 +515,7 @@ class Api:
         key, data = values(kind, data)
         r = dict(id=kimlik('tanim', str(len(self.gunluk))), kind=kind, key=key, data=data, active=active, version=1, updated_at='2026-12-05T09:00:00+03:00')
         self.tanim.append(r)
-        self.gunluk.append(dict(id=len(self.gunluk), kind=kind, action='add', old=None, new=dict(data, active=active), by='Aiko Tanaka', at='2026-12-05T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
+        self.gunluk.append(dict(id=len(self.gunluk) + 1, kind=kind, action='add', old=None, new=dict(data, active=active), by='Aiko Tanaka', at='2026-12-05T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
         return r
 
     def tanim_yaz(self, yontem, kind, ident, d):
@@ -531,7 +546,7 @@ class Api:
             else:
                 y['id'] = ident
             yeni, kod = dict(y['data'], active=y['active']), {'id': ident, 'version': (o or y)['version']}
-        self.gunluk.append(dict(id=len(self.gunluk), kind=kind, action='delete' if yeni is None else 'update' if o else 'add', old=eski, new=yeni, by='Aiko Tanaka', at='2026-12-06T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
+        self.gunluk.append(dict(id=len(self.gunluk) + 1, kind=kind, action='delete' if yeni is None else 'update' if o else 'add', old=eski, new=yeni, by='Aiko Tanaka', at='2026-12-06T09:%02d:00+03:00' % (len(self.gunluk) % 60)))
         return 200, kod
 
     def vekalet_yaz(self, yontem, ident, d):
@@ -541,7 +556,10 @@ class Api:
             a, b = date.fromisoformat(d['starts']), date.fromisoformat(d['ends'])
             if any(r['principal'] == d['principal'] and r['status'] == 'active' and r['starts'] <= b and r['ends'] >= a for r in self.vekalet):
                 return 409, {'error': 'Bu kişinin seçilen tarihlerde başka vekili var'}
-            self.vekalet.append(dict(d, id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
+            elde = [x['duty_code'] for x in self.atamalar if x['subject'] == d['principal'] and not x['ended_at']]
+            if set(d['duties']) - set(elde):
+                return 400, {'error': 'Vekil edenin bugün geçerli ve devredilebilir olmayan bir yetkisi seçildi'}
+            self.vekalet.append(dict({k: v for k, v in d.items() if k != 'duties'}, duties=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler if y['code'] in d['duties']], id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
             return 200, {'id': ident, 'version': 1}
         o = next(r for r in self.vekalet if r['id'] == ident)
         if o['version'] != d['version'] or o['status'] != 'active':

@@ -175,12 +175,21 @@ DOKUMAN = {
     'dsablon': (Nesne(ad=T(120), klasor=Kimlik, surum=Surum, dosya=T(160), acik=T(200, False), on=Bool), None),
     'dtalimat': (Nesne(ad=T(160), tur=Sec('kural', 'genel', 'ozel'), ozet=T(300), surum=Surum, dosya=Kimlik, yayin=Gun, hedef=HEDEF, onay=Bool, sure=Tam(0, 90), yeniden=Bool, on=Bool), None),
 }
-ALANLAR = {'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM, 'dokuman': DOKUMAN}
+# Personel Listesi, Personel Kartı ve Çalışan Karnesi (kuralları personel_ek.kart_kural). Kişi başına tek kkart ve tek kayrilis vardır; tutar yazılmaz.
+BelgeKodu = lambda v: text(v, 40) if isinstance(v, str) and re.fullmatch(r'[a-z][a-z_]{1,39}', v) else Sec()(v)
+KART = {
+    'kturu': (Nesne(kod=Bos(BelgeKodu), ad=T(50), ack=T(160, False), deneme=Bool, belirli=Bool, aktif=Bool), None),
+    'kbelge': (Nesne(kod=BelgeKodu, ad=T(50), zorunlu=Bool, kosul=Sec('tum', 'yabanci'), saglik=Bool, aktif=Bool), None),
+    'kdeneme': (Nesne(varsayilan=Tam(1, 6), azami=Tam(1, 6), hatirlat=T(60), bitis=Sec('ik', 'oto')), None),
+    'kkart': (Nesne(yaka=Sec('', 'beyaz', 'mavi'), tur=Bos(Kimlik), metin=Liste(Nesne(id=Sec(*('m%d' % i for i in range(1, 10))), d=Sec('imza', 'yok', 'red'), t=Bos(Gun)), 9)), True),
+    'kayrilis': (Nesne(tarih=Gun, neden=Sec('istifa', 'emeklilik', 'fesih', 'ikale', 'sure', 'devir'), ac=T(300, False), durum=Sec('surec', 'bitti'), borcOk=Bool, yontem=Sec('maas', 'kidem', 'elden'), kidemOk=Bool, hesap=Liste(Bool, 4, 4)), True),
+}
+ALANLAR = {'kart': KART, 'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM, 'dokuman': DOKUMAN}
 # Adı katalogda duran türler: (katalog türü, yeni öğenin grubu). Kayıtta yalnız kid saklanır, ad okunurken katalogdan gelir.
 KATALOG = {'egturu': ('training', 'İş Sağlığı, Güvenlik ve İlk Yardım'), 'egticerik': ('training', 'Kurumsal Uyum ve Oryantasyon'), 'egtyetkinlik': ('competency', 'Kurumsal (Temel) Yetkinlikler')}
 # KKD kalemi ve görev tanımı İSG ve Uyum ekranında yapılır; Zimmet Paneli yalnız okur.
 OKUNAN = {'zimmet': set(KKDLER)}
-TEKIL = {'skala', 'kalibrasyon', 'sayi360', 'egtayar'}
+TEKIL = {'kdeneme', 'skala', 'kalibrasyon', 'sayi360', 'egtayar'}
 
 
 def kucuk(s): return s.strip().replace('İ', 'i').replace('I', 'ı').casefold()
@@ -492,7 +501,12 @@ def dokuman(D, degisen):
     tekil_ad(tal.values(), lambda r: r['data']['ad'], 'Bu adla bir talimat/kural zaten var')
 
 
-KURAL = {'performans': performans, 'zimmet': zimmet, 'isg': isg, 'egitim': egitim, 'dokuman': dokuman}
+def _kart(D, degisen):
+    from .personel_ek import kart_kural
+    kart_kural(D, degisen)
+
+
+KURAL = {'kart': _kart, 'performans': performans, 'zimmet': zimmet, 'isg': isg, 'egitim': egitim, 'dokuman': dokuman}
 
 
 def birimler(tur, d):

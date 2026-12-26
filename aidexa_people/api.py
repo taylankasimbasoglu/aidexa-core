@@ -74,6 +74,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .dokuman import Dokumanlar
     dokumanlar=Dokumanlar(store,hassas)
     hr_records=HrRecords(store);isg_egitim=IsgEgitim(store,development)
+    from .personel_ek import PersonelEk
+    personel_ek=PersonelEk(store,personnel,hassas,hr_records)
     from .hr_definitions import HrDefinitions
     definitions=HrDefinitions(store)
     from .delegations import Delegations
@@ -190,7 +192,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def vehicle_notice_get(): actor(True);return store.vehicle_notice_settings()
     def vehicle_notice_put(): return store.put_vehicle_notice_settings(actor(True),body())
     def settings(): return store.put_prefs(actor(),body())
-    def people(): actor(True);return {'items':store.list_people()}
+    def people(): actor(True);personel_ek.vadesi_gelen();return {'items':store.list_people()}
     def person_put(sub):
         a=actor(True); sub=subject(sub); d=body()
         try: exists=verified_subject_exists(sub)
@@ -245,7 +247,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin (EXA-121: IK yoneticisi, ik_erisim.py) + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
     def hr_summary(): actor(True);return personnel.summary()
-    def hr_card(sub): actor(True);return personnel.card(subject(sub))
+    def hr_card(sub): actor(True);personel_ek.vadesi_gelen();return personnel.card(subject(sub))
     def hr_detail(sub): return personnel.put_detail(actor(True),subject(sub),body())
     def hr_photo_put(sub):
         a=actor(True)
@@ -276,10 +278,34 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         def yaz():
             a=actor(True)
             request.max_content_length=262144  # portal genel siniri 16 KB; toplu kayit (form, tutanak) yalniz bu ucta buyur
-            return hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu)
+            return (personel_ek.kart_yaz(a,body(262144),g.aidexa_ik_rolu) if area=='kart' else hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu))
         for method,fn in (('GET',oku),('PUT',yaz)): app.add_url_rule(prefix+'/admin/hr/records/'+area,'people_v1_hr_records_'+area+'_'+method.lower(),wrap(fn),methods=[method])
     for area in ALANLAR:
         if area!='dokuman': hr_record_routes(area)
+    # EXA-121 personel kayitlari (personel_ek.py): hareket talebi ve ileri tarihli hareket, son degisiklikler, disiplin, aday ozgecmisi, aile kaydi silme.
+    def pek_hareketler(sub): actor(True);return personel_ek.hareketler(subject(sub))
+    def pek_hareket_ac(sub,ident): return personel_ek.hareket_ac(actor(True),subject(sub),ident,body())
+    def pek_hareket_karar(sub,ident): return personel_ek.hareket_karar(actor(True),subject(sub),ident,body())
+    def pek_degisiklik(): actor(True);return personel_ek.degisiklikler()
+    def pek_aile_sil(sub,ident): return personel_ek.aile_sil(actor(True),subject(sub),ident,body())
+    def pek_disiplin(sub): return personel_ek.disiplin_listesi(actor(True),subject(sub))
+    def pek_disiplin_ac(sub,ident): return personel_ek.disiplin_ac(actor(True),subject(sub),ident)
+    def pek_disiplin_ekle(sub,ident):
+        a=actor(True); request.max_content_length=BELGE_GOVDE+65536
+        return personel_ek.disiplin_ekle(a,subject(sub),ident,body(BELGE_GOVDE+65536))
+    def pek_dosya(ad,bicim,veri):
+        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
+    def pek_disiplin_eki(sub,ident): return pek_dosya(*personel_ek.disiplin_eki(actor(True),subject(sub),ident))
+    def pek_cv(ident): return pek_dosya(*personel_ek.cv(actor(True),ident))
+    def pek_cv_yaz(ident):
+        a=actor(True); request.max_content_length=BELGE_GOVDE+65536
+        return personel_ek.cv_yaz(a,ident,body(BELGE_GOVDE+65536))
+    for method,path,fn in [('GET','/admin/hr/people/<sub>/movement-requests',pek_hareketler),('PUT','/admin/hr/people/<sub>/movement-requests/<ident>',pek_hareket_ac),('PATCH','/admin/hr/people/<sub>/movement-requests/<ident>',pek_hareket_karar),
+                           ('GET','/admin/hr/changes',pek_degisiklik),('DELETE','/admin/people/<sub>/family/<ident>',pek_aile_sil),
+                           ('GET','/admin/hr/people/<sub>/discipline',pek_disiplin),('GET','/admin/hr/people/<sub>/discipline/<ident>',pek_disiplin_ac),('PUT','/admin/hr/people/<sub>/discipline/<ident>',pek_disiplin_ekle),('GET','/admin/hr/people/<sub>/discipline/<ident>/file',pek_disiplin_eki),
+                           ('GET','/admin/recruitment/candidates/<ident>/cv',pek_cv),('PUT','/admin/recruitment/candidates/<ident>/cv',pek_cv_yaz)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 Dokuman Yonetimi (dokuman.py): tanimlar kayit defterinde, dosyalar sifreli; dosya icin etkin Gorev Yetkisi de aranir.
     def dokuman_liste(): return dokumanlar.listele(actor(True))
     def dokuman_yapi():

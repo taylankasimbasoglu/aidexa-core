@@ -26,6 +26,11 @@ IZINLI = frozenset({
     # Hassas veri: rol yetmez, hassas.py ayrıca etkin görev yetkisi arar. Görüntüleme kaydını okuma ucu burada bilerek yoktur (yalnız portal-admin).
     ('GET', '/admin/hr/hassas/yeni'), ('GET', '/admin/hr/people/<sub>/hassas'), ('GET', '/admin/hr/people/<sub>/hassas/<alan>'), ('PUT', '/admin/hr/people/<sub>/hassas/<alan>'),
     ('PUT', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('GET', '/admin/hr/people/<sub>/hassas/belge/<ident>'), ('DELETE', '/admin/hr/people/<sub>/hassas/belge/<ident>'),
+    # Personel kayıtları (personel_ek.py): tanımlar ve kart kaydı, hareket talebi, son değişiklikler rolle; disiplin ve aday özgeçmişi ayrıca etkin görev yetkisi arar
+    ('GET', '/admin/hr/records/kart'), ('PUT', '/admin/hr/records/kart'), ('GET', '/admin/hr/changes'),
+    ('GET', '/admin/hr/people/<sub>/movement-requests'), ('PUT', '/admin/hr/people/<sub>/movement-requests/<ident>'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>'),
+    ('GET', '/admin/hr/people/<sub>/discipline'), ('GET', '/admin/hr/people/<sub>/discipline/<ident>'), ('PUT', '/admin/hr/people/<sub>/discipline/<ident>'), ('GET', '/admin/hr/people/<sub>/discipline/<ident>/file'),
+    ('DELETE', '/admin/people/<sub>/family/<ident>'), ('GET', '/admin/recruitment/candidates/<ident>/cv'), ('PUT', '/admin/recruitment/candidates/<ident>/cv'),
     # Performans ve Zimmet Paneli kayıtları (kendi kaydı hr_records.save içinde denetlenir)
     ('GET', '/admin/hr/records/performans'), ('PUT', '/admin/hr/records/performans'),
     ('GET', '/admin/hr/records/zimmet'), ('PUT', '/admin/hr/records/zimmet'),

@@ -19,6 +19,18 @@ Dört çıktı tek çalıştırmada aynı sürüm kimliğini taşır. Bu kimlik,
 
 Menü, flyout, kart (KPI, uygulama kartı), panel başlığı, düğme (`btn`), görev satırı, arama ve bildirim sonuçları zaten tek `icon()` fonksiyonunu kullanıyordu. Artık bu fonksiyonun sözlüğü merkezden üretiliyor. `icon()` çerçevesi ve DOM çıktısı değişmedi.
 
+## İnsan Kaynakları simgeleri (`ik` seti, EXA-121)
+
+İnsan Kaynakları ve Benim Sayfam ekranlarındaki 24x24 çizgi simgeler ayrı `ik` setinde durur. Böylece `portal.js` büyümez, V10 görünümü değişmez.
+
+- Kaynak: `shared/design-system/icons/src/ik/*.svg`. `ui` setinde aynısı olan çizim buraya eklenmez.
+- Üretici: `python3 shared/design-system/icons/ik_icons.py` (`--check` yalnız doğrular).
+- Çıktı: `dist/ik-icon-dictionary.json` (hangi simge hangi ekranda), `dist/ik-icons.svg` (sprite) ve bileşen kataloğundaki "İnsan Kaynakları simgeleri" bölümü.
+- Aynı anlamdaki farklı çizimler numaralı adla durur (`trash-outline`, `trash-outline-2`). Ekranların görünümü değişmesin diye birleştirilmedi. Numarasız ad en çok kullanılan çizimdir; yeni ekranda o seçilir.
+- Çizgi kalınlığı ekranda yerine göre verilir; sözlük çizimi tutar.
+- Kapsam dışı: mobil ekranlar (Versiyon 3), kaldırılacak `*Ornek` ekranları, grafik, harita, rozet ve logo çizimleri.
+- `tests/test_exa121_ik_simgeleri.py`: ekrana sözlükte olmayan simge eklenirse durdurur.
+
 ## Kontroller (üretim öncesi, hepsi testli)
 
 - **hatali-kaynak:** XML hatası, SVG kökü yok, ui çerçevesi farklı (viewBox/stroke), `script`/`foreignObject`/`style`/`image`, `on*` öznitelikleri, dış `href`, eksik viewBox ya da tanımsız iç başvuru.

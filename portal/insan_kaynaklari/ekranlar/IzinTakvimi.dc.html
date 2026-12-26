@@ -60,6 +60,8 @@ tr.rh:hover td{background:#f6f9fc}
 .av.avi.lg{--w:56px}
 .vko{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;font:13px 'Segoe UI', Arial, sans-serif;color:#0b0f14}
 .ib[disabled],.bo[disabled],.br[disabled],.btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none}
+.vko{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;font:13px 'Segoe UI', Arial, sans-serif;color:#0b0f14}
+.vko:hover{background:#dbe6fc}.vko:active{background:#d2e0f1}.vko:focus-visible{outline:3px solid #1d63ed;outline-offset:-3px}
 .ovx{position:fixed;inset:0;z-index:60;background:rgba(11,15,20,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .mdx{background:#fff;border-radius:12px;padding:20px;max-width:480px;width:100%;box-shadow:0 12px 40px rgba(11,15,20,.35)}
 .sub{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font:500 13.5px 'Segoe UI', Arial, sans-serif;padding:7px 12px;border-radius:999px;border:1px solid #cbd4de;background:#fff;color:#14181d;transition:background .12s}
@@ -179,10 +181,24 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div><label class="lb" for="fb">Departman (birim)</label>
 <select id="fb" class="fld" value="{{birim}}" onChange="{{setBirim}}"><sc-for list="{{birimOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
 <div style="flex:1 1 0"></div>
-<div style="font-size:12px;color:#39424e;max-width:230px;line-height:1.35">Personel, talebini kendi Benim Sayfam ekranından açar. İK adına giriş henüz sunucuya kaydedilmiyor.</div><button class="btn" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>İzin girişi</button>
+<button class="btn" type="button" aria-expanded="{{formOpen}}" onClick="{{toggleForm}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>İzin girişi</button>
 </div>
 <sc-for list="{{uyari}}" as="u" hint-placeholder-count="0"><div role="note" style="margin-bottom:12px;padding:9px 12px;border-radius:8px;background:#ffedcc;color:#6b3a00;font-size:13.5px">{{u.t}}</div></sc-for>
 <sc-if value="{{msjVar}}" hint-placeholder-val="{{ false }}"><div role="{{msjRol}}" style="display:flex;gap:8px;align-items:center;margin-bottom:12px;padding:9px 12px;border-radius:8px;background:{{msjBg}};color:{{msjFg}};font-size:13.5px"><span>{{msj}}</span></div></sc-if>
+<sc-if value="{{formOpen}}" hint-placeholder-val="{{ false }}">
+<div class="card" style="padding:16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end">
+<div><label class="lb" for="fk">Personel</label><select id="fk" class="fld" value="{{form.kisi}}" onChange="{{fKisi}}"><sc-for list="{{kisiOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+<div><label class="lb" for="ft">İzin türü</label><select id="ft" class="fld" value="{{form.tur}}" onChange="{{fTur}}"><sc-for list="{{turOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+<div><label class="lb" for="fd">Başlangıç</label><input id="fd" class="fld" type="date" value="{{form.bas}}" onChange="{{fBas}}"></div>
+<div><label class="lb" for="fs">{{form.sureAd}}</label><input id="fs" class="fld" type="number" min="1" max="365" disabled="{{form.sureDis}}" value="{{form.sure}}" onChange="{{fSure}}" style="width:90px"></div>
+<sc-if value="{{form.belgeGerek}}" hint-placeholder-val="{{ false }}"><div><label class="lb" for="fb2">Belge: {{form.belgeAd}} (zorunlu)</label><input id="fb2" class="fld" type="text" placeholder="Belge no / dosya adı" value="{{form.belge}}" onChange="{{fBelge}}" style="width:200px"></div></sc-if>
+<button class="btn" type="button" disabled="{{mesgul}}" onClick="{{kaydetIzin}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7M8 20v-6h8v6"/></svg>Kaydet</button>
+<button class="bo" type="button" onClick="{{toggleForm}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button>
+<div style="flex:1 1 100%;font-size:13px;font-weight:600">{{form.ozet}}</div>
+<div style="flex:1 1 100%;font-size:12.5px;color:#39424e">Kayıt "onay bekliyor" olarak girer; girişi yapan İK kullanıcısı kayda yazılır; birim eşiği aşılırsa onaylayıcıya uyarıyla gider. Asgari bildirim süresi, ardışık gün sınırı ve belge zorunluluğu seçilen türün tanımından (İzin Türleri ve Kurallar sekmesi) gelir.</div>
+<sc-if value="{{form.msgVar}}" hint-placeholder-val="{{ false }}"><div role="alert" style="flex:1 1 100%;font-size:13px;padding:8px 10px;border-radius:8px;background:#fde0e1;color:#b10e1c">{{form.msg}}</div></sc-if>
+</div>
+</sc-if>
 
 <div role="tablist" style="display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #dfe5ec;margin-bottom:16px">
 <button class="tab {{tTak.c}}" role="tab" aria-selected="{{tTak.s}}" type="button" onClick="{{goTak}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Takvim</button>
@@ -199,6 +215,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div class="card" style="padding:12px 14px"><div style="font-size:12.5px;color:#39424e">En yoğun gün</div><div style="font-size:26px;font-weight:600">{{ozet.yog}}</div><div style="font-size:12px;color:#39424e">{{ozet.yogNot}}</div></div>
 <div class="card" style="padding:12px 14px"><div style="font-size:12.5px;color:#39424e">Kullanılabilir izin toplamı</div><div style="font-size:26px;font-weight:600">{{ozet.dev}}</div><div style="font-size:12px;color:#39424e">{{ozet.devNot}}</div></div>
 </div>
+<sc-if value="{{esikVar}}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display:flex;gap:10px;align-items:flex-start;background:#ffedcc;color:#8a4500;border:1px solid #e3b66a;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13.5px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div><b>Birim eşiği aşıldı:</b> {{esikMetin}} Aynı gün {{esikTxt}} izinli olabilir; aşan talep onaylayıcıya uyarıyla gelir.</div></div>
+</sc-if>
 <div style="display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;margin-bottom:8px;color:#0b0f14">
 <sc-for list="{{legend}}" as="g" hint-placeholder-count="3"><span><i class="sw" style="{{g.st}}"></i>{{g.ad}}</span></sc-for>
 <span><i class="sw" style="background:repeating-linear-gradient(45deg,#dbe6fc,#dbe6fc 3px,#b5d3ee 3px,#b5d3ee 6px);border:1px dashed #1147b8"></i>Onay bekliyor</span>
@@ -297,9 +316,16 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div>
 <div style="margin-top:14px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Vekil</div>
 <div style="margin-top:6px;border:1px solid #edf1f5;border-radius:10px;padding:10px;background:#f8fafc">
-<sc-if value="{{p.vk.has}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px;align-items:center"><span class="av md {{p.vk.avc}}" style="{{p.vk.avs}}" aria-hidden="true">{{p.vk.ini}}</span><div style="min-width:0;flex:1"><div style="font-size:13.5px;font-weight:600">{{p.vk.name}}</div><div class="ut">{{p.vk.unvan}}</div></div></div></sc-if>
+<sc-if value="{{p.vk.has}}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:10px;align-items:center"><span class="av md {{p.vk.avc}}" style="{{p.vk.avs}}" aria-hidden="true">{{p.vk.ini}}</span><div style="min-width:0;flex:1"><div style="font-size:13.5px;font-weight:600">{{p.vk.name}}</div><div class="ut">{{p.vk.unvan}}</div></div><span class="chip {{p.vk.chCls}}">{{p.vk.chTxt}}</span></div><div style="font-size:12.5px;color:#39424e;margin-top:6px;line-height:1.45">{{p.vk.not}}</div></sc-if>
 <sc-if value="{{p.vk.none}}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;color:#8a4500;line-height:1.45">Talep eden vekil seçmedi.</div></sc-if>
-<div style="font-size:12px;color:#39424e;margin-top:6px;line-height:1.4">Vekili personel talep ederken seçer. İK'nın vekil değiştirmesi henüz sunucuya kaydedilmiyor.</div>
+<sc-if value="{{p.vk.msgVar}}" hint-placeholder-val="{{ false }}"><div role="{{p.vk.msgRol}}" style="margin-top:8px;font-size:12.5px;background:{{p.vk.mbg}};color:{{p.vk.mfg}};border-radius:8px;padding:6px 9px">{{p.vk.msg}}</div></sc-if>
+<sc-if value="{{p.vk.can}}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="bo" type="button" onClick="{{p.vk.toggle}}" aria-expanded="{{p.vk.open}}" style="padding:6px 10px;font-size:13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>{{p.vk.btn}}</button><span class="chip cn" style="align-self:center">Yalnız İK</span></div></sc-if>
+<sc-if value="{{p.vk.open}}" hint-placeholder-val="{{ false }}"><div style="margin-top:8px"><label style="display:flex;align-items:center;gap:8px;border:1px solid #b9c4d2;border-radius:8px;padding:6px 10px;background:#fff"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Ad ya da unvan ara" aria-label="Vekil ara" value="{{p.vk.q}}" onInput="{{p.vk.setQ}}" style="all:unset;flex:1;min-width:0;font-size:13.5px;color:#0b0f14"></label>
+<div style="margin-top:6px;border:1px solid #cbd4de;border-radius:8px;max-height:210px;overflow-y:auto;background:#fff"><sc-for list="{{p.vk.list}}" as="v" hint-placeholder-count="5"><div>
+<sc-if value="{{v.head}}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;font-weight:600;padding:6px 10px;background:{{v.hbg}};color:{{v.hfg}}">{{v.text}}</div></sc-if>
+<sc-if value="{{v.opt}}" hint-placeholder-val="{{ true }}"><button class="vko" type="button" disabled="{{mesgul}}" onClick="{{v.pick}}"><span class="av sm2 {{v.avc}}" style="{{v.avs}}" aria-hidden="true">{{v.ini}}</span><span style="flex:1;min-width:0;text-align:left"><b style="font-size:13px">{{v.name}}</b><span class="ut" style="display:block">{{v.unvan}}</span></span><span class="chip {{v.chCls}}">{{v.chTxt}}</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg></button></sc-if>
+</div></sc-for></div>
+<div style="font-size:12px;color:#39424e;margin-top:6px;line-height:1.4">İK'nın kendi ataması onay sayılır; kural dışı seçim de burada onaylı kaydedilir.</div></div></sc-if>
 </div>
 <div style="margin-top:14px;font-size:13px;font-weight:600">Aynı birimde çakışan izinler <span style="font-weight:400;color:#39424e">· {{p.hafta}}</span></div>
 <div style="margin-top:6px;border:1px solid #edf1f5;border-radius:8px;padding:6px 6px 4px">
@@ -359,20 +385,47 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </div>
 <span class="chip cb" title="A-84 görev yetkisi: İK"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Kullanan: İK</span>
 </div>
-<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;background:#dbe6fc;border-color:#8fb3f8;color:#1147b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><div><b>Türler ve kurallar sunucudan okunur.</b> Burada yalnız personelin izin bakiyesi değiştirilebilir. Tür, kıdem hakkı, devir ve birim eşiği tanımlarını düzenlemek henüz sunucuya kaydedilmiyor.</div></div>
+<div class="card" style="padding:12px 16px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;font-size:13.5px;background:#dbe6fc;border-color:#8fb3f8;color:#1147b8"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><div><b>Türler ve kurallar sunucudan okunur.</b> Kanuni türler silinemez ve kanuni sınırların altına inilemez; diğer türler ve kurallar kurum politikasıdır, İK düzenler. Değişiklik yeni talepler için geçerlidir; sonuçlanmış talepler ve girilmiş bakiyeler değişmez.</div></div>
 <sc-if value="{{showStT}}" hint-placeholder-val="{{ true }}">
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
 <div style="flex:999 1 520px;min-width:0">
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px">
 <sc-for list="{{turKart}}" as="t" hint-placeholder-count="8">
-<div class="card" style="padding:12px 14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>{{t.ad}}</b><span class="chip {{t.kc}}">{{t.kaynak}}</span></div>
+<div class="card" style="padding:12px 14px;{{t.stil}}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>{{t.ad}}</b><span style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end"><sc-if value="{{t.pasif}}" hint-placeholder-val="{{ false }}"><span class="chip cn">Pasif</span></sc-if><span class="chip {{t.kc}}">{{t.kaynak}}</span></span></div>
 <div style="font-size:13px;color:#39424e;margin:4px 0 8px;line-height:1.4">{{t.acik}}</div>
-<div style="display:flex;flex-direction:column;gap:3px;font-size:13px"><div><span style="color:#39424e">Süre:</span> <b>{{t.gun}}</b></div><div><span style="color:#39424e">Ücret:</span> <b>{{t.ucret}}</b></div><div><span style="color:#39424e">Bakiye:</span> <b>{{t.bakiye}}</b></div><div><span style="color:#39424e">Geçmiş tarih:</span> <b>{{t.geri}}</b></div><div><span style="color:#39424e">Onay:</span> <b>Amir → İK</b></div><div><span style="color:#39424e">Dayanak:</span> <b>{{t.dayanak}}</b></div><div><span style="color:#39424e">Kullanım:</span> <b>{{t.kul}}</b></div></div>
+<div style="display:flex;flex-direction:column;gap:3px;font-size:13px"><div><span style="color:#39424e">Süre:</span> <b>{{t.gun}}</b></div><div><span style="color:#39424e">Ücret:</span> <b>{{t.ucret}}</b></div><div><span style="color:#39424e">Belge:</span> <b>{{t.belge}}</b></div><div><span style="color:#39424e">Onay:</span> <b>{{t.akis}}</b></div><div><span style="color:#39424e">Bildirim:</span> <b>{{t.minB}}</b></div><div><span style="color:#39424e">Ardışık gün:</span> <b>{{t.ard}}</b></div><div><span style="color:#39424e">Kullanım:</span> <b>{{t.kul}}</b></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #edf1f5;align-items:center">
+<button class="ib" type="button" aria-label="{{t.upLbl}}" title="Yukarı taşı" disabled="{{t.upDis}}" onClick="{{t.up}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button class="ib" type="button" aria-label="{{t.dnLbl}}" title="Aşağı taşı" disabled="{{t.dnDis}}" onClick="{{t.dn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+<button class="bo sm" type="button" onClick="{{t.ed}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg>Düzenle</button>
+<sc-if value="{{t.canPasif}}" hint-placeholder-val="{{ true }}"><button class="bo sm" type="button" disabled="{{mesgul}}" onClick="{{t.pa}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Pasife al</button></sc-if>
+<sc-if value="{{t.pasif}}" hint-placeholder-val="{{ false }}"><button class="bo sm" type="button" disabled="{{mesgul}}" onClick="{{t.ak}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M7 5l12 7-12 7z"/></svg>Aktifleştir</button></sc-if>
+<sc-if value="{{t.canSil}}" hint-placeholder-val="{{ true }}"><button class="br sm" type="button" title="{{t.silNot}}" disabled="{{t.silDis}}" onClick="{{t.sil}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Sil</button></sc-if>
+</div>
+<div style="font-size:12px;color:#39424e;margin-top:6px">{{t.not}}</div>
 </div>
 </sc-for>
 </div>
 </div>
-<aside style="flex:1 1 320px;max-width:420px;min-width:0"><div class="card" style="padding:16px"><div style="font-weight:600;font-size:15px;margin-bottom:8px">Yeni tür ve düzenleme</div><div style="font-size:13px;color:#39424e;line-height:1.5;margin-bottom:12px">İzin türü ekleme, düzenleme, sıralama ve pasife alma henüz sunucuya kaydedilmiyor. Listedeki türler personelin talep formunda seçtiği gerçek türlerdir.</div><button class="btn" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor">Yeni tür ekle</button></div></aside>
+<aside style="flex:1 1 320px;max-width:420px;min-width:0"><div class="card" style="padding:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px"><div style="font-weight:600;font-size:15px">{{tf.baslik}}</div><sc-if value="{{tf.duzenle}}" hint-placeholder-val="{{ false }}"><button class="bo sm" type="button" onClick="{{tfYeni}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Yeni tür</button></sc-if></div>
+<sc-if value="{{tf.kilit}}" hint-placeholder-val="{{ false }}"><div style="font-size:12.5px;padding:7px 10px;border-radius:8px;background:#eef1f5;color:#39424e;margin-bottom:10px;display:flex;gap:8px;align-items:flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Kanuni tür: ad, süre ve ücret değişmez; bildirim, ardışık gün, belge ve onay akışı düzenlenebilir.</span></div></sc-if>
+<div style="margin-bottom:10px"><label class="lb" for="tfa">Adı</label><input id="tfa" class="fld" style="width:100%" type="text" placeholder="Taşınma izni" disabled="{{tf.kilit}}" value="{{tf.ad}}" onChange="{{tfAd}}"></div>
+<div style="margin-bottom:10px"><label class="lb" for="tfb">Açıklama</label><textarea id="tfb" class="fld" style="width:100%;min-height:62px;resize:vertical" placeholder="Taşınma nedeniyle 1 gün ücretli izin" value="{{tf.acik}}" onChange="{{tfAcik}}"></textarea></div>
+<div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+<div><label class="lb" for="tft">Süre türü</label><select id="tft" class="fld" disabled="{{tf.kilit}}" value="{{tf.tip}}" onChange="{{tfTip}}"><sc-for list="{{tipOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+<div><label class="lb" for="tfg">Süre (gün / hafta)</label><input id="tfg" class="fld" type="number" min="1" max="365" style="width:90px" disabled="{{tf.gunDis}}" value="{{tf.gun}}" onChange="{{tfGun}}"></div>
+<div><label class="lb" for="tfu">Ücret</label><select id="tfu" class="fld" disabled="{{tf.kilit}}" value="{{tf.ucret}}" onChange="{{tfUcret}}"><sc-for list="{{ucretOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+</div>
+<div style="display:flex;gap:12px;margin-bottom:10px;flex-wrap:wrap">
+<div><label class="lb" for="tfm">Asgari bildirim (gün önce)</label><input id="tfm" class="fld" type="number" min="0" max="90" style="width:110px" value="{{tf.minB}}" onChange="{{tfMinB}}"></div>
+<div><label class="lb" for="tfr">Ardışık gün sınırı (0 = yok)</label><input id="tfr" class="fld" type="number" min="0" max="365" style="width:110px" value="{{tf.ard}}" onChange="{{tfArd}}"></div>
+</div>
+<div style="margin-bottom:10px"><label class="lb" for="tfo">Onay akışı</label><select id="tfo" class="fld" style="width:100%" value="{{tf.akis}}" onChange="{{tfAkis}}"><sc-for list="{{akisOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select><div style="font-size:12px;color:#39424e;margin-top:4px">Akış adları Sistem Ayarları › Onay Akışları ile aynıdır.</div></div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #edf1f5"><span style="font-size:14px">Belge zorunlu mu?</span><span style="display:flex;align-items:center;gap:8px;font-size:13px"><b>{{tf.belgeLbl}}</b><button class="tg" type="button" role="switch" aria-checked="{{tf.belge}}" aria-label="Belge zorunlu mu" onClick="{{tfBelge}}" style="background:{{tf.belgeBg}}"><span style="transform:translateX({{tf.belgeX}}px);color:#1d63ed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg></span></button></span></div>
+<sc-if value="{{tf.belge}}" hint-placeholder-val="{{ false }}"><div style="padding:8px 0 4px"><label class="lb" for="tfn">Belgenin adı</label><input id="tfn" class="fld" style="width:100%" type="text" placeholder="Sağlık raporu" value="{{tf.belgeAd}}" onChange="{{tfBelgeAd}}"></div></sc-if>
+<div style="display:flex;gap:10px;margin-top:14px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" disabled="{{mesgul}}" onClick="{{tfKaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7M8 20v-6h8v6"/></svg>{{tf.btn}}</button><button class="bo" type="button" onClick="{{tfYeni}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button></div>
+<sc-if value="{{tf.msgVar}}" hint-placeholder-val="{{ false }}"><div role="{{tf.rol}}" style="margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:{{tf.mbg}};color:{{tf.mfg}}">{{tf.msg}}</div></sc-if>
+</div></aside>
 </div>
 </sc-if>
 
@@ -381,21 +434,31 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="flex:999 1 520px;min-width:0">
 <div class="card" style="padding:16px;margin-bottom:16px">
 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px"><b style="font-size:15px">Kıdem hak tablosu</b><span class="chip cg">Kanuni · İş Kanunu md. 53</span></div>
-<div style="font-size:13px;color:#39424e;margin-bottom:10px">Kanuni asgari gün sayıları kilitlidir; personelin "Hak edilen" gününü İK, Bakiye girişi bölümünden girer.</div>
-<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr><th>Kıdem</th><th>Kanuni asgari</th><th>Kurum ek hakkı</th></tr></thead><tbody>
-<tr class="rh"><td><b>1 yıldan az</b><div class="ut">Hak doğmaz</div></td><td>0 gün</td><td style="color:#4b5563">—</td></tr>
-<sc-for list="{{hkRows}}" as="r" hint-placeholder-count="3"><tr class="rh"><td><b>{{r.ad}}</b><div class="ut">{{r.not}}</div></td><td><span style="display:inline-flex;align-items:center;gap:6px">{{r.gun}} gün <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span></td><td style="color:#4b5563">Henüz sunucuya kaydedilmiyor</td></tr></sc-for>
+<div style="font-size:13px;color:#39424e;margin-bottom:10px">Kanuni asgari gün sayıları kilitlidir; kurumun vereceği ek hak ayrı alandadır. Toplam hak, Bakiye girişinde "Hak edilen" için önerilir; girilmiş bakiyeyi değiştirmez.</div>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:520px"><thead><tr><th>Kıdem</th><th>Kanuni asgari</th><th>Kurum ek hakkı (gün)</th><th>Toplam hak</th></tr></thead><tbody>
+<tr class="rh"><td><b>1 yıldan az</b><div class="ut">Hak doğmaz</div></td><td>0 gün</td><td style="color:#4b5563">—</td><td>0 gün</td></tr>
+<sc-for list="{{hkRows}}" as="r" hint-placeholder-count="3"><tr class="rh"><td><b>{{r.ad}}</b><div class="ut">{{r.not}}</div></td><td><span style="display:inline-flex;align-items:center;gap:6px">{{r.gun}} gün <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></span></td><td><input class="fld" type="number" min="0" max="30" style="width:90px" aria-label="{{r.ad}} kurum ek hakkı" value="{{r.ek}}" onChange="{{r.onEk}}"></td><td><b>{{r.top}} gün</b></td></tr></sc-for>
 </tbody></table></div>
 <div style="font-size:12.5px;color:#39424e;margin-top:10px;display:flex;gap:8px;align-items:flex-start"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span><b>Yaş kuralı (md. 53):</b> 18 yaş ve altı ile 50 yaş ve üzeri çalışanlara verilecek yıllık izin 20 günden az olamaz (kanuni, değişmez).</span></div>
+<div style="display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" disabled="{{mesgul}}" onClick="{{hkKaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7M8 20v-6h8v6"/></svg>Kaydet</button><button class="bo" type="button" onClick="{{hkSifirla}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>Kayıtlı değere dön</button></div>
+<sc-if value="{{hkf.msgVar}}" hint-placeholder-val="{{ false }}"><div role="{{hkf.rol}}" style="margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:{{hkf.mbg}};color:{{hkf.mfg}}">{{hkf.msg}}</div></sc-if>
 </div>
 <div class="card" style="padding:16px">
-<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px"><b style="font-size:15px">Devir kuralı</b><span class="chip cn">Henüz sunucuya kaydedilmiyor</span></div>
-<div style="font-size:13px;color:#39424e">Kullanılmayan iznin yeni döneme aktarılması sunucuda kurala bağlı değildir. Devreden günü İK, Bakiye girişi bölümünden personel bazında girer.</div>
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px"><b style="font-size:15px">Devir kuralı</b><span class="chip cb">Kurum politikası</span></div>
+<div style="font-size:13px;color:#39424e;margin-bottom:6px">Kullanılmayan yıllık izin hakkının yeni döneme aktarılması. Yeni dönemde Bakiye girişi bölümünde önerilen "Devreden" günü bu kuraldan hesaplanır; girilmiş bakiyeyi değiştirmez.</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #edf1f5"><span style="font-size:14px">Devir uygulansın mı?</span><span style="display:flex;align-items:center;gap:8px;font-size:13px"><b>{{dvf.lbl}}</b><button class="tg" type="button" role="switch" aria-checked="{{dvf.acik}}" aria-label="Devir uygulansın mı" onClick="{{dvAcik}}" style="background:{{dvf.bg}}"><span style="transform:translateX({{dvf.x}}px);color:#1d63ed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg></span></button></span></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #edf1f5">
+<div><label class="lb" for="dvz">Devir zamanı</label><select id="dvz" class="fld" disabled="{{dvf.dis}}" value="{{dvf.zaman}}" onChange="{{dvZaman}}"><sc-for list="{{zamanOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></div>
+<div><label class="lb" for="dva">Azami devir (gün)</label><input id="dva" class="fld" type="number" min="0" max="60" style="width:110px" disabled="{{dvf.dis}}" value="{{dvf.azami}}" onChange="{{dvAzami}}"></div>
+</div>
+<div style="font-size:12.5px;color:#39424e;margin-bottom:4px">Geçerli tanım: <b>{{dvOzet}}</b></div>
+<div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" disabled="{{mesgul}}" onClick="{{dvKaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7M8 20v-6h8v6"/></svg>Kaydet</button></div>
+<sc-if value="{{dvf.msgVar}}" hint-placeholder-val="{{ false }}"><div role="{{dvf.rol}}" style="margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:{{dvf.mbg}};color:{{dvf.mfg}}">{{dvf.msg}}</div></sc-if>
 </div>
 </div>
 <aside style="flex:1 1 320px;max-width:420px;min-width:0"><div class="card" style="padding:16px">
 <div style="font-weight:600;font-size:15px;margin-bottom:4px">Hak hesaplayıcı</div>
-<div style="font-size:12.5px;color:#39424e;margin-bottom:12px">Kanuni asgari süreyi kıdem ve yaşa göre gösterir. Kayıt oluşturmaz.</div>
+<div style="font-size:12.5px;color:#39424e;margin-bottom:12px">Tablo ve yaş kuralıyla bir çalışanın yıllık izin hakkını dener (kayıtlı tanıma göre).</div>
 <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px"><div><label class="lb" for="hck">Kıdem (yıl)</label><input id="hck" class="fld" type="number" min="0" max="45" step="0.5" style="width:100px" value="{{hc.kidem}}" onChange="{{hcKidem}}"></div><div><label class="lb" for="hcy">Yaş</label><input id="hcy" class="fld" type="number" min="14" max="80" style="width:100px" value="{{hc.yas}}" onChange="{{hcYas}}"></div></div>
 <div role="status" style="font-size:13.5px;padding:10px 12px;border-radius:8px;background:#dbe6fc;color:#1147b8;line-height:1.45">{{hc.out}}</div>
 </div></aside>
@@ -403,7 +466,22 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </sc-if>
 
 <sc-if value="{{showStE}}" hint-placeholder-val="{{ false }}">
-<div class="card" style="padding:16px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px"><b style="font-size:15px">Birim eşiği (aynı gün izinli olabilecek en çok kişi)</b><span class="chip cn">Henüz sunucuya kaydedilmiyor</span></div><div style="font-size:13px;color:#39424e;line-height:1.5">Sunucuda eşik tanımı yoktur; bu yüzden takvimde eşik uyarısı gösterilmez. Aynı gün izinli kişi sayısını takvimin alt satırından görebilirsiniz.</div></div>
+<div class="card" style="padding:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px"><b style="font-size:15px">Birim eşiği (aynı gün izinli olabilecek en çok kişi)</b><span class="chip cb">Kurum politikası</span></div>
+<div style="font-size:13px;color:#39424e;margin-bottom:12px">Takvimdeki sarı/kırmızı uyarılar, onay panelindeki "Birim eşiği" kontrolü ve Tümü görünümü bu tanımdan beslenir. Birime özel değer boşsa varsayılan eşik uygulanır. Eşik uyarıdır, onayı engellemez.</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;padding-bottom:12px;border-bottom:1px solid #edf1f5;margin-bottom:12px">
+<div><label class="lb" for="esd">Varsayılan eşik (kişi)</label><input id="esd" class="fld" type="number" min="1" max="50" style="width:110px" value="{{esf.def}}" onChange="{{esDef}}"></div>
+<button class="btn" type="button" disabled="{{mesgul}}" onClick="{{esDefKaydet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7M8 20v-6h8v6"/></svg>Varsayılanı kaydet</button>
+<div style="flex:1 1 20px"></div>
+<div><label class="lb" for="esy">Lokasyon</label><select id="esy" class="fld" value="{{esf.yer}}" onChange="{{esYer}}"><sc-for list="{{yerOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></div>
+<div><label class="lb" for="esq">Birim ara</label><input id="esq" class="fld" type="search" placeholder="Birim adı" style="width:200px" value="{{esf.q}}" onChange="{{esQ}}"></div>
+</div>
+<sc-if value="{{esf.msgVar}}" hint-placeholder-val="{{ false }}"><div role="{{esf.rol}}" style="margin-top:10px;font-size:13px;padding:8px 10px;border-radius:8px;background:{{esf.mbg}};color:{{esf.mfg}}">{{esf.msg}}</div></sc-if>
+<div style="font-size:12.5px;color:#39424e;margin:10px 0 6px">{{esSay}}</div>
+<div style="max-height:460px;overflow:auto;border:1px solid #edf1f5;border-radius:8px"><table style="width:100%;border-collapse:collapse;min-width:620px"><thead><tr><th>Lokasyon › Birim</th><th>Kişi</th><th>Birime özel eşik</th><th>Geçerli eşik</th><th></th></tr></thead><tbody>
+<sc-for list="{{esRows}}" as="r" hint-placeholder-count="8"><tr class="rh"><td><b>{{r.birim}}</b><div class="ut">{{r.yer}}</div></td><td>{{r.kisi}}</td><td><input class="fld" type="number" min="1" max="{{r.kisi}}" disabled="{{mesgul}}" style="width:110px" aria-label="{{r.birim}} birime özel eşik" placeholder="{{r.ph}}" value="{{r.val}}" onChange="{{r.onVal}}"></td><td><span class="chip {{r.kc}}">{{r.eff}} kişi · {{r.kay}}</span></td><td style="text-align:right"><button class="bo sm" type="button" disabled="{{r.rDis}}" onClick="{{r.reset}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>Varsayılana dön</button></td></tr></sc-for>
+</tbody></table></div>
+</div>
 </sc-if>
 
 <sc-if value="{{showStD}}" hint-placeholder-val="{{ false }}">
@@ -480,26 +558,56 @@ const monthIdx = (s) => parseInt(s.slice(0, 4), 10) * 12 + parseInt(s.slice(5, 7
 /* 4857 sayılı İş Kanunu md. 53 asgari süreleri: yalnız bilgi ve hesaplayıcı içindir, bakiyeyi değiştirmez. */
 const HAK = [{ ad: '1–5 yıl', not: '5 yıl dahil', gun: 14 }, { ad: '5–15 yıl', not: '5 yıldan fazla, 15 yıldan az', gun: 20 }, { ad: '15 yıl ve üzeri', not: '15 yıl dahil', gun: 26 }];
 const bandOf = (k) => (k < 1 ? null : (k <= 5 ? 0 : (k < 15 ? 1 : 2)));
+const AKIS = { manager: 'İzin · personel → birim amiri', manager_hr: 'İzin · personel → birim amiri → İK', hr: 'İzin · personel → İK' };
+const TIP = [{ v: 'workday', l: 'İş günü' }, { v: 'week', l: 'Hafta' }, { v: 'request', l: 'Talebe göre (azami gün)' }, { v: 'tenure', l: 'Kıdeme göre (hak tablosu)' }, { v: 'report', l: 'Rapor süresince' }], TIPS = { v: 'fixed', l: 'Takvim günü (kanuni)' };
+const UCRET = [{ v: 'paid', l: 'Ücretli' }, { v: 'unpaid', l: 'Ücretsiz' }, { v: 'sgk', l: 'SGK ödeneği' }];
+const ZAMAN = [{ v: 'year_end', l: 'Takvim yılı sonu (31 Aralık)' }, { v: 'anniversary', l: 'İşe giriş yıldönümü' }];
+const tam = (v) => (/^\d+$/.test(String(v).trim()) ? parseInt(v, 10) : NaN), eskidi = (m) => /Liste yenilendi/.test(m);
+const ucretK = (t) => (t.paid ? 'paid' : t.sgk ? 'sgk' : 'unpaid'), ucretL = (t) => UCRET.find((u) => u.v === ucretK(t)).l;
+const BOS_TF = { kod: '', v: null, ad: '', acik: '', tip: 'workday', gun: '1', ucret: 'paid', belge: false, belgeAd: '', akis: 'manager_hr', minB: '0', ard: '0', kilit: false, msg: '', ok: false };
+/* Formlar açıldıkları sürümü taşır: başka oturumun değişikliği sessizce ezilmez. */
+const formlar = (d) => { const a = d.ayar, t = a.tenure || { data: { b1: 0, b2: 0, b3: 0 }, version: null }, c = a.carry || { data: { on: false, when: 'year_end', max: 0 }, version: null }, e = a.threshold;
+  return { hkf: { b1: String(t.data.b1), b2: String(t.data.b2), b3: String(t.data.b3), v: t.version, msg: '', ok: false }, dvf: { acik: c.data.on, zaman: c.data.when, azami: String(c.data.max), v: c.version, msg: '', ok: false }, es: { def: e ? String(e.data.limit) : '', v: e ? e.version : null } }; };
 const BOS_BK = { carry: '', earned: '', used: '', pending: '', asOf: '', reference: '' };
+
+/* Aday kuralı birim ağacından ve unvan grubundan hesaplanır; boş birimler atlanır. */
+function kurum() {
+  const T = G.tanim(), g = G.veri().unvan.groups.slice().sort((a, b) => a.sort_order - b.sort_order), sira = {}, birim = {}, tn = {}, uye = {}, kisi = {};
+  g.forEach((x, i) => { sira[x.id] = g.length - i; });
+  T.units.forEach((u) => { birim[u.k] = u; uye[u.k] = []; }); T.titles.forEach((t) => { tn[t.id] = t; });
+  T.kisi.forEach((p) => { kisi[p.id] = p; p.r = Math.max(0, ...p.t.map((id) => (tn[id] && sira[tn[id].gid]) || 0)); if (uye[p.u]) uye[p.u].push(p.id); });
+  T.units.forEach((u) => { if (kisi[u.yon] && uye[u.k].indexOf(u.yon) < 0) uye[u.k].push(u.yon); });
+  const ust = (k) => { let n = 0, u = birim[k] && birim[birim[k].ust]; while (u && !uye[u.k].length && n++ < 50) u = birim[u.ust]; return u ? u.k : ''; };
+  const altinda = (k, p) => { let n = 0; while (birim[k] && n++ < 50) { if (k === p) return true; k = birim[k].ust; } return false; };
+  const adaylar = (e, kr) => {
+    const p = kisi[e], out = [], var_ = {}; if (!p || !birim[p.u]) return out;
+    const hav = [[p.u, 'Aynı birim']], b = kr.scope === 'same' ? '' : ust(p.u);
+    if (b) { hav.push([b, 'Bir üst birim']); if (kr.scope === 'tree') T.units.forEach((u) => { if (u.k !== b && u.k !== p.u && altinda(u.k, b)) hav.push([u.k, 'Üst birimin alt birimi']); }); }
+    hav.forEach(([u, neden]) => uye[u].forEach((c) => { if (c === e || var_[c] || (kr.group === 'higher' ? kisi[c].r <= p.r : kisi[c].r < p.r)) return; var_[c] = 1; out.push({ id: c, why: neden }); }));
+    return out.sort((x, y) => kisi[y.id].r - kisi[x.id].r || kisi[x.id].ad.localeCompare(kisi[y.id].ad, 'tr'));
+  };
+  const vd = (e, v, kr) => { const a = adaylar(e, kr).find((x) => x.id === v); if (a) return { ok: true, why: a.why }; if (!kisi[e] || !kisi[v]) return { ok: false, why: 'Aktif personel değil' }; if (!birim[kisi[e].u]) return { ok: false, why: 'Vekil edenin birimi yok' }; return { ok: false, why: kisi[v].r < kisi[e].r ? 'Unvan grubu düşük' : 'Birim kapsamı dışında' }; };
+  return { kisi, adaylar, vd };
+}
 
 /* Sunucu kayıtlarının ekran biçimi */
 const oku = () => {
   const v = G.veri(), o = v.izinozet, birim = {}, sehir = {}, bk = {}, tur = {}, tatil = {}, yarim = {};
   v.birim.forEach((u) => { birim[u.id] = u; }); v.sehir.forEach((c) => { sehir[c.code] = c.name; });
   o.people.forEach((r) => {
-    const s = { v: r.version, var: r.as_of != null, asOf: r.as_of, ref: r.reference || '', rez: Number(r.reserved), ist: Number(r.requested) };
+    const s = { v: r.version, var: r.as_of != null, asOf: r.as_of, ref: r.reference || '', rez: Number(r.reserved), ist: Number(r.requested), hakT: r.entitled, devir: r.carry_due == null ? null : Number(r.carry_due) };
     ['carry', 'earned', 'used', 'pending'].forEach((k) => { s[k] = Number(r[k] || 0); });
     s.hak = s.carry + s.earned; s.kal = s.hak - s.used - s.pending - s.rez; bk[r.subject] = s;
   });
-  o.types.forEach((t, i) => { tur[t.code] = { ...t, renk: PAL[i % PAL.length] }; });
+  o.allTypes.forEach((t, i) => { tur[t.code] = { ...t, renk: PAL[i % PAL.length] }; });
   o.holidays.forEach((h) => rng(h.starts, h.ends).forEach((d) => { if (h.half_day) { if (!tatil[d]) yarim[d] = h.title; } else { tatil[d] = h.title; delete yarim[d]; } }));
   const kisi = v.kisi.filter((p) => p.active).map((p) => { const u = birim[p.unit_id]; return { id: p.subject, ad: kisiAdi(p.first_name, p.last_name), unvan: p.title || 'Unvan girilmemiş', sicil: p.registry_no || '', giris: p.start_date, bid: u ? u.id : '', birim: u ? u.name : BIRIMSIZ, ord: u ? u.sort_order || 0 : 99999, yer: (u && sehir[u.city_code]) || SEHIRSIZ }; });
   const by = {}; kisi.forEach((p) => { by[p.id] = p; });
   const adlar = {}; v.kisi.forEach((p) => { adlar[p.subject] = { ad: kisiAdi(p.first_name, p.last_name), unvan: p.title || '' }; });
   const talep = v.izintalep.map((r) => { const p = by[r.subject], a = adlar[r.subject] || {}; return { id: r.id, sub: r.subject, v: r.version, ad: kisiAdi(r.first_name, r.last_name), unvan: a.unvan || 'Unvan girilmemiş', aktif: !!p, bid: p ? p.bid : '', birim: p ? p.birim : 'Aktif personel değil', yer: p ? p.yer : '',
     kod: r.kind, tur: r.kind_name, s: r.starts, e: r.ends, ist: Number(r.requested), say: r.charged == null ? null : Number(r.charged), st: r.status, donus: r.return_date || '', ms: r.manager_status, amir: r.manager ? kisiAdi(r.manager_first, r.manager_last) : '', amirUnvan: (adlar[r.manager] || {}).unvan || '', amirAt: r.manager_at, amirNot: r.manager_note || '',
-    vekilSub: r.deputy, vekil: r.deputy ? (adlar[r.deputy] || { ad: 'Kayıt bulunamadı', unvan: '' }) : null, acildi: r.created_at, degisti: r.updated_at }; });
-  return { kisi, by, bk, tur, turler: o.types.map((t) => tur[t.code]), tatil, yarim, talep, bugun: o.today, notice: (o.notice || '').trim(), eksik: Math.max(0, o.total - talep.length) };
+    vekilSub: r.deputy, vekilIk: !!r.deputy_by, vekil: r.deputy ? (adlar[r.deputy] || { ad: 'Kayıt bulunamadı', unvan: '' }) : null, acildi: r.created_at, degisti: r.updated_at }; });
+  return { kisi, by, bk, tur, turler: o.allTypes.map((t) => tur[t.code]), secilen: o.types.map((t) => tur[t.code]), ayar: o.settings, tatil, yarim, talep, bugun: o.today, notice: (o.notice || '').trim(), eksik: Math.max(0, o.total - talep.length) };
 };
 const csv = (l) => '\ufeff' + l.map((r) => r.map((h) => { let t = String(h == null ? '' : h); if (/^[=+\-@\t]/.test(t)) t = "'" + t; return /[";\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(';')).join('\r\n');
 
@@ -508,11 +616,12 @@ class Component extends DCLogic {
     super(props);
     const d = oku(), bek = d.talep.find((l) => l.st === 'pending' && l.aktif);
     this.state = { d, tab: 'tak', yer: ALL, birim: ALL, ay: monthIdx(d.bugun), sel: bek ? bek.id : null, col: {}, gun: {}, mesgul: false, msj: null, onay: null, raporMsg: '',
-      ts: 'tur', hc: { kidem: '6', yas: '35' }, bkq: '', dz: { sub: '', ...BOS_BK, err: '' } };
+      ts: 'tur', hc: { kidem: '6', yas: '35' }, bkq: '', dz: { sub: '', ...BOS_BK, err: '' }, formOpen: false, form: { kisi: '', tur: '', bas: d.bugun, sure: '1', belge: '', msg: '' }, tf: { ...BOS_TF }, tonay: null, esf: { yer: ALL, q: '', msg: '', ok: false }, vkOpen: '', vkQ: '', vkMsg: {}, ...formlar(d) };
     if (bek) this.state.ay = monthIdx(bek.s);
   }
   componentDidMount() {
-    this._git = () => { const m = /izin=([0-9a-f-]{36})/.exec(window.location.hash || ''), l = m && this.state.d.talep.find((x) => x.id === m[1]); if (l) this.ac(l); };
+    this._git = () => { const m = /izin=([0-9a-f-]{36})/.exec(window.location.hash || ''), l = m && this.state.d.talep.find((x) => x.id === m[1]); if (l) this.ac(l);
+      const k = /izinver=([^&]+)/.exec(window.location.hash || ''); let sub = ''; try { sub = k ? decodeURIComponent(k[1]) : ''; } catch (e) { sub = ''; } if (this.state.d.by[sub]) this.formAc(sub); };
     this._git(); window.addEventListener('hashchange', this._git);
   }
   componentWillUnmount() { window.removeEventListener('hashchange', this._git); }
@@ -520,14 +629,15 @@ class Component extends DCLogic {
   sinirla(ay) { const y = parseInt(this.state.d.bugun.slice(0, 4), 10); return Math.min((y + 1) * 12 + 11, Math.max((y - 1) * 12, ay)); }
   izinli(l) { return l.st === 'pending' || l.st === 'approved' || l.st === 'completed'; }
   /* Sunucuya yazar; ekran ancak sunucu yanıtından sonra değişir ve hata metni sunucunundur. */
+  /* ek işlevse yanıtı alır ve kendi alanında gösterilecek durumu döndürür; üstteki genel ileti yazılmaz. */
   gonder(yontem, yol, govde, tamam, ek, hata) {
     if (this.state.mesgul) return;
     this.setState({ mesgul: true, msj: null });
     G.yaz(yontem, yol, govde).then((j) => {
-      this.setState({ d: oku(), mesgul: false, onay: null, msj: { ok: true, t: tamam + (j._eski ? ' Liste yenilenemedi, sayfayı yenileyin.' : '') }, ...(ek || {}) });
+      this.setState({ d: oku(), mesgul: false, onay: null, tonay: null, msj: tamam ? { ok: true, t: tamam + (j._eski ? ' Liste yenilenemedi, sayfayı yenileyin.' : '') } : null, ...(typeof ek === 'function' ? ek(j._eski ? ' Liste yenilenemedi, sayfayı yenileyin.' : '', j) : ek || {}) });
     }, (e) => {
       const m = e.message + (e.durum === 409 ? ' Liste yenilendi.' : '');
-      this.setState({ d: oku(), mesgul: false, onay: null, msj: hata ? null : { ok: false, t: m }, ...(hata ? hata(m) : {}) });
+      this.setState({ d: oku(), mesgul: false, onay: null, tonay: null, msj: hata ? null : { ok: false, t: m }, ...(hata ? hata(m) : {}) });
     });
   }
   karar(l, islem) {
@@ -541,7 +651,7 @@ class Component extends DCLogic {
   }
   dzSec(sub) {
     const b = this.state.d.bk[sub];
-    this.setState({ dz: { sub, ...(b && b.var ? { carry: String(b.carry), earned: String(b.earned), used: String(b.used), pending: String(b.pending), asOf: b.asOf, reference: b.ref } : BOS_BK), v: b ? b.v : null, err: '' }, msj: null });
+    this.setState({ dz: { sub, ...(b && b.var ? { carry: String(b.carry), earned: String(b.earned), used: String(b.used), pending: String(b.pending), asOf: b.asOf, reference: b.ref } : { ...BOS_BK, earned: b && b.hakT != null ? String(b.hakT) : '' }), v: b ? b.v : null, err: '' }, msj: null });
   }
   bakiyeAc(sub) { this.setState({ tab: 'tur', ts: 'duz' }); this.dzSec(sub); }
   dzKaydet() {
@@ -554,12 +664,101 @@ class Component extends DCLogic {
     this.gonder('PUT', '/admin/leave/' + encodeURIComponent(z.sub), { version: z.v, carry: String(z.carry).trim(), earned: String(z.earned).trim(), used: String(z.used).trim(), pending: String(z.pending).trim(), asOf: z.asOf, reference: z.reference.trim() },
       ad + ' için izin bakiyesi sunucuya kaydedildi.', { dz: { sub: '', ...BOS_BK, err: '' } }, (m) => ({ dz: { ...z, err: m + (/Liste yenilendi/.test(m) ? ' Güncel değerleri görmek için personeli yeniden seçin.' : '') } }));
   }
+  /* İK adına giriş: günler Benim Sayfam'daki talep formuyla aynı kuralla sayılır (hafta sonu ve resmî tatil düşer, yarım gün 0,5). */
+  bosluk(g) { const d = this.state.d; return dowOf(g) % 6 === 0 || d.tatil[g] ? 1 : d.yarim[g] ? 0.5 : 0; }
+  formAc(sub) { this._iid = ''; const S = this.state, l = S.d.talep.find((x) => x.id === S.sel); this.setState({ formOpen: true, msj: null, form: { ...S.form, kisi: sub || (l && S.d.by[l.sub] ? l.sub : ''), tur: S.form.tur || (S.d.secilen[0] || {}).code || '', belge: '', msg: '' } }); }
+  fSet(p) { this._iid = ''; this.setState({ form: { ...this.state.form, msg: '', ...p } }); }
+  aralik() {
+    const f = this.state.form, t = this.state.d.tur[f.tur], n = Number(f.sure); if (!t || !f.bas) return null;
+    if (t.fixed_days) return { s: f.bas, e: addDays(f.bas, t.fixed_days - 1), n: t.fixed_days, br: 'takvim günü' };
+    if (!(n > 0 && n <= 365)) return null; let e = f.bas, c = 0;
+    for (let i = 0; i < 365; i++) { c += 1 - this.bosluk(e); if (c >= n) return { s: f.bas, e, n: c, br: 'iş günü' }; e = addDays(e, 1); }
+    return null;
+  }
+  kaydetIzin() {
+    const S = this.state, f = S.form, d = S.d, t = d.tur[f.tur], a = this.aralik(), p = d.by[f.kisi], err = (m) => this.setState({ form: { ...f, msg: m } });
+    if (!p) return err('Personeli seçin.'); if (!t) return err('İzin türünü seçin.'); if (!f.bas) return err('Başlangıç tarihini girin.'); if (!a) return err('Süreyi girin (en çok 365 takvim gününe sığmalı).');
+    if (t.document_name && !f.belge.trim()) return err('Bu tür için belge zorunlu: ' + t.document_name + '.');
+    const ck = d.talep.find((x) => x.sub === f.kisi && this.izinli(x) && x.s <= a.e && x.e >= a.s); if (ck) return err('Bu tarihler var olan bir kayıtla çakışıyor: ' + ck.tur + ' · ' + rLabel(ck.s, ck.e) + '.');
+    if (t.uses_balance) { const b = d.bk[f.kisi]; if (!b || !b.var) return err('Doğrulanmış izin bakiyesi girilmedi. Önce Bakiye girişi bölümünden bakiyeyi kaydedin.'); if (a.n > b.kal) return err('Yıllık izin bakiyesi yetersiz: kalan ' + say(b.kal) + ' gün, istenen ' + say(a.n) + ' gün.'); }
+    let don = addDays(a.e, 1); while (this.bosluk(don) === 1) don = addDays(don, 1);
+    const id = this._iid = this._iid || G.kimlik();
+    this.gonder('PUT', '/admin/leave-requests/' + encodeURIComponent(f.kisi) + '/' + id, { version: d.bk[f.kisi].v, kind: t.code, start: a.s, end: a.e, days: String(a.n), returnDate: don, document: f.belge.trim() },
+      p.ad + ' · ' + t.name + ' · ' + rLabel(a.s, a.e) + ' kaydedildi · onay bekliyor.', { formOpen: false, sel: id, tab: 'tak', yer: ALL, birim: ALL, ay: this.sinirla(monthIdx(a.s)), form: { ...f, belge: '', msg: '' } }, (m) => ({ form: { ...f, msg: m } }));
+  }
+  vekilYaz(l, sub, ad) {
+    const S = this.state, koy = (ok, t) => ({ vkMsg: { ...S.vkMsg, [l.id]: { ok, t } } });
+    this.gonder('PATCH', '/admin/leave-requests/' + encodeURIComponent(l.sub) + '/' + l.id + '/deputy', { version: l.v, deputy: sub }, '', (e) => ({ vkOpen: '', vkQ: '', ...koy(true, (l.vekilSub ? 'Vekil değiştirildi: ' : 'Vekil eklendi: ') + ad + '. İK ataması onay sayıldı; Vekalet ekranında da görünür.' + e) }), (m) => koy(false, m));
+  }
+  /* ---- tür ve kural tanımları */
+  tuEdit(t) { this._tid = ''; this.setState({ ts: 'tur', msj: null, tf: { kod: t.code, v: t.version, ad: t.name, acik: t.hint, tip: t.duration_kind, gun: String(t.duration_kind === 'week' ? t.fixed_days / 7 : t.fixed_days || t.max_days || t.yearly_days || ''), ucret: ucretK(t), belge: !!t.document_name, belgeAd: t.document_name, akis: t.approval, minB: String(t.notice_days), ard: String(t.max_run), kilit: t.locked, msg: '', ok: false } }); }
+  tfSet(p) { this._tid = ''; this.setState({ tf: { ...this.state.tf, msg: '', ok: false, ...p } }); }
+  tuKaydet() {
+    const f = this.state.tf, ad = f.ad.trim(), err = [], sureli = f.tip === 'workday' || f.tip === 'week' || f.tip === 'request', bos = f.tip === 'request' && !String(f.gun).trim(), gun = sureli && !bos ? tam(f.gun) : null, minB = tam(f.minB), ard = tam(f.ard);
+    if (ad.length < 2) err.push('İzin türünün adını yazın (en az 2 karakter).');
+    if (!f.kilit && gun !== null) { const mx = f.tip === 'week' ? 52 : 365; if (!(gun >= 1 && gun <= mx)) err.push('Süre 1 ile ' + mx + ' arasında tam sayı olmalı.'); }
+    if (!(minB <= 90)) err.push('Asgari bildirim süresi 0–90 gün arasında tam sayı olmalı.');
+    if (!(ard <= 365)) err.push('Ardışık gün sınırı 0–365 arasında olmalı (0 = sınır yok).');
+    if (f.belge && !f.belgeAd.trim()) err.push('Belge zorunluysa belgenin adını yazın.');
+    const hata = (m) => ({ tf: { ...f, msg: m + (eskidi(m) && f.kod ? ' Güncel değerler için türü yeniden açın.' : ''), ok: false } });
+    if (err.length) return this.setState(hata(err.join(' ')));
+    const id = f.kod || (this._tid = this._tid || G.kimlik());
+    this.gonder('PUT', '/admin/leave-types/' + id, { version: f.v, name: ad, hint: f.acik.trim(), duration: f.tip, days: gun, pay: f.ucret, noticeDays: minB, maxRun: ard, approval: f.akis, document: f.belge ? f.belgeAd.trim() : '' }, '',
+      (e) => { this._tid = ''; return { tf: { ...BOS_TF, msg: (f.kod ? 'Güncellendi: ' + ad + '. Yeni talepler yeni tanımı kullanır.' : 'Kaydedildi: ' + ad + ' listeye eklendi; izin girişinde ve personelin talep formunda seçilebilir.') + e, ok: true } }; }, hata);
+  }
+  tuSira(i, y) { const a = this.state.d.turler.map((t) => t.code), b = a.slice(), t = this.state.d.turler[i]; b[i] = a[i + y]; b[i + y] = a[i]; this.gonder('PATCH', '/admin/leave-type-order', { previous: a, codes: b }, t.name + ' sırası değişti (' + (i + y + 1) + '. sıra).'); }
+  tuAktif(t, on) { this.gonder('PATCH', '/admin/leave-types/' + t.code, { version: t.version, active: on }, t.name + (on ? ' yeniden aktif; izin girişinde seçilebilir.' : ' pasife alındı. Mevcut kayıtlar korunur; yeni izin girişinde seçilemez.'), this.state.tf.kod === t.code ? { tf: { ...BOS_TF } } : {}); }
+  tuSil(t) { this.gonder('DELETE', '/admin/leave-types/' + t.code, { version: t.version }, t.name + ' silindi.', this.state.tf.kod === t.code ? { tf: { ...BOS_TF } } : {}); }
+  /* Kural formu: yalnız kaydedilen form yenilenir; 409'da güncel değer yüklenir. */
+  kural(k, anahtar, v, data, tamam) { this.gonder('PUT', '/admin/leave-settings/' + anahtar, { version: v, data }, '', (e) => ({ [k]: { ...formlar(oku())[k], msg: tamam + e, ok: true } }), (m) => ({ [k]: { ...(eskidi(m) ? formlar(oku())[k] : this.state[k]), msg: m, ok: false } })); }
+  hkKaydet() {
+    const f = this.state.hkf, v = { b1: tam(f.b1), b2: tam(f.b2), b3: tam(f.b3) };
+    if (!(v.b1 <= 30 && v.b2 <= 30 && v.b3 <= 30)) return this.setState({ hkf: { ...f, msg: 'Kurum ek hakkı 0–30 arasında tam sayı olmalı.', ok: false } });
+    this.kural('hkf', 'tenure', f.v, v, 'Kaydedildi. Bakiye girişindeki "Hak edilen" önerisi yeni tanımla hesaplanır.');
+  }
+  dvKaydet() {
+    const f = this.state.dvf, c = this.state.d.ayar.carry, n = f.acik ? tam(f.azami) : c ? c.data.max : 0;
+    if (!(n <= 60)) return this.setState({ dvf: { ...f, msg: 'Azami devir 0–60 arasında tam sayı olmalı.', ok: false } });
+    this.kural('dvf', 'carry', f.v, { on: f.acik, when: f.zaman, max: n }, 'Kaydedildi. Bakiye girişindeki "Devreden" önerisi yeni kurala göre hesaplanır.');
+  }
+  esMsg(t, ok) { this.setState({ esf: { ...this.state.esf, msg: t, ok } }); }
+  esYaz(anahtar, v, n, tamam) { const f = this.state.esf; this.gonder('PUT', '/admin/leave-settings/' + anahtar, { version: v, data: n === null ? null : { limit: n } }, '', (e) => ({ esf: { ...f, msg: tamam + e, ok: true }, es: anahtar === 'threshold' ? formlar(oku()).es : this.state.es }), (m) => ({ esf: { ...f, msg: m, ok: false }, es: eskidi(m) ? formlar(oku()).es : this.state.es })); }
+  esDefKaydet() {
+    const e = this.state.es, bos = !String(e.def).trim(), n = tam(e.def);
+    if (bos ? e.v === null : !(n >= 1 && n <= 50)) return this.esMsg('Varsayılan eşik 1–50 arasında tam sayı olmalı.', false);
+    this.esYaz('threshold', e.v, bos ? null : n, bos ? 'Varsayılan eşik kaldırıldı.' : 'Varsayılan eşik ' + n + ' kişi olarak kaydedildi.');
+  }
+  esSet(b, deger) {
+    const o = this.state.d.ayar[b.id], ad = b.yer + ' › ' + b.ad, v = o ? o.version : null, bos = !String(deger).trim(), n = tam(deger);
+    if (bos) return o ? this.esYaz(b.id, v, null, ad + ': birime özel eşik kaldırıldı, varsayılan uygulanır.') : undefined;
+    if (!(n >= 1 && n <= b.kisi)) return this.esMsg(ad + ': eşik 1 ile birimdeki kişi sayısı (' + b.kisi + ') arasında tam sayı olmalı.', false);
+    this.esYaz(b.id, v, n, ad + ': eşik ' + n + ' kişi olarak kaydedildi; takvim uyarıları güncellendi.');
+  }
+  esikOf(bid) { const a = this.state.d.ayar, o = (bid && a[bid]) || a.threshold; return o ? o.data.limit : null; }
+  vekilPanel(l) {
+    const S = this.state, v = G.veri(), can = (l.st === 'pending' || l.st === 'approved') && l.e >= S.d.bugun, open = can && S.vkOpen === l.id, msg = S.vkMsg[l.id], bos = { ini: '', avc: '', avs: '' };
+    const out = { has: !!l.vekil, none: !l.vekil, ...bos, name: '', unvan: '', chCls: '', chTxt: '', not: '', can, open, q: S.vkQ, setQ: (e) => this.setState({ vkQ: e.target.value }), btn: l.vekil ? 'Vekil değiştir' : 'Vekil ekle', toggle: () => this.setState({ vkOpen: open ? '' : l.id, vkQ: '', vkMsg: {} }),
+      msgVar: !!msg, msg: msg ? msg.t : '', msgRol: msg && !msg.ok ? 'alert' : 'status', mbg: msg && !msg.ok ? '#fde0e1' : '#dcf5e3', mfg: msg && !msg.ok ? '#b10e1c' : '#0e6b2f', list: [] };
+    if (!l.vekil && !open) return out;
+    if (this._kd !== S.d) { this._kd = S.d; this._k = kurum(); }
+    const K = this._k, kr = (G.tanimlar('delegation_rule')[0] || { data: v.iktanim.rule }).data;
+    if (l.vekil) { const vd = K.vd(l.sub, l.vekilSub, kr); Object.assign(out, avi(l.vekil.ad, l.vekilSub), { name: l.vekil.ad, unvan: l.vekil.unvan, chCls: vd.ok ? 'cg' : l.vekilIk ? 'cb' : 'co', chTxt: l.vekilIk ? 'İK ataması' : vd.ok ? 'Doğrudan aday' : 'Kural dışı',
+      not: vd.ok || l.vekilIk ? 'İzin onaylanınca vekâlet ' + rLabel(l.s, l.e) + ' için geçerlidir ve izin bitince kapanır.' : 'Kural dışı seçim: ' + kucuk(vd.why) + '. İzni onaylamadan önce vekili değiştirebilirsiniz.' }); }
+    if (open) {
+      const q = kucuk(S.vkQ.trim()), hit = (p) => p.id !== l.vekilSub && (!q || kucuk(p.ad + ' ' + p.tam).indexOf(q) >= 0), ad = K.adaylar(l.sub, kr), var_ = {}; ad.forEach((x) => { var_[x.id] = 1; });
+      const bas = (text, hbg, hfg) => ({ head: true, opt: false, text, hbg, hfg, ...bos, name: '', unvan: '', chCls: '', chTxt: '', pick: () => {} });
+      const it = (p, ok) => ({ head: false, opt: true, text: '', hbg: '', hfg: '', ...avi(p.ad, p.id), name: p.ad, unvan: p.tam || 'Unvan girilmemiş', chCls: ok ? 'cg' : 'co', chTxt: ok ? 'Doğrudan' : 'İK onayı gerekir', pick: () => this.vekilYaz(l, p.id, p.ad) });
+      const a = ad.map((x) => K.kisi[x.id]).filter(hit), b = Object.keys(K.kisi).filter((x) => !var_[x] && x !== l.sub).map((x) => K.kisi[x]).filter(hit).sort((x, y) => x.ad.localeCompare(y.ad, 'tr'));
+      out.list = [bas('Adaylar (kurala uygun) · ' + a.length, '#dcf5e3', '#0e6b2f')].concat(a.slice(0, 8).map((p) => it(p, true)), [bas('Diğer personel · İK onayı gerekir', '#ffedcc', '#6b3a00')], b.slice(0, q ? 10 : 5).map((p) => it(p, false)));
+    }
+    return out;
+  }
   rapor(leaves, days, ayAd) {
     const a = days[0], b = days[days.length - 1], tr = (i) => i.split('-').reverse().join('.');
     const l = leaves.filter((x) => x.st !== 'pending').sort((x, y) => x.ad.localeCompare(y.ad, 'tr') || x.s.localeCompare(y.s));
     if (!l.length) return this.setState({ raporMsg: 'Seçilen ayda onaylı izin yok; rapor oluşturulmadı.' });
     const ic = csv([['Sicil no', 'Personel', 'Unvan', 'Şehir', 'Birim', 'İzin türü', 'Ücret', 'Başlangıç', 'Bitiş', 'İK onaylı gün (izin toplamı)', 'Bu aya düşen takvim günü', 'Durum']].concat(l.map((x) => {
-      const p = this.state.d.by[x.sub], t = this.state.d.tur[x.kod]; return [p.sicil, x.ad, x.unvan, x.yer, x.birim, x.tur, t ? (t.paid ? 'Ücretli' : 'Ücretsiz') : '', tr(x.s), tr(x.e), say(x.say), gunSayisi(x.s < a ? a : x.s, x.e > b ? b : x.e), DURUM[x.st][0]]; })));
+      const p = this.state.d.by[x.sub], t = this.state.d.tur[x.kod]; return [p.sicil, x.ad, x.unvan, x.yer, x.birim, x.tur, t ? ucretL(t) : '', tr(x.s), tr(x.e), say(x.say), gunSayisi(x.s < a ? a : x.s, x.e > b ? b : x.e), DURUM[x.st][0]]; })));
     const u = URL.createObjectURL(new Blob([ic], { type: 'text/csv;charset=utf-8' })), k = document.createElement('a');
     k.href = u; k.download = 'izin-raporu_' + a.slice(0, 7) + '.csv'; document.body.appendChild(k); k.click(); k.remove(); setTimeout(() => URL.revokeObjectURL(u), 30000);
     this.setState({ raporMsg: 'Rapor indirildi: ' + ayAd + ' · ' + l.length + ' onaylı izin (CSV).' });
@@ -593,7 +792,7 @@ class Component extends DCLogic {
       sure: say(l.ist) + ' gün istendi' + (l.say != null ? ' · ' + say(l.say) + ' gün onaylandı' : ''), donus: l.donus ? dLabel(l.donus) + ' ' + GUN[dowOf(l.donus)] : 'Girilmedi',
       b: this.bakiyeV(l.sub), bkVar: !!b, bkAc: () => this.bakiyeAc(l.sub), bkAd: b && b.var ? 'Bakiyeyi güncelle' : 'Bakiye gir',
       kurallar: K.map((k) => ({ t: k[1], d: k[2], ok: !!k[0], warn: !k[0], bg: k[0] ? '#dcf5e3' : '#ffedcc', fg: k[0] ? '#0e6b2f' : '#6b3a00' })),
-      vk: l.vekil ? { has: true, none: false, ...avi(l.vekil.ad, l.vekilSub), name: l.vekil.ad, unvan: l.vekil.unvan } : { has: false, none: true, ini: '', avc: '', avs: '', name: '', unvan: '' },
+      vk: this.vekilPanel(l),
       hafta: dLabel(wd[0]) + ' – ' + dLabel(wd[6]), wh: wd.map((g) => ({ g: GK[dowOf(g)], n: dnum(g) })), wr, zincir,
       bekliyor: bek, amirde, onayli: l.st === 'approved', tamDis: bitmedi || S.mesgul, tamNot: bitmedi ? 'İzin bitiş gününden sonra tamamlanabilir' : '', gun: this.gunOf(l), gunMax: gunSayisi(l.s, l.e),
       onayDis: amirde || S.mesgul, onayNot: amirde ? 'Amir onayı bekleniyor' : '',
@@ -601,24 +800,43 @@ class Component extends DCLogic {
       son: son.map((x) => ({ tur: x.tur, gun: say(x.say != null ? x.say : x.ist) + ' gün', tarih: dLabel(x.s), bek: x.st === 'pending', ok: x.st === 'approved' || x.st === 'completed', red: x.st === 'rejected' || x.st === 'cancelled', git: x.id !== l.id, ad: x.tur + ', ' + dLabel(x.s) + ' kaydını göster', menu: () => this.ac(x) })) };
   }
   tanimVals() {
-    const S = this.state, d = S.d, kul = {}; d.talep.forEach((l) => { kul[l.kod] = (kul[l.kod] || 0) + 1; });
+    const S = this.state, d = S.d, f = S.tf, ek = (d.ayar.tenure || { data: { b1: 0, b2: 0, b3: 0 } }).data, renkM = (o) => ({ msgVar: !!o.msg, rol: o.msg && !o.ok ? 'alert' : 'status', mbg: o.ok ? '#dcf5e3' : '#fde0e1', mfg: o.ok ? '#0e6b2f' : '#b10e1c' }), tus = (v) => (v ? '#1d63ed' : '#4b5563');
     const kk = Number(S.hc.kidem), yy = Number(S.hc.yas), yas = S.hc.yas !== '' && (yy <= 18 || yy >= 50); let out;
     if (S.hc.kidem === '' || !(kk >= 0)) out = 'Kıdemi yıl olarak girin.';
     else if (bandOf(kk) === null) out = 'Kıdem 1 yıldan az: yıllık izin hakkı doğmaz.';
-    else { const g = HAK[bandOf(kk)].gun, y = yas ? Math.max(20, g) : g; out = 'Kanuni asgari yıllık izin: ' + y + ' gün' + (y > g ? ' (kıdeme göre ' + g + ' gün; yaş kuralı 20 güne çıkarır)' : '') + '.'; }
+    else { const n = bandOf(kk), g = HAK[n].gun, y = yas ? Math.max(20, g) : g, x = ek['b' + (n + 1)]; out = 'Kıdem tablosu: ' + g + ' gün' + (y > g ? ' → yaş kuralı (md. 53) nedeniyle ' + y + ' gün' : '') + (x ? ' + kurum ek hakkı ' + x + ' gün' : '') + '. Yıllık hak: ' + (y + x) + ' gün.'; }
     const z = S.dz, b = z.sub ? d.bk[z.sub] : null, N = (k) => Number(z[k] || 0), dz = (k) => (e) => this.setState({ dz: { ...this.state.dz, [k]: e.target.value, err: '' } });
+    const dolu = !!b && ['carry', 'earned', 'used', 'pending'].every((k) => z[k] !== ''), dv = d.ayar.carry && d.ayar.carry.data;
+    const oneri = !b ? '' : [b.hakT != null ? 'Tanıma göre yıllık hak: ' + say(b.hakT) + ' gün.' : 'İşe giriş tarihi girilmediği için yıllık hak hesaplanamadı.', b.devir != null ? 'Yeni dönem için önerilen devreden: ' + say(b.devir) + ' gün.' : '', dv && dv.on && Number(z.carry) > dv.max ? 'Devreden, azami devir sınırını (' + dv.max + ' gün) aşıyor; istisna olarak kaydedilir.' : ''].filter(Boolean).join(' ');
     const ts = (k) => ({ c: S.ts === k ? 'on' : '', s: S.ts === k }), git = (k) => () => this.setState({ ts: k, msj: null });
+    const dvSet = (p) => this.setState({ dvf: { ...this.state.dvf, msg: '', ...p } }), def = d.ayar.threshold ? d.ayar.threshold.data.limit : null, esq = kucuk(S.esf.q.trim()), esm = {};
+    d.kisi.forEach((p) => { if (p.bid) (esm[p.bid] = esm[p.bid] || { id: p.bid, ad: p.birim, yer: p.yer, ord: p.ord, kisi: 0 }).kisi++; });
+    G.veri().birim.forEach((u) => { if (d.ayar[u.id] && !esm[u.id]) esm[u.id] = { id: u.id, ad: u.name, yer: SEHIRSIZ, ord: u.sort_order || 0, kisi: 0 }; });
+    const esb = Object.keys(esm).map((k) => esm[k]).filter((b) => (S.esf.yer === ALL || b.yer === S.esf.yer) && (!esq || kucuk(b.ad + ' ' + b.yer).indexOf(esq) >= 0)).sort((a, b) => a.yer.localeCompare(b.yer, 'tr') || a.ord - b.ord || a.ad.localeCompare(b.ad, 'tr'));
     const kayit = d.kisi.filter((p) => d.bk[p.id] && d.bk[p.id].var).map((p) => ({ p, b: d.bk[p.id] })).sort((x, y) => (x.b.asOf < y.b.asOf ? 1 : x.b.asOf > y.b.asOf ? -1 : x.p.ad.localeCompare(y.p.ad, 'tr')));
     return {
       sbT: ts('tur'), sbH: ts('hak'), sbE: ts('esik'), sbD: ts('duz'), goStT: git('tur'), goStH: git('hak'), goStE: git('esik'), goStD: git('duz'),
       showStT: S.ts === 'tur', showStH: S.ts === 'hak', showStE: S.ts === 'esik', showStD: S.ts === 'duz',
-      turKart: d.turler.map((t) => ({ ad: t.name, acik: t.hint || '—', kaynak: t.legal_ref ? 'Kanuni' : 'Kurum', kc: t.legal_ref ? 'cg' : 'cb', dayanak: t.legal_ref || 'Kurum uygulaması',
-        gun: t.fixed_days ? t.fixed_days + ' takvim günü' : t.yearly_days ? 'Yılda en çok ' + t.yearly_days + ' gün' : 'Talebe göre', ucret: t.paid ? 'Ücretli' : 'Ücretsiz', bakiye: t.uses_balance ? 'Yıllık izin bakiyesinden düşer' : 'Bakiyeden düşmez',
-        geri: t.backdate_days ? 'En çok ' + t.backdate_days + ' gün geriye' : 'Girilemez', kul: kul[t.code] ? kul[t.code] + ' talepte kullanıldı' : 'Henüz kullanılmadı' })),
-      hkRows: HAK, hc: { ...S.hc, out }, hcKidem: (e) => this.setState({ hc: { ...S.hc, kidem: e.target.value } }), hcYas: (e) => this.setState({ hc: { ...S.hc, yas: e.target.value } }),
+      turKart: d.turler.map((t, i) => { const kul = Number(t.used), K = t.duration_kind; return { ad: t.name, acik: t.hint || 'Açıklama girilmedi.', kaynak: t.locked ? 'Kanuni' : 'Kurum', kc: t.locked ? 'cg' : 'cb', pasif: !t.active, stil: t.active ? '' : 'opacity:.78;background:#f7f9fb;',
+        gun: (K === 'week' ? t.fixed_days / 7 + ' hafta (' + t.fixed_days + ' takvim günü)' : t.fixed_days ? t.fixed_days + ' takvim günü' : t.yearly_days ? 'Yılda en çok ' + t.yearly_days + ' gün' : K === 'tenure' ? 'Kıdeme göre (hak tablosu)' : K === 'report' ? 'Rapor süresince' : K === 'workday' ? 'En çok ' + t.max_days + ' iş günü' : 'Talebe göre' + (t.max_days ? ', en çok ' + t.max_days + ' gün' : '')) + (t.backdate_days ? ' · en çok ' + t.backdate_days + ' gün geriye girilebilir' : ''),
+        ucret: ucretL(t), belge: t.document_name ? 'İster: ' + t.document_name : 'İstemez', akis: AKIS[t.approval], minB: t.notice_days ? t.notice_days + ' gün önceden' : 'Yok', ard: t.max_run ? 'En çok ' + t.max_run + ' gün' : 'Sınır yok', kul: kul ? kul + ' izin kaydında kullanımda' : 'Kullanılmıyor',
+        upDis: !i || S.mesgul, dnDis: i === d.turler.length - 1 || S.mesgul, upLbl: t.name + ' türünü yukarı taşı', dnLbl: t.name + ' türünü aşağı taşı', up: () => this.tuSira(i, -1), dn: () => this.tuSira(i, 1), ed: () => this.tuEdit(t),
+        canPasif: t.active && !t.locked, canSil: !t.locked, silDis: kul > 0 || S.mesgul, silNot: kul ? 'Kullanımda olduğu için silinemez; pasife alın.' : 'Kullanılmayan türü siler.', pa: () => this.setState({ tonay: { tip: 'pasif', kod: t.code } }), sil: () => this.setState({ tonay: { tip: 'sil', kod: t.code } }), ak: () => this.tuAktif(t, true),
+        not: t.locked ? 'Kanuni tür: silinemez, pasife alınamaz.' + (t.legal_ref ? ' Dayanak: ' + t.legal_ref + '.' : '') : kul ? 'Kullanımda: silinemez, yalnız pasife alınır.' : '' }; }),
+      tipOpts: f.tip === 'fixed' ? [TIPS] : TIP, ucretOpts: UCRET, akisOpts: Object.keys(AKIS).map((v) => ({ v, l: AKIS[v] })), zamanOpts: ZAMAN,
+      tf: { ...f, ...renkM(f), baslik: f.kod ? 'İzin türünü düzenle' : 'Yeni izin türü ekle', duzenle: !!f.kod, btn: f.kod ? 'Güncelle' : 'Kaydet', gunDis: f.kilit || f.tip === 'tenure' || f.tip === 'report', belgeBg: tus(f.belge), belgeX: f.belge ? 20 : 0, belgeLbl: f.belge ? 'Evet' : 'Hayır' },
+      ...[['Ad', 'ad'], ['Acik', 'acik'], ['Tip', 'tip'], ['Gun', 'gun'], ['Ucret', 'ucret'], ['MinB', 'minB'], ['Ard', 'ard'], ['Akis', 'akis'], ['BelgeAd', 'belgeAd']].reduce((o, [k, a]) => { o['tf' + k] = (e) => this.tfSet({ [a]: e.target.value }); return o; }, {}),
+      tfBelge: () => this.tfSet({ belge: !this.state.tf.belge }), tfKaydet: () => this.tuKaydet(), tfYeni: () => { this._tid = ''; this.setState({ tf: { ...BOS_TF } }); },
+      hkf: { ...S.hkf, ...renkM(S.hkf) }, hkKaydet: () => this.hkKaydet(), hkSifirla: () => this.setState({ hkf: formlar(this.state.d).hkf }),
+      dvf: { ...S.dvf, ...renkM(S.dvf), bg: tus(S.dvf.acik), x: S.dvf.acik ? 20 : 0, lbl: S.dvf.acik ? 'Evet' : 'Hayır', dis: !S.dvf.acik }, dvAcik: () => dvSet({ acik: !this.state.dvf.acik }), dvZaman: (e) => dvSet({ zaman: e.target.value }), dvAzami: (e) => dvSet({ azami: e.target.value }), dvKaydet: () => this.dvKaydet(),
+      dvOzet: dv && dv.on ? ZAMAN.find((x) => x.v === dv.when).l + ' · azami ' + dv.max + ' gün' : 'Devir uygulanmıyor',
+      esf: { ...S.esf, ...renkM(S.esf), def: S.es.def }, esDef: (e) => this.setState({ es: { ...this.state.es, def: e.target.value }, esf: { ...this.state.esf, msg: '' } }), esDefKaydet: () => this.esDefKaydet(), esYer: (e) => this.setState({ esf: { ...this.state.esf, yer: e.target.value } }), esQ: (e) => this.setState({ esf: { ...this.state.esf, q: e.target.value } }),
+      esRows: esb.map((b) => { const o = d.ayar[b.id], e = this.esikOf(b.id); return { birim: b.ad, yer: b.yer, kisi: b.kisi, val: o ? String(o.data.limit) : '', ph: 'Varsayılan (' + (def == null ? 'yok' : def) + ')', eff: e == null ? '—' : e, kay: o ? 'birime özel' : def == null ? 'eşik tanımlı değil' : 'varsayılan', kc: o ? 'cb' : 'cn', rDis: !o || S.mesgul, onVal: (x) => this.esSet(b, x.target.value), reset: () => this.esSet(b, '') }; }),
+      esSay: esb.length + ' birim listeleniyor · ' + Object.keys(d.ayar).filter((k) => ['tenure', 'carry', 'threshold'].indexOf(k) < 0).length + ' birimde özel eşik var · varsayılan ' + (def == null ? 'tanımlı değil' : def + ' kişi'),
+      hkRows: HAK.map((g, i) => { const k = 'b' + (i + 1), n = tam(S.hkf[k]); return { ...g, ek: S.hkf[k], top: g.gun + (n > 0 ? n : 0), onEk: (e) => this.setState({ hkf: { ...this.state.hkf, [k]: e.target.value, msg: '' } }) }; }), hc: { ...S.hc, out }, hcKidem: (e) => this.setState({ hc: { ...S.hc, kidem: e.target.value } }), hcYas: (e) => this.setState({ hc: { ...S.hc, yas: e.target.value } }),
       duzRows: kayit.map((r) => ({ tarih: dUzun(r.b.asOf), ad: r.p.ad, birim: r.p.birim, hak: say(r.b.hak), kul: say(r.b.used), kal: say(r.b.kal), ref: r.b.ref, ac: () => this.dzSec(r.p.id) })), duzBos: !kayit.length,
       dzKisiOpts: [{ v: '', l: d.kisi.length ? 'Personel seçin' : 'Aktif personel yok' }].concat(d.kisi.slice().sort((x, y) => x.ad.localeCompare(y.ad, 'tr')).map((p) => ({ v: p.id, l: p.ad + ' · ' + p.birim }))),
-      dz: { ...z, errVar: !!z.err, bugun: d.bugun, oniz: b ? 'Kaydedilirse kullanılabilir bakiye: ' + say(N('carry') + N('earned') - N('used') - N('pending') - b.rez) + ' gün' + (b.rez ? ' (onaylı izinler için ' + say(b.rez) + ' gün ayrılmış)' : '') : '', onizVar: !!b && ['carry', 'earned', 'used', 'pending'].every((k) => z[k] !== '') },
+      dz: { ...z, errVar: !!z.err, bugun: d.bugun, oniz: (dolu ? 'Kaydedilirse kullanılabilir bakiye: ' + say(N('carry') + N('earned') - N('used') - N('pending') - b.rez) + ' gün' + (b.rez ? ' (onaylı izinler için ' + say(b.rez) + ' gün ayrılmış)' : '') + '.' : '') + (dolu && oneri ? ' ' : '') + oneri, onizVar: !!oneri || dolu },
       dzKisi: (e) => this.dzSec(e.target.value), dzCarry: dz('carry'), dzEarned: dz('earned'), dzUsed: dz('used'), dzPending: dz('pending'), dzAsOf: dz('asOf'), dzRef: dz('reference'),
       dzKaydet: () => this.dzKaydet(), dzTemizle: () => this.setState({ dz: { sub: '', ...BOS_BK, err: '' } })
     };
@@ -649,6 +867,9 @@ class Component extends DCLogic {
     const bekleyen = d.talep.filter((l) => l.st === 'pending').length, tabs = (k) => ({ c: S.tab === k ? 'on' : '', s: S.tab === k }), git = (k) => () => set({ tab: k, msj: null });
     const bkQ = kucuk(S.bkq.trim()), onay = S.onay && d.talep.find((l) => l.id === S.onay.id), sor = (tip) => () => sel && set({ onay: { id: sel.id, tip } });
     const ot = onay ? { reject: ['Talep reddedilsin mi?', 'Reddedilen talep yeniden açılamaz; personel gerekirse yeni talep oluşturur.', 'Reddet', 'br'], cancel: ['Onaylı izin iptal edilsin mi?', 'Onaylı izin için ayrılan bakiye serbest kalır. İptal geri alınamaz.', 'İzni iptal et', 'br'], complete: ['İzin tamamlandı olarak işlensin mi?', 'Yıllık izinde onaylanan ' + say(onay.say) + ' gün kullanılan bakiyeye eklenir. Bu işlem geri alınamaz.', 'Tamamla', 'btn'] }[S.onay.tip] : ['', '', '', 'btn'];
+    const kapali = (g) => dowOf(g) % 6 === 0 || !!d.tatil[g], gruplu = S.birim === ALL, eb = {}, asan = [], tasan = {}, sinir = {}; leaves.forEach((l) => { const b = d.by[l.sub].bid; if (b && this.esikOf(b) != null) (eb[b] = eb[b] || []).push(l); });
+    days.forEach((g, i) => Object.keys(eb).forEach((b) => { const n = eb[b].filter((l) => l.s <= g && l.e >= g).length, e = this.esikOf(b); if (n > e) { tasan[i] = 1; if (!kapali(g)) asan.push(dLabel(g) + (gruplu ? ' · ' + eb[b][0].birim + (S.yer === ALL ? ' (' + eb[b][0].yer + ')' : '') : '') + ' (' + n + ' kişi)'); } else if (n === e) sinir[i] = 1; }));
+    const tt = S.tonay && d.tur[S.tonay.kod], f = S.form, ft = d.tur[f.tur], fa = S.formOpen ? this.aralik() : null, fb = d.bk[f.kisi];
     const gecen = d.talep.slice().sort((a, b) => (a.degisti < b.degisti ? 1 : -1)).slice(0, 8), uyari = [];
     if (d.eksik) uyari.push('Sunucu en çok ' + LISTE_SINIRI + ' talebi listeler: ' + d.eksik + ' eski talep bu ekranda ve takvimde görünmüyor.');
     if (d.notice) uyari.push(d.notice);
@@ -658,20 +879,25 @@ class Component extends DCLogic {
       prevAy: () => set({ ay: this.sinirla(S.ay - 1) }), nextAy: () => set({ ay: this.sinirla(S.ay + 1) }), prevDis: S.ay <= (by - 1) * 12, nextDis: S.ay >= (by + 1) * 12 + 11,
       yerOpts: [{ v: ALL }].concat(yerler.map((v) => ({ v }))), birimOpts: [{ v: ALL, l: ALL }].concat(birimler), setYer: (e) => set({ yer: e.target.value, birim: ALL }), setBirim: (e) => set({ birim: e.target.value }),
       msjVar: !!S.msj, msj: S.msj ? S.msj.t : '', msjBg: S.msj && !S.msj.ok ? '#fde0e1' : '#dcf5e3', msjFg: S.msj && !S.msj.ok ? '#b10e1c' : '#0e6b2f', msjRol: S.msj && !S.msj.ok ? 'alert' : 'status', uyari: uyari.map((t) => ({ t })),
-      legend: d.turler.map((t) => ({ ad: t.name, st: 'background:' + t.renk.bg + ';border:1px solid ' + t.renk.fg })), bugunAd: dLabel(d.bugun),
+      legend: d.secilen.map((t) => ({ ad: t.name, st: 'background:' + t.renk.bg + ';border:1px solid ' + t.renk.fg })), bugunAd: dLabel(d.bugun),
       tTak: tabs('tak'), tTal: tabs('tal'), tBak: tabs('bak'), tTur: tabs('tur'), goTak: git('tak'), goTal: git('tal'), goBak: git('bak'), goTur: git('tur'), showTak: S.tab === 'tak', showTal: S.tab === 'tal', showBak: S.tab === 'bak', showTur: S.tab === 'tur', bekleyen,
       ozet: { is: kg, isNot: people.length + ' kişilik seçimde takvim günü (hafta sonu dahil)', yog: mx ? mx + ' kişi' : 'Yok', yogNot: mx ? dLabel(days[mi]) : 'Bu ay izin kaydı yok', dev: bkl.length ? say(dev) + ' gün' : '—', devNot: bkl.length + ' / ' + people.length + ' kişinin bakiyesi girilmiş' },
       kartStil: 'max-height:640px;overflow-y:auto;', basliklar: days.map((g) => ({ g: GK[dowOf(g)], n: dnum(g), ip: d.tatil[g] || d.yarim[g] || '', st: g === d.bugun ? 'background:#dbe8f7;' : (dowOf(g) % 6 === 0 || d.tatil[g] ? 'color:#4b5563;' : '') })), satirlar, kisiYok: !people.length, kisiVar: !!people.length,
-      sayilar: cnt.map((c, i) => ({ t: c || '', st: days[i] === d.bugun ? 'background:#dbe8f7;' : '' })),
+      sayilar: cnt.map((c, i) => ({ t: c || '', st: tasan[i] ? 'background:#fde0e1;color:#b10e1c;' : sinir[i] ? 'background:#ffedcc;color:#8a4500;' : days[i] === d.bugun ? 'background:#dbe8f7;' : '' })),
+      esikVar: asan.length > 0, esikMetin: asan.slice(0, 5).join(', ') + (asan.length > 5 ? ' ve ' + (asan.length - 5) + ' uyarı daha' : '') + '.', esikTxt: gruplu ? 'birim için tanımlı eşik kadar kişi' : 'en fazla ' + this.esikOf(S.birim) + ' kişi',
+      formOpen: S.formOpen, toggleForm: () => (S.formOpen ? set({ formOpen: false }) : this.formAc()), kaydetIzin: () => this.kaydetIzin(), turOpts: d.secilen.map((t) => ({ v: t.code, l: t.name })), kisiOpts: [{ v: '', l: d.kisi.length ? 'Personel seçin' : 'Aktif personel yok' }].concat(d.kisi.slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => ({ v: p.id, l: p.ad + ' · ' + p.birim }))),
+      form: { ...f, sure: ft && ft.fixed_days ? String(ft.fixed_days) : f.sure, sureDis: !!(ft && ft.fixed_days), sureAd: ft && ft.fixed_days ? 'Süre (takvim günü)' : 'Süre (iş günü)', belgeGerek: !!(ft && ft.document_name), belgeAd: ft ? ft.document_name : '', msgVar: !!f.msg, ozet: fa ? rLabel(fa.s, fa.e) + ' · ' + say(fa.n) + ' ' + fa.br + (d.by[f.kisi] ? ' · yıllık izin bakiyesi ' + (fb && fb.var ? say(fb.kal) + ' gün' : 'girilmedi') : '') : '' },
+      fKisi: (e) => this.fSet({ kisi: e.target.value }), fTur: (e) => this.fSet({ tur: e.target.value }), fBas: (e) => this.fSet({ bas: e.target.value }), fSure: (e) => this.fSet({ sure: e.target.value }), fBelge: (e) => this.fSet({ belge: e.target.value }),
       ayTatil: (() => { const l = days.filter((g) => d.tatil[g] || d.yarim[g]).map((g) => dLabel(g) + ' ' + (d.tatil[g] || d.yarim[g] + ' (yarım gün)')); return l.length ? 'Bu ayın resmî tatilleri: ' + l.join(', ') + '.' : 'Bu ayda kayıtlı resmî tatil yok.'; })(),
-      hasSel: !!sel, noSel: !sel, p: sel ? this.panel(sel) : { vk: {}, b: {}, kurallar: [], wh: [], wr: [], zincir: [], son: [] },
+      hasSel: !!sel, noSel: !sel, p: sel ? this.panel(sel) : { vk: { list: [] }, b: {}, kurallar: [], wh: [], wr: [], zincir: [], son: [] },
       gunYaz: (e) => sel && set({ gun: { ...S.gun, [sel.id]: e.target.value } }), onayla: () => sel && this.onayla(sel), reddet: sor('reject'), iptal: sor('cancel'), tamamla: sor('complete'),
       raporVar: !!S.raporMsg, raporMetin: S.raporMsg, raporIndir: () => this.rapor(leaves, days, ayAd),
       talepler: d.talep.map((l) => ({ ...avi(l.ad, l.sub), ad: l.ad, unvan: l.unvan, birim: l.birim + (l.yer ? ' · ' + l.yer : ''), tur: l.tur, tarih: rLabel(l.s, l.e), gun: say(l.ist) + (l.say != null && l.say !== l.ist ? ' → ' + say(l.say) : ''), amir: { none: 'Amiri yok', pending: l.st === 'pending' ? 'Bekliyor' : 'Karar vermedi', approved: 'Onayladı', rejected: 'Reddetti' }[l.ms], amirAd: l.amir, durum: DURUM[l.st][0], dc: DURUM[l.st][1], ac: () => this.ac(l) })), talepYok: !d.talep.length,
       bkq: S.bkq, bkAra: (e) => set({ bkq: e.target.value }),
       bakiyeler: people.filter((p) => !bkQ || kucuk(p.ad + ' ' + p.birim).indexOf(bkQ) >= 0).slice().sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((p) => { const b = d.bk[p.id], v = this.bakiyeV(p.id), g = b && b.var; return { ...avi(p.ad, p.id), ad: p.ad, alt: p.unvan + ' · ' + p.birim, kidem: yilF(p.giris), hak: g ? say(b.earned) : '—', dev: g ? say(b.carry) : '—', duzT: g ? say(b.pending) : '—', kul: g ? say(b.used) : '—', ile: g ? say(b.rez) : '—', kal: g ? say(b.kal) : 'Girilmedi', wKal: v.wKal || 0, wIle: v.wIle || 0, wKul: v.wKul || 0, btn: g ? 'Güncelle' : 'Bakiye gir', dis: !b, ac: () => this.bakiyeAc(p.id) }; }), bakiyeYok: !people.length,
       logRows: gecen.map((l) => ({ tarih: zaman(l.degisti), kim: l.ad, islem: DURUM[l.st][0], nesne: l.tur + ' · ' + rLabel(l.s, l.e) + (l.st === 'pending' && l.ms === 'pending' ? ' · amir onayı bekliyor' : '') })), logYok: !gecen.length,
-      onay: { open: !!onay, title: ot[0], text: onay ? onay.ad + ' · ' + onay.tur + ' · ' + rLabel(onay.s, onay.e) + '. ' + ot[1] : '', btn: S.mesgul ? 'Kaydediliyor…' : ot[2], cls: ot[3] }, onayEvet: () => onay && this.karar(onay, S.onay.tip), onayHayir: () => set({ onay: null }),
+      ...(tt ? { onay: { open: true, cls: S.tonay.tip === 'pasif' ? 'btn' : 'br', btn: S.mesgul ? 'Kaydediliyor…' : S.tonay.tip === 'pasif' ? 'Pasife al' : 'Sil', title: tt.name + (S.tonay.tip === 'pasif' ? ' pasife alınsın mı?' : ' silinsin mi?'), text: S.tonay.tip === 'pasif' ? 'Pasife alınan tür yeni izin girişinde ve taleplerde seçilemez. ' + tt.used + ' mevcut izin kaydı olduğu gibi kalır; istediğiniz zaman yeniden aktifleştirebilirsiniz.' : 'Bu tür hiçbir izin kaydında kullanılmıyor. Silinen tür geri getirilemez; gerekirse yeniden eklenir. Silme işlemi denetim kaydına işlenir.' },
+        onayEvet: () => (S.tonay.tip === 'pasif' ? this.tuAktif(tt, false) : this.tuSil(tt)), onayHayir: () => set({ tonay: null }) } : { onay: { open: !!onay, title: ot[0], text: onay ? onay.ad + ' · ' + onay.tur + ' · ' + rLabel(onay.s, onay.e) + '. ' + ot[1] : '', btn: S.mesgul ? 'Kaydediliyor…' : ot[2], cls: ot[3] }, onayEvet: () => onay && this.karar(onay, S.onay.tip), onayHayir: () => set({ onay: null }) }),
       ...this.tanimVals()
     };
   }

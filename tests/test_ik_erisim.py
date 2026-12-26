@@ -66,6 +66,13 @@ PATCH /admin/leave-requests/<sub>/<ident>
 GET /admin/leave-overview
 GET /admin/leave/<sub>
 PUT /admin/leave/<sub>
+PUT /admin/leave-requests/<sub>/<ident>
+PATCH /admin/leave-requests/<sub>/<ident>/deputy
+PUT /admin/leave-types/<code>
+PATCH /admin/leave-types/<code>
+DELETE /admin/leave-types/<code>
+PATCH /admin/leave-type-order
+PUT /admin/leave-settings/<key>
 GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
 GET /admin/document-requests

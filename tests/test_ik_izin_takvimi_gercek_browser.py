@@ -1,7 +1,7 @@
 """EXA-121 · İzin Takvimi gerçek veriyle (sentetik yönetici API'si, gerçek CSP).
 
 Boş, 401, 403, sunucu hatası; takvim, talepler, onay, ret, iptal, tamamlama, amir bekleyen, kendi talebi, 409; bakiye kaydı
-(gövdeler sunucunun gerçek doğrulayıcısından geçer); kapalı bölümler; tarayıcı kaydının etkisizliği; zararlı metin; 390 piksel.
+(gövdeler sunucunun gerçek doğrulayıcısından geçer); İK adına giriş, vekil değiştirme, tür ve kural tanımları; tarayıcı kaydının etkisizliği; zararlı metin; 390 piksel.
 """
 import sys
 from datetime import date, timedelta
@@ -87,7 +87,7 @@ def kararlar(t):
         assert x in m, x
     assert 'Sahte Tarayıcı' not in p.inner_text('body')
     temiz(p)
-    assert p.get_by_role('button', name='İzin girişi').is_disabled()
+    assert p.get_by_role('button', name='İzin girişi').is_enabled() and 'sunucuya kaydedilmiyor' not in m
     cek(p, '2-takvim')
     onayla, reddet = p.get_by_role('button', name='Onayla', exact=True), p.get_by_role('button', name='Reddet', exact=True)
     # Geçersiz gün sunucuya gönderilmez; geçerli gün İK'nın yazdığı değerle gider.
@@ -198,15 +198,184 @@ def bakiyeler(t):
     assert a.yazmalar[-1] == ('PUT', '/admin/leave/kisi-4', {'version': 5, 'carry': '2', 'earned': '14', 'used': '1.5', 'pending': '0', 'asOf': today().isoformat(), 'reference': 'İK-7'}), a.yazmalar[-1]
     assert not any('RED' in x for x in a.yazmalar) and 'Sora Mori' in p.inner_text('main table')
     assert p.evaluate('localStorage.length+sessionStorage.length') == 0
-    # Kapalı bölümler açıkça söylenir; tür bilgisi sunucudandır.
-    p.get_by_role('tab', name='İzin Türleri ve Kurallar', exact=True).click()
-    p.get_by_role('button', name='İzin türleri', exact=True).click()
-    assert p.get_by_role('button', name='Yeni tür ekle').is_disabled() and 'En çok 30 gün geriye' in p.inner_text('main')
-    cek(p, '7-turler')
-    for ad in ('Kıdem', 'Birim eşi'):
-        p.locator('main button.sub', has_text=ad).click()
-        assert 'Henüz sunucuya kaydedilmiyor' in p.inner_text('main')
     temiz(p)
+
+
+def yaz_(p, etiket, deger, kok='main'):
+    k = p.locator(kok).get_by_label(etiket, exact=True)
+    k.fill(deger)
+    k.dispatch_event('change')
+
+
+def giris(t):
+    a = sunucu()
+    a.izin_turleri[1]['document_name'] = 'Evlilik belgesi'
+    p = t.ac(a, YOL + '#izinver=kisi-1')
+    form, kaydet = p.locator('main .card', has=p.locator('#fk')), p.locator('main .card', has=p.locator('#fk')).get_by_role('button', name='Kaydet')
+    # Çalışan Karnesi'nden gelen adres formu o kişiyle açar.
+    form.wait_for()
+    assert form.get_by_label('Personel').input_value() == 'kisi-1' and 'yıllık izin bakiyesi 15 gün' in form.inner_text()
+    # Çakışma ve yetersiz bakiye sunucuya gitmeden söylenir.
+    yaz_(p, 'Başlangıç', (today() + timedelta(days=5)).isoformat())
+    kaydet.click()
+    form.get_by_role('alert').filter(has_text='çakışıyor').wait_for()
+    yaz_(p, 'Başlangıç', (today() + timedelta(days=40)).isoformat())
+    yaz_(p, 'Süre (iş günü)', '16')
+    kaydet.click()
+    form.get_by_role('alert').filter(has_text='bakiyesi yetersiz').wait_for()
+    # Kanuni sabit süre kilitlidir; belge zorunluluğu tanımdan gelir.
+    form.get_by_label('İzin türü').select_option('marriage')
+    assert form.get_by_label('Süre (takvim günü)').is_disabled() and form.get_by_label('Süre (takvim günü)').input_value() == '3'
+    kaydet.click()
+    form.get_by_role('alert').filter(has_text='belge zorunlu').wait_for()
+    assert not a.yazmalar
+    cek(p, '10-izin-girisi')
+    form.get_by_label('Belge: Evlilik belgesi (zorunlu)').fill('EB-1')
+    form.get_by_label('Belge: Evlilik belgesi (zorunlu)').dispatch_event('change')
+    kaydet.click()
+    mesaj(p, 'kaydedildi · onay bekliyor')
+    y, yol, g = a.yazmalar[-1]
+    bas = today() + timedelta(days=40)
+    assert y == 'PUT' and yol.startswith('/admin/leave-requests/kisi-1/') and not form.count(), a.yazmalar[-1]
+    assert g == {'version': a.kisiler[1]['version'], 'kind': 'marriage', 'start': bas.isoformat(), 'end': (bas + timedelta(days=2)).isoformat(), 'days': '3', 'returnDate': g['returnDate'], 'document': 'EB-1'} and g['returnDate'] > g['end']
+    m = p.inner_text('main')
+    assert 'İK girdi' in m and 'Giren: Aiko Tanaka' in m and 'Evlilik belgesi: EB-1' in m
+    # İş günü sayımı hafta sonunu atlar; sunucunun reddi formda kalır.
+    p.get_by_role('button', name='İzin girişi').click()
+    form.get_by_label('İzin türü').select_option('unpaid')
+    pzt = today() + timedelta(days=60)
+    while pzt.weekday() != 3:
+        pzt += timedelta(days=1)
+    yaz_(p, 'Başlangıç', pzt.isoformat())
+    yaz_(p, 'Süre (iş günü)', '3')
+    a.kisiler[1]['version'] += 1
+    kaydet.click()
+    form.get_by_role('alert').filter(has_text='Liste yenilendi').wait_for()
+    kaydet.click()
+    mesaj(p, 'kaydedildi · onay bekliyor')
+    assert a.yazmalar[-1][2]['end'] >= (pzt + timedelta(days=4)).isoformat() and float(a.yazmalar[-1][2]['days']) >= 3
+    temiz(p)
+
+
+def vekil(t):
+    a = sunucu()
+    p = t.ac(a, YOL)
+    assert 'Aiko Tanaka' in p.inner_text('aside[aria-label="Seçili izin talebi"]')
+    p.get_by_role('button', name='Vekil değiştir').click()
+    p.wait_for_selector('.vko')
+    assert 'Adaylar (kurala uygun)' in p.inner_text('main') and not p.locator('.vko', has_text='Ren Kobayashi').count()
+    p.get_by_label('Vekil ara').fill('sora')
+    cek(p, '11-vekil')
+    a.talepler[0]['version'] = 4
+    p.locator('.vko', has_text='Sora Mori').click()
+    mesaj(p, 'Liste yenilendi', 'alert')
+    p.get_by_label('Vekil ara').fill('sora')
+    p.locator('.vko', has_text='Sora Mori').click()
+    mesaj(p, 'Vekil değiştirildi: Sora Mori')
+    assert a.yazmalar[-1] == ('PATCH', '/admin/leave-requests/kisi-1/' + a.talepler[0]['id'] + '/deputy', {'version': 4, 'deputy': 'kisi-4'}) and 'İK ataması' in p.inner_text('main')
+    # Sonuçlanmış talepte vekil değiştirilemez.
+    p.evaluate("location.hash='izin=%s'" % a.talepler[6]['id'])
+    p.wait_for_selector('text=Talep eden vekil seçmedi')
+    assert not p.get_by_role('button', name='Vekil ekle').count()
+    temiz(p)
+
+
+def tanimlar(t):
+    a = sunucu()
+    p = t.ac(a, YOL)
+    p.get_by_role('tab', name='İzin Türleri ve Kurallar', exact=True).click()
+    kart = lambda ad: p.locator('main .card', has=p.locator('b', has_text=ad)).filter(has=p.get_by_role('button', name='Düzenle'))  # noqa: E731
+    m = p.inner_text('main')
+    assert 'en çok 30 gün geriye' in m and not kart('Yıllık izin').get_by_role('button', name='Sil').count() and not kart('Yıllık izin').get_by_role('button', name='Pasife al').count()
+    assert kart('Ücretsiz izin').get_by_role('button', name='Sil').is_disabled()
+    assert p.locator('#tfu').inner_text().split('\n') == ['Ücretli', 'Ücretsiz', 'SGK ödeneği']
+    cek(p, '7-turler')
+    # Ekleme
+    yan = p.locator('main aside')
+    yan.get_by_role('button', name='Kaydet').click()
+    yan.get_by_role('alert').filter(has_text='adını yazın').wait_for()
+    yaz_(p, 'Adı', 'Taşınma <b>izni</b>')
+    yaz_(p, 'Açıklama', 'Taşınma nedeniyle')
+    yaz_(p, 'Süre (gün / hafta)', '2')
+    yaz_(p, 'Asgari bildirim (gün önce)', '3')
+    yan.get_by_role('switch', name='Belge zorunlu mu').click()
+    yaz_(p, 'Belgenin adı', 'Taşınma belgesi')
+    yan.get_by_role('button', name='Kaydet').click()
+    yan.get_by_role('status').filter(has_text='listeye eklendi').wait_for()
+    assert a.yazmalar[-1][2] == {'version': None, 'name': 'Taşınma <b>izni</b>', 'hint': 'Taşınma nedeniyle', 'duration': 'workday', 'days': 2, 'pay': 'paid', 'noticeDays': 3, 'maxRun': 0, 'approval': 'manager_hr', 'document': 'Taşınma belgesi'}
+    k = kart('Taşınma')
+    assert 'En çok 2 iş günü' in k.inner_text() and '3 gün önceden' in k.inner_text() and 'İster: Taşınma belgesi' in k.inner_text()
+    # Sıralama, pasife alma, aktifleştirme, silme
+    k.get_by_role('button', name='yukarı taşı').click()
+    mesaj(p, 'sırası değişti (4. sıra)')
+    assert [x['code'] for x in a.izin_turleri][-1] == 'sick'
+    k.get_by_role('button', name='Pasife al').click()
+    p.get_by_role('alertdialog').get_by_role('button', name='Pasife al').click()
+    mesaj(p, 'pasife alındı')
+    assert 'Pasif' in k.inner_text()
+    p.get_by_role('button', name='İzin girişi').click()
+    assert 'Taşınma' not in p.locator('#ft').inner_text()
+    p.get_by_role('button', name='İzin girişi').click()
+    k.get_by_role('button', name='Aktifleştir').click()
+    mesaj(p, 'yeniden aktif')
+    k.get_by_role('button', name='Sil').click()
+    p.get_by_role('alertdialog').get_by_role('button', name='Sil').click()
+    mesaj(p, 'silindi')
+    assert len(a.izin_turleri) == 4 and a.yazmalar[-1][0] == 'DELETE'
+    # Kanuni tür: ad, süre ve ücret kilitli; başka oturumun değişikliği ezilmez.
+    kart('Evlilik izni').get_by_role('button', name='Düzenle').click()
+    assert all(yan.locator('#' + x).is_disabled() for x in ('tfa', 'tft', 'tfg', 'tfu')) and yan.locator('#tfm').is_enabled()
+    cek(p, '12-kanuni-tur')
+    a.izin_turleri[1]['version'] = 9
+    yan.get_by_role('button', name='Güncelle').click()
+    yan.get_by_role('alert').filter(has_text='türü yeniden açın').wait_for()
+    kart('Evlilik izni').get_by_role('button', name='Düzenle').click()
+    yan.get_by_label('Onay akışı').select_option('hr')
+    yan.get_by_role('button', name='Güncelle').click()
+    yan.get_by_role('status').filter(has_text='Güncellendi').wait_for()
+    assert a.izin_turleri[1]['approval'] == 'hr' and 'personel → İK' in kart('Evlilik izni').inner_text()
+    # Kıdem hakkı ve devir
+    p.locator('main button.sub', has_text='Kıdem').click()
+    yaz_(p, '5–15 yıl kurum ek hakkı', '31')
+    p.get_by_role('button', name='Kaydet', exact=True).first.click()
+    mesaj(p, '0–30 arasında', 'alert')
+    yaz_(p, '5–15 yıl kurum ek hakkı', '2')
+    p.get_by_role('button', name='Kaydet', exact=True).first.click()
+    mesaj(p, 'önerisi yeni tanımla')
+    assert a.izin_ayar['tenure'] == {'data': {'b1': 0, 'b2': 2, 'b3': 0}, 'version': 1} and 'kurum ek hakkı 2 gün. Yıllık hak: 22 gün' in p.inner_text('main')
+    p.get_by_role('switch', name='Devir uygulansın mı').click()
+    yaz_(p, 'Azami devir (gün)', '7')
+    a.izin_ayar['carry'] = {'data': {'on': True, 'when': 'anniversary', 'max': 3}, 'version': 1}
+    p.get_by_role('button', name='Kaydet', exact=True).last.click()
+    mesaj(p, 'Liste yenilendi', 'alert')
+    assert p.get_by_label('Azami devir (gün)').input_value() == '3'
+    yaz_(p, 'Azami devir (gün)', '7')
+    p.get_by_role('button', name='Kaydet', exact=True).last.click()
+    mesaj(p, 'yeni kurala göre')
+    assert a.izin_ayar['carry'] == {'data': {'on': True, 'when': 'anniversary', 'max': 7}, 'version': 2} and 'yıldönümü · azami 7 gün' in p.inner_text('main')
+    cek(p, '13-kidem-devir')
+    # Birim eşiği: varsayılan, birime özel, uyarı
+    p.locator('main button.sub', has_text='Birim eşi').click()
+    assert 'varsayılan tanımlı değil' in p.inner_text('main')
+    yaz_(p, 'Varsayılan eşik (kişi)', '1')
+    p.get_by_role('button', name='Varsayılanı kaydet').click()
+    mesaj(p, 'Varsayılan eşik 1 kişi')
+    ozel = p.get_by_label('birime özel eşik').first
+    ozel.fill('99')
+    ozel.dispatch_event('change')
+    mesaj(p, 'kişi sayısı', 'alert')
+    ozel.fill('1')
+    ozel.dispatch_event('change')
+    mesaj(p, 'eşik 1 kişi olarak kaydedildi; takvim')
+    cek(p, '14-birim-esigi')
+    p.get_by_role('button', name='Varsayılana dön').first.click()
+    mesaj(p, 'varsayılan uygulanır')
+    assert list(a.izin_ayar) == ['tenure', 'carry', 'threshold']
+    p.get_by_role('tab', name='Takvim', exact=True).click()
+    assert 'Birim eşiği' in p.inner_text('aside[aria-label="Seçili izin talebi"]')
+    cek(p, '15-esik-takvim')
+    temiz(p)
+    assert not any('RED' in x for x in a.yazmalar)
 
 
 def takvim(t):
@@ -243,6 +412,9 @@ def main():
         durumlar(t)
         kararlar(t)
         bakiyeler(t)
+        giris(t)
+        vekil(t)
+        tanimlar(t)
         takvim(t)
         b.close()
         assert not t.hata, t.hata

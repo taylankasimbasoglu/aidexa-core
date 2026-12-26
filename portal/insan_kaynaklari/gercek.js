@@ -17,7 +17,7 @@
     izintalep: ['/admin/leave-requests', liste],
     /* Yönetici ucu kullanmayan ekran (Görevler): yönetici doğrulaması istemez, kendi oturumunun bilgisi yeter. */
     oturum: ['/context', function (j) { return typeof j.csrf === 'string' ? j : null; }],
-    izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.holidays) ? j : null; }],
+    izinozet: ['/admin/leave-overview', function (j) { return Array.isArray(j.people) && Array.isArray(j.types) && Array.isArray(j.allTypes) && Array.isArray(j.holidays) && j.settings ? j : null; }],
     isealim: ['/admin/recruitment', function (j) { return Array.isArray(j.definitions) && Array.isArray(j.positions) && Array.isArray(j.candidates) && Array.isArray(j.log) ? j : null; }],
     isebaslatma: ['/admin/onboarding', function (j) { return Array.isArray(j.items) && Array.isArray(j.removed) ? j : null; }],
     giriscikis: ['/admin/attendance', function (j) { return Array.isArray(j.people) && Array.isArray(j.days) && Array.isArray(j.leaves) && Array.isArray(j.entries) && Array.isArray(j.corrections) && Array.isArray(j.overtime) ? j : null; }],
@@ -400,20 +400,30 @@
   }
   /* [uygun mu, başlık, açıklama] satırları */
   function izinKurallari(r) {
-    var bugun = veri.izinozet.today, t = veri.izinozet.types.find(function (x) { return x.code === r.kind; }), b = izinBakiye(r.subject), K = [];
+    var bugun = veri.izinozet.today, t = veri.izinozet.allTypes.find(function (x) { return x.code === r.kind; }), b = izinBakiye(r.subject), K = [], son = r.approval === 'manager';
     var bek = r.status === 'pending', kisi = kisiBul(r.subject), ist = Number(r.requested);
-    if (bek && r.manager_status === 'pending') K.push([0, 'Amir onayı bekleniyor.', 'İK onayı, amir onayladıktan sonra açılır; şimdi yalnız reddedebilirsiniz.']);
+    if (bek && r.manager_status === 'pending') K.push([0, 'Amir onayı bekleniyor.', son ? 'Bu türde son onayı amir verir; şimdi yalnız reddedebilirsiniz.' : 'İK onayı, amir onayladıktan sonra açılır; şimdi yalnız reddedebilirsiniz.']);
     else if (r.manager_status === 'approved') K.push([1, 'Amir onayladı.', r.manager ? [r.manager_first, r.manager_last].filter(Boolean).join(' ') : '']);
-    else if (r.manager_status === 'none' && bek) K.push([1, 'Amir adımı yok.', 'Personelin amiri tanımlı olmadığı için talep doğrudan İK onayına geldi.']);
+    else if (r.manager_status === 'none' && bek) K.push([1, 'Amir adımı yok.', r.approval === 'hr' ? 'Bu türün onay akışı yalnız İK adımından oluşur.' : 'Personelin amiri tanımlı olmadığı için talep doğrudan İK onayına geldi.']);
     if (bek && t && t.uses_balance) {
       if (!b) K.push([0, 'Doğrulanmış bakiye yok.', 'Onaydan önce izin bakiyesi girilmeli.']);
       else K.push(b.kal >= ist ? [1, 'Bakiye yeterli.', 'Onaydan sonra ' + gunSay(b.kal - ist) + ' gün kalır.'] : [0, 'Bakiye yetersiz.', 'Kullanılabilir ' + gunSay(b.kal) + ' gün, istenen ' + gunSay(ist) + ' gün.']);
     } else if (bek && t) K.push([1, 'Bakiyeden düşmez.', t.name + ' yıllık izin bakiyesini etkilemez.']);
     if (bek && t && r.starts < bugun && !t.backdate_days) K.push([0, 'Başlangıç tarihi geçmiş.', 'Bu tür için sunucu geçmiş başlangıçlı talebi onaylamaz.']);
     if (bek && t && t.yearly_days) K.push([1, 'Yıllık sınır var.', 'Takvim yılında en çok ' + t.yearly_days + ' gün; onayda sunucu denetler.']);
-    if (r.status === 'approved') K.push([1, 'İK onayladı.', 'Onaylanan ' + gunSay(r.charged) + ' gün.' + (r.ends >= bugun ? ' Bitiş gününden sonra "Tamamla" ile kapatılır.' : ' İzin bitti; "Tamamla" ile kapatabilirsiniz.')]);
+    if (bek && t && t.document_name) K.push(r.document_ref ? [1, 'Belge girildi.', t.document_name + ': ' + r.document_ref] : [0, 'Belge zorunlu.', t.document_name + ' talepte girilmemiş; onaydan önce personelden isteyin.']);
+    var es = (bek || r.status === 'approved') && esikDurumu(r, kisi); if (es) K.push(es);
+    if (r.status === 'approved') K.push([1, son && r.manager_status === 'approved' ? 'Onaylandı.' : 'İK onayladı.', 'Onaylanan ' + gunSay(r.charged) + ' gün.' + (r.ends >= bugun ? ' Bitiş gününden sonra "Tamamla" ile kapatılır.' : ' İzin bitti; "Tamamla" ile kapatabilirsiniz.')]);
     if (kisi && kisi.active && kendi(r) && (bek || r.status === 'approved')) K.push([0, 'Bu sizin talebiniz.', 'İK yöneticisi kendi talebini sonuçlandıramaz; işlemi başka bir yetkili yapmalıdır.']);
     return K;
+  }
+  /* Birim eşiği (Kurallar › Birim eşiği): aynı birimde aynı gün izinli en çok kişi. Tanım yoksa satır çıkmaz; uyarıdır, onayı engellemez. */
+  function esikDurumu(r, p) {
+    var a = veri.izinozet.settings, o = p && p.unit_id && (a[p.unit_id] || a.threshold), en = 0, g = r.starts, n = 0;
+    if (!o || !p.active) return null;
+    var l = (veri.izintalep || []).filter(function (x) { var k = x.id !== r.id && x.subject !== r.subject && /^(pending|approved|completed)$/.test(x.status) && x.starts <= r.ends && x.ends >= r.starts && kisiBul(x.subject); return k && k.active && k.unit_id === p.unit_id; });
+    for (; g <= r.ends && n < 366; g = gunEkle(g, 1), n++) en = Math.max(en, l.filter(function (x) { return x.starts <= g && x.ends >= g; }).length + 1);
+    return en > o.data.limit ? [0, 'Birim eşiği aşılıyor.', 'Bu izinle aynı gün ' + en + ' kişi izinli olur; eşik ' + o.data.limit + ' kişi.'] : [1, 'Birim eşiği aşılmıyor.', 'Aynı gün en çok ' + en + ' kişi izinli; eşik ' + o.data.limit + ' kişi.'];
   }
   function kendi(r) { return r.subject === veri.baglam.subject; }
   /* Onay zinciri: talep eden, amir (varsa), İK. tarih: sunucu zamanı ya da boş. */
@@ -421,12 +431,13 @@
     var bek = r.status === 'pending', amirde = bek && r.manager_status === 'pending', ad = adi(r), p = kisiBul(r.subject), m = r.manager && kisiBul(r.manager), ms = r.manager_status;
     var Y = '#0e6b2f', K = '#b10e1c', T = '#8a4500', N = '#39424e';
     function Z(o) { return Object.assign({ not: '', done: false, rej: false, wait: false, next: true, fg: N, tarih: '' }, o); }
-    var l = [Z({ ini: harf(ad), ad: ad, unvan: p && p.title || 'Unvan girilmemiş', rol: 'Talep eden', durum: 'Talep etti', tarih: r.created_at, done: true, fg: Y })];
+    var l = [Z({ ini: harf(ad), ad: ad, unvan: p && p.title || 'Unvan girilmemiş', rol: 'Talep eden', durum: r.entered_by ? 'İK girdi' : 'Talep etti', tarih: r.created_at, not: r.entered_by ? 'Giren: ' + ([r.entered_first, r.entered_last].filter(Boolean).join(' ') || 'İK kullanıcısı') : '', done: true, fg: Y })];
     if (ms !== 'none') {
       var on = ms === 'approved', ret = ms === 'rejected', mad = [r.manager_first, r.manager_last].filter(Boolean).join(' ');
       l.push(Z({ ini: harf(mad || '–'), ad: mad, unvan: m && m.title || '', rol: 'Amir', durum: on ? 'Onayladı' : ret ? 'Reddetti' : amirde ? 'Bekliyor' : 'Karar vermedi', tarih: r.manager_at, not: r.manager_note ? 'Not: ' + r.manager_note : '',
         done: on, rej: ret, wait: amirde, fg: on ? Y : ret ? K : amirde ? T : N }));
     }
+    if (r.approval === 'manager' && ms !== 'none' && r.status !== 'cancelled' && r.status !== 'completed') { l[l.length - 1].next = false; return l; }
     var amirRet = ms === 'rejected', ok = r.status === 'approved' || r.status === 'completed', ikRet = r.status === 'rejected' && !amirRet;
     l.push(Z({ ini: 'İK', ad: 'İnsan Kaynakları', unvan: 'Son onay', rol: 'İK', next: false, done: ok, rej: ikRet, wait: bek && !amirde,
       durum: bek ? (amirde ? 'Amirden sonra' : 'Sırada') : r.status === 'completed' ? 'Tamamlandı' : ok ? 'Onayladı' : r.status === 'cancelled' ? 'İptal edildi' : amirRet ? 'Süreç durdu' : 'Reddetti',

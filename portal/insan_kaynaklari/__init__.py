@@ -49,7 +49,7 @@ BAGLI = {
     'PersonelListesi': ('birim tur unvan sehir kisi', ''),
     'YeniPersonel': ('birim tur unvan sehir kisi', ''),
     'PersonelKarti': ('birim tur unvan sehir kisi', ''),
-    'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet', ''),
+    'IzinTakvimi': ('birim unvan sehir kisi izintalep izinozet iktanim', ''),
     'CalisanKarnesi': ('birim tur unvan sehir kisi izintalep', ''),
     'Gorevler': ('oturum', ''),
     'BenimSayfam': ('oturum', ''),

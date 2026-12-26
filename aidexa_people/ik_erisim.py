@@ -41,6 +41,9 @@ IZINLI = frozenset({
     ('GET', '/admin/leave-requests'), ('PATCH', '/admin/leave-requests/<sub>/<ident>'),
     ('GET', '/admin/leave-overview'),  # İzin Takvimi: türler, tatiller, bakiyeler
     ('GET', '/admin/leave/<sub>'), ('PUT', '/admin/leave/<sub>'),
+    ('PUT', '/admin/leave-requests/<sub>/<ident>'), ('PATCH', '/admin/leave-requests/<sub>/<ident>/deputy'),  # İK adına giriş, vekil
+    ('PUT', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-types/<code>'), ('DELETE', '/admin/leave-types/<code>'), ('PATCH', '/admin/leave-type-order'),
+    ('PUT', '/admin/leave-settings/<key>'),  # kıdem hakkı, devir, birim eşiği
     ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
     ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),
     ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),

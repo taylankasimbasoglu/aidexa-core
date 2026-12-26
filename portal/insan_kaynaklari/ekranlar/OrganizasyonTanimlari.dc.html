@@ -209,15 +209,19 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <sc-if value="{{isBirim}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; align-items: center"><button class="{{vTreeCls}}" type="button" aria-pressed="{{isTree}}" onClick="{{goTree}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v12M6 12h10M6 19h10"/></svg>Ağaç</button><button class="{{vTableCls}}" type="button" aria-pressed="{{isTable}}" onClick="{{goTable}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Tablo</button></div></sc-if>
 <sc-if value="{{showTreeCtl}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{expandAll}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 9l8 8 8-8"/></svg>Tümünü aç</button><button class="b bs bsm" type="button" onClick="{{collapseAll}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 15l8-8 8 8"/></svg>Tümünü kapat</button></sc-if>
-<sc-if value="{{hasAdd}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" disabled="{{addOff}}" title="{{addT}}" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>{{addLabel}}</button></sc-if>
+<sc-if value="{{hasAdd}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{add}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>{{addLabel}}</button></sc-if>
 </div></div></section>
 
 <sc-if value="{{isLok}}" hint-placeholder-val="{{ true }}">
 <section class="card" style="padding: 16px 18px" aria-label="Lokasyonlar">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Lokasyonlar</h2><span class="ch">{{nLok}} kayıt</span></div>
-<p style="margin: 0 0 10px; font-size: 13px; color: #39424e">Sunucuda tanımlı şehirler ve bu şehre bağlanan birimler. Birimin şehri Birimler sekmesinden seçilir. Lokasyon türü, adresi ve bağlı olduğu yer henüz sunucuya kaydedilmiyor.</p>
-<div style="overflow-x: auto"><table class="tbl" style="min-width: 860px"><thead><tr><th>Şehir</th><th>Tür</th><th>Adres</th><th>Bağlı olduğu yer</th><th>Birim</th><th>Personel</th><th>Durum</th></tr></thead><tbody>
-<sc-for list="{{lokRows}}" as="r" hint-placeholder-count="8"><tr style="{{r.rs}}"><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td title="Henüz sunucuya kaydedilmiyor">—</td><td title="Henüz sunucuya kaydedilmiyor">—</td><td title="Henüz sunucuya kaydedilmiyor">—</td><td>{{r.birim}}</td><td>{{r.personel}}</td><td><span class="{{r.stCls}}">{{r.st}}</span></td></tr></sc-for></tbody></table></div></section>
+<p style="margin: 0 0 10px; font-size: 13px; color: #39424e">Genel Merkez, şube ve temsilcilikler. Pasife alınan lokasyona yeni atama yapılamaz; mevcut kayıtlar korunur.</p>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 860px"><thead><tr><th>Ad</th><th>Tür</th><th>Şehir</th><th>Adres</th><th>Bağlı olduğu yer</th><th>Personel</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{lokRows}}" as="r" hint-placeholder-count="8"><tr style="{{r.rs}}"><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td>{{r.tur}}</td><td>{{r.sehir}}</td><td style="max-width: 280px">{{r.adres}}</td><td>{{r.bagli}}</td><td>{{r.personel}}</td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display: flex; gap: 6px">
+<button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button>
+<sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if>
+<sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if>
+</div></td></tr></sc-for></tbody></table></div></section>
 </sc-if>
 
 <sc-if value="{{isBirim}}" hint-placeholder-val="{{ false }}">
@@ -225,15 +229,15 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Birimler</h2><span class="ch">{{nBirim}} satır</span></div>
 <p style="margin: 0 0 10px; font-size: 13px; color: #39424e">{{birimNote}}</p>
 <sc-if value="{{isTree}}" hint-placeholder-val="{{ false }}">
-<div style="overflow-x: auto"><table class="tbl" style="min-width: 1080px"><thead><tr><th>Birim</th><th>Kod</th><th>Tür</th><th>Birim yöneticisi unvanı</th><th>Şehir</th><th>Fonksiyonel bağ</th><th>Kişi</th><th>Sıra</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 1080px"><thead><tr><th>Birim</th><th>Kod</th><th>Tür</th><th>Birim yöneticisi unvanı</th><th>Lokasyon</th><th>Fonksiyonel bağ</th><th>Kişi</th><th>Sıra</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
 <sc-for list="{{birimRows}}" as="r" hint-placeholder-count="10"><tr style="{{r.rs}}"><td><div style="{{r.pad}}; display: flex; align-items: center; gap: 4px">
 <sc-if value="{{r.hasKids}}" hint-placeholder-val="{{ false }}"><button class="ib2 sm" type="button" aria-label="Aç / kapat" aria-expanded="{{r.isOpen}}" onClick="{{r.toggle}}"><span style="{{r.rot}}; display: inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 6l6 6-6 6"/></svg></span></button></sc-if>
 <sc-if value="{{r.noKids}}" hint-placeholder-val="{{ true }}"><span style="width: 24px; flex: none"></span></sc-if>
-<button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></div></td><td><code>{{r.k}}</code></td><td>{{r.tur}}</td><td>{{r.mt}}</td><td>{{r.lok}}</td><td>{{r.fb}}</td><td>{{r.kisi}}</td><td><div style="display:flex;gap:4px"><button class="ib2 sm" type="button" aria-label="Yukarı taşı" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 14l6-6 6 6"/></svg></button><button class="ib2 sm" type="button" aria-label="Aşağı taşı" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 10l6 6 6-6"/></svg></button></div></td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display:flex;gap:6px"><button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button><sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if><sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if><button class="ib2 dg" type="button" aria-label="Sil" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td></tr></sc-for></tbody></table></div>
+<button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></div></td><td><code>{{r.k}}</code></td><td>{{r.tur}}</td><td>{{r.mt}}</td><td>{{r.lok}}</td><td>{{r.fb}}</td><td>{{r.kisi}}</td><td><div style="display:flex;gap:4px"><button class="ib2 sm" type="button" aria-label="Yukarı taşı" title="Yukarı taşı" disabled="{{r.noUp}}" onClick="{{r.up}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 14l6-6 6 6"/></svg></button><button class="ib2 sm" type="button" aria-label="Aşağı taşı" title="Aşağı taşı" disabled="{{r.noDown}}" onClick="{{r.down}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 10l6 6 6-6"/></svg></button></div></td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display:flex;gap:6px"><button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button><sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if><sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if><button class="ib2 dg" type="button" aria-label="Sil" title="Sil" onClick="{{r.del}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td></tr></sc-for></tbody></table></div>
 </sc-if>
 <sc-if value="{{isTable}}" hint-placeholder-val="{{ false }}">
-<div style="overflow-x: auto"><table class="tbl" style="min-width: 1180px"><thead><tr><th>Kod</th><th>Ad</th><th>Birim türü</th><th>Üst birim</th><th>Şehir</th><th>Birim yöneticisi unvanı</th><th>Fonksiyonel bağ</th><th>Kişi</th><th>Sıra</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{birimRows}}" as="r" hint-placeholder-count="10"><tr style="{{r.rs}}"><td><code>{{r.k}}</code></td><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td>{{r.tur}}</td><td>{{r.ust}}</td><td>{{r.lok}}</td><td>{{r.mt}}</td><td>{{r.fb}}</td><td>{{r.kisi}}</td><td><div style="display:flex;gap:4px"><button class="ib2 sm" type="button" aria-label="Yukarı taşı" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 14l6-6 6 6"/></svg></button><button class="ib2 sm" type="button" aria-label="Aşağı taşı" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 10l6 6 6-6"/></svg></button></div></td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display:flex;gap:6px"><button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button><sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if><sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if><button class="ib2 dg" type="button" aria-label="Sil" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td></tr></sc-for></tbody></table></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 1180px"><thead><tr><th>Kod</th><th>Ad</th><th>Birim türü</th><th>Üst birim</th><th>Lokasyon</th><th>Birim yöneticisi unvanı</th><th>Fonksiyonel bağ</th><th>Kişi</th><th>Sıra</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{birimRows}}" as="r" hint-placeholder-count="10"><tr style="{{r.rs}}"><td><code>{{r.k}}</code></td><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td>{{r.tur}}</td><td>{{r.ust}}</td><td>{{r.lok}}</td><td>{{r.mt}}</td><td>{{r.fb}}</td><td>{{r.kisi}}</td><td><div style="display:flex;gap:4px"><button class="ib2 sm" type="button" aria-label="Yukarı taşı" title="Yukarı taşı" disabled="{{r.noUp}}" onClick="{{r.up}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 14l6-6 6 6"/></svg></button><button class="ib2 sm" type="button" aria-label="Aşağı taşı" title="Aşağı taşı" disabled="{{r.noDown}}" onClick="{{r.down}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 10l6 6 6-6"/></svg></button></div></td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display:flex;gap:6px"><button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button><sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if><sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if><button class="ib2 dg" type="button" aria-label="Sil" title="Sil" onClick="{{r.del}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></td></tr></sc-for></tbody></table></div>
 </sc-if>
 <sc-if value="{{birimEmpty}}" hint-placeholder-val="{{ false }}"><p class="sm2" style="margin: 12px 0 0; font-size: 13px">{{birimBos}}</p></sc-if>
 </section>
@@ -255,10 +259,10 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{isUnvan}}" hint-placeholder-val="{{ false }}">
 <section class="card" style="padding: 16px 18px" aria-label="Unvanlar">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Unvanlar</h2><span class="ch">{{nUnvan}} kayıt</span></div>
-<p style="margin: 0 0 10px; font-size: 13px; color: #39424e">Unvan silinmez; aynı anlama gelenler birleştirilir, kullanılmayanlar pasife alınır. Birleştirmede kişiler hedef unvana taşınır.</p>
+<p style="margin: 0 0 10px; font-size: 13px; color: #39424e">Unvan silinmez; aynı anlama gelenler birleştirilir, kullanılmayanlar pasife alınır. Birleştirmede kadro ve kişiler hedef unvana taşınır.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px" role="group" aria-label="Unvan grubu filtresi"><sc-for list="{{grpBtns}}" as="g" hint-placeholder-count="8"><button class="{{g.cls}}" type="button" aria-pressed="{{g.on}}" onClick="{{g.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>{{g.l}}</button></sc-for></div>
-<div style="overflow-x: auto"><table class="tbl" style="min-width: 820px"><thead><tr><th>Unvan</th><th>Unvan grubu</th><th>Kullanım (birim)</th><th>Norm kadro</th><th>Dolu (kişi)</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{unvanRows}}" as="r" hint-placeholder-count="10"><tr style="{{r.rs}}"><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td>{{r.grup}}</td><td>{{r.kul}}</td><td title="Henüz sunucuya kaydedilmiyor">—</td><td>{{r.dolu}}</td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display: flex; gap: 6px">
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 820px"><thead><tr><th>Unvan</th><th>Unvan grubu</th><th>Kullanım (birim)</th><th>Kadro</th><th>Dolu</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+<sc-for list="{{unvanRows}}" as="r" hint-placeholder-count="10"><tr style="{{r.rs}}"><td><button class="cl nm" type="button" onClick="{{r.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="{{r.nmStyle}}">{{r.ad}}</span></button></td><td>{{r.grup}}</td><td>{{r.kul}}</td><td>{{r.kadro}}</td><td>{{r.dolu}}</td><td><span class="{{r.stCls}}">{{r.st}}</span></td><td><div style="display: flex; gap: 6px">
 <button class="ib2" type="button" aria-label="Düzenle" title="Düzenle" disabled="{{r.kilit}}" onClick="{{r.edit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14 7l3 3"/></svg></button>
 <sc-if value="{{r.canOff}}" hint-placeholder-val="{{ true }}"><button class="ib2" type="button" aria-label="Birleştir" title="Başka unvanla birleştir" onClick="{{r.merge}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 4l7 8v8M19 4l-7 8"/></svg></button><button class="ib2 dg" type="button" aria-label="Pasife al" title="Pasife al" onClick="{{r.off}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button></sc-if>
 <sc-if value="{{r.canOn}}" hint-placeholder-val="{{ false }}"><button class="ib2" type="button" aria-label="Aktife al" title="Aktife al" onClick="{{r.on}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg></button></sc-if>
@@ -269,26 +273,26 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 <sc-if value="{{isKadro}}" hint-placeholder-val="{{ false }}">
 <div class="kg" style="margin-bottom: 0">
-<div class="kc"><div class="sm2">Tanımlı unvan · seçili birim</div><div style="font-size: 26px; font-weight: 700; color: #0b0f14">{{kTot}}</div><div class="sm2">Kurum geneli {{aTot}}</div></div>
+<div class="kc"><div class="sm2">Toplam kadro · seçili birim</div><div style="font-size: 26px; font-weight: 700; color: #0b0f14">{{kTot}}</div><div class="sm2">Kurum geneli {{aTot}}</div></div>
 <div class="kc"><div class="sm2">Dolu</div><div style="font-size: 26px; font-weight: 700; color: #0e6b2f">{{kDolu}}</div><div class="sm2">Kurum geneli {{aDolu}}</div></div>
 <div class="kc"><div class="sm2">Boş</div><div style="font-size: 26px; font-weight: 700; color: #8a4500">{{kBos}}</div><div class="sm2">Kurum geneli {{aBos}}</div></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start">
 <section class="card" style="flex: 0 1 300px; min-width: 240px; padding: 12px" aria-label="Birim seçimi">
 <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 600">Birim seç</h2>
-<p class="sm2" style="margin: 0 0 8px">Üstteki arama kutusu listeyi süzer. Sayı: dolu / tanımlı unvan.</p>
+<p class="sm2" style="margin: 0 0 8px">Üstteki arama kutusu listeyi süzer. Sayı: dolu / kadro. Norm kadrosu girilmemiş (—) unvan, dolu kişi sayısı kadar, boşsa 1 sayılır.</p>
 <div style="max-height: 620px; overflow: auto; display: flex; flex-direction: column; gap: 2px"><sc-for list="{{kuList}}" as="u" hint-placeholder-count="12"><button class="{{u.cls}}" type="button" aria-pressed="{{u.on}}" style="{{u.pad}}" onClick="{{u.pick}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="3"/></svg><span style="flex: 1 1 auto; min-width: 0; text-align: left">{{u.ad}}</span><span class="sm2" style="flex: none">{{u.cnt}}</span></button></sc-for></div>
 <sc-if value="{{kuEmpty}}" hint-placeholder-val="{{ false }}"><p class="sm2" style="margin: 8px 0 0">Eşleşen birim yok.</p></sc-if>
 </section>
 <section class="card" style="flex: 1 1 460px; min-width: 0; padding: 16px 18px" aria-label="Birim kadrosu">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">{{kuName}}</h2><span class="ch">{{kuCode}}</span></div>
 <p style="margin: 0 0 10px; font-size: 13px; color: #39424e">{{kuPath}}</p>
-<div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Unvan</th><th>Norm kadro</th><th>Kişi</th><th>Durum</th><th>Bu unvandaki kişiler</th></tr></thead><tbody>
-<sc-for list="{{kRows}}" as="r" hint-placeholder-count="5"><tr><td><b>{{r.ad}}</b><div class="sm2">{{r.grup}}</div></td><td><div style="display: flex; align-items: center; gap: 6px"><button class="ib2 sm" type="button" aria-label="Kadroyu azalt" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"/></svg></button><b style="min-width: 18px; text-align: center">—</b><button class="ib2 sm" type="button" aria-label="Kadroyu artır" title="Henüz sunucuya kaydedilmiyor" disabled="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></button></div></td><td>{{r.dolu}}</td><td><span class="{{r.bosCls}}">{{r.bos}}</span></td><td><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{r.ppl}}" as="p" hint-placeholder-count="2"><span class="rp" style="padding: 3px 8px 3px 4px"><span class="av {{p.avc}}" aria-hidden="true" style="{{p.avs}}">{{p.ini}}</span>{{p.name}}</span></sc-for></div></td></tr></sc-for></tbody></table></div>
+<div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Unvan</th><th>Kadro</th><th>Dolu</th><th>Boş</th><th>Dolu kadrodaki kişiler</th></tr></thead><tbody>
+<sc-for list="{{kRows}}" as="r" hint-placeholder-count="5"><tr><td><b>{{r.ad}}</b><div class="sm2">{{r.grup}}</div></td><td><div style="display: flex; align-items: center; gap: 6px"><button class="ib2 sm" type="button" aria-label="Kadroyu azalt" title="{{r.minTitle}}" disabled="{{r.minOff}}" onClick="{{r.minus}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"/></svg></button><b style="min-width: 18px; text-align: center">{{r.n}}</b><button class="ib2 sm" type="button" aria-label="Kadroyu artır" title="{{r.plusTitle}}" disabled="{{r.plusOff}}" onClick="{{r.plus}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg></button></div></td><td>{{r.dolu}}</td><td><span class="{{r.bosCls}}">{{r.bos}}</span></td><td><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{r.ppl}}" as="p" hint-placeholder-count="2"><span class="rp" style="padding: 3px 8px 3px 4px"><span class="av {{p.avc}}" aria-hidden="true" style="{{p.avs}}">{{p.ini}}</span>{{p.name}}</span></sc-for></div></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{kEmpty}}" hint-placeholder-val="{{ false }}"><p class="sm2" style="margin: 10px 0 0; font-size: 13px">Bu birimde tanımlı unvan ve personel yok.</p></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 14px; padding-top: 12px; border-top: 1px solid #dfe5ec">
-<label class="fl" style="flex: 1 1 260px">Birime unvan kadrosu ekle<select class="f" aria-label="Eklenecek unvan" disabled="{{true}}"><option>—</option></select><small>Norm kadro sayısı ve birime unvan bağlama henüz sunucuya kaydedilmiyor.</small></label>
-<button class="b bp" type="button" disabled="{{true}}" title="Henüz sunucuya kaydedilmiyor"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Kadro ekle</button></div>
+<label class="fl" style="flex: 1 1 260px">Birime unvan kadrosu ekle<select class="f" aria-label="Eklenecek unvan" onChange="{{setAddT}}"><sc-for list="{{addOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
+<button class="b bp" type="button" disabled="{{addKOff}}" onClick="{{addK}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Kadro ekle</button></div>
 </section></div>
 </sc-if>
 
@@ -296,7 +300,11 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 <aside class="card au" aria-label="Son değişiklikler">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px"><span style="color: #1d63ed"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 style="margin: 0; font-size: 16px; font-weight: 600">Son değişiklikler</h2></div>
-<p class="sm2" style="margin: 0">Her değişiklik sunucunun denetim kaydına yazılır. Kayıtların bu ekranda listelenmesi henüz yapılmadı.</p>
+<p class="sm2" style="margin: 0 0 8px">{{auSub}}</p>
+<sc-if value="{{auCanToggle}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" style="margin-bottom: 10px" onClick="{{auToggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>{{auToggleLbl}}</button></sc-if>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{auItems}}" as="a" hint-placeholder-count="5"><div class="ai"><span class="av {{a.avc}}" aria-hidden="true" style="{{a.avs}}">{{a.ini}}</span><div style="min-width: 0"><div style="font-size: 13px"><b>{{a.who}}</b> · {{a.op}}</div><div class="sm2">{{a.name}}</div><div class="sm2" style="color: #4b5563">{{a.when}}</div></div></div></sc-for></div>
+<sc-if value="{{auEmpty}}" hint-placeholder-val="{{ false }}"><p class="sm2" style="margin: 4px 0 0; font-size: 13px">Bu kayıt için değişiklik yok.</p></sc-if>
 </aside>
 </div>
 
@@ -330,11 +338,12 @@ const G = window.BKY_GERCEK; /* ortak gerçek veri katmanı: insan_kaynaklari/ge
 const avi = (n, w, sub) => ({ ini: G.harf(n), avc: '', avs: 'width:' + w + 'px;height:' + w + 'px;--w:' + w + 'px' + G.resim(sub) });
 const val = (e) => (e && e.target ? e.target.value : '');
 const TABS = { lok: 'Lokasyon', birim: 'Birim', tur: 'Birim türü', unvan: 'Unvan', kadro: 'Kadro' };
+const LTUR = [['merkez', 'Genel Merkez'], ['sube', 'Şube'], ['temsilcilik', 'Temsilcilik']];
 const trlow = (x) => String(x).toLocaleLowerCase('tr');
 class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 'birim', q: '', view: 'tree', collapsed: {}, sel: { lok: '', birim: '', tur: '', unvan: '' }, kunit: '', grp: '', mesgul: false,
+    this.state = { tab: 'birim', q: '', view: 'tree', collapsed: {}, sel: { lok: '', birim: '', tur: '', unvan: '' }, kunit: '', addT: '', auAll: false, grp: '', mesgul: false,
       ...G.tanim(), form: null, dlg: null, toast: '' };
   }
   toast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3800); }
@@ -342,48 +351,58 @@ class Component extends DCLogic {
     const s = this.state;
     const tById = {}; s.titles.forEach((t) => { tById[t.id] = t; });
     const uBy = {}; s.units.forEach((u) => { uBy[u.k] = u; });
-    const lBy = {}; s.locs.forEach((l) => { lBy[l.id] = l; });
+    const lBy = {}; s.yerler.forEach((l) => { lBy[l.id] = l; });
+    const cBy = {}; s.locs.forEach((l) => { cBy[l.id] = l.ad; });
     const tyBy = {}; s.types.forEach((t) => { tyBy[t.k] = t; });
     const kunit = uBy[s.kunit] ? s.kunit : (s.units.find((u) => !u.ust) || { k: '' }).k;
     const lname = (id) => (id && lBy[id] ? lBy[id].ad : '—');
+    const uyer = (u) => (u.yer ? lname(u.yer) : cBy[u.lok] || '—'); /* lokasyonu olmayan birimde şehri görünür */
     const tname = (id) => (id && tById[id] ? tById[id].ad : '—');
     const uname = (k) => (k && uBy[k] ? uBy[k].ad : '—');
     const kids = {};
-    s.units.slice().sort((a, b) => a.ord - b.ord).forEach((u) => { (kids[u.ust] = kids[u.ust] || []).push(u); });
+    s.units.slice().sort((a, b) => a.ord - b.ord || a.ad.localeCompare(b.ad, 'tr') || (a.id < b.id ? -1 : 1)).forEach((u) => { (kids[u.ust] = kids[u.ust] || []).push(u); });
     const flat = [];
     const walk = (p, d, vis) => { (kids[p] || []).forEach((u) => { flat.push({ u, d, vis }); walk(u.k, d + 1, vis && !s.collapsed[u.k]); }); };
     walk('', 0, true);
     const descOf = (k) => { const o = {}; const w = (x) => { (kids[x] || []).forEach((c) => { o[c.k] = true; w(c.k); }); }; w(k); return o; };
     // kadro turevleri
     const personelOfUnit = (k) => s.kisi.filter((p) => p.u === k).length;
-    const birimOfLoc = (id) => s.units.filter((u) => u.lok === id);
+    const birimOfLoc = (id) => s.units.filter((u) => u.yer === id);
     const personelOfLoc = (id) => birimOfLoc(id).reduce((a, u) => a + personelOfUnit(u.k), 0);
     const turUse = (k) => s.units.filter((u) => u.tur === k).length;
-    const titleUse = (id) => { const rs = s.kadro.filter((r) => r.t === id); return { birim: rs.length, dolu: rs.reduce((a, r) => a + r.f.length, 0) }; };
+    const titleUse = (id) => { const rs = s.kadro.filter((r) => r.t === id); return { birim: rs.length, kadro: rs.some((r) => r.n !== null) ? rs.reduce((a, r) => a + (r.n || 0), 0) : '—', dolu: rs.reduce((a, r) => a + r.f.length, 0) }; };
     const q = trlow(s.q.trim());
     const hit = (arr) => !q || arr.some((x) => trlow(x).indexOf(q) >= 0);
     const stc = (a) => (a ? 'ch ok' : 'ch');
     const stt = (a) => (a ? 'Aktif' : 'Pasif');
     const rs = (on) => (on ? 'background:#edf3ff' : '');
     const nm = (a) => (a ? '' : 'color:#6b7a8d');
-    const tab = s.tab;
+    const tab = s.tab, recSel = tab === 'kadro' ? kunit : s.sel[tab];
     const pick = (t, id) => () => this.setState({ sel: Object.assign({}, s.sel, { [t]: s.sel[t] === id ? '' : id }) });
 
     // ---------- Lokasyonlar
-    const lokRows = s.locs.filter((l) => hit([l.ad])).map((l) => ({ ad: l.ad, birim: birimOfLoc(l.id).length, personel: personelOfLoc(l.id), st: stt(l.aktif), stCls: stc(l.aktif), rs: rs(s.sel.lok === l.id), nmStyle: nm(l.aktif), pick: pick('lok', l.id) }));
+    const ltur = (k) => (LTUR.find((x) => x[0] === k) || ['', k])[1];
+    const lokRows = s.yerler.filter((l) => hit([l.ad, ltur(l.tur), l.sehirAd, l.adres, l.bagli ? lname(l.bagli) : ''])).map((l) => ({
+      ad: l.ad, tur: ltur(l.tur), sehir: l.sehirAd || '—', adres: l.adres || '—', bagli: l.bagli ? lname(l.bagli) : '—', personel: personelOfLoc(l.id),
+      st: stt(l.aktif), stCls: stc(l.aktif), rs: rs(s.sel.lok === l.id), nmStyle: nm(l.aktif),
+      pick: pick('lok', l.id), edit: () => this.openForm('lok', l.id), canOff: l.aktif, canOn: !l.aktif,
+      off: () => this.setState({ dlg: { kind: 'off', tab: 'lok', id: l.id } }),
+      on: () => this.setActive('lok', l.id, true)
+    }));
     // ---------- Birimler
     const treeMode = s.view === 'tree' && !q;
     let list = flat.filter((x) => (treeMode ? x.vis : true));
-    if (q) list = list.filter((x) => hit([x.u.k, x.u.ad, tyBy[x.u.tur] ? tyBy[x.u.tur].ad : '', x.u.mtv, lname(x.u.lok), uname(x.u.ust), uname(x.u.fb)]));
+    if (q) list = list.filter((x) => hit([x.u.k, x.u.ad, tyBy[x.u.tur] ? tyBy[x.u.tur].ad : '', x.u.mtv, uyer(x.u), uname(x.u.ust), uname(x.u.fb)]));
     const birimRows = list.map((x) => {
-      const u = x.u; const hasKids = !!(kids[u.k] && kids[u.k].length);
+      const u = x.u; const sib = kids[u.ust] || []; const ix = sib.indexOf(u); const hasKids = !!(kids[u.k] && kids[u.k].length);
       const open = !s.collapsed[u.k];
-      return { k: u.k, ad: u.ad, tur: tyBy[u.tur] ? tyBy[u.tur].ad : u.turAd || '—', ust: u.ust ? uname(u.ust) : '—', lok: lname(u.lok), mt: u.mtv || '—', fb: u.fb ? uname(u.fb) : '—', kisi: personelOfUnit(u.k),
+      return { k: u.k, ad: u.ad, tur: tyBy[u.tur] ? tyBy[u.tur].ad : u.turAd || '—', ust: u.ust ? uname(u.ust) : '—', lok: uyer(u), mt: u.mtv || '—', fb: u.fb ? uname(u.fb) : '—', kisi: personelOfUnit(u.k),
         pad: 'padding-left:' + (treeMode ? x.d * 20 : 0) + 'px', hasKids: treeMode && hasKids, noKids: treeMode && !hasKids, isOpen: open, rot: 'transform:rotate(' + (open ? 90 : 0) + 'deg)',
         toggle: () => this.setState({ collapsed: Object.assign({}, s.collapsed, { [u.k]: open }) }),
         st: stt(u.aktif), stCls: stc(u.aktif), rs: rs(s.sel.birim === u.k), nmStyle: nm(u.aktif),
         pick: pick('birim', u.k), edit: () => this.openForm('birim', u.k), canOff: u.aktif, canOn: !u.aktif,
-        off: () => this.offUnit(u.k), on: () => this.setActive('birim', u.k, true) };
+        off: () => this.offUnit(u.k), on: () => this.setActive('birim', u.k, true), del: () => this.delUnit(u.k),
+        noUp: ix <= 0, noDown: ix < 0 || ix >= sib.length - 1, up: () => this.moveUnit(u, 'up'), down: () => this.moveUnit(u, 'down') };
     });
     // ---------- Turler
     const turRows = s.types.filter((t) => hit([t.ad, t.k])).map((t) => ({
@@ -396,7 +415,7 @@ class Component extends DCLogic {
     const GR = s.groups.map((g) => g.ad);
     const unvanRows = s.titles.filter((t) => (!s.grp || t.grup === s.grp) && hit([t.ad, t.grup])).sort((a, b) => (GR.indexOf(a.grup) - GR.indexOf(b.grup)) || a.ad.localeCompare(b.ad, 'tr')).map((t) => {
       const u = titleUse(t.id);
-      return { ad: t.ad, grup: t.grup, kul: u.birim, dolu: u.dolu, st: t.into ? 'Birleşti' : stt(t.aktif), stCls: stc(t.aktif), rs: rs(s.sel.unvan === t.id), nmStyle: nm(t.aktif),
+      return { ad: t.ad, grup: t.grup, kul: u.birim, kadro: u.kadro, dolu: u.dolu, st: t.into ? 'Birleşti' : stt(t.aktif), stCls: stc(t.aktif), rs: rs(s.sel.unvan === t.id), nmStyle: nm(t.aktif),
         pick: pick('unvan', t.id), edit: () => this.openForm('unvan', t.id), kilit: !!t.into, canOff: t.aktif, canOn: !t.aktif && !t.into,
         merge: () => this.setState({ dlg: { kind: 'merge', tab: 'unvan', id: t.id, target: '' } }),
         off: () => this.setState({ dlg: { kind: 'off', tab: 'unvan', id: t.id } }), on: () => this.setActive('unvan', t.id, true) };
@@ -404,16 +423,32 @@ class Component extends DCLogic {
     const grpBtns = [{ k: '', l: 'Tümü' }].concat(GR.map((g) => ({ k: g, l: g }))).map((g) => ({ l: g.l, on: s.grp === g.k, cls: 'lt' + (s.grp === g.k ? ' on' : ''), pick: () => this.setState({ grp: g.k }) }));
     // ---------- Kadro
     const all = s.kadro;
-    const dolu = (l) => l.filter((r) => r.f.length).length;
-    const aTot = all.length, aDolu = dolu(all);
+    /* Norm kadro girilmemişse (n boş) dolu kişi sayısı, kişi yoksa 1 sayılır; kadrosunu aşan unvanda boş kadro 0'dır. */
+    const kd = (r) => (r.n === null ? Math.max(r.f.length, r.t === '-' ? 0 : 1) : r.n), dolu = (l) => l.reduce((a, r) => a + r.f.length, 0), tot = (l) => l.reduce((a, r) => a + kd(r), 0), bosu = (l) => l.reduce((a, r) => a + Math.max(0, kd(r) - r.f.length), 0);
+    const aTot = tot(all), aDolu = dolu(all);
     const myRows = s.kadro.filter((r) => r.u === kunit);
-    const kTot = myRows.length, kDolu = dolu(myRows);
-    const cnt = (k) => { const rr = s.kadro.filter((r) => r.u === k); return dolu(rr) + '/' + rr.length; };
+    const kTot = tot(myRows), kDolu = dolu(myRows);
+    const cnt = (k) => { const rr = s.kadro.filter((r) => r.u === k); return dolu(rr) + '/' + tot(rr); };
     const kuFlat = flat.filter((x) => !q || hit([x.u.k, x.u.ad]));
-    const kuList = kuFlat.map((x) => ({ ad: x.u.ad, cnt: cnt(x.u.k), on: kunit === x.u.k, cls: 'pk' + (kunit === x.u.k ? ' on' : '') + (x.u.aktif ? '' : ' off'), pad: 'padding-left:' + (8 + (q ? 0 : Math.min(x.d, 4) * 12)) + 'px', pick: () => this.setState({ kunit: x.u.k }) }));
+    const kuList = kuFlat.map((x) => ({ ad: x.u.ad, cnt: cnt(x.u.k), on: kunit === x.u.k, cls: 'pk' + (kunit === x.u.k ? ' on' : '') + (x.u.aktif ? '' : ' off'), pad: 'padding-left:' + (8 + (q ? 0 : Math.min(x.d, 4) * 12)) + 'px', pick: () => this.setState({ kunit: x.u.k, auAll: false }) }));
     const ku = uBy[kunit];
-    const kRows = myRows.map((r) => ({ ad: r.ad, grup: r.bas ? 'Birim yöneticisi' : r.grup, dolu: r.f.length, bos: r.f.length ? 'Dolu' : 'Boş', bosCls: r.f.length ? 'ch ok' : 'ch wn', ppl: r.f.map((p) => Object.assign({ name: p.ad }, avi(p.ad, 24, p.id))) }));
+    const kRows = myRows.map((r) => {
+      const bos = Math.max(0, kd(r) - r.f.length), az = r.n !== null && r.n <= r.f.length && r.f.length > 0, yok = !tById[r.t];
+      return { ad: r.ad, grup: r.bas ? 'Birim yöneticisi' : r.grup, n: r.n === null ? '—' : r.n, dolu: r.f.length, bos, bosCls: bos > 0 ? 'ch wn' : 'ch ok',
+        minOff: az || r.n === null, minTitle: az ? 'Dolu kadro azaltılamaz' : r.n === null ? 'Norm kadro girilmemiş' : 'Kadroyu azalt', plusOff: yok || (r.v === null && !(ku || {}).aktif), plusTitle: yok ? 'Bu ad Unvanlar sekmesinde tanımlı değil' : 'Kadroyu artır',
+        ppl: r.f.map((p) => Object.assign({ name: p.ad }, avi(p.ad, 24, p.id))), plus: () => this.setKadro(r, r.n === null ? Math.max(1, r.f.length) : r.n + 1), minus: () => this.setKadro(r, r.n - 1) };
+    });
+    const have = {}; myRows.forEach((r) => { have[r.t] = true; });
+    const addList = s.titles.filter((t) => t.aktif && !have[t.id]).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    const addSel = s.addT && addList.some((t) => t.id === s.addT) ? s.addT : (addList[0] ? addList[0].id : '');
+    const addOpts = addList.map((t) => ({ v: t.id, l: t.ad + ' (' + t.grup + ')', sel: t.id === addSel }));
     const upath = (k) => { const a = []; let x = uBy[k]; while (x) { a.unshift(x.ad); x = x.ust ? uBy[x.ust] : null; } return a.join(' › '); };
+
+    // ---------- Denetim paneli: liste kaydın kimliğiyle süzülür
+    const showAll = !recSel || s.auAll;
+    const recId = !recSel ? '' : tab === 'birim' || tab === 'kadro' ? (uBy[recSel] || {}).id : tab === 'tur' ? (tyBy[recSel] || {}).id : recSel;
+    const recName = () => { if (tab === 'lok') return lname(recSel); if (tab === 'birim' || tab === 'kadro') return uname(recSel); if (tab === 'tur') return tyBy[recSel] ? tyBy[recSel].ad : ''; return tname(recSel); };
+    const auItems = s.gunluk.filter((a) => a.tab === tab && (showAll || a.rec === recId)).slice(0, 14).map((a) => Object.assign({}, a, avi(a.who, 28, a.sub)));
 
     // ---------- Form
     const f = s.form; let fFields = [], fTitle = '';
@@ -423,13 +458,18 @@ class Component extends DCLogic {
       const T = (k, label, ph, dis, span) => ({ isText: true, isSel: false, label, val: v[k], ph: ph || '', dis: !!dis, set: set(k), opts: [], span: span || '' });
       const S = (k, label, opts, span) => ({ isText: false, isSel: true, label, val: v[k], ph: '', dis: false, set: set(k), opts: opts.map((o) => opt(o[0], o[1], v[k])), span: span || '' });
       const edit = f.mode === 'edit';
-      if (f.tab === 'birim') {
+      if (f.tab === 'lok') {
+        fTitle = edit ? 'Lokasyonu düzenle' : 'Lokasyon ekle';
+        const alt = {}; const w = (id) => { alt[id] = true; s.yerler.forEach((l) => { if (l.bagli === id && !alt[l.id]) w(l.id); }); }; if (f.id) w(f.id);
+        fFields = [T('ad', 'Ad', 'Örn. Ege Temsilciliği'), S('tur', 'Tür', LTUR), S('sehir', 'Şehir', [['', '— (seçilmedi)']].concat(s.locs.filter((l) => l.aktif || l.id === v.sehir).map((l) => [l.id, l.ad]))),
+          S('bagli', 'Bağlı olduğu yer', [['', '— (bağlı değil)']].concat(s.yerler.filter((l) => !alt[l.id] && (l.aktif || l.id === v.bagli)).map((l) => [l.id, l.ad]))), T('adres', 'Adres', '', false, 'grid-column:1 / -1')];
+      } else if (f.tab === 'birim') {
         fTitle = edit ? 'Birimi düzenle' : 'Birim ekle';
         const bad = f.id ? descOf(f.id) : {}; if (f.id) bad[f.id] = true;
         fFields = [T('k', 'Birim kodu', 'Örn. BTM', edit), T('ad', 'Birim adı'),
           S('tur', 'Birim türü', s.types.filter((t) => t.aktif || t.k === v.tur).map((t) => [t.k, t.ad])),
           S('ust', 'Üst birim', [['', '— (üst birim yok)']].concat(flat.filter((x) => !bad[x.u.k]).map((x) => [x.u.k, x.u.ad + ' (' + x.u.k + ')']))),
-          S('lok', 'Şehir', [['', '— (seçilmedi)']].concat(s.locs.filter((l) => l.aktif || l.id === v.lok).map((l) => [l.id, l.ad]))),
+          S('lok', 'Lokasyon', [['', '—']].concat(s.yerler.filter((l) => l.aktif || l.id === v.lok).map((l) => [l.id, l.ad]))),
           S('mt', 'Birim yöneticisi unvanı', [['', '— (türün varsayılanı: ' + ((tyBy[v.tur] || {}).myon || 'yok') + ')']].concat(!v.mt || s.titles.some((t) => t.aktif && t.ad === v.mt) ? [] : [[v.mt, v.mt]], s.titles.filter((t) => t.aktif).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((t) => [t.ad, t.ad]))),
           S('fb', 'Fonksiyonel bağ (GM müdürlüğü)', [['', '— (yok)']].concat(s.units.filter((u) => u.k !== f.id && ((u.tur === 'MUDURLUK' && u.aktif) || u.k === v.fb)).map((u) => [u.k, u.ad])), 'grid-column:1 / -1')];
       } else if (f.tab === 'tur') {
@@ -449,16 +489,22 @@ class Component extends DCLogic {
       if (d.kind === 'off') {
         dTitle = '"' + nameOf() + '" pasife alınsın mı?'; dOkLbl = 'Pasife al';
         dLines.push(L('Pasife alınan kayıt yeni seçimlerde görünmez; geçmiş kayıtlar ve denetim izi korunur. İstediğiniz zaman aktife alabilirsiniz.'));
+        if (tn === 'lok') { const nb = s.units.filter((u) => u.yer === d.id && u.aktif).length; dLines.push(L(personelOfLoc(d.id) + ' personel ve ' + nb + ' aktif birim bu lokasyona bağlı; bağlı kayıtlar korunur, yeni atama yapılamaz.', 'wn')); }
         if (tn === 'tur') dLines.push(L(turUse(d.id) + ' birim bu türü kullanıyor; mevcut birimler etkilenmez.', turUse(d.id) ? 'wn' : 'in'));
         if (tn === 'unvan') { const u = titleUse(d.id); dLines.push(L(u.dolu + ' kişi bu unvanda; kişilerin unvanı değişmez, yeni seçimlerde görünmez.', u.dolu ? 'wn' : 'in')); }
         dOk = () => this.setActive(tn, d.id, false);
       } else if (d.kind === 'del') {
         dTitle = '"' + nameOf() + '" silinsin mi?'; dOkLbl = 'Sil';
         dLines.push(L('Kullanımda olmayan kayıt kalıcı olarak silinir. Denetim kaydında silme işlemi görünür.', 'wn'));
-        dOk = () => this.doDelType(d.id);
+        dOk = () => (tn === 'birim' ? this.doDelUnit(d.id) : this.doDelType(d.id));
       } else if (d.kind === 'block') {
         dTitle = '"' + nameOf() + '" silinemez'; dCanOk = false; dCancelLbl = 'Tamam';
-        dLines.push(L(turUse(d.id) + ' birim bu türü kullanıyor. Kullanımdaki tür silinmez; pasife alabilirsiniz.', 'er'));
+        if (tn === 'tur') dLines.push(L(turUse(d.id) + ' birim bu türü kullanıyor. Kullanımdaki tür silinmez; pasife alabilirsiniz.', 'er'));
+        else {
+          const pc = personelOfUnit(d.id), cc = (kids[d.id] || []).length;
+          if (pc) dLines.push(L(pc + ' personel bu birime bağlı. Personel bağlıyken birim silinemez; kişileri başka birime taşıyın ya da birimi pasife alın.', 'er'));
+          if (cc) dLines.push(L(cc + ' alt birim bu birime bağlı. Önce alt birimleri taşıyın veya silin.', 'er'));
+        }
       } else if (d.kind === 'hata') {
         dTitle = 'İşlem yapılamadı'; dCanOk = false; dCancelLbl = 'Tamam'; dLines.push(L(d.msg, 'er'));
       } else if (d.kind === 'blockoff') {
@@ -468,18 +514,18 @@ class Component extends DCLogic {
         dMerge = true; dTitle = '"' + tname(d.id) + '" unvanını birleştir'; dOkLbl = 'Birleştir';
         const tg = d.target;
         dOpts = [{ v: '', l: '— hedef unvan seçin —', sel: !tg }].concat(s.titles.filter((t) => t.aktif && t.id !== d.id).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((t) => ({ v: t.id, l: t.ad + ' (' + t.grup + ')', sel: t.id === tg })));
-        dLines.push(L(tg ? (tById[d.id] || {}).kisi + ' kişi "' + tname(tg) + '" unvanına taşınır. "' + tname(d.id) + '" pasife alınır.' : 'Önce hedef unvanı seçin.', tg ? 'in' : 'wn'));
-        dLines.push(L('Birimlerin unvan listesi ve birim yöneticisi unvanı değişmez; gerekiyorsa birimden ayrıca düzenleyin. Birleştirme geri alınamaz.', 'wn'));
+        dLines.push(L(tg ? titleUse(d.id).birim + ' birimdeki kadro kaydı ve ' + (tById[d.id] || {}).kisi + ' kişi "' + tname(tg) + '" unvanına taşınır. "' + tname(d.id) + '" pasife alınır.' : 'Önce hedef unvanı seçin.', tg ? 'in' : 'wn'));
+        dLines.push(L('Aynı birimde hedef unvan zaten varsa kadro sayıları toplanır. Birim yöneticisi unvanı değişmez; gerekiyorsa birimden ayrıca düzenleyin. Birleştirme geri alınamaz; denetim kaydına yazılır.', 'wn'));
         dCanOk = !!tg; dOk = () => this.doMerge(d.id, tg);
       }
     }
     const nAkt = (a) => a.filter((x) => x.aktif).length;
-    const chips = { lok: [nAkt(s.locs) + ' / ' + s.locs.length + ' şehir aktif', s.units.filter((u) => u.lok).length + ' birimin şehri seçili', 'Yalnız görüntüleme'],
+    const chips = { lok: [nAkt(s.yerler) + ' / ' + s.yerler.length + ' lokasyon aktif', 'Personel: ' + s.yerler.filter((l) => l.tur === 'merkez').reduce((a, l) => a + personelOfLoc(l.id), 0) + ' GM · toplam ' + s.kisi.length, 'Tür: ' + LTUR.map((x) => x[1]).join(' / ')],
       birim: [nAkt(s.units) + ' / ' + s.units.length + ' birim aktif', s.types.length + ' birim türü', s.kisi.length + ' personel'], tur: [nAkt(s.types) + ' / ' + s.types.length + ' tür aktif', s.units.length + ' birim bu türleri kullanır', 'Kullanımdaki tür silinmez'],
-      unvan: [nAkt(s.titles) + ' / ' + s.titles.length + ' unvan aktif', GR.length + ' unvan grubu', 'Unvan silinmez; birleştirilir'], kadro: [aTot + ' tanımlı unvan · dolu ' + aDolu + ' · boş ' + (aTot - aDolu), s.kisi.length + ' personel', 'Yalnız görüntüleme'] }[tab];
+      unvan: [nAkt(s.titles) + ' / ' + s.titles.length + ' unvan aktif', GR.length + ' unvan grubu', 'Unvan silinmez; birleştirilir'], kadro: ['Kadro ' + aTot + ' · dolu ' + aDolu + ' · boş ' + bosu(all), all.length + ' birim-unvan kaydı', s.kisi.length + ' personel'] }[tab];
     const addLabels = { lok: 'Lokasyon ekle', birim: 'Birim ekle', tur: 'Tür ekle', unvan: 'Unvan ekle', kadro: '' };
-    const ph = { lok: 'Şehir ara', birim: 'Birim kodu, adı, türü, yönetici unvanı ara', tur: 'Birim türü ara', unvan: 'Unvan veya unvan grubu ara', kadro: 'Birim ara' }[tab];
-    const go = (t) => () => this.setState({ tab: t, q: '' });
+    const ph = { lok: 'Lokasyon, şehir veya adres ara', birim: 'Birim kodu, adı, türü, yönetici unvanı ara', tur: 'Birim türü ara', unvan: 'Unvan veya unvan grubu ara', kadro: 'Birim ara' }[tab];
+    const go = (t) => () => this.setState({ tab: t, q: '', auAll: false });
     const cl = (t) => 'tab' + (tab === t ? ' on' : '');
     return {
       isLok: tab === 'lok', isBirim: tab === 'birim', isTur: tab === 'tur', isUnvan: tab === 'unvan', isKadro: tab === 'kadro',
@@ -487,16 +533,18 @@ class Component extends DCLogic {
       goLok: go('lok'), goBirim: go('birim'), goTur: go('tur'), goUnvan: go('unvan'), goKadro: go('kadro'),
       chip1: chips[0], chip2: chips[1], chip3: chips[2],
       q: s.q, qPh: ph, setQ: (e) => this.setState({ q: val(e) }),
-      hasAdd: tab !== 'kadro', addLabel: addLabels[tab], addOff: tab === 'lok', addT: tab === 'lok' ? G.KAYITSIZ : '', add: () => this.openForm(tab, ''),
+      hasAdd: tab !== 'kadro', addLabel: addLabels[tab], add: () => this.openForm(tab, ''),
       isTree: s.view === 'tree', isTable: s.view === 'table', vTreeCls: 'lt' + (s.view === 'tree' ? ' on' : ''), vTableCls: 'lt' + (s.view === 'table' ? ' on' : ''),
       goTree: () => this.setState({ view: 'tree' }), goTable: () => this.setState({ view: 'table' }),
       showTreeCtl: tab === 'birim' && s.view === 'tree',
       expandAll: () => this.setState({ collapsed: {} }), collapseAll: () => { const c = {}; s.units.forEach((u) => { if (kids[u.k] && kids[u.k].length) c[u.k] = true; }); this.setState({ collapsed: c }); },
       lokRows, nLok: lokRows.length, birimRows, nBirim: birimRows.length, birimEmpty: !birimRows.length, birimBos: q ? 'Aramayla eşleşen birim yok.' : 'Henüz birim tanımı yok. "Birim ekle" ile ilk birimi oluşturun.',
-      birimNote: treeMode ? 'Ağaç görünümü: birimler üst birime göre girintilidir; sıra değiştirme ve birim silme henüz sunucuya kaydedilmiyor.' : (q ? 'Arama sonuçları düz listede gösterilir.' : 'Tablo görünümü: tüm birimler ağaç sırasıyla listelenir; sıra değiştirme ve birim silme henüz sunucuya kaydedilmiyor.'),
+      birimNote: treeMode ? 'Ağaç görünümü: birimler üst birime göre girintilidir; sıra düğmeleri yalnız aynı üst birimin kardeşleri arasında çalışır.' : (q ? 'Arama sonuçları düz listede gösterilir.' : 'Tablo görünümü: tüm birimler ağaç sırasıyla listelenir.'),
       turRows, nTur: turRows.length, unvanRows, nUnvan: unvanRows.length, unvanEmpty: !unvanRows.length, grpBtns,
-      kTot, kDolu, kBos: kTot - kDolu, aTot, aDolu, aBos: aTot - aDolu, kuList, kuEmpty: !kuList.length, kuName: ku ? ku.ad : '', kuCode: ku ? ku.k : '', kuPath: ku ? upath(kunit) + ' · Şehir: ' + lname(ku.lok) : '',
-      kRows, kEmpty: !kRows.length,
+      kTot, kDolu, kBos: bosu(myRows), aTot, aDolu, aBos: bosu(all), kuList, kuEmpty: !kuList.length, kuName: ku ? ku.ad : '', kuCode: ku ? ku.k : '', kuPath: ku ? upath(kunit) + ' · Lokasyon: ' + uyer(ku) : '',
+      kRows, kEmpty: !kRows.length, addOpts, setAddT: (e) => this.setState({ addT: val(e) }), addKOff: !addSel, addK: () => this.addKadro(addSel),
+      auItems, auEmpty: !auItems.length, auSub: showAll ? 'Bu sekmedeki son kayıtlar (kişi, işlem, tarih). Kaydetme ve pasife alma yeni satır ekler.' : 'Seçili kayıt: ' + recName(),
+      auCanToggle: !!recSel, auToggle: () => this.setState({ auAll: !s.auAll }), auToggleLbl: s.auAll ? 'Yalnız seçili kayıt: ' + recName() : 'Tüm kayıtları göster',
       form: !!f, fTitle, fFields, fHasErr: !!(f && f.err), fErr: f ? f.err : '', fCancel: () => this.setState({ form: null }), fSave: () => this.saveForm(),
       dlg: !!d, dTitle, dLines, dMerge, dOpts, setTarget: (e) => this.setState({ dlg: Object.assign({}, d, { target: val(e) }) }), dCanOk, dOkLbl, dOk, dCancelLbl, dCancel: () => this.setState({ dlg: null }),
       toast: s.toast, mesgul: s.mesgul, kaydetLbl: s.mesgul ? 'Kaydediliyor…' : 'Kaydet', ben: G.ben(), kaynak: G.neZaman()
@@ -521,14 +569,14 @@ class Component extends DCLogic {
   birimId(k) { const u = this.state.units.find((x) => x.k === k); return u ? u.id : null; }
   openForm(tab, id) {
     const s = this.state; let v, ver = null, kid = '';
-    if (tab === 'lok') return;
     if (id) {
-      const o = tab === 'birim' ? s.units.find((x) => x.k === id) : tab === 'tur' ? s.types.find((x) => x.k === id) : s.titles.find((x) => x.id === id);
+      const o = tab === 'lok' ? s.yerler.find((x) => x.id === id) : tab === 'birim' ? s.units.find((x) => x.k === id) : tab === 'tur' ? s.types.find((x) => x.k === id) : s.titles.find((x) => x.id === id);
       ver = o.v; kid = o.id;
-      v = tab === 'birim' ? { k: o.k, ad: o.ad, tur: o.tur, ust: o.ust, lok: o.lok, mt: o.mt, fb: o.fb } : tab === 'tur' ? { ad: o.ad, k: o.k, myon: o.myon } : { ad: o.ad, grp: o.gid };
+      v = tab === 'lok' ? { ad: o.ad, tur: o.tur, sehir: o.sehir, adres: o.adres, bagli: o.bagli } : tab === 'birim' ? { k: o.k, ad: o.ad, tur: o.tur, ust: o.ust, lok: o.yer, mt: o.mt, fb: o.fb } : tab === 'tur' ? { ad: o.ad, k: o.k, myon: o.myon } : { ad: o.ad, grp: o.gid };
     } else {
       const g = s.groups.find((x) => x.aktif), t = s.types.find((x) => x.aktif && x.k === 'BIRIM') || s.types.find((x) => x.aktif);
-      v = { birim: { k: '', ad: '', tur: t ? t.k : '', ust: s.sel.birim || '', lok: '', mt: '', fb: '' }, tur: { ad: '', k: '', myon: '' }, unvan: { ad: '', grp: g ? g.id : '' } }[tab];
+      const m = s.yerler.find((l) => l.aktif && l.tur === 'merkez');
+      v = { lok: { ad: '', tur: 'temsilcilik', sehir: '', adres: '', bagli: m ? m.id : '' }, birim: { k: '', ad: '', tur: t ? t.k : '', ust: s.sel.birim || '', lok: '', mt: '', fb: '' }, tur: { ad: '', k: '', myon: '' }, unvan: { ad: '', grp: g ? g.id : '' } }[tab];
     }
     this.setState({ form: { tab, mode: id ? 'edit' : 'add', id, kid: kid || G.kimlik(), ver, ilk: v, v, err: '' } });
   }
@@ -538,7 +586,15 @@ class Component extends DCLogic {
     const hata = () => this.setState({ form: Object.assign({}, f, { err }) });
     const bos = () => { this.setState({ form: null }); this.toast('Değişiklik yok.'); };
     const degisti = Object.keys(v).some((k) => String(v[k]).trim() !== String(i[k]).trim());
-    if (f.tab === 'birim') {
+    if (f.tab === 'lok') {
+      if (!ad) err = 'Lokasyon adı boş olamaz.';
+      else if (!v.sehir) err = 'Şehir boş olamaz.';
+      else if (s.yerler.some((l) => l.id !== f.id && trlow(l.ad) === trlow(ad))) err = 'Bu adla bir lokasyon zaten var.';
+      if (err) return hata();
+      if (!add && !degisti) return bos();
+      const l = add ? { aktif: true } : s.yerler.find((x) => x.id === f.id);
+      this.gonder('PUT', '/admin/locations/' + f.kid, { name: ad, kind: v.tur, cityCode: v.sehir, address: v.adres.trim(), parentId: v.bagli || null, active: l.aktif, version: f.ver }, () => 'Lokasyon sunucuya kaydedildi', { ver: f.ver, bul: (y) => y.yerler.find((x) => x.id === f.kid) });
+    } else if (f.tab === 'birim') {
       const code = add ? v.k.trim().toUpperCase() : f.id;
       if (!code) err = 'Birim kodu boş olamaz.';
       else if (add && !/^[A-Z0-9-]{1,40}$/.test(code)) err = 'Kod yalnız harf, rakam ve tire içerebilir.';
@@ -552,7 +608,7 @@ class Component extends DCLogic {
       if (add || v.tur !== i.tur) b.typeId = t ? t.id : null;
       if (add || v.mt !== i.mt) b.managerTitle = v.mt || null;
       if (add || v.fb !== i.fb) b.functionalUnitId = this.birimId(v.fb);
-      if (add || v.lok !== i.lok) b.cityCode = v.lok || null;
+      if (add || v.lok !== i.lok) b.locationId = v.lok || null; /* birimin şehri lokasyondan gelir */
       this.gonder('PUT', '/admin/units/' + f.kid, b, () => 'Birim sunucuya kaydedildi', { ver: f.ver, bul: (y) => y.units.find((x) => x.id === f.kid), sonra: add ? { sel: Object.assign({}, s.sel, { birim: code }) } : {} });
     } else if (f.tab === 'tur') {
       const code = add ? v.k.trim().toUpperCase() : f.id, myon = v.myon.trim();
@@ -579,7 +635,8 @@ class Component extends DCLogic {
   }
   setActive(tab, id, on) {
     const s = this.state, son = on ? ' aktife alındı' : ' pasife alındı';
-    if (tab === 'birim') { const u = s.units.find((x) => x.k === id); this.gonder('PUT', '/admin/units/' + u.id, this.birimGovde(u, { active: on }), () => u.ad + son, { ver: u.v, bul: (y) => y.units.find((x) => x.id === u.id) }); }
+    if (tab === 'lok') { const l = s.yerler.find((x) => x.id === id); this.gonder('PUT', '/admin/locations/' + l.id, { name: l.ad, kind: l.tur, cityCode: l.sehir || null, address: l.adres, parentId: l.bagli || null, active: on, version: l.v }, () => l.ad + son, { ver: l.v, bul: (y) => y.yerler.find((x) => x.id === l.id) }); }
+    else if (tab === 'birim') { const u = s.units.find((x) => x.k === id); this.gonder('PUT', '/admin/units/' + u.id, this.birimGovde(u, { active: on }), () => u.ad + son, { ver: u.v, bul: (y) => y.units.find((x) => x.id === u.id) }); }
     else if (tab === 'tur') { const t = s.types.find((x) => x.k === id); this.gonder('PUT', '/admin/unit-types/' + t.id, { code: t.k, name: t.ad, defaultManagerTitle: t.myon, sortOrder: t.ord, active: on, version: t.v }, () => t.ad + son, { ver: t.v, bul: (y) => y.types.find((x) => x.id === t.id) }); }
     else if (tab === 'unvan') { const t = s.titles.find((x) => x.id === id); this.gonder('PUT', '/admin/titles/' + t.id, { version: t.v, active: on }, () => t.ad + son, { ver: t.v, bul: (y) => y.titles.find((x) => x.id === t.id) }); }
   }
@@ -587,6 +644,27 @@ class Component extends DCLogic {
     const s = this.state, act = s.units.filter((u) => u.ust === k && u.aktif).length, pc = s.kisi.filter((p) => p.u === k).length;
     if (act || pc) return this.setState({ dlg: { kind: 'blockoff', tab: 'birim', id: k, msg: [act ? act + ' aktif alt birim' : '', pc ? pc + ' personel' : ''].filter(Boolean).join(' ve ') + ' bu birime bağlı. Önce bunları başka birime taşıyın.' } });
     this.setState({ dlg: { kind: 'off', tab: 'birim', id: k } });
+  }
+  delUnit(k) {
+    const s = this.state, bagli = s.kisi.some((p) => p.u === k) || s.units.some((u) => u.ust === k);
+    this.setState({ dlg: { kind: bagli ? 'block' : 'del', tab: 'birim', id: k } });
+  }
+  /* Ekranda görünmeyen bağları (kadro, geçmiş, başka ekranların kaydı) sunucu denetler ve nedenini yazar. */
+  doDelUnit(k) {
+    const s = this.state, u = s.units.find((x) => x.k === k);
+    this.gonder('DELETE', '/admin/units/' + u.id, { version: u.v }, () => u.ad + ' silindi', { ver: u.v, bul: (y) => y.units.find((x) => x.id === u.id), sonra: { sel: Object.assign({}, s.sel, { birim: s.sel.birim === k ? '' : s.sel.birim }), kunit: s.kunit === k ? '' : s.kunit } });
+  }
+  moveUnit(u, yon) {
+    this.gonder('POST', '/admin/units/' + u.id + '/move', { direction: yon, version: u.v }, () => u.ad + ' · sıra ' + (yon === 'up' ? 'yukarı' : 'aşağı') + ' alındı', { ver: u.v, bul: (y) => y.units.find((x) => x.id === u.id) });
+  }
+  setKadro(r, n) {
+    this.gonder('PUT', '/admin/units/' + r.uid + '/titles/' + r.t, { norm: n, version: r.v }, () => r.ad + ' kadrosu ' + (r.n === null ? '—' : r.n) + ' → ' + n, { ver: r.v, bul: (y) => y.kadro.find((x) => x.uid === r.uid && x.t === r.t) });
+  }
+  addKadro(tid) {
+    const s = this.state, t = s.titles.find((x) => x.id === tid), u = s.units.find((x) => x.k === s.kunit) || s.units.find((x) => !x.ust);
+    if (!t || !u) return;
+    if (!u.aktif) return this.toast('Kapalı birime kadro eklenemez; önce birimi aktife alın.');
+    this.gonder('PUT', '/admin/units/' + u.id + '/titles/' + tid, { norm: 1, version: null }, () => t.ad + ' kadrosu eklendi', { ver: null, sonra: { addT: '' } });
   }
   doDelType(k) {
     const t = this.state.types.find((x) => x.k === k);

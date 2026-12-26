@@ -245,7 +245,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <button class="sg l {{lv.a}}" type="button" onClick="{{pickA}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Makam</button><button class="sg m {{lv.b}}" type="button" onClick="{{pickB}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Direktörlük</button><button class="sg m {{lv.c}}" type="button" onClick="{{pickC}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Müdürlük</button><button class="sg r m {{lv.d}}" type="button" onClick="{{pickD}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>Tümü</button></div></div>
 <label class="fl">Birim<select class="f" value="{{birim}}" onChange="{{setBirim}}" style="min-width: 200px"><sc-for list="{{birimOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
 <label class="fl">Lokasyon<select class="f" value="{{lok}}" onChange="{{setLok}}"><sc-for list="{{lokOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
-<label class="fl" title="Geçmiş tarihli yapı henüz sunucuya kaydedilmiyor">Yapı tarihi<select class="f" disabled="{{true}}"><option>Güncel yapı</option></select><small>Geçmiş yapı henüz sunucuya kaydedilmiyor</small></label></sc-if>
+<label class="fl" title="{{dateT}}">Yapı tarihi<select class="f" value="{{date}}" onChange="{{setDate}}"><sc-for list="{{dateOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label></sc-if>
 <div style="flex: 1 1 0"></div>
 <div class="fl"><span>Yakınlaştır</span><div style="display: flex; align-items: center; gap: 4px"><button class="b bs bsm" type="button" onClick="{{zoomOut}}" aria-label="Uzaklaştır"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M5 12h14"/></svg></button><span style="min-width: 46px; text-align: center; font-size: 13px; font-weight: 600">{{zoomPct}}</span><button class="b bs bsm" type="button" onClick="{{zoomIn}}" aria-label="Yakınlaştır"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 5v14M5 12h14"/></svg></button><button class="b bs bsm" type="button" onClick="{{fit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Sığdır</button></div></div>
 </div>
@@ -256,7 +256,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="flex: 1 1 0"></div>
 <button class="b bp" type="button" onClick="{{pdf}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>PDF indir</button><a class="b bs" href="OrganizasyonSemasiTam.dc.html" target="_blank" rel="noopener" title="Organizasyon şemasını yeni web sayfasında açar" style="text-decoration:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Yeni sayfada aç</a></div>
 </section>
-<sc-if value="{{kk.v}}" hint-placeholder-val="{{ false }}"><div class="note" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;font-size:12.5px;color:#39424e;"><span>{{kk.t}}</span><button class="b bs bsm" type="button" onClick="{{kk.a}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>{{kk.l}}</button></div></sc-if><sc-if value="{{exOpen}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 14px 16px" aria-label="İstisnalar">
+<sc-if value="{{isOld}}" hint-placeholder-val="{{ false }}"><div class="nt"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg><span>{{oldNote}}</span></div></sc-if>
+<sc-if value="{{exOpen}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 14px 16px" aria-label="İstisnalar">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 10px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Şemada görünmeyen pozisyonlar</h2><span style="font-size: 12.5px; color: #39424e">Gizlenen pozisyonlar tüm şemalarda görünmez; kayıt personel listesinden silinmez.</span><div style="flex: 1 1 0"></div>
 <button class="b bx bsm" type="button" onClick="{{exClear}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>İstisnaları kaldır</button><button class="b bs bsm" type="button" onClick="{{toggleEx}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M18 6L6 18M6 6l12 12"/></svg>Kapat</button></div>
 <sc-if value="{{exEmpty}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #39424e; padding: 6px 0">İstisna yok; tüm pozisyonlar şemada görünür.</div></sc-if>
@@ -368,6 +369,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":2300}}'>
 const G = window.BKY_GERCEK; /* ortak gerçek veri katmanı: insan_kaynaklari/gercek.js */
+const YT = G.yapiTarihi(); /* seçilen geçmiş gün gercek.js'te sayfa açılırken yüklenir */
 const D = G.sema(), P = D.P, kis = (l) => G.kisiSay(P, l);
 /* İndirme: gerçek CSV, Excel (xlsx), PDF ve PNG dosyası; dış kitaplık kullanmaz. */
 const inAd = (s) => String(s).toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ş/g, 's').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -494,6 +496,12 @@ class Component extends DCLogic {
     return { cu, cp };
   }
   setAll(closed) { const k = this.allKeys(), cu = {}, cp = {}; k.cu.forEach((x) => { cu[x] = closed; }); k.cp.forEach((x) => { cp[x] = closed; }); return { cu, cp }; }
+  /* Gizlenenler iki şemanın ortak listesidir; ekran ancak sunucu yanıtından sonra değişir. */
+  exYaz(ids, msg) {
+    if (this._exYaz) return;
+    this._exYaz = true; const bitti = (m) => { this._exYaz = false; this.setState({ ex: G.gizliler(P), exSel: '' }); this.toast(m); };
+    G.gizliYaz(P, ids).then((j) => bitti(msg + (j._eski ? ' · Liste yenilenemedi, sayfayı yenileyin.' : '')), (e) => bitti(e.message));
+  }
   toast(msg) { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3200); }
   renderVals() {
     const s = this.state;
@@ -611,7 +619,7 @@ class Component extends DCLogic {
     // secenekler
     const birimOpts = D.BIRIM.map((o) => ({ v: o[0], l: o[1] }));
     const lokOpts = [{ v: 'Tümü', l: 'Tümü' }].concat(D.LOCS.map((l) => ({ v: l, l })));
-    const exList = s.ex.map((id) => { const a = av(P[id], 28); return { avc: a.avc, avs: a.avs, ini: a.ini, name: P[id].name, title: P[id].title, tag: P[id].birim, remove: () => { this.setState({ ex: this.state.ex.filter((x) => x !== id) }); this.toast(P[id].name + ' şemada yeniden gösteriliyor'); } }; });
+    const exList = s.ex.map((id) => { const a = av(P[id], 28); return { avc: a.avc, avs: a.avs, ini: a.ini, name: P[id].name, title: P[id].title, tag: P[id].birim, remove: () => this.exYaz(this.state.ex.filter((x) => x !== id), P[id].name + ' şemada yeniden gösteriliyor') }; });
     const exOpts = [{ v: '', l: 'Pozisyon seçin' }].concat(P.filter((p) => p.kad && !p.head && p.tag !== 'Temsilcilik' && !exSet.has(p.id)).map((p) => ({ v: String(p.id), l: p.name + ' — ' + p.title + ' (' + p.birim + ')' })));
     const isK = s.kind === 'kurum', keys = this.allKeys(), cur = s.tab === 'unit' ? keys.cu.map((k) => s.cu[k]) : keys.cp.map((k) => s.cp[k]);
     const allOpen = cur.every((c) => !c);
@@ -640,7 +648,6 @@ class Component extends DCLogic {
       filtOn: act, clearFilters: () => this.setState({ birim: '', lok: 'Tümü', q: '' }),
       toggleAll: () => { const o = this.setAll(allOpen); this.setState(s.tab === 'unit' ? { cu: o.cu, cd: {} } : { cp: o.cp, cd: {} }); },
       allLabel: allOpen ? 'Tümünü kapat' : 'Tümünü aç',
-      kk: { v: s.ex.length > 0, t: 'Şemada gizlenenler henüz sunucuya kaydedilmiyor; sayfa yenilenince yeniden görünür.', l: 'Tümünü göster', a: () => this.setState({ ex: [] }) },
       leg: D.COLS.map((c) => ({ cls: c.cls, ad: c.title.replace(/ Direktörlüğü$/, '') })), ben: G.ben(), kaynak: G.neZaman(), sbc: D.M.sm === undefined && D.M.sb === undefined ? 'yok' : '',
       stats: D.kisiSay + ' personel · ' + D.bosSay + ' boş kadro' + (D.birimsiz ? ' · ' + D.birimsiz + ' personelin birimi yok' : '') + (exSet.size ? ' · gizli ' + exSet.size : ''),
       zoomv: String(s.zoom), zoomPct: Math.round(s.zoom * 100) + '%', zoomIn: zset(s.zoom + 0.1), zoomOut: zset(s.zoom - 0.1),
@@ -652,10 +659,12 @@ class Component extends DCLogic {
         if (!say.length) return this.toast('Bu süzgeçte gösterilecek kişi yok.');
         if (inVer(inAd(schemeTitle) + '.pdf', inPdf(say), '', say.length + ' sayfa')) this.toast('PDF indirildi · ' + say.length + ' sayfa');
       },
+      date: YT.secili, dateOpts: YT.secenek, setDate: (e) => YT.ac(val(e)), dateT: YT.baslangic ? 'Yapı değişiklikleri ' + YT.baslangic + ' tarihinden beri kaydediliyor; yapının değiştiği günler listelenir.' : '',
+      isOld: !!YT.secili, oldNote: 'Yapı tarihi ' + YT.ad + ': birimler, kadrolar ve kişiler o günün sonundaki kayda göre gösteriliyor. Kişi ve unvan adları bugünkü hâliyledir.',
       exOpen: s.exOpen, exCount: s.ex.length, toggleEx: () => this.setState({ exOpen: !this.state.exOpen }),
       exList, exEmpty: s.ex.length === 0, exOpts, exSel: s.exSel, setExSel: (e) => this.setState({ exSel: val(e) }),
-      exAdd: () => { const id = parseInt(this.state.exSel, 10); if (isNaN(id)) { this.toast('Önce bir pozisyon seçin'); return; } this.setState({ ex: this.state.ex.concat([id]), exSel: '' }); this.toast(P[id].name + ' şemada gösterilmeyecek'); },
-      exClear: () => { this.setState({ ex: [] }); this.toast('İstisnalar kaldırıldı; tüm pozisyonlar şemada görünür'); },
+      exAdd: () => { const id = parseInt(this.state.exSel, 10); if (isNaN(id)) { this.toast('Önce bir pozisyon seçin'); return; } this.exYaz(this.state.ex.concat([id]), P[id].name + ' şemada gösterilmeyecek'); },
+      exClear: () => this.exYaz([], 'İstisnalar kaldırıldı; tüm pozisyonlar şemada görünür'),
       toast: s.toast
     };
   }

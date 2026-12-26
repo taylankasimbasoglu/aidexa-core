@@ -21,9 +21,11 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
+from aidexa_people.leave_admin import LeaveAdmin, carry_due, entitlement, type_code, type_values
 from aidexa_people import benim, bildirim, hr_records, onboarding, tasks
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
+from aidexa_people.organizasyon import Organizasyon
 from aidexa_people.titles import Titles, title_key
 
 KOK = '/panel/people-v1'
@@ -37,6 +39,16 @@ IZIN_TURLERI = [('annual', 'Yıllık izin', True, True, None, 0, None, '4857 say
                 ('marriage', 'Evlilik izni', True, False, 3, 0, None, '4857 sayılı Kanun ek md. 2', 'Üç gün.'),
                 ('unpaid', 'Ücretsiz izin', False, False, None, 0, None, None, 'Kurum onayıyla.'),
                 ('sick', 'Rapor izni', True, False, None, 30, None, None, 'Rapor tarihleri girilir.')]
+IZIN_BOS = dict(paid=True, uses_balance=False, fixed_days=None, backdate_days=0, yearly_days=None, legal_ref=None, hint='', max_days=None, max_run=0, notice_days=0, document_name='', approval='manager_hr',
+                duration_kind='request', sgk=False, locked=False, active=True, version=1)
+
+
+def izin_turleri():
+    k = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
+    sure = {'annual': 'tenure', 'marriage': 'fixed', 'sick': 'report'}
+    return [dict(IZIN_BOS, **dict(zip(k, t)), duration_kind=sure.get(t[0], 'request'), locked=t[0] in sure) for t in IZIN_TURLERI]
+
+
 SEHIRLER = ['Ankara', 'Antalya', 'Erzurum', 'Gaziantep', 'İstanbul', 'İzmir', 'Kastamonu', 'Kocaeli']
 
 
@@ -78,6 +90,7 @@ class Api:
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.fotolar = {}  # subject -> fotoğraf sürümü
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
+        self.izin_turleri, self.izin_ayar = izin_turleri(), {}
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
@@ -115,6 +128,15 @@ class Api:
                 b = self.b(k)
                 if b and u not in b['titles']:
                     b['titles'].append(self.unvan(u)['name'])
+        # migrations/063: lokasyonlar birim ağacındaki Genel Müdürlük, şube ve temsilciliklerden gelir; norm: (birim kodu, unvan) -> [sayı, sürüm]
+        self.norm, self.org_log, self.gizli, self.gecmis = {}, [], {'items': [], 'version': 1}, {}
+        self.lokasyonlar = [dict(id=kimlik('lok', b['code']), name='Genel Merkez' if b['code'] == '0034' else b['name'], kind={'GENEL_MUDURLUK': 'merkez', 'SUBE': 'sube'}.get(b['tur'], 'temsilcilik'), city_code=b['city'],
+                                 address='', parent_id=kimlik('lok', '0034') if b['tur'] == 'TEMSILCILIK' else None, active=True, version=1) for b in self.birimler if b['tur'] in ('GENEL_MUDURLUK', 'SUBE', 'TEMSILCILIK')]
+        for b in self.birimler:
+            u = b
+            while u and u['tur'] not in ('GENEL_MUDURLUK', 'SUBE', 'TEMSILCILIK'):
+                u = self.b(u['parent']) if u['parent'] else None
+            b['yer'] = kimlik('lok', u['code']) if u else None
         self.kisiler = []
         for i, (ad, soyad, birim, unvan) in enumerate(kisiler):
             s = 'kisi-%d' % i
@@ -179,8 +201,9 @@ class Api:
         a = bas if isinstance(bas, date) else today() + timedelta(days=bas)
         i, p = len(self.talepler), next(x for x in self.kisiler if x['subject'] == kisi)
         r = dict(id=kimlik('talep', str(i)), subject=kisi, starts=a, ends=a + timedelta(days=gun - 1), requested=gun, charged=charged, status=st, kind=kind,
-                 kind_name=next(t[1] for t in IZIN_TURLERI if t[0] == kind), return_date=a + timedelta(days=gun), deputy=None, manager=self.amir(p) if amir != 'none' else None,
+                 kind_name=next(t['name'] for t in self.izin_turleri if t['code'] == kind), return_date=a + timedelta(days=gun), deputy=None, manager=self.amir(p) if amir != 'none' else None,
                  manager_status=amir, manager_at=None if amir in ('none', 'pending') else '2026-12-01T09:00:00+03:00', manager_note=None, version=1,
+                 approval='manager_hr', entered_by=None, document_ref='', deputy_by=None, deputy_at=None,
                  created_at='2026-12-01T08:%02d:00+03:00' % i, updated_at='2026-12-01T10:%02d:00+03:00' % i)
         r.update(ek)
         self.talepler.append(r)
@@ -329,7 +352,8 @@ class Api:
         if yol == '/admin/leave-requests':
             ad = {p['subject']: p for p in self.kisiler}
             return {'items': [dict(r, first_name=ad[r['subject']]['first_name'], last_name=ad[r['subject']]['last_name'], manager_first=r['manager'] and ad[r['manager']]['first_name'],
-                                   manager_last=r['manager'] and ad[r['manager']]['last_name']) for r in sorted(self.talepler, key=lambda r: r['status'] != 'pending')]}
+                                   manager_last=r['manager'] and ad[r['manager']]['last_name'], entered_first=r['entered_by'] and ad[r['entered_by']]['first_name'],
+                                   entered_last=r['entered_by'] and ad[r['entered_by']]['last_name']) for r in sorted(self.talepler, key=lambda r: r['status'] != 'pending')]}
         if yol == '/admin/leave-overview':
             now, people = today(), []
             for p in self.kisiler:
@@ -337,8 +361,10 @@ class Api:
                     b, t = self.bakiye.get(p['subject'], {}), [r for r in self.talepler if r['subject'] == p['subject'] and r['kind'] == 'annual']
                     people.append(dict(subject=p['subject'], version=p['version'], **{k: b.get(k) for k in ('carry', 'earned', 'used', 'pending', 'as_of', 'reference')},
                                        reserved=sum(r['charged'] for r in t if r['status'] == 'approved'), requested=sum(r['requested'] for r in t if r['status'] == 'pending')))
-            k = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
-            return {'today': now, 'types': [dict(zip(k, t)) for t in IZIN_TURLERI], 'notice': '', 'people': people, 'total': len(self.talepler) if self.talep_toplam is None else self.talep_toplam,
+                    people[-1].update(entitled=entitlement(date.fromisoformat(str(p['start_date'])[:10]) if p.get('start_date') else None, None, (self.izin_ayar.get('tenure') or {'data': {'b1': 0, 'b2': 0, 'b3': 0}})['data'], now),
+                                      carry_due=carry_due((self.izin_ayar.get('carry') or {'data': None})['data'], dict(b, as_of=b.get('as_of')), None, now))
+            return {'today': now, 'types': [t for t in self.izin_turleri if t['active']], 'settings': self.izin_ayar,
+                    'allTypes': [dict(t, used=sum(r['kind'] == t['code'] for r in self.talepler)) for t in self.izin_turleri], 'notice': '', 'people': people, 'total': len(self.talepler) if self.talep_toplam is None else self.talep_toplam,
                     'holidays': [{x: h[x] for x in ('title', 'starts', 'ends', 'half_day')} for y in (now.year - 1, now.year, now.year + 1) for h in fixed(y)]}
         tur = {t['code']: t for t in self.turler}
         if yol == '/admin/context':
@@ -359,9 +385,19 @@ class Api:
                 out.append(unit_row(dict(id=u['id'], code=u['code'], name=u['name'], parent_id=p['id'] if p else None, active=u['active'], version=u['version'],
                                          unit_type_id=t['id'] if t else None, type_name=t and t['name'], type_active=t and t['active'], type_default_title=t and t['default_manager_title'],
                                          manager_title_raw=u['mt'], manager_subject=u['yon'], manager_first=y and y['first_name'], manager_last=y and y['last_name'],
-                                         functional_unit_id=u['fb'], functional_code=f and f['code'], functional_name=f and f['name'], city_code=u['city'], hazard_class=u['hazard'],
-                                         sort_order=u['ord'], titles=[{'id': self.unvan(x)['id'], 'name': x} for x in u['titles']])))
+                                         functional_unit_id=u['fb'], functional_code=f and f['code'], functional_name=f and f['name'], city_code=u['city'], location_id=u.get('yer'), hazard_class=u['hazard'],
+                                         sort_order=u['ord'], titles=[dict(id=self.unvan(x)['id'], name=x, **dict(zip(('norm', 'version'), self.norm.get((u['code'], x), (None, 1))))) for x in u['titles']])))
             return {'items': out}
+        if yol == '/admin/locations':
+            return {'items': [dict(x, city=next((a for a in SEHIRLER if a.lower().replace('i̇', 'i') == x['city_code']), None)) for x in self.lokasyonlar]}
+        if yol == '/admin/org/changes':
+            return {'items': self.org_log[::-1]}
+        if yol == '/admin/org/hidden':
+            return self.gizli
+        if yol == '/admin/org/history':
+            return {'since': min(self.gecmis) if self.gecmis else today().isoformat(), 'days': sorted(self.gecmis, reverse=True)}
+        if yol.startswith('/admin/org/history/'):
+            return self.gecmis.get(yol.split('/')[-1]) or (404, {'error': 'Bu tarih için yapı kaydı yok'})
         if yol == '/admin/directory-users':
             return {'items': []}
         if yol == '/admin/hr/people':
@@ -382,6 +418,62 @@ class Api:
                 return b['yon']
             b = self.b(b['parent']) if b['parent'] else None
         return None
+
+    def izin_yonet(self, yontem, bol, d):
+        """İzin tanımları, İK adına giriş ve vekil; gövde leave_admin.py'nin gerçek doğrulayıcısından geçer."""
+        m, k, eski = LeaveAdmin(DogrulayanStore()), bol[3] if len(bol) > 3 else None, (409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın.'})
+        if bol[2] == 'leave-settings':
+            dogrula(m.put_setting, 'yonetici', k, d)
+            o = self.izin_ayar.get(k)
+            if (o['version'] if o else None) != d['version']:
+                return eski
+            if d['data'] is None:
+                del self.izin_ayar[k]
+            else:
+                self.izin_ayar[k] = {'data': d['data'], 'version': (o['version'] if o else 0) + 1}
+            return 200, {'key': k}
+        if bol[2] == 'leave-type-order':
+            dogrula(m.order, 'yonetici', d)
+            if d['previous'] != [t['code'] for t in self.izin_turleri]:
+                return eski
+            self.izin_turleri.sort(key=lambda t: d['codes'].index(t['code']))
+            return 200, {'codes': d['codes']}
+        if bol[2] == 'leave-types':
+            o = next((t for t in self.izin_turleri if t['code'] == k), None)
+            if yontem == 'PUT':
+                if d['version'] is None:
+                    v = type_values(d)
+                    self.izin_turleri.append(dict(IZIN_BOS, **v, code=type_code(k)))
+                    return 200, {'code': type_code(k), 'version': 1}
+                if o['version'] != d['version']:
+                    return eski
+                o.update(type_values(d, o), version=o['version'] + 1)
+                return 200, {'code': k, 'version': o['version']}
+            dogrula(m.set_active if yontem == 'PATCH' else m.delete_type, 'yonetici', k, d)
+            if o['version'] != d['version']:
+                return eski
+            assert not o['locked']
+            if yontem == 'PATCH':
+                o.update(active=d['active'], version=o['version'] + 1)
+            else:
+                assert not any(r['kind'] == k for r in self.talepler)
+                self.izin_turleri.remove(o)
+            return 200, {'code': k}
+        sub, ident, p = bol[3], bol[4], next(x for x in self.kisiler if x['subject'] == bol[3])
+        if yontem == 'PUT':
+            dogrula(m.enter, 'yonetici', sub, ident, d)
+            if p['version'] != d['version']:
+                return eski
+            r = self.talep(sub, d['kind'], date.fromisoformat(d['start']), (date.fromisoformat(d['end']) - date.fromisoformat(d['start'])).days + 1, entered_by='kisi-0', document_ref=d['document'], id=ident,
+                           return_date=date.fromisoformat(d['returnDate']))
+            r['requested'] = float(d['days'])
+            return 200, {'id': ident, 'status': 'pending', 'version': 1}
+        dogrula(m.deputy, 'yonetici', sub, ident, d)
+        o = next(r for r in self.talepler if r['id'] == ident)
+        if o['version'] != d['version']:
+            return eski
+        o.update(deputy=d['deputy'], deputy_by='kisi-0', version=o['version'] + 1)
+        return 200, {'id': ident, 'version': o['version']}
 
     def yaz(self, yontem, yol, d):
         st, bol = DogrulayanStore(), yol.split('/')
@@ -422,6 +514,8 @@ class Api:
             return self.tanim_yaz(yontem, bol[4], bol[5], d)
         if bol[2:4] == ['hr', 'delegations']:
             return self.vekalet_yaz(yontem, bol[4], d)
+        if bol[2] in ('leave-types', 'leave-type-order', 'leave-settings') or bol[2] == 'leave-requests' and (yontem == 'PUT' or bol[-1] == 'deputy'):
+            return self.izin_yonet(yontem, bol, d)
         if bol[2] == 'leave-requests':
             dogrula(LeaveWorkflow(st).decide, 'yonetici', ident, bol[4], d)
             o = next(r for r in self.talepler if r['id'] == bol[4] and r['subject'] == ident)
@@ -458,6 +552,8 @@ class Api:
             self.bakiye[ident] = dict({k: float(d[k]) for k in ('carry', 'earned', 'used', 'pending')}, as_of=d['asOf'], reference=d['reference'])
             o['version'] += 1
             return 200, {'version': o['version']}
+        if bol[2] == 'locations' or bol[2] == 'org' or bol[2] == 'units' and (len(bol) > 4 or yontem == 'DELETE'):
+            return self.org_yaz(yontem, bol, d)
         if bol[2] == 'units':
             dogrula(st.put_unit, 'yonetici', ident, d)
             o = self.bid(ident)
@@ -470,9 +566,12 @@ class Api:
             o.update(code=d['code'], name=d['name'], parent=p['code'] if p else None, active=d['active'], version=o['version'] + 1)
             if 'typeId' in d:
                 o['tur'] = next((t['code'] for t in self.turler if t['id'] == d['typeId']), None)
-            for a, k in (('managerTitle', 'mt'), ('functionalUnitId', 'fb'), ('cityCode', 'city'), ('hazardClass', 'hazard')):
+            for a, k in (('managerTitle', 'mt'), ('functionalUnitId', 'fb'), ('cityCode', 'city'), ('hazardClass', 'hazard'), ('locationId', 'yer')):
                 if a in d:
                     o[k] = d[a]
+            if d.get('locationId'):
+                o['city'] = next(x['city_code'] for x in self.lokasyonlar if x['id'] == d['locationId'])
+            self.org_kayit('birim', ident, o['name'], 'Birim eklendi' if o['version'] == 1 else 'Güncellendi: ad')
             return 200, {'id': ident, 'version': o['version']}
         if bol[2] == 'unit-types':
             o = next((t for t in self.turler if t['id'] == ident), None)
@@ -618,6 +717,64 @@ class Api:
             return 409, {'error': 'Kayıt değişti. Güncel bilgiyi yeniden alın'}
         o.update(status='cancelled', cancel_reason=d['reason'], version=o['version'] + 1, updated_at='2026-12-07T10:00:00+03:00')
         return 200, {'id': ident, 'status': 'cancelled'}
+
+    def org_kayit(self, tab, ident, ad, op):
+        self.org_log.append(dict(id=len(self.org_log) + 1, tab=tab, target=ident, name=ad, op=op, at='2026-12-20T09:%02d:00+03:00' % (len(self.org_log) % 60), subject='kisi-0', by='Aiko Tanaka'))
+
+    def org_yaz(self, yontem, bol, d):
+        """organizasyon.py'nin yazmaları: gövde gerçek doğrulayıcıdan geçer, sonuç bellekte tutulur."""
+        o, ident = Organizasyon(DogrulayanStore()), bol[3]
+        if bol[2] == 'org':
+            dogrula(o.gizli_yaz, 'yonetici', d)
+            if d['version'] != self.gizli['version']:
+                return 409, {'error': 'Gizlenenler listesi değişti. Güncel liste yüklendi; işlemi yeniden yapın.'}
+            self.gizli = {'items': d['items'], 'version': d['version'] + 1}
+            return 200, self.gizli
+        if bol[2] == 'locations':
+            dogrula(o.lokasyon_yaz, 'yonetici', ident, d)
+            x = next((x for x in self.lokasyonlar if x['id'] == ident), None)
+            if (x['version'] if x else None) != d['version']:
+                return 409, {'error': 'Lokasyon değişti. Güncel bilgiyi yeniden alın.'}
+            yeni = dict(name=d['name'], kind=d['kind'], city_code=d['cityCode'], address=d['address'], parent_id=d['parentId'], active=d['active'])
+            if x:
+                x.update(yeni, version=x['version'] + 1)
+            else:
+                x = dict(yeni, id=ident, version=1)
+                self.lokasyonlar.append(x)
+            self.org_kayit('lok', ident, d['name'], 'Lokasyon eklendi' if x['version'] == 1 else 'Güncellendi: adres')
+            return 200, {'id': ident, 'version': x['version']}
+        b = self.bid(ident)
+        if len(bol) > 4 and bol[4] == 'titles':
+            dogrula(o.kadro_yaz, 'yonetici', ident, bol[5], d)
+            ad = next(t['name'] for t in self.unvanlar if t['id'] == bol[5])
+            eski = self.norm.get((b['code'], ad), [None, 1]) if ad in b['titles'] else [None, None]
+            if eski[1] != d['version']:
+                return 409, {'error': 'Kadro değişti. Güncel bilgiyi yeniden alın.'}
+            if ad not in b['titles']:
+                b['titles'].append(ad)
+            self.norm[b['code'], ad] = [d['norm'], (eski[1] or 0) + 1]
+            if d['norm'] == 0:
+                b['titles'].remove(ad)
+                del self.norm[b['code'], ad]
+            self.org_kayit('kadro', ident, b['name'], 'Kadro: %s %s → %s' % (ad, '—' if eski[0] is None else eski[0], d['norm']))
+            return 200, {'norm': d['norm'] or None, 'version': (eski[1] or 0) + 1}
+        dogrula(o.birim_sil if yontem == 'DELETE' else o.birim_tasi, 'yonetici', ident, d)
+        if b['version'] != d['version']:
+            return 409, {'error': 'Birim değişti'}
+        if yontem == 'DELETE':
+            if b['titles']:
+                return 409, {'error': 'Birim silinemez: %d unvan kadrosu tanımlı. Birimi pasife alabilirsiniz.' % len(b['titles'])}
+            self.birimler.remove(b)
+            self.org_kayit('birim', ident, b['name'], 'Birim silindi')
+            return 200, {'deleted': True}
+        k = sorted((x for x in self.birimler if x['parent'] == b['parent']), key=lambda x: x['ord'])
+        i = k.index(b)
+        e = k[i + (-1 if d['direction'] == 'up' else 1)]
+        b['ord'], e['ord'] = e['ord'], b['ord']
+        for x in (b, e):
+            x['version'] += 1
+        self.org_kayit('birim', ident, b['name'], 'Sıra değiştirildi (%s)' % ('yukarı' if d['direction'] == 'up' else 'aşağı'))
+        return 200, {'ok': True}
 
     def portal(self, yontem, islem, d):
         """Portal Yönetimi API'si (Sistem Ayarları): (durum, yanıt); kayıtsız başlangıç durumu."""

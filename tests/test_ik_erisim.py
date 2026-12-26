@@ -163,6 +163,11 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+GET /admin/yetki
+GET /admin/yetki/kisi/<sub>
+PUT /admin/yetki/rol/<code>
+PUT /admin/yetki/unvanlar
+PUT /admin/yetki/oneri
 GET /admin/hr/audit
 PUT /admin/hr/definitions/seen
 DELETE /admin/page-items/<kind>/<ident>

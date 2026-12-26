@@ -1384,6 +1384,10 @@
    "symbol": "aidx-ui-shield",
    "usages": [
     {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
+    },
+    {
      "source": "portal/catalog.json#kvkk",
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }

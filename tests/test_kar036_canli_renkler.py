@@ -66,6 +66,26 @@ class Okunurluk(unittest.TestCase):
                 if rc.ACIK.search(blok): self.assertIsNone(rc.ANA_YAZI.search(blok), (p.name, blok[:160]))
 
 
+class MenuDugmesi(unittest.TestCase):
+    def test_katalog_ornegi_ekrandakiyle_ayni(self):
+        k = ROOT / 'portal/insan_kaynaklari'
+        js, css = (k / 'menu.js').read_text(encoding='utf-8'), (k / 'menu.css').read_text(encoding='utf-8')
+        ds = {t: (ROOT / 'aidexa_people/static' / ('design-catalog.' + t)).read_text(encoding='utf-8') for t in ('html', 'css', 'js')}
+        kalp = re.search(r'class="dis"[^>]* d="([^"]+)"', js)[1]
+        self.assertIn(f' d="{kalp}"', ds['html'])
+        for ok in re.findall(r"'(m1[^']+)'", js): self.assertIn(ok, ds['js'])
+        for ad in ('zemin', 'uzerinde', 'boyut', 'menu-dar'):
+            for t in (css, ds['css']): self.assertIn(KARAR['KAR-038']['tokens'][ad], t, ad)
+
+    def test_menu_renkleri_referansla_ayni(self):
+        css = (ROOT / 'portal/insan_kaynaklari/menu.css').read_text(encoding='utf-8')
+        for ad in ('menu-zemini', 'yazi', 'ikinci-yazi', 'secili-zemin', 'ana', 'ana-uzerinde'): self.assertIn(CANLI[ad], css, ad)
+
+    def test_menu_yazisi_okunur(self):
+        for y in ('yazi', 'ikinci-yazi'):
+            for z in ('menu-zemini', 'secili-zemin', 'sayfa-zemini'): self.assertGreaterEqual(ratio(CANLI[y], CANLI[z]), 4.5)
+
+
 class Cevirici(unittest.TestCase):
     def test_eslesme_zincirleme_degil(self):
         for eski, yeni in ESLESME.items():
@@ -73,15 +93,15 @@ class Cevirici(unittest.TestCase):
             self.assertNotIn(yeni, ESLESME)
 
     def test_yazimlar(self):
-        for a, b in (('color:#315f97', 'color:#0f6cbd'), ('color:#315F97', 'color:#0F6CBD'), ('#315f9780', '#0f6cbd80'),
-                     ("url('%23315f97')", "url('%230f6cbd')"), ('rgba(49,95,151,.35)', 'rgba(15,108,189,.35)'), ('rgb(49, 95, 151)', 'rgb(15, 108, 189)')):
+        for a, b in (('color:#315f97', 'color:#1d63ed'), ('color:#315F97', 'color:#1D63ED'), ('#315f9780', '#1d63ed80'),
+                     ("url('%23315f97')", "url('%231d63ed')"), ('rgba(49,95,151,.35)', 'rgba(29,99,237,.35)'), ('rgb(49, 95, 151)', 'rgb(29, 99, 237)')):
             self.assertEqual(rc.cevir(a), (b, 1), a)
 
     def test_baska_metne_dokunmaz(self):
-        for a in ('#315f971', '#243348', 'href="#a12a2abc1"', 'rgb(49,95,150)', '#fff', 'kimlik-315f97'): self.assertEqual(rc.cevir(a), (a, 0), a)
+        for a in ('#315f971', 'href="#a12a2abc1"', 'rgb(49,95,150)', '#fff', 'kimlik-315f97'): self.assertEqual(rc.cevir(a), (a, 0), a)
 
     def test_acik_mavi_zeminde_yazi_koyulasir(self):
-        self.assertEqual(rc.cevir('.a{background:#e7eff9;color:#315f97;border-color:#315f97}')[0], '.a{background:#dcecfb;color:#0f548c;border-color:#0f6cbd}')
+        self.assertEqual(rc.cevir('.a{background:#e7eff9;color:#315f97;border-color:#315f97}')[0], '.a{background:#dbe6fc;color:#1147b8;border-color:#1d63ed}')
 
     def test_prototip_dosyasi_cevrilir(self):
         with tempfile.TemporaryDirectory() as d, redirect_stdout(StringIO()):

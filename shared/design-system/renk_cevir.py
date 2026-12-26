@@ -20,9 +20,11 @@ KAPSAM = ('portal/insan_kaynaklari',)
 HEX = re.compile(r'(#|%23)([0-9a-fA-F]{6})(?=(?:[0-9a-fA-F]{2})?(?![0-9a-zA-Z_]))')
 RGB = re.compile(r'(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(?=\s*[,)])')
 
+# Sayfanın kendi zemini beyazdır (KAR-036); kutu içindeki açık gri alanlar değişmez.
+SAYFA = re.compile(r'(--ds-bg\s*:\s*|min-height\s*:\s*(?:100vh|\{\{k\.minH\}\})[^"{}]*?background\s*:\s*|position\s*:\s*sticky[^"{}]*?background\s*:\s*)#f3f5f7\b', re.I)
 BLOK = re.compile(r'[^{}"\'<>\n]+')
-ACIK = re.compile(r'background(?:-color)?\s*:\s*#(?:dcecfb|cfe4fa|b4d6fa)\b', re.I)
-ANA_YAZI = re.compile(r'((?<![-\w])color\s*:\s*)#0f6cbd\b', re.I)
+ACIK = re.compile(r'background(?:-color)?\s*:\s*#(?:dbe6fc|d3e1fd|bcd1fb)\b', re.I)
+ANA_YAZI = re.compile(r'((?<![-\w])color\s*:\s*)#1d63ed\b', re.I)
 
 
 def cevir(metin):
@@ -44,13 +46,14 @@ def cevir(metin):
         n += 1
         a, b, c = (int(y[i:i + 2], 16) for i in (0, 2, 4))
         return f'{m[1]}{a}{m[3]}{b}{m[5]}{c}'
-    metin = RGB.sub(r, HEX.sub(h, metin))
+    metin, z = SAYFA.subn(r'\g<1>#ffffff', RGB.sub(r, HEX.sub(h, metin)))
+    n += z
 
     def b(m):
         # Ana mavi yazı açık mavi zeminde 4,5 okunurluğun altında kalır; aynı bildirimdeki yazı seçili yazı rengine döner.
         nonlocal n
         if not ACIK.search(m[0]): return m[0]
-        y, k = ANA_YAZI.subn(r'\g<1>#0f548c', m[0])
+        y, k = ANA_YAZI.subn(r'\g<1>#1147b8', m[0])
         n += k
         return y
     return BLOK.sub(b, metin), n

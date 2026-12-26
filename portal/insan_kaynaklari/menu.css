@@ -1,0 +1,29 @@
+/* KAR-036 / KAR-038 (kullanıcı kararı, 26.12.2026): sol menünün görünümü ve kalp biçimli daraltma düğmesi. Ekranların ortak menü stilinin üstüne biner. */
+html .sh-side{background:#f7f8f9;border-right:0;padding:13px 12px;transition:width .18s ease,flex-basis .18s ease}
+html .sh-mi{font-size:14.5px;color:#0b0f14;min-height:40px;gap:14px;border-radius:6px;padding:9px 10px}
+html .sh-mi svg{width:20px;height:20px;color:#39424e;stroke-width:1.8}
+html .sh-mi:hover{background:#e9ebee}
+html .sh-mi.sel{background:#dbe6fc;color:#0b0f14;font-weight:500}
+html .sh-mi.sel svg{color:#1d63ed}
+#menu-dar{all:unset;box-sizing:border-box;position:fixed;z-index:6;top:73px;left:227px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease,opacity .12s,transform .12s}
+#menu-dar .dis{fill:currentColor;stroke:#fff}
+#menu-dar .ok{fill:none;stroke:#fff}
+body:has(.sh-side:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.menu-dar #menu-dar{opacity:1;pointer-events:auto}
+#menu-dar:hover{color:#1552d0;transform:scale(1.08)}
+#menu-dar:focus-visible{outline:3px solid #1d63ed;outline-offset:2px;border-radius:8px}
+@media(hover:none){#menu-dar{opacity:1;pointer-events:auto}}
+body:not(:has(.sh-side)) #menu-dar{display:none}
+@media screen and (min-width:761px){
+html .sh-side~* main,html .sh-side~main{padding-left:32px!important}
+.menu-dar .sh-side{flex-basis:68px;width:68px}
+.menu-dar #menu-dar{left:47px}
+.menu-dar .sh-brand>:not(.sh-mark){display:none}
+.menu-dar .sh-brand{justify-content:center;padding-left:0;padding-right:0}
+.menu-dar .sh-gh{font-size:0;padding:0;height:1px;background:#e0e3e7;margin:8px 4px}
+.menu-dar .sh-mi{position:relative;gap:0;justify-content:center;font-size:0}
+.menu-dar .sh-mi>span:not(:has(*)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.menu-dar .sh-mi>span:has(*),.menu-dar .sh-mi>.sh-badge{position:absolute;top:1px;right:1px;width:auto;height:auto;overflow:visible;clip-path:none;transform:scale(.85)}
+}
+@media(max-width:760px){#menu-dar{display:none}}
+@media print{#menu-dar{display:none}}
+@media(prefers-reduced-motion:reduce){html .sh-side,#menu-dar{transition:none}#menu-dar:hover{transform:none}}

@@ -11,20 +11,20 @@
 <style>
 body{margin:0}
 *{box-sizing:border-box}
-a{color:#0f6cbd}a:hover{color:#0f548c}
+a{color:#1d63ed}a:hover{color:#1147b8}
 .card{background:#fff;border:1px solid #dfe5ec;border-radius:12px;padding:18px 20px}
-.h2{margin:0;font-size:17px;font-weight:600;color:#243348}
-.mut{color:#44546a}
+.h2{margin:0;font-size:17px;font-weight:600;color:#0b0f14}
+.mut{color:#39424e}
 .sm12{font-size:12px}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border-radius:8px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;font-weight:500;line-height:1.2;transition:background .12s,box-shadow .12s,transform .06s}
-.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.bp{background:#0f6cbd;color:#fff;border:1px solid #0f6cbd}
-.bp:hover{background:#115ea3;border-color:#115ea3;box-shadow:0 2px 8px rgba(15,84,140,.35)}
-.bp:active{background:#0f548c;transform:translateY(1px);box-shadow:none}
-.bs{background:#fff;color:#243348;border:1px solid #b8c4d2}
-.bs svg{color:#0f6cbd}
-.bs:hover{background:#ebf3fc;border-color:#479ef5}
-.bs:active{background:#dcecfb;transform:translateY(1px)}
+.b:focus-visible,.nv:focus-visible,.pk:focus-visible,.tab:focus-visible,.inp:focus-visible,.row:focus-visible,.cell:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.bp{background:#1d63ed;color:#fff;border:1px solid #1d63ed}
+.bp:hover{background:#1552d0;border-color:#1552d0;box-shadow:0 2px 8px rgba(17,71,184,.35)}
+.bp:active{background:#1147b8;transform:translateY(1px);box-shadow:none}
+.bs{background:#fff;color:#0b0f14;border:1px solid #b8c4d2}
+.bs svg{color:#1d63ed}
+.bs:hover{background:#edf3ff;border-color:#5b8ff5}
+.bs:active{background:#dbe6fc;transform:translateY(1px)}
 .bd{background:#fff;color:#b10e1c;border:1px solid #d13438}
 .bd:hover{background:#fde0e1;border-color:#b10e1c}
 .bd:active{background:#f1a0a4;transform:translateY(1px)}
@@ -36,106 +36,106 @@ a{color:#0f6cbd}a:hover{color:#0f548c}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
 .nv:hover{background:#2a4263;border-color:#46618a;color:#fff}
 .nv:active{background:#35527a}
-.nv.sel{background:#fff;color:#1b2d45;font-weight:600}
+.nv.sel{background:#fff;color:#0b0f14;font-weight:600}
 .nv.sel:hover{background:#eef3f9}
-.inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.inp:hover{border-color:#0f6cbd}
-.inp:focus{outline:3px solid #0f6cbd;outline-offset:1px;border-color:#0f6cbd}
-.lbl{display:block;font-size:12px;color:#44546a;margin-bottom:4px}
+.inp{box-sizing:border-box;width:100%;min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 12px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#0b0f14;background:#fff}
+.inp:hover{border-color:#1d63ed}
+.inp:focus{outline:3px solid #1d63ed;outline-offset:1px;border-color:#1d63ed}
+.lbl{display:block;font-size:12px;color:#39424e;margin-bottom:4px}
 .ch{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1.2;padding:3px 10px;border-radius:999px;border:1px solid;white-space:nowrap}
 .ch::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .g{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}
 .a{background:#ffedcc;color:#8a4500;border-color:#f7b955}
 .r{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}
-.i{background:#dcecfb;color:#0f548c;border-color:#77b7f7}
-.n{background:#eceff3;color:#34475d;border-color:#cbd4de}
-.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#243348;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.i{background:#dbe6fc;color:#1147b8;border-color:#8fb3f8}
+.n{background:#eceff3;color:#14181d;border-color:#cbd4de}
+.av{flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#0b0f14;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
 .av.sm{width:26px;height:26px;font-size:10.5px}
 .av.lg{width:56px;height:56px;font-size:19px}
-.pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.pk:hover{background:#ebf3fc;border-color:#479ef5}
-.pk:active{background:#dcecfb}
-.pk.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
-.pk .n2{font-size:11.5px;color:#44546a;font-weight:500}
-.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#44546a;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
-.tab:hover{color:#0f548c;background:#ebf3fc}
-.tab:active{background:#dcecfb}
-.tab.on{color:#0f548c;border-bottom-color:#0f6cbd;font-weight:600}
-.note{font-size:12.5px;color:#44546a;line-height:1.5}
+.pk{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #b8c4d2;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif}
+.pk:hover{background:#edf3ff;border-color:#5b8ff5}
+.pk:active{background:#dbe6fc}
+.pk.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.pk .n2{font-size:11.5px;color:#39424e;font-weight:500}
+.tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;padding:9px 12px;border-bottom:3px solid transparent;color:#39424e;font-family:'Segoe UI', Arial, sans-serif;white-space:nowrap}
+.tab:hover{color:#1147b8;background:#edf3ff}
+.tab:active{background:#dbe6fc}
+.tab.on{color:#1147b8;border-bottom-color:#1d63ed;font-weight:600}
+.note{font-size:12.5px;color:#39424e;line-height:1.5}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
-.tbl th{text-align:left;font-size:12px;font-weight:500;color:#44546a;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
+.tbl th{text-align:left;font-size:12px;font-weight:500;color:#39424e;padding:8px 10px;border-bottom:1px solid #cbd4de;white-space:nowrap}
 .tbl td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
 .tbl tr:last-child td{border-bottom:0}
 .bar{height:8px;border-radius:999px;background:#e4eaf1;overflow:hidden}
-.bar>i{display:block;height:100%;background:#0f6cbd;border-radius:999px}
-.ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
+.bar>i{display:block;height:100%;background:#1d63ed;border-radius:999px}
+.ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
 .mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
 .err{color:#b10e1c;font-size:12.5px;margin-top:4px}
 .ok{background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
-.row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;color:#243348}
-.row:hover{background:#ebf3fc;border-color:#b4d6fa}
-.row:active{background:#dcecfb}
-.row.sel{background:#dcecfb;border-color:#0f6cbd}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;color:#0b0f14}
+.row:hover{background:#edf3ff;border-color:#bcd1fb}
+.row:active{background:#dbe6fc}
+.row.sel{background:#dbe6fc;border-color:#1d63ed}
 .fld{min-width:0}
 .fld .v{font-size:14.5px;line-height:1.45;word-break:break-word}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px 24px}
 .xb{all:unset;cursor:pointer;display:inline-flex;align-items:center;border-radius:50%;padding:1px}
-.xb:hover{background:#cfe4fa}.xb:active{background:#b4d6fa}.xb:focus-visible{outline:3px solid #0f6cbd}
+.xb:hover{background:#d3e1fd}.xb:active{background:#bcd1fb}.xb:focus-visible{outline:3px solid #1d63ed}
 .mi{display:flex;align-items:center;gap:10px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:8px;color:#e6edf5;text-decoration:none;font-size:13.5px;font-weight:500}
-.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb4e3;outline-offset:2px}
-.mi.sel{background:#fff;color:#1b2d45}
+.mi:hover{background:#27405f;color:#fff}.mi:active{background:#2f4c72}.mi:focus-visible{outline:3px solid #8fb3f8;outline-offset:2px}
+.mi.sel{background:#fff;color:#0b0f14}
 .gh{font-size:10.5px;letter-spacing:.8px;color:#a9b9cc;margin:10px 12px 3px;font-weight:600}
 .avi,.av.avi{background-image:url(/portal-v127/insan-kaynaklari/gorsel/kisiler.png);background-repeat:no-repeat;display:inline-block;flex:none}
-.ov2{font-family:'Segoe UI', Arial, sans-serif;color:#243348;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
-.fb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif;min-height:36px}
-.fb:hover{background:#ebf3fc;border-color:#479ef5}.fb:active{background:#dcecfb}.fb:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.fb.open{border-color:#0f6cbd;box-shadow:0 0 0 2px #cfe4fa}
-.fb.on{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.fb.on:hover{background:#115ea3}.fb.on:active{background:#0f548c}
+.ov2{font-family:'Segoe UI', Arial, sans-serif;color:#0b0f14;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:40px 16px 24px;z-index:60;overflow:auto}
+.fb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:7px 12px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif;min-height:36px}
+.fb:hover{background:#edf3ff;border-color:#5b8ff5}.fb:active{background:#dbe6fc}.fb:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.fb.open{border-color:#1d63ed;box-shadow:0 0 0 2px #d3e1fd}
+.fb.on{background:#1d63ed;border-color:#1d63ed;color:#fff}.fb.on:hover{background:#1552d0}.fb.on:active{background:#1147b8}
 .fb.on b{color:#fff}
 .dp{position:absolute;left:0;top:calc(100% + 6px);width:290px;background:#fff;border:1px solid #9aa6b6;border-radius:10px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:10px;z-index:40}
-.op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:6px;font-size:13.5px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.op:hover{background:#ebf3fc}.op:active{background:#dcecfb}.op:focus-visible{outline:3px solid #0f6cbd;outline-offset:-2px}
-.op.on{background:#dcecfb;font-weight:600;color:#0f548c}
+.op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border-radius:6px;font-size:13.5px;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif}
+.op:hover{background:#edf3ff}.op:active{background:#dbe6fc}.op:focus-visible{outline:3px solid #1d63ed;outline-offset:-2px}
+.op.on{background:#dbe6fc;font-weight:600;color:#1147b8}
 .op .ck{width:16px;height:16px;border:1px solid #9aa6b6;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;background:#fff;flex:none;color:#fff}
-.op.on .ck{background:#0f6cbd;border-color:#0f6cbd}
-.op .cn{margin-left:auto;font-size:12px;color:#44546a;font-weight:500}
-.ub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;font-size:13px;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.ub:hover{background:#ebf3fc;border-color:#479ef5}.ub:active{background:#dcecfb}.ub:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.ub svg{color:#0f6cbd;flex:none}.ub .t{flex:1;min-width:0;text-align:left;line-height:1.2}.ub .c{font-size:12px;font-weight:600;color:#44546a;min-width:18px;text-align:right}
-.ub.on{background:#dcecfb;border-color:#0f6cbd;border-width:2px;font-weight:600;color:#0f548c;padding:0 9px}.ub.on .c{color:#0f548c}
+.op.on .ck{background:#1d63ed;border-color:#1d63ed}
+.op .cn{margin-left:auto;font-size:12px;color:#39424e;font-weight:500}
+.ub{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:34px;padding:0 10px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;font-size:13px;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif}
+.ub:hover{background:#edf3ff;border-color:#5b8ff5}.ub:active{background:#dbe6fc}.ub:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ub svg{color:#1d63ed;flex:none}.ub .t{flex:1;min-width:0;text-align:left;line-height:1.2}.ub .c{font-size:12px;font-weight:600;color:#39424e;min-width:18px;text-align:right}
+.ub.on{background:#dbe6fc;border-color:#1d63ed;border-width:2px;font-weight:600;color:#1147b8;padding:0 9px}.ub.on .c{color:#1147b8}
 .ub.zero{opacity:.55}
-.sg2{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#243348;font-family:'Segoe UI', Arial, sans-serif}
-.sg2:hover{background:#ebf3fc;border-color:#479ef5}.sg2:active{background:#dcecfb}.sg2:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.sg2.on{background:#dcecfb;border-color:#0f6cbd;color:#0f548c;font-weight:600}
-.gt{font-size:12px;font-weight:600;color:#0f548c;padding:0 2px 6px;border-bottom:2px solid #cfe4fa;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
+.sg2{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border-radius:8px;background:#fff;border:1px solid #b8c4d2;color:#0b0f14;font-family:'Segoe UI', Arial, sans-serif}
+.sg2:hover{background:#edf3ff;border-color:#5b8ff5}.sg2:active{background:#dbe6fc}.sg2:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.sg2.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.gt{font-size:12px;font-weight:600;color:#1147b8;padding:0 2px 6px;border-bottom:2px solid #d3e1fd;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
 
-.kp{flex:1 1 170px;min-width:150px}.kp .v{font-size:24px;font-weight:600;line-height:1.2;margin-top:2px}.kp .l{font-size:12.5px;color:#44546a}
-.sel2{min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#243348;background:#fff}
-.sel2:hover{border-color:#0f6cbd}.sel2:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}
+.kp{flex:1 1 170px;min-width:150px}.kp .v{font-size:24px;font-weight:600;line-height:1.2;margin-top:2px}.kp .l{font-size:12.5px;color:#39424e}
+.sel2{min-height:40px;border:1px solid #9aa6b6;border-radius:8px;padding:0 10px;font-family:'Segoe UI', Arial, sans-serif;font-size:14px;color:#0b0f14;background:#fff}
+.sel2:hover{border-color:#1d63ed}.sel2:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
 .tw{overflow-x:auto}
 .tw .tbl{min-width:640px}
-.ib2{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;color:#0f6cbd}
-.ib2:hover{background:#ebf3fc;border-color:#479ef5}.ib2:active{background:#dcecfb}.ib2:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
+.ib2{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;border:1px solid #b8c4d2;background:#fff;color:#1d63ed}
+.ib2:hover{background:#edf3ff;border-color:#5b8ff5}.ib2:active{background:#dbe6fc}.ib2:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .tg{all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;border:1px solid #b8c4d2;background:#fff;color:#fff;box-sizing:border-box}
-.tg:hover{border-color:#0f6cbd;background:#ebf3fc}.tg:active{background:#dcecfb}.tg:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.tg.on{background:#0f6cbd;border-color:#0f6cbd}.tg.on:hover{background:#115ea3}
+.tg:hover{border-color:#1d63ed;background:#edf3ff}.tg:active{background:#dbe6fc}.tg:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.tg.on{background:#1d63ed;border-color:#1d63ed}.tg.on:hover{background:#1552d0}
 .tg.off svg{opacity:0}
-.mut2{color:#44546a;font-size:12.5px}
+.mut2{color:#39424e;font-size:12.5px}
 
 .mf{width:100%}
 .sm-tab{min-width:0}
 .ai{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #eef1f5}
-.sm2{font-size:12.5px;color:#44546a;line-height:1.45}
-.inp:disabled,.sel2:disabled{background:#eceff3;color:#5b6b7f;cursor:not-allowed}
+.sm2{font-size:12.5px;color:#39424e;line-height:1.45}
+.inp:disabled,.sel2:disabled{background:#eceff3;color:#4b5563;cursor:not-allowed}
 .act{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#f3f5f7;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#243348;--ds-sub:#44546a;--ds-blue:#0f6cbd;--ds-light:#dcecfb;--ds-btn:#0f6cbd;--ds-btn-hover:#115ea3;--ds-btn-active:#0f548c;--ds-edit-text:#34475d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#ebf3fc;--ds-edit-hover-line:#479ef5;--ds-focus:#0f6cbd;--ds-nav-text:#364459;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dcecfb;--ds-nav-active-text:#0f548c;--ds-navlabel:#44546a;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
 .sh-brand{display:flex;align-items:center;gap:9px;padding:5px 6px 16px;border-bottom:1px solid #edf0f4;white-space:nowrap;flex:none}
 .sh-mark{display:grid;place-items:center;width:36px;height:36px;flex:none}.sh-mark img{width:100%;height:100%;object-fit:contain;display:block}
-.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#0f6cbd}
+.sh-brand b{display:block;font-size:16px;font-weight:700;letter-spacing:.2px;color:var(--ds-text)}.sh-brand b span{color:#1d63ed}
 .sh-brand small{display:block;color:var(--ds-sub);font-size:11px;font-weight:400}
 .sh-scroll{overflow:auto;flex:1;min-height:0;padding:2px 0 12px;scrollbar-width:thin}
 .sh-gh{font-size:10px;color:var(--ds-navlabel);letter-spacing:.9px;padding:7px 9px;font-weight:700}
@@ -170,25 +170,25 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dcecfb;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
-/*KYC*/.kyb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;font:500 13px/1.2 'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid #b8c4d2;color:#243348}.kyb svg{color:#0f6cbd;flex:none}.kyb:hover{background:#ebf3fc;border-color:#479ef5}.kyb:active{background:#dcecfb}.kyb:focus-visible,.kysn a:focus-visible{outline:3px solid #0f6cbd;outline-offset:2px}
-.kyb.p{background:#0f6cbd;border-color:#0f6cbd;color:#fff}.kyb.p svg{color:#fff}.kyb.p:hover{background:#115ea3}.kyb.r{color:#b10e1c;border-color:#d13438}.kyb.r svg{color:#b10e1c}.kyb.r:hover{background:#fde0e1}
-.kybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kybar>span{color:#44546a;font-size:12.5px;margin-right:auto}
+/*KYC*/.kyb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 12px;border-radius:8px;font:500 13px/1.2 'Segoe UI',Arial,sans-serif;background:#fff;border:1px solid #b8c4d2;color:#0b0f14}.kyb svg{color:#1d63ed;flex:none}.kyb:hover{background:#edf3ff;border-color:#5b8ff5}.kyb:active{background:#dbe6fc}.kyb:focus-visible,.kysn a:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.kyb.p{background:#1d63ed;border-color:#1d63ed;color:#fff}.kyb.p svg{color:#fff}.kyb.p:hover{background:#1552d0}.kyb.r{color:#b10e1c;border-color:#d13438}.kyb.r svg{color:#b10e1c}.kyb.r:hover{background:#fde0e1}
+.kybar{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kybar>span{color:#39424e;font-size:12.5px;margin-right:auto}
 .kyst{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:8px 12px;margin-bottom:12px;font:13px/1.45 'Segoe UI',Arial,sans-serif}.kyst>span{flex:1 1 220px}
-.kyov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(27,45,69,.55);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 24px;z-index:80;overflow:auto;font-family:'Segoe UI',Arial,sans-serif;color:#243348}.kymd{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:560px;padding:18px 20px;box-sizing:border-box;font-size:14px;line-height:1.5}.kymd h2{margin:0;font-size:17px;font-weight:600}.kyhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kyft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
-.kyta{width:100%;box-sizing:border-box;border:1px solid #9aa6b6;border-radius:8px;padding:8px 10px;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#243348;background:#fff;min-height:40px}.kyta:focus-visible{outline:3px solid #0f6cbd;outline-offset:1px}.kylb{display:block;font-size:12.5px;color:#44546a;margin:8px 0 3px}.kyer{background:#fde0e1;color:#b10e1c;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
-.kyara{position:relative;width:36%;min-width:220px}.kyara .sh-search{width:100%}.kysn{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9aa6b6;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:6px;z-index:70;max-height:340px;overflow:auto}.kysn a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;color:#243348;text-decoration:none;font-size:13px}.kysn a:hover{background:#ebf3fc}.kysn small{color:#44546a;font-size:12px;white-space:nowrap}.kysn p{margin:0;padding:8px 10px;color:#44546a;font-size:13px}
+.kyov{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 24px;z-index:80;overflow:auto;font-family:'Segoe UI',Arial,sans-serif;color:#0b0f14}.kymd{background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:560px;padding:18px 20px;box-sizing:border-box;font-size:14px;line-height:1.5}.kymd h2{margin:0;font-size:17px;font-weight:600}.kyhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.kyft{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+.kyta{width:100%;box-sizing:border-box;border:1px solid #9aa6b6;border-radius:8px;padding:8px 10px;font:14px/1.45 'Segoe UI',Arial,sans-serif;color:#0b0f14;background:#fff;min-height:40px}.kyta:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}.kylb{display:block;font-size:12.5px;color:#39424e;margin:8px 0 3px}.kyer{background:#fde0e1;color:#b10e1c;border-radius:8px;padding:8px 12px;font-size:13px;margin-top:10px}
+.kyara{position:relative;width:36%;min-width:220px}.kyara .sh-search{width:100%}.kysn{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #9aa6b6;border-radius:8px;box-shadow:0 10px 30px rgba(20,35,60,.28);padding:6px;z-index:70;max-height:340px;overflow:auto}.kysn a{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;color:#0b0f14;text-decoration:none;font-size:13px}.kysn a:hover{background:#edf3ff}.kysn small{color:#39424e;font-size:12px;white-space:nowrap}.kysn p{margin:0;padding:8px 10px;color:#39424e;font-size:13px}
 @media(max-width:760px){.kyara{width:auto;min-width:0;flex:1 1 200px}}/*/KYC*/
-.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#243348;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #0f6cbd;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dcecfb}}
+.sh-chk{position:absolute;opacity:0;pointer-events:none}.sh-mb{display:none}@media(max-width:760px){.sh-side{position:relative}.sh-mb{display:inline-flex;align-items:center;gap:8px;position:absolute;right:14px;top:16px;padding:8px 14px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#0b0f14;font-weight:600;cursor:pointer}.sh-chk:focus-visible+.sh-mb{outline:3px solid #1d63ed;outline-offset:2px}.sh-scroll{display:none}.sh-chk:checked~.sh-scroll{display:block}.sh-chk:checked+.sh-mb{background:#dbe6fc}}
 /*mobil-ek*/@media(max-width:700px){.ch{max-width:100%;white-space:normal;height:auto}.ch .sc-interp{white-space:normal}.fl{max-width:100%;min-width:0;flex-wrap:wrap}.fl>div{max-width:100%;flex-wrap:wrap}select.f{max-width:100%;min-width:0}}
 /* Kayıt sürerken düğmeler kapalıdır; basış sessizce kaybolmaz. */
 .mesgul main button,.mesgul .ov2 button,.mesgul .ov button{opacity:.55;pointer-events:none}
 </style>
 </helmet>
-<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #f3f5f7; font-family: 'Segoe UI', Arial, sans-serif; color: #243348; display: flex; flex-wrap: wrap">
+<div class="{{mesgulCls}}" aria-busy="{{mesgul}}" style="min-height: 100vh; position: relative; background: #ffffff; font-family: 'Segoe UI', Arial, sans-serif; color: #0b0f14; display: flex; flex-wrap: wrap">
 <!--DS-SHELL--><aside class="sh-side" aria-label="Ana menü">
 <div class="sh-brand"><span class="sh-mark"><img alt="AIDEXA CORE" src="/portal-v127/insan-kaynaklari/gorsel/logo.png"></span><div><b>AIDEXA <span>CORE</span></b><small>Personel ve Organizasyon</small></div></div>
 <input class="sh-chk" id="sh-chk" type="checkbox" aria-label="Menüyü aç ya da kapat"><label class="sh-mb" for="sh-chk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menü</label>
@@ -237,7 +237,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <main style="padding: 20px; max-width: 1800px; width: 100%; margin: 0 auto">
 
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px">
-<div><h1 style="margin: 0; font-size: 24px; font-weight: 600">Personel Borçları</h1><p style="margin: 4px 0 0; font-size: 14px; color: #44546a; max-width: 820px">Avans taksitleri, kurumun personele ve personelin kuruma olan borçları, bordrodan kesinti bağlantısı ve kapanan borçlar. {{donemAd}} bordrosu için kesintiler burada hazırlanır.</p></div>
+<div><h1 style="margin: 0; font-size: 24px; font-weight: 600">Personel Borçları</h1><p style="margin: 4px 0 0; font-size: 14px; color: #39424e; max-width: 820px">Avans taksitleri, kurumun personele ve personelin kuruma olan borçları, bordrodan kesinti bağlantısı ve kapanan borçlar. {{donemAd}} bordrosu için kesintiler burada hazırlanır.</p></div>
 <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><button class="b bp" type="button" disabled="{{kapali}}" title="{{kapaliN}}" onClick="{{addKayit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni borç/alacak kaydı</button></div>
 </div>
 <!--KY-BAR--><div class="kybar"><span>Yaptığınız kayıtlar AIDEXA sunucusunda saklanır.</span><button class="kyb" type="button" onClick="{{ky.indir}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M4 20h16"/></svg>Görünen listeyi indir (CSV)</button></div>
@@ -258,7 +258,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Taksit planları">
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><h2 class="h2">Taksit planları</h2><a class="b bs bsm" href="HarcamaAvans.dc.html" style="text-decoration:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni avans (Harcama ve Avans)</a></div>
 <div class="tw"><table class="tbl" style="min-width:740px"><thead><tr><th>Personel</th><th>Borç</th><th>Taksit</th><th>Aylık</th><th>Kalan</th><th>Sonraki kesinti</th><th>Kesinti şekli</th></tr></thead><tbody>
-<sc-for list="{{plans}}" as="r" hint-placeholder-count="6"><tr style="background:{{r.bg}}"><td><button class="row {{r.cls}}" type="button" aria-pressed="{{r.sel}}" aria-label="{{r.p.name}} taksit planını aç" onClick="{{r.pick}}" style="padding:4px 6px;width:auto"><span style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></span><span style="color:#0f6cbd;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></td><td><b>{{r.toplam}}</b><div class="note">{{r.tur}}</div></td><td style="min-width:120px"><span style="font-size:13px">{{r.paid}} / {{r.n}}</span><div class="bar" style="margin-top:4px"><i style="width:{{r.pct}}%"></i></div></td><td>{{r.aylik}}</td><td><b>{{r.kalan}}</b></td><td class="sm12">{{r.next}}</td><td><span class="ch {{r.mcls}}">{{r.mode}}</span></td></tr></sc-for></tbody></table></div>
+<sc-for list="{{plans}}" as="r" hint-placeholder-count="6"><tr style="background:{{r.bg}}"><td><button class="row {{r.cls}}" type="button" aria-pressed="{{r.sel}}" aria-label="{{r.p.name}} taksit planını aç" onClick="{{r.pick}}" style="padding:4px 6px;width:auto"><span style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#39424e;line-height:1.3">{{r.p.unvan}}</span></span></span><span style="color:#1d63ed;display:inline-flex"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></button></td><td><b>{{r.toplam}}</b><div class="note">{{r.tur}}</div></td><td style="min-width:120px"><span style="font-size:13px">{{r.paid}} / {{r.n}}</span><div class="bar" style="margin-top:4px"><i style="width:{{r.pct}}%"></i></div></td><td>{{r.aylik}}</td><td><b>{{r.kalan}}</b></td><td class="sm12">{{r.next}}</td><td><span class="ch {{r.mcls}}">{{r.mode}}</span></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{noPlans}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Açık taksit planı yok.</p></sc-if>
 </section>
 
@@ -280,13 +280,13 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center" role="group" aria-label="Bakiye filtresi"><button class="b bs bsm" type="button" disabled="{{kapali}}" title="{{kapaliN}}" onClick="{{addKayit}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni kayıt</button><sc-for list="{{bf}}" as="d" hint-placeholder-count="3"><button class="pk {{d.cls}}" type="button" aria-pressed="{{d.sel}}" onClick="{{d.pick}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>{{d.label}} <span class="n2">{{d.n}}</span></button></sc-for></div></div>
 <p class="note" style="margin:0 0 8px">Kuruma borç: kalan avans, zimmet bedeli, fazla ödeme. Kurumdan alacak: onaylı harcama iadesi, fazla mesai ödemesi. Net bakiye bordroda mahsup edilebilir.</p>
 <div class="tw"><table class="tbl" style="min-width:820px"><thead><tr><th>Personel</th><th>Kuruma borcu</th><th>Kurumdan alacağı</th><th>Net</th><th>Mahsup</th><th>Kaynak</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{bal}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td>{{r.borc}}</td><td>{{r.alacak}}</td><td><span class="ch {{r.cls}}">{{r.net}}</span></td><td><span class="ch {{r.mcls}}">{{r.mah}}</span></td><td class="sm12" style="max-width:260px">{{r.src}}</td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.kay}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Kayıtlar</button><sc-if value="{{r.mahV}}" hint-placeholder-val="{{ false }}"><button class="b bp bsm" type="button" onClick="{{r.mahY}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{r.mahL}}</button></sc-if></div></td></tr></sc-for></tbody></table></div><sc-if value="{{balYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Kayıt yok.</p></sc-if>
+<sc-for list="{{bal}}" as="r" hint-placeholder-count="8"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#39424e;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td>{{r.borc}}</td><td>{{r.alacak}}</td><td><span class="ch {{r.cls}}">{{r.net}}</span></td><td><span class="ch {{r.mcls}}">{{r.mah}}</span></td><td class="sm12" style="max-width:260px">{{r.src}}</td><td><div class="act"><button class="b bs bsm" type="button" onClick="{{r.kay}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Kayıtlar</button><sc-if value="{{r.mahV}}" hint-placeholder-val="{{ false }}"><button class="b bp bsm" type="button" onClick="{{r.mahY}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>{{r.mahL}}</button></sc-if></div></td></tr></sc-for></tbody></table></div><sc-if value="{{balYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Kayıt yok.</p></sc-if>
 </section>
 
 <section class="card" aria-label="Kapanan borçlar">
 <h2 class="h2" style="margin-bottom:8px">Kapanan borçlar</h2>
 <div class="tw"><table class="tbl" style="min-width:640px"><thead><tr><th>Personel</th><th>Borç</th><th>Kapanış şekli</th><th>Tarih</th><th>İşlem</th></tr></thead><tbody>
-<sc-for list="{{closed}}" as="r" hint-placeholder-count="5"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td>{{r.borc}}</td><td><span class="ch {{r.cls}}">{{r.sekil}}</span></td><td>{{r.tarih}}</td><td><sc-if value="{{r.geri}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.geriAl}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri al</button></sc-if></td></tr></sc-for></tbody></table></div><sc-if value="{{kapYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Kapanan borç yok.</p></sc-if>
+<sc-for list="{{closed}}" as="r" hint-placeholder-count="5"><tr><td><div style="display:flex;align-items:center;gap:10px"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#39424e;line-height:1.3">{{r.p.unvan}}</span></span></div></td><td>{{r.borc}}</td><td><span class="ch {{r.cls}}">{{r.sekil}}</span></td><td>{{r.tarih}}</td><td><sc-if value="{{r.geri}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{r.geriAl}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l-5-5 5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Geri al</button></sc-if></td></tr></sc-for></tbody></table></div><sc-if value="{{kapYok}}" hint-placeholder-val="{{ false }}"><p class="note" style="margin:10px 0 0">Kapanan borç yok.</p></sc-if>
 </section>
 </div>
 
@@ -295,7 +295,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <h2 class="h2" style="margin-bottom:4px">Bordrodan kesinti bağlantısı</h2>
 <p class="note" style="margin:0 0 10px">{{donemAd}} bordrosuna gidecek avans taksitleri. Bu liste <a href="BordroPuantaj.dc.html">Bordro ve Puantaj</a> ekranındaki kesinti sütununu besler.</p>
 <div style="display:flex;flex-direction:column;gap:8px">
-<sc-for list="{{kes}}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #edf0f4"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#44546a;line-height:1.3">{{r.p.unvan}}</span></span><b style="margin-left:auto">{{r.tutar}}</b></div></sc-for></div>
+<sc-for list="{{kes}}" as="r" hint-placeholder-count="5"><div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid #edf0f4"><span class="{{r.p.avc}}" style="{{r.p.avs}}" aria-hidden="true">{{r.p.ini}}</span><span style="min-width:0;text-align:left"><span style="display:block;font-weight:600;font-size:13.5px;line-height:1.25">{{r.p.name}}</span><span style="display:block;font-size:12px;color:#39424e;line-height:1.3">{{r.p.unvan}}</span></span><b style="margin-left:auto">{{r.tutar}}</b></div></sc-for></div>
 <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14px"><span>Toplam kesinti</span><b>{{kesTotal}}</b></div>
 <sc-if value="{{hasElle}}" hint-placeholder-val="{{ false }}"><div class="note" style="margin-top:8px;padding:8px 10px;background:#ffedcc;border-radius:8px;color:#8a4500">{{elleText}}</div></sc-if>
 <a class="b bp" href="BordroPuantaj.dc.html" style="text-decoration:none;margin-top:12px;width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Bordro ve Puantaj'a git</a>
@@ -303,12 +303,12 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </section>
 <section class="card" aria-label="Kural notları">
 <h2 class="h2" style="margin-bottom:8px">Kurallar</h2>
-<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{rulesList}}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:8px;font-size:13px"><span style="flex:none;color:#0f6cbd;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>{{r}}</span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{rulesList}}" as="r" hint-placeholder-count="4"><div style="display:flex;gap:8px;font-size:13px"><span style="flex:none;color:#1d63ed;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span>{{r}}</span></div></sc-for></div>
 </section>
 <section class="card" aria-label="Son değişiklikler">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="color:#0f6cbd;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 class="h2">Son değişiklikler</h2></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="color:#1d63ed;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 class="h2">Son değişiklikler</h2></div>
 <p class="sm2" style="margin:0 0 6px">Her kayıt ve tanım değişikliği kişi, işlem ve tarihle denetim kaydına işlenir.</p>
-<div style="display:flex;flex-direction:column"><sc-for list="{{logItems}}" as="a" hint-placeholder-count="4"><div class="ai"><span class="{{a.p.avc}}" style="{{a.p.avs}}" aria-hidden="true">{{a.p.ini}}</span><div style="min-width:0"><div style="font-size:13px"><b>{{a.who}}</b></div><div class="sm2">{{a.op}}</div><div class="sm2" style="color:#5b6b80">{{a.when}}</div></div></div></sc-for></div>
+<div style="display:flex;flex-direction:column"><sc-for list="{{logItems}}" as="a" hint-placeholder-count="4"><div class="ai"><span class="{{a.p.avc}}" style="{{a.p.avs}}" aria-hidden="true">{{a.p.ini}}</span><div style="min-width:0"><div style="font-size:13px"><b>{{a.who}}</b></div><div class="sm2">{{a.op}}</div><div class="sm2" style="color:#4b5563">{{a.when}}</div></div></div></sc-for></div>
 </section>
 </div>
 </div>
@@ -331,23 +331,23 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Genel kesinti sınırı ve mahsup">
 <h2 class="h2" style="margin-bottom:4px">Genel sınır ve mahsup kuralları</h2>
 <p class="note" style="margin:0 0 10px">Türlerin azami kesinti oranı, genel kesinti sınırını (<b>{{genel}}</b>) aşamaz. Genel sınır <a href="BordroPuantaj.dc.html">Bordro ve Puantaj</a> › Tanımlar › Katsayı ve sınırlar bölümünden yönetilir; burada yalnız okunur.</p>
-<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{mahsupList}}" as="m" hint-placeholder-count="3"><div style="display:flex;gap:10px;font-size:13.5px"><span style="flex:none;color:#0f6cbd;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span><b>{{m.ad}}</b><span class="note" style="display:block">Kullanan türler: {{m.n}}</span></span></div></sc-for></div>
+<div style="display:flex;flex-direction:column;gap:8px"><sc-for list="{{mahsupList}}" as="m" hint-placeholder-count="3"><div style="display:flex;gap:10px;font-size:13.5px"><span style="flex:none;color:#1d63ed;margin-top:1px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span><b>{{m.ad}}</b><span class="note" style="display:block">Kullanan türler: {{m.n}}</span></span></div></sc-for></div>
 <p class="note" style="margin:10px 0 0">Aynı personelde hem borç hem alacak varsa mahsup durumu, ilgili türlerin en katı kuralına göre Kurum borcu ve alacağı tablosunda gösterilir.</p>
 </section>
 </div>
 <div style="flex:1 1 320px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:16px">
 <section class="card" aria-label="Son değişiklikler">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="color:#0f6cbd;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 class="h2">Son değişiklikler</h2></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px"><span style="color:#1d63ed;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span><h2 class="h2">Son değişiklikler</h2></div>
 <p class="sm2" style="margin:0 0 6px">Her kayıt ve tanım değişikliği kişi, işlem ve tarihle denetim kaydına işlenir.</p>
-<div style="display:flex;flex-direction:column"><sc-for list="{{logItems}}" as="a" hint-placeholder-count="4"><div class="ai"><span class="{{a.p.avc}}" style="{{a.p.avs}}" aria-hidden="true">{{a.p.ini}}</span><div style="min-width:0"><div style="font-size:13px"><b>{{a.who}}</b></div><div class="sm2">{{a.op}}</div><div class="sm2" style="color:#5b6b80">{{a.when}}</div></div></div></sc-for></div>
+<div style="display:flex;flex-direction:column"><sc-for list="{{logItems}}" as="a" hint-placeholder-count="4"><div class="ai"><span class="{{a.p.avc}}" style="{{a.p.avs}}" aria-hidden="true">{{a.p.ini}}</span><div style="min-width:0"><div style="font-size:13px"><b>{{a.who}}</b></div><div class="sm2">{{a.op}}</div><div class="sm2" style="color:#4b5563">{{a.when}}</div></div></div></sc-for></div>
 </section>
 <section class="card" aria-label="Kim kullanır">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="color:#0f6cbd;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2.2.6 3.5 2.5 3.5 6"/></svg></span><h2 class="h2">Kim kullanır</h2></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="color:#1d63ed;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 5a3.5 3.5 0 0 1 0 6.5M18 14c2.2.6 3.5 2.5 3.5 6"/></svg></span><h2 class="h2">Kim kullanır</h2></div>
 <div style="display:flex;flex-wrap:wrap;gap:6px"><span class="ch i">İK</span><span class="ch i">Muhasebe ve Finans</span></div>
 <p class="sm2" style="margin:8px 0 0">İK türleri ve kuralları tanımlar; Muhasebe ve Finans kesinti ile mahsup uygulamasını izler.</p>
 </section>
 <section class="card" aria-label="Tanımların beslediği alanlar">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="color:#0f6cbd;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2 class="h2">Neyi besler</h2></div>
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="color:#1d63ed;display:inline-flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><h2 class="h2">Neyi besler</h2></div>
 <div style="display:flex;flex-direction:column;gap:6px" class="sm2"><span><b>Tür listesi ve kuralları</b> · Yeni borç/alacak kaydı penceresi</span><span><b>Azami oran, limit, taksit</b> · Kurallar kartı ve kesinti notu</span><span><b>Mahsup kuralı</b> · Kurum borcu ve alacağı tablosu</span><span><b>Kesinti yöntemi</b> · <a href="BordroPuantaj.dc.html">Bordro ve Puantaj</a> kesinti sütunu</span></div>
 </section>
 </div>
@@ -609,7 +609,7 @@ class Component extends Gercek {
         { label: 'Tanımlar', isAna: false, isTan: true, sel: isTanim, cls: isTanim ? 'on' : '', pick: () => this.setState({ tab: 'tanim', tErr: '', fm: null, cf: null }) }],
       isAna: !isTanim, isTanim: isTanim,
       addKayit: () => this.openForm('kayit', null),
-      kpis: [{ label: 'Açık taksitli borç bakiyesi', val: TL(open), sub: cp.length + ' açık plan', col: '#243348' }, { label: AYNOW + ' bordro kesintisi', val: TL(kesTotal), sub: kesList.length + ' kişi · bordrodan', col: '#0f548c' }, { label: 'Kurumun personele borcu', val: TL(alacakTotal), sub: alacakN + ' kalem · ödenecek', col: '#8a4500' }, { label: 'Kapanan borç', val: String(kapanan.filter((r) => r.kapali.tarih >= siAy).length), sub: 'Son 6 ayda', col: '#0e6b2f' }],
+      kpis: [{ label: 'Açık taksitli borç bakiyesi', val: TL(open), sub: cp.length + ' açık plan', col: '#0b0f14' }, { label: AYNOW + ' bordro kesintisi', val: TL(kesTotal), sub: kesList.length + ' kişi · bordrodan', col: '#1147b8' }, { label: 'Kurumun personele borcu', val: TL(alacakTotal), sub: alacakN + ' kalem · ödenecek', col: '#8a4500' }, { label: 'Kapanan borç', val: String(kapanan.filter((r) => r.kapali.tarih >= siAy).length), sub: 'Son 6 ayda', col: '#0e6b2f' }],
       plans: plans, noPlans: plans.length === 0, hasSel: !!sc,
       sel: sc ? { p: kart(sc.p.subject, sc.p.ad, 44), toplam: TL(sc.p.toplam), tur: turAd(sc.p.tur), n: sc.rows.length, odenen: TL(sc.odenen), kalan: TL(sc.kalan), aylik: TL(sc.ay), rows: sc.rows, bordro: sc.p.mode === 'bordro', swCls: sc.p.mode === 'bordro' ? 'on' : 'off', warn: sc.p.mode === 'bordro' ? '' : sc.decNow ? AYNOW + ' taksiti bordroya girmeyecek; elle ödenince aşağıdan ödendi olarak işaretleyin.' : 'Taksitler bordroya girmeyecek; elle ödenir.', elle: sc.p.mode !== 'bordro' && sc.decNow, ert: sc.p.et, ertYok: !sc.p.et, ertN: sc.p.erte ? sc.p.erte + ' ay ertelendi' : '', mahN: sc.mah ? 'Mahsup edilen ' + TL(sc.mah) : '' } : { p: { name: '', unvan: '', avc: 'av', avs: '', ini: '' }, toplam: '', tur: '', n: 0, odenen: '', kalan: '', aylik: '', rows: [], bordro: true, swCls: 'on', warn: '', elle: false, ert: false, ertYok: true, ertN: '', mahN: '' },
       closeSel: () => this.setState({ sel: null }),

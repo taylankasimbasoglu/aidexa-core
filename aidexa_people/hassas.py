@@ -155,12 +155,6 @@ def _isg(v):
 def _metin(cok): return lambda v: text(v, cok)
 
 
-def _sgk(v):
-    s = re.sub(r'[\s-]', '', v) if isinstance(v, str) else ''
-    if not re.fullmatch(r'[0-9]{4,26}', s): raise Invalid('SGK sicil no yalnız rakamdan oluşur')
-    return s
-
-
 def _gizli(v): return '••••••'
 
 
@@ -169,9 +163,6 @@ ALANLAR = {
     'tc_kimlik_no': ('TC kimlik no', tc_kimlik, lambda v: '•••••••' + v[-4:], False),
     'iban': ('IBAN', iban, lambda v: 'TR•• •••• •••• •••• •••• ••' + v[-4:-2] + ' ' + v[-2:], False),
     'ucret_brut': ('Aylık brüt ücret', ucret, _gizli, False),
-    'yemek_yardimi': ('Aylık yemek yardımı', ucret, _gizli, False),
-    'yol_yardimi': ('Aylık yol yardımı', ucret, _gizli, False),
-    'sgk_sicil_no': ('SGK sicil no', _sgk, lambda v: '•••••••' + v[-3:], False),
     'pasaport': ('Pasaport', _pasaport, _gizli, False),
     'engellilik': ('Engellilik durumu', _secim('yok', 'derece_1', 'derece_2', 'derece_3'), _gizli, True),
     'kan_grubu': ('Kan grubu', _kan, _gizli, True),
@@ -291,7 +282,7 @@ class Hassas:
         return out
 
     @staticmethod
-    def _tur_listesi(T, gor): return [{'tur': k, 'ad': v[0], 'zorunlu': v[2]['zorunlu'], 'kosul': v[2]['kosul']} for k, v in T.items() if v[2]['aktif'] and gor(v[1])]
+    def _tur_listesi(T, gor): return [{'tur': k, 'ad': v[0], 'zorunlu': v[2]['zorunlu'], 'kosul': v[2]['kosul'], 'saglik': v[1]} for k, v in T.items() if v[2]['aktif'] and gor(v[1])]
 
     # ---- Alanlar
     def ozet(self, actor, sub):

@@ -217,7 +217,9 @@ class PersonelEk:
 
     def degisiklikler(self):
         with self.store.tx() as c:
-            return {'items': self._degisiklik(c, '', (), 40)}
+            # belgeler: belge türü başına belgesi yüklü kişi sayısı (yalnız sayı)
+            n = c.execute('SELECT tur,count(DISTINCT subject) AS n FROM aidexa_people.hassas_belge GROUP BY tur').fetchall()
+            return {'items': self._degisiklik(c, '', (), 40), 'belgeler': {r['tur']: r['n'] for r in n}}
 
     # ---------- Disiplin kaydı
     DTUR = ('Sözlü uyarı', 'Yazılı uyarı', 'Kınama', 'Ücret kesintisi', 'İş sözleşmesi fesih önerisi')

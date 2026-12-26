@@ -181,7 +181,7 @@ KART = {
     'kturu': (Nesne(kod=Bos(BelgeKodu), ad=T(50), ack=T(160, False), deneme=Bool, belirli=Bool, aktif=Bool), None),
     'kbelge': (Nesne(kod=BelgeKodu, ad=T(50), zorunlu=Bool, kosul=Sec('tum', 'yabanci'), saglik=Bool, aktif=Bool), None),
     'kdeneme': (Nesne(varsayilan=Tam(1, 6), azami=Tam(1, 6), hatirlat=T(60), bitis=Sec('ik', 'oto')), None),
-    'kkart': (Nesne(yaka=Sec('', 'beyaz', 'mavi'), tur=Bos(Kimlik), metin=Liste(Nesne(id=Sec(*('m%d' % i for i in range(1, 10))), d=Sec('imza', 'yok', 'red'), t=Bos(Gun)), 9)), True),
+    'kkart': (Nesne(yaka=Sec('', 'beyaz', 'mavi'), yemek=Sec('', 'kart', 'nakit', 'yok'), yol=Sec('', 'var', 'servis', 'yok'), tur=Bos(Kimlik), metin=Liste(Nesne(id=Sec(*('m%d' % i for i in range(1, 10))), d=Sec('imza', 'yok', 'red'), t=Bos(Gun)), 9)), True),
     'kayrilis': (Nesne(tarih=Gun, neden=Sec('istifa', 'emeklilik', 'fesih', 'ikale', 'sure', 'devir'), ac=T(300, False), durum=Sec('surec', 'bitti'), borcOk=Bool, yontem=Sec('maas', 'kidem', 'elden'), kidemOk=Bool, hesap=Liste(Bool, 4, 4)), True),
 }
 ALANLAR = {'kart': KART, 'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG, 'egitim': EGITIM, 'dokuman': DOKUMAN}

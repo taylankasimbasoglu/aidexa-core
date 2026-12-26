@@ -26,6 +26,7 @@
     bordro: ['/admin/para/bordro', function (j) { return Array.isArray(j.tanimlar) && Array.isArray(j.donemler) && Array.isArray(j.satirlar) && Array.isArray(j.ucretler) && Array.isArray(j.log) ? j : null; }],
     butce: ['/admin/para/butce', function (j) { return Array.isArray(j.bolumler) && Array.isArray(j.planlar) && Array.isArray(j.revizyonlar) && Array.isArray(j.log) ? j : null; }],
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
+    kart: ['/admin/hr/records/kart', defterMi], degisiklik: ['/admin/hr/changes', function (j) { return Array.isArray(j.items) ? j : null; }],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
     dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) ? j : null; }],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
@@ -367,11 +368,74 @@
 
   /* { p: liste satırı, kart, arac, aile, hs: hassas özet }. Kayıt yoksa 404 hatası. */
   function kisiKaydi(sub) {
-    return Promise.all([oku(kisiYolu(sub)), oku(kisiYolu(sub) + '/vehicle'), oku('/admin/people/' + encodeURIComponent(sub) + '/family'), istek('GET', KAYNAK.kisi[0]), hassasOzet(sub)]).then(function (l) {
+    return Promise.all([oku(kisiYolu(sub)), oku(kisiYolu(sub) + '/vehicle'), oku('/admin/people/' + encodeURIComponent(sub) + '/family'), istek('GET', KAYNAK.kisi[0]), hassasOzet(sub), istek('GET', KAYNAK.kart[0])]).then(function (l) {
       var p = (liste(l[3]) || []).find(function (x) { return x.subject === sub; });
       if (!p) throw hata(404, 'Personel kaydı bulunamadı');
-      return { p: p, kart: l[0], arac: l[1], aile: liste(l[2]) || [], hs: l[4] };
+      return { p: p, kart: l[0], arac: l[1], aile: liste(l[2]) || [], hs: l[4], kk: kisininKarti((defterMi(l[5]) || { items: [] }).items, sub) };
     });
+  }
+
+  /* ---------- Personel kayıtları (kart defteri): çalışan ve belge türleri, deneme kuralı, metin imzaları, ayrılış ---------- */
+  /* İmzası takip edilen metinler. Aydınlatma bilgilendirmedir; açık rıza isteğe bağlıdır ve ayrı alınır. */
+  var METIN = [
+    { id: 'm1', ad: 'Çalışan aydınlatma metni (KVKK)', tur: 'Aydınlatma', oz: 'Kurumun hangi kişisel verileri, hangi amaçla ve ne kadar süre işlediğini; çalışanın haklarını anlatır.' },
+    { id: 'm2', ad: 'Kamera ve giriş-çıkış kayıtları aydınlatma metni', tur: 'Aydınlatma', oz: 'Bina güvenliği için kamera ve kartlı geçiş kayıtlarının nasıl tutulduğunu anlatır.' },
+    { id: 'm3', ad: 'Sağlık verisi (kan grubu) açık rıza metni', tur: 'Açık rıza', oz: 'Acil durumda kullanılmak üzere kan grubunun kaydedilmesine izin verir. İstenildiğinde geri alınır.' },
+    { id: 'm4', ad: 'Fotoğraf ve görüntü kullanımı açık rıza metni', tur: 'Açık rıza', oz: 'Fotoğraf ve videonun kurum yayınlarında kullanılmasına izin verir. Rıza vermemek işe alımı etkilemez.' },
+    { id: 'm5', ad: 'Yurt dışına veri aktarımı açık rıza metni', tur: 'Açık rıza', oz: 'Yurt dışı görev ve seyahat işlemleri için verinin aktarılmasına izin verir. Yalnız gerekiyorsa alınır.' },
+    { id: 'm6', ad: 'Gizlilik taahhütnamesi', tur: 'Taahhüt', oz: 'Bağışçı, yararlanıcı ve kurum bilgilerinin gizli tutulacağına ilişkin taahhüttür.' },
+    { id: 'm7', ad: 'Bilgi güvenliği ve cihaz kullanım taahhütnamesi', tur: 'Taahhüt', oz: 'Hesap, parola, e-posta ve cihazların kurallara uygun kullanılacağına ilişkin taahhüttür.' },
+    { id: 'm8', ad: 'Personel ve Disiplin Yönetmeliği tebliği', tur: 'Tebliğ', oz: 'Yönetmeliklerin çalışana teslim edildiğini gösterir.' },
+    { id: 'm9', ad: 'Kurum aracı kullanım taahhütnamesi', tur: 'Taahhüt', arac: true, oz: 'Kurum aracını kullanma kurallarının kabul edildiğini gösterir. Yalnız araç kullananlardan alınır.' }
+  ];
+  var KART0 = { yaka: '', yemek: '', yol: '', tur: null, metin: [] };
+  function kartL(tur) { return veri.kart ? veri.kart.items.filter(function (r) { return r.kind === tur; }) : []; }
+  /* v: formdaki seçenek değeri; üç temel türde sabit kod, sonradan eklenende kaydın kimliği. */
+  function calisanTurleri() { return kartL('kturu').map(function (r) { return Object.assign({ id: r.id, v: r.data.kod || r.id, version: r.version, sort: r.sort }, r.data); }); }
+  function kisininKarti(items, sub) { var r = items.find(function (x) { return x.kind === 'kkart' && x.subject === sub; }); return r ? { id: r.id, version: r.version, data: Object.assign({}, KART0, r.data) } : { id: null, version: null, data: Object.assign({}, KART0) }; }
+  /* Sözleşme bilgisine uyan tür: önce kişiye seçilen tür, yoksa bayrakları tutan temel tür. */
+  function turOf(kk, d) {
+    if (!d || !d.contract_type) return null;
+    var l = calisanTurleri(), b = d.contract_type === 'belirli', x = kk && kk.tur && l.find(function (t) { return t.id === kk.tur; });
+    if (x && x.belirli === b) return x;
+    return temelTur(b, !b && !!d.probation_end);
+  }
+  function temelTur(belirli, deneme) {
+    var l = calisanTurleri(), kod = belirli ? 'sozlesmeli' : deneme ? 'deneme' : 'kadrolu';
+    return l.find(function (t) { return t.kod === kod; }) || l.find(function (t) { return t.belirli === belirli && (belirli || t.deneme === deneme); }) || null;
+  }
+  function kartYaz(changes, topic, summary) { return yaz('PUT', KAYNAK.kart[0], { changes: changes, topic: topic || '', summary: summary || '' }); }
+  function degisen(kind, r, sub, data, sort) { return { kind: kind, id: r && r.id || kimlik(), version: r && r.version || null, subject: sub || null, sort: sort || 0, data: data }; }
+  /* Kişiye bağlı demirbaşlar: Zimmet Paneli'nin kaydı. */
+  function zimmetler(sub) {
+    var items = veri.zimmet ? veri.zimmet.items : [], k = {}, g = function (v) { return String(v || '').slice(0, 10).split('-').reverse().join('.'); };
+    items.forEach(function (r) { if (r.kind === 'zkalem') k[r.id] = r.data; });
+    return items.filter(function (r) { return r.kind === 'zdemirbas' && r.subject === sub; }).map(function (r) {
+      var d = r.data, a = k[d.k] || {};
+      return { id: r.id, no: 'ZMT-' + d.no, ad: [a.ad, a.marka, a.model].filter(Boolean).join(' · ') || 'Kalem', seri: 'ZMT-' + d.no + (d.seri ? ' · ' + d.seri : ''), tarih: g(d.d), durum: d.st, tut: d.tut, cls: d.st === 'Zimmette' ? 'g' : 'a' };
+    });
+  }
+  /* Kişinin son dönem değerlendirmesi. Genel puan, Performans ekranındaki ağırlıkla hesaplanır. */
+  function performansi(sub) {
+    var items = veri.performans ? veri.performans.items : [], bul = function (k) { return items.filter(function (r) { return r.kind === k; }); }, donem = {};
+    bul('donem').forEach(function (r) { donem[r.id] = r.data; });
+    var l = bul('degerlendirme').filter(function (r) { return r.subject === sub && donem[r.data.donem]; }).sort(function (a, b) { return donem[a.data.donem].bas < donem[b.data.donem].bas ? 1 : -1; });
+    if (!l.length) return null;
+    var d = l[0].data, kal = bul('kalibrasyon')[0], w = (kal ? kal.data.hedefAg : 60) / 100, y = d.yon != null ? d.yon : d.oz;
+    var g360 = bul('geri360').filter(function (r) { return r.subject === sub; })[0], bir = function (n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); };
+    return { donem: donem[d.donem].ad, durum: d.durum, hedef: d.hedef, yetkinlik: y == null ? '' : bir(y), genel: y == null ? '' : bir(d.hedef / 20 * w + y * (1 - w)), geri: g360 ? g360.data.yanit.length + ' / ' + g360.data.kisiler.length + ' yanıt' : '' };
+  }
+  /* Son değişiklikler: sunucudaki denetim kaydından, değer taşımaz. */
+  function degisiklikler(l) { return (l || (veri.degisiklik ? veri.degisiklik.items : [])).map(function (x) { return { kisi: x.kim || 'Sistem', islem: x.islem, ad: x.kisi, tarih: zamanYaz(x.at) }; }); }
+  function kartGunlugu(konu) {
+    var ad = {}; (veri.kisi || []).forEach(function (p) { ad[p.subject] = (p.first_name + ' ' + p.last_name).trim(); });
+    return (veri.kart ? veri.kart.log : []).filter(function (r) { return !konu || r.topic === konu; }).map(function (r) { var a = String(r.summary).split(': '); return { kisi: ad[r.actor] || 'Yönetici', islem: a[0], ad: a.slice(1).join(': '), tarih: zamanYaz(r.created_at) }; });
+  }
+  function zamanYaz(v) { var d = new Date(v); return isNaN(d.getTime()) ? '' : iki(d.getDate()) + '.' + iki(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + iki(d.getHours()) + ':' + iki(d.getMinutes()); }
+  /* Kişiden aranan belgeler: yabancı uyruklu koşulu yalnız ilgili personelde aranır; oran yalnız zorunluları sayar. */
+  function arananBelge(turler, yabanci) { return turler.filter(function (t) { return t.kosul !== 'yabanci' || yabanci; }); }
+  function dosyaVer(yol, ad) {
+    return dosyaAl(yol).then(function (v) { var u = URL.createObjectURL(v), a = document.createElement('a'); a.href = u; a.download = ad; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000); });
   }
 
   /* ---------- Onay işleri (EXA-121): İzin Takvimi, Bildirimler ve İK Paneli aynı kuralları kullanır ----------
@@ -569,6 +633,7 @@
   window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
+    METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };

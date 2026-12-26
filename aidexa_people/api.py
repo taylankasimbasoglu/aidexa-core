@@ -339,7 +339,12 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
     def hassas_yeni(): return hassas.yeni(actor(True))
     def hassas_ozet(sub): return hassas.ozet(actor(True),subject(sub))
-    def hassas_goster(sub,alan): return hassas.goster(actor(True),subject(sub),alan)
+    def hassas_goster(sub,alan):
+        r=hassas.goster(actor(True),subject(sub),alan)
+        if alan=='ucret_brut':  # Personel Listesi > Ucret: kesin hesap mali musavirdedir
+            from .para import tahmini_net
+            r['net']='%.2f'%(tahmini_net(round(float(r['deger'])*100))/100)
+        return r
     def hassas_yaz(sub,alan): a=actor(True);return hassas.yaz(a,subject(sub),alan,body())
     def hassas_belge_ekle(sub,ident):
         a=actor(True); request.max_content_length=BELGE_GOVDE  # portal genel siniri 16 KB; yalniz bu ucta acilir

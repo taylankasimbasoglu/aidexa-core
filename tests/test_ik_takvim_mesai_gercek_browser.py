@@ -57,7 +57,7 @@ def tatil_ve_bos(t):
     for ad, metin in (('Mesai Şablonları', 'Henüz mesai şablonu yok'), ('Vardiyalar', 'Henüz vardiya ataması yok'), ('PDKS Cihazları', 'Henüz cihaz kaydı yok'), ('Mobil Konum', 'Tanımsız')):
         sekme(p, ad)
         m = p.inner_text('main')
-        assert metin in m and 'Henüz bağlı değil' in m, (ad, m[:600])
+        assert metin in m and ('Bağlı: Giriş-Çıkış, Puantaj' if ad == 'Mesai Şablonları' else 'Henüz bağlı değil') in m, (ad, m[:600])
         temiz(p)
         if ad == 'Vardiyalar':
             assert all(p.get_by_role('button', name=x).is_disabled() for x in ('Vardiya ekle', 'Birime vardiya ata'))

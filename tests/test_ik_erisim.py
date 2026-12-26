@@ -60,7 +60,27 @@ GET /admin/hr/records/egitim
 PUT /admin/hr/records/egitim
 GET /admin/hr/records/dokuman
 PUT /admin/hr/records/dokuman
+GET /admin/hr/records/kart
+PUT /admin/hr/records/kart
+GET /admin/hr/changes
+GET /admin/hr/people/<sub>/movement-requests
+PUT /admin/hr/people/<sub>/movement-requests/<ident>
+PATCH /admin/hr/people/<sub>/movement-requests/<ident>
+GET /admin/hr/people/<sub>/discipline
+GET /admin/hr/people/<sub>/discipline/<ident>
+PUT /admin/hr/people/<sub>/discipline/<ident>
+GET /admin/hr/people/<sub>/discipline/<ident>/file
+DELETE /admin/people/<sub>/family/<ident>
+GET /admin/recruitment/candidates/<ident>/cv
+PUT /admin/recruitment/candidates/<ident>/cv
 GET /admin/hr/documents/<ident>
+PUT /admin/hr/documents/instruction/<ident>/remind
+PUT /admin/hr/performance/remind
+PUT /admin/hr/safety/program/notify
+GET /admin/hr/safety/health
+PUT /admin/hr/safety/health/<ident>
+DELETE /admin/hr/safety/health/<ident>
+PUT /admin/hr/safety/health/<ident>/remind
 PUT /admin/hr/documents/folder/<ident>
 PUT /admin/hr/documents/instruction/<ident>
 PUT /admin/hr/documents/personal/<ident>
@@ -72,6 +92,13 @@ PATCH /admin/leave-requests/<sub>/<ident>
 GET /admin/leave-overview
 GET /admin/leave/<sub>
 PUT /admin/leave/<sub>
+PUT /admin/leave-requests/<sub>/<ident>
+PATCH /admin/leave-requests/<sub>/<ident>/deputy
+PUT /admin/leave-types/<code>
+PATCH /admin/leave-types/<code>
+DELETE /admin/leave-types/<code>
+PATCH /admin/leave-type-order
+PUT /admin/leave-settings/<key>
 GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
 GET /admin/document-requests
@@ -80,8 +107,25 @@ GET /admin/hr/delegations
 PUT /admin/hr/delegations/<ident>
 PATCH /admin/hr/delegations/<ident>
 GET /admin/hr/definitions
+GET /admin/hr/definitions/<kind>/log
+GET /admin/hr/reports
+GET /admin/hr/reports/data/<source>
+PUT /admin/hr/reports/runs/<ident>
 PUT /admin/hr/definitions/<kind>/<ident>
 DELETE /admin/hr/definitions/<kind>/<ident>
+GET /admin/hr/page
+PUT /admin/hr/page/texts/<group>
+PUT /admin/hr/page/topics/<ident>
+DELETE /admin/hr/page/topics/<ident>
+POST /admin/hr/page/reset
+PUT /admin/hr/announcements/<ident>
+DELETE /admin/hr/announcements/<ident>
+GET /admin/feedback
+PATCH /admin/feedback/<ident>
+PUT /admin/leave-notes/<ident>
+GET /admin/hr/reminders
+POST /admin/hr/reminders/read
+PUT /admin/hr/reminders/preferences
 GET /admin/recruitment
 PUT /admin/recruitment/definitions/<ident>
 PATCH /admin/recruitment/definitions/<ident>
@@ -100,6 +144,8 @@ GET /admin/attendance/<sub>/week/<first>
 PUT /admin/attendance/entries/<ident>
 PATCH /admin/attendance/entries/<ident>
 PUT /admin/attendance/corrections/<ident>
+PUT /admin/attendance/<tur>/<talep>/file/<ident>
+GET /admin/attendance/files/<ident>
 PATCH /admin/attendance/corrections/<ident>
 PUT /admin/attendance/overtime/<ident>
 PATCH /admin/attendance/overtime/<ident>
@@ -117,6 +163,11 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+GET /admin/hr/audit
+PUT /admin/hr/definitions/seen
+DELETE /admin/page-items/<kind>/<ident>
+POST /admin/life-news/<ident>/revise
+POST /admin/recognition/<ident>/revise
 GET /admin/calendar
 POST /admin/calendar-audience-count
 GET /admin/calendar-candidates/<int:year>
@@ -145,8 +196,6 @@ GET /admin/duties
 PUT /admin/duties/<code>
 PATCH /admin/duty-assignments/<ident>
 PUT /admin/duty-assignments/<ident>
-GET /admin/feedback
-PATCH /admin/feedback/<ident>
 GET /admin/hassas/goruntulemeler
 GET /admin/life-news
 PATCH /admin/life-news/<ident>

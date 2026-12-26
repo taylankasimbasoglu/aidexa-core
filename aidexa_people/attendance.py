@@ -1,7 +1,7 @@
 """EXA-121: Giriş-Çıkış. Elle kayıt ve geri alma, düzeltme talebi, fazla mesai talebi.
 
-Kart cihazı ve mobil bağlantı yoktur: gün kaydı elle girilir ya da onaylı düzeltmeyle oluşur. Konum, biyometrik veri ve ek
-belge tutulmaz. İK yöneticisi kendi gün kaydını değiştiremez, kendi talebini sonuçlandıramaz; talep açabilir.
+Kart cihazı ve mobil bağlantı yoktur: gün kaydı elle girilir ya da onaylı düzeltmeyle oluşur. Konum ve biyometrik veri
+tutulmaz; destekleyici belge şifreli saklanır (giris_cikis_belge.py). İK yöneticisi kendi gün kaydını değiştiremez, kendi talebini sonuçlandıramaz; talep açabilir.
 """
 import json
 import re

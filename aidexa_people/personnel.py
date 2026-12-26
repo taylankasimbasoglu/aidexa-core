@@ -181,11 +181,11 @@ class Personnel:
         rows = [r for r in self.store.list_people() if r['account_type'] == 'staff']
         with self.store.tx() as c:
             _, _, _, links = self._graph(c)
-            extra = {r['subject']: r for r in c.execute('SELECT d.subject,d.gender,d.probation_end,d.leave_date FROM aidexa_people.person_detail d LIMIT 5000').fetchall()}
+            extra = {r['subject']: r for r in c.execute('SELECT d.subject,d.gender,d.contract_type,d.probation_end,d.leave_date FROM aidexa_people.person_detail d LIMIT 5000').fetchall()}
             photos = {r['subject']: r['version'] for r in c.execute('SELECT subject,version FROM aidexa_people.person_photo LIMIT 5000').fetchall()}
         for r in rows:
             d = extra.get(r['subject'], {})
-            r.update(gender=d.get('gender'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
+            r.update(gender=d.get('gender'), contract_type=d.get('contract_type'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
         return {'items': rows}
 
     def summary(self):
@@ -195,7 +195,12 @@ class Personnel:
             pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
             ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
             births = c.execute("SELECT d.subject,d.birth_date FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE d.birth_date IS NOT NULL AND p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (now,)).fetchall()
-        return {'today': now, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
+            dv = c.execute("""SELECT count(*) AS n,count(*) FILTER (WHERE starts<=%s) AS now FROM (SELECT starts,ends FROM aidexa_people.staff_delegation WHERE status='active' UNION ALL
+                SELECT starts,ends FROM aidexa_people.leave_request WHERE deputy IS NOT NULL AND status='approved') x WHERE ends>=%s""", (now, now)).fetchone()
+            # yalnız sayı: para kayıtlarının içeriği açılmaz, görüntüleme günlüğüne satır düşmez
+            wait = c.execute("""SELECT (SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='avans' AND acik) AS advance,(SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='harcama' AND acik) AS expense,
+                (SELECT count(*) FROM aidexa_people.overtime_request WHERE status='pending') AS overtime""").fetchone()
+        return {'today': now, 'delegations': dv, 'waiting': wait, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
 
     def card(self, sub):
         with self.store.tx() as c:
@@ -233,8 +238,14 @@ class Personnel:
         with self.store.tx() as c:
             p = self._person(c, sub, lock=True)
             if v['leave_date'] and p['start_date'] and v['leave_date'] < p['start_date']: raise Invalid('Ayrılış tarihi işe girişten önce olamaz')
-            old = c.execute('SELECT version FROM aidexa_people.person_detail WHERE subject=%s FOR UPDATE', (sub,)).fetchone()
+            old = c.execute('SELECT version,' + ','.join(LISTS) + ' FROM aidexa_people.person_detail WHERE subject=%s FOR UPDATE', (sub,)).fetchone()
             if (old is None) != (d['version'] is None) or (old and old['version'] != version(d['version'])): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
+            from .personel_ek import arsivle, silinen_satirlar
+            silinen = {k: silinen_satirlar(old[k] or [], json.loads(v[k])) for k in LISTS} if old else {}
+            if any(silinen.values()):  # yumusak silme: listeden cikarilan satirlarin son hali saklanir
+                for k, l in silinen.items():
+                    for r in l: arsivle(c, actor, sub, k, '', r)
+                self.store.audit(c, actor, sub, 'person.row_delete')
             # Sutun adlari sabit FIELDS listesinden gelir; degerler parametredir.
             if old: c.execute('UPDATE aidexa_people.person_detail SET ' + ','.join(k + '=' + _isaret(k) for k in FIELDS) + ',emergency_name=%s,emergency_relation=%s,emergency_phone=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE subject=%s', (*[v[k] for k in FIELDS], ilk['name'], ilk['relation'], ilk['phone'], actor, sub))
             else: c.execute('INSERT INTO aidexa_people.person_detail(' + ','.join(FIELDS) + ',emergency_name,emergency_relation,emergency_phone,updated_by,subject) VALUES(' + ','.join([_isaret(k) for k in FIELDS] + ['%s'] * 5) + ')', (*[v[k] for k in FIELDS], ilk['name'], ilk['relation'], ilk['phone'], actor, sub))
@@ -252,36 +263,50 @@ class Personnel:
         if not r: raise Missing('Fotoğraf yok')
         return bytes(r['content'])
 
-    def move(self, actor, sub, ident, d):
-        """Kariyer hareketi: karti (unvan, birim) ve gecmisi ayni islemde gunceller. Ileri tarihli hareket bu surumde yok."""
+    def hareket_denetle(self, c, sub, d):
+        """Kariyer hareketinin bütün kuralları; bir şey yazmaz. Kişinin satırı kilitlenir."""
         shape(d, ('version', 'kind', 'effective', 'titleIds', 'unitId', 'reason', 'documentNo'))
         if not isinstance(d['kind'], str) or d['kind'] not in KINDS: raise Invalid('Hareket türü seçin')
-        ident = uuid(ident); when = day(d['effective']); reason = text(d['reason'], 300); doc = text(d['documentNo'], 80, False)
-        if when > today(): raise Invalid('Geçerlilik tarihi bugünden ileri olamaz')
-        unit = uuid(d['unitId']) if d['unitId'] is not None else None
+        when = day(d['effective']); reason = text(d['reason'], 300); doc = text(d['documentNo'], 80, False); unit = uuid(d['unitId']) if d['unitId'] is not None else None
+        from .personel_ek import ayrilis_acik
+        p = self._person(c, sub, lock=True)
+        if p['version'] != version(d['version']): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
+        if not p['active']: raise Invalid('Pasif personel için hareket girilemez')
+        if ayrilis_acik(c, sub): raise Conflict('İşten ayrılış süreci açıkken kariyer hareketi girilemez')
+        if p['start_date'] and when < p['start_date']: raise Invalid('Geçerlilik tarihi işe girişten önce olamaz')
+        last = c.execute('SELECT max(effective) AS d FROM aidexa_people.career_movement WHERE subject=%s', (sub,)).fetchone()['d']
+        if last and when < last: raise Invalid('Geçerlilik tarihi son hareketten (%s) önce olamaz' % last.strftime('%d.%m.%Y'))
+        name = lambda i: (c.execute('SELECT name FROM aidexa_people.units WHERE id=%s', (i,)).fetchone() or {}).get('name', '') if i else ''
+        if unit and unit != p['unit_id'] and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active', (unit,)).fetchone(): raise Invalid('Aktif birim seçin')
+        old_ids = {str(r['title_id']) for r in c.execute('SELECT title_id FROM aidexa_people.person_titles WHERE person_subject=%s', (sub,)).fetchall()}
+        if not isinstance(d['titleIds'], list): raise Invalid('Unvan seçin')
+        ids = [uuid(x) for x in d['titleIds']]; same_title, same_unit = {str(x) for x in ids} == old_ids, unit == p['unit_id']
+        if same_title and same_unit: raise Invalid('Unvan veya birim değişmedi')
+        if d['kind'] in ('terfi', 'unvan') and same_title: raise Invalid('Bu hareket türünde unvan değişmeli')
+        if d['kind'] == 'unvan' and not same_unit: raise Invalid('Unvan değişikliğinde birim aynı kalır')
+        if d['kind'] == 'nakil' and same_unit: raise Invalid('Bu hareket türünde birim değişmeli')
+        yeni = [x for x in ids if str(x) not in old_ids]
+        if yeni and c.execute('SELECT count(*) AS n FROM aidexa_people.titles WHERE id=ANY(%s) AND active AND merged_into IS NULL', (yeni,)).fetchone()['n'] != len(set(yeni)): raise Invalid('Pasif veya geçersiz unvan seçilemez')
+        return {'p': p, 'when': when, 'reason': reason, 'doc': doc, 'unit': unit, 'ids': ids, 'same_title': same_title, 'same_unit': same_unit, 'eski_birim': name(p['unit_id']), 'yeni_birim': name(unit)}
+
+    def hareket_isle(self, c, actor, sub, ident, kind, x):
         from .titles import Titles
+        p = x['p']
+        if not x['same_title']: Titles(self.store).set_person_titles(c, actor, sub, x['ids'])
+        c.execute('UPDATE aidexa_people.person SET unit_id=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s', (x['unit'], sub))
+        new = c.execute('SELECT title,version FROM aidexa_people.person WHERE subject=%s', (sub,)).fetchone()
+        c.execute('INSERT INTO aidexa_people.career_movement(id,subject,kind,effective,old_title,new_title,old_unit,new_unit,reason,document_no,created_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)', (ident, sub, kind, x['when'], p['title'], new['title'], x['eski_birim'], x['yeni_birim'], x['reason'], x['doc'], actor))
+        self.store.audit(c, actor, sub, 'person.movement'); return {'version': new['version']}
+
+    def move(self, actor, sub, ident, d):
+        """Kariyer hareketi: karti (unvan, birim) ve gecmisi ayni islemde gunceller. Ileri tarihli hareket ve onay akisi: personel_ek.py."""
+        ident = uuid(ident)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
-            p = self._person(c, sub, lock=True)
-            if p['version'] != version(d['version']): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
-            if not p['active']: raise Invalid('Pasif personel için hareket girilemez')
-            if p['start_date'] and when < p['start_date']: raise Invalid('Geçerlilik tarihi işe girişten önce olamaz')
-            last = c.execute('SELECT max(effective) AS d FROM aidexa_people.career_movement WHERE subject=%s', (sub,)).fetchone()['d']
-            if last and when < last: raise Invalid('Geçerlilik tarihi son hareketten (%s) önce olamaz' % last.strftime('%d.%m.%Y'))
-            name = lambda i: (c.execute('SELECT name FROM aidexa_people.units WHERE id=%s', (i,)).fetchone() or {}).get('name', '') if i else ''
-            if unit and unit != p['unit_id'] and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active', (unit,)).fetchone(): raise Invalid('Aktif birim seçin')
-            old_ids = {str(r['title_id']) for r in c.execute('SELECT title_id FROM aidexa_people.person_titles WHERE person_subject=%s', (sub,)).fetchall()}
-            if not isinstance(d['titleIds'], list): raise Invalid('Unvan seçin')
-            same_title, same_unit = {str(x) for x in d['titleIds']} == old_ids, unit == p['unit_id']
-            if same_title and same_unit: raise Invalid('Unvan veya birim değişmedi')
-            if d['kind'] in ('terfi', 'unvan') and same_title: raise Invalid('Bu hareket türünde unvan değişmeli')
-            if d['kind'] == 'unvan' and not same_unit: raise Invalid('Unvan değişikliğinde birim aynı kalır')
-            if d['kind'] == 'nakil' and same_unit: raise Invalid('Bu hareket türünde birim değişmeli')
-            if not same_title: Titles(self.store).set_person_titles(c, actor, sub, d['titleIds'])
-            c.execute('UPDATE aidexa_people.person SET unit_id=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s', (unit, sub))
-            new = c.execute('SELECT title,version FROM aidexa_people.person WHERE subject=%s', (sub,)).fetchone()
-            c.execute('INSERT INTO aidexa_people.career_movement(id,subject,kind,effective,old_title,new_title,old_unit,new_unit,reason,document_no,created_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)', (ident, sub, d['kind'], when, p['title'], new['title'], name(p['unit_id']), name(unit), reason, doc, actor))
-            self.store.audit(c, actor, sub, 'person.movement'); return {'version': new['version']}
+            x = self.hareket_denetle(c, sub, d)
+            if x['when'] > today(): raise Invalid('Geçerlilik tarihi bugünden ileri olamaz')
+            if c.execute("SELECT 1 FROM aidexa_people.movement_request WHERE subject=%s AND status IN ('pending','planned')", (sub,)).fetchone(): raise Conflict('Bu personelin bekleyen veya planlı bir hareketi var; önce sonuçlandırın')
+            return self.hareket_isle(c, actor, sub, ident, d['kind'], x)
 
     def put_experience(self, actor, sub, ident, d):
         shape(d, ('version', 'title', 'company', 'sector', 'starts', 'ends')); ident = uuid(ident)
@@ -299,9 +324,11 @@ class Personnel:
     def delete_experience(self, actor, sub, ident, d):
         shape(d, ('version',)); ident = uuid(ident)
         with self.store.tx() as c:
-            r = c.execute('SELECT version FROM aidexa_people.external_experience WHERE id=%s AND subject=%s FOR UPDATE', (ident, sub)).fetchone()
+            r = c.execute('SELECT id,title,company,sector,starts,ends,version FROM aidexa_people.external_experience WHERE id=%s AND subject=%s FOR UPDATE', (ident, sub)).fetchone()
             if not r: raise Missing('Deneyim kaydı bulunamadı')
             if r['version'] != version(d['version']): raise Conflict('Kayıt değişti. Güncel bilgiyi yeniden alın.')
+            from .personel_ek import arsivle
+            arsivle(c, actor, sub, 'external_experience', ident, r)
             c.execute('DELETE FROM aidexa_people.external_experience WHERE id=%s', (ident,))
             self.store.audit(c, actor, sub, 'person.experience_delete'); return {'deleted': True}
 

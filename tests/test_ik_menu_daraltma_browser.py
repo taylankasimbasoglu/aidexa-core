@@ -15,7 +15,7 @@ def main():
     hata = []
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
-        ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
+        ctx = b.new_context(timezone_id='Europe/Istanbul', viewport={'width': 1440, 'height': 900}, reduced_motion='reduce')
         ctx.route('**/*', handle)
         p = ctx.new_page()
         p.on('pageerror', lambda x: hata.append(str(x)))

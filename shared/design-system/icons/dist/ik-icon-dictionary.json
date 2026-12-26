@@ -1,5 +1,5 @@
 {
- "version": "ik-ef46a220988f",
+ "version": "ik-bdd3ba1fd338",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 304,
+  "ik": 309,
   "ui_shared": 5
  },
  "entries": [
@@ -31,6 +31,7 @@
     "DokumanYonetimi",
     "IseAlim",
     "IseBaslatma",
+    "IzinTakvimi",
     "SistemAyarlari",
     "ZimmetPaneli"
    ]
@@ -70,6 +71,7 @@
     "DokumanYonetimi",
     "IseAlim",
     "IseBaslatma",
+    "IzinTakvimi",
     "SistemAyarlari",
     "ZimmetPaneli"
    ]
@@ -442,11 +444,20 @@
    ]
   },
   {
+   "id": "ik/check-double",
+   "symbol": "aidx-ik-check-double",
+   "source": "shared/design-system/icons/src/ik/check-double.svg",
+   "screens": [
+    "Bildirimler"
+   ]
+  },
+  {
    "id": "ik/check-mark",
    "symbol": "aidx-ik-check-mark",
    "source": "shared/design-system/icons/src/ik/check-mark.svg",
    "screens": [
     "BenimSayfam",
+    "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
@@ -470,6 +481,7 @@
    "symbol": "aidx-ik-check-mark-2",
    "source": "shared/design-system/icons/src/ik/check-mark-2.svg",
    "screens": [
+    "Bildirimler",
     "DokumanYonetimi",
     "EgitimAkademisi",
     "IkButcesi",
@@ -489,7 +501,9 @@
    "source": "shared/design-system/icons/src/ik/check-mark-3.svg",
    "screens": [
     "BenimSayfam",
+    "CalisanKarnesi",
     "GorevYetkileri",
+    "Gorevler",
     "OnayKutusu",
     "Panel",
     "Raporlar"
@@ -577,7 +591,8 @@
     "EgitimAkademisi",
     "HarcamaAvans",
     "IkButcesi",
-    "Performans"
+    "Performans",
+    "PersonelListesi"
    ]
   },
   {
@@ -739,6 +754,7 @@
    "source": "shared/design-system/icons/src/ik/close.svg",
    "screens": [
     "BenimSayfam",
+    "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
@@ -759,6 +775,7 @@
     "Performans",
     "PersonelBorclari",
     "PersonelListesi",
+    "Raporlar",
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "TalepMenu",
@@ -826,6 +843,7 @@
    "symbol": "aidx-ik-columns-lines",
    "source": "shared/design-system/icons/src/ik/columns-lines.svg",
    "screens": [
+    "Raporlar",
     "SistemAyarlari"
    ]
   },
@@ -866,7 +884,8 @@
    "symbol": "aidx-ik-copy-4",
    "source": "shared/design-system/icons/src/ik/copy-4.svg",
    "screens": [
-    "IkButcesi"
+    "IkButcesi",
+    "Raporlar"
    ]
   },
   {
@@ -1017,6 +1036,7 @@
    "source": "shared/design-system/icons/src/ik/eye-3.svg",
    "screens": [
     "BenimSayfam",
+    "Bildirimler",
     "BordroPuantaj",
     "IseAlim"
    ]
@@ -1070,6 +1090,14 @@
    "source": "shared/design-system/icons/src/ik/eye-off-3.svg",
    "screens": [
     "PersonelKarti"
+   ]
+  },
+  {
+   "id": "ik/eye-off-4",
+   "symbol": "aidx-ik-eye-off-4",
+   "source": "shared/design-system/icons/src/ik/eye-off-4.svg",
+   "screens": [
+    "BenimSayfamYonetimi"
    ]
   },
   {
@@ -1224,6 +1252,7 @@
     "IkButcesi",
     "IseAlim",
     "IsgEgitimleri",
+    "SistemAyarlari",
     "ZimmetPaneli"
    ]
   },
@@ -1680,6 +1709,7 @@
    "screens": [
     "BenimSayfam",
     "OrganizasyonTanimlari",
+    "PersonelListesi",
     "SistemAyarlari",
     "TakvimMesaiTanimlari"
    ]
@@ -1930,6 +1960,14 @@
    "source": "shared/design-system/icons/src/ik/log-out-2.svg",
    "screens": [
     "CalisanKarnesi"
+   ]
+  },
+  {
+   "id": "ik/mail-outline",
+   "symbol": "aidx-ik-mail-outline",
+   "source": "shared/design-system/icons/src/ik/mail-outline.svg",
+   "screens": [
+    "SistemAyarlari"
    ]
   },
   {
@@ -2236,6 +2274,14 @@
    ]
   },
   {
+   "id": "ik/pause",
+   "symbol": "aidx-ik-pause",
+   "source": "shared/design-system/icons/src/ik/pause.svg",
+   "screens": [
+    "IzinTakvimi"
+   ]
+  },
+  {
    "id": "ik/pause-circle",
    "symbol": "aidx-ik-pause-circle",
    "source": "shared/design-system/icons/src/ik/pause-circle.svg",
@@ -2253,6 +2299,7 @@
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
+    "Gorevler",
     "PersonelBorclari",
     "PersonelListesi",
     "ZimmetPaneli"
@@ -2496,7 +2543,8 @@
    "source": "shared/design-system/icons/src/ik/play.svg",
    "screens": [
     "Gorevler",
-    "Performans"
+    "Performans",
+    "Raporlar"
    ]
   },
   {
@@ -2505,6 +2553,14 @@
    "source": "shared/design-system/icons/src/ik/play-2.svg",
    "screens": [
     "Raporlar"
+   ]
+  },
+  {
+   "id": "ik/play-3",
+   "symbol": "aidx-ik-play-3",
+   "source": "shared/design-system/icons/src/ik/play-3.svg",
+   "screens": [
+    "IzinTakvimi"
    ]
   },
   {
@@ -2533,6 +2589,7 @@
    "source": "shared/design-system/icons/src/ik/power-2.svg",
    "screens": [
     "DokumanYonetimi",
+    "PersonelListesi",
     "ZimmetPaneli"
    ]
   },
@@ -2626,6 +2683,7 @@
    "screens": [
     "EgitimAkademisi",
     "GorevYetkileri",
+    "IzinTakvimi",
     "Performans"
    ]
   },
@@ -2684,10 +2742,12 @@
    "screens": [
     "BenimSayfam",
     "BordroPuantaj",
+    "CalisanKarnesi",
     "GirisCikis",
     "HarcamaAvans",
     "IkButcesi",
-    "PersonelBorclari"
+    "PersonelBorclari",
+    "Raporlar"
    ]
   },
   {
@@ -2727,6 +2787,7 @@
    "screens": [
     "BordroPuantaj",
     "DokumanYonetimi",
+    "IzinTakvimi",
     "OrganizasyonTanimlari",
     "PersonelListesi",
     "TakvimMesaiTanimlari",
@@ -2854,7 +2915,8 @@
    "symbol": "aidx-ik-shield-outline",
    "source": "shared/design-system/icons/src/ik/shield-outline.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "PersonelListesi"
    ]
   },
   {
@@ -3119,11 +3181,13 @@
     "DokumanYonetimi",
     "IseAlim",
     "IsgEgitimleri",
+    "IzinTakvimi",
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
     "OrganizasyonTanimlari",
     "Performans",
     "PersonelBorclari",
+    "PersonelListesi",
     "TakvimMesaiTanimlari",
     "ZimmetPaneli"
    ]
@@ -3168,7 +3232,8 @@
    "symbol": "aidx-ik-trash-outline-5",
    "source": "shared/design-system/icons/src/ik/trash-outline-5.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "CalisanKarnesi"
    ]
   },
   {
@@ -3218,6 +3283,7 @@
    "symbol": "aidx-ik-undo",
    "source": "shared/design-system/icons/src/ik/undo.svg",
    "screens": [
+    "Bildirimler",
     "IseAlim",
     "SistemAyarlari",
     "ZimmetPaneli"
@@ -3234,7 +3300,8 @@
     "IseBaslatma",
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
-    "OryantasyonTakip"
+    "OryantasyonTakip",
+    "PersonelListesi"
    ]
   },
   {
@@ -3598,6 +3665,7 @@
    "symbol": "aidx-ui-save",
    "source": "shared/design-system/icons/src/ui/save.svg",
    "screens": [
+    "Bildirimler",
     "OrganizasyonTanimlari",
     "PersonelListesi",
     "SistemAyarlari",

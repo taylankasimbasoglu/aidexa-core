@@ -11,6 +11,7 @@ import ik_gercek_fixture as gf
 import ik_personel_fixture as pf
 import insan_kaynaklari_fixture as fx
 
+from aidexa_people import hassas
 from aidexa_people import onboarding as ob
 from aidexa_people import recruitment as rc
 from aidexa_people.domain import today
@@ -41,6 +42,7 @@ class IseApi(pf.PersonelApi):
     def __init__(self, kisiler=KISILER, kendi='kisi-1'):
         super().__init__(kisiler, kendi)
         self.alim_tanim, self.pozisyon, self.adaylar, self.kayit = tanimlar(), [], [], []
+        self.cv = {}
         self.planlar, self.silinen, self.gorevli = {}, [], []  # gorevli: açılan görevler (adım, kişi, oturum mu, durum)
 
     # ---- hazır veri
@@ -91,10 +93,34 @@ class IseApi(pf.PersonelApi):
     def yaz(self, yontem, yol, d):
         bol = yol.split('/')
         if bol[2] == 'recruitment':
+            if bol[5:] == ['cv']:
+                return self.cv_yaz(bol[4], d)
             return self.ise_yaz(yontem, bol[3], bol[4], d)
         if bol[2] == 'onboarding':
             return self.plan_yaz(yontem, bol[3], d)
         return super().yaz(yontem, yol, d)
+
+    def cv_yaz(self, ident, d):  # personel_ek.PersonelEk.cv_yaz
+        assert set(d) == {'ad', 'icerik'}
+        o = next(x for x in self.adaylar if x['id'] == ident)
+        if d['icerik'] is None:
+            o['cv'] = None
+            return 200, {'cv': None}
+        bicim, ham = hassas.belge_coz(d['icerik'])
+        hassas.belge_adi(d['ad'], bicim)
+        self.cv[ident], o['cv'] = ham, {'bicim': bicim, 'boyut': len(ham)}
+        return 200, {'cv': o['cv']}
+
+    def handler(self, sonraki):
+        asil = super().handler(sonraki)
+
+        def handle(route):
+            r = route.request
+            if r.method == 'GET' and r.url.endswith('/cv'):
+                o = next(x for x in self.adaylar if x['id'] == r.url.split('/')[-2])
+                return route.fulfill(status=200, content_type=o['cv']['bicim'], headers={'Content-Disposition': 'attachment'}, body=self.cv[o['id']])
+            return asil(route)
+        return handle
 
     def ise_yaz(self, yontem, tur, ident, d):
         R = rc.Recruitment(gf.DogrulayanStore())

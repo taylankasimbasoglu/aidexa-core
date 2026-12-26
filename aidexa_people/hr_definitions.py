@@ -1,13 +1,15 @@
-"""EXA-121: İnsan Kaynakları tanımları: mesai şablonu, vardiya, vardiya ataması, okuyucu, mobil konum, vekalet kuralı, Benim Sayfam bileşenleri.
+"""EXA-121: İnsan Kaynakları tanımları: mesai şablonu, vardiya, vardiya ataması, okuyucu, mobil konum, vekalet kuralı, Benim Sayfam bileşenleri;
+rapor şablonu, hatırlatma kuralı, puantör ve kurum ayarları (ik_ayar.py).
 
-Her tür kendi doğrulayıcısından geçer. Mesai, vardiya, okuyucu ve konum tanımları yalnız kayıttır; puantaja, bordroya ve giriş-çıkışa
-etkisi yoktur. Bileşen ayarı Benim Sayfam'da kartın görünmesini belirler (cards); kişisel veri yetkisini değiştirmez.
+Her tür kendi doğrulayıcısından geçer. Birime atanmış vardiyanın mesai şablonu puantajdaki haftalık iş gününü belirler (vardiya.py);
+okuyucu ve konum tanımları yalnız kayıttır. Bileşen ayarı Benim Sayfam'da kartın görünmesini belirler (cards); kişisel veri yetkisini değiştirmez.
 """
 import re
+from . import ik_ayar
 from .db import uuid
 from .domain import *
 
-KINDS_HR=('worktime','shift','shift_unit','reader','place','delegation_rule','component')
+KINDS_HR=('worktime','shift','shift_unit','reader','place','delegation_rule','component')+ik_ayar.TURLER
 COMPONENTS=('announcements','inspiration','achievements','colleagues','recognition','aidPrices','city','images','auto','weather','clock','holidays','events','celebrate','tenure','badge','leave','family','development','feedback','support')
 RULE={'scope':'parent','group':'equal','maxDays':60,'overLimit':True,'expired':'fade'}
 
@@ -76,6 +78,8 @@ def values(kind,d,now=None):
         if not isinstance(ids,list) or len(ids)>500: raise Invalid('Birim seçimi geçersiz')
         ids=sorted({str(uuid(x)) for x in ids});own=d['ownerUnitId']
         return _in(d['name'],COMPONENTS,'Bileşen bulunamadı'),{'name':d['name'],'on':boolean(d['on']),'hideable':boolean(d['hideable']),'ownerUnitId':str(uuid(own)) if own is not None else None,'all':boolean(d['all']),'unitIds':ids}
+    ek=ik_ayar.degerler(kind,d)
+    if ek: return ek
     raise Missing('Tanım türü bulunamadı')
 
 
@@ -98,7 +102,7 @@ class HrDefinitions:
     def listing(self):
         with self.store.tx() as c:
             rows=c.execute('SELECT id,kind,data,active,version,updated_at FROM aidexa_people.hr_definition ORDER BY kind,key LIMIT 5000').fetchall()
-            log=c.execute("SELECT * FROM (SELECT l.id,l.kind,l.action,l.old_data,l.new_data,l.created_at,p.first_name,p.last_name,row_number() OVER(PARTITION BY l.kind='component' ORDER BY l.id DESC) AS n FROM aidexa_people.hr_definition_log l LEFT JOIN aidexa_people.person p ON p.subject=l.actor) x WHERE n<=100 ORDER BY id DESC").fetchall()
+            log=c.execute("SELECT * FROM (SELECT l.id,l.kind,l.action,l.old_data,l.new_data,l.created_at,p.first_name,p.last_name,row_number() OVER(PARTITION BY CASE WHEN l.kind=ANY(%s) THEN 1 WHEN l.kind='component' THEN 2 ELSE 3 END ORDER BY l.id DESC) AS n FROM aidexa_people.hr_definition_log l LEFT JOIN aidexa_people.person p ON p.subject=l.actor) x WHERE n<=100 ORDER BY id DESC",(list(ik_ayar.TURLER),)).fetchall()
         return {'today':today().isoformat(),'rule':RULE,'items':[dict(r,id=str(r['id']),updated_at=r['updated_at'].isoformat()) for r in rows],
                 'log':[{'id':r['id'],'kind':r['kind'],'action':r['action'],'old':r['old_data'],'new':r['new_data'],'by':' '.join(filter(None,(r['first_name'],r['last_name']))) or None,'at':r['created_at'].isoformat()} for r in log]}
     def _refs(self,c,kind,ident,data,active):
@@ -133,6 +137,7 @@ class HrDefinitions:
             if not old and d['version'] is not None: raise Conflict('Kayıt silinmiş. Güncel bilgiyi yeniden alın')
             if c.execute('SELECT 1 FROM aidexa_people.hr_definition WHERE kind=%s AND key=%s AND id<>%s',(kind,key,ident)).fetchone(): raise Conflict('Bu kayıt zaten var')
             self._refs(c,kind,ident,data,active)
+            if kind in ik_ayar.TURLER: ik_ayar.denetle(c,actor,kind,data,active,old)
             if kind=='worktime':
                 other=c.execute("SELECT id,data,active FROM aidexa_people.hr_definition WHERE kind='worktime' AND (data->>'default')::boolean AND id<>%s FOR UPDATE",(ident,)).fetchone()
                 if data['default'] and other:
@@ -155,6 +160,7 @@ class HrDefinitions:
             if kind=='worktime' and r['data']['default']: raise Conflict('Varsayılan şablon silinemez; önce başka şablonu varsayılan yapın')
             if kind=='reader' and r['data']['state']!='off': raise Conflict('Yalnız pasif cihaz silinebilir')
             self._unused(c,kind,ident)
+            if kind in ik_ayar.TURLER: ik_ayar.denetle(c,actor,kind,r['data'],r['active'],r,siliniyor=True)
             c.execute('DELETE FROM aidexa_people.hr_definition WHERE id=%s',(ident,))
             self._log(c,actor,kind,ident,'delete',dict(r['data'],active=r['active']),None)
         return {'deleted':True}

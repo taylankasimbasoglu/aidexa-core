@@ -470,7 +470,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 /* Kayıtlar sunucudadır (/admin/para/bordro); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz.
    Ücretler yalnız "Ücretleri göster" ile istenir ve sunucuda görüntüleme kaydına yazılır. Tutarlar tahmindir; vergi ve SGK hesabı yapılmaz. */
-const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const G = window.BKY_GERCEK;
 const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
@@ -524,7 +524,7 @@ const ROL = [['ik', 'İK Yöneticisi'], ['muh', 'Muhasebe ve Finans Yöneticisi'
 const RENK = [['C', 'Yeşil'], ['I', 'Mavi'], ['R', 'Turuncu'], ['M', 'Mor'], ['H', 'Gri']];
 const TABSUB = [['ucret', 'Personel ücret kaydı'], ['kalem', 'Bordro kalemleri'], ['kod', 'Puantaj kodları'], ['kat', 'Katsayı ve sınırlar'], ['donem', 'Dönem takvimi']];
 const ODEME = 'Ödeme listesi ve banka talimatı henüz bağlı değil. Tutarlar tahminidir; resmî bordro değildir.';
-const ROLYOK = 'Bu rol henüz tanımlı değil.', YETKIYER = 'Yetkiler Sistem Ayarları › Görev Yetkileri ekranından verilir.';
+const ROLYOK = 'Bu rol İnsan Kaynakları ekranlarını açamaz.', YETKIYER = 'Yetkiler Sistem Ayarları › Görev Yetkileri ekranından verilir.';
 const DONEMYOK = 'Henüz dönem yok. Tanımlar › Dönem takvimi bölümünden dönem oluşturun.';
 const F = (k, label, kind, o) => Object.assign({ k: k, label: label, kind: kind }, o || {});
 class Component extends Gercek {
@@ -727,7 +727,7 @@ class Component extends Gercek {
         { cls: 'g', tag: 'Yetki', text: ROL[0][1] + ' puantajı kapatabilir.' }],
       confirmClose: () => { if (pend.length > 0) return; this.is('kapat', { donem: dn.id }, () => this.setState({ modal: false, gd: null, actErr: '', notice: 'Puantaj kapatıldı ve onay adımına geçti.' }), (m) => this.setState({ modal: false, actErr: m })); },
       matrix: ROL.map((r) => { const ik = r[0] === 'ik'; return { p: ik ? kart(BEN, G.ben().ad, 30) : kart('', 'Henüz tanımlı değil', 30), ad: r[1], cells: PK.map((k) => { const v = ik && !!Y[k[0]]; return { on: v, cls: v ? 'on' : 'off', label: r[1] + ': ' + k[1] + (v ? ' verildi' : ' verilmedi'), dis: true, neden: (ik ? '' : ROLYOK + ' ') + YETKIYER, toggle: () => {} }; }) }; }),
-      permErr: '', permNot: YETKIYER + ' Diğer iki rol henüz tanımlı değil.',
+      permErr: '', permNot: YETKIYER + ' Diğer iki rol İnsan Kaynakları ekranlarını açamadığı için bu yetkileri alamaz.',
       raporlar: [['İzin özeti (bordro biçimi)', 'İzin özeti'], ['Ücretsiz izin ve rapor listesi', 'Ücretsiz izin ve rapor listesi'], ['Yıllık izin bakiyeleri', 'Yıllık izin bakiyeleri']].map((r) => ({ label: r[0], pick: () => { const C = [];
         if (r[1] === 'İzin özeti') { C.push(['Personel', 'Unvan', 'Lokasyon', 'Çalışılan gün', 'Ücretli izin (gün)', 'Rapor (gün)', 'Ücretsiz gün', 'Fazla mesai (saat)', 'Onay']); all.forEach((x) => C.push([x.p.name, x.p.unvan, x.p.yer, x.cal, x.iz, x.ra, x.uz, sa(x.ms), x.pend ? 'Bekliyor' : 'Onaylı'])); }
         else if (r[1] === 'Yıllık izin bakiyeleri') { C.push(['Personel', 'Unvan', 'Lokasyon', 'Yıllık hak (gün)', 'Kullanılan', 'Kalan']); const gor = {}; D.ucretler.forEach((u) => { gor[u.subject] = 1; }); G.veri().izinozet.people.filter((o) => gor[o.subject]).forEach((o) => { const p = kart(o.subject, '', 34), b = this.bakiye(o); C.push([p.name, p.unvan, p.yer].concat(b)); }); }

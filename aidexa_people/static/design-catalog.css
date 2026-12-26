@@ -41,3 +41,8 @@ h2{font-size:18px;margin:0 0 8px}
 .menu-dar-ornek.dar #ornek-menu{width:68px}
 .menu-dar-ornek.dar #ornek-menu-dar{left:47px}
 @media(prefers-reduced-motion:reduce){#ornek-menu,#ornek-menu-dar{transition:none}}
+.ac-kapat-ornek,.ac-kapat-ornek ul{list-style:none;margin:0;padding:0}
+.ac-kapat-ornek>li{display:grid;grid-template-columns:24px 1fr;gap:4px 8px;align-items:center;padding:4px 0}
+.ac-kapat-ornek ul{grid-column:2;padding-left:18px}
+.ac-kapat-ornek ul[hidden]{display:none}
+.ac-kapat-ornek ul li{padding:4px 0}

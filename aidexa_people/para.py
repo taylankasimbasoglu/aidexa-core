@@ -97,7 +97,9 @@ class Defter:
 
     def izin(self, sub, islem='gor'):
         if islem != 'gor' and sub.casefold() == self.actor.casefold(): return False
-        k, p = self.kapsam()[islem], self.kisiler().get(sub)
+        K = self.kapsam()
+        if sub in K.get('vekil', ((), None))[0]: K = K['vekil'][1]  # vekil, yetkisini devraldığı kişinin kaydında yalnız kendi yetkisini kullanır
+        k, p = K[islem], self.kisiler().get(sub)
         return bool(p) and (k is True or p['birim'] in k)
 
     def kurum(self, islem='yaz'): return self.kapsam()[islem] is True
@@ -238,6 +240,14 @@ class Defter:
             for h in cal.snapshot(now=date(y, 1, 1), c=self.c)['holidays']:
                 if not h['half_day']: out |= {x for n in range((h['ends'] - h['starts']).days + 1) if bas <= (x := h['starts'] + timedelta(days=n)) <= bit}
         return out
+
+    def vardiyalar(self):
+        from .vardiya import oku
+        return oku(self.c)
+
+    def akislar(self):
+        from .ik_ayar import akislar
+        return akislar(self.c)
 
     def gunler(self, bas, bit): return self.c.execute('SELECT subject,gun,kod,dakika FROM aidexa_people.puantaj_gun WHERE gun BETWEEN %s AND %s', (bas, bit)).fetchall()
     def kod_kullanimi(self, kod): return self.c.execute('SELECT count(*) AS n FROM aidexa_people.puantaj_gun WHERE kod=%s', (kod,)).fetchone()['n']

@@ -26,7 +26,8 @@ class Taklit:
     def audit(self, c, actor, target, action): self.t['audit'].append((actor, target, action))
     def execute(self, q, a=()):
         t = self.t; self.sonuc = []
-        if 'duty_assignment' in q:
+        if 'staff_delegation' in q: pass  # devralınan yetki yok; gerçek kural tests/test_ik_ayar_postgres.py içindedir
+        elif 'duty_assignment' in q:
             y = self.yetki.get(a[0], {}); ik, sag = y.get('ik'), y.get('saglik')
             self.sonuc = [dict(gor=int(ik is not None), yaz=ik and 'yaz' in ik, sil=ik and 'sil' in ik, saglik=int(sag is not None), saglik_yaz=sag and 'yaz' in sag, saglik_sil=sag and 'sil' in sag)]
         elif 'INSERT INTO aidexa_people.hassas_goruntuleme' in q:
@@ -47,6 +48,7 @@ class Taklit:
         elif 'count(*) AS n FROM aidexa_people.hassas_belge' in q: self.sonuc = [{'n': len(t['belge'])}]
         elif 'aidexa_people.hassas_belge WHERE id' in q: self.sonuc = [r for r in t['belge'].values() if str(r['id']) == str(a[0]) and r['subject'] == a[1]]
         elif 'FROM aidexa_people.hassas_belge' in q: self.sonuc = [r for r in t['belge'].values() if r['subject'] == a[0]]
+        elif "kind='kbelge'" in q: pass  # tanım yok: sabit on belge türü
         else: raise AssertionError(q)
         return self
     def fetchone(self): return self.sonuc[0] if self.sonuc else None

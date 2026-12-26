@@ -4,7 +4,7 @@ Tanımlar (kategori, klasör, hedef kitle grubu, şablon, talimat) hr_records 'd
 hassas.py ile aynı kasada şifrelenir; anahtar yoksa hiçbir dosya yazılmaz ve açılmaz. Rol ve taze MFA'yı çağıran uç doğrular; burada
 ayrıca etkin İK görev yetkisi aranır, personel belgesinde yetkinin birim kapsamına ve kendi kaydı kuralına bakılır.
 Her görüntüleme ve indirme kaydedilir. Dosya silinmez: yeni sürüm yeni satırdır, hatalı personel belgesi gerekçesiyle geçersiz kılınır.
-Saklama süresi, personelin okuma onayı ve bildirim gönderimi karar beklediği için burada yoktur.
+Personelin okuma onayı ve hatırlatması okundu.py içindedir. Saklama süresi karar beklediği için burada yoktur.
 """
 import json
 from psycopg.types.json import Jsonb
@@ -81,6 +81,8 @@ class Dokumanlar:
                 self.h.kasa.anahtarlar()
                 for r in rows: r.update(self._bilgi(r))
             except Kapali as e: out['kapali'] = str(e); return out
+            from .okundu import Okundu
+            out['onaylar'] = Okundu(self.store, self).durum(c, rows)
             izin = [s[:60] for s, v in gor.items() if v['gor']]
             kisi = c.execute("SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area='dokumankisi' AND topic=ANY(%s) ORDER BY id DESC LIMIT 40", (izin,)).fetchall()
         for r in rows: del r['bilgi'], r['bilgi_anahtar_no']; r['yaz'] = gor[r['subject']]['yaz'] if r['subject'] else y['yaz']
@@ -161,6 +163,9 @@ class Dokumanlar:
             if e and surum_sirasi(y['surum']) <= surum_sirasi(e['data']['surum']): raise Invalid('Yeni sürüm mevcut sürümden (v' + e['data']['surum'] + ') büyük olmalı')
             if e and not e['data']['on']: raise Conflict('Talimat yayından kaldırılmış; önce yayına alın')
             self._ekle(c, actor, ident, d, {'not': notu}, True, yer='talimat', hedef=tid, surum=y['surum'], okundu=y['onay'])
+            if y['onay']:
+                from .okundu import Kadro, duyur, talimat_onay
+                duyur(c, y, Kadro(c).hedef(y['hedef']) - set(talimat_onay(c, tid, y)), 'yayin')
         ad = text(data.get('ad'), 160); surum = Surum(data.get('surum'))
         with self.store.tx() as c: sort = c.execute("SELECT COALESCE((SELECT sort FROM aidexa_people.hr_record WHERE id=%s),(SELECT max(sort)+1 FROM aidexa_people.hr_record WHERE kind='dtalimat'),0) AS n", (tid,)).fetchone()['n']
         return self.kayit.save(actor, 'dokuman', {'changes': [{'kind': 'dtalimat', 'id': str(tid), 'version': d['version'], 'subject': None, 'sort': sort, 'data': data}], 'topic': 'Talimat',

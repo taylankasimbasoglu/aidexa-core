@@ -167,8 +167,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p style="margin: 0 0 12px; font-size: 13px; color: #39424e">Yıl boyunca planlanan İSG eğitimleri, hedef kitle ve durum. Hatırlatma günleri Ayarlar ve Tanımlar › Yasal süre uyarıları’ndan gelir ({{egitGunTxt}}).</p>
 <div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Ay</th><th>Eğitim</th><th>Hedef kitle</th><th>Kişi</th><th>Durum</th><th></th></tr></thead><tbody>
 <sc-for list="{{progRows}}" as="p" hint-placeholder-count="5"><tr><td><span class="ch in">{{p.ay}}</span></td><td style="font-weight: 600">{{p.ad}}</td><td>{{p.hedef}}</td><td>{{p.kisi}}</td><td><span class="{{p.chip}}">{{p.durum}}</span></td>
-<td style="text-align: right"><sc-if value="{{p.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{p.takvim}}" disabled="{{true}}" title="{{kayitsiz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Takvime ekle</button></sc-if><sc-if value="{{p.added}}" hint-placeholder-val="{{ false }}"><span class="ch ok">Takvimde</span></sc-if></td></tr></sc-for></tbody></table></div>
-<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{progBildir}}" disabled="{{true}}" title="{{kayitsiz}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21a2 2 0 004 0"/></svg>Programı personele bildir</button><button class="b bs" type="button" onClick="{{progDuzenle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Programı düzenle</button></sc-if><button class="b bs" type="button" onClick="{{toggleProg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></div></div></sc-if>
+<td style="text-align: right"><sc-if value="{{p.can}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{p.takvim}}" disabled="{{true}}" title="Programda yalnız ay var, gün yok; takvime eklenecek tarih belli değil"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Takvime ekle</button></sc-if><sc-if value="{{p.added}}" hint-placeholder-val="{{ false }}"><span class="ch ok">Takvimde</span></sc-if></td></tr></sc-for></tbody></table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px"><sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp" type="button" onClick="{{progBildir}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21a2 2 0 004 0"/></svg>Programı personele bildir</button><button class="b bs" type="button" onClick="{{progDuzenle}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Programı düzenle</button></sc-if><button class="b bs" type="button" onClick="{{toggleProg}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kapat</button></div></div></div></sc-if>
 
 <sc-if value="{{regOpen}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveReg}}" aria-label="Eğitim kaydı formu"><h2 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">Eğitim kaydı ekle</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
@@ -212,7 +212,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{sagNo}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Sağlık gözetimi erişimi"><h2 style="margin: 0 0 6px; font-size: 17px; font-weight: 600">Sağlık Gözetimi</h2><div class="rp" style="align-items: flex-start"><span class="ch wn" style="flex: none">Erişim yok</span><span class="sm2" style="font-size: 13px">Sistem Yöneticisi sağlık gözetimi kaydını görmez (A-53). Bu kayıtlar yalnız İSG Sorumlusu ve İK tarafından, durum rengi olarak da Birim Yöneticisi tarafından görülür.</span></div></section></sc-if>
 <sc-if value="{{sagOn}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Sağlık gözetimi">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Sağlık Gözetimi</h2>
-<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newSg}}" disabled="{{true}}" title="{{kayitsiz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Muayene kaydı ekle</button></sc-if></div>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newSg}}" disabled="{{sagKapali}}" title="{{sagNeden}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Muayene kaydı ekle</button></sc-if></div>
 <p style="margin: 0 0 12px; font-size: 13px; color: #39424e; line-height: 1.5">{{sagInfo}}</p>
 <sc-if value="{{edSg}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Muayene kaydı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
@@ -233,7 +233,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{sagEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #39424e">Bu lokasyonda muayene kaydı yok.</div></sc-if></section></sc-if>
 <sc-if value="{{sagFull}}" hint-placeholder-val="{{ true }}"><section class="card" style="padding: 16px 18px; margin-top: 16px" aria-label="Rapor ve test talepleri">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Rapor ve test talepleri</h2><span class="ch wn">Bekleyen {{rtBek}}</span><span class="ch er">Geciken {{rtGec}}</span></div>
-<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newRt}}" disabled="{{true}}" title="{{kayitsiz}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Rapor / test iste</button></sc-if></div>
+<sc-if value="{{canEdit}}" hint-placeholder-val="{{ true }}"><button class="b bp bsm" type="button" onClick="{{newRt}}" disabled="{{sagKapali}}" title="{{sagNeden}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg> Rapor / test iste</button></sc-if></div>
 <p style="margin: 0 0 12px; font-size: 13px; color: #39424e; line-height: 1.5">İSG'nin personelden istediği periyodik muayene raporu ve testler. Personel talebi ve son tarihi Benim Sayfam › İSG'nin talep ettiği rapor ve testler bölümünde görür, bildirim alır. Sağlık sonucu ayrıntısı personel tarafına gitmez ve sisteme girilmez; yalnız teslim durumu tutulur (A-53, A-58).</p>
 <sc-if value="{{edRt}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Rapor ve test talebi formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
@@ -471,6 +471,11 @@ const ROLE_NOTE = {
    UN: birim kimlikleri; UA: birim adları; BU: birimin sunucudaki tehlike sınıfı; EGT: kişi|eğitim -> en son tamamlanmış eğitim kaydı. */
 const D = { PE: [], LOCS: [] }; let UN = [], UAD = {}, BU = {}, BIR = {}, LOKID = {}, LOKAD = {}, EGT = {};
 const SNF = { az_tehlikeli: 'az', tehlikeli: 'tehlikeli' }, SNFU = { az: 'az_tehlikeli', tehlikeli: 'tehlikeli' };
+/* Sağlık gözetimi: yalnız sağlık görev yetkisi olana gelir; yetki ya da şifreleme anahtarı yoksa kapali nedeni yazar. */
+const SAG = () => G.veri().isgsaglik;
+const sagOku = () => { const g = (v) => (v == null ? null : fromIso(v)), L = SAG().items.map((r) => ({ r, d: r.data, pi: kisiNo(r.subject) })).filter((x) => x.pi >= 0), k = (x) => ({ id: x.r.id, v: x.r.version, sub: x.r.subject, pi: x.pi });
+  return { sg: L.filter((x) => x.r.tur === 'muayene').map((x) => Object.assign(k(x), { tip: x.d.tip, taken: g(x.d.taken), renew: g(x.d.renew), perM: x.d.renew == null ? 0 : Math.round((g(x.d.renew) - g(x.d.taken)) / 30.4375), sonuc: x.d.sonuc, ozel: x.d.ozel })),
+    rt: L.filter((x) => x.r.tur === 'talep').map((x) => Object.assign(k(x), { tsid: x.d.tsid, ist: g(x.d.ist), son: g(x.d.son), durum: x.d.durum, not: x.d.not })) }; };
 const sRow = (tur) => G.veri().isg.items.filter((r) => r.kind === tur);
 const tazele = () => {
   const t = G.veri().isg.today.split('-').map(Number), Y = G.yerler(), T = G.tanim(), say = {}; TODAY = Date.UTC(t[0], t[1] - 1, t[2]); YIL = t[0];
@@ -496,7 +501,7 @@ class Component extends DCLogic {
     this.state = Object.assign(dt, {
       tab: 'egitim', sub: 'tt', role: 'isg', lok: 'Tümü', st: '', n: 15, progOpen: false, regOpen: false, regErr: '',
       reg: this.reg0(dt.tt), toast: '', ed: null, cf: null
-    });
+    }, sagOku());
   }
   reg0(tt) { return { p: '', t: (tt.find((x) => x.aktif) || { id: '' }).id, d: toIso(0), e: '' }; }
   /* Ekran durumu ile sunucu kaydı arasındaki eşleme (gercek.js: defter). Tarihler ekranda bugüne göre gün sayısıdır. */
@@ -525,9 +530,12 @@ class Component extends DCLogic {
       }
     };
   }
-  setState(p, cb) { return this._d.yaz(p, cb, (q, c) => super.setState(q, c)); }
+  setState(p, cb) { return this._d.yaz(p, cb, (q, c) => super.setState(Object.assign({}, q, sagOku()), c)); }
   /* Ortak kaydın kendi ucuna yazar (eğitim kaydı, birim kaydı); ekran sunucu yanıtından sonra yenilenir. */
-  gonder(yol, govde, tamam, hata) { if (this._g) return; this._g = true; G.yaz('PUT', yol, govde).then((j) => { this._g = false; if (j._eski) { hata('Kayıt sunucuya yazıldı ama ekran yenilenemedi. Yeni işlem yapmadan önce sayfayı yenileyin.'); return; } super.setState(this._d.oku()); tamam(); }, (e) => { this._g = false; super.setState(this._d.oku()); hata(e.message); }); }
+  gonder(yol, govde, tamam, hata, yontem) { if (this._g) return; this._g = true; const oku = () => super.setState(Object.assign(this._d.oku(), sagOku())); G.yaz(yontem || 'PUT', yol, govde).then((j) => { this._g = false; if (j._eski) { hata('Kayıt sunucuya yazıldı ama ekran yenilenemedi. Yeni işlem yapmadan önce sayfayı yenileyin.'); return; } oku(); tamam(j); }, (e) => { this._g = false; oku(); hata(e.message); }); }
+  /* Muayene kaydı ve rapor/test talebi: şifreli saklanır, kendi ucuna yazar (isg_saglik.py). */
+  sagYaz(tur, x, eski, veri, tamam, hata) { this.gonder('/admin/hr/safety/health/' + (eski ? eski.id : x), { version: eski ? eski.v : null, subject: eski ? eski.sub : veri.sub, tur, data: veri.data }, tamam, hata || ((m) => this.toast(m))); }
+  rtYaz(x, durum, msg) { this.sagYaz('talep', x.id, x, { data: { tsid: x.tsid, son: toIso(x.son), durum, not: x.not } }, (j) => this.toast(msg + (j.sent ? ' · personele portal bildirimi gitti' : ''))); }
   /* Kayıt sürerken gelen bilgi mesajı ancak sunucu yanıtından sonra görünür; kayıt olmazsa hiç görünmez. */
   toast(msg) { this._d.sonra(() => { this.setState({ toast: msg }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 3600); }); }
   lg(msg, mod) { return [{ tarih: '', kisi: G.ben().ad, islem: msg, mod }].concat(this.state.log).slice(0, 40); }
@@ -654,9 +662,7 @@ class Component extends DCLogic {
       if (trim(f.not).length > 120) return fail('Not en fazla 120 karakter olabilir');
       const pi = parseInt(f.pi, 10);
       if (s.rt.some((x) => x.id !== ed.id && x.pi === pi && x.tsid === f.tsid && x.durum === 'Bekliyor')) return fail('Bu personel için aynı test seti zaten bekliyor; mevcut talebi düzenleyin');
-      const rec = old ? Object.assign({}, old, { tsid: f.tsid, son, not: trim(f.not) }) : { id: G.kimlik(), pi, tsid: f.tsid, ist: 0, son, durum: 'Bekliyor', not: trim(f.not), hat: null };
-      const list = old ? s.rt.map((x) => (x.id === old.id ? rec : x)) : s.rt.concat([rec]);
-      return closeAnd({ rt: list }, (old ? 'Rapor/test talebi güncellendi: ' : 'Rapor/test istendi: ') + D.PE[pi][0] + ' · ' + set.ad + ' · son ' + fmt(son) + ' · personele bildirim canlıda iletilecek', 'sag');
+      return this.sagYaz('talep', G.kimlik(), old, { sub: D.PE[pi][8], data: { tsid: f.tsid, son: toIso(son), durum: 'Bekliyor', not: trim(f.not) } }, (j) => { this.closeEd(); this.toast((old ? 'Rapor/test talebi güncellendi: ' : 'Rapor/test istendi: ') + D.PE[pi][0] + ' · ' + set.ad + ' · son ' + fmt(son) + (j.sent ? ' · personele portal bildirimi gitti' : '')); }, fail);
     }
     if (k === 'ts') {
       const old = ed.id ? s.ts.find((x) => x.id === ed.id) : null, ad = trim(f.ad);
@@ -705,9 +711,9 @@ class Component extends DCLogic {
       let rn = null;
       if (t.kay !== 'tek') { if (!f.renew) return fail('Geçerlilik bitişi gerekli'); rn = fromIso(f.renew); if (rn <= tk) return fail('Geçerlilik bitişi muayene tarihinden sonra olmalı'); }
       if (s.sg.some((x) => x.id !== ed.id && x.pi === pi && x.tip === t.id && x.taken === tk)) return fail('Aynı kişi, tür ve tarih için kayıt zaten var');
-      const rec = { id: ed.id || G.kimlik(), pi, tip: t.id, taken: tk, renew: rn, perM: rn == null ? 0 : Math.round((rn - tk) / 30.4375), sonuc: f.sonuc, ozel: f.ozel };
-      const list = ed.id ? s.sg.map((x) => (x.id === ed.id ? rec : x)) : s.sg.concat([rec]);
-      return closeAnd({ sg: list, lok: 'Tümü' }, 'Muayene kaydı ' + (ed.id ? 'güncellendi' : 'eklendi') + ': ' + D.PE[pi][0] + ' · ' + t.ad, 'sag');
+      const old = ed.id ? s.sg.find((x) => x.id === ed.id) : null;
+      if (old && old.pi !== pi) return fail('Kaydın personeli değiştirilemez; yanlış kişiye girilen kaydı silip yenisini ekleyin');
+      return this.sagYaz('muayene', G.kimlik(), old, { sub: D.PE[pi][8], data: { tip: t.id, taken: toIso(tk), renew: rn == null ? null : toIso(rn), sonuc: f.sonuc, ozel: f.ozel } }, () => { this.setState({ ed: null, lok: 'Tümü' }); this.toast('Muayene kaydı ' + (ed.id ? 'güncellendi' : 'eklendi') + ': ' + D.PE[pi][0] + ' · ' + t.ad); }, fail);
     }
     if (k === 'kz') {
       const old = ed.id ? s.oz.find((x) => x.id === ed.id) : null;
@@ -737,7 +743,7 @@ class Component extends DCLogic {
   /* Eğitimin geçerlilik bitişi: kayıtta yazılıysa o, yazılı değilse eğitim tarihi + eğitim türünün periyodu. */
   bitis(pi, t) { const k = EGT[D.PE[pi][8] + '|' + t.kid]; return !k ? undefined : k.expires ? fromIso(k.expires) : addM(fromIso(k.completed), t.per === 'sinif' ? (this.clsOf(pi) === 'tehlikeli' ? 36 : 60) : t.ay); }
   renderVals() {
-    const s = Object.assign({ sg: [], rt: [] }, this.state), role = s.role, canEdit = role === 'isg', E = s.ed && s.ed.k;
+    const s = this.state, sagK = SAG(), role = s.role, canEdit = role === 'isg', E = s.ed && s.ed.k;
     const inLok = (loc) => s.lok === 'Tümü' || loc === s.lok;
     const showSag = role === 'isg' || role === 'ik';
     const ruleOf = (key) => s.ua.find((x) => x.key === key);
@@ -763,7 +769,7 @@ class Component extends DCLogic {
       { label: 'Eğitimi geçerli', tag: 'kişi', chip: 'ch ok', big: '%' + pct, sub: okP.size + ' / ' + persons.size + ' kişi · zorunlu eğitimleri geçerli' },
       { label: 'Süresi dolmak üzere', tag: thrE + ' gün', chip: 'ch wn', big: String(wn.length), sub: 'kayıt · süresi geçen ' + er.length + ' · kayıt yok ' + na.length }
     ];
-    if (showSag) kpis.push({ label: 'Periyodik muayene', tag: 'bu ay', chip: 'ch in', big: '—', sub: G.KAYITSIZ });
+    if (showSag) kpis.push({ label: 'Periyodik muayene', tag: 'bu ay', chip: 'ch in', big: sagK.kapali ? '—' : String(sagMonth.length), sub: sagK.kapali || 'kişi · yalnız tarih ve durum izlenir' });
     kpis.push({ label: 'Ramak kala', tag: 'bu ay', chip: 'ch er', big: String(olayDec.filter((o) => o.type === 'Ramak kala').length), sub: 'bildirilen iç kayıt' });
     const sc = { '': scope.length, er: er.length, wn: wn.length, na: na.length, ok: scope.length - er.length - wn.length - na.length };
     const stOpts = [['', 'Tümü'], ['er', 'Süresi geçti'], ['wn', 'Dolmak üzere'], ['na', 'Kayıt yok'], ['ok', 'Geçerli']].map((o) => ({ label: o[1] + ' (' + sc[o[0]] + ')', on: s.st === o[0], cls: s.st === o[0] ? 'on' : '', pick: () => this.setState({ st: o[0], n: 15 }) }));
@@ -794,7 +800,7 @@ class Component extends DCLogic {
     const SUBS = [['tt', 'Eğitim türleri', 'M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z'], ['tk', 'Tehlike sınıfı', 'M12 3l10 18H2zM12 10v5M12 18h.01'], ['mt', 'Muayene türleri', 'M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.7A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z'], ['kk', 'KKD ve görev-risk', 'M4 16a8 8 0 0 1 16 0zM2 16h20v3H2zM12 8V5'], ['ua', 'Yasal süre uyarıları', 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21a2 2 0 004 0'], ['ts', 'Rapor ve test setleri', 'M9 3h6v3H9zM6 5H5a2 2 0 00-2 2v13a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2h-1M8 12h8M8 16h5'], ['pr', 'Yıllık program', 'M3 6h18v15H3zM3 10h18M8 3v4M16 3v4']];
     const subs = SUBS.map((u) => ({ d: u[2], label: u[1], on: s.sub === u[0], cls: s.sub === u[0] ? 'on' : '', pick: () => this.setState({ sub: u[0], ed: null }) }));
     // sağlık tablosu
-    const saglik = sag.map((r) => { const x = r.x, q = r.k === null ? { c: 'ch ok', s: 'Tek seferlik' } : stf(r.k, thrS); return { ...avi(r.p[0]), name: r.p[0], loc: r.p[2] + ' · ' + r.p[1], type: r.t.ad + (x.ozel !== 'yok' ? ' · ' + (x.ozel === 'gebe' ? 'gebe' : '18 yaş altı') : ''), taken: fmt(x.taken), valid: r.k === null ? '—' : perTxt(x.perM), renew: r.k === null ? '—' : fmt(r.k), days: r.k === null ? '—' : (r.k < 0 ? Math.abs(r.k) + ' gün geçti' : r.k + ' gün'), sonuc: x.sonuc, chip: q.c, state: q.s, can: canEdit, edit: () => this.openEd('sg', x.id), del: () => this.ask('Muayene kaydını sil', r.p[0] + ' · ' + r.t.ad + ' kaydı silinecek.', () => { this.setState({ sg: this.state.sg.filter((y) => y.id !== x.id), log: this.lg('Muayene kaydı silindi: ' + r.p[0] + ' · ' + r.t.ad, 'sag') }); this.toast('Muayene kaydı silindi'); }) }; });
+    const saglik = sag.map((r) => { const x = r.x, q = r.k === null ? { c: 'ch ok', s: 'Tek seferlik' } : stf(r.k, thrS); return { ...avi(r.p[0]), name: r.p[0], loc: r.p[2] + ' · ' + r.p[1], type: r.t.ad + (x.ozel !== 'yok' ? ' · ' + (x.ozel === 'gebe' ? 'gebe' : '18 yaş altı') : ''), taken: fmt(x.taken), valid: r.k === null ? '—' : perTxt(x.perM), renew: r.k === null ? '—' : fmt(r.k), days: r.k === null ? '—' : (r.k < 0 ? Math.abs(r.k) + ' gün geçti' : r.k + ' gün'), sonuc: x.sonuc, chip: q.c, state: q.s, can: canEdit && sagK.yaz, edit: () => this.openEd('sg', x.id), del: () => this.ask('Muayene kaydını sil', r.p[0] + ' · ' + r.t.ad + ' kaydı silinecek.', () => this.gonder('/admin/hr/safety/health/' + x.id, { version: x.v }, () => this.toast('Muayene kaydı silindi'), (m) => this.toast(m), 'DELETE')) }; });
     // olaylar
     const dofOpen = s.oz.filter((o) => o.dof.dur === 'Açık' || o.dof.dur === 'Devam ediyor'), dofLate = dofOpen.filter((o) => o.dof.ter < 0);
     const yilBas = fromIso(YIL + '-01-01'), kazaYil = s.oz.filter((o) => o.type === 'İş kazası' && o.d >= yilBas).length, rkYil = s.oz.filter((o) => o.type === 'Ramak kala' && o.d >= yilBas).length;
@@ -809,13 +815,14 @@ class Component extends DCLogic {
       { label: 'Açık DÖF', big: String(dofOpen.length), sub: 'termini geçen ' + dofLate.length },
       { label: 'Bu yıl kaza / ramak kala', big: kazaYil + ' / ' + rkYil, sub: sgkBekleyen.length ? 'SGK bildirimi bekleyen ' + sgkBekleyen.length : 'bekleyen SGK bildirimi yok' },
       { label: 'Eğitimi süresi dolan', big: String(er.length), sub: 'kayıt · dolmak üzere ' + wn.length },
-      { label: 'Kontrolü yaklaşan ekipman', big: '—', sub: G.KAYITSIZ }
+      { label: 'Kontrolü yaklaşan ekipman', big: '—', sub: 'Ekipman kontrol kaydı için ekran ve kayıt yok' }
     ];
+    const kanalTxt = (key) => { const r = ruleOf(key); return r && r.aktif && r.kanal.includes('portal') ? 'portal bildirimi kurala göre kendiliğinden gider' : 'portal bildirimi kapalı (Tanımlar)'; };
     const uyarilar = [
       sgkBekleyen.length ? { chip: 'ch er', tag: 'SGK', title: sgkBekleyen.length + ' iş kazasının SGK bildirimi bekliyor', sub: '3 iş günü içinde bildirilmeli' } : { chip: 'ch ok', tag: 'Güncel', title: 'Açık iş kazası bildirimi yok', sub: 'SGK bildirimi 3 iş günü sayıcısı işlemiyor' },
-      { chip: 'ch wn', tag: thrE + ' gün', title: wn.length + ' eğitim kaydının süresi ' + thrE + ' gün içinde doluyor', sub: 'Hatırlatma günleri: ' + egitGunTxt + ' · bildirim gönderimi henüz kurulu değil' }
+      { chip: 'ch wn', tag: thrE + ' gün', title: wn.length + ' eğitim kaydının süresi ' + thrE + ' gün içinde doluyor', sub: 'Hatırlatma günleri: ' + egitGunTxt + ' · ' + kanalTxt('egit') }
     ];
-    if (showSag) uyarilar.push({ chip: 'ch in', tag: 'Kapalı', title: 'Periyodik muayene yenilemeleri', sub: G.KAYITSIZ });
+    if (showSag) uyarilar.push(sagK.kapali ? { chip: 'ch in', tag: 'Kapalı', title: 'Periyodik muayene yenilemeleri', sub: sagK.kapali } : { chip: 'ch wn', tag: thrS + ' gün', title: sag.filter((r) => r.k !== null && r.k >= 0 && r.k <= thrS).length + ' muayenenin süresi ' + thrS + ' gün içinde doluyor', sub: 'Süresi geçen ' + sag.filter((r) => r.k !== null && r.k < 0).length + ' · ' + kanalTxt('saglik') });
     uyarilar.push({ chip: 'ch in', tag: 'Onay bekliyor', title: 'E-posta bildirimi', sub: 'SMTP dış servis bağlantısı için ayrı onay bekleniyor (A-40)' });
     // kayıt formu
     const regPeople = [{ v: '', l: 'Personel seçin' }].concat(D.PE.map((p, i) => ({ v: String(i), l: p[0] + ' — ' + p[1] + ' (' + p[2] + ')', a: p[6] })).filter((o) => !o.a));
@@ -863,11 +870,11 @@ class Component extends DCLogic {
     const kkKatOpts = KKAT.map((k) => ({ v: k, l: k }));
     const grKkOpts = s.ed && s.ed.k === 'gr' ? s.kk.filter((x) => x.aktif || (edfK.items || []).includes(x.id)).map((x) => { const on = (edfK.items || []).includes(x.id); return { ad: x.ad, kat: x.kat || '—', std: x.std || '—', katPer: perTxt(x.ay), on, cls: on ? 'on' : '', pick: () => this.tgIn('items', x.id), per: (edfK.per || {})[x.id] || '', ph: String(x.ay), setPer: (e) => { const ed = this.state.ed; if (!ed) return; this.setState({ ed: Object.assign({}, ed, { err: '', f: Object.assign({}, ed.f, { per: Object.assign({}, ed.f.per || {}, { [x.id]: val(e) }) }) }) }); } }; }) : [];
     // rapor ve test talepleri
-    const rtRows = s.rt.map((x) => { const p = D.PE[x.pi], t = s.ts.find((q) => q.id === x.tsid) || { ad: '?', testler: [] }, open = x.durum === 'Bekliyor', late = open && x.son < 0; return { ...avi(p[0]), name: p[0], loc: p[2] + ' · ' + p[1], set: t.ad, testler: t.testler.join(', '), ist: fmt(x.ist), son: fmt(x.son), kalan: open ? (x.son < 0 ? Math.abs(x.son) + ' gün geçti' : x.son + ' gün') : '—', chip: x.durum === 'Teslim alındı' ? 'ch ok' : x.durum === 'İptal' ? 'ch er' : late ? 'ch er' : 'ch wn', durum: late ? 'Gecikti' : x.durum, can: canEdit && open, _loc: p[2],
+    const rtRows = s.rt.map((x) => { const p = D.PE[x.pi], t = s.ts.find((q) => q.id === x.tsid) || { ad: '?', testler: [] }, open = x.durum === 'Bekliyor', late = open && x.son < 0; return { ...avi(p[0]), name: p[0], loc: p[2] + ' · ' + p[1], set: t.ad, testler: t.testler.join(', '), ist: fmt(x.ist), son: fmt(x.son), kalan: open ? (x.son < 0 ? Math.abs(x.son) + ' gün geçti' : x.son + ' gün') : '—', chip: x.durum === 'Teslim alındı' ? 'ch ok' : x.durum === 'İptal' ? 'ch er' : late ? 'ch er' : 'ch wn', durum: late ? 'Gecikti' : x.durum, can: canEdit && sagK.yaz && open, _loc: p[2],
       edit: () => this.openEd('rt', x.id),
-      hat: () => { if (x.hat === 0) { this.toast(p[0] + ' için bugün zaten hatırlatma kaydedildi; günde en fazla bir hatırlatma gider'); return; } this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { hat: 0 }) : q)), log: this.lg('Rapor/test hatırlatması: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast(p[0] + ' kişisine hatırlatma bildirimi canlıda iletilecek'); },
-      teslim: () => this.ask('Teslim alındı olarak işaretle', p[0] + ' · ' + t.ad + ' teslim alındı olarak işaretlenecek. Rapor içeriği sisteme girilmez; yalnız teslim durumu tutulur.', () => { this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { durum: 'Teslim alındı' }) : q)), log: this.lg('Rapor/test teslim alındı: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast(p[0] + ' · ' + t.ad + ' teslim alındı'); }),
-      iptal: () => this.ask('Talebi iptal et', p[0] + ' · ' + t.ad + ' talebi iptal edilecek; personele iptal bildirimi gider.', () => { this.setState({ rt: this.state.rt.map((q) => (q.id === x.id ? Object.assign({}, q, { durum: 'İptal' }) : q)), log: this.lg('Rapor/test talebi iptal edildi: ' + p[0] + ' · ' + t.ad, 'sag') }); this.toast('Talep iptal edildi; personele bildirim canlıda iletilecek'); }) }; }).filter((r) => inLok(r._loc)).sort((a, b) => (a.durum === 'Gecikti' ? 0 : 1) - (b.durum === 'Gecikti' ? 0 : 1));
+      hat: () => this.gonder('/admin/hr/safety/health/' + x.id + '/remind', {}, (j) => this.toast(j.sent ? p[0] + ' kişisine hatırlatma bildirimi gitti' : p[0] + ' için bugün zaten hatırlatma gitti ya da bu bildirim kapalı; günde en fazla bir hatırlatma gider'), (m) => this.toast(m)),
+      teslim: () => this.ask('Teslim alındı olarak işaretle', p[0] + ' · ' + t.ad + ' teslim alındı olarak işaretlenecek. Rapor içeriği sisteme girilmez; yalnız teslim durumu tutulur.', () => this.rtYaz(x, 'Teslim alındı', p[0] + ' · ' + t.ad + ' teslim alındı')),
+      iptal: () => this.ask('Talebi iptal et', p[0] + ' · ' + t.ad + ' talebi iptal edilecek; personele iptal bildirimi gider.', () => this.rtYaz(x, 'İptal', 'Talep iptal edildi')) }; }).filter((r) => inLok(r._loc)).sort((a, b) => (a.durum === 'Gecikti' ? 0 : 1) - (b.durum === 'Gecikti' ? 0 : 1));
     const rtBek = rtRows.filter((r) => r.durum === 'Bekliyor' || r.durum === 'Gecikti').length, rtGec = rtRows.filter((r) => r.durum === 'Gecikti').length;
     const tsOpts = s.ts.filter((x) => x.aktif || (edfK.tsid === x.id)).map((x) => ({ v: x.id, l: x.ad + ' — ' + x.testler.join(', ') }));
     const tsRows = s.ts.map((x) => { const kul = s.rt.filter((q) => q.tsid === x.id).length; return { ad: x.ad, testler: x.testler.join(', '), kul, chip: x.aktif ? 'ch ok' : 'ch er', durum: x.aktif ? 'Aktif' : 'Pasif', togTxt: x.aktif ? 'Pasife al' : 'Etkinleştir', can: canEdit,
@@ -898,17 +905,17 @@ class Component extends DCLogic {
     const edTitle = s.ed ? (s.ed.dofOnly ? 'DÖF güncelle' : TITLES[s.ed.k] + (s.ed.k === 'iy' || s.ed.id ? ' düzenle' : ' ekle')) : '';
     const kzTur = edf.tur;
     const lokOnly = D.LOCS.map((l) => ({ v: l, l }));
-    const sagInfo = role === 'by' ? 'Birim yöneticisi olarak yalnız durum rengini görürsünüz; tarih, muayene türü ve sonuç görünmez (A-53).' : 'Sistemde yalnız muayene türü, tarih, geçerlilik ve sonuç durumu tutulur. Rapor içeriği, teşhis ve ölçüm değeri tutulmaz (A-53, A-58). Birim yöneticisi yalnız durum rengini görür; sistem yöneticisi sağlık kaydını görmez.';
+    const sagInfo = role === 'by' ? 'Birim yöneticisi olarak yalnız durum rengini görürsünüz; tarih, muayene türü ve sonuç görünmez (A-53).' : 'Sistemde yalnız muayene türü, tarih, geçerlilik ve sonuç durumu tutulur. Rapor içeriği, teşhis ve ölçüm değeri tutulmaz (A-53, A-58). Birim yöneticisi yalnız durum rengini görür; sistem yöneticisi sağlık kaydını görmez.' + (sagK.kapali ? ' ' + sagK.kapali + '.' : '');
     return {
       toggleProg: () => this.setState({ progOpen: !this.state.progOpen }), progOpen: s.progOpen, egitGunTxt, canEdit,
-      progRows, kkdRows, progBildir: () => {},
+      progRows, kkdRows, progBildir: () => this.gonder('/admin/hr/safety/program/notify', { year: YIL }, (j) => this.toast(j.sent ? YIL + ' programı ' + j.sent + ' personele portaldan bildirildi' : YIL + ' programı bugün zaten bildirildi'), (m) => this.toast(m)),
       progDuzenle: () => this.setState({ progOpen: false, tab: 'ayar', sub: 'pr', ed: null }),
       toggleReg: () => this.setState({ regOpen: !this.state.regOpen, regErr: '' }), regOpen: s.regOpen, reg: s.reg, regErr: s.regErr, regPeople, regTrains, saveReg,
       setRegP: (e) => upReg({ p: val(e) }), setRegT: (e) => upReg({ t: val(e) }), setRegD: (e) => upReg({ d: val(e) }), setRegE: (e) => upReg({ e: val(e) }),
       roleOpts: ROLES.map((r) => ({ label: r[1], on: role === r[0], cls: role === r[0] ? 'on' : '', pick: () => this.setState({ role: r[0], ed: null, regOpen: false, cf: null, tab: r[0] === 'by' && s.tab === 'ayar' ? 'pano' : s.tab }) })), roleNote: ROLE_NOTE[role],
       cfOpen: !!s.cf, cfTitle: s.cf ? s.cf.title : '', cfMsg: s.cf ? s.cf.msg : '', cfYes: () => { const f = this._cf; this._cf = null; this.setState({ cf: null }); if (f) f(); }, cfNo: () => { this._cf = null; this.setState({ cf: null }); },
       tabs, isEgitim: s.tab === 'egitim', isPano: s.tab === 'pano', isSaglik: s.tab === 'saglik', isKaza: s.tab === 'kaza', isKkd: s.tab === 'kkd', isAyar: s.tab === 'ayar',
-      kayitsiz: G.KAYITSIZ, ben: G.ben(), kaynak: G.neZaman(), yil: String(YIL), buAy: AYLAR[Number(toIso(0).slice(5, 7)) - 1] + ' ' + YIL,
+      sagKapali: !sagK.yaz || !!sagK.kapali, sagNeden: sagK.kapali || (sagK.yaz ? '' : 'Sağlık kaydı girme yetkiniz yok'), ben: G.ben(), kaynak: G.neZaman(), yil: String(YIL), buAy: AYLAR[Number(toIso(0).slice(5, 7)) - 1] + ' ' + YIL,
       kpis, stOpts, lok: s.lok, lokOpts: [{ v: 'Tümü', l: 'Tümü' }].concat(D.LOCS.map((l) => ({ v: l, l }))), setLok: (e) => this.setState({ lok: val(e), n: 15 }), lokOnly,
       rows, noRows: rows.length === 0, shownTxt: list.length + ' kayıttan ' + shown.length + ' gösteriliyor · en acil olan üstte', hasMore: list.length > shown.length,
       more: () => this.setState({ n: this.state.n + 15 }), thisMonth: month, kkd, panoKpis, uyarilar,

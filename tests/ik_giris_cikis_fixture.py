@@ -8,7 +8,7 @@ from datetime import date, datetime, time, timedelta
 import ik_gercek_fixture as gf
 from ik_ise_fixture import AN, IseApi
 
-from aidexa_people import attendance as at
+from aidexa_people import attendance as at, hassas
 from aidexa_people.calendar_service import fixed
 
 SIMDI = datetime(2026, 12, 16, 14, 20, tzinfo=at.TZ)
@@ -20,6 +20,7 @@ class GirisCikisApi(IseApi):
         super().__init__(*a, **k)
         self.simdi = SIMDI
         self.gunler, self.elle, self.duzeltme, self.mesai, self.gc_kayit = {}, [], [], [], []
+        self.gc_belge, self.gc_belge_kapali = {}, ''  # talep -> belge adı
         self.gc_izin = []  # (kişi, ilk gün, son gün, tür)
 
     def gun(self, sub, d, gir=None, cik=None, night=False, source='manual'):
@@ -47,7 +48,7 @@ class GirisCikisApi(IseApi):
                 r, x = self.gunler.get((o['subject'], o['day'])), self._fazla(o)
                 return dict({k: o[k] for k in ('id', 'subject', 'day', 'minutes', 'reason', 'status', 'step', 'version', 'created_by')}, name=self.ad(o['subject']), by=self.ad(o['created_by']),
                             **{'in': at.hm(r['in']) if r else None, 'out': at.hm(r['out']) if r else None}, extra=x, match=x is not None and x >= o['minutes'] - at.TOLERANCE)
-            return dict(self._gunler(ilk, now), **{'today': now, 'from': ilk, 'people': [p['subject'] for p in self.kisiler if p['active']]}, entries=self.elle,
+            return dict(self._gunler(ilk, now), files={k: {'id': k, 'name': v} for k, v in self.gc_belge.items()}, filesClosed=self.gc_belge_kapali, **{'today': now, 'from': ilk, 'people': [p['subject'] for p in self.kisiler if p['active']]}, entries=self.elle,
                         corrections=[dict(o, name=self.ad(o['subject']), by=self.ad(o['by'])) for o in self.duzeltme], overtime=[mesai(o) for o in self.mesai],
                         log=[dict(action=a, day=d, detail=x, at=AN, name=self.ad(s), by=self.ad(self.kendi)) for a, s, d, x in reversed(self.gc_kayit)][:8])
         if yol.startswith('/admin/attendance/'):
@@ -60,6 +61,10 @@ class GirisCikisApi(IseApi):
         b = yol.split('/')
         if b[2] != 'attendance':
             return super().yaz(yontem, yol, d)
+        if len(b) == 7 and b[5] == 'file':  # şifreleme ve yetki PostgreSQL testinde
+            assert hassas.belge_coz(d['icerik'])[0] == 'application/pdf' and any(o['id'] == b[4] for o in self.duzeltme + self.mesai + self.elle)
+            self.gc_belge[b[4]] = d['ad']
+            return 200, {'id': b[6]}
         A, tur, ident, once = at.Attendance(gf.DogrulayanStore()), b[3], b[4], at.clock
         at.clock = lambda: self.simdi
         try:

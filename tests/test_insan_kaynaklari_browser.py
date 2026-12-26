@@ -24,7 +24,7 @@ def main():
     bad = []
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
-        ctx = b.new_context(viewport={'width': 1440, 'height': 1000})
+        ctx = b.new_context(timezone_id='Europe/Istanbul', viewport={'width': 1440, 'height': 1000})
         ctx.route('**/*', handle)
         for e in ik.ADRESLER:
             p = ctx.new_page()

@@ -42,8 +42,15 @@ def main():
     if os.environ.get('AIDEXA_CALENDAR_WORKER_ENABLED') != 'YES':
         raise SystemExit('Calendar worker not enabled')
     result = run(Store(os.environ['AIDEXA_PEOPLE_DSN']))
-    print(result)
-    if result['failed']:
+    try:
+        from .hassas import Hassas
+        from .ik_rapor import IkRapor
+        store = Store(os.environ['AIDEXA_PEOPLE_DSN'])
+        hr = IkRapor(store, Hassas(store)).zamanla()  # İK hatırlatma kuralları ve zamanlı raporlar (EXA-121)
+    except Exception as e:
+        hr = {'failed': 1, 'error': type(e).__name__}
+    print(result, hr)
+    if result['failed'] or hr['failed']:
         raise SystemExit(2)
 
 if __name__ == '__main__':

@@ -318,8 +318,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl">Gerekçe (en az 20 karakter)<textarea class="f" rows="3" style="resize:vertical" value="{{rv.gerek}}" onInput="{{setRvGerek}}"></textarea></label>
 <label class="fl">Onay akışı<select class="f" onChange="{{setRvAkis}}"><sc-for list="{{rvAkisOpts}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label>
 <div class="sm2">Akış adımları: <sc-for list="{{rvSteps}}" as="st" hint-placeholder-count="2"><span class="ch" style="margin-right:4px">{{st.n}}. {{st.t}}</span></sc-for></div>
-<sc-if value="{{rvYuksek}}" hint-placeholder-val="{{ false }}"><div class="rp" style="background:#ffedcc;border-color:#f7b955"><span class="sm2" style="color:#8a4500">Fark %{{rvLim}} (örnek eşik) üzerinde: yüksek tutar akışı seçilmelidir.</span></div></sc-if>
-<div class="sm2">Akış adımları sabittir; Sistem Ayarları › Onay Akışları ile henüz bağlı değil.</div>
+<sc-if value="{{rvYuksek}}" hint-placeholder-val="{{ false }}"><div class="rp" style="background:#ffedcc;border-color:#f7b955"><span class="sm2" style="color:#8a4500">Fark %{{rvLim}} üzerinde: yüksek tutar akışı seçilmelidir.</span></div></sc-if>
+<div class="sm2">Akış adımları ve eşik Sistem Ayarları › Onay Akışları’ndan gelir; süren talep açıldığı akışla biter.</div>
 <div style="display:flex;gap:8px;justify-content:flex-end"><button class="b bs" type="button" onClick="{{rvCancel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Vazgeç</button><button class="b bp" type="button" onClick="{{rvSend}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 11l18-8-8 18-2-8z"/></svg>Talebi gönder</button></div>
 </div></div></div></sc-if>
 
@@ -336,7 +336,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 /* Kayıtlar sunucudadır (/admin/para/butce); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz.
    Gerçekleşen yalnız bordrosu hazırlanan aylardan (ücret ve fazla mesai) okunur; başka kalem, lokasyon ve müdürlük gerçekleşeni tutulmaz ve gösterilmez. */
-const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const G = window.BKY_GERCEK;
 const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
@@ -379,7 +379,7 @@ const tl = (n) => (n < 0 ? '−' : '') + '₺' + String(Math.abs(Math.round(n)))
 const ZERO = AYK.map(() => 0);
 const TURLER = ['Ücret', 'Fazla mesai', 'Eğitim', 'İSG', 'İşe alım', 'Yan haklar', 'Diğer'], KAYNAKLI = { 'Ücret': 'ucret', 'Fazla mesai': 'mesai' };
 const BAZ = [['sabit', 'Sabit yıllık tutar'], ['norm', 'Norm kadro × kişi başı'], ['acik', 'Açık kadro × kişi başı']];
-const RAKIS = ['Bütçe revizyonu · İK Müdürü → Mali İşler ve Finans Müdürü', 'Bütçe revizyonu (yüksek tutar) · İK Müdürü → Mali İşler ve Finans Müdürü → Genel Müdür'], RLIM = 10;
+const RAKIS = ['Bütçe revizyonu', 'Bütçe revizyonu (yüksek tutar)'], akisAd = (i, adim) => RAKIS[i] + ' · ' + adim.join(' → ');
 const DURUM = { bekliyor: 'Onay bekliyor', onaylandi: 'Onaylandı', reddedildi: 'Reddedildi', geri: 'Geri çekildi' };
 const YETKI = 'Bütçeyi yalnız kurum genelinde İK görev yetkisi olan kişi değiştirebilir.', ONAYN = 'Bu işlem için kurum genelinde İK onay yetkisi gerekir.';
 const KENDI = 'Kendi revizyon talebinizi sonuçlandıramazsınız; işlemi başka bir yetkili yapmalıdır.';
@@ -405,10 +405,10 @@ class Component extends Gercek {
   /* Lokasyon = personelin çalışma yeri; müdürlük satırlarını sunucu verir. */
   oku() {
     const b = G.veri().butce, say = {}, K = G.kadro(); K.forEach((k) => { if (k.yerId && k.aktif) say[k.yerId] = (say[k.yerId] || 0) + 1; }); const kisi = {}; K.forEach((k) => { kisi[k.sub] = k; });
-    const mud = (x) => { const d = b.bolumler.find((q) => lcTr(q.ad).indexOf(lcTr(x)) === 0), k = d && kisi[d.amir]; return k ? ' (' + k.ad + ')' : ''; }, ik = 'İK Müdürü' + mud('İnsan Kaynakları'), mali = 'Mali İşler ve Finans Müdürü' + mud('Mali İşler');
+    const adli = (x) => { const k = K.filter((q) => q.aktif && q.unvan === x); return k.length === 1 ? x + ' (' + k[0].ad + ')' : x; };
     return Object.assign({}, b, { LOC: G.yerler().liste.filter((y) => say[y.id]).map((y) => ({ id: y.id, name: y.ad, cnt: say[y.id] })),
       DIR: b.bolumler.map((q) => { const k = kisi[q.amir]; return { id: q.id, name: q.ad, m: q.mevcut, o: q.acik, who: k ? k.ad : '—', title: k ? k.unvan : 'Yönetici atanmadı', ini: k ? G.harf(k.ad) : '–', avc: '', avs: k ? G.resim(k.sub) : '' }; }),
-      ADIM: [[ik, mali], [ik, mali, 'Genel Müdür']] });
+      ADIM: b.akislar.map((l) => l.map(adli)), RLIM: b.esik, revizyonlar: b.revizyonlar.map((r) => Object.assign({}, r, { adimlar: r.adimlar.map(adli) })) });
   }
   plan(y) { return this.D.planlar.find((p) => p.yil === y); }
   openRev(kalem, yil) {
@@ -471,9 +471,9 @@ class Component extends Gercek {
     const rvP = rv ? this.plan(rv.yil) : null, rvItems = rvP ? rvP.kalemler.filter((x) => x.aktif) : [], rvItem = rv ? rvItems.find((x) => x.id === rv.kalem) : null, rvEski = rvItem ? rvItem.tutar : 0, rvYeni = rv ? Number(rv.yeni) || 0 : 0, rvFark = rvYeni - rvEski, rvPct = rvEski ? rvFark / rvEski * 100 : 0;
     const fark = (e, n) => (n - e >= 0 ? '+' : '−') + tl(Math.abs(n - e)) + (e ? ' (' + pc((n - e) / e) + ')' : '');
     const revRows = D.revizyonlar.map((r) => {
-      const steps = D.ADIM[r.akis], bek = r.durum === 'bekliyor', B = { yil: r.yil, sira: r.sira, version: r.version }, ky = r.benim ? KENDI : D.onay ? '' : ONAYN;
+      const steps = r.adimlar, bek = r.durum === 'bekliyor', B = { yil: r.yil, sira: r.sira, version: r.version }, ky = r.benim ? KENDI : D.onay ? '' : ONAYN;
       return {
-        no: r.no, kalem: r.kalemAd, yil: r.yil, eski: tl(r.eski), yeni: tl(r.yeni), fark: fark(r.eski, r.yeni), gerek: r.gerek, akis: RAKIS[r.akis], kim: r.kim, tarih: G.zaman(r.at).slice(0, 10),
+        no: r.no, kalem: r.kalemAd, yil: r.yil, eski: tl(r.eski), yeni: tl(r.yeni), fark: fark(r.eski, r.yeni), gerek: r.gerek, akis: akisAd(r.akis, r.adimlar), kim: r.kim, tarih: G.zaman(r.at).slice(0, 10),
         durum: bek ? 'Onay bekliyor · adım ' + (r.adim + 1) + '/' + steps.length : DURUM[r.durum], dcls: r.durum === 'onaylandi' ? 'ch ok' : r.durum === 'reddedildi' ? 'ch er' : r.durum === 'geri' ? 'ch' : 'ch wn',
         bek, sira: bek ? steps[r.adim] + ' onayında' : (r.not || ''), onayLbl: bek ? 'Onayla · ' + (r.adim + 1) + '. adım' : '', onK: !!ky, onN: ky, geK: !r.benim, geN: r.benim ? '' : 'Talebi yalnız açan kişi geri çekebilir.',
         onay: () => this.is('rev-onay', B, (j) => this.toast(j.sonraki ? r.no + ' · ' + steps[r.adim] + ' adımı onaylandı; sıradaki: ' + (steps[r.adim + 1] || j.sonraki) : r.no + ' onaylandı · ' + r.kalemAd + ' planı ve genel görünüm güncellendi')),
@@ -486,7 +486,7 @@ class Component extends Gercek {
     const tablo = () => {
       const R = (n) => (n == null ? '' : Math.round(n)), dv = (d) => (d == null ? '' : pc(d).replace('−', '-'));
       if (s.tab === 'plan') return ['IK_Butce_Plani_' + py, [['Kalem', 'Tür', 'Durum'].concat(AYK, ['Yıl'])].concat(PL.kalemler.map((x) => [x.ad, x.tur, x.aktif ? 'Aktif' : 'Pasif'].concat(moOf(x).map(R), [R(x.tutar)])), [['Toplam (aktif)', '', ''].concat(ayTop.map(R), [R(plAnn)])])];
-      if (s.tab === 'rev') return ['IK_Butce_Revizyonlari', [['No', 'Yıl', 'Kalem', 'Eski', 'Yeni', 'Gerekçe', 'Onay akışı', 'Talep eden', 'Tarih', 'Durum', 'Not']].concat(D.revizyonlar.map((x) => [x.no, x.yil, x.kalemAd, x.eski, x.yeni, x.gerek, RAKIS[x.akis], x.kim, G.zaman(x.at), DURUM[x.durum], x.not]))];
+      if (s.tab === 'rev') return ['IK_Butce_Revizyonlari', [['No', 'Yıl', 'Kalem', 'Eski', 'Yeni', 'Gerekçe', 'Onay akışı', 'Talep eden', 'Tarih', 'Durum', 'Not']].concat(D.revizyonlar.map((x) => [x.no, x.yil, x.kalemAd, x.eski, x.yeni, x.gerek, akisAd(x.akis, x.adimlar), x.kim, G.zaman(x.at), DURUM[x.durum], x.not]))];
       const satir = (b, l) => l.map((x) => [b, x.name, R(x.b), R(x.a), x.d == null ? '' : R(x.a - x.kb), dv(x.d)]);
       return ['IK_Butce_Raporu_' + y + '_' + per.k.toUpperCase(), [['Rapor', y + ' ' + per.l, '', '', '', ''], ['Kırılım', 'Ad', 'Bütçe (₺)', 'Gerçekleşen (₺)', 'Fark (₺)', 'Sapma']].concat(satir('Kalem', catRows), satir('Lokasyon', locRows), satir('Direktörlük', dirRows), [['Toplam', '', R(tb), R(ta), R(sap), dv(dev)], [], ['Kadro', 'Norm', 'Mevcut', 'Açık', '', '']], DIRS.map((q) => [q.name, q.m + q.o, q.m, q.o, '', '']))];
     };
@@ -557,8 +557,8 @@ class Component extends Gercek {
       reqRev: () => this.openRev(null, null),
       hasRv: !!rv, rv: rv || { yil: '', kalem: '', yeni: '', gerek: '', akis: '', err: '' },
       rvYearOpts: D.planlar.filter((p) => p.durum === 'Onaylı').map((p) => ({ v: p.yil, sel: !!rv && rv.yil === p.yil })), rvKalemOpts: rvItems.map((x) => ({ v: x.id, l: x.ad, sel: !!rv && rv.kalem === x.id })),
-      rvAkisOpts: RAKIS.map((v, i) => ({ v: String(i), l: v, sel: !!rv && rv.akis === i })), rvSteps: rv ? D.ADIM[rv.akis].map((n, i) => ({ n: i + 1, t: n })) : [],
-      rvEski: tl(rvEski), rvFarkTxt: rvYeni ? fark(rvEski, rvYeni) : '—', rvYuksek: !!rv && rvYeni > 0 && Math.abs(rvPct) > RLIM, rvLim: RLIM,
+      rvAkisOpts: RAKIS.map((v, i) => ({ v: String(i), l: akisAd(i, D.ADIM[i]), sel: !!rv && rv.akis === i })), rvSteps: rv ? D.ADIM[rv.akis].map((n, i) => ({ n: i + 1, t: n })) : [],
+      rvEski: tl(rvEski), rvFarkTxt: rvYeni ? fark(rvEski, rvYeni) : '—', rvYuksek: !!rv && rvYeni > 0 && Math.abs(rvPct) > D.RLIM, rvLim: D.RLIM,
       setRvYil: (e) => { const v = Number(val(e)); setRv({ yil: v, kalem: this.plan(v).kalemler.filter((x) => x.aktif)[0].id }); }, setRvKalem: (e) => setRv({ kalem: val(e) }), setRvYeni: (e) => setRv({ yeni: val(e) }), setRvGerek: (e) => setRv({ gerek: val(e) }), setRvAkis: (e) => setRv({ akis: Number(val(e)) }),
       rvCancel: () => this.setState({ rv: null }),
       rvSend: () => {

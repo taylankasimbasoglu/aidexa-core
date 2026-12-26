@@ -265,7 +265,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px"><span class="av" aria-hidden="true" style="width: 52px; height: 52px; font-size: 16px">{{cand.ini}}</span><span style="line-height: 1.3; flex: 1"><span style="font-size: 18px; font-weight: 600">{{cand.n}}</span><br><span class="sm2">{{cand.pos}} · {{cand.loc}} · kaynak: {{cand.k}}</span><sc-if value="{{cand.hasContact}}" hint-placeholder-val="{{ false }}"><br><span class="sm2">{{cand.mail}} · {{cand.ph}}</span></sc-if></span><span class="{{cand.chip}}">Puan&nbsp;{{cand.pu}}</span></div>
 <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px"><sc-for list="{{cand.stages}}" as="s" hint-placeholder-count="5"><span class="{{s.chip}}">{{s.l}}</span></sc-for></div>
 <div style="display: flex; flex-wrap: wrap; gap: 14px">
-<div style="flex: 1 1 300px; border: 1px solid #dfe5ec; border-radius: 10px; padding: 12px 14px"><b style="font-size: 14px">CV</b><dl style="margin: 8px 0 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 13.5px"><dt class="sm2">Eğitim</dt><dd style="margin: 0">{{cand.e}}</dd><dt class="sm2">Deneyim</dt><dd style="margin: 0">{{cand.yil}} yıl · {{cand.x}}</dd><dt class="sm2">Dil</dt><dd style="margin: 0">{{cand.l}}</dd><dt class="sm2">Sertifika</dt><dd style="margin: 0">{{cand.g}}</dd><dt class="sm2">CV dosyası</dt><dd style="margin: 0">{{cand.cvTxt}}</dd></dl>
+<div style="flex: 1 1 300px; border: 1px solid #dfe5ec; border-radius: 10px; padding: 12px 14px"><b style="font-size: 14px">CV</b><dl style="margin: 8px 0 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 13.5px"><dt class="sm2">Eğitim</dt><dd style="margin: 0">{{cand.e}}</dd><dt class="sm2">Deneyim</dt><dd style="margin: 0">{{cand.yil}} yıl · {{cand.x}}</dd><dt class="sm2">Dil</dt><dd style="margin: 0">{{cand.l}}</dd><dt class="sm2">Sertifika</dt><dd style="margin: 0">{{cand.g}}</dd><dt class="sm2">CV dosyası</dt><dd style="margin: 0"><sc-if value="{{cand.cvVar}}"><button type="button" onClick="{{cand.cvAc}}" style="all: unset; cursor: pointer; color: #1147b8; text-decoration: underline">{{cand.cvTxt}}</button></sc-if><sc-if value="{{cand.cvYok}}">{{cand.cvTxt}}</sc-if></dd></dl>
 <div style="margin-top: 10px"><button class="b bs bsm" type="button" onClick="{{cvOpen}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>CV'yi aç</button></div></div>
 <div style="flex: 1 1 300px; border: 1px solid #dfe5ec; border-radius: 10px; padding: 12px 14px"><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-bottom:12px"><label class="fl">Aday puanı (0–100)<input class="f" type="number" min="0" max="100" style="width:110px" value="{{cand.puV}}" onInput="{{setPuan}}"></label><button class="b bs bsm" type="button" disabled="{{mesgul}}" onClick="{{savePuan}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Puanı kaydet</button></div><b style="font-size: 14px">Notlar</b>
 <div style="display: flex; flex-direction: column; gap: 6px; margin: 8px 0"><sc-for list="{{cand.notes}}" as="n" hint-placeholder-count="2"><div class="rp" style="align-items: flex-start"><span style="flex: 1">{{n.t}}<br><span class="sm2">{{n.by}} · {{n.date}}</span></span></div></sc-for></div>
@@ -307,8 +307,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
 <label class="fl" style="flex: 1 1 240px">Ad soyad<input class="f" type="text" value="{{afv.n}}" onInput="{{setAn}}" placeholder="Ad Soyad"></label><label class="fl" style="flex: 1 1 240px">E-posta<input class="f" type="email" value="{{afv.mail}}" onInput="{{setAm}}" placeholder="aday.ornek@example.org"></label><label class="fl" style="flex: 1 1 200px">Telefon<input class="f" type="tel" value="{{afv.ph}}" onInput="{{setAp}}" placeholder="0500 000 00 00"></label><label class="fl" style="flex: 1 1 200px">Kaynak<select class="f" onChange="{{setAk}}"><sc-for list="{{afv.kO}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><label class="fl" style="flex: 1 1 100%">Başvurulan pozisyon<select class="f" onChange="{{setAs}}"><sc-for list="{{afv.pO}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label><label class="fl" style="flex: 1 1 240px">Eğitim<input class="f" type="text" value="{{afv.e}}" onInput="{{setAe}}" placeholder="Örnek: Sosyoloji lisans"></label><label class="fl" style="flex: 1 1 240px">Son deneyim<input class="f" type="text" value="{{afv.x}}" onInput="{{setAx}}" placeholder="Örnek: Vakıfta bağış kayıt uzmanı"></label><label class="fl" style="flex: 0 1 140px">Deneyim yılı<input class="f" type="number" value="{{afv.yil}}" onInput="{{setAy}}" placeholder="0" min="0" max="50"></label></div>
 <div style="margin-top: 12px; border: 1px dashed #c5cfdb; border-radius: 10px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><b style="font-size: 13.5px">CV</b>
-<sc-if value="{{afv.noCv}}" hint-placeholder-val="{{ true }}"><label class="b bs bsm" style="position:relative"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>CV dosyası seç<input type="file" accept=".pdf,.doc,.docx,image/*" aria-label="CV dosyası seç" disabled title="{{kayitsiz}}" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></label><span class="sm2">{{kayitsiz}}</span></sc-if>
-</div>
+<sc-if value="{{afv.noCv}}" hint-placeholder-val="{{ true }}"><label class="b bs bsm" style="position:relative"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6"/></svg>CV dosyası seç<input type="file" accept=".pdf,image/jpeg,image/png" aria-label="CV dosyası seç" onChange="{{cvAdd}}" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer"></label><span class="sm2">PDF, JPEG veya PNG · en çok 700 KB. Dosya şifreli saklanır.</span></sc-if>
+<sc-if value="{{afv.hasCv}}"><span class="ch ok">{{afv.cvAd}}</span><button class="b bx bsm" type="button" onClick="{{cvDel}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg>Kaldır</button></sc-if></div>
 <sc-if value="{{afv.hasErr}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 12px; padding: 8px 12px; border-radius: 8px; background: #fde0e1; color: #b10e1c; font-size: 13.5px">{{afv.err}}</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px"><button class="b bp" type="submit" disabled="{{mesgul}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0116 0M19 8v6M16 11h6"/></svg>{{afv.btn}}</button><button class="b bs" type="button" onClick="{{closeAf}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M3 7v6h6M3 13a9 9 0 1015-6.7"/></svg>Vazgeç</button></div></form></div></sc-if>
 
@@ -344,7 +344,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
 
 /* Kayıtlar sunucudadır (/admin/recruitment); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz. */
-const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const G = window.BKY_GERCEK;
+const CVB = { 'application/pdf': ['PDF', 'pdf'], 'image/jpeg': ['JPEG', 'jpg'], 'image/png': ['PNG', 'png'] }, cvAdi = (c) => CVB[c.bicim][0] + ' · ' + Math.max(1, Math.round(c.boyut / 1024)) + ' KB';
 const DAY = 86400000, gunSayi = (iso) => { const a = String(iso).slice(0, 10).split('-').map(Number); return Date.UTC(a[0], a[1] - 1, a[2]); }, TODAY = () => gunSayi(G.veri().isealim.today);
 const pad = (n) => (n < 10 ? '0' + n : '' + n);
 const fmt = (k) => { const d = new Date(TODAY() + k * DAY); return pad(d.getUTCDate()) + '.' + pad(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); };
@@ -393,7 +394,7 @@ const turet = () => {
   const ix = {}; pos.forEach((p, i) => { ix[p.id] = i; });
   const d = { defs, pos, O, cands: [], stage: {}, rejected: {}, rejNote: {}, notes: {}, ob: {}, log: R.log.map((r) => ({ who: r.by || '—', op: logYaz(r), when: tarihYaz(r.at) })) };
   R.candidates.forEach((c) => {
-    d.cands.push({ id: c.id, v: c.version, n: c.full_name, p: ix[c.position_id], pid: c.position_id, s: c.stage_id, pu: c.score, k: c.source_id, e: c.education || 'Belirtilmedi', x: c.experience || 'Belirtilmedi', eg: c.education, dn: c.experience, yil: c.years, l: KAYITSIZ, g: KAYITSIZ, mail: c.email, ph: c.phone });
+    d.cands.push({ id: c.id, v: c.version, n: c.full_name, p: ix[c.position_id], pid: c.position_id, s: c.stage_id, pu: c.score, k: c.source_id, e: c.education || 'Belirtilmedi', x: c.experience || 'Belirtilmedi', eg: c.education, dn: c.experience, yil: c.years, l: 'Belirtilmedi', g: 'Belirtilmedi', cv: c.cv || null, mail: c.email, ph: c.phone });
     if (c.reject_reason) { d.rejected[c.id] = c.reject_reason; if (c.reject_note) d.rejNote[c.id] = c.reject_note; }
     d.notes[c.id] = c.notes.map((n) => ({ t: n.text, by: n.by || '—', date: tarihYaz(n.at) }));
     if (c.start_date) { const done = {}; c.done.forEach((k) => { done[k] = true; }); d.ob[c.id] = { start: c.start_date, done, mentor: c.mentor || null }; }
@@ -484,7 +485,7 @@ class Component extends Kalici {
     if (cur) {
       const cs = stIdx(cur), p = posOf(cur);
       const notes = s.notes[cur.id];
-      cand = { on: true, ini: _ini(cur.n), n: cur.n, pos: p.t, loc: p.y, k: srcName(cur.k), pu: cur.pu == null ? '—' : cur.pu, chip: cur.pu == null ? 'ch' : cur.pu >= 85 ? 'ch ok' : cur.pu >= 75 ? 'ch in' : 'ch wn', e: cur.e, yil: cur.yil, x: cur.x, l: cur.l, g: cur.g, notes, hasContact: !!cur.mail, mail: cur.mail || '', ph: cur.ph || '', cvTxt: KAYITSIZ, kisiHref: 'YeniPersonel.dc.html#aday=' + cur.id, canBack: cs > 0 && !s.ob[cur.id], canEdit: !!cur.mail, bekle: stgs[cs].tur === 'son' && !!s.ob[cur.id] && !perOf(cur), puV: s.puV === null ? (cur.pu == null ? '' : String(cur.pu)) : s.puV,
+      cand = { on: true, ini: _ini(cur.n), n: cur.n, pos: p.t, loc: p.y, k: srcName(cur.k), pu: cur.pu == null ? '—' : cur.pu, chip: cur.pu == null ? 'ch' : cur.pu >= 85 ? 'ch ok' : cur.pu >= 75 ? 'ch in' : 'ch wn', e: cur.e, yil: cur.yil, x: cur.x, l: cur.l, g: cur.g, notes, hasContact: !!cur.mail, mail: cur.mail || '', ph: cur.ph || '', cvTxt: cur.cv ? cvAdi(cur.cv) : 'Yüklenmedi', cvVar: !!cur.cv, cvYok: !cur.cv, cvAc: () => G.dosyaVer('/admin/recruitment/candidates/' + cur.id + '/cv', 'CV_' + cur.n.replace(/\s+/g, '_') + '.' + CVB[cur.cv.bicim][1]).catch((e) => this.toast(e.message)), kisiHref: 'YeniPersonel.dc.html#aday=' + cur.id, canBack: cs > 0 && !s.ob[cur.id], canEdit: !!cur.mail, bekle: stgs[cs].tur === 'son' && !!s.ob[cur.id] && !perOf(cur), puV: s.puV === null ? (cur.pu == null ? '' : String(cur.pu)) : s.puV,
         stages: stgs.map((st, i) => ({ l: st.ad, chip: i < cs ? 'ch ok' : i === cs ? 'ch in' : 'ch' })), canNext: cs < nS - 1 && stgs[cs].tur !== 'son', canCreate: stgs[cs].tur === 'son' && !s.ob[cur.id], canReject: stgs[cs].tur !== 'son' && !s.rejected[cur.id] };
     }
     const cvc = s.cvp ? cands.find((x) => x.id === s.cvp) : null;
@@ -515,6 +516,12 @@ class Component extends Kalici {
     /* ---------- Pozisyon aç formu ---------- */
     const genIlan = (n) => { const m = D.tmpls.find((x) => x.id === n.tm); if (!m) return ''; const u = unitOf(n.u); return m.metin.split('{unvan}').join(titleOf(n.tid) || '[unvan]').split('{birim}').join(u ? u.ad : '[birim]').split('{lokasyon}').join(locName(n.lok) || '[lokasyon]'); };
     const pfUp = (patch) => { const n = Object.assign({}, s.pf, patch, { err: '' }); if (n.ilanAuto && !('ilan' in patch)) n.ilan = genIlan(n); set({ pf: n }); };
+    /* Norm: birimde unvana tanımlı sayı − o unvandaki aktif kişi − açık ve bekleyen diğer talepler. Sayı girilmemişse denetim yapılmaz. */
+    const normOf = (u, tid, adet, exId) => {
+      const b = (G.veri().birim || []).find((x) => x.id === u), t = b && (b.titles || []).find((x) => x.id === tid), n = t && Number.isInteger(t.norm) ? t.norm : null; if (n == null) return null;
+      const dolu = (G.veri().kisi || []).filter((x) => x.active && x.unit_id === u && (x.titles || []).some((q) => q.id === tid)).length, bek = s.pos.filter((x) => x.id !== exId && x.u === u && x.tid === tid && (x.st === 'Onay bekliyor' || x.st === 'Açık')).reduce((a, x) => a + x.a, 0), bos = Math.max(0, n - dolu - bek);
+      return { n, f: dolu, b: bek, open: bos, ok: bos > 0 && adet <= bos };
+    };
     const savePf = (send) => {
       const f = s.pf; if (!f) return;
       const bad = (m) => set({ pf: Object.assign({}, f, { err: m }) });
@@ -526,6 +533,7 @@ class Component extends Kalici {
       if (send) {
         if (!f.sahip) return bad('Talep sahibi seçin.');
         if ((f.ilan || '').trim().length < 20) return bad('İlan metni en az 20 karakter olmalıdır (şablon seçebilirsiniz).');
+        const nm = normOf(f.u, f.tid, adet, f.id); if (nm && !nm.ok && (f.ger || '').trim().length < 10) return bad('Norm kadroda açık yer yok: gerekçe zorunludur (en az 10 karakter).');
       }
       const old = f.id ? s.pos.find((p) => p.id === f.id) : null;
       this.yaz('PUT', 'positions/' + (old ? old.id : f.yid), { unitId: f.u, titleId: f.tid, quantity: adet, owner: f.sahip || null, templateId: f.tm || null, advert: (f.ilan || '').trim(), reason: (f.ger || '').trim(), submit: !!send, version: old ? f.v : null },
@@ -535,14 +543,14 @@ class Component extends Kalici {
     const pfv = pf ? (() => {
       const opt = (v, l, cur) => ({ v, l, sel: v === cur });
       const uo = O.units.filter((u) => u.lok === pf.lok && (u.aktif || u.id === pf.u));
-      const steps = apFor(unitOf(pf.u));
+      const steps = apFor(unitOf(pf.u)), adet = parseInt(pf.adet, 10) || 0, nm = pf.u && pf.tid ? normOf(pf.u, pf.tid, adet, pf.id) : null;
       return { on: true, title: pf.id ? 'Talebi düzenle' : 'Pozisyon aç', adet: pf.adet, ilan: pf.ilan, ger: pf.ger, err: pf.err, hasErr: !!pf.err,
         lokO: [opt('', 'Lokasyon seçin', pf.lok)].concat(O.locs.map((l) => opt(l[0], l[1], pf.lok))),
         unitO: [opt('', pf.lok ? 'Birim seçin' : 'Önce lokasyon seçin', pf.u)].concat(uo.map((u) => opt(u.id, u.ad, pf.u))),
         titleO: [opt('', 'Unvan seçin', pf.tid)].concat(O.titles.map((t) => opt(t[0], t[1] + ' · ' + t[2], pf.tid))),
         sahO: [opt('', 'Talep sahibi seçin', pf.sahip)].concat(O.sah.map((x) => opt(x.v, x.ad + ' · ' + x.unvan, pf.sahip))),
         tmO: [opt('', 'Şablon kullanma (metni kendim yazarım)', pf.tm)].concat(D.tmpls.filter((x) => x.aktif || x.id === pf.tm).map((x) => opt(x.id, x.ad, pf.tm))),
-        hasNorm: !!(pf.u && pf.tid), nChip: 'ch', nTag: 'Norm kadro kaydı yok', nTxt: 'Norm kadro sayıları: ' + KAYITSIZ + '. Talep norm denetimi yapılmadan onaya gider.', nWarn: false, gerLbl: 'Gerekçe (isteğe bağlı)',
+        hasNorm: !!(pf.u && pf.tid), nChip: nm ? (nm.ok ? 'ch ok' : 'ch wn') : 'ch', nTag: nm ? (nm.ok ? 'Norm kadro uygun' : 'Norm kadroda açık yer yok') : 'Norm kadro sayısı girilmemiş', nTxt: nm ? 'Norm: ' + nm.n + ' · dolu: ' + nm.f + ' · bekleyen talep: ' + nm.b + ' · açık kadro: ' + nm.open + ' · istenen: ' + adet : 'Bu birim ve unvan için norm sayısı girilince denetim yapılır; talep şimdi denetimsiz onaya gider.', nWarn: !!nm && !nm.ok, gerLbl: nm && !nm.ok ? 'Gerekçe (zorunlu: norm kadro dışı talep)' : 'Gerekçe (isteğe bağlı)',
         steps: steps.map((x, i) => ({ l: (i + 1) + '. ' + x.ad, kim: x.kim })) };
     })() : { on: false };
 
@@ -563,13 +571,15 @@ class Component extends Kalici {
       const yil = f.yil === '' ? 0 : parseInt(f.yil, 10);
       if (!(yil >= 0 && yil <= 50)) return bad('Deneyim yılı 0 ile 50 arasında olmalıdır.');
       this.yaz('PUT', 'candidates/' + (f.id || f.yid), { name: n, email: f.mail.trim(), phone: f.ph.trim(), sourceId: f.k, positionId: f.p, education: (f.e || '').trim(), experience: (f.x || '').trim(), years: yil, version: f.id ? f.v : null }, () => {
-        if (f.id) { set({ af: null, open: f.id }); this.toast(n + ' bilgileri güncellendi'); return; }
-        set({ af: null, tab: 'hat' }); this.toast(n + ' adayı "' + stgs[0].ad + '" aşamasına eklendi · aday hattı güncellendi');
+        const id = f.id || f.yid, bitti = () => { if (f.id) { set({ af: null, open: f.id }); this.toast(n + ' bilgileri güncellendi'); return; } set({ af: null, tab: 'hat' }); this.toast(n + ' adayı "' + stgs[0].ad + '" aşamasına eklendi · aday hattı güncellendi'); };
+        if (!f.cvDeg) { bitti(); return; }
+        this.setState({ mesgul: true }); // aday yazıldı; dosya ayrı istekle gider
+        G.yaz('PUT', '/admin/recruitment/candidates/' + id + '/cv', f.cv ? { ad: f.cv.ad, icerik: f.cv.icerik } : { ad: '', icerik: null }).then(() => { this.setState({ mesgul: false }); bitti(); }, (e) => { this.setState({ mesgul: false }); const m = e.message; const y = G.veri().isealim.candidates.find((c) => c.id === id); set({ af: Object.assign({}, f, { id, v: y ? y.version : f.v, err: 'Aday kaydedildi, CV kaydedilemedi: ' + m }) }); });
       }, bad);
     };
     const afv = af ? (() => {
       const opt = (v, l, cur) => ({ v, l, sel: v === cur });
-      return { on: true, title: af.id ? 'Adayı düzenle' : 'Aday ekle', btn: af.id ? 'Değişiklikleri kaydet' : 'Adayı ekle', cvAd: '', n: af.n, mail: af.mail, ph: af.ph, e: af.e, x: af.x, yil: af.yil, err: af.err, hasErr: !!af.err, hasCv: false, noCv: true,
+      return { on: true, title: af.id ? 'Adayı düzenle' : 'Aday ekle', btn: af.id ? 'Değişiklikleri kaydet' : 'Adayı ekle', cvAd: af.cv ? af.cv.ad || cvAdi(af.cv) : '', n: af.n, mail: af.mail, ph: af.ph, e: af.e, x: af.x, yil: af.yil, err: af.err, hasErr: !!af.err, hasCv: !!af.cv, noCv: !af.cv,
         kO: [opt('', 'Kaynak seçin', af.k)].concat(D.sources.filter((x) => x.aktif || x.id === af.k).map((x) => opt(x.id, x.ad, af.k))),
         pO: [opt('', 'Pozisyon seçin', af.p)].concat(s.pos.map((p, i) => ({ p, i })).filter((x) => x.p.st === 'Açık' || x.p.id === af.p).map((x) => opt(x.p.id, x.p.t + ' · ' + x.p.d + ' · ' + x.p.y, af.p))) };
     })() : { on: false };
@@ -729,13 +739,13 @@ class Component extends Kalici {
       ...this.kyVals(tablo),
       kpis, positions, cols, filterTxt: s.filter < 0 ? 'Tüm pozisyonlar · ' + kpiAct + ' aktif aday' : s.pos[s.filter].t + ' · ' + s.pos[s.filter].y, hasFilter: s.filter >= 0, clearFilter: () => set({ fid: '' }),
       newPos: pfNew, newCand: afNew,
-      tabs, tabHat: s.tab === 'hat', tabTalep: s.tab === 'talep', tabTan: s.tab === 'tan', who, log: s.log, ben: G.ben(), kaynak: G.neZaman(), kayitsiz: KAYITSIZ,
+      tabs, tabHat: s.tab === 'hat', tabTalep: s.tab === 'talep', tabTan: s.tab === 'tan', who, log: s.log, ben: G.ben(), kaynak: G.neZaman(),
       cand, closeCand: () => set({ open: '' }), noteText: s.noteText, setNote: (e) => set({ noteText: val(e) }),
       addNote: () => { if (!cur) return; if (!s.noteText.trim()) { this.toast('Önce not yazın'); return; } this.aday(cur, 'note', { noteId: G.kimlik(), text: s.noteText.trim() }, () => { set({ noteText: '' }); this.toast('Not aday kartına eklendi'); }); },
       cvOpen: () => { if (cur) set({ cvp: cur.id }); },
       candBack: () => { if (cur) prevStage(cur); },
       setPuan: (e) => set({ puV: val(e) }), savePuan: () => { if (!cur) return; const n = Number(String(s.puV === null ? '' : s.puV).trim()); if (s.puV === null || String(s.puV).trim() === '' || !(Number.isInteger(n) && n >= 0 && n <= 100)) { this.toast('Puan 0 ile 100 arasında tam sayı olmalı.'); return; } this.aday(cur, 'score', { score: n }, () => { set({ puV: null }); this.toast(cur.n + ' puanı ' + n + ' olarak kaydedildi'); }); },
-      candEdit: () => { if (cur) set({ open: '', af: { id: cur.id, v: cur.v, n: cur.n, mail: cur.mail, ph: cur.ph, k: cur.k, p: cur.pid, e: cur.eg, x: cur.dn, yil: String(cur.yil), err: '' } }); },
+      candEdit: () => { if (cur) set({ open: '', af: { id: cur.id, v: cur.v, n: cur.n, mail: cur.mail, ph: cur.ph, k: cur.k, p: cur.pid, e: cur.eg, x: cur.dn, yil: String(cur.yil), cv: cur.cv, err: '' } }); },
       candDel: () => { if (cur) set({ open: '', dlg: { kind: 'cdel', id: cur.id, title: 'Adayı sil', msg: cur.n + ' aday kaydı, notlarıyla birlikte silinecek.', okLbl: 'Adayı sil', danger: true, sel: '', txt: '', err: '' } }); },
       cvp: cvv, cvKapat: () => set({ cvp: '' }), cvIndir: () => { const c = cands.find((x) => x.id === s.cvp); if (c) this.kyDosya('Ozgecmis_' + c.n.replace(/ /g, '_') + '.txt', ['ADAY ÖZETİ', c.n, 'Başvurulan pozisyon: ' + posOf(c).t, 'Eğitim: ' + c.e, 'Deneyim: ' + c.yil + ' yıl · ' + c.x, 'Dil: ' + c.l, 'Sertifika: ' + c.g].join('\r\n'), 'text/plain;charset=utf-8'); set({ cvp: '' }); },
       npOk: s.npOk ? { on: true, n: s.npOk.n, kisiHref: 'YeniPersonel.dc.html#aday=' + s.npOk.id } : { on: false, n: '' }, npOkKapat: () => set({ npOk: null }),
@@ -749,6 +759,7 @@ class Component extends Kalici {
       setLok: (e) => { const v = val(e); pfUp({ lok: v, u: '' }); }, setU: (e) => { const v = val(e), u = unitOf(v); pfUp({ u: v, sahip: u && u.yon && u.yon.p.active ? u.yon.v : s.pf.sahip }); },
       setTid: (e) => pfUp({ tid: val(e) }), setAdet: (e) => pfUp({ adet: val(e) }), setSah: (e) => pfUp({ sahip: val(e) }), setTm: (e) => pfUp({ tm: val(e), ilanAuto: true }),
       setIlan: (e) => pfUp({ ilan: val(e), ilanAuto: false }), setGer: (e) => pfUp({ ger: val(e) }),
+      cvAdd: (e) => { const d = e.target.files && e.target.files[0]; e.target.value = ''; G.belgeOku(d, 716800).then((b) => { if (this.state.af) this.setState({ af: Object.assign({}, this.state.af, { cv: b, cvDeg: true, err: '' }) }); }, (x) => { if (this.state.af) this.setState({ af: Object.assign({}, this.state.af, { err: x.message }) }); }); }, cvDel: () => afUp({ cv: null, cvDeg: true }),
       afv, closeAf: () => set({ af: null }), saveAf,
       setAn: (e) => afUp({ n: val(e) }), setAm: (e) => afUp({ mail: val(e) }), setAp: (e) => afUp({ ph: val(e) }), setAk: (e) => afUp({ k: val(e) }), setAs: (e) => afUp({ p: val(e) }),
       setAe: (e) => afUp({ e: val(e) }), setAx: (e) => afUp({ x: val(e) }), setAy: (e) => afUp({ yil: val(e) }),

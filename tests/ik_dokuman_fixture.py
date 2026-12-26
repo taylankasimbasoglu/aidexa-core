@@ -19,7 +19,7 @@ class DokumanApi(gf.Api):
     """kapali: dolu ise dosyalar kapalıdır (görev yetkisi ya da anahtar yok). kayip: sonraki yazma işlenir, yanıtı ulaşmaz."""
     def __init__(self, dolu=True):
         super().__init__(gf.KISILER)
-        self.dosyalar, self.kapali, self.erisim, self.kayip = [], '', [], False
+        self.dosyalar, self.kapali, self.erisim, self.kayip, self.onaylar = [], '', [], False, {}
         self.yetki('ik', 'İK'), self.yetki('isg', 'İSG Sorumlusu')
         if dolu:
             k = lambda tur, /, **d: self.kayit('dokuman', tur, d, sort=len(self.defter['dokuman']))  # noqa: E731
@@ -47,7 +47,7 @@ class DokumanApi(gf.Api):
     def oku(self, yol):
         j = super().oku(yol)
         if yol == '/admin/hr/records/dokuman':
-            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
+            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, onaylar=self.onaylar, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
         return j
 
     def yaz(self, yontem, yol, d):
@@ -57,6 +57,8 @@ class DokumanApi(gf.Api):
                 for x in d['changes']:
                     if x['data'] is None and any(x['id'] in (f['hedef'], f['sablon'], *(f['kitle'] or ())) for f in self.dosyalar):
                         return 409, {'error': 'Kayıtlı dosyası var, silinemez. Pasife alabilirsiniz.'}
+            return super().yaz(yontem, yol, d)
+        if bol[-1] == 'remind':
             return super().yaz(yontem, yol, d)
         m, ne, ident = dokuman.Dokumanlar(gf.DogrulayanStore(), None), bol[4], bol[5]
         gf.dogrula({'folder': m.yukle, 'instruction': m.talimat, 'personal': m.personel_degis if yontem == 'PATCH' else m.personel}[ne], 'kisi-0', ident, d)

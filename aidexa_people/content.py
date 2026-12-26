@@ -26,7 +26,7 @@ def validate(kind,d):
         if dt>today():raise Invalid('Haber tarihi gelecekte olamaz')
         return dict(title=text(d['title'],180),body=text(d['body'],600),date=dt.isoformat(),url=url(d['url']),image=url(d['image'],optional=True))
     if kind=='price':
-        shape(d,('title','region','unit','kind','amount','currency','url'))
+        shape(d,('title','region','unit','kind','amount','currency','url'),('validUntil',))
         if d['kind'] not in ('listed','free') or d['currency'] not in ('TRY','USD','EUR'):raise Invalid('Geçersiz fiyat türü veya para birimi')
         if d['kind']=='free':
             if d['amount'] is not None:raise Invalid('Serbest tutar sayısal bedel içermez')
@@ -38,7 +38,7 @@ def validate(kind,d):
                 if not a.is_finite() or not 0<a<=1000000000 or a.as_tuple().exponent < -2:raise ValueError()
             except (ValueError,InvalidOperation):raise Invalid('Geçersiz yardım bedeli') from None
             a=format(a.quantize(Decimal('0.01')),'f')
-        return dict(title=text(d['title'],180),region=text(d['region'],100),unit=text(d['unit'],100),kind=d['kind'],amount=a,currency=d['currency'],url=url(d['url']))
+        return dict(title=text(d['title'],180),region=text(d['region'],100),unit=text(d['unit'],100),kind=d['kind'],amount=a,currency=d['currency'],url=url(d['url']),**({'validUntil':day(d['validUntil']).isoformat()} if d.get('validUntil') else {}))
     if kind=='daily':
         shape(d,('category','text','source','url','date','reviewed'))
         if d['category'] not in CATEGORIES:raise Invalid('Geçersiz mesaj kategorisi')
@@ -64,7 +64,7 @@ class Content:
             rows=c.execute('SELECT * FROM aidexa_people.content WHERE active ORDER BY id').fetchall()
             status=c.execute('SELECT * FROM aidexa_people.source_status ORDER BY kind').fetchall()
         news=sorted((r for r in rows if r['kind']=='news'),key=lambda r:r['payload']['date'],reverse=True)[:50]
-        prices=sorted((r for r in rows if r['kind']=='price'),key=lambda r:r['payload']['title'])[:300]
+        prices=sorted((r for r in rows if r['kind']=='price' and r['payload'].get('validUntil','9999')>=today().isoformat()),key=lambda r:r['payload']['title'])[:300]
         daily=choose_daily([r for r in rows if r['kind']=='daily'])
         return dict(news=[public_row(r) for r in news],prices=[public_row(r) for r in prices],daily=public_row(daily) if daily else None,status=status)
     def list(self,kind):

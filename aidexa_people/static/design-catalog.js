@@ -109,6 +109,15 @@
   kpis.append(U.kpi({ label: 'Örnek toplam', value: '128', hint: 'Sentetik veri' }));
   kpis.append(U.kpi({ label: 'Örnek bekleyen', value: '7', hint: 'Sentetik veri' }));
 
+  // 8) KAR-040: aç/kapat düğmesi (iç içe liste).
+  [['Örnek bölge A', ['Örnek birim A1', 'Örnek birim A2']], ['Örnek bölge B', ['Örnek birim B1']]].forEach(function (x) {
+    var li = document.createElement('li'), alt = document.createElement('ul'), ad = document.createElement('span');
+    ad.textContent = x[0];
+    x[1].forEach(function (a) { var s = document.createElement('li'); s.textContent = a; alt.append(s); });
+    li.append(U.treeToggle({ label: x[0], target: alt }), ad, alt);
+    document.getElementById('ac-kapat-alani').append(li);
+  });
+
   // 7) KAR-039: menü daraltma düğmesi (AIDEXA'ya özel).
   var dar = document.getElementById('ornek-menu-dar');
   dar.addEventListener('click', function () {

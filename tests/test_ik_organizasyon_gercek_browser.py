@@ -23,7 +23,7 @@ class Dizi:
         self.b, self.hata = b, []
 
     def ac(self, api, yol, w=1440, h=1000, once=None, bekle='main h1, .sh-ttl, header'):
-        c = self.b.new_context(viewport={'width': w, 'height': h})
+        c = self.b.new_context(timezone_id='Europe/Istanbul', viewport={'width': w, 'height': h})
         c.route('**/*', api.handler(fx.handler(fx.make_app(fx.YONETICI))))
         if once:
             c.add_init_script(once)
@@ -67,7 +67,7 @@ def durumlar(t):
         for x in ORNEK[:4]:
             assert x not in p.inner_text('body')
     # Yükleniyor: birim yanıtı bekletilirken ekran kurulmaz.
-    c = t.b.new_context()
+    c = t.b.new_context(timezone_id='Europe/Istanbul')
     a.zorla, bekleyen = {}, []
     ele = a.handler(fx.handler(fx.make_app(fx.YONETICI)))
     c.route('**/*', lambda r: bekleyen.append(r) if r.request.url.endswith('/admin/units') else ele(r))

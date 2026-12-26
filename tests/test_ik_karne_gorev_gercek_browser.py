@@ -6,7 +6,7 @@ Görevler: ekle, başla, tamamla, yeniden aç, listeden çıkar, 409, kayıtsız
 """
 import re
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
@@ -20,7 +20,7 @@ from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 KARNE, GOREV, LISTE, TAM = ('/insan-kaynaklari/' + a for a in ('calisan-karnesi', 'gorevler', 'personel-listesi', 'organizasyon-semasi-tam-sayfa'))
 KAPALI = 'Henüz sunucuya kaydedilmiyor'
-BUGUN = date.today().isoformat()
+BUGUN = gf.today().isoformat()
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 ZEHIR = ESKI + "for (const k of ['gorevler-v1','hedefler-v1','karne-v1']) localStorage.setItem('aidexa-prototip-'+k, JSON.stringify({ek:[{id:'x',baslik:'Sahte Görev',son:'2026-01-01'}],dur:{},h1:{il:99}}));"
 
@@ -93,7 +93,7 @@ def karne_okuma(t):
         assert x in m, x
     assert 'Toplam deneyim: 2 yıl 5 ay' in m  # çakışan altı ay bir kez sayılır
     b = bol(p, 'Bağlılık').inner_text()
-    assert 'Aiko Tanaka' in b and 'Haruto Sato' in b and 'Birim ağacından hesaplandı' in b and KAPALI in b and 'Genel Merkez\'deki' in b
+    assert 'Aiko Tanaka' in b and 'Haruto Sato' in b and 'Birim ağacından hesaplandı' in b and 'Yui Nakamura' in b and KAPALI not in b and 'Genel Merkez\'deki' in b
     d = bol(p, 'Diğer bölümler')
     for s in ('Sağlık ve İSG', 'Belgeler'):
         d.get_by_role('tab', name=s, exact=True).click()
@@ -102,16 +102,14 @@ def karne_okuma(t):
     assert 'Kalite Temsilcisi' in d.inner_text() and 'Belirli süreli' in d.inner_text() and '30.06.2027' in d.inner_text()
     d.get_by_role('tab', name='İzin', exact=True).click()
     x = d.inner_text()
-    assert '15,5 gün' in x and 'Onaylandı' in x and 'Yui Nakamura' in x and d.locator('tbody tr').count() == 1 and d.get_by_role('button', name='İzin ver').is_disabled()
+    assert '15,5 gün' in x and 'Onaylandı' in x and 'Yui Nakamura' in x and d.locator('tbody tr').count() == 1 and d.get_by_role('link', name='İzin ver').get_attribute('href') == 'IzinTakvimi.dc.html#izinver=kisi-1'
     assert d.locator('tbody a').get_attribute('href') == 'IzinTakvimi.dc.html#izin=' + a.talepler[0]['id']
     cek(p, '02-karne-izin', False)
     d.get_by_role('tab', name='Kurum aracı yetkisi').click()
     assert d.get_by_role('link', name='Personel formunda düzenle').get_attribute('href') == 'PersonelListesi.dc.html#duzenle=kisi-1&adim=6'
-    assert p.get_by_role('button', name='İşten ayrılış başlat').is_disabled()
+    assert p.get_by_role('button', name='İşten ayrılış başlat').is_enabled()
     p.get_by_role('button', name='Diğer işlemler').click()
-    for s in ('İzin ver', 'Vekalet ata'):
-        e = p.get_by_role('menuitem', name=re.compile(s))
-        assert e.is_disabled() and KAPALI in e.inner_text()
+    assert p.get_by_role('menuitem', name='İzin ver').get_attribute('href') == 'IzinTakvimi.dc.html#izinver=kisi-1' and p.get_by_role('menuitem', name='Vekalet ata').is_enabled()
     assert p.get_by_role('menuitem', name='Düzenle').get_attribute('href') == 'PersonelListesi.dc.html#duzenle=kisi-1&adim=0'
     p.get_by_role('menuitem', name='Karne PDF').click()
     p.wait_for_selector('text=TC kimlik, IBAN, ücret ve sağlık bilgisi PDF')
@@ -210,7 +208,7 @@ def karne_yazma(t):
     k = bol(p, 'Kurum kariyer hareketi')
     k.get_by_role('button', name='Yeni hareket').click()
     g = p.get_by_role('dialog')
-    kaydet = g.get_by_role('button', name='Hareketi işle')
+    kaydet = g.get_by_role('button', name='Kaydet ve işle')
     g.get_by_role('button', name='Nakil', exact=True).click()
     p.locator('#mv-ger').fill('Kadro ihtiyacı')
     kaydet.click()
@@ -255,7 +253,7 @@ def karne_yazma(t):
     p.wait_for_selector('.ok:has-text("Deneyim satırı silindi")')
     assert a.yazmalar[n][0] == 'DELETE' and a.yazmalar[n][2] == {'version': 2} and not any(len(y) > 3 for y in a.yazmalar)
     e.locator('text=Stajyer').wait_for(state='detached')
-    assert 'Deneyim satırı silindi' in bol(p, 'Kurum kariyer hareketi').inner_text()  # oturumdaki son değişiklikler
+    bol(p, 'Kurum kariyer hareketi').locator('text=İş deneyimi satırı silindi').wait_for()  # sunucunun denetim kaydından
     cek(p, '08-karne-son')
     depo_bos(p)
 
@@ -317,7 +315,7 @@ def gorev_akisi(t):
     m = p.inner_text('main')
     assert '3 açık görev' in m and '1 gecikmiş' in m and '3 gün geçti' in m and 'ilk satır\nikinci satır' in m and 'Sahte' not in m and not any(x in m for x in ORNEK)
     assert p.evaluate('window.__xss') is None and not p.locator('.bky-ornek-veri').count() and 'Aiko Tanaka' in p.inner_text('.sh-user')
-    assert KAPALI in bol(p, 'Hedeflerim').inner_text() and '%' not in bol(p, 'Hedeflerim').inner_text()
+    assert 'Size veya biriminize tanımlı hedef yok.' in bol(p, 'Hedeflerim').inner_text()
     assert v.locator('article').count() == 1 and 'Yui Nakamura' in v.inner_text() and not v.get_by_role('button', name=re.compile('tamamla')).count()
     assert not g.get_by_role('button', name='Geciken rapor görevini listeden çıkar').count()  # başkasının verdiği görev çıkarılamaz
     cek(p, '10-gorevler')
@@ -339,7 +337,7 @@ def gorev_akisi(t):
     y, yol, b = a.yazmalar[-1]
     assert y == 'PUT' and re.fullmatch('/me/tasks/[0-9a-f-]{36}', yol) and b == dict(to=None, title='Yeni liste', description='', due=None, priority='normal')
     ekle()
-    son = (date.today() + timedelta(days=4)).isoformat()
+    son = (gf.today() + timedelta(days=4)).isoformat()
     d.get_by_label('Kime').select_option(label='Sora Mori · ' + a.b('3435')['name'])
     d.get_by_label('Görev başlığı').fill('Saha ziyareti')
     d.get_by_label('Açıklama').fill('Bir\nİki')
@@ -379,6 +377,38 @@ def gorev_akisi(t):
     p.wait_for_selector('main > [role=alert]:has-text("Liste yenilendi")')
     assert not g.get_by_role('button', name='Kendi notum görevine başla').count()
     assert not [k for k in p.evaluate('Object.keys(localStorage)') if not k.startswith('aidexa-prototip-')]
+
+
+def hedefler(t):
+    """Hedeflerim: Performans kaydındaki hedefler; ilerleme kişinin kendi bildirimi olarak yazılır."""
+    a = gf.Api(gf.KISILER)
+    a.hedefler = [dict(id=gf.kimlik('h', str(i)), name=ad, detail='Sentetik hedef.', type='Sayısal', weight=ag, actual='37 / 50', progress=il, note='', updatedAt=None, version=None) for i, ad, ag, il in ((1, 'Taleplerin zamanında sonuçlanması', 40, 74), (2, 'Dosya tamamlama', 60, 40))]
+    p = t.ac(a, GOREV)
+    h = bol(p, 'Hedeflerim')
+    for x in ('2026 yıl sonu', 'Genel ilerleme: %54', 'Ağırlık %40', 'Gerçekleşen: 37 / 50'):
+        assert x in h.inner_text(), x
+    h.get_by_role('button', name='Dosya tamamlama ilerlemesini güncelle').click()
+    w = p.get_by_role('dialog')
+    w.get_by_label('İlerleme (%)').fill('101')
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('0 ile 100 arasında').wait_for()
+    w.get_by_label('İlerleme (%)').fill('65')
+    w.get_by_label('İlerleme notu (zorunlu)').fill('kısa')
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('En az 10 karakterlik not yazın.').wait_for()
+    w.get_by_label('İlerleme notu (zorunlu)').fill('On dosyanın eksiği tamamlandı')
+    cek(p, '14-hedef')
+    a.zorla = {('PUT', '/me/goals/' + a.hedefler[1]['id']): (409, 'Hedef ilerlemesi değişti. Güncel bilgiyi yeniden alın')}
+    w.get_by_role('button', name='Kaydet').click()
+    w.get_by_text('Hedef ilerlemesi değişti').wait_for()
+    a.zorla = {}
+    w.get_by_role('button', name='Kaydet').click()
+    w.wait_for(state='detached')
+    assert a.yazmalar[-1] == ('PUT', '/me/goals/' + a.hedefler[1]['id'], {'version': None, 'progress': 65, 'note': 'On dosyanın eksiği tamamlandı'})
+    assert 'Genel ilerleme: %69' in h.inner_text() and 'On dosyanın eksiği tamamlandı' in h.inner_text()
+    a.zorla = {'/me/goals': 503}
+    p = t.ac(a, GOREV)
+    assert 'Hedefler alınamadı' in bol(p, 'Hedeflerim').inner_text() and p.get_by_role('button', name='Görev ekle').is_enabled()
 
 
 def gorev_durumlari(t):
@@ -442,7 +472,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, gorev_durumlari):
+        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, hedefler, gorev_durumlari):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

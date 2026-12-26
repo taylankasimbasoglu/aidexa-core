@@ -402,7 +402,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
 
 /* Kayıtlar sunucudadır (/admin/para/harcama); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz. */
-const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
+const G = window.BKY_GERCEK;
 const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
@@ -460,7 +460,7 @@ const oku = () => { const h = G.veri().harcama, c = h.cfg; const say = {}; h.kat
   return { neden: h.neden, kurum: h.kurum, bugun: h.bugun, ay: h.ay, log: h.log, acikAvans: h.acikAvans, enCok: h.enCokBayt, cfgV: h.cfgSurum, kisiler: G.kadro().filter((k) => h.kisiler.indexOf(k.sub) >= 0),
     cfg: Object.assign({}, c, { maxTutar: lira(c.maxTutar), maxAylik: lira(c.maxAylik) }),
     cats: h.kategoriler.map((k) => Object.assign({}, k.veri, { id: k.id, v: k.version, n: k.n || 0, limit: k.veri.limit == null ? null : lira(k.veri.limit), fis: lira(k.veri.fis) })),
-    it: h.items.map((x) => Object.assign({}, x, { v: x.version, avans: x.tur === 'avans', tur: x.tur === 'avans' ? 'Avans' : 'Harcama', name: kart(x.subject, x.ad, 34).name, tutar: lira(x.tutar), katAd: x.tur === 'avans' ? 'Avans' : say[x.kat] || x.katAd, ack: x.tur === 'avans' ? 'Aylık ' + TL(lira(x.tutar) / x.tk) + ' · ' + x.tk + ' taksit' : x.ack })) }; };
+    it: h.items.map((x) => Object.assign({}, x, { v: x.version, avans: x.tur === 'avans', tur: x.tur === 'avans' ? 'Avans' : 'Harcama', name: kart(x.subject, x.ad, 34).name, tutar: lira(x.tutar), katAd: x.tur === 'avans' ? 'Avans' : say[x.kat] || x.katAd, ack: x.tur === 'avans' ? 'Aylık ' + TL(lira(x.tutar) / x.tk) + ' · ' + x.tk + ' taksit' + (x.ack ? ' · ' + x.ack : '') : x.ack })) }; };
 class Component extends Gercek {
   constructor(props) {
     super(props);

@@ -1,7 +1,7 @@
 """EXA-121 · Giriş-Çıkış gerçek veriyle (sentetik sunucu, gerçek CSP).
 
 Günlük liste, süzme, eksik çıkış, haftalık çizelge, elle kayıt ve geri alma, düzeltme ve fazla mesai akışı, 409, 401/403/503,
-boş durum, kapalı cihaz ve belge alanları, tarayıcı deposu, zararlı metin ve 390 piksel.
+boş durum, kapalı cihaz, destekleyici belge, tarayıcı deposu, zararlı metin ve 390 piksel.
 """
 import re
 import sys
@@ -9,13 +9,14 @@ from datetime import date
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+import hassas_ornek as O  # noqa: E402
 import insan_kaynaklari_fixture as fx  # noqa: E402
 from ik_giris_cikis_fixture import SAAT, GirisCikisApi  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import ESKI, ORNEK, Dizi  # noqa: E402
 
 YOL = '/insan-kaynaklari/giris-cikis'
-KAPALI = 'Henüz sunucuya kaydedilmiyor'
+KAPALI = 'Kart cihazı bağlı değil'
 GORSEL = sys.argv[2] if __name__ == '__main__' and '--gorsel' in sys.argv else ''
 ZEHIR = ESKI + SAAT + "localStorage.setItem('aidexa-prototip-giriscikis-v1', JSON.stringify({log:[{who:'Sahte',op:'Sahte kayıt',name:'',when:''}]}));"
 
@@ -68,10 +69,10 @@ def liste(t):
     g.get_by_role('button', name=re.compile('Tümü')).click()
     g.get_by_label('Lokasyon filtresi').select_option(label='Ankara')
     assert g.locator('tbody tr').count() == 1 and 'Mei Kimura' in g.inner_text()
-    # Kapalı kısım: cihaz ve belge
+    # Kapalı kısım: cihaz
     c = bol(p, 'PDKS eşleşmesi')
     assert c.get_by_role('button', name='Şimdi eşleştir').is_disabled() and KAPALI in c.inner_text() and 'Kapalı' in c.inner_text()
-    assert p.get_by_role('button', name=re.compile('Kanıt ekle')).is_disabled()
+    assert p.get_by_role('button', name=re.compile('Kanıt ekle')).is_enabled()
     # Haftalık çizelge: bu hafta, geçen hafta, daha eski hafta sunucudan
     h = bol(p, 'Haftalık çizelge')
     h.get_by_label('Personel seç').select_option('kisi-0')
@@ -146,8 +147,18 @@ def talepler(t):
     f.locator('text=Çıkış, girişten sonra olmalı (08:58).').wait_for()
     a.yazmalar.clear()
     al(f, 'Doğru saat').fill('18:05')
+    for ad in ('not.txt', 'kanıt.pdf', None, 'kanıt.pdf'):  # tür dışı dosya reddedilir; seçilen belge kaldırılabilir
+        if ad is None:
+            f.get_by_role('button', name='kanıt.pdf · kaldır').click()
+            continue
+        with p.expect_file_chooser() as s:
+            f.get_by_role('button', name=re.compile('Kanıt ekle')).click()
+        s.value.set_files({'name': ad, 'mimeType': 'application/pdf' if ad.endswith('pdf') else 'text/plain', 'buffer': O.pdf() if ad.endswith('pdf') else b'metin'})
+        f.get_by_role('button', name='kanıt.pdf · kaldır').wait_for() if ad.endswith('pdf') else f.locator('text=Yalnız PDF').wait_for()
     f.get_by_role('button', name='Talebi gönder').click()
     bildirim(p, 'birim yöneticisi onayı bekleniyor')
+    assert a.yazmalar[-1][1].startswith('/admin/attendance/corrections/%s/file/' % a.duzeltme[0]['id']) and a.yazmalar.pop()[2]['ad'] == 'kanıt.pdf'
+    p.locator('text=(1/3)').first.wait_for()
     f.get_by_role('button', name='Yönetici onayı').click()
     bildirim(p, 'talep İK onayına geçti')
     a.duzeltme[0]['version'] += 1
@@ -179,7 +190,7 @@ def talepler(t):
     bildirim(p, 'Talebiniz geri çekildi')
     p.get_by_role('button', name='Fazla mesai talebi', exact=True).click()
     al(d, 'Personel').select_option('kisi-0')
-    assert 'Kayıtla eşleşti' in d.inner_text() and 'kayıtlı fazla süre 2 sa 5 dk' in d.inner_text() and d.get_by_role('button', name=re.compile('Görev emri')).is_disabled()
+    assert 'Kayıtla eşleşti' in d.inner_text() and 'kayıtlı fazla süre 2 sa 5 dk' in d.inner_text() and d.get_by_role('button', name=re.compile('Görev emri')).is_enabled()
     al(d, 'Neden').fill('Yıl sonu bağış raporu')
     cek(p, '24-fazla-mesai', False)
     d.get_by_role('button', name='Talebi gönder').click()

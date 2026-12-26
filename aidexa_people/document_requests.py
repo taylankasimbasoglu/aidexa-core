@@ -6,6 +6,7 @@ import re
 from .db import uuid
 from .domain import *
 from .ik_erisim import KENDI_TALEBI
+from .ik_ayar import acik_mi
 
 NEEDS={'employment':'','payslip':'period','sgk':'','salary':'institution'}
 DELIVERY=('pdf','signed','post')
@@ -43,6 +44,7 @@ class DocumentRequests:
         ident=uuid(ident);vals=new_values(d)
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)  # kişi kilidi: aynı anda gelen iki istek ikinci kaydı açamaz
+            acik_mi(c,'belge',vals[0])
             if c.execute("SELECT 1 FROM aidexa_people.document_request WHERE subject=%s AND kind=%s AND period IS NOT DISTINCT FROM %s AND lower(institution)=lower(%s) AND status IN ('received','preparing')",(sub,*vals[:3])).fetchone(): raise Conflict('Aynı belge için açık bir talebiniz var; sonuçlanmasını bekleyin')
             r=c.execute(f'INSERT INTO aidexa_people.document_request(id,subject,kind,period,institution,reason) VALUES(%s,%s,%s,%s,%s,%s) RETURNING {FIELDS}',(ident,sub,*vals)).fetchone()
             self.store.audit(c,sub,sub,'document.request');self.store.bump(c,sub);return out(r)

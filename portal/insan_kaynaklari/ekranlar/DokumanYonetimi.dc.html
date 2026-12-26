@@ -379,7 +379,9 @@ const dosyalar = (yer) => G.veri().dokuman.dosyalar.filter((d) => d.yer === yer)
 const dosyaAd = (id) => (G.veri().dokuman.dosyalar.find((d) => d.id === id) || { dosya: 'Dosya bilgisi kapalı' }).dosya;
 const avi = (sub) => { const n = (PINFO[sub] || ['–'])[0]; return { ini: G.harf(n), avc: '', avs: G.resim(sub) }; };
 const EMPTY = { cat: '', surum: '1.0', okundu: true, kitle: 'tum', sel: {}, folder: '', fname: '', tpl: '' };
-const BILDIRIM = 'Bildirim gönderimi ve personelin "Okudum, anladım" onayı henüz açılmadı.';
+const BILDIRIM = 'Okundu onayı isteniyorsa hedef kitleye portal bildirimi gider.';
+/* Yayındaki sürümü onaylayanlar: { kişi: "gün.ay.yıl saat" } (sunucu: okundu.py) */
+const onayOf = (tid) => { const o = G.veri().dokuman.onaylar[tid] || {}; return Object.keys(o).reduce((a, k) => { a[k] = G.zaman(o[k]); return a; }, {}); };
 const ESKI = 'Kayıt sunucuya yazıldı ama ekran yenilenemedi. Yeni işlem yapmadan önce sayfayı yenileyin.';
 class Component extends DCLogic {
   constructor(props) {
@@ -426,7 +428,7 @@ class Component extends DCLogic {
   componentWillUnmount() { if (typeof document !== 'undefined') document.removeEventListener('keydown', this._esc); }
   data() {
     const S = this.state;
-    return S.cats.filter((c) => c.on).map((c) => ({ ...c, folders: S.folders.filter((f) => f.cat === c.id && f.on).map((f) => ({ ...f, docs: dosyalar('klasor').filter((a) => a.hedef === f.id).map((a) => ({ id: a.id, ad: a.dosya, v: a.surum, t: G.zaman(a.created_at).slice(0, 10), by: a.created_by, kitle: a.kitle, okundu: a.okundu })) })) }));
+    return S.cats.filter((c) => c.on).map((c) => ({ ...c, folders: S.folders.filter((f) => f.cat === c.id && f.on).map((f) => ({ ...f, docs: dosyalar('klasor').filter((a) => a.hedef === f.id).map((a) => ({ id: a.id, ad: a.dosya, v: a.surum, t: G.zaman(a.created_at).slice(0, 10), by: a.created_by, kitle: a.kitle, okundu: a.okundu, o: a.onaylayan || 0, n: a.kisi })) })) }));
   }
   setUp(p) { this.setState({ up: { ...this.state.up, ...p }, err: '' }); }
   docCount(fid) { return dosyalar('klasor').filter((a) => a.hedef === fid).length; }
@@ -642,7 +644,7 @@ class Component extends DCLogic {
       cats, stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); }, modal: s.modal, closeModal: () => this.setState({ modal: false }),
       mTitle: cur ? (fo ? cur.ad + ' › ' + fo.ad : cur.ad) : '', inFolders: !fo, inDocs: !!fo, backFolders: () => this.setState({ folder: -1, viewing: '' }),
       folders: cur ? cur.folders.map((f, i) => ({ ad: f.ad, n: f.docs.length, hasNote: !!f.note, note: f.note, open: () => this.setState({ folder: i, viewing: '', notice: '' }) })) : [],
-      docs: fo ? fo.docs.map((d) => { const ya = avi(d.by), k = PINFO[d.by] || ['Portal yöneticisi', ''], n = kitleSay(d.kitle, s.groups), hata = (m) => this.setState({ notice: m, viewing: '' }); return { ...d, o: 0, oran: d.okundu ? '%0' : 'Onay istenmez', oranAlt: d.okundu ? '(0/' + (n == null ? '—' : n) + ')' : '', yAd: k[0], yUnvan: k[1], yIni: ya.ini, yAvc: ya.avc, yAvs: ya.avs, view: () => this.dosyaAc(d.id, d.ad, 'goruntule', { viewing: d.ad, notice: '' }, hata), dl: () => this.dosyaAc(d.id, d.ad, 'indir', { notice: d.ad + ' indirildi.' }, hata) }; }) : [], viewing: s.viewing,
+      docs: fo ? fo.docs.map((d) => { const ya = avi(d.by), k = PINFO[d.by] || ['Portal yöneticisi', ''], n = d.n == null ? kitleSay(d.kitle, s.groups) : d.n, hata = (m) => this.setState({ notice: m, viewing: '' }); return { ...d, oran: d.okundu ? '%' + (n ? Math.round(d.o * 100 / n) : 0) : 'Onay istenmez', oranAlt: d.okundu ? '(' + d.o + '/' + (n == null ? '—' : n) + ')' : '', yAd: k[0], yUnvan: k[1], yIni: ya.ini, yAvc: ya.avc, yAvs: ya.avs, view: () => this.dosyaAc(d.id, d.ad, 'goruntule', { viewing: d.ad, notice: '' }, hata), dl: () => this.dosyaAc(d.id, d.ad, 'indir', { notice: d.ad + ' indirildi.' }, hata) }; }) : [], viewing: s.viewing,
       showUpload: s.showUpload, toggleUpload: () => this.setState({ tab: 'docs', showUpload: !s.showUpload, err: '' }),
       upCats: D.map((c) => ({ label: c.ad, on: up.cat === c.id, cls: up.cat === c.id ? 'on' : '', pick: () => this.setUp({ cat: c.id, folder: '', okundu: !!c.okundu }) })),
       upFolders: upCat ? upCat.folders.map((f) => ({ label: f.ad, on: up.folder === f.id, cls: up.folder === f.id ? 'on' : '', pick: () => this.pickFolder(f) })) : [], noUpCat: !upCat,
@@ -699,7 +701,7 @@ class Component extends DCLogic {
     /* ---- Talimat ve kural / Personel belgeleri sekmeleri (A-109) ---- */
     const tfilts = [['', 'Tümü']].concat(Object.keys(TURL).map((k) => [k, TURL[k]])).map((a) => ({ label: a[1], n: s.tals.filter((t) => !a[0] || t.tur === a[0]).length, on: s.tfilt === a[0], cls: s.tfilt === a[0] ? 'on' : '', pick: () => this.setState({ tfilt: a[0] }) }));
     const talRows = s.tals.filter((t) => !s.tfilt || t.tur === s.tfilt).map((t) => {
-      const names = audOf(t.hedef), rd = {}, okn = names.filter((n) => rd[n]).length, y = names.length && t.onay ? Math.round(okn * 100 / names.length) : 0;
+      const names = audOf(t.hedef), rd = onayOf(t.id), okn = names.filter((n) => rd[n]).length, y = names.length && t.onay ? Math.round(okn * 100 / names.length) : 0;
       return { id: t.id, ad: t.ad, ozet: t.ozet, dosya: dosyaAd(t.dosya), tur: TURL[t.tur], turChip: TURC[t.tur], kitle: this.hedefTxt(t.hedef), kisiN: names.length, surum: 'v' + t.surum, yayin: dmy(t.yayin),
         onay: t.onay ? 'Zorunlu · ' + t.sure + ' gün' + (t.yeniden ? ' · yeni sürümde yeniden' : '') : 'İstenmez', okuma: t.onay ? okn + '/' + names.length + ' (%' + y + ')' : 'Onay istenmez', yuzde: y,
         st: t.on ? 'Yayında' : 'Yayından kaldırıldı', chip: t.on ? 'ch g' : 'ch n', toggleTxt: t.on ? 'Yayından kaldır' : 'Yayına al',
@@ -711,7 +713,7 @@ class Component extends DCLogic {
     const selTal = s.selT ? s.tals.find((t) => t.id === s.selT) : null;
     let trk = { on: false, ad: '', surum: '', ozet: '', n: 0, okuyan: 0, okumayan: 0, yuzde: 0, sonTxt: '', noOnay: false, hasList: false, filters: [], rows: [], noRows: false, remind: () => {}, close: () => {} };
     if (selTal) {
-      const names = audOf(selTal.hedef), rd = {}, dead = dayAdd(selTal.yayin, selTal.sure), late = selTal.onay && TODAY > dead;
+      const names = audOf(selTal.hedef), rd = onayOf(selTal.id), dead = dayAdd(selTal.yayin, selTal.sure), late = selTal.onay && TODAY > dead;
       const all = names.map((n) => { const p = PINFO[n], ok = !!rd[n]; return Object.assign(avi(n), { ad: p[0], unvan: p[1], birim: p[2], ok, durum: ok ? 'Onayladı' : late ? 'Süresi geçti' : 'Bekliyor', chip: ok ? 'ch g' : late ? 'ch r' : 'ch a', t: ok ? rd[n] : '—' }); });
       const okn = all.filter((r) => r.ok).length, un = all.length - okn;
       const pickF = (k) => () => this.setState({ rfilt: k });
@@ -723,7 +725,7 @@ class Component extends DCLogic {
           if (!selTal.on) { this.setState({ ynotice: selTal.ad + ' yayından kaldırılmış; hatırlatma gönderilmez.' }); return; }
           if (!selTal.onay) { this.setState({ ynotice: selTal.ad + ' için onay istenmediğinden hatırlatma gönderilmez.' }); return; }
           if (un === 0) { this.setState({ ynotice: 'Onay vermeyen kişi kalmadı; hatırlatma gerekmiyor.' }); return; }
-          this.setState({ ynotice: 'Hatırlatma henüz açılmadı: personelin onay vereceği ekran ve bildirim gönderimi karar bekliyor.' });
+          G.yaz('PUT', '/admin/hr/documents/instruction/' + selTal.id + '/remind', {}).then((j) => this.setState({ ynotice: j.sent ? 'Onay vermeyen ' + j.waiting + ' kişiden ' + j.sent + ' kişiye hatırlatma bildirimi gitti.' : 'Onay vermeyenlere bugün zaten hatırlatma gitti.' }), (e) => this.setState({ ynotice: e.message }));
         } };
       trk.noRows = trk.rows.length === 0;
     }

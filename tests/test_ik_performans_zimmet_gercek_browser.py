@@ -141,12 +141,23 @@ def performans(t):
         temiz(p)
         cek(p, 'performans-6-' + b.split()[0])
     n = len(a.yazmalar)
+    next(x for x in a.defter['performans'].values() if x['kind'] == 'degerlendirme' and x['subject'] == 'kisi-1')['data'].update(durum='Yöneticide', yon=None)
     p = t.ac(a, PERF)
     sekme(p, 'Değerlendirmeler')
     assert 'Ren Kobayashi' in p.inner_text('tbody') and 'Yıl sonu değerlendirmesi' in p.inner_text('main')
     p.get_by_role('button', name='Hatırlat', exact=True).first.click()
-    assert p.get_by_role('dialog', name='Hatırlatma gönder').get_by_role('button', name='Hatırlat (').is_disabled() and len(a.yazmalar) == n
+    d = p.get_by_role('dialog', name='Hatırlatma gönder')
     cek(p, 'performans-7-hatirlat')
+    assert 'portal bildirimi gönderilir' in d.inner_text()
+    for metin in ('hatırlatma bildirimi gitti', 'bugün zaten hatırlatma gitti'):
+        if not d.is_visible():
+            p.get_by_role('button', name='Hatırlat', exact=True).first.click()
+        d.get_by_role('button', name='Hatırlat (').click()
+        p.locator('[role=status]:has-text("%s")' % metin).wait_for()
+    assert len(a.yazmalar) == n + 2 and a.yazmalar[-1][1:] == ('/admin/hr/performance/remind', {'groups': ['oz', 'yon', 'bas'], 'subject': None})
+    p.locator('tbody').get_by_role('button', name='Hatırlat').first.click()
+    p.locator('tbody .chip:has-text("Hatırlatıldı")').first.wait_for()
+    assert a.yazmalar[-1][2]['subject'] == 'kisi-1'
     # Yanıt kesilirse başarı denmez, durum sunucudan yeniden okunur.
     temiz(p)
     assert not any('RED' in x for x in a.yazmalar)

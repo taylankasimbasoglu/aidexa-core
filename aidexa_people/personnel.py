@@ -181,11 +181,11 @@ class Personnel:
         rows = [r for r in self.store.list_people() if r['account_type'] == 'staff']
         with self.store.tx() as c:
             _, _, _, links = self._graph(c)
-            extra = {r['subject']: r for r in c.execute('SELECT d.subject,d.gender,d.probation_end,d.leave_date FROM aidexa_people.person_detail d LIMIT 5000').fetchall()}
+            extra = {r['subject']: r for r in c.execute('SELECT d.subject,d.gender,d.contract_type,d.probation_end,d.leave_date FROM aidexa_people.person_detail d LIMIT 5000').fetchall()}
             photos = {r['subject']: r['version'] for r in c.execute('SELECT subject,version FROM aidexa_people.person_photo LIMIT 5000').fetchall()}
         for r in rows:
             d = extra.get(r['subject'], {})
-            r.update(gender=d.get('gender'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
+            r.update(gender=d.get('gender'), contract_type=d.get('contract_type'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
         return {'items': rows}
 
     def summary(self):

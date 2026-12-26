@@ -21,7 +21,7 @@ from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
-from aidexa_people import hr_records, onboarding, tasks
+from aidexa_people import hassas, hr_records, onboarding, tasks
 from aidexa_people.delegations import Delegations
 from aidexa_people.hr_definitions import RULE, HrDefinitions, values
 from aidexa_people.titles import Titles, title_key
@@ -83,6 +83,8 @@ class Api:
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
         self.defter_gunluk = {a: [] for a in hr_records.ALANLAR}
+        self.degisiklik = []
+        self.kart_tohum()
         self.zimmet_planlari = []  # işe başlatma planlarının zimmet adımı
         # migrations/057: yasal ve kilitli İSG tanımları; eğitim adı katalogdadır (katalog: ad -> kimlik)
         self.katalog, self.egitimler = {'İş Sağlığı ve Güvenliği Temel Eğitimi': TEMEL_ISG}, []
@@ -285,11 +287,20 @@ class Api:
                     status='bitti' if a['ended_at'] or (a['ends'] and a['ends'] < t) else 'planli' if a['starts'] > t else 'etkin') for a in self.atamalar]
         return {'duties': [dict(y, people=sum(a['duty_code'] == y['code'] and a['status'] == 'etkin' for a in sat)) for y in self.yetkiler], 'assignments': sat}
 
+    def kart_tohum(self):  # migration 067 ile gelen tanımlar
+        for i, (kod, ad, den, bel) in enumerate((('kadrolu', 'Kadrolu', False, False), ('deneme', 'Deneme süreli', True, False), ('sozlesmeli', 'Sözleşmeli', False, True))):
+            self.kayit('kart', 'kturu', dict(kod=kod, ad=ad, ack='', deneme=den, belirli=bel, aktif=True), sort=i, ad=kod)
+        for i, (kod, (ad, saglik)) in enumerate(hassas.BELGELER.items()):
+            self.kayit('kart', 'kbelge', dict(kod=kod, ad=ad, zorunlu=True, kosul='tum', saglik=saglik, aktif=True), sort=i, ad=kod)
+        self.kayit('kart', 'kdeneme', dict(varsayilan=2, azami=2, hatirlat='30, 7, 0', bitis='ik'), ad='kural')
+
     def oku(self, yol):
         if yol == '/admin/hr/hassas/yeni':  # yetkili oturum; yetkisiz hâl ik_personel_fixture ile denenir
             return {'yetki': dict.fromkeys(('gor', 'yaz', 'sil', 'saglik', 'saglik_yaz', 'saglik_sil'), True), 'enCokBayt': 716800, 'turler': [], 'alanlar': {}, 'belgeler': []}
         if yol == '/admin/onboarding':  # plan yok; dolu hâl ik_ise_fixture ile denenir
             return {'today': today(), 'removed': [], 'items': []}
+        if yol == '/admin/hr/changes':
+            return {'items': self.degisiklik, 'belgeler': {}}
         if yol == '/admin/hr/learning':
             return {'items': self.egitimler}
         if yol == '/admin/duties':

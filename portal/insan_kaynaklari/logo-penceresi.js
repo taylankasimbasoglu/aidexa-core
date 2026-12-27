@@ -5,7 +5,6 @@
   var ar = function (y) { return '<span class="ar" lang="ar" dir="rtl">' + y + '</span>'; };
   var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var tik = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5.500 10.300 3 3 6-6.300"/></svg>';
-  var nokta = [[12, 3.5], [12, 20.5], [4.2, 6.5], [19.8, 6.5], [3.2, 12], [20.8, 12], [4.2, 17.5], [19.8, 17.5]].map(function (n) { return '<circle cx="' + n[0] + '" cy="' + n[1] + '" r="1.300"/>'; }).join('');
   var p = document.createElement('dialog');
   p.id = 'logo-pencere';
   p.setAttribute('aria-labelledby', 'lp-s1');
@@ -16,7 +15,7 @@
     + '<div class="lp-b lp-1" role="tabpanel" id="lp-b1" aria-labelledby="lp-s1"><div class="lp-marka"><h2>AIDEXA <span>CORE</span></h2><p class="lp-alt">Dijital İyilik Platformu</p>'
     + '<img src="' + V + 'logo-marka.png" width="760" height="671" alt="AIDEXA CORE logosu"><p class="lp-slogan">İyiliği veriye, veriyi güvene dönüştürür.</p><ul class="lp-uc">'
     + '<li>' + svg('<path d="M12 20.500s-8.500-5.200-8.500-11.200A4.700 4.700 0 0 1 12 6.500a4.700 4.700 0 0 1 8.500 2.800c0 6-8.500 11.200-8.500 11.200z"/>') + 'İyilik</li>'
-    + '<li>' + svg('<path d="M12 5v14M12 9 8 6.500H5.500M12 9l4-2.500h2.500M4.500 12h15M12 15l-4 2.500H5.500M12 15l4 2.500h2.500"/>' + nokta) + 'Veri</li>'
+    + '<li>' + svg('<path d="M12 5v14M12 9 8 6.500H5.500M12 9l4-2.500h2.500M4.500 12h15M12 15l-4 2.500H5.500M12 15l4 2.500h2.500"/><circle cx="12" cy="3.5" r="1.3"/><circle cx="12" cy="20.5" r="1.3"/><circle cx="4.2" cy="6.5" r="1.3"/><circle cx="19.8" cy="6.5" r="1.3"/><circle cx="3.2" cy="12" r="1.3"/><circle cx="20.8" cy="12" r="1.3"/><circle cx="4.2" cy="17.5" r="1.3"/><circle cx="19.8" cy="17.5" r="1.3"/>') + 'Veri</li>'
     + '<li>' + svg('<path d="M12 2.500 4 5.500v6c0 5 3.400 8.500 8 10 4.600-1.500 8-5 8-10v-6zM8.500 12l2.500 2.500 4.500-5"/>') + 'Güven</li></ul></div>'
     + '<div class="lp-sag"><div class="lp-ayet"><p class="ar" lang="ar" dir="rtl">وَ' + LAFZ + ' ' + SEVER + ' ' + IYILER + '</p><p class="lp-meal">“Allah iyilik yapanları sever.”</p><p class="lp-kaynak">Âl-i İmrân Suresi, 134. ayet</p></div>'
     + '<div class="lp-iki"><figure><img src="' + V + 'logo-kufi.png" width="620" height="469" alt="Kalp içinde kûfî yazı tasarımı"><figcaption>Dışarıda kalp, içeride tek anlam</figcaption></figure>'

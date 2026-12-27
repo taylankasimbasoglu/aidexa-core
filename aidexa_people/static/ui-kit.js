@@ -9,6 +9,7 @@ const NS='http://www.w3.org/2000/svg';
 const ICONS={
  plus:'<path d="M12 5v14M5 12h14"/>',
  pencil:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
+ undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
  back:'<path d="M19 12H5m6-6-6 6 6 6"/>',
  save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
@@ -279,6 +280,25 @@ function treeToggle({label,target,open=true,onToggle=null,remember=''}={}){
  if(remember)try{const k=localStorage.getItem(remember);if(k)open=k==='1'}catch{/* seçim yalnız bu sayfada kalır */}
  b.addEventListener('click',()=>{set(!open);if(remember)try{localStorage.setItem(remember,open?'1':'0')}catch{/* yok */}if(onToggle)onToggle(open)});
  set(open);return b;
+}
+// Ayar aç/kapat düğmesi (KAR-043): açıkken mavi, kapalıyken kırmızı. onChange(acik): kaydetmek çağıran ekranındır.
+function switchToggle({label,checked=false,disabled=false,reason='',onChange=null}={}){
+ if(!label)throw new TypeError('switchToggle: label gerekli');
+ const b=document.createElement('button');b.type='button';b.dataset.ui='switch';b.className='ui-switch';b.setAttribute('role','switch');b.setAttribute('aria-label',label);b.disabled=disabled;if(reason)b.title=reason;
+ b.set=v=>b.setAttribute('aria-checked',String(!!v));b.on=()=>b.getAttribute('aria-checked')==='true';b.set(checked);
+ b.addEventListener('click',()=>{b.set(!b.on());if(onChange)onChange(b.on())});return b;
+}
+// Ayar satırı: solda ad ve açıklama, sağda düğme. Kayıtlı hâlden ayrılınca "Değişti" ve "Geri al" çıkar.
+// Dönen satır: set(v), on(), changed(), saved() (kaydedilince yeni hâli kayıtlı sayar).
+function switchRow({label,note='',checked=false,disabled=false,reason='',onChange=null}={}){
+ let kayitli=!!checked;const w=document.createElement('div'),t=document.createElement('div'),b=document.createElement('b'),m=document.createElement('span'),u=document.createElement('button');
+ const bildir=()=>{const d=s.on()!==kayitli;m.hidden=u.hidden=!d};
+ const s=switchToggle({label,checked,disabled,reason,onChange:v=>{bildir();if(onChange)onChange(v)}});
+ w.className='ui-switch-row';t.className='ui-switch-text';b.textContent=label;m.className='ui-switch-mark';m.textContent='Değişti';
+ u.type='button';u.dataset.ui='switch-undo';u.className='ui-switch-undo';u.append(icon('undo'),'Geri al');u.setAttribute('aria-label',label+': geri al');
+ u.addEventListener('click',()=>{s.set(kayitli);s.focus();bildir();if(onChange)onChange(kayitli)});
+ t.append(b,m);if(note){const n=document.createElement('small');n.textContent=note;t.append(n)}
+ w.append(t,u,s);w.set=v=>{s.set(v);bildir()};w.on=s.on;w.changed=()=>s.on()!==kayitli;w.saved=()=>{kayitli=s.on();bildir()};bildir();return w;
 }
 function splitButton({label,icon:ico='plus',onClick=null,items=[],menuLabel='Diğer seçenekler',onError=null,busyText=null,allowed=true,deniedMode='hide',deniedReason=TEXT.denied}={}){
  if(!label)throw new Error('Düğme metni gerekli');
@@ -556,6 +576,6 @@ function start(){
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }
-window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,splitButton,treeToggle,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
+window.AidexaUI={icon,ICONS,enhance,closeHelp,ACTIONS,TEXT,PENDING,button,splitButton,treeToggle,switchToggle,switchRow,guard,bindForm,permit,confirm:confirmAction,dialog,state,pager,kpi,table,field,fieldError,clearFieldError,fieldErrors,clearFieldErrors,requiredNote};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

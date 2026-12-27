@@ -24,6 +24,7 @@ from decimal import Decimal
 from .domain import Invalid, Conflict, Missing, Forbidden, day, shape, subject, text, today, version
 from .db import uuid
 from .personnel import WORKING
+from .yetki import Yetki
 
 ORTAM = 'AIDEXA_HASSAS_ANAHTAR_DOSYASI'
 # Nginx istek sınırı 1 MB: base64 gövde (4/3) ile bugün geçebilen en büyük dosya. Artırmak için Nginx'te bu adrese ayrı sınır gerekir.
@@ -172,6 +173,9 @@ ALANLAR = {
     'gorme_testi': ('Görme keskinliği testi', _tarih, _gizli, True),
     'isg_egitimleri': ('İSG eğitimleri', _isg, _gizli, True),
 }
+def bilgi_turu(alan): return {'ucret_brut': 'ucret', 'iban': 'iban', 'tc_kimlik_no': 'kimlik', 'pasaport': 'kimlik'}.get(alan, 'saglik')
+
+
 # tur: (ad, sağlık verisi mi)
 BELGELER = {
     'kimlik': ('Kimlik fotokopisi', False), 'diploma': ('Diploma', False), 'is_sozlesmesi': ('İş sözleşmesi', False),
@@ -215,7 +219,37 @@ def belge_adi(v, bicim):
 
 
 class Hassas:
-    def __init__(self, store, kasa=None): self.store = store; self.kasa = kasa or Kasa(os.environ.get(ORTAM, ''))
+    def __init__(self, store, kasa=None): self.store = store; self.kasa = kasa or Kasa(os.environ.get(ORTAM, '')); self.duzen = Yetki(store)
+
+    # ---- Rolden gelen görme yetkisi (A-265): yalnız yetki düzeni etkinken, yalnız görüntüleme. Yazma ve silme görev yetkisi ister.
+    def rolden(self, c, actor):
+        """[(bilgi türleri, birimler (None: bütün kurum), vekil eden, kendi kaydı mı)]; aynı işlemde bir kez okunur."""
+        x = c.__dict__.get('aidexa_rolden') if hasattr(c, '__dict__') else None
+        if x and x[0] == actor: return x[1]
+        out = []
+        if (c.execute('SELECT durum FROM aidexa_people.yetki_duzeni').fetchone() or {}).get('durum') == 'etkin':
+            try: L = self.duzen.etkin(c, actor)
+            except Missing: L = []
+            out = [(frozenset(r['sensitive']), self.duzen.birimler(c, k, r), k['_kisi'] if k['kind'] == 'vekalet' else None) for k, r in L if r['sensitive']]
+        if hasattr(c, '__dict__'): c.__dict__['aidexa_rolden'] = (actor, out)
+        return out
+
+    def turleri(self, c, actor, sub):
+        """Rolün bu personelde gösterdiği hassas bilgi türleri. sub None: herhangi bir kapsam."""
+        out = set(); birim = None
+        for h, B, vekil in self.rolden(c, actor):
+            if sub is not None:
+                if vekil == sub: continue
+                if B is not None and not (vekil is None and actor == sub):
+                    birim = birim or (self._birim(c, sub),)
+                    if birim[0] not in B: continue
+            out |= h
+        return frozenset(out)
+
+    def gorur(self, c, actor, sub, tur='belge', kurum=False):
+        """Bu bilgi türünü görebilir mi: etkin görev yetkisi ya da rol. kurum: kişiye bağlı olmayan kayıt; rolün kapsamı bütün kurum olmalıdır."""
+        if self.yetkiler(c, actor, sub)['saglik' if tur == 'saglik' else 'gor']: return True
+        return any(tur in h and B is None for h, B, _ in self.rolden(c, actor)) if kurum else tur in self.turleri(c, actor, sub)
 
     # ---- Erişim ve kayıt: diğer modüller de yalnız bunları kullanır
     def yetkiler(self, c, actor, sub):
@@ -265,13 +299,23 @@ class Hassas:
                         if r['unit_id'] is None: out[k] = True
                         else: out[k].add(r['unit_id'])
             out['vekil'] = ({r['principal'] for r in V}, dogrudan)
+        # Rolden gelen ücret görme yetkisi (yalnız 'gor'); kendi biriminde olmayan kişinin kendi kaydı 'kisi' ile gelir.
+        for h, B, vekil in self.rolden(c, actor):
+            if 'ucret' not in h: continue
+            hedef = [out] + ([out['vekil'][1]] if vekil is None and 'vekil' in out else [])
+            if vekil is not None: out['vekil'] = (out['vekil'][0] | {vekil}, out['vekil'][1]) if 'vekil' in out else ({vekil}, {k: v if v is True else set(v) for k, v in out.items() if k != 'kisi'})
+            else: out['kisi'] = {actor}
+            for o in hedef:
+                if o['gor'] is not True: o['gor'] = True if B is None else o['gor'] | B
         return out
 
-    def erisim(self, c, actor, sub, saglik=False, islem='gor'):
-        """Tek erişim kapısı. islem: gor | yaz | sil. Rol ve taze MFA'yı çağıran uç actor(True) ile doğrulamış olmalıdır."""
+    def erisim(self, c, actor, sub, saglik=False, islem='gor', tur='belge'):
+        """Tek erişim kapısı. islem: gor | yaz | sil. Rol ve taze MFA'yı çağıran uç actor(True) ile doğrulamış olmalıdır.
+        tur: rolde seçilen bilgi türü (ucret, kimlik, iban, belge; saglik True ise saglik). Rolden gelen yetki yalnız görmeye yeter."""
         if islem not in ('gor', 'yaz', 'sil'): raise ValueError('islem')
         if islem != 'gor' and actor.casefold() == sub.casefold(): raise Forbidden(KENDI)
         y = self.yetkiler(c, actor, sub)
+        if islem == 'gor' and ('saglik' if saglik else tur) in self.turleri(c, actor, sub): return y
         if not y['saglik' if saglik else 'gor']: raise Forbidden(SAGLIK_YOK if saglik else YETKI_YOK)
         if islem != 'gor' and not y[('saglik_' if saglik else '') + islem]: raise Forbidden('Görev yetkiniz bu bilgiyi değiştirmeye izin vermiyor')
         return y
@@ -314,15 +358,16 @@ class Hassas:
     def ozet(self, actor, sub):
         """Maskeli liste: yetki dışındaki alan ve belge hiç dönmez."""
         with self.store.tx() as c:
-            y = self.yetkiler(c, actor, sub)
-            if not y['gor'] and not y['saglik']: raise Forbidden(YETKI_YOK)
+            y = self.yetkiler(c, actor, sub); R = self.turleri(c, actor, sub)
+            if not y['gor'] and not y['saglik'] and not R: raise Forbidden(YETKI_YOK)
             self.kasa.anahtarlar()
-            gor = lambda saglik: y['saglik'] if saglik else y['gor']
+            gor = lambda saglik, tur='belge': (y['saglik'] or 'saglik' in R) if saglik else y['gor'] or tur in R
             degerler = c.execute('SELECT alan,anahtar_no,veri,version,updated_at FROM aidexa_people.hassas_deger WHERE subject=%s', (sub,)).fetchall()
             T = self.turler(c)
             belgeler = c.execute('SELECT id,tur,bicim,boyut,anahtar_no,ad,created_at FROM aidexa_people.hassas_belge WHERE subject=%s AND tur=ANY(%s) ORDER BY created_at DESC,id LIMIT %s', (sub, list(T), BELGE_SAYI)).fetchall()
-        return {'yetki': y, 'enCokBayt': BELGE_BAYT, 'turler': self._tur_listesi(T, gor),
-                'alanlar': {r['alan']: {'maske': ALANLAR[r['alan']][2](self._deger(r, sub)), 'version': r['version'], 'updated_at': r['updated_at']} for r in degerler if r['alan'] in ALANLAR and gor(ALANLAR[r['alan']][3])},
+        gizli = [a for a, v in ALANLAR.items() if not v[3] and not gor(False, bilgi_turu(a))]  # rolün göstermediği bilgi 'girilmemiş' sanılmasın
+        return {'yetki': {**y, 'gor': y['gor'] or bool(R - {'saglik'}), 'saglik': gor(True)}, 'gizli': gizli, 'enCokBayt': BELGE_BAYT, 'turler': self._tur_listesi(T, gor),
+                'alanlar': {r['alan']: {'maske': ALANLAR[r['alan']][2](self._deger(r, sub)), 'version': r['version'], 'updated_at': r['updated_at']} for r in degerler if r['alan'] in ALANLAR and gor(ALANLAR[r['alan']][3], bilgi_turu(r['alan']))},
                 'belgeler': [{'id': r['id'], 'tur': r['tur'], 'turAd': T[r['tur']][0], 'bicim': r['bicim'], 'boyut': r['boyut'], 'created_at': r['created_at'], 'ad': self.kasa.ac(r['anahtar_no'], r['ad'], 'hassas_belge', 'ad:' + str(r['id']), sub).decode()}
                              for r in belgeler if r['tur'] in T and gor(T[r['tur']][1])]}
 
@@ -336,7 +381,7 @@ class Hassas:
     def goster(self, actor, sub, alan):
         saglik = self._alan(alan)[3]
         with self.store.tx() as c:
-            self.erisim(c, actor, sub, saglik)
+            self.erisim(c, actor, sub, saglik, tur=bilgi_turu(alan))
             if alan == 'ucret_brut': self.ucret_vadesi(c, sub)
             r = c.execute('SELECT alan,anahtar_no,veri,version FROM aidexa_people.hassas_deger WHERE subject=%s AND alan=%s', (sub, alan)).fetchone()
             if not r: raise Missing('Bu bilgi girilmemiş')
@@ -409,7 +454,7 @@ class Hassas:
         ident = uuid(ident)
         with self.store.tx() as c:
             y = self.yetkiler(c, actor, sub)
-            if not y['gor'] and not y['saglik']: raise Forbidden(YETKI_YOK)
+            if not y['gor'] and not y['saglik'] and not self.turleri(c, actor, sub): raise Forbidden(YETKI_YOK)
             r = self._belge(c, sub, ident, 'tur,bicim,anahtar_no,ad,veri'); self.erisim(c, actor, sub, r['saglik'])
             ad = self.kasa.ac(r['anahtar_no'], r['ad'], 'hassas_belge', 'ad:' + str(ident), sub).decode(); veri = self.kasa.ac(r['anahtar_no'], r['veri'], 'hassas_belge', 'veri:' + str(ident), sub)
             self.goruntulendi(c, actor, sub, 'belge:' + r['tur'], ident)

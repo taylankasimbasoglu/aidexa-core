@@ -230,6 +230,31 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 .ui-split-menu button[role=menuitem]:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-3px}
 .ui-split-menu button[role=menuitem]:disabled{opacity:.6;cursor:not-allowed}
 /* Aç/kapat düğmesi (KAR-040): çerçeve yalnız son basılan ya da klavyeyle gelinen düğmededir. */
+/* KAR-043 baş: ayar aç/kapat düğmesi. Aynı blok ui-kit.css ve insan_kaynaklari/menu.css içindedir; birlikte değişir. */
+:is(.ui-switch,[data-bky-ekran] button[role=switch]){all:unset!important;box-sizing:border-box!important;position:relative!important;flex:none!important;display:inline-block!important;width:44px!important;height:28px!important;cursor:pointer!important;-webkit-tap-highlight-color:transparent}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])>*{display:none!important}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])::before{content:"";position:absolute;left:5px;top:7px;width:34px;height:14px;border-radius:7px;background:#f3a6a6;transition:background-color .15s ease}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{content:"";position:absolute;left:2px;top:4px;width:20px;height:20px;border-radius:50%;background:#dc2626;box-shadow:0 1px 3px #0b0f1433;transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::before{background:#8fb0f7}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::after{background:#1d63ed;transform:translateX(20px)}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):hover:not(:disabled)::after{box-shadow:0 0 0 5px #dc26262e}
+:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]:hover:not(:disabled)::after{box-shadow:0 0 0 5px #1d63ed2e}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):focus-visible{outline:3px solid #1d63ed!important;outline-offset:1px!important;border-radius:14px!important}
+:is(.ui-switch,[data-bky-ekran] button[role=switch]):disabled{cursor:not-allowed!important;opacity:.5!important}
+@media(prefers-reduced-motion:reduce){:is(.ui-switch,[data-bky-ekran] button[role=switch])::before,:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{transition:none}}
+@media(forced-colors:active){:is(.ui-switch,[data-bky-ekran] button[role=switch])::before{border:1px solid ButtonText}:is(.ui-switch,[data-bky-ekran] button[role=switch])::after{background:ButtonText}:is(.ui-switch,[data-bky-ekran] button[role=switch])[aria-checked=true]::after{background:Highlight}}
+/* KAR-043 son */
+.ui-switch-row{display:flex;align-items:center;gap:10px;min-height:44px;color:#0b0f14}
+.ui-switch-text{flex:1;min-width:0}
+.ui-switch-text b{font-weight:600}
+.ui-switch-text small{display:block;color:#39424e}
+.ui-switch-mark{display:inline-flex;align-items:center;gap:6px;margin-left:10px;color:#39424e;white-space:nowrap}
+.ui-switch-mark::before{content:"";width:8px;height:8px;border-radius:50%;background:#1d63ed}
+.ui-switch-undo{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 6px;border-radius:6px;color:#39424e;cursor:pointer;white-space:nowrap}
+.ui-switch-undo:hover{background:#eceef1;color:#0b0f14}
+.ui-switch-undo:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+.ui-switch-undo svg{width:16px;height:16px;flex:none}
+.ui-switch-mark[hidden],.ui-switch-undo[hidden]{display:none}
 .ui-toggle-row{display:flex;align-items:center;gap:8px}
 .ui-toggle-row>:first-child{flex:1;min-width:0}
 .ui-toggle-row>button.ui-toggle{margin-left:auto;margin-right:6px}

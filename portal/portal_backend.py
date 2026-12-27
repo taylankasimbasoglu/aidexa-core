@@ -17,7 +17,8 @@ assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
 # Tek uygulamali modul (single): modulun adresi uygulamanin mevcut adresidir (yeni Nginx adresi gerekmez).
 assert all(len(g['apps'])==1 and g['path']==g['apps'][0]['id'] for g in CATALOG if g.get('single'))
 
-def portal_context(session, roles, publication=None):
+def portal_context(session, roles, publication=None, bolumler=None):
+    """bolumler: yetki duzeni etkinken modul -> acik alt menuler; None: modulun hepsi."""
     name = session.get("name")
     name = " ".join(name.split())[:200] if isinstance(name, str) else ""
     roles = set(roles or ())
@@ -31,6 +32,9 @@ def portal_context(session, roles, publication=None):
                 granted = 'access-' + a['slug'] in roles
                 visible = dict(a) if granted else {k: a[k] for k in (
                     'slug', 'id', 'title', 'short', 'description', 'icon', 'code', 'asset')}
+                if granted and bolumler is not None and visible.get('workspace', {}).get('sections'):
+                    acik = bolumler.get(a['slug'], {})
+                    visible['workspace'] = {**visible['workspace'], 'sections': [s for s in visible['workspace']['sections'] if s['path'] in acik]}
                 visible['access_granted'] = granted
                 state = states.get(a['slug'], 'unpublished')
                 visible['publication_state'] = state if state in ('in_development', 'review_ready') else 'unpublished'
@@ -113,9 +117,14 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if roles is None:session.clear();return None
         if 'portal-access' not in roles:abort(403)
         return set(roles)
+    def karar():
+        # A-263: yetki duzeni etkin degilse ya da kisi portal yoneticisiyse None.
+        k=app.extensions.get('aidexa_yetki_v1')
+        if not k or 'portal-admin' in (verified_roles() or ()):return None
+        return k(session['sub'])
     def protected(response):
         response=make_response(response);response.headers['Cache-Control']='no-store';return response
-    def html_status(status, portal_denied=False):
+    def html_status(status, portal_denied=False, metin=None):
         # Sayfa isteklerinde Werkzeug'un Ingilizce hata sayfasi yerine portalin Turkce sayfasi gosterilir.
         # Durum kodu ayni kalir (403/404/503); yalniz govde degisir. API yollari (context, weather) degismez.
         from flask import render_template
@@ -123,18 +132,21 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if portal_denied:
             body=render_template('portal.html',view='denied',**common)
         else:
-            message={403:'Bu sayfaya erişim yetkiniz bulunmuyor.',404:'Aradığınız sayfa bulunamadı.',
+            message=metin or {403:'Bu sayfaya erişim yetkiniz bulunmuyor.',404:'Aradığınız sayfa bulunamadı.',
                      503:'Erişim yetkileri şu anda doğrulanamıyor. Lütfen biraz sonra yeniden deneyin.'}.get(status,'İşlem tamamlanamadı.')
             body=render_template('portal.html',view='error',message=message,**common)
         return protected(make_response(body,status))
-    def route_page(group=None, app_id=None):
+    def route_page(group=None, app_id=None, bolum=None):
         from werkzeug.exceptions import Forbidden, ServiceUnavailable
         try:roles=access()
         except Forbidden:return html_status(403,portal_denied=True)
         except ServiceUnavailable:return html_status(503)
         status=route_status(roles, group=group, app_id=app_id)
         if status==302:return redirect('/giris')
+        k=karar() if app_id is not None else None
+        if status==403 and k and app_id==studio_identity.APP_ID and k.yalniz_salt():return html_status(403,metin='DF Project Studio, Denetçi ve Tanıtım rollerine şimdilik kapalıdır.')
         if status!=200:return html_status(status)
+        if k and bolum and bolum not in k.uygulamalar().get(next(a['slug'] for g in CATALOG for a in g['apps'] if a['id']==app_id),{}):return html_status(403)
         return protected(send_from_directory(ROOT,'index.html'))
     def isg_page():
         # EXA-117: giris ve yetki karari diger uygulama sayfalariyla ayni; yalniz izinliyse sayfa ve kendi CSP'si verilir.
@@ -150,11 +162,12 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         match=next((g for g in CATALOG if g['id']==group),None)
         if match:return page_paths.moved(page_paths.group_path(match))
         return route_page(group=group)
-    def app_page(app_id):return route_page(app_id=app_id)
+    def app_page(app_id,bolum=None):return route_page(app_id=app_id,bolum=bolum)
     def context():
         roles=access()
         if roles is None:abort(401)
-        data=portal_context(session,roles,publication() if publication else None)
+        k=karar()
+        data=portal_context(session,roles,publication() if publication else None,k.uygulamalar() if k else None)
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
         # A-17: YONETIM menu bolumu gorunurlugu icin; yetki degildir (ekranlar kendi MFA/rol korumasini uygular).
         data['is_admin']='portal-admin' in roles
@@ -222,7 +235,8 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if roles is None:return redirect('/giris')
         return None if kisisel or insan_kaynaklari.yetkili(roles) else html_status(403)
     # Benim Sayfam (/benim-sayfam) butun personele aciktir: yalniz o ekranin dosyalari icin IK yetkisi aranmaz.
-    insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404),kisisel_guard=lambda:ik_guard(kisisel=True))
+    insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404),kisisel_guard=lambda:ik_guard(kisisel=True),
+                              izin=lambda:(lambda k:k.adresler() if k else None)(karar()),yasak=lambda:html_status(403))
     bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
     belge_kocan.register(app,bky_guard,acik=bky_acik,
                          kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),
@@ -235,7 +249,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
             if 'path' not in a:app.add_url_rule(route,'portal_v127_app_'+a['slug'],app_page,defaults={'app_id':a['id']})
             # A-69 eki: alt menu adresleri ayni sayfayi, ayni yetki denetimiyle acar; alt ekrani portal.js secer.
             for s in a['workspace']['sections']:
-                app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id']})
+                app.add_url_rule(page_paths.section_path(a,s),'portal_v127_app_'+a['slug']+'_'+s['path'],app_page,defaults={'app_id':a['id'],'bolum':s['path']})
         if g.get('single'):continue
         app.add_url_rule(page_paths.group_path(g),'portal_v127_group_'+g['id'],group_page,defaults={'group':g['id']})
         # A-69 ek 2: eski uzun modul adresi kisa adrese yonlenir.

@@ -151,6 +151,7 @@ class ReverifyTests(unittest.TestCase):
         ext = cls.mod.app.extensions['aidexa_identity_v1']
         from aidexa_people.api import register
         register(cls.mod.app, object(), ext['roles'], ext['claims'], lambda s: False, ACR, public_origin=ORIGIN)
+        cls.mod.app.extensions['aidexa_yetki_v1'] = lambda sub: None  # yetki düzeni hazırlıkta (burada veritabanı yok)
         cls.mod.oauth.keycloak.server_metadata = {
             'issuer': ISSUER, 'authorization_endpoint': ISSUER + '/protocol/openid-connect/auth',
             'token_endpoint': ISSUER + '/protocol/openid-connect/token', '_loaded_at': time.time()}

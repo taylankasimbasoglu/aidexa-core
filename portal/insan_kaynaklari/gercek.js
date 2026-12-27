@@ -356,7 +356,10 @@
      Açık değer yalnız hassasGoster ile, tek alan olarak alınır; sunucu her çağrıyı görüntüleme kaydına yazar. Değer ekranın belleğinden başka yerde tutulmaz. */
   function hassasOzet(sub) {
     var bos = { yetki: {}, alanlar: {}, belgeler: [], turler: [], enCokBayt: 0 };
-    return oku(sub ? kisiYolu(sub) + '/hassas' : '/admin/hr/hassas/yeni').then(function (j) { return Object.assign(bos, j, { acik: true, neden: '' }); },
+    return oku(sub ? kisiYolu(sub) + '/hassas' : '/admin/hr/hassas/yeni').then(function (j) {
+      (j.gizli || []).forEach(function (f) { j.alanlar[f] = { maske: 'Yetki gerekli', version: null, gizli: true }; });  // rolün göstermediği bilgi boş sanılmasın
+      return Object.assign(bos, j, { acik: true, neden: '' });
+    },
       function (e) { return Object.assign(bos, { acik: false, neden: String(e.message).replace(/([^.])$/, '$1.') }); });
   }
   function hassasGoster(sub, alan) { return oku(kisiYolu(sub) + '/hassas/' + alan); }

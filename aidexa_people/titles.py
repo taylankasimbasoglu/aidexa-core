@@ -120,6 +120,9 @@ class Titles:
             # Birim kadroları da hedefe taşınır; aynı birimde ikisi de varsa sayılar toplanır (girilmemiş sayı uydurulmaz).
             kadro=c.execute('INSERT INTO aidexa_people.unit_titles(unit_id,title_id,sort_order,norm) SELECT unit_id,%s,sort_order,norm FROM aidexa_people.unit_titles WHERE title_id=%s ON CONFLICT(unit_id,title_id) DO UPDATE SET norm=LEAST(999,COALESCE(aidexa_people.unit_titles.norm+EXCLUDED.norm,aidexa_people.unit_titles.norm,EXCLUDED.norm)),version=aidexa_people.unit_titles.version+1 RETURNING 1',(target,source)).fetchall()
             c.execute('DELETE FROM aidexa_people.unit_titles WHERE title_id=%s',(source,))
+            # A-263: hedefin rolü yoksa kaynağınki geçer; hedefin kendi rolü değişmez.
+            c.execute('INSERT INTO aidexa_people.title_duty(title_id,duty_code,updated_by) SELECT %s,duty_code,%s FROM aidexa_people.title_duty WHERE title_id=%s ON CONFLICT DO NOTHING',(target,actor,source))
+            c.execute('DELETE FROM aidexa_people.title_duty WHERE title_id=%s',(source,))
             c.execute('UPDATE aidexa_people.titles SET active=false,merged_into=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(target,source))
             for s in subs: self._refresh_person_text(c,None,s)
             from .organizasyon import gunluk

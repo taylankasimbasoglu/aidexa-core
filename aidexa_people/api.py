@@ -70,6 +70,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     vehicle=Vehicle(store)
     from .duties import Duties
     duties=Duties(store)
+    from .yetki import Yetki
+    yetki=Yetki(store,catalog)
     from .hassas import Hassas, Kapali, BELGE_GOVDE
     hassas=Hassas(store)
     from .hr_records import ALANLAR, HrRecords, IsgEgitim
@@ -93,6 +95,23 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from envconfig import public_origin as _origin  # portal/envconfig.py, AIDEXA_PUBLIC_ORIGIN; varsayilan canli origin
         public_origin=_origin()
     prefix='/panel/people-v1'
+    # A-263: yetki duzeni. Duzen etkin degilken karar None'dir ve asagidaki eski kurallar aynen gecerlidir. Portal yoneticisi icin sorulmaz.
+    from .yetki_kapi import Kapi, DISI, GOVDEDE, SAHIBI
+    kapi=Kapi(store,catalog)
+    def karar(sub):
+        if getattr(g,'aidexa_karar_kim',None)!=sub: g.aidexa_karar=kapi.karar(sub);g.aidexa_karar_kim=sub
+        return g.aidexa_karar
+    app.extensions['aidexa_yetki_v1']=karar
+    sor=lambda sub: app.extensions['aidexa_yetki_v1'](sub)
+    def kapsam_denetle(izin,kural,s):
+        """Kapsami sinirli rolde istegin konusu olan personel kapsamda olmali."""
+        S=izin.sinir; va=request.view_args or {}; u=(request.method,kural)
+        if S is None: return
+        if 'sub' in va: kisi=va['sub']
+        elif u in SAHIBI: kisi=kapi.sahibi(SAHIBI[u],va['ident'])
+        elif u in GOVDEDE: d=request.get_json(silent=True); kisi=d.get('subject') if isinstance(d,dict) else None
+        else: return  # okuma yanitta suzulur; defter kaydini hr_records.save denetler
+        if kisi not in S: raise Forbidden(DISI)
     from . import ik_erisim
     ik_acik=os.environ.get('AIDEXA_IK_ACIK','')=='1'
     home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
@@ -110,6 +129,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             roles=verified_roles()
             # EXA-121: IK yoneticisi yalniz ik_erisim.IZINLI uclarinda, ayni MFA ve tazelik kuraliyla; sayfalarda ve portal-admin'de gecersiz.
             hr=bool(ik_acik and admin and not page and roles and 'portal-admin' not in roles and ik_erisim.ROL_IK in roles and request.url_rule and ik_erisim.izinli(request.method,request.url_rule.rule,prefix))
+            izin=None
+            if admin and not page and roles and 'portal-access' in roles and 'portal-admin' not in roles and ik_erisim.ROL_IK in roles and request.url_rule and (k:=sor(s)):  # etkinken bu rol, kisinin en az bir IK ekrani oldugunu gosterir (security.roles)
+                kural=request.url_rule.rule[len(prefix):]; izin=k.uc(request.method,kural,(request.view_args or {}).get('kind')) if ik_acik else None; hr=bool(izin and not izin.red)
             claims=verified_claims() if admin and roles and ('portal-admin' in roles or hr) else None
         except Exception: abort(503)
         if roles is None: abort(401)
@@ -119,9 +141,11 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             response=gate(roles,claims,expected_acr,s,request.path) if gate else None
             if response is not None: abort(response)
         if 'portal-access' not in roles: abort(403)
+        if izin and izin.red: raise Forbidden(izin.red)
         if admin and not admin_allowed(roles,claims,expected_acr,s,**admin_window(),role=ik_erisim.ROL_IK if hr else 'portal-admin'): abort(403)
         g.aidexa_ik_rolu=hr
         if hr and request.method!='GET' and str((request.view_args or {}).get('sub','')).casefold()==s.casefold(): raise Forbidden(ik_erisim.KENDI_KAYDI)
+        if izin: kapsam_denetle(izin,kural,s);g.aidexa_sinir=izin.sinir;g.aidexa_suz=izin.suz
         if admin: admin_touch()  # yalniz yetki gectikten sonra: kayan pencere uzar
         return (subject(s),set(roles)) if with_roles else subject(s)
     def body(limit=32768):
@@ -137,7 +161,9 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         @wraps(fn)
         def call(**kwargs):
             try:
-                r=fn(**kwargs); return r if isinstance(r,app.response_class) else jsonify(jsonable(r))
+                r=fn(**kwargs)
+                if getattr(g,'aidexa_suz',None) and isinstance(r,dict): r=g.aidexa_suz(r,g.aidexa_sinir)
+                return r if isinstance(r,app.response_class) else jsonify(jsonable(r))
             except Invalid as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),400
             except Conflict as e: return jsonify(error=str(e)),409
             except Missing as e: return jsonify(error=str(e)),404
@@ -237,7 +263,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def context():
         a=actor(); return {'subject':a,'csrf':session.get('csrf')}
     def admin_context():
-        a=actor(True); return {'subject':a,'csrf':session.get('csrf')}
+        a=actor(True); k=sor(a) if g.aidexa_ik_rolu else None
+        return {'subject':a,'csrf':session.get('csrf'),**({'yetki':{'ekranlar':{e:k.duzey('ik/'+e) for e in sorted(k.ik_ekranlari())},'salt':k.yalniz_salt()}} if k else {})}
     def my_requests(): return {'items':leave.list(actor())}
     def request_create(ident): return leave.create(actor(),ident,body())
     def request_cancel(ident):
@@ -268,7 +295,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     organizasyon_yollari(app,prefix,store,actor,body,wrap)
     # EXA-97 Paket 1: Personel prototipi ekranlari. Tum uclar portal-admin (EXA-121: IK yoneticisi, ik_erisim.py) + taze MFA; yazmalar Origin + CSRF.
     def hr_people(): actor(True);return personnel.directory()
-    def hr_summary(): actor(True);return personnel.summary()
+    def hr_summary(): actor(True);return personnel.summary(getattr(g,'aidexa_sinir',None))
     def hr_card(sub): actor(True);personel_ek.vadesi_gelen();return personnel.card(subject(sub))
     def hr_detail(sub): return personnel.put_detail(actor(True),subject(sub),body())
     def hr_photo_put(sub):
@@ -309,7 +336,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         def yaz():
             a=actor(True)
             request.max_content_length=262144  # portal genel siniri 16 KB; toplu kayit (form, tutanak) yalniz bu ucta buyur
-            return (personel_ek.kart_yaz(a,body(262144),g.aidexa_ik_rolu) if area=='kart' else hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu))
+            return (personel_ek.kart_yaz(a,body(262144),g.aidexa_ik_rolu) if area=='kart' else hr_records.save(a,area,body(262144),ik=g.aidexa_ik_rolu,sinir=getattr(g,'aidexa_sinir',None)))
         for method,fn in (('GET',oku),('PUT',yaz)): app.add_url_rule(prefix+'/admin/hr/records/'+area,'people_v1_hr_records_'+area+'_'+method.lower(),wrap(fn),methods=[method])
     for area in ALANLAR:
         if area!='dokuman': hr_record_routes(area)
@@ -317,7 +344,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def pek_hareketler(sub): actor(True);return personel_ek.hareketler(subject(sub))
     def pek_hareket_ac(sub,ident): return personel_ek.hareket_ac(actor(True),subject(sub),ident,body())
     def pek_hareket_karar(sub,ident): return personel_ek.hareket_karar(actor(True),subject(sub),ident,body())
-    def pek_degisiklik(): actor(True);return personel_ek.degisiklikler()
+    def pek_degisiklik(): actor(True);return personel_ek.degisiklikler(getattr(g,'aidexa_sinir',None))
     def pek_aile_sil(sub,ident): return personel_ek.aile_sil(actor(True),subject(sub),ident,body())
     def pek_disiplin(sub): return personel_ek.disiplin_listesi(actor(True),subject(sub))
     def pek_disiplin_ac(sub,ident): return personel_ek.disiplin_ac(actor(True),subject(sub),ident)
@@ -368,6 +395,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
                            ('PUT','/admin/duties/<code>',duty_put),('PUT','/admin/duty-assignments/<ident>',duty_assign),('PATCH','/admin/duty-assignments/<ident>',duty_end),
                            ('GET','/admin/hr/definitions',hr_definitions),('PUT','/admin/hr/definitions/<kind>/<ident>',hr_definition_put),('DELETE','/admin/hr/definitions/<kind>/<ident>',hr_definition_delete),
                            ('GET','/admin/hr/delegations',hr_delegations),('PUT','/admin/hr/delegations/<ident>',hr_delegation_put),('PATCH','/admin/hr/delegations/<ident>',hr_delegation_cancel)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # A-263: yetki duzeni kayitlari (yetki.py). Yalniz portal yoneticisi; IK yoneticisi rolu bu uclari acamaz.
+    def yetki_liste(): actor(True);return yetki.listing()
+    def yetki_kisi(sub): actor(True);return yetki.kisi(subject(sub))
+    def yetki_rol(code): return yetki.rol(actor(True),code,body())
+    def yetki_unvanlar(): a=actor(True);request.max_content_length=131072;return yetki.unvanlar(a,body(131072))
+    def yetki_oneri(): return yetki.oneri_uygula(actor(True),body())
+    for method,path,fn in [('GET','/admin/yetki',yetki_liste),('GET','/admin/yetki/kisi/<sub>',yetki_kisi),('PUT','/admin/yetki/rol/<code>',yetki_rol),('PUT','/admin/yetki/unvanlar',yetki_unvanlar),('PUT','/admin/yetki/oneri',yetki_oneri)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
     def hassas_yeni(): return hassas.yeni(actor(True))
@@ -732,7 +767,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
         from flask import redirect
-        try: _,roles=actor(with_roles=True)
+        try: kim,roles=actor(with_roles=True)
         except HTTPException as e:
             # Sayfa istegi (Benim Sayfam): oturum yoksa girise, portal yetkisi yoksa portalin Turkce
             # 'Erisim yetkiniz bulunmuyor' sayfasina (/panel) yonlendirilir. Dosya istekleri ve 503 degismez.
@@ -747,7 +782,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             # EXA-121 (kullanici karari 25.12.2026): giristen sonra acilan sayfa Insan Kaynaklari modulunun Benim Sayfam ekranidir.
             from flask import make_response
             import insan_kaynaklari
-            response=make_response(insan_kaynaklari.giris_sayfasi(roles));response.headers['Cache-Control']='no-store'
+            response=make_response(insan_kaynaklari.giris_sayfasi(roles,izin=(lambda k:k.adresler() if k else None)(sor(kim) if ik_erisim.ROL_IK in roles and 'portal-admin' not in roles else None)));response.headers['Cache-Control']='no-store'
             response.headers['Content-Security-Policy']=home_csp+"; font-src 'self'"
             return response
         response=send_from_directory(Path(__file__).parent/'static',asset)

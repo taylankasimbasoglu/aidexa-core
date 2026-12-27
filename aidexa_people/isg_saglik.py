@@ -52,9 +52,9 @@ class IsgSaglik:
     def listele(self, actor):
         with self.store.tx() as c:
             y = self.h.yetkiler(c, actor, None); out = {'items': [], 'kapali': '', 'yaz': y['saglik_yaz'], 'sil': y['saglik_sil']}
-            if not y['saglik']: return dict(out, kapali=SAGLIK_YOK)
+            if not self.h.gorur(c, actor, None, 'saglik'): return dict(out, kapali=SAGLIK_YOK)
             R = c.execute('SELECT id,subject,tur,version,anahtar_no,veri FROM aidexa_people.isg_saglik WHERE silindi_at IS NULL ORDER BY created_at,id LIMIT 10000').fetchall()
-            gor = {s: self.h.yetkiler(c, actor, s)['saglik'] for s in {r['subject'] for r in R}}
+            gor = {s: self.h.gorur(c, actor, s, 'saglik') for s in {r['subject'] for r in R}}
             try:
                 self.h.kasa.anahtarlar()
                 for r in R:

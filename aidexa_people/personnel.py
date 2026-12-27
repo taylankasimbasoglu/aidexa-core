@@ -188,18 +188,20 @@ class Personnel:
             r.update(gender=d.get('gender'), contract_type=d.get('contract_type'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
         return {'items': rows}
 
-    def summary(self):
+    def summary(self, sinir=None):
+        """sinir: kapsami sinirli rolde gorulebilen personel; None butun kurum."""
+        S = None if sinir is None else list(sinir); K = '(%s::text[] IS NULL OR '
         with self.store.tx() as c:
             now = today()
-            leave = c.execute("SELECT r.subject,r.starts,r.ends FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject WHERE p.active AND r.status IN ('approved','completed') AND %s BETWEEN r.starts AND r.ends ORDER BY r.ends LIMIT 200", (now,)).fetchall()
-            pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' ORDER BY r.created_at LIMIT 200").fetchall()
-            ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING, (now, now)).fetchone()
-            births = c.execute("SELECT d.subject,d.birth_date FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE d.birth_date IS NOT NULL AND p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (now,)).fetchall()
-            dv = c.execute("""SELECT count(*) AS n,count(*) FILTER (WHERE starts<=%s) AS now FROM (SELECT starts,ends FROM aidexa_people.staff_delegation WHERE status='active' UNION ALL
-                SELECT starts,ends FROM aidexa_people.leave_request WHERE deputy IS NOT NULL AND status='approved') x WHERE ends>=%s""", (now, now)).fetchone()
+            leave = c.execute("SELECT r.subject,r.starts,r.ends FROM aidexa_people.leave_request r JOIN aidexa_people.person p ON p.subject=r.subject WHERE p.active AND r.status IN ('approved','completed') AND %s BETWEEN r.starts AND r.ends AND " + K + 'r.subject=ANY(%s)) ORDER BY r.ends LIMIT 200', (now, S, S)).fetchall()
+            pending = c.execute("SELECT r.id,r.subject,r.starts,r.ends,r.requested,r.created_at,r.manager_status,t.name AS kind_name FROM aidexa_people.leave_request r JOIN aidexa_people.leave_type t ON t.code=r.kind WHERE r.status='pending' AND " + K + 'r.subject=ANY(%s)) ORDER BY r.created_at LIMIT 200', (S, S)).fetchall()
+            ages = c.execute('SELECT avg(extract(year FROM age(%s::date,d.birth_date)))::numeric(5,1) AS age,count(d.birth_date) AS n FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE ' + WORKING + ' AND ' + K + 'd.subject=ANY(%s))', (now, now, S, S)).fetchone()
+            births = c.execute("SELECT d.subject,d.birth_date FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE d.birth_date IS NOT NULL AND p.account_type='staff' AND " + WORKING + ' AND ' + K + 'd.subject=ANY(%s)) LIMIT 5000', (now, S, S)).fetchall()
+            dv = c.execute("""SELECT count(*) AS n,count(*) FILTER (WHERE starts<=%s) AS now FROM (SELECT starts,ends FROM aidexa_people.staff_delegation WHERE status='active' AND """ + K + """principal=ANY(%s)) UNION ALL
+                SELECT starts,ends FROM aidexa_people.leave_request WHERE deputy IS NOT NULL AND status='approved' AND """ + K + """subject=ANY(%s))) x WHERE ends>=%s""", (now, S, S, S, S, now)).fetchone()
             # yalnız sayı: para kayıtlarının içeriği açılmaz, görüntüleme günlüğüne satır düşmez
-            wait = c.execute("""SELECT (SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='avans' AND acik) AS advance,(SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='harcama' AND acik) AS expense,
-                (SELECT count(*) FROM aidexa_people.overtime_request WHERE status='pending') AS overtime""").fetchone()
+            wait = c.execute("""SELECT (SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='avans' AND acik AND """ + K + """subject=ANY(%s))) AS advance,(SELECT count(*) FROM aidexa_people.para_kayit WHERE tur='harcama' AND acik AND """ + K + """subject=ANY(%s))) AS expense,
+                (SELECT count(*) FROM aidexa_people.overtime_request WHERE status='pending' AND """ + K + """subject=ANY(%s))) AS overtime""", (S,) * 6).fetchone()
         return {'today': now, 'delegations': dv, 'waiting': wait, 'onLeave': leave, 'pending': pending, 'averageAge': ages['age'], 'ageKnown': ages['n'], 'birthdays': upcoming_birthdays(births, now)}
 
     def card(self, sub):

@@ -20,6 +20,20 @@
   uygula(oku());
   dugme.addEventListener('click', function () { var dar = !kok.classList.contains('menu-dar'); yaz(dar); uygula(dar); });
   document.body.appendChild(dugme);
+  /* Yetki düzeni (A-263): kişiye açık olmayan ekranların satırı görünmez; altında satır kalmayan başlık da gizlenir. Asıl denetim sunucudadır. */
+  var acik = kok.getAttribute('data-izin');
+  if (acik !== null) {
+    var A = acik.split(' '), ekran = function (a) { var m = /^([A-Za-z]+)\.dc\.html/.exec(a.getAttribute('href') || ''), k = m && m[1], D = window.BKY_ADRES || {}; if (!k) for (var d in D) if (a.pathname === D[d] || a.pathname === '/insan-kaynaklari/' + D[d]) k = d; return k; };
+    var suz = function () {
+      var L = document.querySelectorAll('.sh-nav .sh-gh, .sh-nav .sh-mi'), bas = null, var_ = false, gizle = function (e, g) { if (e.hidden !== g) e.hidden = g; };
+      for (var i = 0; i < L.length; i++) {
+        if (L[i].classList.contains('sh-gh')) { if (bas) gizle(bas, !var_); bas = L[i]; var_ = false; continue; }
+        var k = ekran(L[i]), g = !!k && A.indexOf(k) < 0; gizle(L[i], g); if (!g) var_ = true;
+      }
+      if (bas) gizle(bas, !var_);
+    };
+    suz(); new MutationObserver(suz).observe(document.body, { childList: true, subtree: true });
+  }
   // Dar menüde simgenin üzerinde bekleyince adı görünür.
   document.addEventListener('mouseover', function (e) {
     var m = e.target.closest && e.target.closest('.sh-mi');

@@ -22,6 +22,7 @@ def uygulama(roles, acik=True):
     app = fx.make_app(roles, acik)
     from aidexa_people.api import register
     register(app, object(), lambda: roles, lambda: None, lambda s: False, 'aidexa-mfa', public_origin=fx.BASE)
+    app.extensions['aidexa_yetki_v1'] = lambda sub: None  # yetki düzeni hazırlıkta (burada veritabanı yok)
     # security.py ile aynı kural: kişisel sayfa kendi güvenlik başlığını korur.
     import page_paths
     from flask import request

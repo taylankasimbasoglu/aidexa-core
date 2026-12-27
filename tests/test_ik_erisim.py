@@ -163,6 +163,11 @@ PATCH /admin/para/butce
 '''.strip().splitlines())
 
 YALNIZ_PORTAL = set('''
+GET /admin/yetki
+GET /admin/yetki/kisi/<sub>
+PUT /admin/yetki/rol/<code>
+PUT /admin/yetki/unvanlar
+PUT /admin/yetki/oneri
 GET /admin/hr/audit
 PUT /admin/hr/definitions/seen
 DELETE /admin/page-items/<kind>/<ident>
@@ -375,11 +380,11 @@ class IkErisim(unittest.TestCase):
         for path, d in bodies.items():
             for roles, owner, want in (([ERISIM, ROL], SUB, 403), ([ERISIM, ROL], 'u1', 409), ([ERISIM, YONETICI], SUB, 409)):
                 store = mock.MagicMock(); db = store.tx.return_value.__enter__.return_value
-                db.execute.return_value.fetchone.return_value = {'subject': owner, 'status': 'cancelled', 'version': 1}  # 409: karar aşamasına gelindi
+                db.execute.return_value.fetchone.return_value = {'subject': owner, 'status': 'cancelled', 'version': 1, 'durum': 'hazirlik'}  # 409: karar aşamasına gelindi
                 with self.subTest(path=path, roles=roles, owner=owner):
                     r = make(roles, store=store).patch(P + path + ID, json=d, headers=H); self.assertEqual(r.status_code, want)
                     if want == 403:
-                        self.assertIn('Kendi talebinizi', r.get_json()['error']); self.assertEqual(db.execute.call_count, 1); store.audit.assert_not_called()
+                        self.assertIn('Kendi talebinizi', r.get_json()['error']); self.assertEqual(db.execute.call_count, 2); store.audit.assert_not_called()  # iki okuma: yetki düzeninin durumu ve talebin sahibi
 
 
 

@@ -42,7 +42,7 @@ class Dokumanlar:
     def _kurum(self, c, actor, yaz=False):
         """Kurum belgesi: etkin İK görev yetkisi (yazmak için düzenleme izni de)."""
         y = self.h.yetkiler(c, actor, None)
-        if not y['gor']: raise Forbidden(YETKI_YOK)
+        if not y['gor'] and (yaz or not self.h.gorur(c, actor, None, kurum=True)): raise Forbidden(YETKI_YOK)
         if yaz and not y['yaz']: raise Forbidden('Görev yetkiniz bu bilgiyi değiştirmeye izin vermiyor')
 
     def _sifrele(self, c, ident, sub, ne, veri): return self.h.sifrele(c, 'dokuman_dosya', ne + ':' + str(ident), sub or KURUM, veri)
@@ -73,19 +73,20 @@ class Dokumanlar:
         with self.store.tx() as c:
             out['yetkiler'] = c.execute('SELECT code,name FROM aidexa_people.duty WHERE active ORDER BY name,code').fetchall()
             y = self.h.yetkiler(c, actor, None); out.update(yaz=y['yaz'], dosyalar=[], kapali='')
-            if not y['gor']: out['kapali'] = YETKI_YOK; return out
+            kurum = self.h.gorur(c, actor, None, kurum=True)
+            if not kurum and not self.h.gorur(c, actor, None): out['kapali'] = YETKI_YOK; return out
             rows = c.execute('SELECT ' + KOLON + ' FROM aidexa_people.dokuman_dosya ORDER BY created_at,id LIMIT %s', (EN_COK_DOSYA,)).fetchall()
-            gor = {s: self.h.yetkiler(c, actor, s) for s in {r['subject'] for r in rows if r['subject']}}
-            rows = [r for r in rows if not r['subject'] or gor[r['subject']]['gor']]
+            kisiler = {r['subject'] for r in rows if r['subject']}; gor = {s: self.h.gorur(c, actor, s) for s in kisiler}; yazar = {s: self.h.yetkiler(c, actor, s)['yaz'] for s in kisiler}
+            rows = [r for r in rows if (gor[r['subject']] if r['subject'] else kurum)]
             try:
                 self.h.kasa.anahtarlar()
                 for r in rows: r.update(self._bilgi(r))
             except Kapali as e: out['kapali'] = str(e); return out
             from .okundu import Okundu
             out['onaylar'] = Okundu(self.store, self).durum(c, rows)
-            izin = [s[:60] for s, v in gor.items() if v['gor']]
+            izin = [s[:60] for s, v in gor.items() if v]
             kisi = c.execute("SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area='dokumankisi' AND topic=ANY(%s) ORDER BY id DESC LIMIT 40", (izin,)).fetchall()
-        for r in rows: del r['bilgi'], r['bilgi_anahtar_no']; r['yaz'] = gor[r['subject']]['yaz'] if r['subject'] else y['yaz']
+        for r in rows: del r['bilgi'], r['bilgi_anahtar_no']; r['yaz'] = yazar[r['subject']] if r['subject'] else y['yaz']
         out['dosyalar'] = rows; out['log'] = sorted(out['log'] + kisi, key=lambda r: r['created_at'], reverse=True)[:40]
         return out
 

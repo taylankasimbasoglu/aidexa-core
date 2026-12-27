@@ -595,13 +595,14 @@ class HrRecords:
             ek = zimmet_ek(rows, onboarding.asset_wanted(c)) if area == 'zimmet' else {}
         return {'items': rows, 'log': log, 'today': today(), **ek}
 
-    def save(self, actor, area, d, ik=False, sonra=None):
+    def save(self, actor, area, d, ik=False, sonra=None, sinir=None):
         """ik: isteği İK yöneticisi rolüyle yapan kişi; kendisine ait kaydı yazamaz. sonra(c, degisen): aynı işlemde ek denetim ve yazma."""
         konu, ozet, istek = coz(area, d)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
             hepsi = {r['id']: r for r in self._oku(c, alan(area), True)}
             degisen = uygula(area, hepsi, istek, actor, ik)
+            if sinir is not None and any(r and r['subject'] not in sinir for _, _, e, y in degisen for r in (e, y)): raise Forbidden('Bu kayıt, rolünüzün kapsamı dışındadır.')  # tanımlar kişiye bağlı değildir; kapsamı bütün kurum olan rol ister
             self._baglar(c, degisen)
             for tur, ident, eski, yeni in degisen:
                 if yeni and tur in KATALOG:

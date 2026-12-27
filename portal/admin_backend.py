@@ -408,7 +408,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
     if len(existing)!=1:raise RuntimeError('Expected existing /admin route')
     app.view_functions[existing[0].endpoint]=page
     app.add_url_rule('/portal-admin-v128/api/<action>','portal_admin_api',api,methods=['GET','POST'])
-    for name in ('admin.css','admin.js'):
+    for name in ('admin.css','admin.js','yetki.js'):
         app.add_url_rule('/portal-admin-v128/'+name,'portal_admin_'+name,lambda name=name:send_from_directory(ROOT,name))
     # A-28/A-31: personel modulundeki ortak arayuz dosyalari (yardim, dugme standardi); Docker'da /app/aidexa_people, kaynak agacinda ../aidexa_people
     shared=next((p for p in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if p.is_dir()),None)

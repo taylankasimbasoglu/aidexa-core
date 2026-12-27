@@ -100,7 +100,7 @@ class Defter:
         K = self.kapsam()
         if sub in K.get('vekil', ((), None))[0]: K = K['vekil'][1]  # vekil, yetkisini devraldığı kişinin kaydında yalnız kendi yetkisini kullanır
         k, p = K[islem], self.kisiler().get(sub)
-        return bool(p) and (k is True or p['birim'] in k)
+        return bool(p) and (k is True or p['birim'] in k or islem == 'gor' and sub in K.get('kisi', ()))
 
     def kurum(self, islem='yaz'): return self.kapsam()[islem] is True
 

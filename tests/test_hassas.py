@@ -26,7 +26,8 @@ class Taklit:
     def audit(self, c, actor, target, action): self.t['audit'].append((actor, target, action))
     def execute(self, q, a=()):
         t = self.t; self.sonuc = []
-        if 'staff_delegation' in q: pass  # devralınan yetki yok; gerçek kural tests/test_ik_ayar_postgres.py içindedir
+        if 'yetki_duzeni' in q: self.sonuc = [{'durum': 'hazirlik'}]  # etkin düzen: tests/test_yetki_kapi.py
+        elif 'staff_delegation' in q: pass  # devralınan yetki yok; gerçek kural tests/test_ik_ayar_postgres.py içindedir
         elif 'duty_assignment' in q:
             y = self.yetki.get(a[0], {}); ik, sag = y.get('ik'), y.get('saglik')
             self.sonuc = [dict(gor=int(ik is not None), yaz=ik and 'yaz' in ik, sil=ik and 'sil' in ik, saglik=int(sag is not None), saglik_yaz=sag and 'yaz' in sag, saglik_sil=sag and 'sil' in sag)]

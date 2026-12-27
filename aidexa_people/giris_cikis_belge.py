@@ -17,9 +17,9 @@ class GirisCikisBelge:
         """Listeye eklenir: talep -> belge adı; belge eklenemiyorsa nedeni."""
         with self.store.tx() as c:
             y = self.h.yetkiler(c, actor, None)
-            if not y['gor']: return {'files': {}, 'filesClosed': YETKI_YOK}
+            if not self.h.gorur(c, actor, None): return {'files': {}, 'filesClosed': YETKI_YOK}
             try:
-                self.h.kasa.anahtarlar(); L = c.execute('SELECT id,talep,subject,anahtar_no,ad FROM aidexa_people.giris_cikis_belge ORDER BY created_at DESC LIMIT 2000').fetchall(); gor = {s: self.h.yetkiler(c, actor, s)['gor'] for s in {r['subject'] for r in L}}
+                self.h.kasa.anahtarlar(); L = c.execute('SELECT id,talep,subject,anahtar_no,ad FROM aidexa_people.giris_cikis_belge ORDER BY created_at DESC LIMIT 2000').fetchall(); gor = {s: self.h.gorur(c, actor, s) for s in {r['subject'] for r in L}}
                 return {'files': {str(r['talep']): {'id': str(r['id']), 'name': self._ac(r, 'ad').decode()} for r in L if gor[r['subject']]}, 'filesClosed': '' if y['yaz'] else 'Görev yetkiniz belge eklemeye izin vermiyor'}
             except Kapali as e: return {'files': {}, 'filesClosed': str(e)}
 
@@ -44,7 +44,7 @@ class GirisCikisBelge:
     def ac(self, actor, ident):
         with self.store.tx() as c:
             r = c.execute('SELECT id,subject,bicim,anahtar_no,ad,veri FROM aidexa_people.giris_cikis_belge WHERE id=%s', (uuid(ident),)).fetchone()
-            if not self.h.yetkiler(c, actor, None)['gor']: raise Forbidden(YETKI_YOK)
+            if not self.h.gorur(c, actor, None): raise Forbidden(YETKI_YOK)
             if not r: raise Missing('Belge bulunamadı')
             self.h.erisim(c, actor, r['subject']); ad, veri = self._ac(r, 'ad').decode(), self._ac(r, 'veri'); self.h.goruntulendi(c, actor, r['subject'], 'belge:giris_cikis', r['id'])
         return ad, r['bicim'], veri

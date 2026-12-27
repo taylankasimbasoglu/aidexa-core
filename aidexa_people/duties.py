@@ -27,12 +27,15 @@ class Duties:
         shape(d, ('name', 'description', 'scope', 'version') + tuple(FLAGS))
         if not isinstance(code, str) or not re.fullmatch(r'[a-z][a-z0-9_]{1,39}', code): raise Invalid('Geçersiz yetki kodu')
         name = text(d['name'], 120); desc = text(d['description'], 300, False); flags = [boolean(d[k]) for k in FLAGS]
-        if d['scope'] not in ('kurum', 'birim'): raise Invalid('Kapsam seçin')
+        if d['scope'] not in ('kurum', 'birim', 'kendi', 'kendi_birim', 'kendi_lokasyon'): raise Invalid('Kapsam seçin')
         if not d['canView']: raise Invalid('Görme eylemi kapatılamaz')
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216042)')
-            old = c.execute('SELECT core,scope,version FROM aidexa_people.duty WHERE code=%s FOR UPDATE', (code,)).fetchone()
+            old = c.execute('SELECT core,scope,version,tum_ekranlar FROM aidexa_people.duty WHERE code=%s FOR UPDATE', (code,)).fetchone()
             if (old is None) != (d['version'] is None) or (old and old['version'] != version(d['version'])): raise Conflict('Yetki tanımı değişti')
+            # Kişinin kendi kaydından hesaplanan kapsam ve salt okunur roller Admin › Roller ekranından yönetilir (yetki.py); burada yalnız korunur.
+            if d['scope'] not in ('kurum', 'birim') and (not old or old['scope'] != d['scope']): raise Invalid('Bu kapsam Admin › Roller ekranından seçilir')
+            if old and old['tum_ekranlar'] and any(d[k] for k in ('canEdit', 'canApprove', 'canClose', 'canDelete')): raise Invalid('Salt okunur role işlem yetkisi verilemez')
             if old:
                 if old['core'] and not d['active']: raise Invalid('Çekirdek yetki pasife alınamaz')
                 busy = c.execute('SELECT 1 FROM aidexa_people.duty_assignment WHERE duty_code=%s AND ended_at IS NULL LIMIT 1', (code,)).fetchone()

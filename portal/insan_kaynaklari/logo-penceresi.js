@@ -1,7 +1,7 @@
 /* EXA-121 (kullanıcı kararı, 27.12.2026): "Logomuzun anlamı" penceresi. menu.js logoya ilk basışta yükler. Kişisel veri içermez, sunucuya istek göndermez. */
 (function () {
   'use strict';
-  var V = document.documentElement.getAttribute('data-bky-varlik') + 'gorsel/', LAFZ = 'اللَّهُ', SEVER = 'يُحِبُّ', IYILER = 'الْمُحْسِنِينَ', acan;
+  var V = document.documentElement.getAttribute('data-bky-varlik') + 'gorsel/', LAFZ = 'اللَّهُ', SEVER = 'يُحِبُّ', IYILER = 'الْمُحْسِنِينَ';
   var ar = function (y) { return '<span class="ar" lang="ar" dir="rtl">' + y + '</span>'; };
   var svg = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
   var tik = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5.500 10.300 3 3 6-6.300"/></svg>';
@@ -40,6 +40,5 @@
   });
   p.querySelector('.lp-kapat').addEventListener('click', function () { p.close(); });
   p.addEventListener('click', function (e) { if (e.target === p) { var k = p.getBoundingClientRect(); if (e.clientX < k.left || e.clientX > k.right || e.clientY < k.top || e.clientY > k.bottom) p.close(); } });
-  p.addEventListener('close', function () { if (acan && acan.isConnected) acan.focus(); });
-  window.AidexaLogo = { ac: function (kimden) { acan = kimden; sec(0); if (!p.open) p.showModal(); S[0].focus(); } };
+  window.AidexaLogo = { ac: function (kimden) { sec(0); if (!p.open) { kimden.focus(); p.showModal(); } S[0].focus(); }  /* tarayıcı kapanışta odağı logoya kendisi, beklemeden döndürür */ };
 })();

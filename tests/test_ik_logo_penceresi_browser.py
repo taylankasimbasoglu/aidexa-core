@@ -57,6 +57,10 @@ def main():
             logo.click()
             p.mouse.click(5, 890)
             assert not d.is_visible(), 'pencerenin dışına basınca kapanır'
+            # Kapanışta odak gecikmeli olarak logoya çekilmez: kullanıcı o anda başka düğmeye geçtiyse Enter pencereyi yeniden açardı.
+            logo.click()
+            assert p.evaluate('''() => new Promise(r => { const d = document.getElementById('logo-pencere'), m = document.getElementById('menu-dar');
+                d.addEventListener('close', () => setTimeout(() => r(document.activeElement === m), 0), { once: true }); d.close(); m.focus(); })''')
             istek.clear()
         p.locator('#menu-dar').focus(); p.keyboard.press('Enter')
         logo.click()

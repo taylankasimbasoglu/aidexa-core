@@ -34,6 +34,7 @@ class InsanKaynaklariTests(unittest.TestCase):
             self.assertEqual(r.status_code, 404, path)
             self.assertIn('lang="tr"', r.get_data(as_text=True))
         self.assertIs(self.get(app, '/portal-v127/context').get_json()['hr_available'], False)
+        self.assertIs(self.get(app, '/portal-v127/context').get_json()['hr_open'], False)
 
     def test_only_portal_admin_and_hr_role(self):
         paths = ['/insan-kaynaklari', '/insan-kaynaklari/personel-listesi', '/portal-v127/insan-kaynaklari/ekran/Panel.html',
@@ -47,6 +48,7 @@ class InsanKaynaklariTests(unittest.TestCase):
             for path in paths:
                 self.assertEqual(self.get(app, path).status_code, 403, (roles, path))
         self.assertIs(self.get(fx.make_app({'portal-access'}), '/portal-v127/context').get_json()['hr_available'], False)
+        self.assertIs(self.get(fx.make_app({'portal-access'}), '/portal-v127/context').get_json()['hr_open'], True)
         for roles in (fx.YONETICI, {'portal-access', ik.ROL_IK}):
             app = fx.make_app(roles)
             self.assertEqual(self.get(app, '/insan-kaynaklari/personel-listesi').status_code, 200)

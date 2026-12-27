@@ -225,7 +225,8 @@ class Uygulama(unittest.TestCase):
     def test_vekalet_rolu_getirir_suresi_bitince_biter(self):
         kod = self.rol('ben', scope='kendi_birim', screens={'ik/izin-takvimi': 3}, sensitive=['saglik', 'ucret']); K = kapi.Kapi(self.s, KATALOG); i = uuid4()
         with self.kok() as c:
-            c.execute("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends,created_by) VALUES(%s,%s,%s,'assignment',%s,%s,%s)", (i, self.k['ben'], self.k['vekil'], today(), today(), self.k['yan'])); c.execute('INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,%s)', (i, kod))
+            c.execute("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends,created_by) VALUES(%s,%s,%s,'assignment',%s,%s,%s)", (i, self.k['ben'], self.k['vekil'], today(), today(), self.k['yan']))
+        self.assertEqual(K.karar(self.k['vekil']).ik_ekranlari(), set()); self.y.vekalet_ver('test-admin', 'manual', str(i), {'items': ['ik/izin-takvimi', 'hassas/ucret'], 'version': None}); K = kapi.Kapi(self.s, KATALOG)
         z = K.karar(self.k['vekil']).uc('PATCH', '/admin/leave-requests/<sub>/<ident>'); self.assertEqual((z.red, z.sinir), ('', {self.k['ast']}))
         h = Hassas(self.s)
         with self.s.tx() as c: self.assertEqual(h.turleri(c, self.k['vekil'], self.k['ast']), {'ucret'}); self.assertEqual(h.turleri(c, self.k['vekil'], self.k['ben']), frozenset())

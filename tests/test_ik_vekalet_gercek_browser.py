@@ -27,7 +27,8 @@ def kayitlar(t):
     temiz(p)
 
     a = gf.Api(gf.KISILER)
-    a.talep('kisi-3', 'annual', -2, 6, st='approved', charged=4, deputy='kisi-0')
+    onayli = a.talep('kisi-3', 'annual', -2, 6, st='approved', charged=4, deputy='kisi-0')
+    a.verilen[onayli['id']] = ['İzin Takvimi', 'Raporlar', 'Ücret', 'İK görev yetkisi']
     bek = a.talep('kisi-0', 'annual', 6, 3, deputy='kisi-3')  # uzman, müdürün vekili: kural dışı
     a.talep('kisi-1', 'annual', -60, 3, st='completed', charged=3, deputy='kisi-0')
     p = t.ac(a, YOL, once=ESKI)
@@ -36,6 +37,9 @@ def kayitlar(t):
     p.get_by_role('button', name='Süresi dolan / iptal').click()
     assert p.locator('main table tbody tr').count() == 1 and 'Süresi doldu' in p.inner_text('main table')
     p.get_by_role('button', name='Tümü').click()
+    # A-270: Admin'de verilen yetkiler listede görünür.
+    m = p.inner_text('main table')
+    assert '4 yetki' in m and 'İzin Takvimi, Raporlar, Ücret ve 1 yetki daha' in m and 'Seçilmedi' in m, m
     cek(p, 'vekalet-1-liste')
     p.get_by_role('tab', name='İK onayı bekleyenler').click()
     m = p.inner_text('main')
@@ -53,10 +57,6 @@ def kayitlar(t):
 
 def atama(t):
     a = gf.Api(gf.KISILER)
-    a.yetki('ik', 'İnsan Kaynakları')
-    a.yetki('isg', 'İSG Sorumlusu')
-    a.yetki('denetmen', 'Denetmen', delegable=False)
-    a.atamalar += [dict(id=str(i), subject='kisi-1', duty_code=k, unit_id=None, starts=gun(-9), ends=None, reason='Deneme', ended_at=None, version=1) for i, k in enumerate(('ik', 'denetmen'))]
     p = t.ac(a, YOL)
     p.get_by_role('button', name='Vekalet ata').click()
     d = p.get_by_role('dialog')
@@ -79,16 +79,14 @@ def atama(t):
     p.wait_for_selector('[role=dialog] [role=alert]:has-text("önce olamaz")')
     d.get_by_label('Bitiş').fill(gun(4))
     assert 'Kural içi: Aynı birim' in d.inner_text()
-    # Devredilecek yetki: varsayılan hiçbiri; yalnız vekil edende doğrudan atanmış ve devredilebilir olan seçilir.
-    k = d.get_by_role('checkbox')
-    assert k.count() == 3 and not any(k.nth(i).is_checked() for i in range(3)) and [k.nth(i).is_disabled() for i in range(3)] == [False, True, True]
-    d.get_by_label('İnsan Kaynakları (sağlık hariç)').check()
+    # A-270: yetki burada seçilmez; Admin'deki yeri yazar.
+    assert not d.get_by_role('checkbox').count() and 'Admin › Roller ve yetkiler › Vekalet' in d.inner_text()
     cek(p, 'vekalet-4-ata')
     kaydet.click()
     p.wait_for_selector('main [role=status]:has-text("Vekalet kaydedildi: Ren Kobayashi → Aiko Tanaka")')
     y = a.yazmalar[-1]
-    assert y[0] == 'PUT' and y[2] == dict(principal='kisi-1', deputy='kisi-0', reason='assignment', starts=gun(0), ends=gun(4), duties=['ik']), y
-    assert 'Yetki: İnsan Kaynakları' in p.inner_text('main table')
+    assert y[0] == 'PUT' and y[2] == dict(principal='kisi-1', deputy='kisi-0', reason='assignment', starts=gun(0), ends=gun(4)), y
+    assert 'Seçilmedi' in p.inner_text('main table')
     assert 'Ren Kobayashi görevlendirmede → Aiko Tanaka vekil' in p.inner_text('main') and 'Vekalet atandı' in p.inner_text('main')
     # Çakışma sunucudan gelir; form kapanmaz, girilenler kalır.
     p.get_by_role('button', name='Vekalet ata').click()

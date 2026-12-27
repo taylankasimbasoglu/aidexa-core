@@ -96,6 +96,7 @@ class Api:
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
         self.izin_turleri, self.izin_ayar = izin_turleri(), {}
         self.ben, self.gorevler = 'kisi-0', []  # /me uçlarının oturum sahibi ve görevler (staff_task)
+        self.verilen = {}  # vekalet kimliği -> Admin'de verilen yetki adları (yoksa seçilmemiş)
         self.yetkiler, self.atamalar = [], []  # görev yetkisi tanımları ve atamaları (/admin/duties)
         # hr_records: tohum kayıtları migrations/053 ile aynı; kurallar gerçek modülden (coz, uygula) çalışır
         self.defter = {a: {} for a in hr_records.ALANLAR}
@@ -384,11 +385,7 @@ class Api:
             return {'modules': [{'code': k, 'name': v} for k, v in MODUL.items()], 'more': len(L) > 2, 'items': L[:2]}
         if yol == '/admin/hr/delegations':
             izin = [dict({k: r[k] for k in ('id', 'deputy', 'starts', 'ends', 'status', 'manager_status', 'created_at', 'updated_at')}, principal=r['subject'], source='leave') for r in self.talepler if r['deputy']]
-            ver, elde = {y['code'] for y in self.yetkiler if y['delegable']}, {}
-            for x in self.atamalar:
-                if x['duty_code'] in ver and not x['ended_at']:
-                    elde.setdefault(x['subject'], []).append(x['duty_code'])
-            return {'today': today(), 'duties': [{k: y[k] for k in ('code', 'name', 'scope', 'health', 'delegable')} for y in self.yetkiler if y['active']], 'held': elde, 'items': self.vekalet + izin}
+            return {'today': today(), 'items': [dict(r, permissions=self.verilen.get(r['id'])) for r in self.vekalet + izin]}
         if yol == '/admin/hr/page':
             t = {g: dict(values={**v, **self.metin.get(g, ({}, None))[0]}, version=self.metin.get(g, ({}, None))[1]) for g, v in benim.TEXTS.items()}
             return {'today': today(), 'texts': t, 'topics': self.konular, 'announcements': [d for d in self.duyurular if {'kind': 'announcement', 'id': d['id']} not in self.silinen], 'removed': self.silinen, 'log': self.sayfa_gunluk[::-1]}
@@ -791,10 +788,7 @@ class Api:
             a, b = date.fromisoformat(d['starts']), date.fromisoformat(d['ends'])
             if any(r['principal'] == d['principal'] and r['status'] == 'active' and r['starts'] <= b and r['ends'] >= a for r in self.vekalet):
                 return 409, {'error': 'Bu kişinin seçilen tarihlerde başka vekili var'}
-            elde = [x['duty_code'] for x in self.atamalar if x['subject'] == d['principal'] and not x['ended_at']]
-            if set(d.get('duties', ())) - set(elde):
-                return 400, {'error': 'Vekil edenin bugün geçerli ve devredilebilir olmayan bir yetkisi seçildi'}
-            self.vekalet.append(dict({k: v for k, v in d.items() if k != 'duties'}, duties=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler if y['code'] in d.get('duties', ())], id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
+            self.vekalet.append(dict(d, id=ident, starts=a, ends=b, status='active', cancel_reason='', version=1, source='manual', by_first='Aiko', by_last='Tanaka', created_at='2026-12-06T10:00:00+03:00', updated_at='2026-12-06T10:00:00+03:00'))
             return 200, {'id': ident, 'version': 1}
         o = next(r for r in self.vekalet if r['id'] == ident)
         if o['version'] != d['version'] or o['status'] != 'active':

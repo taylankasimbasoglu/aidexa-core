@@ -7,6 +7,7 @@ from aidexa_people.delegations import Delegations
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import Conflict, Forbidden, Invalid, today
 from aidexa_people.support import Support
+from aidexa_people.yetki import Yetki
 import test_para_postgres as T
 import test_ik_rapor_postgres as R
 gun = R.gun
@@ -67,7 +68,9 @@ class IkAyarPostgres(T.ParaTaban):
         for m in denetim.MODUL: denetim.liste(self.s, modul=m)
 
     # ---- vekaletle devredilen yetki
-    def devret(self, eden, vekil, duties=('ik',), kim='portal', own=True, a=0, b=5): i = str(uuid4()); Delegations(self.s).create(kim, i, dict(principal=eden, deputy=vekil, reason='assignment', starts=gun(a), ends=gun(b), duties=list(duties)), own=own); return i
+    def ac(self, eden, vekil, a=0, b=5, kim='portal', own=True): i = str(uuid4()); Delegations(self.s).create(kim, i, dict(principal=eden, deputy=vekil, reason='assignment', starts=gun(a), ends=gun(b)), own=own); return i
+    def sec(self, i, items=('gorev/ik',), surum=None): return Yetki(self.s).vekalet_ver('portal', 'manual', i, {'items': list(items), 'version': surum})
+    def devret(self, eden, vekil, a=0, b=5): i = self.ac(eden, vekil, a, b); self.sec(i); return i
     def y(self, kim, sub):
         with self.s.tx() as c: return self.h.yetkiler(c, kim, sub)
     def kaps(self, kim):
@@ -76,20 +79,33 @@ class IkAyarPostgres(T.ParaTaban):
     def test_varsayilan_vekalet_yetki_vermez(self):
         v = self.kisi('Vekil'); self.sql("UPDATE aidexa_people.duty SET delegable=true WHERE code='ik'")
         i = str(uuid4()); Delegations(self.s).create('portal', i, dict(principal=self.ik, deputy=v, reason='other', starts=gun(0), ends=gun(3))); self.assertFalse(any(self.y(v, self.u).values())); self.assertFalse(self.kaps(v)['gor'])
-        self.assertEqual(next(x for x in Delegations(self.s).listing()['items'] if x['id'] == i)['duties'], [])
+        self.assertEqual(next(x for x in Delegations(self.s).listing()['items'] if x['id'] == i)['permissions'], None)
+        with self.assertRaises(Invalid): Delegations(self.s).create('portal', str(uuid4()), dict(principal=self.ik, deputy=v, reason='other', starts=gun(5), ends=gun(6), duties=['ik']))  # A-270: İK ekranı yetki seçemez
+        self.sec(i, ()); self.assertFalse(self.y(v, self.u)['gor']); L = Delegations(self.s, Yetki(self.s).adlar())
+        self.assertEqual(next(x for x in L.listing()['items'] if x['id'] == i)['permissions'], []); self.sec(i, surum=1); self.assertTrue(self.y(v, self.u)['yaz'])
+        self.assertEqual(next(x for x in L.listing()['items'] if x['id'] == i)['permissions'], ['İK görev yetkisi'])
+
+    def test_ik_ekraninda_onceden_secilmis_yetki_artik_gecmez(self):
+        v = self.kisi('Vekil'); self.sql("UPDATE aidexa_people.duty SET delegable=true WHERE code='ik'"); i = self.ac(self.ik, v)
+        self.sql("INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,'ik')", i); self.assertFalse(any(self.y(v, self.u).values())); self.assertFalse(self.kaps(v)['gor'])
+        g = Yetki(self.s).vekalet('manual', i); self.assertEqual((g['decided'], [x['given'] for x in g['items']]), (False, [False]))
 
     def test_devredilen_yetki_sureli_sinirli_ve_yeniden_devredilemez(self):
         v, w = self.kisi('Vekil'), self.kisi('Vekilin vekili')
         self.sql("UPDATE aidexa_people.duty SET delegable=false WHERE code='ik'")
-        with self.assertRaisesRegex(Invalid, 'devredilebilir'): self.devret(self.ik, v)  # tanımda 'devredilebilir' kapalı
+        i = self.ac(self.ik, v)
+        with self.assertRaises(Conflict): self.sec(i)  # tanımda 'devredilebilir' kapalı
+        self.assertEqual(Yetki(self.s).vekalet('manual', i)['lockedDuties'], [self.sql("SELECT name FROM aidexa_people.duty WHERE code='ik'")[0][0]])
         self.sql("UPDATE aidexa_people.duty SET delegable=true,health=true WHERE code='ik'")
-        with self.assertRaises(Invalid): self.devret(self.u, v)  # vekil edende olmayan yetki
-        i = self.devret(self.ik, v); y = self.y(v, self.u); self.assertEqual(y, dict(gor=True, yaz=True, sil=False, saglik=False, saglik_yaz=False, saglik_sil=False)); self.assertTrue(self.y(self.ik, self.u)['saglik'])
+        j = self.ac(self.u, self.kisi('Başka vekil'))
+        with self.assertRaises(Conflict): self.sec(j)  # vekil edende olmayan yetki
+        self.assertEqual(Yetki(self.s).vekalet('manual', i)['lockedDuties'], []); self.sec(i); y = self.y(v, self.u); self.assertEqual(y, dict(gor=True, yaz=True, sil=False, saglik=False, saglik_yaz=False, saglik_sil=False)); self.assertTrue(self.y(self.ik, self.u)['saglik'])
         self.assertFalse(self.y(v, v)['yaz']); self.assertFalse(any(self.y(v, self.ik).values()))  # kendi kaydı ve yetkisini kullandığı kişinin kaydı
         K = self.kaps(v); self.assertIs(K['onay'], True); self.assertEqual(K['sil'], set()); self.borc(kim=v, tur='fazla', belge='', tutar=500_000, taksit=2)
         with self.assertRaises(Forbidden): self.borc(kim=v, subject=self.ik)
         with self.assertRaises(Forbidden): self.borc(kim=v, subject=v)
-        with self.assertRaises(Invalid): self.devret(v, w, a=6, b=8)  # devralınan yetki yeniden devredilemez
+        i2 = self.ac(v, w, a=6, b=8)
+        with self.assertRaises(Conflict): self.sec(i2)  # devralınan yetki yeniden devredilemez
         self.sql("UPDATE aidexa_people.duty_assignment SET ended_by='t',ended_at=clock_timestamp() WHERE subject=%s", self.ik); self.assertFalse(any(self.y(v, self.u).values()))  # asıl atama bitti
         self.sql('UPDATE aidexa_people.duty_assignment SET ended_by=NULL,ended_at=NULL WHERE subject=%s', self.ik); self.assertTrue(self.y(v, self.u)['gor'])
         Delegations(self.s).cancel('portal', i, dict(version=1, reason='Erken bitti')); self.assertFalse(any(self.y(v, self.u).values()))
@@ -99,12 +115,10 @@ class IkAyarPostgres(T.ParaTaban):
     def test_birim_kapsami_ve_yetki_yukselmesi(self):
         b, v, o = self.kisi('Birimci'), self.kisi('Vekil'), self.kisi('Öteki', 1); self.yetki(b, birim=self.units[1]['id']); self.sql("UPDATE aidexa_people.duty SET delegable=true WHERE code='ik'")
         self.devret(b, v); self.assertTrue(self.y(v, o)['gor']); self.assertFalse(self.y(v, self.u)['gor']); self.assertEqual(self.kaps(v)['gor'], {self.units[1]['id']})
-        z = self.kisi('Rolü olan yetkisiz')
-        for kim in (z, b, v):  # yetkisiz, birim kapsamlı ve yalnız devralmış kişi devir seçemez
-            with self.assertRaises(Forbidden): self.devret(self.ik, self.kisi('Aday'), kim=kim, own=False)
-        with self.assertRaises(Forbidden): self.devret(self.ik2, self.ik, kim=self.ik, own=False)  # kendisine
-        self.devret(self.ik2, self.kisi('Aday'), kim=self.ik, own=False); self.assertTrue(denetim.liste(self.s, modul='vekalet')['items'])
-        with self.assertRaises(Invalid): self.devret(self.ik2, self.kisi('Aday 2'), duties=['portal_admin'], a=10, b=12)
+        with self.assertRaises(Forbidden): self.ac(self.ik2, self.ik, kim=self.ik, own=False)  # kendisine
+        i = self.ac(self.ik2, self.kisi('Aday'), kim=self.ik, own=False); self.assertTrue(denetim.liste(self.s, modul='vekalet')['items'])
+        for kotu in ('gorev/portal_admin', 'gorev/isg', 'hassas/saglik'):
+            with self.assertRaises(Conflict): self.sec(i, [kotu])
 
 
 if __name__ == '__main__': unittest.main()

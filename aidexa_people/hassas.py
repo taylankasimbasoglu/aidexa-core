@@ -24,7 +24,7 @@ from decimal import Decimal
 from .domain import Invalid, Conflict, Missing, Forbidden, day, shape, subject, text, today, version
 from .db import uuid
 from .personnel import WORKING
-from .yetki import Yetki
+from .yetki import GOREV_IK, SECIM, VEKALET, Yetki
 
 ORTAM = 'AIDEXA_HASSAS_ANAHTAR_DOSYASI'
 # Nginx istek sınırı 1 MB: base64 gövde (4/3) ile bugün geçebilen en büyük dosya. Artırmak için Nginx'te bu adrese ayrı sınır gerekir.
@@ -272,13 +272,13 @@ class Hassas:
 
     @staticmethod
     def devralinan(c, actor):
-        """Süren vekaletle devralınan İK görev yetkisi. Yalnız vekil edenin doğrudan atanmış, bugün geçerli ve devredilebilir yetkisi okunur:
+        """Süren vekaletle devralınan İK görev yetkisi. Yalnız Admin'de seçilmişse geçer (A-270). Yalnız vekil edenin doğrudan atanmış, bugün geçerli ve devredilebilir yetkisi okunur:
         devralınan yetki yeniden devredilemez, atama ya da vekalet bitince kendiliğinden biter. Sağlık ve silme hiçbir durumda gelmez."""
         t = today()
-        return c.execute("SELECT s.principal,a.unit_id,true AS gor,d.can_edit AS yaz,d.can_approve AS onay,d.can_close AS kapat,false AS sil FROM aidexa_people.staff_delegation s JOIN aidexa_people.staff_delegation_duty y ON y.delegation_id=s.id "
-                         "JOIN aidexa_people.duty d ON d.code=y.duty_code JOIN aidexa_people.duty_assignment a ON a.subject=s.principal AND a.duty_code=d.code JOIN aidexa_people.person p ON p.subject=s.deputy JOIN aidexa_people.person k ON k.subject=s.principal "
-                         "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.code='ik' AND d.active AND d.delegable AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND "
-                         + WORKING + ' AND ' + WORKING.replace('p.', 'k.'), (actor, t, t, t, t, t, t)).fetchall()
+        return c.execute("SELECT DISTINCT v.principal,a.unit_id,true AS gor,d.can_edit AS yaz,d.can_approve AS onay,d.can_close AS kapat,false AS sil FROM " + VEKALET + ' v' + SECIM +
+                         "JOIN aidexa_people.duty_assignment a ON a.subject=v.principal JOIN aidexa_people.duty d ON d.code=a.duty_code JOIN aidexa_people.person p ON p.subject=v.deputy JOIN aidexa_people.person k ON k.subject=v.principal "
+                         "WHERE v.deputy=%s AND v.starts<=%s AND v.ends>=%s AND %s=ANY(s.items) AND d.code='ik' AND d.active AND d.delegable AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND "
+                         + WORKING + ' AND ' + WORKING.replace('p.', 'k.'), (actor, t, t, GOREV_IK, t, t, t, t)).fetchall()
 
     def kapsam(self, c, actor):
         """Kişinin İK görev yetkisi, bir kerede: işlem -> True (bütün kurum) veya birim kimlikleri kümesi (boşsa yetki yok).

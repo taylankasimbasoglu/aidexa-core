@@ -27,6 +27,8 @@ HASSAS = ('ucret', 'kimlik', 'iban', 'saglik', 'belge')
 SINIRLI_EKRAN = frozenset('ik/' + x for x in ('ik-paneli', 'personel-listesi', 'personel-karti', 'calisan-karnesi', 'organizasyon-semasi', 'izin-takvimi', 'giris-cikis', 'performans'))
 SALT_DISI = ('app/project-proposal-studio/',)  # salt okunur çalışamayan modül: Denetçi ve Tanıtım gibi bütün ekranlar rollerine kapalıdır (kullanıcı kararı 27.12.2026)
 KILITLI = frozenset({'ik', 'isg'})  # doğrudan kişiye verilen eski görevler; unvana bağlanmaz, buradan değişmez
+GOREV_IK = 'gorev/ik'  # vekile verilebilen İK görev yetkisi: ekran değil, kayıt üzerinde işlem ve onay yetkisi (hassas.devralinan)
+HASSAS_AD = {'ucret': 'Ücret', 'kimlik': 'TC kimlik no', 'iban': 'IBAN', 'belge': 'Personel belgeleri'}
 # Süren ya da başlayacak vekaletler: elle açılanlar ve onaylı izindeki vekiller.
 VEKALET = ("(SELECT 'manual' AS source,id,principal,deputy,reason,starts,ends FROM aidexa_people.staff_delegation WHERE status='active' UNION ALL "
            "SELECT 'leave',id,subject,deputy,'leave',starts,ends FROM aidexa_people.leave_request WHERE status='approved' AND deputy IS NOT NULL)")
@@ -113,18 +115,11 @@ class Yetki:
         """Kişinin bugün geçerli rolleri: unvandan, doğrudan verilen ek rolden ve süren vekaletten. Ayrılan ya da pasif kişinin hiçbir rolü yoktur."""
         t = today(); S = 'aidexa_people.'; roller = {k: v for k, v in (hazir or self._roller(c)).items() if v['active']}; out = self._kendi(c, sub, roller)
         if out is None: return []
-        # A-266: Admin'de seçim yapılmış vekalet yalnız seçilen yetkileri getirir. Vekil edenin sonradan kaybettiği yetki vekilden de kalkar, kazandığı kendiliğinden geçmez.
+        # A-266, A-270: vekalet yalnız Admin'de seçilen yetkileri getirir; seçim yoksa hiçbiri geçmez. Vekil edenin sonradan kaybettiği yetki vekilden de kalkar, kazandığı kendiliğinden geçmez.
         for v in c.execute("SELECT s.items,v.principal,v.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + VEKALET + ' v' + SECIM + 'JOIN ' + S + 'person k ON k.subject=v.principal WHERE v.deputy=%s AND v.starts<=%s AND v.ends>=%s ORDER BY v.starts,v.id', (sub, t, t)).fetchall():
             for k, r in self._devredilir(self._kendi(c, v['principal'], roller)):
                 x = self._sec(r, set(v['items']))
                 if x['screens'] or x['sensitive']: out.append(({'kind': 'vekalet', 'name': v['name'], 'ends': v['ends'], '_kisi': v['principal'], '_birim': k['_birim']}, x))
-        # Admin'de seçim yapılmamışsa yalnız vekalet açılırken seçilmiş, vekil edene doğrudan verilmiş ve devredilebilir ek rol geçer; sağlık bilgisi geçmez (A-84).
-        for r in c.execute("SELECT DISTINCT a.duty_code,a.unit_id,s.principal,s.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + S + 'staff_delegation s JOIN ' + S + 'staff_delegation_duty y ON y.delegation_id=s.id JOIN ' + S + 'duty d ON d.code=y.duty_code '
-                           'JOIN ' + S + 'duty_assignment a ON a.subject=s.principal AND a.duty_code=d.code JOIN ' + S + 'person k ON k.subject=s.principal '
-                           "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.active AND d.delegable AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) "
-                           "AND NOT EXISTS(SELECT 1 FROM " + S + "vekalet_yetki z WHERE z.source='manual' AND z.ref=s.id) AND " + WORKING.replace('p.', 'k.'), (sub, t, t, t, t, t)).fetchall():
-            if r['duty_code'] in roller:
-                rol = roller[r['duty_code']]; out.append(({'kind': 'vekalet', 'name': r['name'], 'ends': r['ends'], '_kisi': r['principal'], '_birim': r['unit_id']}, {**rol, 'sensitive': [h for h in rol['sensitive'] if h != 'saglik']}))
         return out
 
     @staticmethod
@@ -179,14 +174,14 @@ class Yetki:
         s = c.execute('SELECT principal,deputy,items,version FROM aidexa_people.vekalet_yetki WHERE source=%s AND ref=%s', (v['source'], v['id'])).fetchone(); secili = bool(s) and (s['principal'], s['deputy']) == (v['principal'], v['deputy'])
         try: K = self._devredilir(self._kendi(c, v['principal'], roller))
         except Missing: K = []
-        if secili: ver = set(s['items'])
-        elif not s and v['source'] == 'manual':  # vekalet açılırken seçilen ek roller bugün geçiyor; liste bugünkü durumu gösterir
-            kod = {r['duty_code'] for r in c.execute('SELECT duty_code FROM aidexa_people.staff_delegation_duty WHERE delegation_id=%s', (v['id'],)).fetchall()}
-            ver = {x for k, r in K if k['kind'] == 'ek' and r['code'] in kod for x in [*r['screens'], *('hassas/' + h for h in r['sensitive'])]}
-        else: ver = set()
+        ver = set(s['items']) if secili else set()
         ekran, hassas = birlestir([({'kind': k['kind'], 'name': k['name'], 'role': r['name']}, {**r, 'all': False}) for k, r in K], self._gecerli); hassas.pop('saglik', None)
         L = [{'key': e['key'], 'name': e['name'], 'module': e['module'], 'level': ekran[e['key']]['level'], 'from': ekran[e['key']]['from'], 'given': e['key'] in ver} for e in self.ekran if e['key'] in ekran]
         L += [{'key': 'hassas/' + h, 'name': h, 'module': '', 'level': 1, 'from': hassas[h], 'given': 'hassas/' + h in ver} for h in HASSAS if h in hassas]
+        # Eski görevlerden yalnız İK görev yetkisi verilebilir; doğrudan atanmış, bugün geçerli ve devredilebilir olmalıdır.
+        t = today(); g = c.execute('SELECT d.name,bool_or(d.can_edit) AS yaz,bool_or(d.can_approve) AS onay FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code JOIN aidexa_people.person p ON p.subject=a.subject '
+                                   "WHERE a.subject=%s AND d.code='ik' AND d.active AND d.delegable AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND " + WORKING + ' GROUP BY d.name', (v['principal'], t, t, t)).fetchone()
+        if g: L.append({'key': GOREV_IK, 'name': g['name'], 'module': 'Görev yetkisi', 'level': 3 if g['onay'] else 2 if g['yaz'] else 1, 'from': [{'kind': 'ek', 'name': '', 'role': g['name']}], 'given': GOREV_IK in ver})
         return {'decided': secili, 'version': s['version'] if s else None, 'items': L}
 
     def vekaletler(self):
@@ -199,8 +194,12 @@ class Yetki:
     def vekalet(self, source, ident):
         with self.store.tx() as c:
             v = self._vekalet(c, source, ident); R = {k: r for k, r in self._roller(c).items() if r['active']}; t = today()
-            gorev = [r['name'] for r in c.execute('SELECT DISTINCT d.name FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code WHERE a.subject=%s AND d.code=ANY(%s) AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY d.name', (v['principal'], list(KILITLI), t, t)).fetchall()]
-            return {'source': source, 'id': v['id'], 'starts': v['starts'], 'ends': v['ends'], 'lockedDuties': gorev, **self._vekalet_durumu(c, v, R)}
+            gorev = c.execute('SELECT DISTINCT d.code,d.name FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code WHERE a.subject=%s AND d.code=ANY(%s) AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY d.name', (v['principal'], list(KILITLI), t, t)).fetchall(); x = self._vekalet_durumu(c, v, R); acik = {i['key'] for i in x['items']}
+            return {'source': source, 'id': v['id'], 'starts': v['starts'], 'ends': v['ends'], 'lockedDuties': [r['name'] for r in gorev if 'gorev/' + r['code'] not in acik], **x}
+
+    def adlar(self):
+        """Seçilen yetki anahtarının ekranda görünen adı; İK › Vekalet ekranı sonucu bununla gösterir."""
+        return {**{e['key']: e['name'] if e['key'].startswith('ik/') else e['module'] + ': ' + e['name'] for e in self.ekran}, **{'hassas/' + k: v for k, v in HASSAS_AD.items()}, GOREV_IK: 'İK görev yetkisi'}
 
     def vekalet_ver(self, actor, source, ident, d):
         """Vekile geçecek yetkileri yazar. Boş liste: hiçbir yetki geçmez. Yalnız vekil edenin bugün gerçekten sahip olduğu yetki seçilebilir."""

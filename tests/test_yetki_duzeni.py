@@ -216,10 +216,11 @@ class Kayit(unittest.TestCase):
         self.assertEqual({e: x['level'] for e, x in self.y.kisi(vekil)['screens'].items()}, dict.fromkeys(K[:3], 1)); self.assertEqual(self.y.vekalet('manual', j)['items'], [])  # Tanıtım devredilmez
 
     def test_oneriler_onaysiz_yazilmaz_ve_var_olani_degistirmez(self):
+        disi = 'Önerisiz ' + self.x; self.t.add(self.a, {'name': disi, 'groupId': str(self.t.catalog()['groups'][0]['id'])})  # rol önerisi olmayan unvan
         L = self.y.listing(); self.assertEqual(L['state'], 'hazirlik'); self.assertEqual(len(L['suggestedRoles']), len(oneri.ROLLER)); self.assertTrue(all(t['role'] is None for t in L['titles']))
         T = {t['name']: t for t in L['titles']}; ozel = self.rol(); self.bagla(str(T['Muhasebe Uzmanı']['id']), ozel)
-        s = self.y.oneri_uygula(self.a, {'titleIds': [str(T[x]['id']) for x in ('Temsilci', 'Muhasebe Uzmanı', 'Müdür')]}); self.assertEqual(s, {'roles': len(oneri.ROLLER), 'titles': 1})
-        L = self.y.listing(); T = {t['name']: t['role'] for t in L['titles']}; self.assertEqual((T['Temsilci'], T['Muhasebe Uzmanı'], T['Müdür'], T['İç Denetçi']), ('temsilci', ozel, None, None))
+        s = self.y.oneri_uygula(self.a, {'titleIds': [str(T[x]['id']) for x in ('Temsilci', 'Muhasebe Uzmanı', disi)]}); self.assertEqual(s, {'roles': len(oneri.ROLLER), 'titles': 1})
+        L = self.y.listing(); T = {t['name']: t['role'] for t in L['titles']}; self.assertEqual((T['Temsilci'], T['Muhasebe Uzmanı'], T[disi], T['İç Denetçi']), ('temsilci', ozel, None, None))
         self.assertEqual(L['suggestedRoles'], []); self.assertEqual(self.y.oneri_uygula(self.a, {'titleIds': []}), {'roles': 0, 'titles': 0})
         sub = self.kisi('Temsilci'); self.assertEqual(self.y.kisi(sub)['sensitive']['ucret'][0]['scope'], 'kendi_birim')
         self.ek(sub, 'tanitim', today() + timedelta(30)); k = self.y.kisi(sub); self.assertEqual(set(self.y.anahtar) - set(k['screens']), {e for e in self.y.anahtar if e.startswith('app/project-proposal-studio/')}); self.assertEqual(k['screens']['ik/izin-takvimi']['level'], 3)

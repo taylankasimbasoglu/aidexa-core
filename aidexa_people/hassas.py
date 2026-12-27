@@ -254,10 +254,11 @@ class Hassas:
     # ---- Erişim ve kayıt: diğer modüller de yalnız bunları kullanır
     def yetkiler(self, c, actor, sub):
         """Kişinin bu personel için etkin yetkisi. Birim kapsamlı yetki yalnız o birimin personelini açar.
-        sub None: henüz kaydı olmayan kişi; herhangi bir kapsamdaki yetki sayılır. Yazarken gerçek kişiyle yeniden bakılır."""
+        sub None: henüz kaydı olmayan kişi; herhangi bir kapsamdaki yetki sayılır. Yazarken gerçek kişiyle yeniden bakılır.
+        Sağlık: görev tanımında (d.health) ya da yalnız o kişinin atamasında (a.health, A-272) açıktır."""
         t = today()
         r = c.execute("SELECT count(*) FILTER(WHERE d.code='ik') AS gor,bool_or(d.can_edit) FILTER(WHERE d.code='ik') AS yaz,bool_or(d.can_delete) FILTER(WHERE d.code='ik') AS sil,"
-                      "count(*) FILTER(WHERE d.health) AS saglik,bool_or(d.can_edit) FILTER(WHERE d.health) AS saglik_yaz,bool_or(d.can_delete) FILTER(WHERE d.health) AS saglik_sil "
+                      "count(*) FILTER(WHERE d.health OR a.health) AS saglik,bool_or(d.can_edit) FILTER(WHERE d.health OR a.health) AS saglik_yaz,bool_or(d.can_delete) FILTER(WHERE d.health OR a.health) AS saglik_sil "
                       'FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code JOIN aidexa_people.person p ON p.subject=a.subject '
                       'WHERE a.subject=%s AND d.active AND d.can_view AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) '
                       'AND (%s::text IS NULL OR a.unit_id IS NULL OR a.unit_id=(SELECT k.unit_id FROM aidexa_people.person k WHERE k.subject=%s)) AND ' + WORKING, (actor, t, t, sub, sub, t)).fetchone()

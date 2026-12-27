@@ -69,7 +69,7 @@ class OrgYapisiPostgres(unittest.TestCase):
         self.assertEqual(names('IDM')[0], 'İdari İşler Yöneticisi'); self.assertEqual(len(names('IDM')), 13)
         self.assertEqual(names('YETIM'), ['Yetim İlişkileri Uzmanı', 'Yetim İlişkileri Uzman Yardımcısı', 'Yetim İlişkileri Personeli'])
         self.assertEqual(len(names('KIM')), 11); self.assertEqual(len(names('UFM')), 9)
-        self.assertEqual(names('KBIM'), [])  # A-81: yalniz mudur
+        self.assertEqual(names('KBIM'), ['Kurumsal Bağışçı İletişim Uzmanı', 'Kurumsal Bağışçı İletişim Uzman Yardımcısı', 'Kurumsal Bağışçı İletişim Personeli'])  # A-273: kadro acildi (079)
         every = {t for u in self.units.values() for t in (x['name'] for x in u['titles'])}
         for t in every:  # A-74: her Uzman Yardimcisi unvaninin Uzman karsiligi katalogda da kadroda da var
             if t.endswith(' Uzman Yardımcısı'):

@@ -49,6 +49,13 @@ def main():
         hr = IkRapor(store, Hassas(store)).zamanla()  # İK hatırlatma kuralları ve zamanlı raporlar (EXA-121)
     except Exception as e:
         hr = {'failed': 1, 'error': type(e).__name__}
+    try:
+        from .anahtar_yedek import AnahtarYedek
+        from .hassas import Hassas
+        store = Store(os.environ['AIDEXA_PEOPLE_DSN'])
+        hr.update(AnahtarYedek(store, Hassas(store)).hatirlat())  # anahtar yedeği hatırlatmaları (A-272)
+    except Exception as e:
+        hr.update(failed=hr['failed'] + 1, keyError=type(e).__name__)
     print(result, hr)
     if result['failed'] or hr['failed']:
         raise SystemExit(2)

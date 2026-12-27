@@ -209,6 +209,10 @@ PUT /admin/duties/<code>
 PATCH /admin/duty-assignments/<ident>
 PUT /admin/duty-assignments/<ident>
 GET /admin/hassas/goruntulemeler
+GET /admin/sifreli
+POST /admin/sifreli/yedek
+POST /admin/sifreli/denetle
+PUT /admin/sifreli/kisi/<ident>
 GET /admin/life-news
 PATCH /admin/life-news/<ident>
 PUT /admin/life-news/<sub>/<ident>

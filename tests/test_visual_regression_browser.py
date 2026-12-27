@@ -151,6 +151,10 @@ def capture(browser, path, width, theme, prepare=None, extra=None):
         page.wait_for_timeout(300)
         if errors:
             raise AssertionError(f'sayfa hatası {path}: {errors}')
+        # Logo, sayfa açılırken başka boyda da çizildiyse tarayıcı küçük hâlini o çizimden türetir ve kenarları koşudan koşuya değişir.
+        # Aynı dosya son yerleşimde yeni adla bir kez yüklenir; tek boyda çizilir (eşik değişmez).
+        page.evaluate("""async()=>{const r=[...document.images].filter(i=>i.naturalWidth&&/\\.png$/.test(i.src)),kare=()=>new Promise(f=>requestAnimationFrame(()=>requestAnimationFrame(f)));
+          r.forEach(i=>i.src+='?son');await Promise.all(r.map(i=>i.decode()));await kare()}""")
         return page.screenshot(animations='disabled', caret='hide', full_page=True)
     finally:
         page.close()

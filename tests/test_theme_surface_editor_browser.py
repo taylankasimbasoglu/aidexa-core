@@ -5,6 +5,8 @@ import pathlib
 import re
 
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 STATIC = ROOT / 'aidexa_people' / 'static'
@@ -46,6 +48,7 @@ def serve(route, request, state):
     if path == BASE + '/admin/theme/logo':
         return route.fulfill(status=200, body=json.dumps({'active': None, 'items': []}), content_type='application/json')
     if path == BASE + '/me/theme':
+        if marka_fixture.sun(route): return
         return route.fulfill(status=404, body='{}', content_type='application/json')
     if path == BASE + '/admin/theme/preview':
         state['previews'].append(json.loads(request.post_data or '{}'))
@@ -57,6 +60,7 @@ def serve(route, request, state):
         return route.fulfill(status=200, body=json.dumps(body), content_type='application/json')
     if path.startswith(BASE + '/admin/theme/revisions'):
         return route.fulfill(status=200, body=json.dumps({'id': 'r1', 'version': 1}), content_type='application/json')
+    if marka_fixture.sun(route): return
     return route.fulfill(status=404, body='{}', content_type='application/json')
 
 

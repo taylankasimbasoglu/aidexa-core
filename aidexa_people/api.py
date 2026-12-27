@@ -771,14 +771,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         actor(True,page=asset.endswith('.html'))
         if asset not in ('management.html','management.js','management.css','resources-home.html','aidx-icons.js','design-catalog.html','design-catalog.js','design-catalog.css','tarih-secici.js','tarih-secici.css','bilesenler.js','bilesenler.css','module-template.html','module-template.js','module-template.css','theme-admin.html','theme-admin.js','theme-admin.css','theme-panel.mjs','theme-panel-api.mjs','content.html','content.js','city.html','city.js','city.css','calendar.html','calendar.js','retention.html','retention.js','development.html','development.js','development.css','training.html','training.js','training.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
-        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
     app.add_url_rule(prefix+'/ui/<asset>','people_admin_assets',admin_ui)
     def self_ui(asset='self-leave.html'):
         actor()
         if asset not in ('self-tasks.html','self-tasks.js','self-tasks.css','self-leave.html','self-leave.js','self-leave.css','development.html','development.js','development.css','management.css','support.html','support.js','support.css','feedback.html','feedback.js','feedback.css','ui-kit.js','ui-kit.css','field-help-texts.js','searchable-select.js','releases.html','releases.js','releases.css','update-notice.js','update-notice.css'): abort(404)
         response=send_from_directory(Path(__file__).parent/'static',asset)
-        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+        response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
     def home_ui(asset='live-home.html'):

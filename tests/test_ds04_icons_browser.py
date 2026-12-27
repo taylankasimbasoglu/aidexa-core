@@ -59,7 +59,7 @@ def portal_checks(b):
     cur_c = lambda k: canon[cur(k)]
     file_c = canon[FILE]
     results = []
-    page.click('#toggle')  # KAR-031: A-16 flyout daraltilmis menude acilir
+    page.hover('.mrk'); page.click('#toggle')  # KAR-031: A-16 flyout daraltilmis menude acilir
     for g in fx.CATALOG:
         if g.get('menu') is False:  # EXA-118: menuden kalkan modul menude yok; kartlarinin simgesi asagida modul sayfasinda denetlenir
             assert page.locator(f'[data-group="{g["id"]}"]').count() == 0, g['id']

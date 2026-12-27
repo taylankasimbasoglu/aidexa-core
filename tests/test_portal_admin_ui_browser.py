@@ -2,6 +2,8 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];portal=root/'portal';static=root/'aidexa_people/static'
 CTX="{csrf:'csrf-test-token-0123456789abcdef',links:[{title:'Tasarım Yönetimi',href:'/tasarim-yonetimi',icon:'◐'},{title:'Yenilikler',href:'/yenilikler/yonetim',icon:'✦'}],name:'Yönetici',users:[{id:'1',username:'ayse',firstName:'Ayşe',lastName:'Yılmaz',email:'a@ornek.test',enabled:true}],apps:[{slug:'x',title:'Uygulama',group:'G',state:'unpublished'}],roles:[],mfa:{stepup_enabled:true,roles:{}}}"
 def main():
@@ -14,6 +16,7 @@ def main():
             u=urlparse(route.request.url).path
             if u in files:f,t=files[u];return route.fulfill(status=200,content_type=t,headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'"},body=f.read_text())
             if u.endswith('/api/context'):return route.fulfill(status=200,content_type='application/json',body='{}')
+            if marka_fixture.sun(route): return
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler)
         p.add_init_script("window.fetch=async()=>({ok:true,status:200,json:async()=>(%s)})"%CTX)

@@ -3,8 +3,10 @@ Kapsam: katalog gruplu aranabilir seçim + listede yoksa ekle (grup zorunlu, Tü
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
 MOCK='''()=>{window.writes=[];window.reqs=[];if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
 const G=[{id:'g1',name:'Afet ve Acil Durum Yönetimi',sort_order:0,active:true},{id:'g2',name:'İnsan Kaynakları',sort_order:0,active:true},{id:'g9',name:'Aktarılan',sort_order:90,active:true}];
@@ -39,6 +41,7 @@ def open_page(b,errors):
         if u=='/personel/egitim':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'training.html').read_text())
         name=u.rsplit('/',1)[-1]
         if u.startswith(P+'/ui/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
+        if marka_fixture.sun(route): return
         route.fulfill(status=404,body='')
     p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test'+'/personel/egitim');p.locator('#tabs button').first.wait_for();return p
 def ss(p,name):return p.locator('.ss:has(select[name=%s])'%name)

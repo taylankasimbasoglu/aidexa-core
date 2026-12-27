@@ -572,7 +572,14 @@ function enhance(root=document){
 }
 let queued=false;
 function schedule(){if(queued)return;queued=true;Promise.resolve().then(()=>{queued=false;enhance()})}
+/* KAR-051: sabit logo bütün ekranlarda aynıdır; dosyaları portal sunar. Sayfa kendi eklediyse yeniden yüklenmez. */
+function marka(){
+ const T='/portal-v127/marka/';if(document.querySelector(`script[src="${T}marka.js"]`)||!document.querySelector('body>header h1'))return;
+ const c=document.createElement('link'),j=document.createElement('script');c.rel='stylesheet';c.href=T+'marka.css';j.src=T+'marka.js';
+ c.onload=()=>document.head.append(j);document.head.append(c);
+}
 function start(){
+ marka();
  pageHeader();enhance();
  new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});
 }

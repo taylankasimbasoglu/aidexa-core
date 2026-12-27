@@ -150,3 +150,11 @@ nginx -t && systemctl reload nginx
 Sıra: yedek, dosya, `sites-enabled/aidexa-canli.conf` içinde `include snippets/aidexa-portal-alt-menu.conf;` satırından sonra `include snippets/aidexa-portal-insan-kaynaklari.conf;`, `nginx -t`, reload. Portalda `AIDEXA_IK_ACIK=1` Nginx eklendikten **sonra** verilir; aksi halde menü geçmeyen bir adrese gider.
 
 Geri dönüş: önce `AIDEXA_IK_ACIK` kaldırılır (eski menü geri gelir); gerekirse `aidexa-canli.conf` yedekten geri konur, ek dosya silinir, `nginx -t`, reload.
+
+## /Anasayfa eki (KAR-051, EXA-121)
+
+`aidexa-portal-anasayfa.conf` iki blok ekler: `/Anasayfa` ve küçük harfli yazım `/anasayfa` (portal bunu `/Anasayfa` adresine yönlendirir). Başka adresi değiştirmez.
+
+Sıra: yedek, dosya, `sites-enabled/aidexa-canli.conf` içinde `include snippets/aidexa-portal-kisa-adresler.conf;` satırından sonra `include snippets/aidexa-portal-anasayfa.conf;`, `nginx -t`, reload, `/Anasayfa` denetimi; ancak bundan sonra portalın ortamına `AIDEXA_ANASAYFA_ACIK=1` eklenir. Bu anahtar olmadan `/panel` eskisi gibi açılır.
+
+Geri dönüş: önce `AIDEXA_ANASAYFA_ACIK` kaldırılır (`/panel` yeniden doğrudan açılır); gerekirse include satırı yedekten geri alınır, `nginx -t`, reload. **Nginx değişikliği kullanıcının ayrı onayıyla uygulanır.**

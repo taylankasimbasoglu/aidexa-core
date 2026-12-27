@@ -37,9 +37,8 @@ PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', '
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
-KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png',
-                             'logo-penceresi.js', 'logo-penceresi.css', 'gorsel/logo-marka.png', 'gorsel/logo-kufi.png', 'gorsel/logo-izgara.png', 'gorsel/logo-anlam-yazi.woff2'})
-KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'logo-penceresi.js': 'text/javascript', 'logo-penceresi.css': 'text/css'}
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png'})
+KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css'}
 
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
@@ -159,6 +158,8 @@ def kabuk(dosya, giris=False, calisan=False, izin=None):
             '<link rel="icon" href="/portal-v127/assets/favicon.ico">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'bky.css">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'menu.css">\n'
+            '<link rel="stylesheet" href="/portal-v127/marka/marka.css">\n'
+            '<script src="/portal-v127/marka/marka.js" defer></script>\n'
             '<script src="' + VARLIK + 'menu.js" defer></script>\n'
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'

@@ -3,6 +3,8 @@
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];portal=root/'portal';static=root/'aidexa_people/static'
 SESS="{portal_session_idle_minutes:{minutes:120,default:120,min:15,max:480,version:0},admin_reverify_idle_minutes:{minutes:120,default:120,min:15,max:480,version:3}}"
 CTX="{csrf:'csrf-test-token-0123456789abcdef',name:'Yönetici',users:[],apps:[],roles:[],mfa:{stepup_enabled:true,roles:{}},session:%s}"%SESS
@@ -16,6 +18,7 @@ def main():
         def handler(route):
             u=urlparse(route.request.url).path
             if u in files:f,t=files[u];return route.fulfill(status=200,content_type=t,headers={'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'"},body=f.read_text())
+            if marka_fixture.sun(route): return
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler)
         p.add_init_script(INIT)

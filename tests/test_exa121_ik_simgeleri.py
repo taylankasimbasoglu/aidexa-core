@@ -47,6 +47,7 @@ class Koruma(unittest.TestCase):
         self.root = Path(self.tmp.name)
         shutil.copytree(ROOT / 'shared/design-system/icons', self.root / 'shared/design-system/icons', ignore=shutil.ignore_patterns('__pycache__'))
         shutil.copytree(ROOT / 'portal/insan_kaynaklari', self.root / 'portal/insan_kaynaklari', ignore=shutil.ignore_patterns('gorsel', '__pycache__'))
+        shutil.copytree(ROOT / 'portal/marka', self.root / 'portal/marka')
         (self.root / K.CATALOG).parent.mkdir(parents=True)
         shutil.copy(ROOT / K.CATALOG, self.root / K.CATALOG)
 

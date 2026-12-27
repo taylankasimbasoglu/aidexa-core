@@ -5,12 +5,7 @@ html .sh-mi svg{width:20px;height:20px;color:#39424e;stroke-width:1.8}
 html .sh-mi:hover{background:#e9ebee}
 html .sh-mi.sel{background:#dbe6fc;color:#0b0f14;font-weight:500}
 html .sh-mi.sel svg{color:#1d63ed}
-/* EXA-121 (27.12.2026): "CORE" yazısı logodaki CORE mavisidir; logoya basınca anlamı açılır. */
-html .sh-brand b span{color:#1d63ed}
-html .sh-side .sh-brand{cursor:pointer;border-radius:8px 8px 0 0}
-html .sh-side .sh-brand:hover{background:#e9ebee}
-html .sh-side .sh-brand:focus-visible{outline:3px solid #1d63ed;outline-offset:-1px}
-#menu-dar{all:unset;box-sizing:border-box;position:fixed;z-index:6;top:73px;left:227px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease,opacity .12s,transform .12s}
+#menu-dar{all:unset;box-sizing:border-box;position:fixed;z-index:6;top:66px;left:227px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease,opacity .12s,transform .12s}
 #menu-dar .dis{fill:currentColor;stroke:#fff}
 #menu-dar .ok{fill:none;stroke:#fff}
 body:has(.sh-side:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.menu-dar #menu-dar{opacity:1;pointer-events:auto}
@@ -22,8 +17,6 @@ body:not(:has(.sh-side)) #menu-dar{display:none}
 html .sh-side~* main,html .sh-side~main{padding-left:32px!important}
 .menu-dar .sh-side{flex-basis:68px;width:68px}
 .menu-dar #menu-dar{left:47px}
-.menu-dar .sh-brand>:not(.sh-mark){display:none}
-.menu-dar .sh-brand{justify-content:center;padding-left:0;padding-right:0}
 .menu-dar .sh-gh{font-size:0;padding:0;height:1px;background:#e0e3e7;margin:8px 4px}
 .menu-dar .sh-mi{position:relative;gap:0;justify-content:center;font-size:0}
 .menu-dar .sh-mi>span:not(:has(*)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -4,6 +4,7 @@ Veri (API) ve dosya adresleri /panel/people-v1/... olarak kalir. /panel yalniz C
 Nginx canlida yalniz tanimli adresleri gecirir: buraya adres eklenince Nginx eki de guncellenmelidir.
 """
 PEOPLE_API = '/panel/people-v1'
+ANASAYFA = '/Anasayfa'             # KAR-051: Calisma Sayfam ana sayfasi; AIDEXA_ANASAYFA_ACIK=1 iken /panel buraya yonlenir
 HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
 NOTICES = '/bildirim'              # Calisma Sayfam, bildirim penceresi acik

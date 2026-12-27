@@ -3,14 +3,17 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'portal'))
-import isg_modulu
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import isg_modulu, marka_fixture
+from urllib.parse import urlparse
 
 URL = 'https://portal.test/idari-isler/isg'
 with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport={'width': 1440, 'height': 900}); errors = []; outside = []
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); p.on('pageerror', lambda e: errors.append(str(e)))
     def serve(route):
-        if route.request.url == URL: route.fulfill(body=isg_modulu.HTML, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': isg_modulu.CSP})
+        if route.request.url == URL: route.fulfill(body=isg_modulu.SAYFA, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': isg_modulu.CSP})
+        elif marka_fixture.sun(route, urlparse(route.request.url).path): pass
         else: outside.append(route.request.url); route.fulfill(status=404)
     p.route('**/*', serve)
     p.goto(URL)

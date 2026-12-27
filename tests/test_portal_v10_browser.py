@@ -91,13 +91,13 @@ def main():
         assert p.get_attribute(f'[data-group="{g0}"]', 'aria-expanded') == 'true' and p.get_attribute(f'[data-group="{g0}"]', 'aria-controls') == sub.get_attribute('id')
         gb, sb = p.locator(f'[data-group="{g0}"]').bounding_box(), sub.bounding_box()
         assert sb['y'] >= gb['y'] + gb['height'] - 1 and sb['x'] >= gb['x'], (gb, sb)  # grup dugmesinin hemen altinda, menu icinde
-        assert p.locator(f'[data-group="{g0}"] .chev svg').evaluate('e=>getComputedStyle(e).transform') != 'none'  # ok asagi/yukari doner
+        p.wait_for_function('k => getComputedStyle(document.querySelector(`[data-group="${k}"] .chev`)).transform === "none"', arg=g0)  # KAR-051: acikken ok asagi, kapaliyken saga bakar
         p.click(f'[data-group="{g0}"] .chev')  # ikinci tiklama kapatir
         assert p.locator('#nav .navsub').count() == 0 and p.get_attribute(f'[data-group="{g0}"]', 'aria-expanded') == 'false'
         p.hover(f'[data-group="{g0}"]'); p.wait_for_timeout(200)
         assert not p.locator('#moduleFlyout').is_visible()  # genis menude fare ile ustune gelmek flyout acmaz
         p.click(f'[data-group="{g0}"] .chev')  # acik akordeon daraltinca kaldirilir, flyout'a donulur
-        p.click('#toggle')
+        p.hover('.mrk'); p.click('#toggle')
         assert p.locator('#nav .navsub').count() == 0
         assert 'collapsed' in p.get_attribute('#shell', 'class')
         p.click(f'[data-group="{g0}"]')  # daraltilmis menu: simge tiklamasi flyout acar (ad/ok gizli)
@@ -122,7 +122,7 @@ def main():
         p.keyboard.press('ArrowRight'); p.keyboard.press('Escape')
         assert p.locator('#nav .navsub').count() == 0 and p.evaluate(f"document.activeElement.dataset.group==='{g0}'")
         # Daraltilmis menude (A-16): sag ok flyout'u acar ve ilk ogeye odak verir; flyout icinde sol ok kapatir, odak gruba doner.
-        p.click('#toggle')
+        p.hover('.mrk'); p.click('#toggle')
         p.focus(f'[data-group="{g0}"]')
         p.keyboard.press('ArrowRight')
         assert p.locator('#moduleFlyout').is_visible()
@@ -141,23 +141,25 @@ def main():
         p, errors, _ = run(b, ctx, '/panel')
         g1, g2 = fx.CATALOG[2]['id'], fx.CATALOG[3]['id']
         box = lambda sel: p.locator(sel).first.bounding_box()
-        cap, tog, side, first_nav = box('.navhead .navlabel'), box('#toggle'), box('.sidebar'), box('#nav .navbutton')
-        assert tog['y'] < cap['y'] + cap['height'] and tog['y'] + tog['height'] > cap['y'], (tog, cap)  # ayni satir
-        assert tog['x'] > cap['x'] + cap['width'] - 1 and tog['x'] + tog['width'] <= side['x'] + side['width'], (tog, cap, side)  # saga hizali, menu icinde
-        assert tog['y'] + tog['height'] <= first_nav['y'] and tog['y'] < side['y'] + 140, (tog, first_nav)  # menunun ustunde
+        # KAR-051: koseli kalp menunun kenarinda; fare menudeyken gorunur (ayrintisi test_marka_browser.py).
+        p.hover('.mrk')
+        tog, side = box('#toggle'), box('.sidebar')
+        assert tog['x'] < side['x'] + side['width'] < tog['x'] + tog['width'] and tog['y'] < side['y'] + 140, (tog, side)
         assert p.inner_text('.navhead .navlabel') == 'ÇALIŞMA ALANI'
         fold = p.inner_html('#toggle')
-        assert 'M8 9l-3 3 3 3' in fold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü daralt' and p.get_attribute('#toggle', 'aria-expanded') == 'true'
+        assert 'm13.250 8.500-3 3 3 3' in fold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü daralt' and p.get_attribute('#toggle', 'aria-expanded') == 'true'
         # KAR-031: genis menude fare ile ustune gelmek flyout acmaz.
         p.hover(f'[data-group="{g0}"]'); p.wait_for_timeout(200)
         assert not p.locator('#moduleFlyout').is_visible()
         # Daraltilmis menu: dugme ustte gorunur, ikon degisir; A-16 flyout fare ile acilip kapanir.
-        p.click('#toggle')
+        p.hover('.mrk'); p.click('#toggle')
         assert 'collapsed' in p.get_attribute('#shell', 'class')
         unfold = p.inner_html('#toggle')
-        assert unfold != fold and 'M4 9l3 3-3 3' in unfold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü genişlet' and p.get_attribute('#toggle', 'aria-expanded') == 'false'
-        tog, side, first_nav = box('#toggle'), box('.sidebar'), box('#nav .navbutton')
-        assert p.locator('#toggle').is_visible() and side['x'] <= tog['x'] and tog['x'] + tog['width'] <= side['x'] + side['width'] and tog['y'] + tog['height'] <= first_nav['y'], (tog, side)
+        assert unfold != fold and 'm10.750 8.500 3 3-3 3' in unfold and p.get_attribute('#toggle', 'aria-label') == 'Menüyü genişlet' and p.get_attribute('#toggle', 'aria-expanded') == 'false'
+        # KAR-051: genis ekranda dugme koseli kalptir ve menunun kenarinda durur (kenarin iki yanina tasar).
+        tog, side = box('#toggle'), box('.sidebar')
+        kenar = side['x'] + side['width']
+        assert p.locator('#toggle .kalp').is_visible() and tog['x'] < kenar < tog['x'] + tog['width'], (tog, side)
         # Fare ile ustune gelince acilir; baska moduluna gecince oncekisi hemen kapanir (tek acik flyout).
         p.hover(f'[data-group="{g0}"]')
         assert p.locator('#moduleFlyout').is_visible() and p.locator('.fly-head b').inner_text() == fx.CATALOG[0]['title']
@@ -201,7 +203,7 @@ def main():
         assert p.locator('#moduleFlyout').is_visible()
         p.keyboard.press('Escape')
         assert not p.locator('#moduleFlyout').is_visible()
-        p.click('#toggle')
+        p.hover('.mrk'); p.click('#toggle')
         assert 'collapsed' not in p.get_attribute('#shell', 'class') and p.inner_html('#toggle') == fold
         assert not errors, errors
         p.close()
@@ -250,7 +252,7 @@ def main():
         assert p.evaluate('window.__opens') == [[g0path, 'aidexa-mod-' + g0]] and p.url == fx.BASE + '/panel'
         assert p.locator('#nav .navsub').count() == 0  # simge alt menuyu acmaz
         # Daraltilmis menude simge gizli; A-16 flyout ogesi de ayni sekmede acilir.
-        p.click('#toggle')
+        p.hover('.mrk'); p.click('#toggle')
         assert not t0.is_visible()
         p.hover(f'[data-group="{g0}"]')
         assert p.locator('#nav .subnav').count() == 0
@@ -260,7 +262,7 @@ def main():
         assert p.evaluate('window.__opens') == [] and p.locator('#nav [data-group]').count() == 3
         # A-16 ek: daraltilmis menude alt menusuz ogenin uzerine gelince adi yazili yan panel; tiklaninca oge calisir.
         if 'collapsed' not in p.get_attribute('#shell', 'class'):
-            p.click('#toggle')
+            p.hover('.mrk'); p.click('#toggle')
         p.hover('#nav [data-action="Bildirimler"]')
         assert p.locator('#navTip').is_visible() and p.inner_text('#navTip') == 'Bildirimler'
         nb, tp = p.locator('#nav [data-action="Bildirimler"]').bounding_box(), p.locator('#navTip').bounding_box()
@@ -274,7 +276,7 @@ def main():
         assert p.locator('#navTip').is_visible() and p.inner_text('#navTip') == 'Ayarlar'
         p.mouse.move(900, 600); p.wait_for_timeout(250)
         assert not p.locator('#navTip').is_visible()
-        p.click('#toggle')  # genis menu: yan panel yok
+        p.hover('.mrk'); p.click('#toggle')  # genis menu: yan panel yok
         p.hover('#nav [data-action="Bildirimler"]'); p.wait_for_timeout(100)
         assert not p.locator('#navTip').is_visible()
         assert not errors, errors
@@ -386,9 +388,9 @@ def main():
             if expect_users:
                 pa.click('#navBottom [data-admin-toggle]')
                 assert pa.locator('#navBottom [data-admin-item]:visible').count() == 0, kw
-                pa.click('#toggle')  # daraltilmis menude YONETIM ogeleri simge olarak kalir (A-16 yan panel)
+                pa.hover('.mrk'); pa.click('#toggle')  # daraltilmis menude YONETIM ogeleri simge olarak kalir (A-16 yan panel)
                 assert pa.locator('#navBottom [data-admin-item]:visible').count() == pa.locator('#navBottom [data-admin-item]').count(), kw
-                pa.click('#toggle')
+                pa.hover('.mrk'); pa.click('#toggle')
                 pa.click('#navBottom [data-admin-toggle]')  # sonraki adimlar icin acik birak
             if expect_people:
                 # Personel ve Organizasyon MODULLER'in ILK ogesi; diger moduller gibi hover flyout'u acar ve tum ekranlari listeler.
@@ -400,7 +402,7 @@ def main():
                 assert pa.eval_on_selector_all('#nav .navsub [data-fly-url]', 'bs=>bs.map(b=>b.dataset.flyUrl)') == PEOPLE_URLS
                 pa.click('[data-group="personel"]')
                 assert pa.locator('#nav .navsub').count() == 0
-                pa.click('#toggle')  # A-16 flyout daraltilmis menude
+                pa.hover('.mrk'); pa.click('#toggle')  # A-16 flyout daraltilmis menude
                 pa.hover('[data-group="personel"]')
                 assert pa.locator('#moduleFlyout').is_visible() and pa.locator('.fly-head b').inner_text() == 'İnsan Kaynakları Yönetimi'
                 assert pa.get_attribute('#moduleFlyout .fly-title', 'href') == '/kaynak-yonetimi'

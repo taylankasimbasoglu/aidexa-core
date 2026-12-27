@@ -5,10 +5,12 @@ from pathlib import Path
 from urllib.parse import urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 import portal_v10_fixture as fx
 
 root = Path(__file__).resolve().parents[1]; S = root / 'aidexa_people/static'; P = '/panel/people-v1'; BASE = 'https://portal.test'
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 UPDATE = {'id': '11111111-1111-4111-8111-111111111111', 'appVersion': '2a7075e', 'title': 'Personel yenilikleri', 'publishedAt': '2026-12-13T10:00:00+03:00', 'more': 2,
           'items': [{'kind': 'yeni', 'kindLabel': 'Yeni', 'text': 'Birinci madde'}, {'kind': 'guncellendi', 'kindLabel': 'Güncellendi', 'text': 'İkinci madde'}, {'kind': 'duzeltildi', 'kindLabel': 'Düzeltildi', 'text': 'Üçüncü madde'}]}
 NOTES = [{'id': 'n1', 'appVersion': '2a7075e', 'title': 'Okunmamış not', 'publishedAt': '2026-12-13T10:00:00+03:00', 'read': False, 'items': [{'kind': 'yeni', 'kindLabel': 'Yeni', 'text': 'Genel madde', 'module': 'genel', 'moduleTitle': 'Genel'}, {'kind': 'duzeltildi', 'kindLabel': 'Düzeltildi', 'text': 'Modül maddesi', 'module': 'x', 'moduleTitle': 'Giyim Yardımı'}]},
@@ -36,6 +38,7 @@ class Site:
         if path == P + '/me/releases': return j({'items': NOTES, 'unread': 1, 'running': '2a7075e'})
         if path == P + '/admin/releases': return j(ADMIN)
         if req.method != 'GET': return j({'ok': True})
+        if marka_fixture.sun(route): return
         return route.fulfill(status=404, body='')
 
 
@@ -200,8 +203,8 @@ def test_v10_menu_and_dot(b):
             assert top.get_attribute('data-go') == '/yenilikler' and top.get_attribute('title') == 'Yenilikler'
             p.wait_for_selector('#navReleasesDot:not([hidden])', timeout=5000); assert p.locator('.un-box').count() == 1  # nokta ve bildirim kutusu
             p.get_by_role('button', name='Sonra').click()
-            p.click('#toggle'); assert p.locator('#navReleasesDot').is_visible()  # daraltilmis menude de nokta gorunur
-            p.click('#toggle')
+            p.hover('.mrk'); p.click('#toggle'); assert p.locator('#navReleasesDot').is_visible()  # daraltilmis menude de nokta gorunur
+            p.hover('.mrk'); p.click('#toggle')
         adm = p.locator('#navBottom [data-go="/yenilikler/yonetim"]'); assert adm.count() == 0, kw  # EXA-96: sol menude Yenilikler yok
         assert errors == [], (kw, errors); p.close()
     # okunmamis sayi 0 iken nokta gizli olmali (test_v8 ile ayni siki kontrol)

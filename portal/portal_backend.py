@@ -12,6 +12,9 @@ ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_pe
 CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==13 and sum(len(g['apps']) for g in CATALOG)==29
 
+# KAR-051: her modulun sol menusunde ayni olan logo ve "Anlami ?" penceresinin dosyalari.
+MARKA_DOSYALARI=frozenset({'marka.js','marka.css','pencere.js','pencere.css','logo.png','logo-marka.png','logo-kufi.svg','logo-izgara.svg','logo-anlam-yazi.woff2'})
+
 PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
 assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
 # Tek uygulamali modul (single): modulun adresi uygulamanin mevcut adresidir (yeni Nginx adresi gerekmez).
@@ -106,7 +109,7 @@ class Weather:
             return self.value
 
 def register(app,verified_roles,publication=None,admin_enabled=False):
-    from flask import session, abort, redirect, jsonify, send_from_directory, make_response
+    from flask import session, abort, redirect, jsonify, send_from_directory, make_response, request
     weather=Weather()
     studio_secret=os.environ.get(studio_identity.SECRET_ENV,'')
     if studio_secret and not studio_identity.valid_secret(studio_secret):raise RuntimeError('Invalid '+studio_identity.SECRET_ENV)
@@ -153,7 +156,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         import isg_modulu
         response=route_page(app_id=isg_modulu.APP_ID)
         if getattr(response,'status_code',None)!=200:return response
-        response=protected(make_response(isg_modulu.HTML));response.headers['Content-Security-Policy']=isg_modulu.CSP
+        response=protected(make_response(isg_modulu.SAYFA));response.headers['Content-Security-Policy']=isg_modulu.CSP
         return response
     def page():return route_page()
     def group_page(group):return route_page(group=group)
@@ -201,6 +204,10 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     # EXA-99: stüdyo kabuğu tek kaynaktan yüklenir (kullanıcı kararı 20.12.2026, B seçeneği).
     def studio_shell():return send_from_directory(ROOT,'studio-shell.js')
     def aidx_icons():return send_from_directory(ICONS_DIR,'aidx-icons.js')
+    # KAR-051: sabit logo, "Anlami ?" penceresi ve "Ana Sayfaya don" dugmesi; butun moduller ayni dosyalari yukler.
+    def marka(filename):
+        if filename not in MARKA_DOSYALARI:abort(404)
+        return send_from_directory(ROOT/'marka',filename)
     def vendor(filename):
         # Yalniz Bootstrap dosyalari (ui/vendor ile ayni); baska yol 404.
         if filename not in {'bootstrap.min.css','bootstrap.bundle.min.js'}:abort(404)
@@ -208,10 +215,17 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/studio-shell.js', '/portal-v127/aidx-icons.js', '/portal-v127/vendor/<path:filename>'} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/studio-shell.js', '/portal-v127/aidx-icons.js', '/portal-v127/vendor/<path:filename>', '/portal-v127/marka/<path:filename>', page_paths.ANASAYFA, page_paths.ANASAYFA.lower()} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
-    app.view_functions['panel']=page
+    # KAR-051: ana sayfanin adresi /Anasayfa. Adres Nginx'te acilinca AIDEXA_ANASAYFA_ACIK=1 ile /panel oraya yonlenir; anahtar yokken /panel eskisi gibi acilir.
+    ana_acik=os.environ.get('AIDEXA_ANASAYFA_ACIK','')=='1'
+    def ana_yonlendir():
+        q=request.query_string.decode('latin-1')
+        return protected(redirect(page_paths.ANASAYFA+('?'+q if q else ''),302))
+    app.view_functions['panel']=ana_yonlendir if ana_acik else page
+    app.add_url_rule(page_paths.ANASAYFA,'portal_v127_anasayfa',page)
+    app.add_url_rule(page_paths.ANASAYFA.lower(),'portal_v127_anasayfa_kucuk',ana_yonlendir)
     # EXA-74 (T-26): Belge Koçan kendi sayfalarını kaydeder (tam sayfa, prototip birebir). Demo veri canlıya
     # aktarılmaz: AIDEXA_BELGE_KOCAN_ACIK=1 olmadıkça kök ve 8 menü grubu bugünkü portal sayfasını gösterir,
     # diğer modül adresleri Türkçe 404 verir (Aşama 2 / EXA-114'te açılır). Yetki denetimi her durumda önce yapılır.
@@ -266,4 +280,5 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/studio-shell.js','portal_v127_studio_shell',studio_shell)
     app.add_url_rule('/portal-v127/aidx-icons.js','portal_v127_aidx_icons',aidx_icons)
     app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)
+    app.add_url_rule('/portal-v127/marka/<path:filename>','portal_v127_marka',marka)
     app.add_url_rule(page_paths.ISG_PAGE,'portal_v127_isg',isg_page)

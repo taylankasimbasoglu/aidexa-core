@@ -6,11 +6,13 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 
 root = Path(__file__).resolve().parents[1]
 static = root / 'aidexa_people/static'
 P = '/panel/people-v1/ui'
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 PAGE = P + '/module-template.html'
 FILES = {
     'ui-kit.css': 'text/css', 'ui-kit.js': 'text/javascript', 'aidx-icons.js': 'text/javascript',
@@ -29,6 +31,7 @@ def serve(route, requests):
     if name in FILES and (static / name).is_file():
         return route.fulfill(status=200, content_type=FILES[name], headers=h,
                              body=(static / name).read_text(encoding='utf-8'))
+    if marka_fixture.sun(route): return
     route.fulfill(status=404, body='')
 
 

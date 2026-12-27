@@ -4,8 +4,10 @@ import json
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
 PAGES={'/organizasyon-yonetimi':'management.html','/kurumsal-bilgi-yonetimi':'management.html','/kaynak-yonetimi':'resources-home.html','/personel/icerik':'content.html','/personel/sehir':'city.html','/personel/takvim':'calendar.html','/personel/destek':'support.html','/personel/geri-bildirim':'feedback.html','/personel/gelisim':'development.html','/personel/saklama':'retention.html','/benim-sayfam/destek':'support.html','/benim-sayfam/geri-bildirim':'feedback.html'}
 MOCK='''()=>{window.writes=[];if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
@@ -35,6 +37,7 @@ def open_page(b,path,errors,reduced=False):
         if (u.startswith(P+'/ui/') or u.startswith(P+'/self-assets/')) and (s/name).is_file():
             ct='text/css' if name.endswith('.css') else 'text/javascript'
             return route.fulfill(status=200,content_type=ct,headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
+        if marka_fixture.sun(route): return
         route.fulfill(status=404,body='')
     p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()')
     p.goto('https://portal.test'+path);return p

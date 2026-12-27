@@ -34,6 +34,25 @@
     };
     suz(); new MutationObserver(suz).observe(document.body, { childList: true, subtree: true });
   }
+  /* EXA-121 (27.12.2026): sol menünün en üstündeki logoya basınca "Logomuzun anlamı" penceresi açılır; dosyaları ilk basışta gelir. */
+  var V = kok.getAttribute('data-bky-varlik'), yuk = false, LOGO = '.sh-side .sh-brand';
+  function logoHazirla() {
+    var L = document.querySelectorAll(LOGO);
+    for (var i = 0; i < L.length; i++) if (L[i].getAttribute('role') !== 'button') { L[i].setAttribute('role', 'button'); L[i].tabIndex = 0; L[i].setAttribute('aria-haspopup', 'dialog'); L[i].setAttribute('aria-label', 'AIDEXA CORE: logomuzun anlamını aç'); L[i].title = 'Logomuzun anlamı'; }
+  }
+  function logoAc(kimden) {
+    if (window.AidexaLogo) { window.AidexaLogo.ac(kimden); return; }
+    if (yuk) return;
+    yuk = true;
+    var c = document.createElement('link'), j = document.createElement('script'), kalan = 2;
+    var bitti = function () { kalan -= 1; if (!kalan) { yuk = false; window.AidexaLogo.ac(kimden); } }, olmadi = function () { yuk = false; c.remove(); j.remove(); };
+    c.rel = 'stylesheet'; c.href = V + 'logo-penceresi.css'; j.src = V + 'logo-penceresi.js';
+    c.onload = j.onload = bitti; c.onerror = j.onerror = olmadi;
+    document.head.appendChild(c); document.head.appendChild(j);
+  }
+  logoHazirla(); new MutationObserver(logoHazirla).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest(LOGO); if (b) logoAc(b); });
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches(LOGO)) { e.preventDefault(); logoAc(e.target); } });
   // Dar menüde simgenin üzerinde bekleyince adı görünür.
   document.addEventListener('mouseover', function (e) {
     var m = e.target.closest && e.target.closest('.sh-mi');

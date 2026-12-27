@@ -98,6 +98,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     prefix='/panel/people-v1'
     # A-263: yetki duzeni. Duzen etkin degilken karar None'dir ve asagidaki eski kurallar aynen gecerlidir. Portal yoneticisi icin sorulmaz.
     from .yetki_kapi import Kapi, DISI, GOVDEDE, SAHIBI
+    from .db import vekaleten
     kapi=Kapi(store,catalog)
     def karar(sub):
         if getattr(g,'aidexa_karar_kim',None)!=sub: g.aidexa_karar=kapi.karar(sub);g.aidexa_karar_kim=sub
@@ -107,12 +108,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def kapsam_denetle(izin,kural,s):
         """Kapsami sinirli rolde istegin konusu olan personel kapsamda olmali."""
         S=izin.sinir; va=request.view_args or {}; u=(request.method,kural)
-        if S is None: return
+        if S is None and not izin.kaynak: return
         if 'sub' in va: kisi=va['sub']
         elif u in SAHIBI: kisi=kapi.sahibi(SAHIBI[u],va['ident'])
         elif u in GOVDEDE: d=request.get_json(silent=True); kisi=d.get('subject') if isinstance(d,dict) else None
-        else: return  # okuma yanitta suzulur; defter kaydini hr_records.save denetler
-        if kisi not in S: raise Forbidden(DISI)
+        else: kisi=None  # okuma yanitta suzulur; defter kaydini hr_records.save denetler
+        if S is not None and kisi not in S and ('sub' in va or u in SAHIBI or u in GOVDEDE): raise Forbidden(DISI)
+        if izin.kaynak: vekaleten.set({'kisiler':izin.vekaleten(kisi),'n':0})
     from . import ik_erisim
     ik_acik=os.environ.get('AIDEXA_IK_ACIK','')=='1'
     home_csp="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.denizfeneri.org.tr https://denizfeneri.org.tr; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action "+home_form_action(public_origin)
@@ -161,8 +163,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         from functools import wraps
         @wraps(fn)
         def call(**kwargs):
+            vekaleten.set(None)
             try:
                 r=fn(**kwargs)
+                if vekaleten.get(): store.vekaleten_tamamla(session.get('sub'))
                 if getattr(g,'aidexa_suz',None) and isinstance(r,dict): r=g.aidexa_suz(r,g.aidexa_sinir)
                 return r if isinstance(r,app.response_class) else jsonify(jsonable(r))
             except Invalid as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),400
@@ -173,6 +177,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             except psycopg.errors.UniqueViolation: return jsonify(error='Bu kayıt zaten mevcut'),409
             except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
             except ThemeRulesUnavailable: return jsonify(error='Tema kuralları yüklenemedi'),503
+            finally: vekaleten.set(None)
         return call
     @app.after_request
     def headers(r):

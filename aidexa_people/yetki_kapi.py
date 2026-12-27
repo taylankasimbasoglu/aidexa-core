@@ -227,14 +227,19 @@ SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar(
 
 class Izin:
     """Bir isteğin sonucu. red: '' ise izin var. sinir: None bütün kurum, küme ise yalnız bu kişiler. suz: yanıt süzgeci."""
-    __slots__ = ('red', 'sinir', 'suz', 'kendi')
+    __slots__ = ('red', 'sinir', 'suz', 'kendi', 'kaynak')
 
-    def __init__(self, red='', sinir=None, suz=None, kendi=False): self.red, self.sinir, self.suz, self.kendi = red, sinir, suz, kendi
+    def __init__(self, red='', sinir=None, suz=None, kendi=False): self.red, self.sinir, self.suz, self.kendi, self.kaynak = red, sinir, suz, kendi, ()
+
+    def vekaleten(self, kisi=None):
+        """İşlem yalnız vekaletle gelen yetkiyle yapılabiliyorsa vekil olunan kişiler (A-87); kişinin kendi rolü de yetiyorsa boş."""
+        L = [v for kapsam, v in self.kaynak if kapsam is None or kisi is None or kisi in kapsam]
+        return () if None in L else tuple(sorted(set(L)))
 
 
 class Karar:
     """Kişinin o andaki yetkisi. satir: [(ekran -> düzey, kapsam, tür)]; tür: tam | salt | tanitim."""
-    def __init__(self, sub, satir): self.sub, self.satir = sub, satir
+    def __init__(self, sub, satir, vekil=None): self.sub, self.satir, self.vekil = sub, satir, vekil or [None] * len(satir)  # vekil: satır vekaletten geliyorsa vekil olunan kişi
 
     def duzey(self, ekran): return max((e.get(ekran, 0) for e, _, _ in self.satir), default=0)
 
@@ -260,6 +265,12 @@ class Karar:
 
     def uc(self, yontem, kural, tur=None):
         """İzin ve kapsam (kişi kümesi). Tabloda olmayan uç reddedilir."""
+        z = self._uc(yontem, kural, tur)
+        if z.red or z.kendi or yontem == 'GET' or not any(self.vekil): return z
+        en_az, ekranlar = UCLAR[(yontem, kural)]; E = [('ik/' + e) for e in (TANIM.get(tur, '') if ekranlar == 'TANIM' else ekranlar).split()]
+        z.kaynak = [(k, v) for (d, k, _), v in zip(self.satir, self.vekil) if any(d.get(e, 0) >= en_az for e in E)]; return z
+
+    def _uc(self, yontem, kural, tur=None):
         t = UCLAR.get((yontem, kural))
         if not t or not self.ik_ekranlari(): return Izin(YOK)
         en_az, ekranlar = t
@@ -288,11 +299,11 @@ class Kapi:
     def oku(self, c, sub):
         try: L = self.yetki.etkin(c, sub)
         except Missing: L = []
-        satir = []
+        satir, vekil = [], []
         for k, r in L:
             tur = 'tanitim' if r['tour'] else 'salt' if r['all'] else 'tam'; ekran = {e: 1 for e in self.yetki.anahtar if not e.startswith(SALT_DISI)} if r['all'] else dict(r['screens'])
-            satir.append((ekran, self.yetki.kisiler(c, k, r), tur))
-        return Karar(sub, satir)
+            satir.append((ekran, self.yetki.kisiler(c, k, r), tur)); vekil.append(k['_kisi'] if k['kind'] == 'vekalet' else None)
+        return Karar(sub, satir, vekil)
 
     def karar(self, sub):
         """None: düzen etkin değil. Veritabanına ulaşılamazsa: düzenin etkin olmadığı biliniyorsa eski kurallar, bilinmiyorsa hata (kapalı)."""

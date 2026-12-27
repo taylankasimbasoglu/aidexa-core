@@ -171,6 +171,9 @@ PUT /admin/yetki/rol/<code>
 PUT /admin/yetki/unvanlar
 PUT /admin/yetki/oneri
 GET /admin/yetki/karsilastir
+GET /admin/yetki/vekalet
+GET /admin/yetki/vekalet/<source>/<ident>
+PUT /admin/yetki/vekalet/<source>/<ident>
 PUT /admin/yetki/durum
 GET /admin/hr/audit
 PUT /admin/hr/definitions/seen

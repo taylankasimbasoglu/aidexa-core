@@ -1,8 +1,11 @@
 """PostgreSQL repository. SQL parameters only; one transaction per operation."""
 import re
 from contextlib import contextmanager
+from contextvars import ContextVar
 from uuid import UUID, uuid4
 from .domain import *
+
+vekaleten=ContextVar('aidexa_vekaleten',default=None)  # A-87: istek yalniz vekaletle gelen yetkiyle yapiliyorsa {'kisiler':(vekil olunan,...),'n':yazilan satir}
 
 
 def uuid(v):
@@ -42,7 +45,16 @@ class Store:
             c.execute("SET LOCAL lock_timeout = '3000ms'")
             yield c
     def audit(self,c,actor,target,action):
-        c.execute('INSERT INTO aidexa_people.audit(actor,target,action) VALUES(%s,%s,%s)',(actor,target,action))
+        q='INSERT INTO aidexa_people.audit(actor,target,action) VALUES(%s,%s,%s)';c.execute(q,(actor,target,action));v=vekaleten.get()
+        if v and v['kisiler']:  # A-87: vekaletle yapilan islem, vekil olunan kisinin adina ikinci satirla isaretlenir
+            for k in v['kisiler']: c.execute(q,(actor,k,('vekaleten.'+action)[:64]))
+            v['n']+=1
+    def vekaleten_tamamla(self,actor):
+        """Islem kendi gunlugunu tutuyor ve merkezi kayda satir yazmadiysa isaret yine de dusulur."""
+        v=vekaleten.get();vekaleten.set(None)
+        if v and v['kisiler'] and not v['n']:
+            with self.tx() as c:
+                for k in v['kisiler']: c.execute('INSERT INTO aidexa_people.audit(actor,target,action) VALUES(%s,%s,%s)',(actor,k,'vekaleten.islem'))
     def lock(self,c,sub,ver=None,staff=False):
         p=c.execute('SELECT * FROM aidexa_people.person WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
         if not p: raise Missing('Personel kaydı bulunamadı')

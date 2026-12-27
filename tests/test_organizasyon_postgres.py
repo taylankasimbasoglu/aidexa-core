@@ -85,7 +85,7 @@ class OrganizasyonPostgres(unittest.TestCase):
 
     # ---- silme ----
     def test_delete_only_unreferenced_unit(self):
-        ust = self.birim('Üst'); alt = self.birim('Alt', ust); f = self.birim('Fonk', functionalUnitId=str(ust)); t = self.unvan('Uzman'); s = self.kisi(ust, [t]); self.o.kadro_yaz(self.a, ust, t, {'norm': 2, 'version': None})
+        ust = self.birim('Üst'); alt = self.birim('Alt', ust); f = self.birim('Fonk', functionalUnitId=str(ust)); t = self.unvan('Muhasebe Uzmanı'); s = self.kisi(ust, [t]); self.o.kadro_yaz(self.a, ust, t, {'norm': 2, 'version': None})
         with self.assertRaises(Conflict) as e: self.o.birim_sil(self.a, ust, {'version': 1})
         for m in ('1 alt birim', '1 personel', '1 unvan kadrosu', 'fonksiyonel'): self.assertIn(m, str(e.exception))
         with self.assertRaises(Conflict): self.o.birim_sil(self.a, alt, {'version': 9})
@@ -105,7 +105,7 @@ class OrganizasyonPostgres(unittest.TestCase):
 
     # ---- norm kadro ----
     def test_norm_headcount(self):
-        b = self.birim('Kadro'); t = self.unvan('Uzman'); y = lambda n, v: self.o.kadro_yaz(self.a, b, t, {'norm': n, 'version': v}); al = lambda: [(x['id'], x['norm'], x['version']) for x in self.oku(b)['titles']]
+        b = self.birim('Kadro'); t = self.unvan('Muhasebe Uzmanı'); y = lambda n, v: self.o.kadro_yaz(self.a, b, t, {'norm': n, 'version': v}); al = lambda: [(x['id'], x['norm'], x['version']) for x in self.oku(b)['titles']]
         with self.assertRaises(Invalid): y(0, None)
         self.assertEqual(y(1, None), {'norm': 1, 'version': 1}); self.assertEqual(al(), [(t, 1, 1)])
         with self.assertRaises(Conflict): y(2, None)
@@ -114,7 +114,7 @@ class OrganizasyonPostgres(unittest.TestCase):
         for n in (-1, 1000, True, '2', 1.5, None):
             with self.subTest(n), self.assertRaises(Invalid): y(n, 2)
         self.assertEqual(y(2, 2)['norm'], 2)
-        self.assertEqual([op for _, op in self.islem('kadro', b)], [f'Kadro: Uzman {self.x} 3 → 2', f'Kadro: Uzman {self.x} 1 → 3', f'Kadro eklendi: Uzman {self.x} (1)'])
+        self.assertEqual([op for _, op in self.islem('kadro', b)], [f'Kadro: Muhasebe Uzmanı {self.x} 3 → 2', f'Kadro: Muhasebe Uzmanı {self.x} 1 → 3', f'Kadro eklendi: Muhasebe Uzmanı {self.x} (1)'])
         self.s.put_unit(self.a, b2 := self.birim('Kapalı'), dict(code='ORG-' + uuid4().hex[:8], name='Kapalı', parentId=None, active=False, version=1))
         with self.assertRaisesRegex(Invalid, 'Kapalı birime'): self.o.kadro_yaz(self.a, b2, t, {'norm': 1, 'version': None})
         with self.assertRaises(Conflict): self.t.delete(self.a, self.sil_unvan(b), {'version': 1})
@@ -142,7 +142,7 @@ class OrganizasyonPostgres(unittest.TestCase):
     def test_history_rebuilds_past_day(self):
         """Günlük satırları yönetici bağlantısıyla geriye alınır (yalnız testte): dünkü yapı bugünkü değişiklikten etkilenmez."""
         import psycopg
-        ust, b = self.birim('Üst'), self.birim('Birim'); t = self.unvan('Uzman'); s = self.kisi(b, [t]); y = self.kisi(ust)
+        ust, b = self.birim('Üst'), self.birim('Birim'); t = self.unvan('Muhasebe Uzmanı'); s = self.kisi(b, [t]); y = self.kisi(ust)
         self.o.kadro_yaz(self.a, b, t, {'norm': 4, 'version': None}); k = self.oku(ust)
         self.s.put_unit(self.a, ust, dict(code=k['code'], name=k['name'], parentId=None, active=True, version=k['version'], managerSubject=y))
         k = self.oku(b); self.s.put_unit(self.a, b, dict(code=k['code'], name=k['name'], parentId=str(ust), active=True, version=k['version']))

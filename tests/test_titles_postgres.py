@@ -6,7 +6,8 @@ from aidexa_people.titles import Titles, title_key, tr_sort_key
 from aidexa_people.domain import Invalid, Conflict, Missing
 
 TR_UP = str.maketrans('abcçdefgğhıijklmnoöpqrsştuüvwxyz', 'ABCÇDEFGĞHIİJKLMNOÖPQRSŞTUÜVWXYZ')
-SEED_COUNTS = {'Üst Yönetim': 6, 'Yönetici': 10, 'Uzman Kadrosu': 8, 'Destek ve Operasyon': 14, 'Saha': 6, 'Geçici ve Proje': 2}
+# 079: şemada yeri olmayan unvanlar silindi; 'Geçici ve Proje' grubunda unvan kalmadı
+SEED_COUNTS = {'Üst Yönetim': 1, 'Yönetici': 10, 'Uzman Kadrosu': 8, 'Destek ve Operasyon': 10, 'Saha': 1, 'Geçici ve Proje': 0}
 
 
 @unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
@@ -30,10 +31,10 @@ class TitlesPostgres(unittest.TestCase):
     def test_seed_groups_titles_and_key_consistency(self):
         cat = self.t.catalog(); by = {}
         for it in cat['items']: by.setdefault(it['group_name'], []).append(it['name'])
-        for g, n in SEED_COUNTS.items(): self.assertEqual(len([x for x in by[g] if True]) >= n, True, g)
+        for g, n in SEED_COUNTS.items(): self.assertEqual(len(by.get(g, [])) >= n, True, g)
         self.assertEqual([g['name'] for g in cat['groups']][:6], list(SEED_COUNTS))
         for g, names in by.items(): self.assertEqual(names, sorted(names, key=tr_sort_key), g)  # Turkce alfabetik
-        for n in ('Şoför', 'Yönetim Kurulu Başkanı', 'Sosyal İnceleme Görevlisi', 'Stajyer'): self.assertIn(n, [i['name'] for i in cat['items']])
+        for n in ('Temsilci', 'Genel Müdür', 'Sosyal İnceleme Uzmanı', 'İç Denetçi'): self.assertIn(n, [i['name'] for i in cat['items']])
         with self.s.tx() as c:  # SQL translate anahtari ile Python anahtari ayni
             for r in c.execute('SELECT name,name_key FROM aidexa_people.titles').fetchall(): self.assertEqual(title_key(r['name']), r['name_key'], r['name'])
 
@@ -53,16 +54,16 @@ class TitlesPostgres(unittest.TestCase):
 
     def test_multiple_titles_save_load_and_legacy_text(self):
         cat = {i['name']: i for i in self.t.catalog()['items']}
-        ids = [str(cat[n]['id']) for n in ('Uzman', 'Müdür', 'Şoför')]
+        ids = [str(cat[n]['id']) for n in ('Temsilci', 'Mağaza Sorumlusu', 'Şube Müdürü')]
         sub = self.person(titleIds=ids)
-        p = self.listed(sub); self.assertEqual([t['name'] for t in p['titles']], ['Müdür', 'Şoför', 'Uzman']); self.assertEqual(p['title'], 'Müdür, Şoför, Uzman')
+        p = self.listed(sub); self.assertEqual([t['name'] for t in p['titles']], ['Mağaza Sorumlusu', 'Şube Müdürü', 'Temsilci']); self.assertEqual(p['title'], 'Mağaza Sorumlusu, Şube Müdürü, Temsilci')
         self.s.put_person(self.actor, sub, dict(first='Unvan', last='Test', title='', unitId=None, start=None, type='staff', active=True, version=p['version'], titleIds=[ids[1]]))
-        p = self.listed(sub); self.assertEqual([t['name'] for t in p['titles']], ['Müdür']); self.assertEqual(p['title'], 'Müdür')
+        p = self.listed(sub); self.assertEqual([t['name'] for t in p['titles']], ['Mağaza Sorumlusu']); self.assertEqual(p['title'], 'Mağaza Sorumlusu')
         # titleIds verilmezse (eski cagrilar) unvanlar ve metin degismez
         self.s.put_person(self.actor, sub, dict(first='Yeni', last='Test', title='Eski metin', unitId=None, start=None, type='staff', active=True, version=p['version']))
-        self.assertEqual([t['name'] for t in self.listed(sub)['titles']], ['Müdür'])
+        self.assertEqual([t['name'] for t in self.listed(sub)['titles']], ['Mağaza Sorumlusu'])
         with self.assertRaises(Invalid): self.person(titleIds=[str(uuid4())])
-        with self.assertRaises(Invalid): self.person(titleIds=ids * 3 + [str(cat[n]['id']) for n in ('Stajyer', 'Sekreter', 'Memur')])  # 5'ten fazla
+        with self.assertRaises(Invalid): self.person(titleIds=ids * 3 + [str(cat[n]['id']) for n in ('Genel Müdür', 'İç Denetçi', 'Şube Başkanı')])  # 5'ten fazla
         with self.assertRaises(Invalid): self.person(type='review', titleIds=ids)
         self.assertTrue(self.audited('person.titles', sub))
 
@@ -73,8 +74,8 @@ class TitlesPostgres(unittest.TestCase):
         r = self.t.update(self.actor, t['id'], dict(version=row['version'], name=n + ' Yeni', groupId=str(g2)))
         row = next(i for i in self.t.catalog()['items'] if i['id'] == t['id'])
         self.assertEqual((row['name'], row['group_name'], row['used_count']), (n + ' Yeni', 'Geçici ve Proje', 1)); self.assertEqual(self.listed(sub)['title'], n + ' Yeni')
-        with self.assertRaises(Conflict): self.t.update(self.actor, t['id'], dict(version=1, name='Stajyer'))  # eski surum
-        with self.assertRaises(Conflict): self.t.update(self.actor, t['id'], dict(version=row['version'], name='STAJYER'))  # baska unvanla ayni ad
+        with self.assertRaises(Conflict): self.t.update(self.actor, t['id'], dict(version=1, name='İç Denetçi'))  # eski surum
+        with self.assertRaises(Conflict): self.t.update(self.actor, t['id'], dict(version=row['version'], name='İÇ DENETÇİ'))  # baska unvanla ayni ad
         with self.assertRaises(Conflict): self.t.delete(self.actor, t['id'], dict(version=row['version']))  # kullanilan silinemez
         self.t.update(self.actor, t['id'], dict(version=row['version'], active=False))
         self.assertNotIn(t['id'], [i['id'] for i in self.t.catalog()['items']]); self.assertIn(t['id'], [i['id'] for i in self.t.catalog(True)['items']])

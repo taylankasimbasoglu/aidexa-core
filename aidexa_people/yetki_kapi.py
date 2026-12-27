@@ -216,7 +216,7 @@ def _alanlar(*ad, kisi='subject', **sabit):
 def _giris(j, S): return {**_alanlar('days', 'leaves', 'entries', 'corrections', 'overtime', 'log')(j, S), 'people': [s for s in j['people'] if s in S]}
 
 
-def _vekalet(j, S): return {**j, 'items': [r for r in j['items'] if r['principal'] in S or r['deputy'] in S], 'held': {k: v for k, v in j['held'].items() if k in S}}
+def _vekalet(j, S): return {**j, 'items': [r for r in j['items'] if r['principal'] in S or r['deputy'] in S]}
 
 
 SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar('items'), '/admin/family-requests': _alanlar('items'), '/admin/contact-requests': _alanlar('items'), '/admin/document-requests': _alanlar('items'),

@@ -191,19 +191,11 @@ def vekalet(t):
     g.get_by_role('button', name='İptal et').click()
     tamam(p, 'Yui Nakamura vekaleti iptal edildi')
     assert a.yazmalar[-1][0] == 'PATCH' and a.yazmalar[-1][2] == dict(version=1, reason='Plan değişti')
-    # Görev yetkisi listesi sunucu verince görünür ve yalnız işaretlenenler gönderilir.
-    asil = a.oku
-
-    def yetkili(yol):
-        j = asil(yol)
-        if yol.endswith('/admin/hr/delegations') and isinstance(j, dict):
-            j.update(duties=[dict(code='x1', name='Sentetik görev', delegable=True), dict(code='x2', name='Devredilemez', delegable=False)], held={'kisi-1': ['x1', 'x2']})
-        return j
-    a.oku = yetkili
+    # A-270: yetki burada seçilmez.
     p = ac(t, a)
     bol(p, 'Bağlılık').get_by_role('button', name='Vekalet ata').click()
     g = p.get_by_role('dialog')
-    assert 'Sentetik görev' in g.inner_text() and 'Devredilemez' not in g.inner_text()
+    assert not g.get_by_role('checkbox').count() and 'Admin › Roller ve yetkiler › Vekalet' in g.inner_text()
 
 
 def muayene(t):

@@ -150,11 +150,13 @@ class Kayit(unittest.TestCase):
 
     def test_vekalet_devredilebilir_ek_rolu_getirir_saglik_gecmez(self):
         k = self.rol(sensitive=['saglik', 'ucret']); asil, vekil = self.kisi(), self.kisi(); self.ek(asil, k)
+        did = uuid4()
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
-            did = uuid4(); kol = {r[0] for r in c.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='aidexa_people' AND table_name='staff_delegation' AND is_nullable='NO' AND column_default IS NULL")}
+            kol = {r[0] for r in c.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='aidexa_people' AND table_name='staff_delegation' AND is_nullable='NO' AND column_default IS NULL")}
             deger = {'id': did, 'principal': asil, 'deputy': vekil, 'starts': today(), 'ends': today() + timedelta(2), 'status': 'active', 'reason': 'other', 'created_by': self.a, 'scope': 'Deneme', 'assigned_by': self.a}
             kol |= {'status'}; c.execute('INSERT INTO aidexa_people.staff_delegation(%s) VALUES(%s)' % (','.join(sorted(kol)), ','.join(['%s'] * len(kol))), [deger[x] for x in sorted(kol)])
             c.execute('INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,%s)', (did, k))
+        self.assertEqual(self.y.kisi(vekil)['roles'], []); K = [x['key'] for x in self.y.vekalet('manual', did)['items']]; self.assertNotIn('hassas/saglik', K); self.y.vekalet_ver(self.a, 'manual', did, {'items': K, 'version': None})  # A-270: yalnız Admin'deki seçim geçer
         v = self.y.kisi(vekil); self.assertEqual([r['kind'] for r in v['roles']], ['vekalet']); self.assertEqual(list(v['sensitive']), ['ucret'])
 
     def vekil(self, asil, vekil, gun=2, basla=0):
@@ -194,13 +196,14 @@ class Kayit(unittest.TestCase):
     def test_izindeki_vekil_ve_onceden_secilen_ek_rol(self):
         k = self.rol(screens={'ik/raporlar': 2}); asil, vekil = self.kisi(), self.kisi(); self.ek(asil, k); i, j = str(uuid4()), self.vekil(asil, vekil)
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute('INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,%s)', (j, k))
-        self.assertEqual([x['given'] for x in self.y.vekalet('manual', j)['items']], [True]); self.assertEqual(len(self.y.kisi(vekil)['roles']), 1)  # bugün geçen yetki açık görünür
-        self.y.vekalet_ver(self.a, 'manual', j, {'items': [], 'version': None}); self.assertEqual(self.y.kisi(vekil)['roles'], [])  # Admin'in seçimi geçerlidir
+        self.assertEqual([x['given'] for x in self.y.vekalet('manual', j)['items']], [False]); self.assertEqual(self.y.kisi(vekil)['roles'], [])  # A-270: İK ekranında önceden seçilen ek rol Admin seçmeden geçmez
+        self.y.vekalet_ver(self.a, 'manual', j, {'items': ['ik/raporlar'], 'version': None}); self.assertEqual(len(self.y.kisi(vekil)['roles']), 1)
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
             kol = {r[0] for r in c.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='aidexa_people' AND table_name='leave_request' AND is_nullable='NO' AND column_default IS NULL")}
             tur = c.execute('SELECT code FROM aidexa_people.leave_type ORDER BY code LIMIT 1').fetchone()[0]; deger = {'id': i, 'subject': asil, 'starts': today(), 'ends': today(), 'days': 1, 'requested': 1, 'charged': 1, 'note': '', 'type': tur, 'leave_type': tur, 'kind': tur, 'status': 'approved', 'deputy': vekil}
             kol |= {'status', 'deputy', 'charged'}; c.execute('INSERT INTO aidexa_people.leave_request(%s) VALUES(%s)' % (','.join(sorted(kol)), ','.join(['%s'] * len(kol))), [deger[x] for x in sorted(kol)])
         try:
+            self.y.vekalet_ver(self.a, 'manual', j, {'items': [], 'version': 1})  # elle açılan vekalet kapatılır; izin vekaleti kendi seçimini ister
             self.assertEqual(self.y.kisi(vekil)['roles'], []); self.y.vekalet_ver(self.a, 'leave', i, {'items': ['ik/raporlar'], 'version': None}); self.assertEqual(self.y.kisi(vekil)['screens']['ik/raporlar']['level'], 2)
             with self.assertRaises(Missing): self.y.vekalet('leave', j)
             with self.assertRaises(Invalid): self.y.vekalet('baska', i)

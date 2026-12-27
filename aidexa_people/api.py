@@ -89,7 +89,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .benim import Page
     page_settings=Page(store)
     from .delegations import Delegations
-    delegations=Delegations(store)
+    delegations=Delegations(store,yetki.adlar())
     from .calendar_notifications import CalendarNotifications
     inbox=CalendarNotifications(store)
     if public_origin is None:

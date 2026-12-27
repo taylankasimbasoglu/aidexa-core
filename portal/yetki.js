@@ -221,7 +221,7 @@ window.AdminYetki = (() => {
       const toplam = el('div', undefined, 'adm-toolbar yet-toplu'); toplam.append(hep, hic); f.append(bar, toplam, liste); diz();
     }
     f.append(el('p', 'Sağlık bilgisi ve portal yöneticisi yetkisi vekile verilmez, listede görünmez. Vekil bu yetkileri başkasına devredemez.', 'adm-note'));
-    if (k.lockedDuties.length) f.append(el('p', '“' + k.lockedDuties.join('”, “') + '” görevi bu listede yoktur; İnsan Kaynakları › Vekalet ekranından verilir.', 'adm-note'));
+    if (k.lockedDuties.length) f.append(el('p', '“' + k.lockedDuties.join('”, “') + '” görevi vekile verilmez: sağlık bilgisi içerir ya da Sistem Ayarları › Görev Yetkileri’nde “Vekalete devredilebilir” işaretli değildir.', 'adm-note'));
     sayac(); alt.append(say, AidexaUI.button('cancel', {onClick: () => A.kapat()}), kaydet); f.append(hata, alt); kaydet.hidden = !L.length;
     f.onsubmit = async e => {
       e.preventDefault(); kaydet.disabled = true; hata.hidden = true;

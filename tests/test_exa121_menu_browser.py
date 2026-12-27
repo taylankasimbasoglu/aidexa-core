@@ -10,17 +10,50 @@ EKRANLAR = ['İçerik', 'Organizasyon', 'Kurumsal Bilgi', 'Şehir', 'Gelişim', 
 texts = lambda p, sel: p.eval_on_selector_all(sel, 'bs=>bs.map(b=>b.textContent.trim())')
 
 
-def open_page(b, admin, hr):
+def open_page(b, admin, hr, acik=False, yol='/panel'):
     ctx = fx.make_context([a['slug'] for g in fx.CATALOG for a in g['apps']], admin=admin)
     ctx['hr_available'] = hr
+    ctx['hr_open'] = acik
     p = b.new_page(viewport={'width': 1366, 'height': 1000})
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.add_init_script("window.__opens=[];window.open=(u,n)=>{window.__opens.push([u,n]);return {focus(){}}}")
-    p.route('**/*', fx.make_handler(ctx, []))
-    p.goto(fx.BASE + '/panel')
-    p.wait_for_selector('#navBottom [data-action="settings"]')
+    yeni = lambda r: r.fulfill(status=200, content_type='text/html', body='<p>yeni ekran</p>')
+    p.route('**/*', fx.make_handler(ctx, [], extra={EGITIM: yeni, ZIMMET: yeni}))
+    p.goto(fx.BASE + yol)
+    if yol == '/panel':
+        p.wait_for_selector('#navBottom [data-action="settings"]')
     return p, errors
+
+
+EGITIM, ZIMMET = '/insan-kaynaklari/df-egitim-akademisi', '/insan-kaynaklari/zimmet-paneli'
+
+
+def egitim_ve_zimmet(b):
+    """A-261: modül açıkken Eğitim Akademisi çalışan ekranı açar, boş Zimmet Yönetimi kalkar, İSG Yönetimi kalır."""
+    p, errors = open_page(b, True, True, True)
+    assert texts(p, '#nav .grouprow .navtext')[:3] == ['İnsan Kaynakları Yönetimi', 'Eğitim Akademisi', 'İSG Yönetimi'], texts(p, '#nav .grouprow .navtext')
+    assert texts(p, '#nav .navtext').count('Eğitim Akademisi') == 1
+    assert p.get_attribute('#nav a[data-newtab-mod="egitim-akademisi"]', 'href') == EGITIM
+    p.click('#nav [data-group="idari-isler-ve-kurumsal-varlik-yonetimi"]')
+    alt = ' '.join(texts(p, '#nav .navsub .fly-app'))
+    assert 'Demirbaş' in alt and 'Zimmet' not in alt, alt
+    assert p.locator('a[href="/zimmet"],a[href="/akademi"]').count() == 0
+    p.route(fx.BASE + EGITIM, lambda r: r.fulfill(status=204, body=''))
+    with p.expect_request(lambda r: r.is_navigation_request() and r.url == fx.BASE + EGITIM):
+        p.click(f'#nav [data-hr="{EGITIM}"]')
+    assert not errors, errors
+    for eski, yeni in (('/egitim', EGITIM), ('/akademi', EGITIM), ('/zimmet', ZIMMET), ('/zimmet/devir', ZIMMET)):  # eski yer imleri
+        p, errors = open_page(b, True, True, True, eski)
+        p.wait_for_url(fx.BASE + yeni)
+        assert not errors, errors
+    # İnsan Kaynakları yetkisi olmayan kişi boş sayfaları da görmez; diğer modülleri sürer.
+    p, errors = open_page(b, False, False, True)
+    ad = texts(p, '#nav .navtext')
+    assert 'Eğitim Akademisi' not in ad and 'İSG Yönetimi' in ad and p.locator('[data-hr]').count() == 0 and not errors
+    p, errors = open_page(b, False, False, True, '/zimmet')
+    p.wait_for_selector('text=Sayfa bulunamadı')
+    assert not errors, errors
 
 
 def main():
@@ -68,6 +101,7 @@ def main():
         # Yetkisiz kişi hiçbirini görmez.
         p, errors = open_page(b, False, False)
         assert p.locator('[data-hr],[data-group="personel"]').count() == 0 and not errors
+        egitim_ve_zimmet(b)
         b.close()
     print('PASS')
 

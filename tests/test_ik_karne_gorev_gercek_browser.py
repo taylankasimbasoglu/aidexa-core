@@ -385,6 +385,7 @@ def hedefler(t):
     a.hedefler = [dict(id=gf.kimlik('h', str(i)), name=ad, detail='Sentetik hedef.', type='Sayısal', weight=ag, actual='37 / 50', progress=il, note='', updatedAt=None, version=None) for i, ad, ag, il in ((1, 'Taleplerin zamanında sonuçlanması', 40, 74), (2, 'Dosya tamamlama', 60, 40))]
     p = t.ac(a, GOREV)
     h = bol(p, 'Hedeflerim')
+    h.get_by_text('Genel ilerleme').first.wait_for()  # hedefler ayrı istekle gelir; yanıtı beklenir
     for x in ('2026 yıl sonu', 'Genel ilerleme: %54', 'Ağırlık %40', 'Gerçekleşen: 37 / 50'):
         assert x in h.inner_text(), x
     h.get_by_role('button', name='Dosya tamamlama ilerlemesini güncelle').click()

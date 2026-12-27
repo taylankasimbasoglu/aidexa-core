@@ -412,8 +412,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p style="margin: 0 0 12px; font-size: 13px; color: #39424e">Yeni eğitim dönemini tanımlayın; öğrenci tanımlama ve sınavlar bu dönem altında toplanır.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
 <label class="fl" style="flex: 1 1 100%">Dönem adı<input class="f" type="text" placeholder="2027 Bahar Dönemi" value="{{dn.ad}}" onChange="{{setDnAd}}"></label>
-<label class="fl" style="flex: 1 1 150px">Başlangıç<input class="f" type="date" value="{{dn.bas}}" onChange="{{setDnBas}}"></label>
-<label class="fl" style="flex: 1 1 150px">Bitiş (dönem kapanış)<input class="f" type="date" value="{{dn.bit}}" onChange="{{setDnBit}}"></label>
+<label class="fl" style="flex: 1 1 150px">Başlangıç<input class="f" type="date" data-aralik="bas" value="{{dn.bas}}" onChange="{{setDnBas}}"></label>
+<label class="fl" style="flex: 1 1 150px">Bitiş (dönem kapanış)<input class="f" type="date" data-aralik="bit" value="{{dn.bit}}" onChange="{{setDnBit}}"></label>
 <label class="fl" style="flex: 1 1 150px">1. Sınav tarihi<input class="f" type="date" value="{{dn.s1}}" onChange="{{setDnS1}}"></label>
 <label class="fl" style="flex: 1 1 150px">2. Sınav tarihi<input class="f" type="date" value="{{dn.s2}}" onChange="{{setDnS2}}"></label></div>
 <div class="fl" style="margin-top: 12px"><span>Alanlar</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{dnAlanlar}}" as="c" hint-placeholder-count="9"><button class="cb {{c.cls}}" type="button" aria-pressed="{{c.on}}" onClick="{{c.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>{{c.label}}</button></sc-for></div></div>

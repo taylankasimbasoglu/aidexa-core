@@ -47,7 +47,7 @@ def make_handler(ctx, posts, people_me=None, extra=None):
             if people_me is None:
                 return route.fulfill(status=404, body='')
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(people_me))
-        if marka_fixture.sun(route, path):
+        if not (extra and path in extra) and marka_fixture.sun(route, path):
             return None
         if path in ('/panel', '/panel/', '/Anasayfa', '/bildirim') or path in portal_backend.page_paths.catalog_paths(CATALOG):
             return route.fulfill(status=200, content_type='text/html', body=(PORTAL / 'index.html').read_text(encoding='utf-8'))

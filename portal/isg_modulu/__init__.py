@@ -4,7 +4,7 @@ index.html kullanicinin onayladigi dosyadir; tek fark ornek verinin kapatilmasid
 Portalin genel guvenlik kurali (CSP) satir ici betik ve stili engeller. Bu yuzden yalniz bu sayfa kendi kuralini alir:
 - betik: yalniz dosyadaki betigin ozeti (sha256) ve portalin kendi dosyalari ('self', sabit logo) calisir; 'unsafe-inline' ve dis betik yok.
 - stil: sayfa cok sayida satir ici stil ozniteligi urettigi icin 'unsafe-inline' gerekir (yalniz stil).
-- ag baglantisi, form gonderimi ve cerceveleme kapali.
+- ag baglantisi yalniz kendi sunucumuza (KAR-052: Yenilikler ve kilavuz pencereleri); form gonderimi ve cerceveleme kapali.
 """
 import base64, hashlib, re
 from pathlib import Path
@@ -25,4 +25,4 @@ assert HTML.count(b'</head>') == 1
 SAYFA = HTML.replace(b'</head>', MARKA + b'</head>')
 
 CSP = ("default-src 'none'; script-src 'self' " + ' '.join(script_hashes(HTML)) + "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
-       "connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'")
+       "connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'")

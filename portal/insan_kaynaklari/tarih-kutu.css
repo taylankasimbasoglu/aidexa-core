@@ -1,0 +1,9 @@
+/* KAR-042: ekranlardaki tarih kutuları (tarih-kutu.js). Kutunun ölçüsü ekranın kendi kuralından gelir. */
+input.tarih-g{padding-right:38px;background-image:url("tarih-takvim.svg");background-repeat:no-repeat;background-position:right 11px center;background-size:18px 18px;font-variant-numeric:tabular-nums}
+input.tarih-g.tarih-simgede:not(:disabled){cursor:pointer}
+input.tarih-g:disabled{background-image:none}
+input.tarih-g.tarih-hatali{border-color:#c4232b}
+.tarih-uyari{display:block;margin-top:4px;font-size:13px;line-height:18px;font-weight:400;color:#b3151d}
+.tarih-yuzen{position:static;font:14px/20px Inter,'Segoe UI',Arial,sans-serif;color:#0b0f14}
+.tarih-yuzen .tarih-kutular,.tarih-yuzen>.tarih-not{display:none}
+.tarih-yuzen .tarih-pencere{position:fixed;z-index:3000;top:0;left:0;right:auto;margin:0;max-width:calc(100vw - 16px);box-sizing:border-box;max-height:calc(100vh - 16px);overflow:auto}

@@ -12,7 +12,7 @@
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
   "ik": 313,
-  "ui_shared": 5
+  "ui_shared": 8
  },
  "entries": [
   {
@@ -3622,6 +3622,14 @@
    ]
   },
   {
+   "id": "ui/book",
+   "symbol": "aidx-ui-book",
+   "source": "shared/design-system/icons/src/ui/book.svg",
+   "screens": [
+    "ust.js"
+   ]
+  },
+  {
    "id": "ui/chevron-left",
    "symbol": "aidx-ui-chevron-left",
    "source": "shared/design-system/icons/src/ui/chevron-left.svg",
@@ -3703,6 +3711,22 @@
     "PersonelListesi",
     "SistemAyarlari",
     "TakvimMesaiTanimlari"
+   ]
+  },
+  {
+   "id": "ui/sparkles",
+   "symbol": "aidx-ui-sparkles",
+   "source": "shared/design-system/icons/src/ui/sparkles.svg",
+   "screens": [
+    "ust.js"
+   ]
+  },
+  {
+   "id": "ui/tasks",
+   "symbol": "aidx-ui-tasks",
+   "source": "shared/design-system/icons/src/ui/tasks.svg",
+   "screens": [
+    "ust.js"
    ]
   }
  ]

@@ -176,7 +176,7 @@ def vekalet(t):
     assert 'izin talebinden açılır' in g.inner_text()
     s = g.locator('select').first
     s.select_option('kisi-3')
-    tar = g.locator('input[type=date]')
+    tar = g.locator('input.tarih-g')
     tar.nth(0).fill(gun(1))
     tar.nth(1).fill(gun(4))
     cek(p, '06-vekalet')

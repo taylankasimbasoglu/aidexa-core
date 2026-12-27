@@ -3,9 +3,18 @@
 (function () {
   'use strict';
   var T = '/portal-v127/marka/', EV = '/panel', ANA = { '/panel': 1, '/anasayfa': 1, '/bildirim': 1 };
-  var LOGO = ':is(.sh-side,#side,.sidebar,.adm-side,.mrk-ust)>:is(.sh-brand,.brand)', yuk = false;
+  var LOGO = ':is(.sh-side,#side,.sidebar,.adm-side,.mrk-ust)>:is(.sh-brand,.brand)', yuk = false, us = false;
   function anaSayfada() { return ANA[location.pathname.replace(/\/+$/, '').toLowerCase()] === 1; }
+  // KAR-052: üst şerit (Yenilikler, Kullanım kılavuzu, Görev ekle ve simge adları) yalnız şeridi olan ekranlarda yüklenir.
+  function serit() {
+    if (us || !document.querySelector('.topactions,.sh-top .sh-actions')) return;
+    us = true;
+    var c = document.createElement('link'), j = document.createElement('script');
+    c.rel = 'stylesheet'; c.href = T + 'ust.css'; j.src = T + 'ust.js';
+    document.head.appendChild(c); document.head.appendChild(j);
+  }
   function hazirla() {
+    serit();
     var L = document.querySelectorAll(LOGO);
     for (var i = 0; i < L.length; i++) {
       var b = L[i], s = b.nextElementSibling;

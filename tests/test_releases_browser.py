@@ -200,7 +200,7 @@ def test_v10_menu_and_dot(b):
         personal = kw.get('personal', True)
         top = p.locator('#navReleases'); assert top.count() == (1 if personal else 0), kw
         if personal:
-            assert top.get_attribute('data-go') == '/yenilikler' and top.get_attribute('title') == 'Yenilikler'
+            assert top.get_attribute('data-us') == 'yenilik' and top.get_attribute('aria-label') == 'Yenilikler'  # KAR-052: küçük pencere açar
             p.wait_for_selector('#navReleasesDot:not([hidden])', timeout=5000); assert p.locator('.un-box').count() == 1  # nokta ve bildirim kutusu
             p.get_by_role('button', name='Sonra').click()
             p.hover('.mrk'); p.click('#toggle'); assert p.locator('#navReleasesDot').is_visible()  # daraltilmis menude de nokta gorunur

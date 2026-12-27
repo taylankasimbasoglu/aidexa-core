@@ -45,6 +45,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .training_sessions import TrainingSessions
     sessions=TrainingSessions(store)
     from .family_requests import FamilyRequests
+    from .contact_requests import ContactRequests
     from .document_requests import DocumentRequests
     from .leave import LeaveWorkflow
     leave=LeaveWorkflow(store)
@@ -185,6 +186,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         snapshot['page']=page_settings.mine(a) if snapshot.get('status')=='linked' else None
         snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}),texts=(snapshot['page'] or {}).get('texts'))
         snapshot['familyRequests']=family_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else []
+        snapshot['contactRequest']=contact_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else None
         snapshot['social']=social.snapshot(a)
         snapshot['content']=content.snapshot() if snapshot.get('status')=='linked' else None
         snapshot['calendar']=cal.snapshot(sub=a) if snapshot.get('status')=='linked' else None
@@ -200,11 +202,13 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         snapshot['support']=support.snapshot(a) if snapshot.get('status')=='linked' else None
         snapshot['feedback']=feedback.snapshot(a) if snapshot.get('status')=='linked' else None
         return snapshot
-    family_requests=FamilyRequests(store)
+    family_requests=FamilyRequests(store);contact_requests=ContactRequests(store)
     # EXA-101: personelin aile degisikligi IK onayina gider; kayit onaydan sonra degisir.
     def family_put(ident): return family_requests.propose(actor(),ident,body())
     def family_delete(ident): return family_requests.propose_delete(actor(),ident,body())
     def family_withdraw(ident): return family_requests.withdraw(actor(),ident,body())
+    def contact_put(): return contact_requests.propose(actor(),body())
+    def contact_withdraw(ident): return contact_requests.withdraw(actor(),ident,body())
     # EXA-104: belge talebi; personel ister, IK karsilar.
     documents=DocumentRequests(store)
     # EXA-109: Gorevler; her islem oturum sahibinin kendi gorevi veya verdigi gorev icindir.
@@ -220,6 +224,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def document_queue(): actor(True);return documents.queue()
     def document_decide(ident): a=actor(True);return documents.decide(a,ident,body(),own=not g.aidexa_ik_rolu)
     def admin_family_requests(): actor(True);return family_requests.pending()
+    def admin_contact_requests(): actor(True);return contact_requests.pending()
+    def admin_contact_decide(ident): a=actor(True);return contact_requests.decide(a,ident,body(),own=not g.aidexa_ik_rolu)
     def admin_family_decide(ident): a=actor(True);return family_requests.decide(a,ident,body(),own=not g.aidexa_ik_rolu)
     def admin_family_put(sub,ident): a=actor(True); return store.put_family_hr(a,subject(sub),ident,body())
     def admin_family_list(sub): actor(True);return store.family_hr_list(subject(sub))
@@ -277,7 +283,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def admin_requests(): actor(True);return {'items':leave.list()}
     def leave_overview(): actor(True);return leave_admin.overview()
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
-    routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('GET','/me/leave-types',leave_types),('GET','/me/leave-deputies',leave_deputies),('GET','/me/leave-approvals',leave_approvals),('PATCH','/me/leave-approvals/<ident>',leave_approval_decide),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('GET','/admin/leave-overview',leave_overview),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
+    routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('GET','/me/leave-types',leave_types),('GET','/me/leave-deputies',leave_deputies),('GET','/me/leave-approvals',leave_approvals),('PATCH','/me/leave-approvals/<ident>',leave_approval_decide),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('GET','/admin/leave-overview',leave_overview),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('PUT','/me/contact-request',contact_put),('DELETE','/me/contact-request/<ident>',contact_withdraw),('GET','/admin/contact-requests',admin_contact_requests),('PATCH','/admin/contact-requests/<ident>',admin_contact_decide),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 Izin Takvimi (leave_admin.py): IK adina giris, vekil degistirme, tur ve kural tanimlari.
     def leave_enter(sub,ident): return leave_admin.enter(actor(True),subject(sub),ident,body())

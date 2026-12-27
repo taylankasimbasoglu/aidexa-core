@@ -511,7 +511,7 @@ def yonetim_ayari(t):
 
 
 def zimmet_ve_iletisim(t):
-    """Zimmet iade ve arıza, KKD yenileme ve iletişim bilgisi talepleri destek kaydı olur; satırda durumu görünür."""
+    """Zimmet iade ve arıza, KKD yenileme talepleri destek kaydı olur; satırda durumu görünür. İletişim bilgisi ayrı kutularda düzenlenir."""
     a = bf.BenimApi()
     p = ac(t, a)
 
@@ -531,7 +531,43 @@ def zimmet_ve_iletisim(t):
     p.locator('text=Talep gönderildi').first.wait_for()
     cek(p, 'zimmet-talep', False)
     sekme(p, 'profil')
-    gonder(p.locator('button[title="İletişim bilgilerinizi düzenleyin"]'), 'hr', 'İletişim bilgisi değişikliği · 0500 111 11 11', '0500 111 11 11')
+    ac_ = p.locator('button[title="İletişim bilgilerinizi düzenleyin"]')
+    ac_.click()
+    w = p.locator('[role=dialog]:visible').last
+    kutu = lambda ad: w.get_by_label(ad)
+    assert [kutu(x).input_value() for x in ('Cep telefonu', 'Kurumsal hat', 'Dahili', 'Kurumsal e-posta')] == ['0500 000 00 00', '', '1204', 'ren@kurum.example']
+    assert not w.locator('span:text-is("*")').count() and 'isteğe bağlı' in w.inner_text()
+    yolla, n = w.get_by_role('button', name="Talebi İK'ya gönder"), len(a.yazmalar)
+    yolla.click()
+    w.get_by_text('Değişen bir bilgi yok.').wait_for()
+    kutu('Cep telefonu').fill('0500 11')
+    kutu('Kurumsal e-posta').fill('ren@kurum')
+    yolla.click()
+    w.get_by_text('Cep telefonu en az 10 rakam olmalı.').wait_for()
+    w.get_by_text('E-posta adresini kontrol edin.').wait_for()
+    assert len(a.yazmalar) == n
+    cek(p, 'iletisim-hata', False)
+    kutu('Cep telefonu').fill('0500 111 11 11')
+    kutu('Kurumsal e-posta').fill('ren@kurum.example')
+    cek(p, 'iletisim', False)
+    yolla.click()
+    w.wait_for(state='detached')
+    assert son(a)[:2] == ('PUT', '/me/contact-request') and son(a)[2]['contact'] == {'mobile': '0500 111 11 11', 'corporate_line': '', 'extension': '1204', 'work_email': 'ren@kurum.example'} and son(a)[2]['reason'] is None, son(a)
+    r = a.iletisim_talep[-1]
+    assert r['mobile'] == '0500 111 11 11' and r['extension'] is r['work_email'] is None
+    # Bekleyen talep pencerede görünür ve geri çekilebilir; kutular karttaki bilgiye döner.
+    ac_.click()
+    w.get_by_text('İK onayı bekleyen talebiniz var').wait_for()
+    assert kutu('Cep telefonu').input_value() == '0500 111 11 11' and 'Bugün: 0500 000 00 00' in w.inner_text()
+    w.get_by_role('button', name='Talebi geri çek').click()
+    w.wait_for(state='detached')
+    assert son(a)[0] == 'DELETE' and son(a)[1] == '/me/contact-request/' + r['id'], son(a)
+    a.iletisim(a.ben, mobile='0500 222 22 22', status='rejected', note='Numara eksik')
+    p.reload()
+    sekme(p, 'profil')
+    ac_.click()
+    w.get_by_text('Son talebiniz reddedildi. İK notu: Numara eksik').wait_for()
+    assert kutu('Cep telefonu').input_value() == '0500 000 00 00'
 
 
 def talimat_onayi(t):

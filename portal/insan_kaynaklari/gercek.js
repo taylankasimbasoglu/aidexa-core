@@ -28,7 +28,7 @@
     harcama: ['/admin/para/harcama', function (j) { return Array.isArray(j.kategoriler) && Array.isArray(j.items) && Array.isArray(j.kisiler) && Array.isArray(j.log) ? j : null; }],
     bordro: ['/admin/para/bordro', function (j) { return Array.isArray(j.tanimlar) && Array.isArray(j.donemler) && Array.isArray(j.satirlar) && Array.isArray(j.ucretler) && Array.isArray(j.log) ? j : null; }],
     butce: ['/admin/para/butce', function (j) { return Array.isArray(j.bolumler) && Array.isArray(j.planlar) && Array.isArray(j.revizyonlar) && Array.isArray(j.log) ? j : null; }],
-    ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste],
+    ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste], iletisimtalep: ['/admin/contact-requests', liste],
     kart: ['/admin/hr/records/kart', defterMi], degisiklik: ['/admin/hr/changes', function (j) { return Array.isArray(j.items) ? j : null; }],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
     dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' ? j : null; }],
@@ -547,23 +547,24 @@
     return ['PATCH', '/admin/leave-requests/' + encodeURIComponent(r.subject) + '/' + r.id, g];
   }
   function aileIstegi(r, islem, not) { return ['PATCH', '/admin/family-requests/' + r.id, { version: r.version, action: islem, note: not || null }]; }
+  function iletisimIstegi(r, islem, not) { return ['PATCH', '/admin/contact-requests/' + r.id, { version: r.version, action: islem, note: not || null }]; }
   function belgeIstegi(r, islem, teslim, not) { return ['PATCH', '/admin/document-requests/' + r.id, { version: r.version, action: islem, delivery: islem === 'deliver' ? teslim : null, note: not || null }]; }
   function belgeAcik(r) { return r.status === 'received' || r.status === 'preparing'; }
   /* Bekleyen iş sayıları; toplam yalnız İK'nın sırasındaki işlerdir, amir onayındaki izin ayrıca verilir. */
   function bekleyen(v) {
     v = v || veri;
     var iz = v.izintalep.filter(function (r) { return r.status === 'pending'; }), am = iz.filter(function (r) { return r.manager_status === 'pending'; }).length;
-    var o = { izin: iz.length - am, amirde: am, aile: v.ailetalep.length, belge: v.belgetalep.filter(belgeAcik).length };
-    o.toplam = o.izin + o.aile + o.belge; return o;
+    var o = { izin: iz.length - am, amirde: am, aile: v.ailetalep.length, belge: v.belgetalep.filter(belgeAcik).length, iletisim: v.iletisimtalep.length };
+    o.toplam = o.izin + o.aile + o.belge + o.iletisim; return o;
   }
   /* Üst bardaki rozet: ekran bu listeleri zaten aldıysa oradan, almadıysa bir kez sunucudan. */
   function bekleyenAl() {
     if (kisisel) return Promise.resolve(okunmamis); // yönetici ucu kullanmayan ekran (Görevler) onay listelerini istemez
-    var k = ['izintalep', 'ailetalep', 'belgetalep'];
+    var k = ['izintalep', 'ailetalep', 'belgetalep', 'iletisimtalep'];
     // Okunmamış hatırlatmalar da sayılır; kişinin sessiz saatinde sayılmaz, alınamazsa onay sayısı yine görünür.
     var h = veri.hatirlatma || istek('GET', KAYNAK.hatirlatma[0]).then(KAYNAK.hatirlatma[1]).catch(function () { return null; });
     return Promise.all(k.map(function (x) { return veri[x] || istek('GET', KAYNAK[x][0]).then(KAYNAK[x][1]); }).concat([h])).then(function (l) {
-      return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2] }).toplam + (l[3] && !l[3].quietNow ? l[3].unread : 0);
+      return bekleyen({ izintalep: l[0], ailetalep: l[1], belgetalep: l[2], iletisimtalep: l[3] }).toplam + (l[4] && !l[4].quietNow ? l[4].unread : 0);
     });
   }
   /* Bugünden sonraki `gun` gün: başlayacak onaylı izin, deneme süresi bitişi, çalışma yılı dönümü, doğum günü, resmî tatil. */
@@ -694,7 +695,7 @@
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, tl: tl,
-    IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
+    IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {

@@ -20,6 +20,7 @@ from aidexa_people.db import Invalid, Store, unit_row
 from aidexa_people.document_requests import FROM, TO, DocumentRequests
 from aidexa_people.domain import Conflict, today
 from aidexa_people.duties import FLAGS, Duties
+from aidexa_people.contact_requests import ALANLAR as ILETISIM, ContactRequests
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, decision_values, transition
 from aidexa_people.leave_admin import LeaveAdmin, carry_due, entitlement, type_code, type_values
@@ -115,6 +116,7 @@ class Api:
         self.metin, self.duyurular, self.silinen, self.sayfa_gunluk = {}, [], [], []  # Benim Sayfam Yönetimi (iş 85)
         self.konular = [dict(id=kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Öneri'), ('feedback', 'Sorun'), ('support', 'İdari işler'))]
         self.okunan, self.tercih, self.hedefler = set(), None, []
+        self.iletisim_talep = []
         self.aile_talep, self.belge_talep, self.ozet = [], [], {}  # aile ve belge talepleri; ozet: /admin/hr/summary ek alanları
         self.tanim, self.gunluk, self.vekalet = [], [], []  # İK tanımları, günlükleri ve izin dışı vekaletler
         self.turler = [dict(id=kimlik('tur', k), code=k, name=a, default_manager_title=m, sort_order=o, active=True, version=1) for k, a, m, o in TURLER]
@@ -273,6 +275,15 @@ class Api:
         self.aile_talep.append(r)
         return r
 
+    def iletisim(self, kisi, eski=None, **ek):
+        """Bekleyen iletişim bilgisi talebi; yalnız verilen alanlar değişir. eski: karttaki bugünkü bilgiler."""
+        i, p = len(self.iletisim_talep), next(x for x in self.kisiler if x['subject'] == kisi)
+        r = dict({k: None for k in ILETISIM}, **{'old_' + k: (eski or {}).get(k, '') for k in ILETISIM}, id=kimlik('iletisim', str(i)), reason='', status='pending', note='', version=1, created_at='2026-12-05T08:%02d:00+03:00' % i,
+                 decided_at=None, subject=kisi, first_name=p['first_name'], last_name=p['last_name'], registry_no=p['registry_no'])
+        r.update(ek)
+        self.iletisim_talep.append(r)
+        return r
+
     def belge(self, kisi, kind='employment', status='received', **ek):
         i, p = len(self.belge_talep), next(x for x in self.kisiler if x['subject'] == kisi)
         r = dict(id=kimlik('belge', str(i)), kind=kind, period=None, institution='', reason='Banka kredi başvurusu için', status=status, delivery=None, note='', version=1, created_at='2026-12-04T08:%02d:00+03:00' % i,
@@ -351,6 +362,8 @@ class Api:
             return self.me(yol)
         if yol == '/admin/family-requests':
             return {'items': [r for r in self.aile_talep if r['status'] == 'pending']}
+        if yol == '/admin/contact-requests':
+            return {'items': [r for r in self.iletisim_talep if r['status'] == 'pending']}
         if yol == '/admin/document-requests':
             return {'items': self.belge_talep}
         if yol == '/admin/hr/reports':
@@ -582,6 +595,13 @@ class Api:
             if n is not None:
                 o['charged'] = float(n)
             return 200, {'id': o['id'], 'status': yeni, 'version': o['version']}
+        if bol[2] == 'contact-requests':
+            dogrula(ContactRequests(st).decide, 'yonetici', ident, d)
+            o = next(r for r in self.iletisim_talep if r['id'] == ident)
+            if o['version'] != d['version'] or o['status'] != 'pending':
+                return 409, {'error': 'Talep güncellendi'}
+            o.update(status={'approve': 'approved', 'reject': 'rejected'}[d['action']], version=o['version'] + 1, note=d['note'] or '')
+            return 200, {'id': ident, 'status': o['status']}
         if bol[2] in ('family-requests', 'document-requests'):
             aile = bol[2] == 'family-requests'
             dogrula((FamilyRequests if aile else DocumentRequests)(st).decide, 'yonetici', ident, d)

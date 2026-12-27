@@ -46,6 +46,7 @@ GET /admin/directory-users yeni-personel personel-listesi
 GET /admin/registry-no/suggest yeni-personel personel-listesi
 GET /admin/hr/summary ik-paneli
 GET /admin/family-requests ik-paneli sistem-ayarlari
+GET /admin/contact-requests ik-paneli sistem-ayarlari
 GET /admin/document-requests ik-paneli sistem-ayarlari
 GET /admin/leave-requests izin-takvimi calisan-karnesi ik-paneli raporlar sistem-ayarlari
 GET /admin/leave-overview izin-takvimi ik-paneli raporlar takvim-ve-mesai-tanimlari benim-sayfam-yonetimi sistem-ayarlari ise-baslatma oryantasyon-takibi df-egitim-akademisi bordro-ve-puantaj
@@ -176,6 +177,7 @@ DELETE /admin/hr/definitions/<kind>/<ident> TANIM
 ONAYLAR = _tablo('''
 PATCH /admin/leave-requests/<sub>/<ident> izin-takvimi ik-paneli
 PATCH /admin/family-requests/<ident> ik-paneli
+PATCH /admin/contact-requests/<ident> ik-paneli
 PATCH /admin/document-requests/<ident> ik-paneli
 PATCH /admin/hr/people/<sub>/movement-requests/<ident> personel-karti personel-listesi calisan-karnesi
 PATCH /admin/attendance/corrections/<ident> giris-cikis
@@ -192,7 +194,7 @@ MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/
 # Kişinin yerini ve unvanını değiştiren işlem başka rol getirebilir; kapsamı sınırlı rol yapamaz.
 KURUM_ISTER = frozenset({('PUT', '/admin/people/<sub>'), ('PUT', '/admin/hr/people/<sub>/movements/<ident>'), ('PUT', '/admin/hr/people/<sub>/manager'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>')})
 SAHIBI = {('PATCH', '/admin/attendance/entries/<ident>'): 'attendance_entry', ('PATCH', '/admin/attendance/corrections/<ident>'): 'attendance_correction', ('PATCH', '/admin/attendance/overtime/<ident>'): 'overtime_request',
-          ('PATCH', '/admin/family-requests/<ident>'): 'family_request', ('PATCH', '/admin/document-requests/<ident>'): 'document_request'}
+          ('PATCH', '/admin/family-requests/<ident>'): 'family_request', ('PATCH', '/admin/contact-requests/<ident>'): 'contact_request', ('PATCH', '/admin/document-requests/<ident>'): 'document_request'}
 GOVDEDE = frozenset({('PUT', '/admin/attendance/entries/<ident>'), ('PUT', '/admin/attendance/corrections/<ident>'), ('PUT', '/admin/attendance/overtime/<ident>')})  # gövdedeki subject
 DEFTER = ('PUT', '/admin/hr/records/performans')  # hr_records.save kapsamı satır satır denetler
 
@@ -217,7 +219,7 @@ def _giris(j, S): return {**_alanlar('days', 'leaves', 'entries', 'corrections',
 def _vekalet(j, S): return {**j, 'items': [r for r in j['items'] if r['principal'] in S or r['deputy'] in S], 'held': {k: v for k, v in j['held'].items() if k in S}}
 
 
-SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar('items'), '/admin/family-requests': _alanlar('items'), '/admin/document-requests': _alanlar('items'),
+SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar('items'), '/admin/family-requests': _alanlar('items'), '/admin/contact-requests': _alanlar('items'), '/admin/document-requests': _alanlar('items'),
        '/admin/leave-overview': _alanlar('people'), '/admin/hr/definitions': lambda j, S: {**j, 'items': [r for r in j['items'] if r['kind'] not in ('report_template', 'timekeeper')], 'log': []},
        '/admin/hr/records/kart': _defter, '/admin/hr/records/zimmet': _defter, '/admin/hr/records/performans': _defter, '/admin/hr/records/dokuman': lambda j, S: {**_defter(j, S), 'onaylar': {}}, '/admin/hr/delegations': _vekalet, '/admin/attendance': _giris,
        '/admin/org/hidden': lambda j, S: j}

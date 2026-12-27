@@ -26,7 +26,7 @@
 .onk-avb{width:44px;height:44px;font-size:14px}
 .onk-s{font-size:12.5px;color:#39424e;line-height:1.4}
 .onk-g{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;padding:2px 8px;border-radius:999px;background:#eceff3;color:#14181d}
-.onk-g.izin,.onk-g.mavi{background:#dbe6fc;color:#1147b8}.onk-g.aile{background:#ece9fb;color:#4a3d9a}.onk-g.belge,.onk-g.yesil{background:#dcf5e3;color:#0e6b2f}.onk-g.sari{background:#ffedcc;color:#7a4300}.onk-g.kir{background:#fde0e1;color:#b10e1c}
+.onk-g.izin,.onk-g.mavi{background:#dbe6fc;color:#1147b8}.onk-g.aile,.onk-g.iletisim{background:#ece9fb;color:#4a3d9a}.onk-g.belge,.onk-g.yesil{background:#dcf5e3;color:#0e6b2f}.onk-g.sari{background:#ffedcc;color:#7a4300}.onk-g.kir{background:#fde0e1;color:#b10e1c}
 .onk-r{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #edf0f4}
 .onk-m{overflow-wrap:anywhere;min-width:0}
 .onk-k{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;line-height:1.4;margin-top:3px;color:#0e6b2f}.onk-k.u{color:#7a4300}
@@ -103,7 +103,7 @@
 /* Onay kutusu: izin, aile bilgisi ve belge talepleri. kapsam: gösterilecek türler, sinir: ilk açılışta satır sayısı.
    Kararın kuralı ve istek gövdesi gercek.js içindedir; ekran ancak sunucu yanıtından sonra değişir. */
 const G = window.BKY_GERCEK;
-const TUR = { izin: 'İzin', aile: 'Aile bilgisi', belge: 'Belge' };
+const TUR = { izin: 'İzin', aile: 'Aile bilgisi', iletisim: 'İletişim bilgisi', belge: 'Belge' };
 const AILE = { add: 'Aile kaydı ekleme', update: 'Aile kaydı değişikliği', delete: 'Aile kaydı silme' };
 const BELGE = { employment: 'Çalışma belgesi', payslip: 'Bordro pusulası', sgk: 'SGK hizmet dökümü', salary: 'Maaş yazısı' };
 const BDURUM = { received: ['Talep alındı', 'sari'], preparing: ['Hazırlanıyor', 'mavi'], delivered: ['Teslim edildi', 'yesil'], rejected: ['Reddedildi', 'kir'] };
@@ -112,6 +112,9 @@ const TESLIM = [['pdf', 'Elektronik (PDF)'], ['signed', 'Islak imzalı'], ['post
 const aileSatir = (ad, kind, event, year, month, day) => ad + ' · ' + G.ozelGun.ad(kind, event) + ' · ' + G.ozelGun.tarih({ year, month, day });
 const teslimAd = (k) => (TESLIM.find((t) => t[0] === k) || ['', ''])[1];
 
+/* Yalnız değişen alanlar: [ad, bugünkü, istenen]. */
+const ILET = [['mobile', 'Cep telefonu'], ['corporate_line', 'Kurumsal hat'], ['extension', 'Dahili'], ['work_email', 'Kurumsal e-posta']];
+const iletFark = (r) => ILET.filter((a) => r[a[0]] !== null).map((a) => [a[1], r['old_' + a[0]] || 'kayıt yok', r[a[0]] || 'silinsin']);
 class Component extends DCLogic {
   constructor(props) {
     super(props);
@@ -123,7 +126,7 @@ class Component extends DCLogic {
   componentWillUnmount() { document.removeEventListener('bky-yenilendi', this._yeni); document.removeEventListener('keydown', this._tus); }
   /* Sunucu satırlarının ortak biçimi */
   kayitlar() {
-    const v = G.veri(), kap = String(this.props.kapsam || 'izin aile belge').split(' '), birim = {}, L = [], sinir = G.gunEkle(v.izinozet.today, -30);
+    const v = G.veri(), kap = String(this.props.kapsam || 'izin aile iletisim belge').split(' '), birim = {}, L = [], sinir = G.gunEkle(v.izinozet.today, -30);
     v.birim.forEach((u) => { birim[u.id] = u.name; });
     const ortak = (tur, r) => { const p = G.kisiBul(r.subject), ad = (r.first_name + ' ' + r.last_name).trim(); return { key: tur + '-' + r.id, tur, r, ad, ini: G.harf(ad), rs: G.resim(r.subject), alt: p ? [p.title || 'Unvan girilmemiş', birim[p.unit_id] || 'Birimi yok'].join(' · ') : 'Aktif personel değil', kendi: G.kendi(r), acildi: r.created_at }; };
     if (kap.includes('izin')) v.izintalep.forEach((r) => {
@@ -133,6 +136,7 @@ class Component extends DCLogic {
     });
     if (kap.includes('aile')) v.ailetalep.forEach((r) => L.push({ ...ortak('aile', r), bek: true, amirde: false, durum: 'İK onayı bekliyor', durumC: 'mavi', metin: AILE[r.action] || r.action, aile: true,
       eski: r.old_name ? aileSatir(r.old_name, r.old_kind, r.old_event, r.old_year, r.old_month, r.old_day) : 'Kayıt yok', yeni: r.action === 'delete' ? 'Kayıt silinsin' : aileSatir(r.name, r.kind, r.event, r.year, r.month, r.day) }));
+    if (kap.includes('iletisim')) v.iletisimtalep.forEach((r) => { const F = iletFark(r); L.push({ ...ortak('iletisim', r), bek: true, amirde: false, durum: 'İK onayı bekliyor', durumC: 'mavi', metin: 'İletişim bilgisi değişikliği' + (r.reason ? ' · ' + r.reason : ''), aile: true, eski: F.map((x) => x[0] + ': ' + x[1]).join(' · '), yeni: F.map((x) => x[0] + ': ' + x[2]).join(' · ') }); });
     if (kap.includes('belge')) v.belgetalep.forEach((r) => { const d = BDURUM[r.status] || [r.status, '']; L.push({ ...ortak('belge', r), bek: G.belgeAcik(r), amirde: false, durum: d[0], durumC: d[1], metin: [BELGE[r.kind] || r.kind, r.period && r.period.slice(5) + '/' + r.period.slice(0, 4), r.institution].filter(Boolean).join(' · ') + ' · Gerekçe: ' + r.reason }); });
     return L;
   }
@@ -149,6 +153,7 @@ class Component extends DCLogic {
       return this.gonder(k, G.izinIstegi(r, 'approve', g), G.IZIN_SONUC.approve);
     }
     if (k.tur === 'aile') return this.gonder(k, G.aileIstegi(r, 'approve'), 'aile bilgisi talebi onaylandı, kayda işlendi.');
+    if (k.tur === 'iletisim') return this.gonder(k, G.iletisimIstegi(r, 'approve'), 'iletişim bilgisi talebi onaylandı, karta işlendi.');
     if (!this.state.teslim[k.key]) return uyar(k.ad + ' için teslim şeklini seçin.');
     this.gonder(k, G.belgeIstegi(r, 'deliver', this.state.teslim[k.key], this.notOf(k)), 'belge teslim edildi olarak işlendi.');
   }
@@ -156,6 +161,7 @@ class Component extends DCLogic {
     const not = this.state.red.not.trim();
     if (k.tur === 'izin') return this.gonder(k, G.izinIstegi(k.r, 'reject'), G.IZIN_SONUC.reject);
     if (k.tur === 'aile') return this.gonder(k, G.aileIstegi(k.r, 'reject', not), 'aile bilgisi talebi reddedildi.');
+    if (k.tur === 'iletisim') return this.gonder(k, G.iletisimIstegi(k.r, 'reject', not), 'iletişim bilgisi talebi reddedildi.');
     if (!not) return this.setState({ red: { ...this.state.red, err: 'Ret nedenini yazın.' } });
     this.gonder(k, G.belgeIstegi(k.r, 'reject', null, not), 'belge talebi reddedildi.');
   }
@@ -179,6 +185,7 @@ class Component extends DCLogic {
       const v = r.deputy && G.kisiBul(r.deputy), b = G.izinBakiye(r.subject); if (r.deputy) L.push(['Vekil', v ? (v.first_name + ' ' + v.last_name).trim() : 'Kayıt bulunamadı']);
       L.push(['Kullanılabilir yıllık izin', b ? G.gunSay(b.kal) + ' gün' : 'Bakiye girilmemiş']);
     } else if (k.tur === 'aile') L.push(['Talep', k.metin], ['Bugünkü kayıt', k.eski], ['İstenen', k.yeni]);
+    else if (k.tur === 'iletisim') { iletFark(r).forEach((x) => L.push([x[0], x[1] + ' → ' + x[2]])); if (r.reason) L.push(['Açıklama', r.reason]); }
     else {
       L.push(['Belge', BELGE[r.kind] || r.kind]); if (r.period) L.push(['Dönem', r.period.slice(5) + '/' + r.period.slice(0, 4)]); if (r.institution) L.push(['Verileceği kurum', r.institution]);
       L.push(['Gerekçe', r.reason]); if (r.delivery) L.push(['Teslim şekli', teslimAd(r.delivery)]); if (r.note) L.push(['İK notu', r.note]);
@@ -187,7 +194,7 @@ class Component extends DCLogic {
     return L.map((x) => ({ k: x[0], d: x[1] }));
   }
   renderVals() {
-    const S = this.state, H = this.kayitlar(), kap = String(this.props.kapsam || 'izin aile belge').split(' '), bek = S.durum === 'bek', D = H.filter((k) => k.bek === bek), bul = (key) => H.find((k) => k.key === key);
+    const S = this.state, H = this.kayitlar(), kap = String(this.props.kapsam || 'izin aile iletisim belge').split(' '), bek = S.durum === 'bek', D = H.filter((k) => k.bek === bek), bul = (key) => H.find((k) => k.key === key);
     const L = D.filter((k) => !S.tur || k.tur === S.tur).sort((a, b) => (bek ? (a.amirde - b.amirde) || (a.acildi < b.acildi ? -1 : 1) : (a.r.updated_at < b.r.updated_at ? 1 : -1)));
     const t = (key, ad, n) => ({ ad, n, sec: S.tur === key, on: S.tur === key ? 'on' : '', git: () => this.setState({ tur: key, msj: null }) });
     const ds = (key, ad, n) => ({ ad, n, sec: S.durum === key, on: S.durum === key ? 'on' : '', git: () => this.setState({ durum: key, msj: null }) });
@@ -196,14 +203,14 @@ class Component extends DCLogic {
       mesgul: S.mesgul, turler: kap.length > 1 ? [t('', 'Tümü', D.length)].concat(kap.map((k) => t(k, TUR[k], D.filter((x) => x.tur === k).length))) : [],
       durumlar: [ds('bek', 'Bekleyen', H.filter((k) => k.bek).length), ds('son', 'Son 30 günde sonuçlanan', H.filter((k) => !k.bek).length)],
       satirlar: L.slice(0, S.adet).map((k) => this.satir(k)), kalan: Math.max(0, L.length - S.adet), daha: () => this.setState({ adet: S.adet + 25 }),
-      bos: L.length ? '' : bek ? 'Bekleyen talep yok.' : 'Son 30 günde sonuçlanan talep yok.' + (kap.includes('aile') && S.tur !== 'izin' && S.tur !== 'belge' ? ' Sonuçlanan aile bilgisi talepleri sunucudan listelenmez.' : ''),
+      bos: L.length ? '' : bek ? 'Bekleyen talep yok.' : 'Son 30 günde sonuçlanan talep yok.' + (kap.includes('aile') && S.tur !== 'izin' && S.tur !== 'belge' ? ' Sonuçlanan aile ve iletişim bilgisi talepleri sunucudan listelenmez.' : ''),
       msj: { t: S.msj ? S.msj.t : '', c: S.msj && !S.msj.ok ? 'h' : '', rol: S.msj && !S.msj.ok ? 'alert' : 'status', liste: !!S.msj && !a, kart: !!S.msj && !!a },
       kapat: () => this.setState({ acik: '', msj: null }),
-      kart: { acik: !!a, r: ar, baslik: a ? (a.tur === 'izin' ? 'İzin talebi' : a.tur === 'aile' ? 'Aile bilgisi talebi' : 'Belge talebi') : '', bilgi: a ? this.bilgi(a) : [], izin: !!a && a.tur === 'izin', takvim: a ? 'IzinTakvimi.dc.html#izin=' + a.r.id : '',
+      kart: { acik: !!a, r: ar, baslik: a ? (a.tur === 'izin' ? 'İzin talebi' : a.tur === 'aile' ? 'Aile bilgisi talebi' : a.tur === 'iletisim' ? 'İletişim bilgisi talebi' : 'Belge talebi') : '', bilgi: a ? this.bilgi(a) : [], izin: !!a && a.tur === 'izin', takvim: a ? 'IzinTakvimi.dc.html#izin=' + a.r.id : '',
         kuralVar: K.length > 0, kurallar: K.map((k) => ({ t: k[1], d: k[2], c: k[0] ? '' : 'u' })), zincir: a && a.tur === 'izin' ? G.izinZinciri(a.r).map((z) => ({ ...z, zaman: z.tarih ? G.zaman(z.tarih) : '' })) : [],
         gunVar: !!a && a.tur === 'izin' && a.bek && !a.amirde, gun: a ? this.gunOf(a) : '', setGun: (e) => a && this.setState({ gun: { ...S.gun, [a.key]: e.target.value } }), kapali: !!a && !a.bek },
       red: { acik: !!r, ad: r ? r.ad : '', metin: r ? r.metin : '', notVar: !!r && r.tur !== 'izin', notAd: r && r.tur === 'belge' ? 'Ret nedeni (zorunlu, personel görür)' : 'Ret nedeni (isteğe bağlı, personel görür)',
-        bilgi: r && r.tur === 'aile' ? 'Personelin bugünkü kaydı değişmez.' : 'Reddedilen talep yeniden açılamaz; personel gerekirse yeni talep oluşturur.', not: S.red ? S.red.not : '', err: S.red ? S.red.err : '',
+        bilgi: r && (r.tur === 'aile' || r.tur === 'iletisim') ? 'Personelin bugünkü kaydı değişmez.' : 'Reddedilen talep yeniden açılamaz; personel gerekirse yeni talep oluşturur.', not: S.red ? S.red.not : '', err: S.red ? S.red.err : '',
         setNot: (e) => this.setState({ red: { ...this.state.red, not: e.target.value, err: '' } }), vazgec: () => this.setState({ red: null }), evet: () => r && this.reddet(r) }
     };
   }

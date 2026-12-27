@@ -189,8 +189,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 <section id="onay-kutusu" class="card" style="padding: 16px 18px; margin-bottom: 14px" aria-label="Onay kutusu">
 <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Onay kutusu</h2>
-<p style="margin: 0 0 12px; font-size: 13px; color: #39424e">İzin, aile bilgisi ve belge talepleri. Karar hemen kayda işlenir; talep sahibi sonucu kendi sayfasında görür, e-posta veya mobil bildirim gönderilmez.</p>
-<dc-import name="OnayKutusu" kapsam="izin aile belge" sinir="25"></dc-import></section>
+<p style="margin: 0 0 12px; font-size: 13px; color: #39424e">İzin, aile bilgisi, iletişim bilgisi ve belge talepleri. Karar hemen kayda işlenir; talep sahibi sonucu kendi sayfasında görür, e-posta veya mobil bildirim gönderilmez.</p>
+<dc-import name="OnayKutusu" kapsam="izin aile iletisim belge" sinir="25"></dc-import></section>
 
 <section class="card" style="padding: 16px 18px; margin-bottom: 14px" aria-label="Hatırlatmalar">
 <h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Hatırlatmalar</h2>
@@ -212,7 +212,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 const G = window.BKY_GERCEK;
 const TUR = { completed: ['İzin tamamlanacak', 'İzin', 'IzinTakvimi.dc.html', 'İzin Takvimi'], probation: ['Deneme süresi bitiyor', 'Deneme süresi', 'PersonelListesi.dc.html', 'Personel Listesi'],
   isg: ['İSG eğitimi yenilenecek', 'İSG', 'IsgEgitimleri.dc.html', 'İSG Eğitimleri'], contract: ['Sözleşme bitiyor', 'Sözleşme', 'PersonelListesi.dc.html', 'Personel Listesi'] };
-const PREFS = [['izin', 'İzin talepleri', 'onay'], ['aile', 'Aile bilgisi talepleri', 'onay'], ['belge', 'Belge talepleri', 'onay'], ['completed', 'Tamamlanacak izinler', 'hat'], ['probation', 'Deneme süresi bitişi', 'hat'], ['isg', 'İSG eğitimi yenileme', 'hat'], ['contract', 'Sözleşme bitişi', 'hat']];
+const PREFS = [['izin', 'İzin talepleri', 'onay'], ['aile', 'Aile bilgisi talepleri', 'onay'], ['iletisim', 'İletişim bilgisi talepleri', 'onay'], ['belge', 'Belge talepleri', 'onay'], ['completed', 'Tamamlanacak izinler', 'hat'], ['probation', 'Deneme süresi bitişi', 'hat'], ['isg', 'İSG eğitimi yenileme', 'hat'], ['contract', 'Sözleşme bitişi', 'hat']];
 class Component extends DCLogic {
   constructor(props) { super(props); this.state = { n: 0, mesgul: false, hata: '', t: null, tmsj: '', kotu: false }; this._yeni = () => this.setState({ n: this.state.n + 1 }); }
   componentDidMount() { document.addEventListener('bky-yenilendi', this._yeni); }

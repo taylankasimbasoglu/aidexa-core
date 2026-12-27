@@ -173,7 +173,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <section class="card" aria-label="Onay bekleyenler">
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px"><h2 class="h2" style="margin: 0">Onay bekleyenler</h2><a href="Bildirimler.dc.html" style="font-size: 13px">Tümünü Bildirimler'de aç</a></div>
-<dc-import name="OnayKutusu" kapsam="izin aile" sinir="6"></dc-import>
+<dc-import name="OnayKutusu" kapsam="izin aile iletisim" sinir="6"></dc-import>
 <p class="sub" style="margin: 10px 0 0">Sonuçlanmamış: {{kpi.para}} (<a href="HarcamaAvans.dc.html">Harcama ve Avans</a>) · {{kpi.mesai}} (<a href="GirisCikis.dc.html">Giriş-Çıkış</a>)</p>
 </section>
 <section class="card" id="gelen-belge-talepleri" aria-label="Gelen belge talepleri">
@@ -408,7 +408,7 @@ class Component extends DCLogic {
       ben, kaynak: G.neZaman(), tl: this.talep(), tlNot: st.tlNot, selam: (saat < 5 || saat >= 18 ? 'İyi akşamlar' : saat < 12 ? 'Günaydın' : 'İyi günler') + (kayit ? ', ' + kayit.first_name : ''), today: G.tarih(bugun) + ' ' + GUN[new Date(bugun + 'T00:00:00Z').getUTCDay()],
       genelOn: tG.on, analizOn: tA.on, gorevOn: tR.on, goGenel: tG.git, goAnaliz: tA.git, goGorev: tR.git, showGenel: st.tab === 'genel', showAnaliz: st.tab === 'analiz', showGorev: st.tab === 'gorev',
       kpi: { aktif: String(n), aktifAlt: deneme ? deneme + ' kişi deneme süresinde' : 'Deneme süresinde kayıtlı kişi yok', izinli: String(izinde.length), izinliAlt: n ? 'Personelin yüzde ' + ond(izinde.length * 100 / n) : 'Henüz aktif personel yok',
-        bekleyen: String(B.toplam), bekleyenAlt: B.izin + ' izin · ' + B.aile + ' aile · ' + B.belge + ' belge' + (B.amirde ? ' (ayrıca ' + B.amirde + ' izin amir onayında)' : ''), belge: B.belge, vekalet: String(ozet.delegations.n), vekaletAlt: ozet.delegations.now + ' tanesi bugün sürüyor', para: ozet.waiting.advance + ' avans · ' + ozet.waiting.expense + ' harcama', mesai: ozet.waiting.overtime + ' fazla mesai',
+        bekleyen: String(B.toplam), bekleyenAlt: B.izin + ' izin · ' + B.aile + ' aile · ' + (B.iletisim ? B.iletisim + ' iletişim · ' : '') + B.belge + ' belge' + (B.amirde ? ' (ayrıca ' + B.amirde + ' izin amir onayında)' : ''), belge: B.belge, vekalet: String(ozet.delegations.n), vekaletAlt: ozet.delegations.now + ' tanesi bugün sürüyor', para: ozet.waiting.advance + ' avans · ' + ozet.waiting.expense + ' harcama', mesai: ozet.waiting.overtime + ' fazla mesai',
         yeni: yeni + ' kişi son 12 ayda işe başladı', yas: ozet.averageAge == null ? '—' : ond(Number(ozet.averageAge)), yasAlt: ozet.ageKnown ? 'yıl · doğum tarihi girilen ' + ozet.ageKnown + ' kişi' : 'Doğum tarihi girilmemiş', kidem: ort === null ? '—' : ond(ort), kidemAlt: ort === null ? 'İşe giriş tarihi girilmemiş' : 'yıl · yalnız kurum içi çalışma' },
       lokasyon: loks.map((x) => ({ ad: x[0], n: x[1], w: x[1] * 100 / mx + '%' })), lokBos: !loks.length,
       ortKidem: ort === null ? '—' : ond(ort) + ' yıl', kidem: KID.map((k, i) => ({ ad: k[0], n: kd[i], h: Math.round(kd[i] * 110 / km) + 'px' })), kidemNot: n > gir.length ? (n - gir.length) + ' kişinin işe giriş tarihi girilmemiş.' : '',

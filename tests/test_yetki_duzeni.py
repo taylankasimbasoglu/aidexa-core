@@ -76,14 +76,14 @@ class Kayit(unittest.TestCase):
     def ek(self, sub, kod, ends=None, starts=None): i = str(uuid4()); self.d.assign(self.a, i, dict(subject=sub, dutyCode=kod, unitId=None, starts=(starts or today()).isoformat(), ends=ends and ends.isoformat(), reason='Deneme')); return i
 
     def test_rol_kaydi_ve_cakisma(self):
-        k = self.rol(screens={'ik/raporlar': 1, 'ik/izin-takvimi': 3}, sensitive=['ucret'], scope='kendi_birim'); r = self.oku(k)
-        self.assertEqual((r['screens'], r['sensitive'], r['scope'], r['version']), ({'ik/raporlar': 1, 'ik/izin-takvimi': 3}, ['ucret'], 'kendi_birim', 1))
+        k = self.rol(screens={'ik/performans': 1, 'ik/izin-takvimi': 3}, sensitive=['ucret'], scope='kendi_birim'); r = self.oku(k)
+        self.assertEqual((r['screens'], r['sensitive'], r['scope'], r['version']), ({'ik/performans': 1, 'ik/izin-takvimi': 3}, ['ucret'], 'kendi_birim', 1))
         d = dict(name=r['name'], description='', scope='kendi_birim', screens={}, sensitive=[], all=False, tour=False, active=True, version=1); self.y.rol(self.a, k, d); self.assertEqual(self.oku(k)['screens'], {})
         with self.assertRaises(Conflict): self.y.rol(self.a, k, d)
         with self.assertRaises(Conflict): self.y.rol(self.a, 'yt_z_' + self.x, {**d, 'version': None})  # aynı ad
 
     def test_gecersiz_roller_reddedilir(self):
-        for k in (dict(screens={'ik/yok': 1}), dict(screens={'ik/raporlar': 4}), dict(screens={'ik/raporlar': True}), dict(all=True), dict(tour=True, screens={}), dict(sensitive=['parola']), dict(sensitive=['ucret', 'ucret']), dict(scope='dunya')):
+        for k in (dict(screens={'ik/yok': 1}), dict(screens={'ik/raporlar': 4}), dict(screens={'ik/raporlar': True}), dict(all=True), dict(tour=True, screens={}), dict(sensitive=['parola']), dict(sensitive=['ucret', 'ucret']), dict(scope='dunya'), dict(scope='kendi_birim'), dict(scope='birim', screens={}, all=True)):
             with self.assertRaises(Invalid, msg=k): self.rol(**k)
         for kod in KILITLI:
             with self.assertRaises(Invalid): self.y.rol(self.a, kod, dict(name='x', description='', scope='kurum', screens={}, sensitive=[], all=False, tour=False, active=True, version=None))
@@ -95,12 +95,12 @@ class Kayit(unittest.TestCase):
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c, self.assertRaises(psycopg.errors.CheckViolation): c.execute('UPDATE aidexa_people.duty SET can_edit=true WHERE code=%s', (k,))
 
     def test_unvan_rolu_getirir_ek_rol_ekler_en_yuksek_duzey_gecer(self):
-        a, b = self.rol('a', screens={'ik/raporlar': 1, 'ik/performans': 2}), self.rol('b', screens={'ik/raporlar': 3, 'app/fleet-management/bakim': 2}, sensitive=['ucret'], scope='kendi_birim')
+        a, b = self.rol('a', screens={'ik/izin-takvimi': 1, 'ik/performans': 2}), self.rol('b', screens={'ik/izin-takvimi': 3, 'app/fleet-management/bakim': 2}, sensitive=['ucret'], scope='kendi_birim')
         tid, ad = self.unvan(); sub = self.kisi(ad); diger = self.kisi(ad); self.assertEqual(self.y.kisi(sub)['screens'], {}); self.assertEqual(self.y.kisi(sub)['titlesWithoutRole'], [ad])
         self.bagla(tid, a); self.ek(sub, b, today() + timedelta(5)); k = self.y.kisi(sub)
-        self.assertEqual({e: v['level'] for e, v in k['screens'].items()}, {'ik/raporlar': 3, 'ik/performans': 2, 'app/fleet-management/bakim': 2})
-        self.assertEqual([f['kind'] for f in k['screens']['ik/raporlar']['from']], ['unvan', 'ek']); self.assertEqual(k['sensitive']['ucret'][0]['scope'], 'kendi_birim')
-        self.assertEqual({e: v['level'] for e, v in self.y.kisi(diger)['screens'].items()}, {'ik/raporlar': 1, 'ik/performans': 2})  # ek rol yalnız o kişiyi etkiler
+        self.assertEqual({e: v['level'] for e, v in k['screens'].items()}, {'ik/izin-takvimi': 3, 'ik/performans': 2, 'app/fleet-management/bakim': 2})
+        self.assertEqual([f['kind'] for f in k['screens']['ik/izin-takvimi']['from']], ['unvan', 'ek']); self.assertEqual(k['sensitive']['ucret'][0]['scope'], 'kendi_birim')
+        self.assertEqual({e: v['level'] for e, v in self.y.kisi(diger)['screens'].items()}, {'ik/izin-takvimi': 1, 'ik/performans': 2})  # ek rol yalnız o kişiyi etkiler
 
     def test_suresi_dolan_baslamayan_ve_ayrilan(self):
         k = self.rol(); tid, ad = self.unvan(); self.bagla(tid, k); sub = self.kisi(); self.ek(sub, k, starts=today() + timedelta(3)); self.assertEqual(self.y.kisi(sub)['roles'], [])
@@ -141,7 +141,7 @@ class Kayit(unittest.TestCase):
         L = self.y.listing(); T = {t['name']: t['role'] for t in L['titles']}; self.assertEqual((T['Temsilci'], T['Muhasebe Uzmanı'], T['Müdür'], T['İç Denetçi']), ('temsilci', ozel, None, None))
         self.assertEqual(L['suggestedRoles'], []); self.assertEqual(self.y.oneri_uygula(self.a, {'titleIds': []}), {'roles': 0, 'titles': 0})
         sub = self.kisi('Temsilci'); self.assertEqual(self.y.kisi(sub)['sensitive']['ucret'][0]['scope'], 'kendi_birim')
-        self.ek(sub, 'tanitim', today() + timedelta(30)); k = self.y.kisi(sub); self.assertEqual(len(k['screens']), len(self.y.anahtar)); self.assertEqual(k['screens']['ik/izin-takvimi']['level'], 3)
+        self.ek(sub, 'tanitim', today() + timedelta(30)); k = self.y.kisi(sub); self.assertEqual(set(self.y.anahtar) - set(k['screens']), {e for e in self.y.anahtar if e.startswith('app/project-proposal-studio/')}); self.assertEqual(k['screens']['ik/izin-takvimi']['level'], 3)
 
 
 if __name__ == '__main__': unittest.main()

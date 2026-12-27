@@ -141,16 +141,17 @@ def kisisel_dosya(ad, deger):
     return ad == 'ik_ekran' and deger in KISISEL or ad == 'ik_varlik' and (deger in KISISEL_VARLIK or deger.startswith('fonts/'))
 
 
-def giris_sayfasi(roles):
+def giris_sayfasi(roles, izin=None):
     """/benim-sayfam: İK yetkisi olan kişi modül menüsünün tamamını, diğer personel yalnız kendi sayfalarını görür."""
-    return kabuk('BenimSayfam', giris=True, calisan=not yetkili(roles))
+    return kabuk('BenimSayfam', giris=True, calisan=not yetkili(roles), izin=izin)
 
 
-def kabuk(dosya, giris=False, calisan=False):
+def kabuk(dosya, giris=False, calisan=False, izin=None):
+    """izin: yetki düzeni etkinken kişiye açık ekran adresleri; menü yalnız bunları gösterir. None: hepsi. Yetki kararı sunucudadır."""
     kaynak, gerekli = kaynaklar(dosya)
     return ('<!doctype html>\n<html lang="tr" data-bky-ekran="' + escape(dosya) + '" data-bky-taban="' + TABAN + '/"'
             ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '')
-            + (' data-gor="calisan"' if calisan else '') + '>\n<head>\n<meta charset="utf-8">\n'
+            + (' data-gor="calisan"' if calisan else '') + (' data-izin="' + ' '.join(sorted(ADRES_DOSYA[a] for a in izin if a in ADRES_DOSYA)) + '"' if izin is not None else '') + '>\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
             '<title>' + escape(AD[dosya]) + (' · AIDEXA CORE' if giris else ' · İnsan Kaynakları Yönetimi') + '</title>\n'
@@ -168,8 +169,9 @@ def kabuk(dosya, giris=False, calisan=False):
                ' · <a href="/panel">Çalışma Sayfam</a></div>\n') + '</body>\n</html>\n')
 
 
-def register(app, guard, acik, bulunamadi, kisisel_guard=None):
-    """guard(): None (oturum ve İK yetkisi var) ya da hazır yanıt; kisisel_guard(): aynısı, yalnız portal erişimi arar. acik: AIDEXA_IK_ACIK."""
+def register(app, guard, acik, bulunamadi, kisisel_guard=None, izin=lambda: None, yasak=None):
+    """guard(): None (oturum ve İK yetkisi var) ya da hazır yanıt; kisisel_guard(): aynısı, yalnız portal erişimi arar. acik: AIDEXA_IK_ACIK.
+    izin(): yetki düzeni etkinken kişiye açık ekran adresleri, değilse None; yasak(): açık olmayan ekranın yanıtı."""
     from flask import make_response, redirect, request
 
     def git(hedef):
@@ -195,10 +197,15 @@ def register(app, guard, acik, bulunamadi, kisisel_guard=None):
         return sar
 
     def sayfa(adres=None):
+        L = izin()
+        if adres is None and L is not None:
+            return git(TABAN + '/' + next((e['adres'] for e in ADRESLER if e['adres'] in L and e['dosya'] not in KISISEL and e['adres'] not in ('gorevler', 'bildirimler')), DOSYA_ADRES[ILK_EKRAN]))
         if adres is None:  # ekranların göreli bağlantıları için sondaki yol parçası gerekir
             return git(TABAN + '/' + DOSYA_ADRES[ILK_EKRAN])
         dosya = ADRES_DOSYA.get(adres)
-        return ver(kabuk(dosya), 'text/html') if dosya else bulunamadi()
+        if dosya and L is not None and adres not in L:
+            return yasak()
+        return ver(kabuk(dosya, izin=L), 'text/html') if dosya else bulunamadi()
 
     def eski_adres(dosya):
         adres = DOSYA_ADRES.get(dosya)

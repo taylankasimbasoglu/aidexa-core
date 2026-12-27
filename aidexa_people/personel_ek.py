@@ -234,11 +234,12 @@ class PersonelEk:
                          'JOIN aidexa_people.person t ON t.subject=v.target ' + kosul + ' ORDER BY v.id DESC LIMIT %s', (*par, n)).fetchall()
         return [{'at': r['created_at'], 'kim': r['kim'], 'kisi': r['kisi'], 'islem': islem_adi(r['action'])} for r in rows]
 
-    def degisiklikler(self):
+    def degisiklikler(self, sinir=None):
+        S = None if sinir is None else list(sinir)
         with self.store.tx() as c:
             # belgeler: belge türü başına belgesi yüklü kişi sayısı (yalnız sayı)
-            n = c.execute('SELECT tur,count(DISTINCT subject) AS n FROM aidexa_people.hassas_belge GROUP BY tur').fetchall()
-            return {'items': self._degisiklik(c, '', (), 40), 'belgeler': {r['tur']: r['n'] for r in n}}
+            n = c.execute('SELECT tur,count(DISTINCT subject) AS n FROM aidexa_people.hassas_belge WHERE %s::text[] IS NULL OR subject=ANY(%s) GROUP BY tur', (S, S)).fetchall()
+            return {'items': self._degisiklik(c, 'WHERE %s::text[] IS NULL OR v.target=ANY(%s)', (S, S), 40), 'belgeler': {r['tur']: r['n'] for r in n}}
 
     # ---------- Disiplin kaydı
     DTUR = ('Sözlü uyarı', 'Yazılı uyarı', 'Kınama', 'Ücret kesintisi', 'İş sözleşmesi fesih önerisi')
@@ -313,7 +314,7 @@ class PersonelEk:
     # ---------- Aday özgeçmişi. Aday personel değildir: herhangi bir kapsamdaki etkin İK görev yetkisi aranır.
     def _aday(self, c, actor, ident, yaz=False):
         y = self.h.yetkiler(c, actor, None)
-        if not y['yaz' if yaz else 'gor']: raise Forbidden(YETKI_YOK)
+        if not (y['yaz'] if yaz else self.h.gorur(c, actor, None, kurum=True)): raise Forbidden(YETKI_YOK)
         r = c.execute('SELECT id FROM aidexa_people.candidate WHERE id=%s' + (' FOR UPDATE' if yaz else ''), (ident,)).fetchone()
         if not r: raise Missing('Aday bulunamadı')
         return 'aday:' + str(ident)

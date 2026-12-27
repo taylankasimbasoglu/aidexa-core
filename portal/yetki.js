@@ -5,7 +5,7 @@ window.AdminYetki = (() => {
   const API = '/panel/people-v1/admin/';
   const DUZEY = ['Yok', 'Görür', 'İşlem yapar', 'Onaylar'];
   const KAPSAM = {kurum: 'Bütün kurum', kendi_lokasyon: 'Kendi lokasyonu', kendi_birim: 'Kendi birimi ve altı', kendi: 'Yalnız kendisi', birim: 'Atamada seçilen birim'};
-  const HASSAS = {ucret: 'Ücret', kimlik: 'TC kimlik no', iban: 'IBAN', saglik: 'Sağlık bilgisi'};
+  const HASSAS = {ucret: 'Ücret', kimlik: 'TC kimlik no', iban: 'IBAN', saglik: 'Sağlık bilgisi', belge: 'Personel belgeleri'};
   const NEREDEN = {unvan: 'Unvan', ek: 'Ek rol', vekalet: 'Vekalet'};
   const BOLUM = [['roller', 'Roller'], ['unvanlar', 'Unvanlar'], ['kisiler', 'Kişiler ve ek roller'], ['kim', 'Kim neyi görür?']];
   const S = {bolum: 'roller', kisi: '', bak: 'rol', secili: {rol: '', unvan: '', kisi: ''}, ara: '', bos: false};
@@ -34,13 +34,13 @@ window.AdminYetki = (() => {
   function ozet(r) {
     if (r.locked) return 'İnsan Kaynakları hassas bilgi görevi; Sistem Ayarları › Görev Yetkileri’nden yönetilir';
     if (r.tour) return 'Bütün ekranlar; formları dener, hiçbir işlem kaydedilmez';
-    if (r.all) return 'Bütün ekranlar, salt okunur';
+    if (r.all) return 'Bütün ekranlar, salt okunur (DF Project Studio hariç)';
     const v = Object.values(r.screens); if (!v.length) return 'Yalnız Benim Sayfam';
     const D = [3, 2, 1].map(d => [v.filter(x => x === d).length, kucuk(DUZEY[d])]).filter(x => x[0]);
     return v.length + ' ekran: ' + (D.length === 1 ? D[0][1] : D.map(x => x[1] + ' (' + x[0] + ')').join(', '));
   }
   const hassasYaz = r => r.sensitive.map(h => HASSAS[h]).join(', ') || 'Kapalı';
-  const duzeyler = r => r.all ? Object.fromEntries(V.screens.map(e => [e.key, 1])) : r.screens;
+  const duzeyler = r => r.all ? Object.fromEntries(V.screens.filter(e => !e.noReadOnly).map(e => [e.key, 1])) : r.screens;
   const moduller = ekranlar => [...new Set(V.screens.filter(e => ekranlar[e.key]).map(e => e.module))];
 
   async function yenile(mesaj) { V = null; await ciz(); if (mesaj) A.message(mesaj); }
@@ -210,7 +210,7 @@ window.AdminYetki = (() => {
       })));
     }
   }
-  const modulYaz = r => r.tour ? 'Bütün modüller (deneme)' : r.all ? 'Bütün modüller (salt okunur)' : moduller(r.screens).join(', ') || 'Yalnız Benim Sayfam';
+  const modulYaz = r => r.tour ? 'Bütün modüller (deneme), DF Project Studio hariç' : r.all ? 'Bütün modüller (salt okunur), DF Project Studio hariç' : moduller(r.screens).join(', ') || 'Yalnız Benim Sayfam';
 
   return {ac(yardim) { A = yardim; V = null; return ciz(); }};
 })();

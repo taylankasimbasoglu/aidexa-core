@@ -22,7 +22,10 @@ IK_EKRAN = (
 )
 ROLE_BAGLI_DEGIL = frozenset({'benim-sayfam', 'bildirimler', 'gorevler', 'mobil-ana-sayfa', 'mobil-izin-talebi', 'mobil-onaylar', 'mobil-talepler'})
 KAPSAM = ('kurum', 'kendi_lokasyon', 'kendi_birim', 'kendi', 'birim')
-HASSAS = ('ucret', 'kimlik', 'iban', 'saglik')
+HASSAS = ('ucret', 'kimlik', 'iban', 'saglik', 'belge')
+# Kapsamı sınırlı rolde seçilebilen İnsan Kaynakları ekranları: kayıtları kişiye göre süzülebilir (yetki_kapi.py). Diğerleri bütün kurumun kaydını gösterir.
+SINIRLI_EKRAN = frozenset('ik/' + x for x in ('ik-paneli', 'personel-listesi', 'personel-karti', 'calisan-karnesi', 'organizasyon-semasi', 'izin-takvimi', 'giris-cikis', 'performans'))
+SALT_DISI = ('app/project-proposal-studio/',)  # salt okunur çalışamayan modül: Denetçi ve Tanıtım gibi bütün ekranlar rollerine kapalıdır (kullanıcı kararı 27.12.2026)
 KILITLI = frozenset({'ik', 'isg'})  # doğrudan kişiye verilen eski görevler; unvana bağlanmaz, buradan değişmez
 KILIT = 8216042  # duties.py ile aynı
 BAG_EN_COK = 500
@@ -34,7 +37,7 @@ def ekran_listesi(katalog):
     for g in katalog or []:
         for a in g.get('apps', []):
             bolum = (a.get('workspace') or {}).get('sections') or [{'title': a.get('short') or a['title'], 'path': 'ana'}]
-            out += [{'key': 'app/%s/%s' % (a['slug'], s['path']), 'name': s['title'], 'module': a.get('short') or a['title'], 'app': a['slug'], 'group': g['title']} for s in bolum]
+            out += [{'key': 'app/%s/%s' % (a['slug'], s['path']), 'name': s['title'], 'module': a.get('short') or a['title'], 'app': a['slug'], 'group': g['title'], **({'noReadOnly': True} if ('app/%s/' % a['slug']) in SALT_DISI else {})} for s in bolum]
     return out
 
 
@@ -42,7 +45,7 @@ def birlestir(kaynaklar, ekranlar):
     """kaynaklar: [(kaynak bilgisi, rol)]. Aynı ekran birden çok rolden geliyorsa en yüksek düzey geçer; hepsinin kaynağı listede kalır."""
     ekran, hassas = {}, {}
     for k, r in kaynaklar:
-        duzeyler = dict.fromkeys(ekranlar, 1) if r['all'] else {e: d for e, d in r['screens'].items() if e in ekranlar}
+        duzeyler = dict.fromkeys((e for e in ekranlar if not e.startswith(SALT_DISI)), 1) if r['all'] else {e: d for e, d in r['screens'].items() if e in ekranlar}
         for e, d in duzeyler.items():
             x = ekran.setdefault(e, {'level': 0, 'from': []}); x['level'] = max(x['level'], d); x['from'].append({**k, 'level': d, 'scope': r['scope']})
         for h in r['sensitive']: hassas.setdefault(h, []).append({**k, 'scope': r['scope']})
@@ -90,20 +93,39 @@ class Yetki:
         if not p['works'] or p['account_type'] != 'staff': return []
         roller = {k: v for k, v in self._roller(c).items() if v['active']}; out = []
         for r in c.execute('SELECT t.name,x.duty_code FROM ' + S + 'person_titles pt JOIN ' + S + 'titles t ON t.id=pt.title_id JOIN ' + S + 'title_duty x ON x.title_id=t.id WHERE pt.person_subject=%s ORDER BY t.name', (sub,)).fetchall():
-            if r['duty_code'] in roller: out.append(({'kind': 'unvan', 'name': r['name']}, roller[r['duty_code']]))
-        for r in c.execute('SELECT a.duty_code,a.ends,u.name AS unit FROM ' + S + 'duty_assignment a LEFT JOIN ' + S + 'units u ON u.id=a.unit_id WHERE a.subject=%s AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY a.created_at', (sub, t, t)).fetchall():
-            if r['duty_code'] in roller: out.append(({'kind': 'ek', 'name': r['unit'] or '', 'ends': r['ends']}, roller[r['duty_code']]))
+            if r['duty_code'] in roller: out.append(({'kind': 'unvan', 'name': r['name'], '_kisi': sub, '_birim': None}, roller[r['duty_code']]))
+        for r in c.execute('SELECT a.duty_code,a.ends,a.unit_id,u.name AS unit FROM ' + S + 'duty_assignment a LEFT JOIN ' + S + 'units u ON u.id=a.unit_id WHERE a.subject=%s AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY a.created_at', (sub, t, t)).fetchall():
+            if r['duty_code'] in roller: out.append(({'kind': 'ek', 'name': r['unit'] or '', 'ends': r['ends'], '_kisi': sub, '_birim': r['unit_id']}, roller[r['duty_code']]))
         # Vekalet yalnız vekil edenin doğrudan verilmiş, devredilebilir ek rolünü getirir; sağlık bilgisi vekaletle geçmez (A-84).
-        for r in c.execute("SELECT DISTINCT a.duty_code,s.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + S + 'staff_delegation s JOIN ' + S + 'staff_delegation_duty y ON y.delegation_id=s.id JOIN ' + S + 'duty d ON d.code=y.duty_code '
+        for r in c.execute("SELECT DISTINCT a.duty_code,a.unit_id,s.principal,s.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + S + 'staff_delegation s JOIN ' + S + 'staff_delegation_duty y ON y.delegation_id=s.id JOIN ' + S + 'duty d ON d.code=y.duty_code '
                            'JOIN ' + S + 'duty_assignment a ON a.subject=s.principal AND a.duty_code=d.code JOIN ' + S + 'person k ON k.subject=s.principal '
                            "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.active AND d.delegable AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND " + WORKING.replace('p.', 'k.'), (sub, t, t, t, t, t)).fetchall():
             if r['duty_code'] in roller:
-                rol = roller[r['duty_code']]; out.append(({'kind': 'vekalet', 'name': r['name'], 'ends': r['ends']}, {**rol, 'sensitive': [h for h in rol['sensitive'] if h != 'saglik']}))
+                rol = roller[r['duty_code']]; out.append(({'kind': 'vekalet', 'name': r['name'], 'ends': r['ends'], '_kisi': r['principal'], '_birim': r['unit_id']}, {**rol, 'sensitive': [h for h in rol['sensitive'] if h != 'saglik']}))
         return out
+
+    @staticmethod
+    def birimler(c, k, r):
+        """Rolün kapsamındaki birimler: None bütün kurum. Alt birimler dahildir. 'kendi' kapsamında boş kümedir."""
+        if r['scope'] == 'kurum' or r['scope'] == 'birim' and k['_birim'] is None: return None
+        if r['scope'] == 'kendi': return frozenset()
+        u = {'id': k['_birim']} if r['scope'] == 'birim' else c.execute('SELECT u.id,u.location_id FROM aidexa_people.person p JOIN aidexa_people.units u ON u.id=p.unit_id WHERE p.subject=%s', (k['_kisi'],)).fetchone()
+        if not u: return frozenset()
+        if r['scope'] == 'kendi_lokasyon': return frozenset(x['id'] for x in c.execute('SELECT id FROM aidexa_people.units WHERE id=%s OR location_id=%s', (u['id'], u['location_id'])).fetchall())
+        if r['scope'] == 'birim': return frozenset({u['id']})
+        return frozenset(x['id'] for x in c.execute('WITH RECURSIVE a(id) AS (SELECT %s::uuid UNION SELECT b.id FROM aidexa_people.units b JOIN a ON b.parent_id=a.id) SELECT id FROM a', (u['id'],)).fetchall())
+
+    @classmethod
+    def kisiler(cls, c, k, r):
+        """Rolün kapsamındaki personel: None bütün kurum. Vekil, sınırlı kapsamla vekil edenin kendi kaydına işlem yapamaz."""
+        B = cls.birimler(c, k, r)
+        if B is None: return None
+        S = {x['subject'] for x in c.execute('SELECT subject FROM aidexa_people.person WHERE unit_id=ANY(%s)', (list(B),)).fetchall()} if B else set()
+        return frozenset(S | {k['_kisi']} if k['kind'] != 'vekalet' else S - {k['_kisi']})
 
     def kisi(self, sub):
         with self.store.tx() as c:
-            K = self.etkin(c, subject(sub))
+            K = [({a: b for a, b in k.items() if a[0] != '_'}, r) for k, r in self.etkin(c, subject(sub))]
             bos = [r['name'] for r in c.execute('SELECT t.name FROM aidexa_people.person_titles pt JOIN aidexa_people.titles t ON t.id=pt.title_id WHERE pt.person_subject=%s AND NOT EXISTS(SELECT 1 FROM aidexa_people.title_duty x WHERE x.title_id=t.id) ORDER BY t.name', (sub,)).fetchall()]
         ekran, hassas = birlestir([({**k, 'role': r['name']}, r) for k, r in K], self.anahtar)
         return {'subject': sub, 'roles': [{**k, 'role': r['name'], 'code': r['code'], 'scope': r['scope'], 'all': r['all'], 'tour': r['tour']} for k, r in K], 'screens': ekran, 'sensitive': hassas, 'titlesWithoutRole': bos}
@@ -120,6 +142,10 @@ class Yetki:
             if k not in self._gecerli: raise Invalid('Bilinmeyen ekran seçildi')
             if type(v) is not int or v not in (1, 2, 3): raise Invalid('Ekran düzeyi geçersiz')
         if tum and e: raise Invalid('Bütün ekranları salt okunur gören rolde tek tek ekran seçilmez')
+        if d['scope'] != 'kurum':
+            if tum: raise Invalid('Bütün ekranları gören rolün kapsamı bütün kurum olmalıdır')
+            ad_ = {x['key']: x['name'] for x in self.ekran}; fazla = [ad_[k] for k in e if k.startswith('ik/') and k not in SINIRLI_EKRAN]
+            if fazla: raise Invalid('Bu ekranlar bütün kurumun kaydını gösterir; kapsamı sınırlı rolde seçilemez: ' + ', '.join(sorted(fazla)[:4]) + (' …' if len(fazla) > 4 else ''))
         h = d['sensitive']
         if not isinstance(h, list) or any(x not in HASSAS for x in h) or len(set(h)) != len(h): raise Invalid('Hassas bilgi seçimi geçersiz')
         return ad, ack, tum, tan, aktif, e, sorted(h)

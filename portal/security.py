@@ -138,9 +138,18 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         if not hasattr(g,'aidexa_claims'):
             g.aidexa_claims=verified_with_refresh()
         return g.aidexa_claims
+    def turetilmis(raw,sub):
+        """A-263: yetki duzeni etkinse modul erisimi rol kaydindan gelir; degilse Keycloak rolleri aynen doner. Portal yoneticisi icin sorulmaz."""
+        karar=app.extensions.get('aidexa_yetki_v1')
+        if not karar or not sub or 'portal-access' not in raw or 'portal-admin' in raw:return raw
+        try:k=karar(sub)
+        except Exception:return {r for r in raw if not r.startswith('access-')}  # duzenin durumu okunamadi: portal acilir, modul erisimi kapali kalir
+        return k.roller(raw) if k else raw
     def roles():
-        data=claims()
-        return set(data['realm_access']['roles']) if data else None
+        if not hasattr(g,'aidexa_roles'):
+            data=claims()
+            g.aidexa_roles=turetilmis(set(data['realm_access']['roles']),data.get('sub') or session.get('sub')) if data else None
+        return set(g.aidexa_roles) if g.aidexa_roles is not None else None
     # Request-scoped verified identity callbacks (introspected token), reused by optional modules.
     app.extensions['aidexa_identity_v1']={'roles':roles,'claims':claims}
     # Oturum suresi karari (16.12.2026): portal oturumu ve yonetici MFA tazeligi KAYAN penceredir; sureler yonetim
@@ -177,7 +186,8 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
             try:data=identity.claims(session.get('access_token'),session.get('sub'))
             except IdentityUnavailable:return 'unavailable'
             if not data:return mfa_policy.FAIL
-            return mfa_policy.stepup_decision(set(data['realm_access']['roles']),data.get('acr'),required_roles(),mfa_stepup_acr,attempt)
+            raw=set(data['realm_access']['roles'])
+            return mfa_policy.stepup_decision(raw|turetilmis(raw,session.get('sub')),data.get('acr'),required_roles(),mfa_stepup_acr,attempt)
         app.extensions['aidexa_mfa_stepup_v1']={'acr':mfa_stepup_acr,'decide':decide}
     def admin_gate(roles,claims,expected,sub,path):
         """A-21: yonetici SAYFA istegi reddedildiginde bos 403 yerine Turkce sayfa ya da MFA yeniden dogrulama yonlendirmesi.

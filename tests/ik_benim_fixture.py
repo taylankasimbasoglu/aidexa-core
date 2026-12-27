@@ -13,6 +13,7 @@ from aidexa_people import benim, feedback, social, support
 from aidexa_people.sayfam import OwnPage, event_values
 from aidexa_people.document_requests import DocumentRequests
 from aidexa_people.domain import prefs, text
+from aidexa_people.contact_requests import ALANLAR as ILETISIM, ContactRequests, denetle
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.leave import LeaveWorkflow, check_kind, check_start, manager_transition, manager_values, request_values
 
@@ -100,6 +101,7 @@ class BenimApi(gf.Api):
                  celebrations=self.kutlama, social=self.sosyal, calendarInbox=self.kutu, calendarUnread=0, calendar=self.takvim, content=self.icerik, city=self.sehir)
         j['page'] = dict(cards=self.kartlar, texts={k: v for g, d in benim.TEXTS.items() for k, v in {**d, **self.metin.get(g, ({},))[0]}.items()}, speed=self.hiz,
                          topics={t: [dict(id=x['id'], name=x['name']) for x in self.konular if x['type'] == t and x['active']] for t in ('feedback', 'support')})
+        j['contactRequest'] = next((r for r in reversed(self.iletisim_talep) if r['subject'] == self.ben and r['status'] != 'withdrawn'), None)
         for k in self.eksik:  # sunucuda alınamayan bölüm yanıtta hiç yer almaz ya da boş gelir
             j[k] = None
         return j
@@ -178,7 +180,7 @@ class BenimApi(gf.Api):
                 return DEGISTI
             self.notlar[ident] = dict(note=text(d['note'], 500), version=(d['version'] or 0) + 1)
             return 200, {'version': self.notlar[ident]['version']}
-        if 'version' in d and uc in ('settings', 'family', 'family-requests') or uc == 'leave-requests' and yontem == 'PUT':
+        if 'version' in d and uc in ('settings', 'family', 'family-requests', 'contact-request') or uc == 'leave-requests' and yontem == 'PUT':
             if d['version'] != self.rev:
                 return DEGISTI
         sonuc = getattr(self, '_' + uc.replace('-', '_'))(yontem, ident, d, st, bol)
@@ -215,6 +217,21 @@ class BenimApi(gf.Api):
     def _family_requests(self, yontem, ident, d, st, bol):
         dogrula(FamilyRequests(st).withdraw, self.ben, ident, d)
         next(r for r in self.aile_talep if r['id'] == ident)['status'] = 'withdrawn'
+        return 200, {'version': self.rev + 1}
+
+    def _contact_request(self, yontem, ident, d, st, bol):
+        if yontem == 'DELETE':
+            dogrula(ContactRequests(st).withdraw, self.ben, ident, d)
+            next(r for r in self.iletisim_talep if r['id'] == ident)['status'] = 'withdrawn'
+            return 200, {'version': self.rev + 1}
+        dogrula(ContactRequests(st).propose, self.ben, d)
+        kart = self.sayfam['contact']
+        yeni = {k: None if d['contact'][k] == kart[k] else denetle(k, d['contact'][k]) for k in ILETISIM}
+        assert any(v is not None for v in yeni.values())
+        for r in self.iletisim_talep:
+            if r['status'] == 'pending':
+                r['status'] = 'withdrawn'
+        self.iletisim(self.ben, kart, reason=d['reason'] or '', **yeni)
         return 200, {'version': self.rev + 1}
 
     def _leave_approvals(self, yontem, ident, d, st, bol):

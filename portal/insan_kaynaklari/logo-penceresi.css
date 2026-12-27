@@ -1,0 +1,71 @@
+/* EXA-121 (kullanıcı kararı, 27.12.2026): sol menüdeki logoya basınca açılan "Logomuzun anlamı" penceresi. Mavi, logodaki CORE yazısının rengidir (#0481be). */
+@font-face{font-family:"Logo Anlam";src:url(gorsel/logo-anlam-yazi.woff2) format("woff2");font-weight:700;font-display:swap}
+#logo-pencere{--core:#0481be;box-sizing:border-box;width:min(1060px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:#0b0f14;box-shadow:0 24px 70px #0b0f1473;overflow:auto;font-family:inherit}
+#logo-pencere::backdrop{background:#0b0f1480}
+#logo-pencere *{box-sizing:border-box}
+#logo-pencere h2,#logo-pencere h3,#logo-pencere p,#logo-pencere ol,#logo-pencere ul,#logo-pencere figure{margin:0;padding:0;list-style:none}
+#logo-pencere .lp-ust{display:flex;align-items:center;gap:12px;padding:16px 20px 0 28px}
+#logo-pencere .lp-sek{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+#logo-pencere .lp-sek button,#logo-pencere .lp-kapat{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;border-radius:9px;color:#39424e;font-size:15px;font-weight:600}
+#logo-pencere .lp-sek button{padding:0 16px;border-radius:9px 9px 0 0;border-bottom:3px solid transparent}
+#logo-pencere .lp-sek button:hover,#logo-pencere .lp-kapat:hover{background:#f3f5f7}
+#logo-pencere .lp-sek button[aria-selected=true]{color:#0b0f14;border-bottom-color:var(--core)}
+#logo-pencere .lp-kapat{width:44px;justify-content:center}
+#logo-pencere button:focus-visible{outline:3px solid var(--core);outline-offset:-2px}
+#logo-pencere .ar{font-family:"Logo Anlam",serif;font-weight:700;direction:rtl;line-height:1.9}
+#logo-pencere .lp-b[hidden]{display:none}
+#logo-pencere .lp-1{display:grid;grid-template-columns:400px 1fr;gap:32px;padding:20px 28px 28px;align-items:stretch}
+#logo-pencere .lp-marka{background:#f1f1f3;border-radius:14px;padding:24px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+#logo-pencere .lp-marka h2{font-size:32px;line-height:1.1;font-weight:800;color:#0a2351}
+#logo-pencere .lp-marka h2 span,#logo-pencere .lp-slogan{color:var(--core)}
+#logo-pencere .lp-alt{font-size:14px;font-weight:600;color:#39424e;margin-top:-8px}
+#logo-pencere .lp-marka img{width:100%;max-width:320px;height:auto;mix-blend-mode:multiply;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+#logo-pencere .lp-slogan{font-size:19px;line-height:1.35;font-weight:700}
+#logo-pencere .lp-uc{display:flex;justify-content:center}
+#logo-pencere .lp-uc li{display:grid;justify-items:center;gap:6px;padding:0 24px;font-size:13px;font-weight:700;color:#0a2351}
+#logo-pencere .lp-uc li+li{border-left:1px solid #c9d2de}
+#logo-pencere .lp-uc svg{width:30px;height:30px;fill:none;stroke:var(--core);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#logo-pencere .lp-sag{display:flex;flex-direction:column;gap:22px;min-width:0;justify-content:center}
+#logo-pencere .lp-ayet{text-align:center;padding:12px 16px 18px;border-radius:14px;background:#f4f9fc;border:1px solid #cfe4f1}
+#logo-pencere .lp-ayet .ar{font-size:clamp(30px,4vw,44px);color:#0a2351}
+#logo-pencere .lp-meal{font-size:21px;font-weight:700;color:var(--core)}
+#logo-pencere .lp-kaynak{font-size:13px;color:#39424e;margin-top:4px}
+#logo-pencere .lp-iki{display:grid;grid-template-columns:240px 1fr;gap:26px;align-items:center}
+#logo-pencere .lp-iki figure{text-align:center}
+#logo-pencere .lp-iki img{width:100%;height:auto;display:block}
+#logo-pencere figcaption{font-size:14px;font-weight:600;margin-top:8px}
+#logo-pencere h3{font-size:15px;font-weight:700}
+#logo-pencere .lp-oku li{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;min-height:58px;border-top:1px solid #e6ebf1;font-size:15.5px;font-weight:600}
+#logo-pencere .lp-oku li:first-child{border-top:0}
+#logo-pencere .lp-oku i,#logo-pencere .lp-sema i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#0a2351;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+#logo-pencere .lp-oku .ar{font-size:26px;color:#0a2351}
+#logo-pencere .lp-2{margin:20px 28px 28px;padding:22px 24px 20px;border:1px solid #e6ecf5;border-radius:14px;background:#f8fafd;display:grid;grid-template-columns:230px 1fr 262px;gap:12px 28px;align-items:center}
+#logo-pencere .lp-orta{text-align:center;display:grid;justify-items:center}
+#logo-pencere .lp-orta h2{font-size:21px;font-weight:800;color:#1b2340}
+#logo-pencere .lp-orta .ar{font-size:34px;color:#c4212f}
+#logo-pencere .lp-orta .lp-tr{font-size:19px;font-weight:800;color:#c4212f}
+#logo-pencere .lp-kalpler{width:26px;height:74px;margin-top:6px}
+#logo-pencere .lp-orta img{width:min(300px,100%);height:auto}
+#logo-pencere .lp-son{font-size:19px;font-weight:800;color:#1b2340;margin-top:10px}
+#logo-pencere .lp-son b{color:#c4212f;font-weight:800}
+#logo-pencere .lp-son2{font-size:14px;color:#39424e;margin-top:4px}
+#logo-pencere .lp-izgara img{width:100%;height:auto;display:block;border-radius:10px;border:1px dashed #b9c4d2}
+#logo-pencere .lp-izgara li{display:grid;grid-template-columns:16px 1fr auto;gap:9px;align-items:center;font-size:14px;font-weight:600;margin-top:6px}
+#logo-pencere .lp-izgara li::before{content:"";width:15px;height:15px;border-radius:4px;background:#3f63b3}
+#logo-pencere .lp-izgara .ar{font-size:21px;line-height:1.7;color:#3f63b3}
+#logo-pencere .lp-izgara .k2::before{background:#c25a2a}#logo-pencere .lp-izgara .k2 .ar{color:#c25a2a}
+#logo-pencere .lp-izgara .k3::before{background:#4b7a3a}#logo-pencere .lp-izgara .k3 .ar{color:#4b7a3a}
+#logo-pencere .lp-kutular{display:grid;gap:30px;padding-top:14px}
+#logo-pencere .lp-kutu{position:relative;background:#fff;border:1.5px solid #e3c3c6;border-radius:12px;padding:20px 16px 8px}
+#logo-pencere .lp-kutu h3{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#c4212f;color:#fff;font-size:13px;padding:5px 15px;border-radius:99px;white-space:nowrap}
+#logo-pencere .lp-ozet{border-color:#c9d2de}
+#logo-pencere .lp-ozet h3{background:#1b2340}
+#logo-pencere .lp-sema li{display:grid;grid-template-columns:24px 1fr 92px;gap:10px;align-items:center;min-height:50px;border-top:1px solid #edf0f4;font-size:14px;font-weight:700}
+#logo-pencere .lp-sema li:first-child{border-top:0}
+#logo-pencere .lp-sema i{width:22px;height:22px;font-size:12px;background:#c4212f}
+#logo-pencere .lp-sema li:nth-child(2) i{background:#b4521f}#logo-pencere .lp-sema li:nth-child(3) i{background:#3f7a42}
+#logo-pencere .lp-sema .ar{font-size:23px;color:var(--core);text-align:left}
+#logo-pencere .lp-ozet li{display:grid;grid-template-columns:20px 1fr;gap:9px;padding:7px 0;font-size:13.5px;line-height:1.35}
+#logo-pencere .lp-ozet svg{width:20px;height:20px;fill:#3f7a42}
+@media(max-width:980px){#logo-pencere .lp-1{grid-template-columns:1fr}#logo-pencere .lp-2{grid-template-columns:1fr 1fr}#logo-pencere .lp-orta{grid-column:1/-1;grid-row:1}}
+@media(max-width:620px){#logo-pencere .lp-ust{padding:10px 10px 0 12px}#logo-pencere .lp-sek{flex-wrap:nowrap}#logo-pencere .lp-sek button{padding:0 8px;font-size:13px;white-space:nowrap}#logo-pencere .lp-1{padding:14px 14px 20px}#logo-pencere .lp-2{margin:14px;padding:18px 14px;grid-template-columns:1fr}#logo-pencere .lp-iki{grid-template-columns:1fr}#logo-pencere .lp-iki figure{max-width:240px;margin:auto}#logo-pencere .lp-uc li{padding:0 16px}}

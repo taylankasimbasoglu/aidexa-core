@@ -27,6 +27,10 @@ HASSAS = ('ucret', 'kimlik', 'iban', 'saglik', 'belge')
 SINIRLI_EKRAN = frozenset('ik/' + x for x in ('ik-paneli', 'personel-listesi', 'personel-karti', 'calisan-karnesi', 'organizasyon-semasi', 'izin-takvimi', 'giris-cikis', 'performans'))
 SALT_DISI = ('app/project-proposal-studio/',)  # salt okunur çalışamayan modül: Denetçi ve Tanıtım gibi bütün ekranlar rollerine kapalıdır (kullanıcı kararı 27.12.2026)
 KILITLI = frozenset({'ik', 'isg'})  # doğrudan kişiye verilen eski görevler; unvana bağlanmaz, buradan değişmez
+# Süren ya da başlayacak vekaletler: elle açılanlar ve onaylı izindeki vekiller.
+VEKALET = ("(SELECT 'manual' AS source,id,principal,deputy,reason,starts,ends FROM aidexa_people.staff_delegation WHERE status='active' UNION ALL "
+           "SELECT 'leave',id,subject,deputy,'leave',starts,ends FROM aidexa_people.leave_request WHERE status='approved' AND deputy IS NOT NULL)")
+SECIM = ' JOIN aidexa_people.vekalet_yetki s ON s.source=v.source AND s.ref=v.id AND s.principal=v.principal AND s.deputy=v.deputy '  # vekil değiştiyse eski seçim geçmez
 KILIT = 8216042  # duties.py ile aynı
 BAG_EN_COK = 500
 
@@ -59,7 +63,7 @@ class Yetki:
     # ---- okuma
     def _roller(self, c, kod=None):
         t = today(); S = 'aidexa_people.'
-        rows = c.execute('SELECT d.code,d.name,d.description,d.scope,d.active,d.tum_ekranlar AS "all",d.tanitim AS tour,d.version,(SELECT count(*) FROM ' + S + 'title_duty x WHERE x.duty_code=d.code) AS titles,'
+        rows = c.execute('SELECT d.code,d.name,d.description,d.scope,d.active,d.tum_ekranlar AS "all",d.tanitim AS tour,d.delegable,d.version,(SELECT count(*) FROM ' + S + 'title_duty x WHERE x.duty_code=d.code) AS titles,'
                          '(SELECT count(DISTINCT a.subject) FROM ' + S + 'duty_assignment a WHERE a.duty_code=d.code AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s)) AS people '
                          'FROM ' + S + 'duty d WHERE %s::text IS NULL OR d.code=%s', (t, t, kod, kod)).fetchall()
         by = {r['code']: {**r, 'screens': {}, 'sensitive': [], 'locked': r['code'] in KILITLI} for r in rows}
@@ -85,21 +89,40 @@ class Yetki:
         return {'state': durum['durum'], 'stateVersion': durum['version'], 'today': t, 'screens': self.ekran, 'roles': sorted(roller.values(), key=lambda r: tr_sort_key(r['name'])), 'suggestedRoles': yeni,
                 'titles': unvan, 'people': kisi, 'units': birim, 'assignments': ek}
 
-    def etkin(self, c, sub):
-        """Kişinin bugün geçerli rolleri: unvandan, doğrudan verilen ek rolden ve süren vekaletten. Ayrılan ya da pasif kişinin hiçbir rolü yoktur."""
+    def _kendi(self, c, sub, roller):
+        """Kişinin kendi rolleri: unvandan ve doğrudan verilen ek rolden. Vekaletle gelen burada yoktur; bu yüzden yeniden devredilemez. None: çalışmıyor."""
         t = today(); S = 'aidexa_people.'
         p = c.execute('SELECT p.subject,p.unit_id,' + WORKING + " AS works,p.account_type FROM " + S + 'person p WHERE p.subject=%s', (t, sub)).fetchone()
         if not p: raise Missing('Personel kaydı bulunamadı')
-        if not p['works'] or p['account_type'] != 'staff': return []
-        roller = {k: v for k, v in self._roller(c).items() if v['active']}; out = []
+        if not p['works'] or p['account_type'] != 'staff': return None
+        out = []
         for r in c.execute('SELECT t.name,x.duty_code FROM ' + S + 'person_titles pt JOIN ' + S + 'titles t ON t.id=pt.title_id JOIN ' + S + 'title_duty x ON x.title_id=t.id WHERE pt.person_subject=%s ORDER BY t.name', (sub,)).fetchall():
             if r['duty_code'] in roller: out.append(({'kind': 'unvan', 'name': r['name'], '_kisi': sub, '_birim': None}, roller[r['duty_code']]))
         for r in c.execute('SELECT a.duty_code,a.ends,a.unit_id,u.name AS unit FROM ' + S + 'duty_assignment a LEFT JOIN ' + S + 'units u ON u.id=a.unit_id WHERE a.subject=%s AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY a.created_at', (sub, t, t)).fetchall():
             if r['duty_code'] in roller: out.append(({'kind': 'ek', 'name': r['unit'] or '', 'ends': r['ends'], '_kisi': sub, '_birim': r['unit_id']}, roller[r['duty_code']]))
-        # Vekalet yalnız vekil edenin doğrudan verilmiş, devredilebilir ek rolünü getirir; sağlık bilgisi vekaletle geçmez (A-84).
+        return out
+
+    @staticmethod
+    def _sec(r, secim): return {**r, 'all': False, 'tour': False, 'screens': {e: d for e, d in r['screens'].items() if e in secim}, 'sensitive': [h for h in r['sensitive'] if h != 'saglik' and 'hassas/' + h in secim]}
+
+    def _devredilir(self, L):
+        """Vekile verilebilecek roller. Bütün ekranlar rolü ekran ekran seçilebilsin diye açılır; Tanıtım rolü ve devredilemez işaretli rol geçmez."""
+        return [(k, {**r, 'screens': {e: 1 for e in self.anahtar if not e.startswith(SALT_DISI)}} if r['all'] else r) for k, r in L or [] if r['delegable'] and not r['tour']]
+
+    def etkin(self, c, sub, hazir=None):
+        """Kişinin bugün geçerli rolleri: unvandan, doğrudan verilen ek rolden ve süren vekaletten. Ayrılan ya da pasif kişinin hiçbir rolü yoktur."""
+        t = today(); S = 'aidexa_people.'; roller = {k: v for k, v in (hazir or self._roller(c)).items() if v['active']}; out = self._kendi(c, sub, roller)
+        if out is None: return []
+        # A-266: Admin'de seçim yapılmış vekalet yalnız seçilen yetkileri getirir. Vekil edenin sonradan kaybettiği yetki vekilden de kalkar, kazandığı kendiliğinden geçmez.
+        for v in c.execute("SELECT s.items,v.principal,v.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + VEKALET + ' v' + SECIM + 'JOIN ' + S + 'person k ON k.subject=v.principal WHERE v.deputy=%s AND v.starts<=%s AND v.ends>=%s ORDER BY v.starts,v.id', (sub, t, t)).fetchall():
+            for k, r in self._devredilir(self._kendi(c, v['principal'], roller)):
+                x = self._sec(r, set(v['items']))
+                if x['screens'] or x['sensitive']: out.append(({'kind': 'vekalet', 'name': v['name'], 'ends': v['ends'], '_kisi': v['principal'], '_birim': k['_birim']}, x))
+        # Admin'de seçim yapılmamışsa yalnız vekalet açılırken seçilmiş, vekil edene doğrudan verilmiş ve devredilebilir ek rol geçer; sağlık bilgisi geçmez (A-84).
         for r in c.execute("SELECT DISTINCT a.duty_code,a.unit_id,s.principal,s.ends,btrim(concat(k.first_name,' ',k.last_name)) AS name FROM " + S + 'staff_delegation s JOIN ' + S + 'staff_delegation_duty y ON y.delegation_id=s.id JOIN ' + S + 'duty d ON d.code=y.duty_code '
                            'JOIN ' + S + 'duty_assignment a ON a.subject=s.principal AND a.duty_code=d.code JOIN ' + S + 'person k ON k.subject=s.principal '
-                           "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.active AND d.delegable AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) AND " + WORKING.replace('p.', 'k.'), (sub, t, t, t, t, t)).fetchall():
+                           "WHERE s.deputy=%s AND s.status='active' AND s.starts<=%s AND s.ends>=%s AND d.active AND d.delegable AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) "
+                           "AND NOT EXISTS(SELECT 1 FROM " + S + "vekalet_yetki z WHERE z.source='manual' AND z.ref=s.id) AND " + WORKING.replace('p.', 'k.'), (sub, t, t, t, t, t)).fetchall():
             if r['duty_code'] in roller:
                 rol = roller[r['duty_code']]; out.append(({'kind': 'vekalet', 'name': r['name'], 'ends': r['ends'], '_kisi': r['principal'], '_birim': r['unit_id']}, {**rol, 'sensitive': [h for h in rol['sensitive'] if h != 'saglik']}))
         return out
@@ -130,7 +153,85 @@ class Yetki:
         ekran, hassas = birlestir([({**k, 'role': r['name']}, r) for k, r in K], self.anahtar)
         return {'subject': sub, 'roles': [{**k, 'role': r['name'], 'code': r['code'], 'scope': r['scope'], 'all': r['all'], 'tour': r['tour']} for k, r in K], 'screens': ekran, 'sensitive': hassas, 'titlesWithoutRole': bos}
 
+    def karsilastir(self):
+        """Düzen etkin olsa bugün kimin hangi ekranı hangi düzeyde açacağı. Yalnız okur; bugünkü erişim (Keycloak rolleri) Admin ekranında yanına konur."""
+        with self.store.tx() as c:
+            t = today(); S = 'aidexa_people.'; R = self._roller(c); durum = c.execute('SELECT durum,version FROM ' + S + 'yetki_duzeni').fetchone()
+            kisi = c.execute("SELECT p.subject,btrim(concat(p.first_name,' ',p.last_name)) AS name,p.title,u.name AS unit FROM " + S + 'person p LEFT JOIN ' + S + "units u ON u.id=p.unit_id WHERE p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (t,)).fetchall()
+            for p in kisi:
+                K = [({'kind': k['kind'], 'role': r['name']}, r) for k, r in self.etkin(c, p['subject'], R)]; e, h = birlestir(K, self.anahtar)
+                p.update(roles=[k['role'] for k, _ in K], screens={a: x['level'] for a, x in e.items()}, sensitive=sorted(h), readOnly=bool(K) and all(r['all'] for _, r in K))
+        kisi.sort(key=lambda r: tr_sort_key(r['name']))
+        return {'state': durum['durum'], 'stateVersion': durum['version'], 'people': kisi}
+
+    # ---- vekile geçecek yetkiler (A-266)
+    def _vekalet(self, c, source, ident, kilit=False):
+        if source not in ('manual', 'leave'): raise Invalid('Vekalet bulunamadı')
+        ident = uuid(ident)
+        if kilit: c.execute('SELECT 1 FROM aidexa_people.' + ('staff_delegation' if source == 'manual' else 'leave_request') + ' WHERE id=%s FOR UPDATE', (ident,))
+        v = c.execute('SELECT v.* FROM ' + VEKALET + ' v WHERE v.source=%s AND v.id=%s', (source, ident)).fetchone()
+        if not v: raise Missing('Süren bir vekalet bulunamadı')
+        if v['ends'] < today(): raise Conflict('Bu vekaletin süresi bitti')
+        return v
+
+    def _vekalet_durumu(self, c, v, roller):
+        """Vekil edenin devredilebilir yetkileri ve hangilerinin verildiği. Vekil sonradan değiştiyse seçim yapılmamış sayılır; sürüm yine kayıttan gelir."""
+        s = c.execute('SELECT principal,deputy,items,version FROM aidexa_people.vekalet_yetki WHERE source=%s AND ref=%s', (v['source'], v['id'])).fetchone(); secili = bool(s) and (s['principal'], s['deputy']) == (v['principal'], v['deputy'])
+        try: K = self._devredilir(self._kendi(c, v['principal'], roller))
+        except Missing: K = []
+        if secili: ver = set(s['items'])
+        elif not s and v['source'] == 'manual':  # vekalet açılırken seçilen ek roller bugün geçiyor; liste bugünkü durumu gösterir
+            kod = {r['duty_code'] for r in c.execute('SELECT duty_code FROM aidexa_people.staff_delegation_duty WHERE delegation_id=%s', (v['id'],)).fetchall()}
+            ver = {x for k, r in K if k['kind'] == 'ek' and r['code'] in kod for x in [*r['screens'], *('hassas/' + h for h in r['sensitive'])]}
+        else: ver = set()
+        ekran, hassas = birlestir([({'kind': k['kind'], 'name': k['name'], 'role': r['name']}, {**r, 'all': False}) for k, r in K], self._gecerli); hassas.pop('saglik', None)
+        L = [{'key': e['key'], 'name': e['name'], 'module': e['module'], 'level': ekran[e['key']]['level'], 'from': ekran[e['key']]['from'], 'given': e['key'] in ver} for e in self.ekran if e['key'] in ekran]
+        L += [{'key': 'hassas/' + h, 'name': h, 'module': '', 'level': 1, 'from': hassas[h], 'given': 'hassas/' + h in ver} for h in HASSAS if h in hassas]
+        return {'decided': secili, 'version': s['version'] if s else None, 'items': L}
+
+    def vekaletler(self):
+        with self.store.tx() as c:
+            t = today(); S = 'aidexa_people.'; R = {k: r for k, r in self._roller(c).items() if r['active']}
+            L = c.execute("SELECT v.*,btrim(concat(p.first_name,' ',p.last_name)) AS principal_name,p.title AS principal_title,btrim(concat(d.first_name,' ',d.last_name)) AS deputy_name,d.title AS deputy_title FROM " + VEKALET + ' v JOIN ' + S + 'person p ON p.subject=v.principal JOIN ' + S + 'person d ON d.subject=v.deputy WHERE v.ends>=%s ORDER BY v.starts,v.id LIMIT 500', (t,)).fetchall()
+            for v in L: x = self._vekalet_durumu(c, v, R); v.update(decided=x['decided'], total=len(x['items']), given=sum(i['given'] for i in x['items']))
+        return {'today': t, 'items': L}
+
+    def vekalet(self, source, ident):
+        with self.store.tx() as c:
+            v = self._vekalet(c, source, ident); R = {k: r for k, r in self._roller(c).items() if r['active']}; t = today()
+            gorev = [r['name'] for r in c.execute('SELECT DISTINCT d.name FROM aidexa_people.duty_assignment a JOIN aidexa_people.duty d ON d.code=a.duty_code WHERE a.subject=%s AND d.code=ANY(%s) AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY d.name', (v['principal'], list(KILITLI), t, t)).fetchall()]
+            return {'source': source, 'id': v['id'], 'starts': v['starts'], 'ends': v['ends'], 'lockedDuties': gorev, **self._vekalet_durumu(c, v, R)}
+
+    def vekalet_ver(self, actor, source, ident, d):
+        """Vekile geçecek yetkileri yazar. Boş liste: hiçbir yetki geçmez. Yalnız vekil edenin bugün gerçekten sahip olduğu yetki seçilebilir."""
+        shape(d, ('items', 'version')); L = d['items']
+        if not isinstance(L, list) or len(L) > 1000 or any(not isinstance(x, str) for x in L) or len(set(L)) != len(L): raise Invalid('Yetki seçimi geçersiz')
+        if d['version'] is not None: version(d['version'])
+        with self.store.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,)); v = self._vekalet(c, source, ident, True); x = self._vekalet_durumu(c, v, {k: r for k, r in self._roller(c).items() if r['active']})
+            if x['version'] != d['version']: raise Conflict('Seçim değişti. Güncel bilgiyi yeniden alın.')
+            if set(L) - {i['key'] for i in x['items']}: raise Conflict('Vekil olunan kişinin yetkileri değişti. Listeyi yeniden açın.')
+            once = {i['key'] for i in x['items'] if i['given']}; n = (x['version'] or 0) + 1
+            c.execute('INSERT INTO aidexa_people.vekalet_yetki(source,ref,principal,deputy,items,version,updated_by) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(source,ref) DO UPDATE SET principal=EXCLUDED.principal,deputy=EXCLUDED.deputy,items=EXCLUDED.items,version=EXCLUDED.version,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()', (source, v['id'], v['principal'], v['deputy'], sorted(L), n, actor))
+            self.store.audit(c, actor, v['deputy'], 'delegation.yetki:%d/%d' % (len(L), len(x['items'])))
+            for ad, K in (('ver', set(L) - once), ('al', once - set(L))):
+                for k in sorted(K): self.store.audit(c, actor, v['deputy'], ('delegation.%s:%s' % (ad, k))[:64])
+            return {'version': n, 'given': len(L), 'total': len(x['items'])}
+
     # ---- yazma
+    def durum(self, actor, d):
+        """Düzeni etkinleştirir ya da hazırlığa döndürür. Kayıtlar silinmez; geri dönüş aynı yerden yapılır. Portal yöneticisinin erişimi iki durumda da aynıdır."""
+        shape(d, ('state', 'version', 'reviewed'))
+        if d['state'] not in ('hazirlik', 'etkin'): raise Invalid('Geçersiz durum')
+        if d['state'] == 'etkin' and d['reviewed'] is not True: raise Invalid('Geçişten önce karşılaştırmayı inceleyip onaylayın')
+        with self.store.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,)); s = c.execute('SELECT durum,version FROM aidexa_people.yetki_duzeni FOR UPDATE').fetchone()
+            if s['version'] != version(d['version']) or s['durum'] == d['state']: raise Conflict('Düzenin durumu değişti. Güncel bilgiyi yeniden alın.')
+            if d['state'] == 'etkin' and not c.execute('SELECT 1 FROM aidexa_people.title_duty LIMIT 1').fetchone(): raise Conflict('Hiçbir unvana rol verilmemiş; önce unvanların rollerini seçin')
+            c.execute('UPDATE aidexa_people.yetki_duzeni SET durum=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp()', (d['state'], actor))
+            self.store.audit(c, actor, 'yetki_duzeni', 'duty.duzen:' + d['state'])
+            return {'state': d['state'], 'stateVersion': s['version'] + 1}
+
     def _temiz(self, d):
         shape(d, ('name', 'description', 'scope', 'screens', 'sensitive', 'all', 'tour', 'active', 'version'))
         ad, ack = text(d['name'], 120), text(d['description'], 300, False); tum, tan, aktif = boolean(d['all']), boolean(d['tour']), boolean(d['active'])

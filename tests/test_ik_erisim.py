@@ -101,6 +101,8 @@ PATCH /admin/leave-type-order
 PUT /admin/leave-settings/<key>
 GET /admin/family-requests
 PATCH /admin/family-requests/<ident>
+GET /admin/contact-requests
+PATCH /admin/contact-requests/<ident>
 GET /admin/document-requests
 PATCH /admin/document-requests/<ident>
 GET /admin/hr/delegations
@@ -168,6 +170,11 @@ GET /admin/yetki/kisi/<sub>
 PUT /admin/yetki/rol/<code>
 PUT /admin/yetki/unvanlar
 PUT /admin/yetki/oneri
+GET /admin/yetki/karsilastir
+GET /admin/yetki/vekalet
+GET /admin/yetki/vekalet/<source>/<ident>
+PUT /admin/yetki/vekalet/<source>/<ident>
+PUT /admin/yetki/durum
 GET /admin/hr/audit
 PUT /admin/hr/definitions/seen
 DELETE /admin/page-items/<kind>/<ident>
@@ -376,6 +383,7 @@ class IkErisim(unittest.TestCase):
 
     def test_hr_cannot_decide_own_family_or_document_request(self):
         bodies = {'/admin/family-requests/': dict(version=1, action='approve', note=None),
+                  '/admin/contact-requests/': dict(version=1, action='approve', note=None),
                   '/admin/document-requests/': dict(version=1, action='prepare', delivery=None, note=None)}
         for path, d in bodies.items():
             for roles, owner, want in (([ERISIM, ROL], SUB, 403), ([ERISIM, ROL], 'u1', 409), ([ERISIM, YONETICI], SUB, 409)):

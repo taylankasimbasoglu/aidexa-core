@@ -57,6 +57,7 @@ IZINLI = frozenset({
     ('PUT', '/admin/leave-settings/<key>'),  # kıdem hakkı, devir, birim eşiği
     ('GET', '/admin/people/<sub>/family'), ('PUT', '/admin/people/<sub>/family/<ident>'),
     ('GET', '/admin/family-requests'), ('PATCH', '/admin/family-requests/<ident>'),
+    ('GET', '/admin/contact-requests'), ('PATCH', '/admin/contact-requests/<ident>'),
     ('GET', '/admin/document-requests'), ('PATCH', '/admin/document-requests/<ident>'),
     # Vekalet kaydı (yetki devretmez), mesai ve vardiya tanımları, Benim Sayfam bileşenleri
     ('GET', '/admin/hr/delegations'), ('PUT', '/admin/hr/delegations/<ident>'), ('PATCH', '/admin/hr/delegations/<ident>'),

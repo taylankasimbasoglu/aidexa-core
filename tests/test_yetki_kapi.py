@@ -233,6 +233,23 @@ class Uygulama(unittest.TestCase):
         self.assertEqual(K.karar(self.k['vekil']).ik_ekranlari(), set())
 
 
+    def test_vekilin_islemi_vekaleten_isaretlenir(self):
+        i = uuid4(); self.rol('ben', screens={'ik/calisan-karnesi': 3, 'ik/personel-karti': 3}); hedef = self.k['yan']; F = str(uuid4()); D = str(uuid4())
+        with self.kok() as c: c.execute("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends) VALUES(%s,%s,%s,'assignment',%s,%s)", (i, self.k['ben'], self.k['vekil'], today(), today()))
+        yol = '/admin/people/%s/family/' % hedef
+        self.assertEqual(kapi.Kapi(self.s, KATALOG).karar(self.k['vekil']).ik_ekranlari(), set())  # Admin seçmeden geçmez
+        self.y.vekalet_ver('test-admin', 'manual', str(i), {'items': ['ik/personel-karti'], 'version': None}); z = kapi.Kapi(self.s, KATALOG).karar(self.k['vekil']); self.assertEqual(z.ik_ekranlari(), {'personel-karti'})
+        u = ('PUT', '/admin/people/<sub>/family/<ident>'); self.assertEqual(z.uc(*u).vekaleten(hedef), (self.k['ben'],)); self.assertEqual(kapi.Kapi(self.s, KATALOG).karar(self.k['ben']).uc(*u).vekaleten(hedef), ())
+        def govde():
+            with self.kok() as c: v = c.execute('SELECT version FROM aidexa_people.person WHERE subject=%s', (hedef,)).fetchone()[0]
+            return {'version': v, 'record': {'name': 'Deneme', 'kind': 'child', 'event': 'birth', 'date': '2015-05-05'}}
+        def kayit(kim):
+            with self.kok() as c: return [r[0] for r in c.execute("SELECT action FROM aidexa_people.audit WHERE actor=%s AND target=%s", (self.k[kim], self.k['ben'])).fetchall()]
+        kod, h = self.yaz(self.istemci('vekil'), 'PUT', yol + F, govde()); self.assertEqual((kod, h), (200, None)); self.assertTrue(kayit('vekil') and all(x.startswith('vekaleten.') for x in kayit('vekil')), kayit('vekil'))
+        kod, h = self.yaz(self.istemci('ben'), 'PUT', yol + D, govde()); self.assertEqual((kod, h), (200, None)); self.assertEqual(kayit('ben'), [])
+        self.rol('vekil', 'kendi', screens={'ik/personel-karti': 2}); n = len(kayit('vekil')); self.assertEqual(self.yaz(self.istemci('vekil'), 'PUT', yol + str(uuid4()), govde())[0], 200); self.assertEqual(len(kayit('vekil')), n)  # kendi rolü yetiyorsa vekaleten sayılmaz
+
+
 def self_red(y): return bool(karar({e: 3 for e in SINIRLI_EKRAN}, frozenset({'x'})).uc(*y).red)
 
 

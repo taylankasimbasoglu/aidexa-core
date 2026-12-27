@@ -2,6 +2,7 @@
 import os, unittest
 from uuid import uuid4
 from aidexa_people.db import Store
+from aidexa_people.contact_requests import ContactRequests
 from aidexa_people.family_requests import FamilyRequests
 from aidexa_people.city import CityService
 from aidexa_people.titles import Titles
@@ -109,6 +110,34 @@ class PersonelOrgPostgresTests(unittest.TestCase):
         q, = [x for x in fr.pending()['items'] if x['subject'] == sub]; self.assertEqual((q['event'], q['year'], q['old_event'], q['kindName']), ('marriage', 2012, None, 'Evlilik yıl dönümü'))
         fr.decide(self.actor, q['id'], dict(version=q['version'], action='approve', note=None))
         self.assertIn(('marriage', 2012, 'self'), [(x['event'], x['year'], x['source']) for x in self.s.family_hr_list(sub)['items']])
+
+    def test_contact_change_waits_for_hr(self):
+        cr = ContactRequests(self.s); a, b = self.person(), self.person(); rev = lambda s: self.s.snapshot(s)['revision']
+        def kart(s):
+            with self.s.tx() as c: return cr._kart(c, s)[1]
+        g = dict(mobile='0500 000 00 00', corporate_line='', extension='1204', work_email='')
+        put = lambda s, d, reason=None: cr.propose(s, dict(version=rev(s), contact=d, reason=reason)); mine = lambda: [x for x in cr.pending()['items'] if x['subject'] == a]
+        with self.assertRaises(Invalid): put(a, dict.fromkeys(g, ''))
+        for k, v in (('mobile', '0500 11'), ('mobile', 'abc'), ('extension', '12345678901'), ('work_email', 'yok'), ('mobile', None)):
+            with self.subTest(k=k, v=v), self.assertRaises(Invalid): put(a, dict(g, **{k: v}))
+        with self.assertRaises(Conflict): cr.propose(a, dict(version=rev(a) + 1, contact=g, reason=None))
+        put(a, g, 'Yeni hat'); self.assertEqual(kart(a), dict.fromkeys(g, '')); r, = mine()
+        self.assertEqual((r['mobile'], r['corporate_line'], r['extension'], r['old_mobile'], r['reason']), ('0500 000 00 00', None, '1204', '', 'Yeni hat'))
+        # Yeni talep bekleyenin yerine geçer; eski sürümle karar verilemez.
+        put(a, dict(g, extension='')); n, = mine(); self.assertEqual((n['id'], n['extension'], n['version']), (r['id'], None, 2))
+        karar = lambda x, act, note=None, **k: cr.decide(self.actor, x['id'], dict(version=x['version'], action=act, note=note), **k)
+        with self.assertRaises(Conflict): karar(r, 'approve')
+        with self.assertRaises(Forbidden): cr.decide(a, n['id'], dict(version=2, action='approve', note=None), own=False)
+        with self.assertRaises(Missing): cr.withdraw(b, n['id'], dict(version=rev(b)))
+        karar(n, 'approve'); self.assertEqual(kart(a)['mobile'], '0500 000 00 00'); self.assertEqual(cr.mine(a)['status'], 'approved'); self.assertIsNone(cr.mine(b))
+        with self.assertRaises(Conflict): karar(dict(n, version=3), 'approve')
+        # Yalnız değişen alan yazılır; öteki bilgiler durur. Kartın sürümü artar: açık kalan eski form üstüne yazamaz.
+        put(a, dict(g, extension='', work_email='org@kurum.example')); n, = mine(); karar(n, 'approve')
+        self.assertEqual(kart(a), dict(g, extension='', work_email='org@kurum.example'))
+        with self.s.tx() as c: self.assertEqual(c.execute('SELECT version FROM aidexa_people.person_detail WHERE subject=%s', (a,)).fetchone()['version'], 2)
+        put(a, dict(g, mobile='', extension='', work_email='org@kurum.example')); n, = mine(); self.assertEqual(n['mobile'], ''); karar(n, 'reject', 'Numara gerekli')
+        self.assertEqual((kart(a)['mobile'], cr.mine(a)['status'], cr.mine(a)['note']), ('0500 000 00 00', 'rejected', 'Numara gerekli'))
+        put(a, dict(g, work_email='org@kurum.example')); n, = mine(); cr.withdraw(a, n['id'], dict(version=rev(a))); self.assertEqual(mine(), [])
 
     def test_family_hr_cannot_target_other_person_record(self):
         a = self.person(); b = self.person(); rid = str(uuid4()); rec = dict(name='Eş', kind='spouse', event='birth', date='1990-01-02')

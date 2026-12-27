@@ -282,6 +282,32 @@ def belge(t):
     temiz(p)
 
 
+def iletisim(t):
+    """Yalnız değişen alan eski ve yeni hâliyle görünür; onay ve ret kendi ucuna gider."""
+    a = sunucu()
+    r = a.iletisim('kisi-1', dict(mobile='0500 000 00 00', extension='1204'), mobile='0500 111 11 11', extension='', reason='<b>Yeni hat</b>')
+    b = a.iletisim('kisi-3', work_email='yui@kurum.example')
+    p = t.ac(a, BILDIRIM)
+    p.get_by_role('button', name='İletişim bilgisi (2)').click()
+    m = satir(p, 'Ren Kobayashi').inner_text()
+    assert 'Cep telefonu: 0500 000 00 00 · Dahili: 1204' in m and 'Cep telefonu: 0500 111 11 11 · Dahili: silinsin' in m and '<b>Yeni hat</b>' in m and 'e-posta' not in m, m
+    satir(p, 'Ren Kobayashi').get_by_role('button', name='Ayrıntı').click()
+    k = p.get_by_role('dialog')
+    assert '0500 000 00 00 → 0500 111 11 11' in k.inner_text()
+    cek(p, '5-iletisim-ayrinti')
+    k.get_by_role('button', name='Onayla').click()
+    mesaj(p, 'karta işlendi')
+    assert a.yazmalar[-1] == ('PATCH', '/admin/contact-requests/' + r['id'], {'version': 1, 'action': 'approve', 'note': None}), a.yazmalar[-1]
+    satir(p, 'Yui Nakamura').get_by_role('button', name='Reddet').click()
+    d = p.get_by_role('alertdialog')
+    assert 'bugünkü kaydı değişmez' in d.inner_text()
+    d.get_by_role('textbox').fill('Adres hatalı')
+    d.get_by_role('button', name='Reddet').click()
+    mesaj(p, 'iletişim bilgisi talebi reddedildi')
+    assert a.yazmalar[-1] == ('PATCH', '/admin/contact-requests/' + b['id'], {'version': 1, 'action': 'reject', 'note': 'Adres hatalı'})
+    temiz(p)
+
+
 def panel(t):
     a, b = sunucu(), today()
     p = t.ac(a, PANEL, once=ESKI)
@@ -399,6 +425,7 @@ def main():
         durumlar(t)
         izin(t)
         aile(t)
+        iletisim(t)
         belge(t)
         panel(t)
         adina_talep(t)

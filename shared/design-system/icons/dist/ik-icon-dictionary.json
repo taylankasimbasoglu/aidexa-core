@@ -1,5 +1,5 @@
 {
- "version": "ik-bdd3ba1fd338",
+ "version": "ik-db32eef20b1c",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 309,
+  "ik": 312,
   "ui_shared": 5
  },
  "entries": [
@@ -781,7 +781,8 @@
     "TalepMenu",
     "UstYardim",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "logo-penceresi.js"
    ]
   },
   {
@@ -1531,6 +1532,14 @@
    ]
   },
   {
+   "id": "ik/guven-kalkan",
+   "symbol": "aidx-ik-guven-kalkan",
+   "source": "shared/design-system/icons/src/ik/guven-kalkan.svg",
+   "screens": [
+    "logo-penceresi.js"
+   ]
+  },
+  {
    "id": "ik/hard-hat",
    "symbol": "aidx-ik-hard-hat",
    "source": "shared/design-system/icons/src/ik/hard-hat.svg",
@@ -1730,6 +1739,14 @@
    "source": "shared/design-system/icons/src/ik/info-4.svg",
    "screens": [
     "SistemAyarlari"
+   ]
+  },
+  {
+   "id": "ik/iyilik-kalp",
+   "symbol": "aidx-ik-iyilik-kalp",
+   "source": "shared/design-system/icons/src/ik/iyilik-kalp.svg",
+   "screens": [
+    "logo-penceresi.js"
    ]
   },
   {
@@ -3512,6 +3529,14 @@
    "screens": [
     "IseBaslatma",
     "OryantasyonTakip"
+   ]
+  },
+  {
+   "id": "ik/veri-agi",
+   "symbol": "aidx-ik-veri-agi",
+   "source": "shared/design-system/icons/src/ik/veri-agi.svg",
+   "screens": [
+    "logo-penceresi.js"
    ]
   },
   {

@@ -46,6 +46,7 @@ GET /admin/directory-users yeni-personel personel-listesi
 GET /admin/registry-no/suggest yeni-personel personel-listesi
 GET /admin/hr/summary ik-paneli
 GET /admin/family-requests ik-paneli sistem-ayarlari
+GET /admin/contact-requests ik-paneli sistem-ayarlari
 GET /admin/document-requests ik-paneli sistem-ayarlari
 GET /admin/leave-requests izin-takvimi calisan-karnesi ik-paneli raporlar sistem-ayarlari
 GET /admin/leave-overview izin-takvimi ik-paneli raporlar takvim-ve-mesai-tanimlari benim-sayfam-yonetimi sistem-ayarlari ise-baslatma oryantasyon-takibi df-egitim-akademisi bordro-ve-puantaj
@@ -176,6 +177,7 @@ DELETE /admin/hr/definitions/<kind>/<ident> TANIM
 ONAYLAR = _tablo('''
 PATCH /admin/leave-requests/<sub>/<ident> izin-takvimi ik-paneli
 PATCH /admin/family-requests/<ident> ik-paneli
+PATCH /admin/contact-requests/<ident> ik-paneli
 PATCH /admin/document-requests/<ident> ik-paneli
 PATCH /admin/hr/people/<sub>/movement-requests/<ident> personel-karti personel-listesi calisan-karnesi
 PATCH /admin/attendance/corrections/<ident> giris-cikis
@@ -192,7 +194,7 @@ MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/
 # Kişinin yerini ve unvanını değiştiren işlem başka rol getirebilir; kapsamı sınırlı rol yapamaz.
 KURUM_ISTER = frozenset({('PUT', '/admin/people/<sub>'), ('PUT', '/admin/hr/people/<sub>/movements/<ident>'), ('PUT', '/admin/hr/people/<sub>/manager'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>')})
 SAHIBI = {('PATCH', '/admin/attendance/entries/<ident>'): 'attendance_entry', ('PATCH', '/admin/attendance/corrections/<ident>'): 'attendance_correction', ('PATCH', '/admin/attendance/overtime/<ident>'): 'overtime_request',
-          ('PATCH', '/admin/family-requests/<ident>'): 'family_request', ('PATCH', '/admin/document-requests/<ident>'): 'document_request'}
+          ('PATCH', '/admin/family-requests/<ident>'): 'family_request', ('PATCH', '/admin/contact-requests/<ident>'): 'contact_request', ('PATCH', '/admin/document-requests/<ident>'): 'document_request'}
 GOVDEDE = frozenset({('PUT', '/admin/attendance/entries/<ident>'), ('PUT', '/admin/attendance/corrections/<ident>'), ('PUT', '/admin/attendance/overtime/<ident>')})  # gövdedeki subject
 DEFTER = ('PUT', '/admin/hr/records/performans')  # hr_records.save kapsamı satır satır denetler
 
@@ -217,7 +219,7 @@ def _giris(j, S): return {**_alanlar('days', 'leaves', 'entries', 'corrections',
 def _vekalet(j, S): return {**j, 'items': [r for r in j['items'] if r['principal'] in S or r['deputy'] in S], 'held': {k: v for k, v in j['held'].items() if k in S}}
 
 
-SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar('items'), '/admin/family-requests': _alanlar('items'), '/admin/document-requests': _alanlar('items'),
+SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar('items'), '/admin/family-requests': _alanlar('items'), '/admin/contact-requests': _alanlar('items'), '/admin/document-requests': _alanlar('items'),
        '/admin/leave-overview': _alanlar('people'), '/admin/hr/definitions': lambda j, S: {**j, 'items': [r for r in j['items'] if r['kind'] not in ('report_template', 'timekeeper')], 'log': []},
        '/admin/hr/records/kart': _defter, '/admin/hr/records/zimmet': _defter, '/admin/hr/records/performans': _defter, '/admin/hr/records/dokuman': lambda j, S: {**_defter(j, S), 'onaylar': {}}, '/admin/hr/delegations': _vekalet, '/admin/attendance': _giris,
        '/admin/org/hidden': lambda j, S: j}
@@ -225,14 +227,19 @@ SUZ = {'/admin/hr/people': _alanlar('items'), '/admin/leave-requests': _alanlar(
 
 class Izin:
     """Bir isteğin sonucu. red: '' ise izin var. sinir: None bütün kurum, küme ise yalnız bu kişiler. suz: yanıt süzgeci."""
-    __slots__ = ('red', 'sinir', 'suz', 'kendi')
+    __slots__ = ('red', 'sinir', 'suz', 'kendi', 'kaynak')
 
-    def __init__(self, red='', sinir=None, suz=None, kendi=False): self.red, self.sinir, self.suz, self.kendi = red, sinir, suz, kendi
+    def __init__(self, red='', sinir=None, suz=None, kendi=False): self.red, self.sinir, self.suz, self.kendi, self.kaynak = red, sinir, suz, kendi, ()
+
+    def vekaleten(self, kisi=None):
+        """İşlem yalnız vekaletle gelen yetkiyle yapılabiliyorsa vekil olunan kişiler (A-87); kişinin kendi rolü de yetiyorsa boş."""
+        L = [v for kapsam, v in self.kaynak if kapsam is None or kisi is None or kisi in kapsam]
+        return () if None in L else tuple(sorted(set(L)))
 
 
 class Karar:
     """Kişinin o andaki yetkisi. satir: [(ekran -> düzey, kapsam, tür)]; tür: tam | salt | tanitim."""
-    def __init__(self, sub, satir): self.sub, self.satir = sub, satir
+    def __init__(self, sub, satir, vekil=None): self.sub, self.satir, self.vekil = sub, satir, vekil or [None] * len(satir)  # vekil: satır vekaletten geliyorsa vekil olunan kişi
 
     def duzey(self, ekran): return max((e.get(ekran, 0) for e, _, _ in self.satir), default=0)
 
@@ -258,6 +265,12 @@ class Karar:
 
     def uc(self, yontem, kural, tur=None):
         """İzin ve kapsam (kişi kümesi). Tabloda olmayan uç reddedilir."""
+        z = self._uc(yontem, kural, tur)
+        if z.red or z.kendi or yontem == 'GET' or not any(self.vekil): return z
+        en_az, ekranlar = UCLAR[(yontem, kural)]; E = [('ik/' + e) for e in (TANIM.get(tur, '') if ekranlar == 'TANIM' else ekranlar).split()]
+        z.kaynak = [(k, v) for (d, k, _), v in zip(self.satir, self.vekil) if any(d.get(e, 0) >= en_az for e in E)]; return z
+
+    def _uc(self, yontem, kural, tur=None):
         t = UCLAR.get((yontem, kural))
         if not t or not self.ik_ekranlari(): return Izin(YOK)
         en_az, ekranlar = t
@@ -286,11 +299,11 @@ class Kapi:
     def oku(self, c, sub):
         try: L = self.yetki.etkin(c, sub)
         except Missing: L = []
-        satir = []
+        satir, vekil = [], []
         for k, r in L:
             tur = 'tanitim' if r['tour'] else 'salt' if r['all'] else 'tam'; ekran = {e: 1 for e in self.yetki.anahtar if not e.startswith(SALT_DISI)} if r['all'] else dict(r['screens'])
-            satir.append((ekran, self.yetki.kisiler(c, k, r), tur))
-        return Karar(sub, satir)
+            satir.append((ekran, self.yetki.kisiler(c, k, r), tur)); vekil.append(k['_kisi'] if k['kind'] == 'vekalet' else None)
+        return Karar(sub, satir, vekil)
 
     def karar(self, sub):
         """None: düzen etkin değil. Veritabanına ulaşılamazsa: düzenin etkin olmadığı biliniyorsa eski kurallar, bilinmiyorsa hata (kapalı)."""

@@ -140,7 +140,7 @@ body[data-page-id="login-login-otp"] #kc-page-title:before{content:"GÜVENLİ G�
 .ax-hane.dolu path{fill:var(--marka);stroke:var(--marka)}
 .ax-hane.sira path{fill:#eef3fe;stroke:var(--marka);stroke-width:2.5}
 .ax-hane.sira em{width:26%;height:2.5px;top:58%;margin:auto;background:var(--marka)}
-.ax-hane.odak path{stroke:#0b2f8a;stroke-width:3}
+.ax-hane.odak svg{filter:drop-shadow(0 0 calc(4 * var(--u)) rgba(29,99,237,.6))}
 .login-pf-page #kc-otp-login-form label[for=otp]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body[data-page-id="login-login-otp"] #kc-form-options{display:none}
 .aidexa-geri{display:block;margin:calc(14 * var(--u)) 0 0;text-align:center;font-size:max(13px,calc(13 * var(--u)));font-weight:600;text-decoration:none}

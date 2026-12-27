@@ -97,7 +97,7 @@ def atama(t):
     d.get_by_label('Bitiş').fill(gun(2))
     kaydet.click()
     p.wait_for_selector('[role=dialog] [role=alert]:has-text("başka vekili var")')
-    assert d.get_by_label('Bitiş').input_value() == gun(2) and len(a.vekalet) == 1
+    assert d.get_by_label('Bitiş').evaluate('e => e.value') == gun(2) and len(a.vekalet) == 1
     d.get_by_role('button', name='Vazgeç').click()
     # İptal: gerekçe zorunlu; bu arada kayıt değişmişse 409.
     p.locator('main table').get_by_role('button', name='İptal et').click()

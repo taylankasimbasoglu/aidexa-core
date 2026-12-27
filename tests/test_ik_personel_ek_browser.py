@@ -93,7 +93,7 @@ def tanimlar(t):
     p.get_by_role('button', name='Yeni personel').first.click()
     kisi_doldur(p, a)
     doldur(p, ctype='deneme')
-    assert p.input_value('#np-denemeBitis') == '2026-04-05'
+    assert p.eval_on_selector('#np-denemeBitis', 'e => e.value') == '2026-04-05'
     doldur(p, denemeBitis='2026-06-01')
     kaydet(p)
     p.wait_for_selector('text=Deneme süresi en çok 4 ay olabilir')
@@ -110,7 +110,7 @@ def metin_ve_tur(t):
     adim(p, 10)
     assert '0 / 9 imzalandı' in p.inner_text('[role=dialog]')  # araç taahhüdü yalnız araç kullananda
     p.select_option('#np-mt-m1', 'imza')
-    assert p.input_value('#np-mt-m1-t') == gf.today().isoformat()
+    assert p.eval_on_selector('#np-mt-m1-t', 'e => e.value') == gf.today().isoformat()
     p.select_option('#np-mt-m4', 'red')
     p.fill('#np-mt-m1-t', '2099-01-01')
     kaydet(p)

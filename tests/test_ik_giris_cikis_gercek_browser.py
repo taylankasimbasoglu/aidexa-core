@@ -138,7 +138,7 @@ def talepler(t):
     # Eksik çıkıştan düzeltme: iki onay sonra kayıt düzelir
     bol(p, 'Bugünkü giriş-çıkış').get_by_role('button', name='Düzeltme talebi').click()
     f = bol(p, 'Düzeltme talebi')
-    assert al(f, 'Personel').input_value() == 'kisi-3' and al(f, 'Tarih').input_value() == '2026-12-15'
+    assert al(f, 'Personel').input_value() == 'kisi-3' and al(f, 'Tarih').evaluate('e => e.value') == '2026-12-15'
     f.get_by_role('button', name='Talebi gönder').click()
     assert 'Doğru saati girin.' in f.inner_text()
     al(f, 'Doğru saat').fill('08:00')

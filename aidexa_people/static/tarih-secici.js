@@ -29,7 +29,7 @@
   function dugme(o, cocuk) { o.type = 'button'; o['data-ui'] = 'tarih'; return el('button', o, cocuk); }
 
   /* secenek: etiketler [bir ya da iki ad; iki ad aralık seçtirir], enAz, enCok ('YYYY-AA-GG'), tatil (true: hafta sonu ve tatil işaretli),
-     baslangicYili (yıl listesi bu yılda açılır), degisince(deger) */
+     baslangicYili (yıl listesi bu yılda açılır), degisince(deger), kapaninca(odakla): takvim kapandı (kutusu başka yerde duran kullanım) */
   window.aidexaTarih = function (kok, secenek) {
     var aralik = secenek.etiketler.length === 2, bugun = tarihten(new Date()), deger = ['', ''], aktif = 0, yilAcik = false, uzerinde = '';
     var enAz = secenek.enAz || '1930-01-01', enCok = secenek.enCok || (new Date().getFullYear() + 10) + '-12-31';
@@ -154,10 +154,11 @@
       kutular.forEach(function (k, i) { k.ac.setAttribute('aria-expanded', String(i === aktif)); });
       var o = pencere.querySelector(yilAcik ? '.tarih-yillar .secili' : '.tarih-gun[tabindex="0"]'); if (o) o.focus({ preventScroll: true });
     }
-    function kapat(odakla) { if (pencere.hidden) return; pencere.hidden = true; kutular.forEach(function (k) { k.ac.setAttribute('aria-expanded', 'false'); }); if (odakla) kutular[aktif].ac.focus(); }
+    function kapat(odakla) { if (pencere.hidden) return; pencere.hidden = true; if (secenek.kapaninca) return secenek.kapaninca(odakla); kutular.forEach(function (k) { k.ac.setAttribute('aria-expanded', 'false'); }); if (odakla) kutular[aktif].ac.focus(); }
     kok.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !pencere.hidden) { e.stopPropagation(); kapat(true); } });
-    document.addEventListener('pointerdown', function (e) { if (!kok.contains(e.target)) kapat(false); }, true);
+    function disari(e) { if (!kok.contains(e.target)) kapat(false); }
+    document.addEventListener('pointerdown', disari, true);
     kok.addEventListener('focusout', function (e) { if (e.relatedTarget && !kok.contains(e.relatedTarget)) kapat(false); });
-    return { deger: deger_, yaz: function (b, s) { deger = [b || '', s || '']; onceki = String(deger_()); kutular.forEach(function (k, i) { k.g.value = yaz(deger[i]); hata(i, ''); }); } };
+    return { ac: function (i) { aktif = i || 0; ac_(); }, kaldir: function () { document.removeEventListener('pointerdown', disari, true); }, deger: deger_, yaz: function (b, s) { deger = [b || '', s || '']; onceki = String(deger_()); kutular.forEach(function (k, i) { k.g.value = yaz(deger[i]); hata(i, ''); }); } };
   };
 })();

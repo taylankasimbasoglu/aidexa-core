@@ -254,7 +254,7 @@ def iletisim(t):
     w.locator('text=Etkinlik adı en az 3 karakter olmalıdır.').wait_for()
     assert len(a.yazmalar) == n and 'Lokasyon ekle' not in w.inner_text()
     w.locator('input[type=text], input:not([type])').first.fill('Birim kahvaltısı')
-    w.locator('input[type=date]').fill(bf.gun(20))
+    w.locator('input.tarih-g').fill(bf.gun(20))
     w.locator('input[type=time]').nth(0).fill('09:00')
     w.locator('input[type=time]').nth(1).fill('10:30')
     w.locator('label:has-text("Yer") input').first.fill('Toplantı salonu')
@@ -296,8 +296,8 @@ def izin(t):
     w.locator('button:has-text("Yıllık izin")').first.click()
     b = pazartesi(200)
     s = b + timedelta(days=2)
-    w.locator('input[type=date]').nth(0).fill(b.isoformat())
-    w.locator('input[type=date]').nth(1).fill(s.isoformat())
+    w.locator('input.tarih-g').nth(0).fill(b.isoformat())
+    w.locator('input.tarih-g').nth(1).fill(s.isoformat())
     w.locator('select').first.select_option(label='Aiko Tanaka · İnsan Kaynakları ve İdari İşler Müdürü')
     w.locator('textarea').fill('Aile ziyareti')
     cek(p, 'izin-formu', False)
@@ -329,13 +329,13 @@ def izin(t):
     p.locator('button:has-text("Yeni İzin Talebi")').click()
     w = p.locator('[role=dialog]:visible').last
     w.locator('button:has-text("Yıllık izin")').first.click()
-    w.locator('input[type=date]').nth(0).fill(b.isoformat())
-    w.locator('input[type=date]').nth(1).fill((b + timedelta(days=25)).isoformat())
+    w.locator('input.tarih-g').nth(0).fill(b.isoformat())
+    w.locator('input.tarih-g').nth(1).fill((b + timedelta(days=25)).isoformat())
     w.locator('button.bp').last.click()
     p.wait_for_selector('text=Yıllık izin bakiyeniz yetersiz')
     # sabit süreli tür: bitiş kilitlenir
     w.locator('button:has-text("Evlilik")').first.click()
-    assert w.locator('input[type=date]').nth(1).input_value() == (b + timedelta(days=2)).isoformat() and w.locator('input[type=date]').nth(1).is_disabled()
+    assert w.locator('input.tarih-g').nth(1).evaluate('e => e.value') == (b + timedelta(days=2)).isoformat() and w.locator('input.tarih-g').nth(1).is_disabled()
     assert len(a.yazmalar) == n
 
 
@@ -381,7 +381,7 @@ def destek_ve_talep(t):
         w = pencere(p, 'Yeni talep')
         w.locator('.g select').nth(0).select_option('Yeni zimmet')
         w.locator('.g select').nth(1).select_option('Monitör')
-        w.locator('.g input[type=date]').fill((gf.today() + timedelta(days=30)).isoformat())
+        w.locator('.g input.tarih-g').fill((gf.today() + timedelta(days=30)).isoformat())
         w.locator('textarea').fill('İkinci ekran gerekiyor')
         w.locator('button:has-text("Talebi gönder")').click()
         return w

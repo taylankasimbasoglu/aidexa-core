@@ -80,7 +80,7 @@ def bos_ve_ilk_kisi(t):
     kisi_doldur(p, a)
     expect(p.locator('#np-sicil')).to_have_value('P0034001')
     doldur(p, ctype='deneme')
-    assert p.input_value('#np-denemeBitis') == '2026-03-05'
+    assert p.eval_on_selector('#np-denemeBitis', 'e => e.value') == '2026-03-05'
     doldur(p, arac='evet', yer='ofis')
     cek(p, '02-form-gorev')
     adim(p, 2)

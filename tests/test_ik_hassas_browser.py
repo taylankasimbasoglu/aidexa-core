@@ -92,7 +92,7 @@ def yeni_kisi(t):
     p.wait_for_selector('text=Kan grubu yalnız açık rıza alındıysa kaydedilir.')
     p.select_option('#np-kanRiza', 'Evet')
     p.fill('#np-muaSon', '2026-01-10')
-    assert p.input_value('#np-muaYen') == '2031-01-10'
+    assert p.eval_on_selector('#np-muaYen', 'e => e.value') == '2031-01-10'
     p.get_by_role('button', name='İSG eğitimi ekle').click()
     doldur(p, isg__0__ad='Temel İSG eğitimi', isg__0__sure='8 saat', isg__0__a='2026-01-12')
     cek(p, '05-form-saglik')

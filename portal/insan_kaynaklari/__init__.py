@@ -37,8 +37,11 @@ PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', '
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
-KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png'})
-KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css'}
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'tarih-secici.js', 'tarih-secici.css'})
+KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml'}
+# Design System tarih seçicisi (KAR-042) tek dosyadır; aidexa_people/static içinden aynen sunulur.
+ORTAK_VARLIK = {'tarih-secici.js': 'text/javascript', 'tarih-secici.css': 'text/css'}
+ORTAK_KOK = next(k for k in (ROOT.parent / 'aidexa_people' / 'static', ROOT.parent.parent / 'aidexa_people' / 'static') if k.is_dir())
 
 # Gerçek veriye bağlı ekranlar: ekran -> (gereken kaynaklar, boşsa ekranın açılmayacağı kaynak). Kaynak adları gercek.js
 # içindeki KAYNAK tablosundadır. Yeni ekran bağlanınca mfa_policy.HR_PAGES listesine sayfa yolu da eklenir (testlidir).
@@ -158,9 +161,13 @@ def kabuk(dosya, giris=False, calisan=False, izin=None):
             '<link rel="icon" href="/portal-v127/assets/favicon.ico">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'bky.css">\n'
             '<link rel="stylesheet" href="' + VARLIK + 'menu.css">\n'
+            '<link rel="stylesheet" href="' + VARLIK + 'tarih-secici.css">\n'
+            '<link rel="stylesheet" href="' + VARLIK + 'tarih-kutu.css">\n'
             '<link rel="stylesheet" href="/portal-v127/marka/marka.css">\n'
             '<script src="/portal-v127/marka/marka.js" defer></script>\n'
             '<script src="' + VARLIK + 'menu.js" defer></script>\n'
+            '<script src="' + VARLIK + 'tarih-secici.js" defer></script>\n'
+            '<script src="' + VARLIK + 'tarih-kutu.js" defer></script>\n'
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'
             + ('<script src="' + VARLIK + 'gercek.js" defer></script>\n' if kaynak else '') +
@@ -232,6 +239,8 @@ def register(app, guard, acik, bulunamadi, kisisel_guard=None, izin=lambda: None
             return ver('window.BKY_ADRES = ' + json.dumps(DOSYA_ADRES, ensure_ascii=False, sort_keys=True) + ';\n', 'text/javascript')
         if dosya in KENDI_VARLIK:
             return ver((ROOT / dosya).read_text(encoding='utf-8'), KENDI_VARLIK[dosya])
+        if dosya in ORTAK_VARLIK:
+            return ver((ORTAK_KOK / dosya).read_text(encoding='utf-8'), ORTAK_VARLIK[dosya])
         gorsel = dosya.startswith('gorsel/')
         kok = GORSELLER if gorsel else STATIK
         hedef = kok / (dosya[len('gorsel/'):] if gorsel else dosya)

@@ -37,6 +37,8 @@ Yeni modülde dosyalar `aidexa_people/static/` altında modül adıyla açılır
 - Kart ve düğme köşe yarıçapı 8px (KAR-024 bileşen tablosu).
 
 - Sabit logo (KAR-051): her modül sayfası `/portal-v127/marka/marka.css` ve `marka.js` dosyalarını yükler; sol menünün ilk öğesi `.brand` olur (`<div class="brand"><span class="brandmark"><img></span><div><b>AIDEXA <span>CORE</span></b><small>Modül adı</small></div></div>`). "Anlamı ?", "Ana Sayfaya dön" ve logodan ana sayfaya geçiş kendiliğinden gelir; modül kendi logosunu çizmez.
+- Üst şerit simgeleri (KAR-052): üst şeridi `.sh-top .sh-actions` olan modülde Yenilikler, Kullanım kılavuzu ve Görev ekle kendiliğinden gelir; modül kendi simgesini çizmez. Kılavuzu olan modül adresini `portal/marka/kilavuz.json` dosyasına ekler.
+- Tarih kutusu (KAR-042): İnsan Kaynakları ekranlarında `<input type="date">` yazmak yeterlidir, ortak seçici kendiliğinden gelir. Başlangıç kutusuna `data-aralik="bas"`, bitiş kutusuna `data-aralik="bit"` yazılır.
 - Menü daraltma düğmesi (KAR-039) AIDEXA'ya özel köşeli kalptir: `portal/insan_kaynaklari/menu.css` ve `menu.js`. Yeni alınan prototip aynı düğmeyi kullanır; başka daraltma düğmesi çizilmez. Çalışan örnek "Bileşen kataloğu" ekranındadır.
 
 ## 4. Simge

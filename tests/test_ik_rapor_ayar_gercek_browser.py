@@ -311,7 +311,7 @@ def ayarlar(t):
         p.get_by_role('button', name='Süzgeci temizle').click()
         p.get_by_role('searchbox').last.fill('→ 60')
         assert 0 < satir.count() < hepsi
-        p.locator('main input[type=date]').first.fill('2999-01-01')
+        p.locator('main input.tarih-g').first.fill('2999-01-01')
         assert 'Bu süzgece uyan kayıt yok' in p.inner_text('main')
         p.get_by_role('button', name='Süzgeci temizle').click()
         assert satir.count() == hepsi

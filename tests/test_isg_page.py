@@ -62,7 +62,7 @@ class IsgPageTests(unittest.TestCase):
     def test_only_this_page_gets_its_own_policy(self):
         h = self.out['ok']['h']; csp = dict(d.strip().split(' ', 1) for d in h['Content-Security-Policy'].split(';'))
         self.assertRegex(csp['script-src'], r"^'self' 'sha256-[A-Za-z0-9+/]{43}='$")
-        self.assertEqual((csp['style-src'], csp['connect-src'], csp['form-action'], csp['frame-ancestors']), ("'self' 'unsafe-inline'", "'none'", "'none'", "'none'"))
+        self.assertEqual((csp['style-src'], csp['connect-src'], csp['form-action'], csp['frame-ancestors']), ("'self' 'unsafe-inline'", "'self'", "'none'", "'none'"))
         self.assertIn('no-store', h['Cache-Control']); self.assertEqual((h['X-Frame-Options'], h['X-Content-Type-Options']), ('DENY', 'nosniff'))
         for who in ('panel', 'anon', 'other'):
             self.assertIn("script-src 'self'; style-src 'self'", self.out[who]['h']['Content-Security-Policy'], who)

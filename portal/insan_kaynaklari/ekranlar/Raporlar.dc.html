@@ -176,8 +176,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <section class="card" aria-label="Kendin oluştur" style="position: relative"><h2 class="h2" style="display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Rapor Oluştur</h2>
 <div style="display: flex; flex-wrap: wrap; gap: 12px">
 <label class="fld" style="flex: 1 1 100%">Rapor türü<select class="inp" onChange="{{setTur}}"><sc-for list="{{turler}}" as="t" hint-placeholder-count="8"><option value="{{t.v}}" selected="{{t.sel}}">{{t.ad}}</option></sc-for></select></label>
-<label class="fld" style="flex: 1 1 150px">Başlangıç<input class="inp" type="date" value="{{bas}}" onChange="{{setBas}}"></label>
-<label class="fld" style="flex: 1 1 150px">Bitiş<input class="inp" type="date" value="{{bit}}" onChange="{{setBit}}"></label>
+<label class="fld" style="flex: 1 1 150px">Başlangıç<input class="inp" type="date" data-aralik="bas" value="{{bas}}" onChange="{{setBas}}"></label>
+<label class="fld" style="flex: 1 1 150px">Bitiş<input class="inp" type="date" data-aralik="bit" value="{{bit}}" onChange="{{setBit}}"></label>
 <label class="fld" style="flex: 1 1 180px">Çalışan türü<select class="inp" onChange="{{setCt}}"><sc-for list="{{ctOptsU}}" as="d" hint-placeholder-count="3"><option value="{{d.v}}" selected="{{d.sel}}">{{d.t}}</option></sc-for></select></label>
 <label class="fld" style="flex: 1 1 180px">Lokasyon<select class="inp" onChange="{{setLok}}"><sc-for list="{{lokOpts}}" as="l" hint-placeholder-count="9"><option value="{{l.v}}" selected="{{l.sel}}">{{l.t}}</option></sc-for></select></label>
 <label class="fld" style="flex: 1 1 180px">Birim<select class="inp" onChange="{{setBirim}}"><sc-for list="{{birimOpts}}" as="b" hint-placeholder-count="12"><option value="{{b.v}}" selected="{{b.sel}}">{{b.t}}</option></sc-for></select></label>

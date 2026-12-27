@@ -883,6 +883,8 @@ class Api:
             if z:
                 kod, metin = z if isinstance(z, tuple) else (z, 'Servis hazır değil')
                 return route.fulfill(status=kod, content_type='application/json', body=json.dumps({'error': metin}))
+            if yol == '/me/releases/status':  # KAR-052: ortak üst şerit okunmamış yenilik sayısını sorar
+                return route.fulfill(json={'unread': 0, 'running': '1', 'update': None, 'key': 'k'})
             if r.method == 'GET':
                 self.sayac += 1
                 j = self.oku(yol)

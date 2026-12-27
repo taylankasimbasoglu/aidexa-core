@@ -176,6 +176,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         # DS-07 / EXA-64: Tasarim Yonetimi menu ogesi yalniz tema anahtari aciksa gorunur (kullanici karari ce5263b9).
         data['theme_available']=bool(app.extensions.get('aidexa_people_theme'))
         # EXA-121: prototip modulu aciksa ve kullanici gorebiliyorsa menu Insan Kaynaklari Yonetimi'ni acar.
+        data['hr_open']=bool(ik_acik)  # A-261: modul acikken bos Egitim ve Zimmet sayfalarinin yerini modul ekranlari alir
         data['hr_available']=ik_acik and insan_kaynaklari.yetkili(roles)
         return protected(jsonify(data))
     def studio_identity_check():

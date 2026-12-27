@@ -36,3 +36,4 @@
 .yet-moduller{display:grid;gap:8px}.yet-moduller details{border:1px solid var(--line);border-radius:8px;padding:8px 12px}.yet-moduller summary{cursor:pointer}.yet-moduller summary strong{margin-right:8px}.yet-moduller summary .yet-alt{display:inline}.yet-moduller details>select{margin:8px 0}
 .yet-ekran{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line)}.yet-onay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}@media(max-width:850px){.yet-onay{grid-template-columns:1fr}}
 .yet-form .adm-dlg-foot{flex:none}.yet-form .adm-dlg-foot button{min-height:36px;padding:7px 14px}.yet-govde p{margin:4px 0}.yet-govde .adm-table-wrap{margin-top:12px}
+.yet-fark{margin:8px 0;padding-left:20px;display:grid;gap:4px}

@@ -192,6 +192,12 @@ class Keycloak:
     def roles(self,target,actor):
         self.safe_target(target,actor)
         return [r['name'] for r in self.call('/users/'+target+'/role-mappings/realm') if r['name'] in ROLES|{ROL_IK}]
+    def access(self,start):
+        """A-263: karsilastirma ekrani icin yonetilen kullanicilarin bugunku rolleri; yalniz okur, 25'er kullanici. Grup ve bilesik roller dahildir."""
+        if not isinstance(start,str) or not re.fullmatch(r'0|[1-9][0-9]{0,4}',start):raise Rejected('Geçersiz sayfa.')
+        start=int(start);page=self.call('/groups/'+self.group+'/members?'+urlencode({'first':start,'max':25}));wanted=ROLES|{ROL_IK,'portal-admin'}
+        items=[{'id':u['id'],'roles':sorted({r['name'] for r in self.call('/users/'+uid(u['id'])+'/role-mappings/realm/composite')}&wanted)} for u in page]
+        return {'items':items,'next':start+25 if len(page)==25 else None}
     def sessions(self,target,actor):
         self.safe_target(target,actor)
         return [{k:s.get(k) for k in ('id','start','lastAccess')} for s in self.call('/users/'+target+'/sessions')]
@@ -391,6 +397,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
                 elif action=='session_view':data={'session':service.store.session_settings()}  # EXA-121: Sistem Ayarları; kullanıcı listesi çekilmez
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)
+                elif action=='access':data=service.gateway.access(request.args.get('start','0'))
                 elif action=='sessions':data=service.gateway.sessions(uid(request.args.get('id')),sub)
                 else:abort(404)
             else:

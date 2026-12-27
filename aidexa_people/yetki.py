@@ -85,13 +85,13 @@ class Yetki:
         return {'state': durum['durum'], 'stateVersion': durum['version'], 'today': t, 'screens': self.ekran, 'roles': sorted(roller.values(), key=lambda r: tr_sort_key(r['name'])), 'suggestedRoles': yeni,
                 'titles': unvan, 'people': kisi, 'units': birim, 'assignments': ek}
 
-    def etkin(self, c, sub):
+    def etkin(self, c, sub, hazir=None):
         """Kişinin bugün geçerli rolleri: unvandan, doğrudan verilen ek rolden ve süren vekaletten. Ayrılan ya da pasif kişinin hiçbir rolü yoktur."""
         t = today(); S = 'aidexa_people.'
         p = c.execute('SELECT p.subject,p.unit_id,' + WORKING + " AS works,p.account_type FROM " + S + 'person p WHERE p.subject=%s', (t, sub)).fetchone()
         if not p: raise Missing('Personel kaydı bulunamadı')
         if not p['works'] or p['account_type'] != 'staff': return []
-        roller = {k: v for k, v in self._roller(c).items() if v['active']}; out = []
+        roller = {k: v for k, v in (hazir or self._roller(c)).items() if v['active']}; out = []
         for r in c.execute('SELECT t.name,x.duty_code FROM ' + S + 'person_titles pt JOIN ' + S + 'titles t ON t.id=pt.title_id JOIN ' + S + 'title_duty x ON x.title_id=t.id WHERE pt.person_subject=%s ORDER BY t.name', (sub,)).fetchall():
             if r['duty_code'] in roller: out.append(({'kind': 'unvan', 'name': r['name'], '_kisi': sub, '_birim': None}, roller[r['duty_code']]))
         for r in c.execute('SELECT a.duty_code,a.ends,a.unit_id,u.name AS unit FROM ' + S + 'duty_assignment a LEFT JOIN ' + S + 'units u ON u.id=a.unit_id WHERE a.subject=%s AND a.ended_at IS NULL AND a.starts<=%s AND (a.ends IS NULL OR a.ends>=%s) ORDER BY a.created_at', (sub, t, t)).fetchall():
@@ -130,7 +130,31 @@ class Yetki:
         ekran, hassas = birlestir([({**k, 'role': r['name']}, r) for k, r in K], self.anahtar)
         return {'subject': sub, 'roles': [{**k, 'role': r['name'], 'code': r['code'], 'scope': r['scope'], 'all': r['all'], 'tour': r['tour']} for k, r in K], 'screens': ekran, 'sensitive': hassas, 'titlesWithoutRole': bos}
 
+    def karsilastir(self):
+        """Düzen etkin olsa bugün kimin hangi ekranı hangi düzeyde açacağı. Yalnız okur; bugünkü erişim (Keycloak rolleri) Admin ekranında yanına konur."""
+        with self.store.tx() as c:
+            t = today(); S = 'aidexa_people.'; R = self._roller(c); durum = c.execute('SELECT durum,version FROM ' + S + 'yetki_duzeni').fetchone()
+            kisi = c.execute("SELECT p.subject,btrim(concat(p.first_name,' ',p.last_name)) AS name,p.title,u.name AS unit FROM " + S + 'person p LEFT JOIN ' + S + "units u ON u.id=p.unit_id WHERE p.account_type='staff' AND " + WORKING + ' LIMIT 5000', (t,)).fetchall()
+            for p in kisi:
+                K = [({'kind': k['kind'], 'role': r['name']}, r) for k, r in self.etkin(c, p['subject'], R)]; e, h = birlestir(K, self.anahtar)
+                p.update(roles=[k['role'] for k, _ in K], screens={a: x['level'] for a, x in e.items()}, sensitive=sorted(h), readOnly=bool(K) and all(r['all'] for _, r in K))
+        kisi.sort(key=lambda r: tr_sort_key(r['name']))
+        return {'state': durum['durum'], 'stateVersion': durum['version'], 'people': kisi}
+
     # ---- yazma
+    def durum(self, actor, d):
+        """Düzeni etkinleştirir ya da hazırlığa döndürür. Kayıtlar silinmez; geri dönüş aynı yerden yapılır. Portal yöneticisinin erişimi iki durumda da aynıdır."""
+        shape(d, ('state', 'version', 'reviewed'))
+        if d['state'] not in ('hazirlik', 'etkin'): raise Invalid('Geçersiz durum')
+        if d['state'] == 'etkin' and d['reviewed'] is not True: raise Invalid('Geçişten önce karşılaştırmayı inceleyip onaylayın')
+        with self.store.tx() as c:
+            c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,)); s = c.execute('SELECT durum,version FROM aidexa_people.yetki_duzeni FOR UPDATE').fetchone()
+            if s['version'] != version(d['version']) or s['durum'] == d['state']: raise Conflict('Düzenin durumu değişti. Güncel bilgiyi yeniden alın.')
+            if d['state'] == 'etkin' and not c.execute('SELECT 1 FROM aidexa_people.title_duty LIMIT 1').fetchone(): raise Conflict('Hiçbir unvana rol verilmemiş; önce unvanların rollerini seçin')
+            c.execute('UPDATE aidexa_people.yetki_duzeni SET durum=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp()', (d['state'], actor))
+            self.store.audit(c, actor, 'yetki_duzeni', 'duty.duzen:' + d['state'])
+            return {'state': d['state'], 'stateVersion': s['version'] + 1}
+
     def _temiz(self, d):
         shape(d, ('name', 'description', 'scope', 'screens', 'sensitive', 'all', 'tour', 'active', 'version'))
         ad, ack = text(d['name'], 120), text(d['description'], 300, False); tum, tan, aktif = boolean(d['all']), boolean(d['tour']), boolean(d['active'])

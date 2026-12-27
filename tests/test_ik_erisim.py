@@ -168,6 +168,8 @@ GET /admin/yetki/kisi/<sub>
 PUT /admin/yetki/rol/<code>
 PUT /admin/yetki/unvanlar
 PUT /admin/yetki/oneri
+GET /admin/yetki/karsilastir
+PUT /admin/yetki/durum
 GET /admin/hr/audit
 PUT /admin/hr/definitions/seen
 DELETE /admin/page-items/<kind>/<ident>

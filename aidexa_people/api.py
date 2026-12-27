@@ -401,8 +401,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def yetki_kisi(sub): actor(True);return yetki.kisi(subject(sub))
     def yetki_rol(code): return yetki.rol(actor(True),code,body())
     def yetki_unvanlar(): a=actor(True);request.max_content_length=131072;return yetki.unvanlar(a,body(131072))
+    def yetki_karsilastir(): actor(True);return yetki.karsilastir()
+    def yetki_durum(): return yetki.durum(actor(True),body())
     def yetki_oneri(): return yetki.oneri_uygula(actor(True),body())
-    for method,path,fn in [('GET','/admin/yetki',yetki_liste),('GET','/admin/yetki/kisi/<sub>',yetki_kisi),('PUT','/admin/yetki/rol/<code>',yetki_rol),('PUT','/admin/yetki/unvanlar',yetki_unvanlar),('PUT','/admin/yetki/oneri',yetki_oneri)]:
+    for method,path,fn in [('GET','/admin/yetki',yetki_liste),('GET','/admin/yetki/kisi/<sub>',yetki_kisi),('PUT','/admin/yetki/rol/<code>',yetki_rol),('PUT','/admin/yetki/unvanlar',yetki_unvanlar),('PUT','/admin/yetki/oneri',yetki_oneri),('GET','/admin/yetki/karsilastir',yetki_karsilastir),('PUT','/admin/yetki/durum',yetki_durum)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 hassas veri (hassas.py): rol ve taze MFA burada, etkin Gorev Yetkisi ve goruntuleme kaydi Hassas icinde denetlenir.
     def hassas_yeni(): return hassas.yeni(actor(True))

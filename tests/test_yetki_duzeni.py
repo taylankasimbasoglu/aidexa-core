@@ -102,6 +102,29 @@ class Kayit(unittest.TestCase):
         self.assertEqual([f['kind'] for f in k['screens']['ik/izin-takvimi']['from']], ['unvan', 'ek']); self.assertEqual(k['sensitive']['ucret'][0]['scope'], 'kendi_birim')
         self.assertEqual({e: v['level'] for e, v in self.y.kisi(diger)['screens'].items()}, {'ik/izin-takvimi': 1, 'ik/performans': 2})  # ek rol yalnız o kişiyi etkiler
 
+    def test_karsilastirma_yalniz_okur_ve_kisi_ekraniyla_ayni_sonucu_verir(self):
+        k = self.rol(screens={'ik/izin-takvimi': 3}, sensitive=['ucret']); t = self.rol('t', screens={}, all=True, tour=True); tid, ad = self.unvan(); self.bagla(tid, k); a, b, z = self.kisi(ad), self.kisi(ad), self.kisi(); self.ek(b, t); self.ek(z, t)
+        r = self.y.karsilastir(); K = {p['subject']: p for p in r['people']}; self.assertEqual(r['state'], 'hazirlik')
+        for s in (a, b, z): self.assertEqual(K[s]['screens'], {e: v['level'] for e, v in self.y.kisi(s)['screens'].items()})
+        self.assertEqual((K[a]['screens'], K[a]['sensitive'], K[a]['readOnly'], len(K[a]['roles'])), ({'ik/izin-takvimi': 3}, ['ucret'], False, 1)); self.assertEqual((K[b]['readOnly'], K[z]['readOnly']), (False, True))
+        self.assertFalse([e for e in K[z]['screens'] if e.startswith('app/project-proposal-studio/')])
+
+    def test_gecis_onay_ister_geri_donulur_ve_kayda_gecer(self):
+        s = self.y.karsilastir()['stateVersion']; g = lambda durum, v, onay=True: self.y.durum(self.a, dict(state=durum, version=v, reviewed=onay))
+        with self.assertRaises(Conflict): g('etkin', s)  # hiçbir unvanın rolü yokken geçilmez
+        k = self.rol(); tid, _ = self.unvan(); self.bagla(tid, k)
+        try:
+            for x in (False, None, 1):
+                with self.assertRaises(Invalid): g('etkin', s, x)
+            with self.assertRaises(Conflict): g('etkin', s + 1)
+            with self.assertRaises(Conflict): g('hazirlik', s)
+            with self.assertRaises(Invalid): g('acik', s)
+            self.assertEqual(g('etkin', s), {'state': 'etkin', 'stateVersion': s + 1}); self.assertEqual(self.y.listing()['state'], 'etkin')
+            self.assertEqual(g('hazirlik', s + 1)['state'], 'hazirlik'); self.assertEqual(next(t['role'] for t in self.y.listing()['titles'] if str(t['id']) == tid), k)  # kayıtlar kalır
+            with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: self.assertEqual([r[0] for r in c.execute("SELECT action FROM aidexa_people.audit WHERE target='yetki_duzeni' ORDER BY id DESC LIMIT 2").fetchall()], ['duty.duzen:hazirlik', 'duty.duzen:etkin'])
+        finally:
+            with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='hazirlik'")
+
     def test_suresi_dolan_baslamayan_ve_ayrilan(self):
         k = self.rol(); tid, ad = self.unvan(); self.bagla(tid, k); sub = self.kisi(); self.ek(sub, k, starts=today() + timedelta(3)); self.assertEqual(self.y.kisi(sub)['roles'], [])
         i = self.ek(self.kisi(), k)

@@ -352,5 +352,15 @@ class AdminEnabledFlagTest(unittest.TestCase):
                 os.environ["AIDEXA_ADMIN_ENABLED"] = old
 
 
+class Access(unittest.TestCase):
+    """A-263: karsilastirma ekrani bugunku rolleri yalniz okur; portal disi roller yanita girmez."""
+
+    def test_reads_only_and_filters_foreign_roles(self):
+        k = FakeKeycloak("deniz-feneri-test", ["portal-access", "access-fleet-management", "offline_access", "realm-ozel"])
+        self.assertEqual(k.access("0"), {"items": [{"id": UID, "roles": ["access-fleet-management", "portal-access"]}], "next": None})
+        self.assertEqual({m for m, p in k.calls if not p.endswith("/openid-connect/token")}, {"GET"})
+        for bad in ("-1", "01", "a", "", None, "100000"):
+            with self.assertRaises(admin_backend.Rejected): k.access(bad)
+
 if __name__ == "__main__":
     unittest.main()

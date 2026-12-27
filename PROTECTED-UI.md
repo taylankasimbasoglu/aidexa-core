@@ -46,6 +46,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Logo penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** İnsan Kaynakları Yönetimi ve Benim Sayfam ekranlarında sol menünün en üstündeki logoya basınca iki bölümlü pencere açılır: "Logomuzun anlamı" ve "Tasarımın açılımı" (`portal/insan_kaynaklari/logo-penceresi.js`, `logo-penceresi.css`). "Marka Kataloğu" yazısı bulunmaz. Penceredeki maviler ve menüdeki "CORE" yazısı marka rengidir: #1d63ed (KAR-048).
 
+**KAR-050 (kullanıcı kararı, 27.12.2026; Linear EXA-123):** İnsan Kaynakları bileşenlerinin esas görünümü Personel Listesi, Bordro ve Raporlar ekranlarındakidir: düğme, sekme, durum rozeti, süzme düğmesi, form kutusu, kart, tablo ve pencere (`aidexa_people/static/bilesenler.css`, `bilesenler.js`). Bileşen kataloğunda çalışan örneği, özellikleri, nasıl çalıştığı ve kopyalanacak kodu bulunur. Mevcut ekranlara kendiliğinden uygulanmaz.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

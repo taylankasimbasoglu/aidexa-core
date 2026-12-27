@@ -58,5 +58,22 @@ class TarihSecici(unittest.TestCase):
         for b in ('Özellikler', 'Nasıl çalışır'): self.assertIn(f'<h3>{b}</h3>', g)
 
 
+class IkBilesenleri(unittest.TestCase):
+    """KAR-050: sekiz bileşenin kopyalanacak kodu ortak dosyalarla aynıdır; bilgi bölümleri doludur."""
+    PARCALAR = {'dugme': 'düğme', 'sekme': 'sekme', 'rozet': 'rozet', 'suzme': 'süzme', 'form': 'form', 'kart': 'kart', 'tablo': 'tablo', 'pencere': 'pencere'}
+
+    def test_kod_ortak_dosyayla_ayni(self):
+        dosya = {t: (ROOT / f'aidexa_people/static/bilesenler.{t}').read_text(encoding='utf-8') for t in ('css', 'js')}
+        for ad, parca in self.PARCALAR.items():
+            g = next(g for a, g in BOLUM if f'id="sec-ik-{ad}"' in a)
+            kod = html.unescape(re.search(r'<code>(.*?)</code>', g, re.S)[1])
+            for t, metin in dosya.items():
+                m = re.search(rf'/\* {parca} baş \*/\n(.*?)/\* {parca} son \*/', metin, re.S)
+                if t == 'css' or m: self.assertIn(m[1], kod, (ad, t))
+            for b in ('Özellikler', 'Nasıl çalışır'):
+                m = re.search(rf'<h3>{b}</h3><ul>(.*?)</ul>', g, re.S)
+                self.assertGreaterEqual(len(re.findall(r'<li>[^<]{10,}', m[1])), 3, (ad, b))
+
+
 if __name__ == '__main__':
     unittest.main()

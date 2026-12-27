@@ -5,11 +5,13 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 
 root = Path(__file__).resolve().parents[1]
 static = root / 'aidexa_people/static'
 P = '/panel/people-v1/ui'
-CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 PAGE = P + '/design-catalog.html'
 
 
@@ -24,6 +26,7 @@ def serve(route, requests):
     if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js', 'tarih-secici.js', 'tarih-secici.css', 'bilesenler.js', 'bilesenler.css') and (static / name).is_file():
         ctype = 'text/css' if name.endswith('.css') else 'text/javascript'
         return route.fulfill(status=200, content_type=ctype, headers=h, body=(static / name).read_text(encoding='utf-8'))
+    if marka_fixture.sun(route): return
     route.fulfill(status=404, body='')
 
 
@@ -377,7 +380,7 @@ def main():
             assert p.evaluate("(b)=>getComputedStyle(b.querySelector('.ui-sort-ico'),'::after').content", sb.element_handle()) in ('none', 'normal')
 
         # 7) Yalnız sentetik sayfa kaynakları yüklenir; hata yok.
-        assert all(u.startswith(P + '/') or u == PAGE for u in requests), requests
+        assert all(u.startswith(P + '/') or u == PAGE or u.startswith('/portal-v127/marka/') for u in requests), requests
         assert not errors, errors
         b.close()
     print('PASS: DS-05 ilk dilim: 8 eylem düğmesi (simge), onay penceresi (Esc), durumlar, tablo sıralama, form hatası, sayfalama; sentetik veri, ağ çağrısı yok.')

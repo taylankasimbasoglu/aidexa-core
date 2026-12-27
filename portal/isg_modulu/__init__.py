@@ -1,8 +1,8 @@
 """EXA-117 Asama A: ISG modulu sayfasi, /idari-isler/isg (kullanici karari 23.12.2026, yontem C).
 
-index.html kullanicinin onayladigi dosyadir; tek fark ornek verinin kapatilmasidir (DEMO=false, karar 23.12.2026). Bayt bayt sunulur; kayit saklamaz, dis kaynak yuklemez.
+index.html kullanicinin onayladigi dosyadir; tek fark ornek verinin kapatilmasidir (DEMO=false, karar 23.12.2026). Dosya oldugu gibi durur, sunulurken yalniz sabit logo eklenir (KAR-051); kayit saklamaz, dis kaynak yuklemez.
 Portalin genel guvenlik kurali (CSP) satir ici betik ve stili engeller. Bu yuzden yalniz bu sayfa kendi kuralini alir:
-- betik: yalniz dosyadaki betigin ozeti (sha256) calisir; 'unsafe-inline' ve dis betik yok.
+- betik: yalniz dosyadaki betigin ozeti (sha256) ve portalin kendi dosyalari ('self', sabit logo) calisir; 'unsafe-inline' ve dis betik yok.
 - stil: sayfa cok sayida satir ici stil ozniteligi urettigi icin 'unsafe-inline' gerekir (yalniz stil).
 - ag baglantisi, form gonderimi ve cerceveleme kapali.
 """
@@ -19,5 +19,10 @@ def script_hashes(html):
     return ["'sha256-" + base64.b64encode(hashlib.sha256(s).digest()).decode() + "'" for s in scripts]
 
 
-CSP = ("default-src 'none'; script-src " + ' '.join(script_hashes(HTML)) + "; style-src 'unsafe-inline'; img-src 'self' data:; "
+# KAR-051: sabit logo butun modullerde aynidir. Onayli dosya degismez; sunulurken basliga yalniz ortak logo dosyalari eklenir ('self').
+MARKA = (b'<link rel="stylesheet" href="/portal-v127/marka/marka.css"><script defer src="/portal-v127/marka/marka.js"></script>')
+assert HTML.count(b'</head>') == 1
+SAYFA = HTML.replace(b'</head>', MARKA + b'</head>')
+
+CSP = ("default-src 'none'; script-src 'self' " + ' '.join(script_hashes(HTML)) + "; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
        "connect-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'")

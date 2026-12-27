@@ -6,8 +6,10 @@ import os
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
 HTML='''<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>DS-03</title>
 <link rel="stylesheet" href="/panel/people-v1/self-assets/ui-kit.css"><script defer src="/panel/people-v1/self-assets/ui-kit.js"></script><script defer src="/panel/people-v1/self-assets/ds03-fixture.js"></script></head>
@@ -41,6 +43,7 @@ def main():
             if u==P+'/self-assets/ds03-fixture.js':return route.fulfill(status=200,content_type='text/javascript',headers=h,body=FIXTURE)
             name=u.rsplit('/',1)[-1]
             if u.startswith(P+'/self-assets/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers=h,body=(s/name).read_text())
+            if marka_fixture.sun(route): return
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler);p.goto('https://portal.test'+P+'/admin/ds03');p.wait_for_function('window.pg');p.wait_for_timeout(300)  # .15s gecis animasyonu biter
         css=lambda sel,prop:p.locator(sel).first.evaluate('(e,k)=>getComputedStyle(e)[k]',prop)

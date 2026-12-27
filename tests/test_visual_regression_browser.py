@@ -32,7 +32,7 @@ ADMIN_EXTRA = {
 
 
 def _collapse(page):
-    page.click('#toggle')
+    page.hover('.mrk'); page.click('#toggle')
     page.wait_for_timeout(200)
 
 

@@ -56,11 +56,11 @@ def run():
             page.click(f'.groupbutton[data-group="{g0["id"]}"] .chev')
             page.wait_for_selector('#nav .navsub .fly-app')  # KAR-031: genis menude alt menu asagi acilir
             record('ok-alt-menu', 'PASS', 'alt menu asagi acildi')
-            page.click('#toggle')
+            page.hover('.mrk'); page.click('#toggle')
             page.click(f'.groupbutton[data-group="{g0["id"]}"]')
             page.wait_for_selector('#moduleFlyout:not([hidden])')  # daraltilmis menude A-16 flyout
             record('daraltilmis-flyout', 'PASS', 'flyout acildi')
-            page.keyboard.press('Escape'); page.click('#toggle')
+            page.keyboard.press('Escape'); page.hover('.mrk'); page.click('#toggle')
 
             # 3) Yetkisiz / bilinmeyen adres: yetkisiz durum paneli, simge ile.
             page.goto(fx.BASE + '/olmayan-modul')

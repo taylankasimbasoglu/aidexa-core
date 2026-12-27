@@ -39,11 +39,11 @@ print(json.dumps(out))
 '''
 
 
-def probe(paths):
+def probe(paths, **ek):
     env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
     env.update({'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa', 'OIDC_CLIENT_ID': 'aidexa-portal', 'OIDC_CLIENT_SECRET': 'test-secret-not-real',
                 'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula', 'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/',
-                'PORTAL_SECRET_KEY': 'k' * 40, 'AIDEXA_PEOPLE_DSN': 'postgresql://u:p@127.0.0.1:1/none', 'AIDEXA_ADMIN_ACR': 'aidexa-mfa'})
+                'PORTAL_SECRET_KEY': 'k' * 40, 'AIDEXA_PEOPLE_DSN': 'postgresql://u:p@127.0.0.1:1/none', 'AIDEXA_ADMIN_ACR': 'aidexa-mfa', **ek})
     r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(paths)], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
     if r.returncode: raise AssertionError(r.stderr[-1500:])
     return json.loads(r.stdout.strip().splitlines()[-1])
@@ -86,11 +86,50 @@ class FullPortalTests(unittest.TestCase):
             self.assertEqual(self.out['r'][path][0], 404, path)
 
 
+ANA_PROBE = PROBE[:PROBE.index("out = {'groups'")] + r'''
+import security
+security.Identity.claims = lambda self, token, sub: {'sub': sub, 'realm_access': {'roles': ['portal-access']}}
+out = {}
+for path in ('/panel', '/panel?a=1', '/Anasayfa', '/anasayfa?a=1'):
+    for kim in ('anon', 'uye'):
+        c = app.test_client()
+        if kim == 'uye':
+            with c.session_transaction(base_url=B) as s: s.update(sub='u1', access_token='t', name='Deneme', csrf='c')
+        r = c.get(path, base_url=B); out[kim + path] = [r.status_code, r.headers.get('Location'), 'id="nav"' in r.text]
+print(json.dumps(out))
+'''
+
+
+@unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+class AnasayfaTests(unittest.TestCase):
+    """KAR-051: /Anasayfa her zaman acilir; /panel yalniz AIDEXA_ANASAYFA_ACIK=1 iken oraya yonlenir."""
+    def al(self, **ek):
+        global PROBE
+        eski, PROBE = PROBE, ANA_PROBE
+        try: return probe([], **ek)
+        finally: PROBE = eski
+
+    def test_switch_off_keeps_panel(self):
+        o = self.al()
+        self.assertEqual(o['uye/panel'], [200, None, True]); self.assertEqual(o['uye/Anasayfa'], [200, None, True])
+        self.assertEqual(o['uye/anasayfa?a=1'][:2], [302, '/Anasayfa?a=1'])
+        for y in ('/panel', '/Anasayfa'): self.assertEqual(o['anon' + y][:2], [302, '/giris'], y)
+
+    def test_switch_on_moves_panel(self):
+        o = self.al(AIDEXA_ANASAYFA_ACIK='1')
+        self.assertEqual(o['uye/panel'][:2], [302, '/Anasayfa']); self.assertEqual(o['uye/panel?a=1'][:2], [302, '/Anasayfa?a=1'])
+        self.assertEqual(o['uye/Anasayfa'], [200, None, True]); self.assertEqual((o['anon/panel'][:2], o['anon/Anasayfa'][:2]), ([302, '/Anasayfa'], [302, '/giris']))  # oturumsuz kisi yeni adresten girise gider
+
+
 class SourceTests(unittest.TestCase):
     def test_client_code_has_no_old_page_addresses(self):
         old = re.compile(r'/(?:me|admin)/(?:[a-z]+-)?ui\b|/panel/(?!people-v1)')
         for f in [PORTAL / 'portal.js', *STATIC.glob('*.js'), *STATIC.glob('*.html')]:
             self.assertEqual(old.findall(f.read_text(encoding='utf-8')), [], f.name)
+
+    def test_anasayfa_nginx_addition_is_separate(self):
+        conf = (ROOT / 'deploy/nginx/aidexa-portal-anasayfa.conf').read_text(encoding='utf-8')
+        self.assertEqual(re.findall(r'^location = (\S+) \{$', conf, re.M), ['/Anasayfa', '/anasayfa'])
 
     def test_nginx_addition_covers_every_new_page(self):
         # Nginx yalniz tanimli adresleri gecirir: eksik satir canlida 404 demektir.

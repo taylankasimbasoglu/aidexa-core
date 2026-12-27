@@ -65,8 +65,6 @@ a.navbutton{text-decoration:none}
 .subnav{border-left-color:#e0e0e0}
 .module-flyout{border-color:#e0e0e0}
 /* KAR-031: geniş menüde alt menü aşağı açılır (akordeon); daraltılmış menüde A-16 flyout. */
-#nav.acc .groupbutton .chev svg{transform:rotate(90deg)}
-#nav.acc .groupbutton.acc-open .chev svg{transform:rotate(-90deg)}
 #nav.acc .groupbutton.acc-open{background:#ebebeb}
 .navsub{margin:2px 0 6px 11px;padding-left:5px;border-left:1px solid #e0e0e0}
 .navsub .fly-row{border-radius:4px}
@@ -90,3 +88,24 @@ a.navbutton{text-decoration:none}
 .nav-tip{position:fixed;width:auto;min-width:0;padding:4px}.nav-tip-item{display:block;width:100%;border:0;background:transparent;text-align:left;white-space:nowrap;padding:8px 12px;border-radius:4px;color:#243348;font-weight:600}.nav-tip-item:hover{background:#ebebeb}
 /* A-18: simge ipucu (yazi boyutu .muted sinifindan, KAR-020 tablosunda yeni bildirim yok). */
 .grouptab-tip{position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;max-width:190px;text-align:left;white-space:normal;background:#243348;color:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 4px 12px #23354b33;pointer-events:none;opacity:0;visibility:hidden;z-index:20}.grouptab:hover .grouptab-tip,.grouptab:focus-visible .grouptab-tip{opacity:1;visibility:visible}
+/* KAR-040 / KAR-051 (kullanıcı kararı, 27.12.2026): alt menüyü açıp kapatan ok; kapalıyken sağa, açıkken aşağı bakar. */
+.groupbutton .chev,.fly-expand{box-sizing:border-box;width:24px;height:24px;padding:0;margin-left:auto;place-items:center;flex:none;border-radius:4px;color:#0b0f14;transition:transform .14s ease,background-color .12s}
+.groupbutton .chev{display:inline-grid}.collapsed .groupbutton .chev{display:none}.mobileExpanded .groupbutton .chev,.mobileExpanded.collapsed .groupbutton .chev{display:inline-grid}
+@media(max-width:760px){.shell:not(.mobileExpanded) .groupbutton .chev{display:none}}
+.groupbutton .chev svg,.fly-expand svg{width:16px;height:16px;stroke-width:2.2}
+.groupbutton[aria-expanded=false] .chev,.fly-expand[aria-expanded=false]{transform:rotate(-90deg)}
+.groupbutton:hover .chev,.fly-expand:hover{background:#d9dde3}
+.fly-expand:focus-visible{outline:2px solid #1552d0;outline-offset:-2px}
+/* KAR-039 / KAR-051: menüyü daraltan köşeli kalp; fare menüdeyken ya da menü darken görünür. */
+.sideToggle .kalp{display:none}
+@media(min-width:761px){
+.navhead{min-height:0;padding-top:4px;border-top:1px solid #e3e7ec}
+.collapsed .navhead{padding:0;height:1px;overflow:visible}
+.sidebar .sideToggle{position:fixed;z-index:6;top:66px;left:calc(var(--nav) - 21px);width:42px;height:42px;border-radius:8px;background:none;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35))}
+.sidebar:hover .sideToggle,.sideToggle:focus-visible,.collapsed .sideToggle{opacity:1;pointer-events:auto}
+.sidebar .sideToggle:hover{background:none;color:#1552d0;transform:scale(1.08)}
+.sideToggle svg:not(.kalp){display:none}
+.sideToggle .kalp{display:block;width:42px;height:42px}.sideToggle .dis{fill:currentColor;stroke:#fff}.sideToggle .ok{fill:none;stroke:#fff}
+}
+@media(min-width:761px) and (hover:none){.sidebar .sideToggle{opacity:1;pointer-events:auto}}
+@media(prefers-reduced-motion:reduce){.groupbutton .chev,.fly-expand{transition:none}.sidebar .sideToggle:hover{transform:none}}

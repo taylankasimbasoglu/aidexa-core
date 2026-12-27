@@ -3,6 +3,8 @@ import json, os, sys
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from aidexa_people import yetki_oneri as oneri
 from aidexa_people.yetki import birlestir, ekran_listesi
@@ -81,6 +83,7 @@ def main():
             if u.startswith(P):
                 if r.request.method != 'GET': assert r.request.headers.get('x-csrf-token') == CTX['csrf']
                 k, g = a.cevap(r.request.method, u, r.request.post_data_json if r.request.method != 'GET' else None); return r.fulfill(status=k, content_type='application/json', body=json.dumps(g, default=str))
+            if marka_fixture.sun(r): return
             r.fulfill(status=404, body='')
         ctx = b.new_context(viewport={'width': 1440, 'height': 900}, device_scale_factor=2 if cek else 1); p = ctx.new_page(); p.set_default_timeout(8000); p.on('pageerror', lambda e: hatalar.append(str(e))); p.route('https://portal.test/**', yanit)
         resim = lambda ad: cek and p.screenshot(path='%s/%s.png' % (cek, ad))

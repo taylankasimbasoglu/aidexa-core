@@ -2,6 +2,7 @@
 
 Baglam, gercek portal_backend.portal_context ile uretilir (yetkisiz uygulamalarin alanlari gercekteki gibi cikarilir).
 """
+import marka_fixture
 import json, sys
 from pathlib import Path
 
@@ -46,7 +47,9 @@ def make_handler(ctx, posts, people_me=None, extra=None):
             if people_me is None:
                 return route.fulfill(status=404, body='')
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(people_me))
-        if path in ('/panel', '/panel/', '/bildirim') or path in portal_backend.page_paths.catalog_paths(CATALOG):
+        if marka_fixture.sun(route, path):
+            return None
+        if path in ('/panel', '/panel/', '/Anasayfa', '/bildirim') or path in portal_backend.page_paths.catalog_paths(CATALOG):
             return route.fulfill(status=200, content_type='text/html', body=(PORTAL / 'index.html').read_text(encoding='utf-8'))
         static = {'/portal-v127/portal.js': ('text/javascript', PORTAL / 'portal.js'), '/portal-v127/v10.css': ('text/css', PORTAL / 'v10.css'),
                   '/portal-v127/vendor/bootstrap.min.css': ('text/css', PORTAL / 'vendor/bootstrap.min.css'),

@@ -1,5 +1,5 @@
 {
- "version": "ik-db32eef20b1c",
+ "version": "ik-133b761b3329",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 312,
+  "ik": 313,
   "ui_shared": 5
  },
  "entries": [
@@ -782,7 +782,7 @@
     "UstYardim",
     "Vekalet",
     "ZimmetPaneli",
-    "logo-penceresi.js"
+    "pencere.js"
    ]
   },
   {
@@ -1536,7 +1536,7 @@
    "symbol": "aidx-ik-guven-kalkan",
    "source": "shared/design-system/icons/src/ik/guven-kalkan.svg",
    "screens": [
-    "logo-penceresi.js"
+    "pencere.js"
    ]
   },
   {
@@ -1643,6 +1643,14 @@
    ]
   },
   {
+   "id": "ik/house-outline-4",
+   "symbol": "aidx-ik-house-outline-4",
+   "source": "shared/design-system/icons/src/ik/house-outline-4.svg",
+   "screens": [
+    "marka.js"
+   ]
+  },
+  {
    "id": "ik/id-card",
    "symbol": "aidx-ik-id-card",
    "source": "shared/design-system/icons/src/ik/id-card.svg",
@@ -1746,7 +1754,7 @@
    "symbol": "aidx-ik-iyilik-kalp",
    "source": "shared/design-system/icons/src/ik/iyilik-kalp.svg",
    "screens": [
-    "logo-penceresi.js"
+    "pencere.js"
    ]
   },
   {
@@ -3536,7 +3544,7 @@
    "symbol": "aidx-ik-veri-agi",
    "source": "shared/design-system/icons/src/ik/veri-agi.svg",
    "screens": [
-    "logo-penceresi.js"
+    "pencere.js"
    ]
   },
   {

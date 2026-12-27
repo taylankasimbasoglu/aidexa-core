@@ -8,8 +8,10 @@ import os
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
 A=P+'/self-assets/'
 HTML=f'''<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>DS-03 tablo ve form</title>
@@ -78,6 +80,7 @@ def main():
                 body=(s/name).read_text()
                 if name=='ui-kit.css':body+='\n'+CSS   # yalniz test kutusu genisligi
                 return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers=h,body=body)
+            if marka_fixture.sun(route): return
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler);p.goto('https://portal.test'+P+'/admin/ds03-tf');p.wait_for_function('window.ready');p.wait_for_timeout(200)
         css=lambda sel,prop:p.locator(sel).first.evaluate('(e,k)=>getComputedStyle(e)[k]',prop)

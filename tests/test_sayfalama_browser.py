@@ -5,6 +5,8 @@ import json, re, sys
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_training_browser import open_page as training_open_page  # ortak Eğitim sentetik API'si
@@ -50,6 +52,7 @@ def open_screen(b, errors, path):
             return route.fulfill(status=200, content_type='text/css' if name.endswith('.css') else 'text/javascript', body=(static / name).read_text())
         if u.path.startswith(P):
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(api_body(route.request.url)))
+        if marka_fixture.sun(route): return
         route.fulfill(status=404, body='')
     p.route('https://portal.test/**', handler)
     p.goto('https://portal.test' + path)

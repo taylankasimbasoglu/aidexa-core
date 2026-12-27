@@ -6,6 +6,9 @@ ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'
 MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests') if importlib.util.find_spec(m) is None]
 URL = '/idari-isler/isg'
 SHA = 'f8d06ee62f6cce2a2ad8ec1ccea407b90aa192d79dea2e6d6f07b80240c5b15b'  # onayli dosya, ornek veri kapali (kullanici karari 23.12.2026)
+sys.path.insert(0, str(PORTAL))
+import isg_modulu  # noqa: E402
+
 PROBE = r'''
 import sys, tempfile, json, hashlib
 import cachelib.file as cf
@@ -49,14 +52,17 @@ class IsgPageTests(unittest.TestCase):
             self.assertEqual(self.out[who]['code'], 403, who); self.assertNotEqual(self.out[who]['sha'], SHA, who)
         self.assertEqual(self.out['sub']['code'], 404)
 
-    def test_approved_file_is_served_unchanged(self):
-        self.assertEqual((self.out['ok']['code'], self.out['ok']['sha']), (200, SHA))
+    def test_approved_file_is_served_with_only_the_fixed_logo_added(self):
+        # KAR-051: onayli dosya depoda degismez; sunulurken basliga yalniz ortak logo dosyalari eklenir.
+        self.assertEqual(hashlib.sha256(isg_modulu.HTML).hexdigest(), SHA)
+        self.assertEqual(isg_modulu.SAYFA.replace(isg_modulu.MARKA, b''), isg_modulu.HTML)
+        self.assertEqual((self.out['ok']['code'], self.out['ok']['sha']), (200, hashlib.sha256(isg_modulu.SAYFA).hexdigest()))
         self.assertTrue(self.out['ok']['type'].startswith('text/html'))
 
     def test_only_this_page_gets_its_own_policy(self):
         h = self.out['ok']['h']; csp = dict(d.strip().split(' ', 1) for d in h['Content-Security-Policy'].split(';'))
-        self.assertRegex(csp['script-src'], r"^'sha256-[A-Za-z0-9+/]{43}='$")
-        self.assertEqual((csp['style-src'], csp['connect-src'], csp['form-action'], csp['frame-ancestors']), ("'unsafe-inline'", "'none'", "'none'", "'none'"))
+        self.assertRegex(csp['script-src'], r"^'self' 'sha256-[A-Za-z0-9+/]{43}='$")
+        self.assertEqual((csp['style-src'], csp['connect-src'], csp['form-action'], csp['frame-ancestors']), ("'self' 'unsafe-inline'", "'none'", "'none'", "'none'"))
         self.assertIn('no-store', h['Cache-Control']); self.assertEqual((h['X-Frame-Options'], h['X-Content-Type-Options']), ('DENY', 'nosniff'))
         for who in ('panel', 'anon', 'other'):
             self.assertIn("script-src 'self'; style-src 'self'", self.out[who]['h']['Content-Security-Policy'], who)

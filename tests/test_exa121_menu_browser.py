@@ -76,7 +76,7 @@ def main():
         p.click('#navBottom [data-admin-toggle]')  # A-20 ek: YONETIM ilk acilista kapali; ac
         for collapsed in (False, True):  # geniş ve daraltılmış menüde sağa açılır
             if collapsed:
-                p.click('#toggle')
+                p.hover('.mrk'); p.click('#toggle')
             p.click('#navBottom [data-group="personel"]')
             assert p.locator('#moduleFlyout').is_visible()
             box = p.locator('#moduleFlyout').bounding_box()
@@ -89,7 +89,7 @@ def main():
                 assert p.locator('#moduleFlyout').is_visible() and texts(p, '#moduleFlyout .fly-app') == EKRANLAR
                 p.mouse.move(900, 600); p.wait_for_timeout(250)
                 assert p.locator('#moduleFlyout').is_hidden()
-                p.click('#toggle')
+                p.hover('.mrk'); p.click('#toggle')
         p.click('#navBottom [data-group="personel"]')
         with p.expect_request(lambda r: r.is_navigation_request() and r.frame == p.main_frame and r.url == fx.BASE + '/organizasyon-yonetimi'):
             p.locator('#moduleFlyout .fly-app').nth(1).click()

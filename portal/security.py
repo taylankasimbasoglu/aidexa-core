@@ -115,7 +115,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
     if not isinstance(app.session_interface, ServerSideSessionInterface):
         raise RuntimeError('Server-side session interface required')
     identity=Identity(existing.ISSUER,existing.CLIENT,existing.SECRET)
-    app_paths=page_paths.catalog_paths(CATALOG)|{page_paths.NOTICES}
+    app_paths=page_paths.catalog_paths(CATALOG)|{page_paths.NOTICES,page_paths.ANASAYFA,page_paths.ANASAYFA.lower()}
     def verified_with_refresh():
         """A-13: access token suresi dolduysa (introspection active=false) oturumdaki refresh token ile sessizce yenile.
         Yeni token ayni check_claims kontrollerinden (ayni sub dahil) gecmeden oturuma yazilmaz.

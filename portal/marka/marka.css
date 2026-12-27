@@ -1,0 +1,38 @@
+/* KAR-051 (kullanıcı kararı, 27.12.2026): sabit logo, "Anlamı ?" ve "Ana Sayfaya dön". Bütün modüllerin sol menüsünde aynıdır; marka.js ile birlikte yüklenir. */
+html .mrk{display:flex;align-items:center;gap:11px;margin:0;padding:8px 6px 2px;border:0;border-radius:8px;background:none;color:#0b1f3f;white-space:nowrap;cursor:pointer;flex:none}
+html .mrk:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#1d63ed}
+html .mrk:focus-visible,html .mrk-anlam:focus-visible,html .mrk-don:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+html .mrk :is(.sh-mark,.brandmark){display:block;flex:none;width:54px;height:50px;border-radius:0;background:none}
+html .mrk img{display:block;flex:none;width:54px;height:50px;object-fit:contain;border-radius:0}
+html .mrk b{display:block;font-size:18px;line-height:1.35;font-weight:700;letter-spacing:.2px;color:#0b1f3f}
+html .mrk b span{color:#1d63ed}
+html .mrk small{display:block;font-size:11.5px;line-height:1.4;color:#39424e;white-space:normal}
+.mrk-alt{flex:none;padding:0 0 10px}
+.mrk-anlam{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:5px;width:max-content;min-height:26px;margin:4px 0 8px 66px;padding:4px 10px;border-radius:7px;font:600 12.5px/16px 'Segoe UI',Arial,sans-serif;font-family:inherit;color:#1552d0;cursor:pointer;transition:background-color .18s,color .18s,box-shadow .18s,transform .18s}
+.mrk-anlam i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#dbe6fc;color:#1552d0;font-style:normal;font-size:11px;font-weight:700;line-height:16px;transition:transform .35s,background-color .18s,color .18s}
+.mrk-anlam:hover{background:#1d63ed;color:#fff;box-shadow:0 4px 14px #1d63ed55;transform:translateY(-1px)}
+.mrk-anlam:hover i{background:#fff;color:#1d63ed;transform:rotate(360deg)}
+html .mrk-don,html .mrk-don:visited{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:0 10px;border-radius:8px;background:#1d63ed;color:#fff;font-size:14.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+html .mrk-don:hover{background:#1552d0;color:#fff}
+html .mrk-don:active{background:#1147b8}
+.mrk-don svg{width:19px;height:19px;flex:none}
+/* Sol menüsü olmayan ayar ekranlarının üst şeridi. */
+.mrk-ust{display:grid;gap:0;flex:none;margin-right:12px;padding-right:20px;border-right:1px solid #dce2e8}
+.mrk-ust .mrk-alt{display:flex;align-items:center;gap:8px;padding:0}.mrk-ust .mrk-anlam{margin:0 0 0 66px}html .mrk-ust .mrk-don{min-height:32px;font-size:13px}
+body>header:has(>.mrk-ust){justify-content:flex-start;padding-block:10px}body>header>.mrk-ust+*{margin-right:auto}
+@media(max-width:760px){body>header:has(>.mrk-ust){flex-wrap:wrap}.mrk-ust{flex:1 1 100%;margin:0;padding:0 0 8px;border:0;border-bottom:1px solid #dce2e8}}
+/* Daraltılmış menü: yalnız simgeler. */
+:is(.menu-dar .sh-side,.shell.collapsed:not(.mobileExpanded) .sidebar) .mrk{justify-content:center;padding:8px 0 2px}
+:is(.menu-dar .sh-side,.shell.collapsed:not(.mobileExpanded) .sidebar) .mrk>:not(.sh-mark,.brandmark){display:none}
+:is(.menu-dar .sh-side,.shell.collapsed:not(.mobileExpanded) .sidebar) .mrk :is(.sh-mark,.brandmark,img){width:44px;height:40px}
+:is(.menu-dar .sh-side,.shell.collapsed:not(.mobileExpanded) .sidebar) .mrk-anlam{margin:4px auto 8px;padding:5px}
+:is(.menu-dar .sh-side,.shell.collapsed:not(.mobileExpanded) .sidebar) :is(.mrk-anlam,.mrk-don) span{display:none}
+@media(max-width:760px){
+.shell:not(.mobileExpanded) .sidebar .mrk{justify-content:center;padding:8px 0 2px}
+.shell:not(.mobileExpanded) .sidebar .mrk>:not(.brandmark){display:none}
+.shell:not(.mobileExpanded) .sidebar .mrk :is(.brandmark,img){width:42px;height:38px}
+.shell:not(.mobileExpanded) .sidebar .mrk-anlam{margin:4px auto 8px;padding:5px}
+.shell:not(.mobileExpanded) .sidebar :is(.mrk-anlam,.mrk-don) span{display:none}
+}
+@media(prefers-reduced-motion:reduce){.mrk-anlam,.mrk-anlam i{transition:none}.mrk-anlam:hover{transform:none}.mrk-anlam:hover i{transform:none}}
+@media print{.mrk-alt{display:none}}

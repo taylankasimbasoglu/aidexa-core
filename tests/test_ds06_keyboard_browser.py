@@ -79,7 +79,7 @@ def run():
             record('sol-ok-flyout-kapatir', 'PASS' if left_closed != 'true' else 'FAIL', f'aria-expanded={left_closed}')
 
             # 5) Daraltılmış menüde A-16 flyout: sağ ok açar, ok aşağı flyout içinde gezer, Escape kapatır ve odağı geri verir.
-            page.click('#toggle')
+            page.hover('.mrk'); page.click('#toggle')
             page.focus(gb)
             page.keyboard.press('ArrowRight')
             page.wait_for_timeout(150)

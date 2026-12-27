@@ -27,7 +27,7 @@ def run():
                     if collapsed:  # masaüstünden kalan daraltma tercihi
                         page.evaluate("()=>document.getElementById('shell').classList.add('collapsed')")
                     closed = page.evaluate(MEASURE)
-                    page.click('#toggle')
+                    page.hover('.mrk'); page.click('#toggle')
                     opened = page.evaluate(MEASURE)
                     assert opened['side'] == 218, opened
                     assert (opened['mainX'], opened['mainW']) == (closed['mainX'], closed['mainW']) == (64, width - 64), (closed, opened)
@@ -35,7 +35,7 @@ def run():
                     assert opened['barBottom'] <= opened['head'] and opened['inner'] <= opened['head'], opened
                     assert opened['inner'] == closed['inner'], (closed, opened)
                     assert opened['scroll'] <= width, opened
-                    page.click('#toggle')
+                    page.hover('.mrk'); page.click('#toggle')
                     assert page.evaluate(MEASURE)['side'] == 64
                     page.close()
                     print(f'PASS mobil-cekmece {width} collapsed={collapsed}')

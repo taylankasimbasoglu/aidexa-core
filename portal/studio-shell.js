@@ -64,6 +64,14 @@
     .then(function (ctx) {
       if (!allowed(ctx)) { hide(); return; }
       render(mount);
+      // KAR-051: sabit logo; stil yüklenemezse (stüdyonun güvenlik kuralı izin vermezse) menü eskisi gibi kalır.
+      var c = document.createElement('link');
+      c.rel = 'stylesheet'; c.href = '/portal-v127/marka/marka.css';
+      c.onload = function () {
+        mount.insertAdjacentHTML('afterbegin', '<div class="brand"><span class="brandmark"><img src="/portal-v127/marka/logo.png" alt=""></span><div><b>AIDEXA <span>CORE</span></b><small>DF Project Studio</small></div></div>');
+        var j = document.createElement('script'); j.src = '/portal-v127/marka/marka.js'; document.head.appendChild(j);
+      };
+      document.head.appendChild(c);
     })
     .catch(function () { hide(); });
 })();

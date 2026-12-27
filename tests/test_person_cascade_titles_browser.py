@@ -3,8 +3,10 @@ Gercek HTML/JS/CSS ve yonetim CSP'si; API sentetik fetch ile taklit edilir (HTTP
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
+import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
-CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
+CSP="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 P='/panel/people-v1'
 MOCK='''()=>{window.writes=[];window.nextAdd=null;if(!crypto.randomUUID)crypto.randomUUID=()=>'00000000-0000-4000-8000-000000000001';
 const T=(id,code,name)=>({id,code,name,default_manager_title:'X',sort_order:10,active:true,version:1,unit_count:1});
@@ -34,6 +36,7 @@ def open_page(b,errors):
         if u=='/organizasyon-yonetimi':return route.fulfill(status=200,content_type='text/html; charset=utf-8',headers={'Content-Security-Policy':CSP},body=(s/'management.html').read_text())
         name=u.rsplit('/',1)[-1]
         if u.startswith(P+'/ui/') and (s/name).is_file():return route.fulfill(status=200,content_type='text/css' if name.endswith('.css') else 'text/javascript',headers={'Content-Security-Policy':CSP},body=(s/name).read_text())
+        if marka_fixture.sun(route): return
         route.fulfill(status=404,body='')
     p.route('https://portal.test/**',handler);p.add_init_script('('+MOCK+')()');p.goto('https://portal.test/organizasyon-yonetimi');return p
 def main():

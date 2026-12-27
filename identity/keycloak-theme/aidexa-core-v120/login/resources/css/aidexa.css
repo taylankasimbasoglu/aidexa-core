@@ -1,0 +1,190 @@
+/* AIDEXA CORE giriş ekranı v120 — KAR-048 (marka rengi #1d63ed) ve KAR-049 (köşeli kalp, devre çizgileri, deniz feneri).
+   Ölçüler 1440×900 tasarımından gelir; --u ekrana göre küçülüp büyür. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/inter-latin-400-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url('../fonts/inter-latin-ext-400-normal.woff2') format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/inter-latin-500-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url('../fonts/inter-latin-ext-500-normal.woff2') format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/inter-latin-600-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url('../fonts/inter-latin-ext-600-normal.woff2') format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/inter-latin-700-normal.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:700;font-display:swap;src:url('../fonts/inter-latin-ext-700-normal.woff2') format('woff2');unicode-range:U+0100-0130,U+0132-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+/* Gizli karakter işareti köşeli kalp olur. Yazı tipi yüklenmezse tarayıcının kendi noktası görünür. */
+@font-face{font-family:AidexaKalp;src:url('../fonts/aidexa-kalp.woff2') format('woff2');font-display:block;unicode-range:U+2022,U+25CF}
+:root{--marka:#1d63ed;--murekkep:#0b1f3a;--soluk:#4a5672;--zemin:#f5f8ff;--hata:#b42318;--u:clamp(.72px,min(100vw / 1440,100vh / 900),1.35px)}
+*{box-sizing:border-box}
+html.login-pf{overflow-x:clip;height:auto;min-height:100%;margin:0;background:var(--zemin)!important;font-size:16px}
+html.login-pf body{margin:0;padding:0;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow-x:clip;background:var(--zemin)!important;color:var(--murekkep);font:400 15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.aidexa-sahne{position:relative;isolation:isolate;flex:none;width:calc(1440 * var(--u));min-height:calc(900 * var(--u));display:grid;grid-template-columns:calc(820 * var(--u)) calc(620 * var(--u));align-items:center}
+.aidexa-ark{position:absolute;z-index:-1;left:0;top:0;width:calc(1440 * var(--u));height:calc(900 * var(--u));pointer-events:none;overflow:visible}
+.aidexa-ark .ax-parlak{stroke:var(--marka);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.aidexa-ark .ax-parlak .ax-uc{fill:var(--marka);stroke:none}
+.aidexa-isik{position:absolute;z-index:-2;width:calc(640 * var(--u));height:calc(140 * var(--u));pointer-events:none;overflow:visible;visibility:hidden}
+.aidexa-isik.yerinde{visibility:visible}
+svg.aidexa-isik.aidexa-isik,svg.aidexa-ark.aidexa-ark,svg.aidexa-fener.aidexa-fener,svg.aidexa-hat.aidexa-hat,.ax-hane.ax-hane svg{overflow:visible}
+.aidexa-isik .ax-huzme{filter:blur(3px)}
+
+/* Sol bölüm */
+.aidexa-hero{min-width:0;padding:0 calc(40 * var(--u)) 0 calc(76 * var(--u))}
+.aidexa-brand{display:flex;align-items:center;gap:calc(20 * var(--u))}
+.aidexa-brand img{width:calc(128 * var(--u));height:auto;flex:none}
+.aidexa-brand strong{display:block;font-size:calc(36 * var(--u));font-weight:700;letter-spacing:.03em;line-height:1.2;white-space:nowrap}
+.aidexa-brand small{display:block;font-size:calc(14 * var(--u));font-weight:600;letter-spacing:.2em;line-height:1.5;color:var(--murekkep);white-space:nowrap}
+.aidexa-hero em{font-style:normal;color:var(--marka)}
+.aidexa-hero h1{margin:calc(36 * var(--u)) 0 calc(26 * var(--u));font:700 calc(54 * var(--u))/1.1 Inter,system-ui,sans-serif;letter-spacing:-.035em;color:var(--murekkep);text-align:left}
+.aidexa-trust{display:grid;grid-template-columns:1fr 1fr;gap:calc(16 * var(--u));max-width:calc(640 * var(--u))}
+.aidexa-trust>div{display:flex;align-items:center;gap:calc(14 * var(--u));min-height:calc(74 * var(--u));padding:calc(4 * var(--u)) calc(8 * var(--u));border:calc(12 * var(--u)) solid transparent;border-image:url('../img/kutu-acik.svg') 21 fill / calc(12 * var(--u));border-width:calc(8 * var(--u)) calc(12 * var(--u))}
+.aidexa-trust svg{width:calc(30 * var(--u));height:calc(30 * var(--u));flex:none}
+.aidexa-trust svg,.aidexa-support svg{fill:none;stroke:var(--marka);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.aidexa-trust b,.aidexa-trust small{display:block;line-height:1.45}
+.aidexa-trust b{font-size:max(12.5px,calc(15.5 * var(--u)));font-weight:600}
+.aidexa-trust small{font-size:max(12px,calc(13.5 * var(--u)));color:var(--soluk);white-space:nowrap}
+.aidexa-motto{margin-top:calc(20 * var(--u))}
+.aidexa-motto p{margin:0;font-size:max(14px,calc(17 * var(--u)));font-weight:700;line-height:1.5;color:var(--marka)}
+
+/* Deniz feneri: --s ışığın değme oranı (0 soluk, 1 aydınlık). Betik çalışmazsa son hâli görünür. */
+.aidexa-fener{display:block;width:calc(640 * var(--u));height:calc(140 * var(--u));margin-top:calc(12 * var(--u));overflow:visible}
+.aidexa-fener .ax-ak{fill:#fff}
+.aidexa-fener .ax-koyu{fill:var(--marka);transition:fill .25s}
+.aidexa-fener .ax-kutu{--s:1}
+.aidexa-fener .ax-cerceve{fill:#fff;stroke:#a9c3f7;stroke-width:1.5;opacity:var(--s)}
+.aidexa-fener .ax-simge{fill:none;stroke:#1d63ed;stroke:color-mix(in srgb,#1d63ed calc(var(--s) * 100%),#8fabdf);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.aidexa-fener text{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.09em;text-anchor:middle;fill:#1d63ed;fill:color-mix(in srgb,#1d63ed calc(var(--s) * 100%),#7690c0)}
+.aidexa-fener.sonuk .ax-koyu{fill:#9db8ee}
+.aidexa-fener.sonuk .ax-hale{opacity:0}
+.aidexa-fener .ax-bagli .ax-cerceve{stroke:#1d63ed;stroke-width:2.4}
+.aidexa-fener .ax-bagli .ax-dol{fill:#1d63ed}
+.aidexa-fener .ax-bagli .ax-tik{stroke:#fff}
+.aidexa-fener .ax-bagli .ax-simge{filter:drop-shadow(0 2px 6px #1d63ed66)}
+
+/* Giriş kutusu */
+.login-pf-page{align-self:center;justify-self:start;--en:max(384px,calc(428 * var(--u)));width:var(--en);max-width:none;margin:calc(24 * var(--u)) 0 calc(110 * var(--u)) calc(242 * var(--u) - var(--en) / 2);padding:0;border:0;filter:drop-shadow(0 16px 26px #15285a2b) drop-shadow(0 1px 1px #15285a22)}
+.login-pf-page #kc-header{display:none}
+.login-pf-page .card-pf{--k:calc(30 * var(--u));width:100%;max-width:none;min-width:0;margin:0;padding:calc(32 * var(--u)) calc(30 * var(--u)) calc(30 * var(--u));border:0;border-radius:0;box-shadow:none;background:#fff;color:var(--murekkep);clip-path:polygon(var(--k) 0,calc(100% - var(--k)) 0,100% var(--k),100% calc(100% - var(--k)),calc(100% - var(--k)) 100%,var(--k) 100%,0 calc(100% - var(--k)),0 var(--k))}
+.login-pf-page .login-pf-header{margin:0;text-align:left}
+.login-pf-page #kc-page-title{margin:0;font:700 max(17px,calc(20.5 * var(--u)))/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--murekkep);text-align:left;text-wrap:balance}
+.login-pf-page #kc-page-title:before{content:"GÜVENLİ GİRİŞ";display:block;margin:0 0 calc(7 * var(--u));font-size:max(12px,calc(11.5 * var(--u)));font-weight:700;line-height:1.5;letter-spacing:.1em;color:var(--marka)}
+body[data-page-id="login-login-otp"] #kc-page-title:before{content:"GÜVENLİ GİRİŞ · 2. ADIM"}
+.login-pf-page #kc-content,.login-pf-page #kc-content-wrapper,.login-pf-page #kc-form,.login-pf-page #kc-form-wrapper{width:100%;max-width:none;margin:0;padding:0;font-size:max(13px,calc(13.5 * var(--u)))}
+.login-pf-page p.aidexa-subtitle.aidexa-subtitle{margin:calc(5 * var(--u)) 0 calc(18 * var(--u));font-size:max(12px,calc(12.9 * var(--u)));line-height:1.5;letter-spacing:-.008em;color:var(--soluk)}
+.login-pf-page .form-group{margin:0 0 calc(14 * var(--u));padding:0}
+.login-pf-page .form-horizontal .form-group{margin-left:0;margin-right:0}
+.login-pf-page .form-group:before,.login-pf-page .form-group:after{content:none}
+.login-pf-page .form-group>[class*="col-"],.login-pf-page [class*="col-xs-12"]{width:100%;float:none;padding-left:0;padding-right:0}
+.login-pf-page label,.login-pf-page .pf-c-form__label-text{margin:0 0 calc(6 * var(--u));font-size:max(12.5px,calc(13 * var(--u)));font-weight:600;line-height:1.5;color:var(--murekkep)}
+.login-pf-page input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=submit]):not([type=button]),.login-pf-page select{--q:9px;width:100%;max-width:none;height:max(38px,calc(44 * var(--u)))!important;margin:0;padding:0 8px;border:var(--q) solid transparent!important;border-width:4px var(--q)!important;border-image:url('../img/kutu.svg') 21 fill / var(--q)!important;border-radius:0!important;box-shadow:none!important;background-color:transparent;background-clip:content-box;font:400 max(14px,calc(14 * var(--u))) Inter,system-ui,sans-serif;color:var(--murekkep)}
+.login-pf-page input:not([type=checkbox]):not([type=radio]):focus{outline:0!important}
+.login-pf-page input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):focus,.login-pf-page select:focus{border-image-source:url('../img/kutu-odak.svg')!important}
+.login-pf-page input[aria-invalid=true]:not([type=checkbox]):not(:focus){border-image-source:url('../img/kutu-hata.svg')!important}
+.login-pf-page input::placeholder{color:#5b6780;opacity:1}
+.login-pf-page input:-webkit-autofill{-webkit-text-fill-color:var(--murekkep);transition:background-color 99999s}
+.login-pf-page #username,.login-pf-page #password{padding-left:34px}
+/* border-image zemini örttüğü için simge ayrı katmanda durur. */
+.aidexa-simgeli{position:relative;display:block;width:100%}
+.aidexa-simgeli:before{content:"";position:absolute;z-index:1;left:14px;top:0;bottom:0;width:20px;pointer-events:none;background:url('../img/user.svg') center/20px no-repeat}
+.aidexa-simgeli.kilit:before{background-image:url('../img/lock.svg')}
+.login-pf-page .pf-c-input-group{position:relative;display:block;width:100%;border:0;background:none;box-shadow:none}
+.login-pf-page .pf-c-input-group>input{padding-right:42px!important}
+.login-pf-page #password[type=password],.login-pf-page input[name^=password][type=password]{font-family:AidexaKalp,Inter,system-ui,sans-serif}
+.login-pf-page #password[type=password]:not(:placeholder-shown){letter-spacing:.06em;font-size:max(17px,calc(17 * var(--u)));color:var(--marka);-webkit-text-fill-color:var(--marka);caret-color:var(--marka)}
+.login-pf-page button[data-password-toggle]{position:absolute;z-index:2;right:4px;top:50%;transform:translateY(-50%);width:40px;height:32px;padding:0;margin:0;border:0;background:url('../img/eye-outline.svg') center/21px auto no-repeat;cursor:pointer}
+.login-pf-page button[data-password-toggle]:before,.login-pf-page button[data-password-toggle]:after,.login-pf-page button[data-password-toggle]>*{display:none}
+.login-pf-page .pf-c-input-group:has(input[type=text]) button[data-password-toggle]{background-image:url('../img/eye-off-outline.svg')}
+.login-pf-page .aidexa-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 calc(6 * var(--u))}
+.login-pf-page .aidexa-label-row label{margin:0}
+.login-pf-page a{color:var(--marka)}
+.login-pf-page .aidexa-reset-link{font-size:max(12.5px,calc(13 * var(--u)));font-weight:600;text-decoration:none;white-space:nowrap}
+.login-pf-page a:hover{color:#1550cf;text-decoration:underline}
+.login-pf-page a:focus-visible,.login-pf-page button:focus-visible,.login-pf-page [type=checkbox]:focus-visible,.login-pf-page [type=radio]:focus-visible{outline:2px solid var(--marka)!important;outline-offset:2px;border-radius:2px}
+.login-pf-page .checkbox{margin:0}.login-pf-page .checkbox label{display:flex;align-items:center;gap:8px;min-height:24px;padding:0;font-weight:500}
+.login-pf-page .checkbox input[type=checkbox]{position:static;width:17px;height:17px;margin:0;accent-color:var(--marka)}
+.login-pf-page .login-pf-settings{display:block}
+.login-pf-page .aidexa-empty-options{display:none}
+.login-pf-page .kc-feedback-text,.login-pf-page .pf-m-error{display:block;margin:calc(5 * var(--u)) 0 0;font-size:max(12.5px,calc(12.5 * var(--u)));font-weight:600;line-height:1.45;color:var(--hata)}
+.login-pf-page .pf-c-alert{display:flex;gap:10px;align-items:flex-start;margin:calc(12 * var(--u)) 0;padding:10px 12px;border:0;border-left:3px solid var(--marka);background:#eef3fe;box-shadow:none}
+.login-pf-page .pf-c-alert.pf-m-danger{border-color:var(--hata);background:#fdf0ee}
+.login-pf-page .pf-c-alert.pf-m-warning{border-color:#a15c00;background:#fff6e5}
+.login-pf-page .pf-c-alert.pf-m-success{border-color:#1b7a43;background:#edf8f1}
+.login-pf-page .pf-c-alert .kc-feedback-text{margin:0;color:var(--murekkep);font-weight:500}
+.login-pf-page .pf-c-alert__icon{margin:2px 0 0;padding:0;font-size:15px}
+
+/* Kutudan düğmeye inen çizgiler */
+.aidexa-hat{display:block;width:100%;height:calc(40 * var(--u));margin:-1px 0;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;pointer-events:none}
+#kc-otp-login-form .form-group:has(#input-error-otp-code)+.form-group .aidexa-hat{margin-top:calc(8 * var(--u))}
+.aidexa-hat .ax-iz{stroke:#dbe3f3}.aidexa-hat .ax-cizgi{stroke:var(--marka);visibility:hidden}
+#kc-form-login .form-group:has(#password),#kc-otp-login-form .form-group:has(#otp){margin-bottom:0}
+#kc-form-login .form-group:has(#rememberMe){margin:calc(12 * var(--u)) 0 0}
+.login-pf-page #kc-form-buttons{margin:0}
+.login-pf-page input[type=submit],.login-pf-page input[type=button],.login-pf-page .pf-c-button.pf-m-primary,.login-pf-page .pf-c-button.btn-default,.login-pf-page .btn-default{--q:9px;width:100%;min-height:max(40px,calc(46 * var(--u)));padding:0 16px;border:0;border-radius:0;box-shadow:none;background:var(--marka);color:#fff;font:600 max(15px,calc(16 * var(--u)))/1.3 Inter,system-ui,sans-serif;cursor:pointer;clip-path:polygon(var(--q) 0,calc(100% - var(--q)) 0,100% var(--q),100% calc(100% - var(--q)),calc(100% - var(--q)) 100%,var(--q) 100%,0 calc(100% - var(--q)),0 var(--q));transition:background-color .15s}
+.login-pf-page input[type=submit]:before,.login-pf-page .pf-c-button:after{border:0}
+.login-pf-page input[type=submit]:hover,.login-pf-page .pf-c-button.pf-m-primary:hover{background:#1550cf}
+.login-pf-page input[type=submit]:active{background:#1147b8}
+.login-pf-page input[type=submit]:focus-visible,.login-pf-page .pf-c-button.pf-m-primary:focus-visible{outline:2px solid #fff!important;outline-offset:-6px}
+.login-pf-page .btn-default,.login-pf-page .pf-c-button.btn-default{background:#e6eefe;color:#1550cf}
+.login-pf-page input[type=submit]:disabled{opacity:.7;cursor:progress}
+.aidexa-support{display:flex;align-items:center;gap:calc(12 * var(--u));margin-top:calc(20 * var(--u));padding-top:calc(18 * var(--u));border-top:1px solid #e3e9f6;color:var(--soluk)}
+.aidexa-support svg{width:max(22px,calc(24 * var(--u)));height:max(22px,calc(24 * var(--u)));flex:none}
+.aidexa-support strong{display:block;font-size:max(12.5px,calc(13 * var(--u)));font-weight:700;line-height:1.45;color:var(--murekkep)}
+.login-pf-page .aidexa-support p{margin:0;font-size:max(12px,calc(12.5 * var(--u)));line-height:1.45;color:var(--soluk)}
+.aidexa-support:target{outline:2px solid var(--marka);outline-offset:4px}
+
+/* Tek kullanımlık şifre: tek kutu (yapıştırma, geri silme, otomatik doldurma aynen çalışır), üstünde altı kalp. */
+.aidexa-haneler{display:none}
+.aidexa-kod.kalpli{position:relative}
+.aidexa-kod.kalpli .aidexa-haneler{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(5 * var(--u));pointer-events:none}
+.login-pf-page .aidexa-kod.kalpli #otp#otp{position:absolute;inset:0;z-index:1;height:100%!important;padding:0;border-image:none!important;clip-path:none;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;cursor:text}
+.aidexa-kod.kalpli #otp::selection{background:transparent}
+.ax-hane{position:relative;display:block}
+.ax-hane svg{display:block;width:100%;height:auto;overflow:visible}
+.ax-hane path{fill:#fff;stroke:#8191b4;stroke-width:1.5;transition:fill .18s,stroke .18s}
+.ax-hane em{position:absolute;left:0;right:0;top:43%;transform:translateY(-50%);text-align:center;font:700 max(19px,calc(22 * var(--u)))/1 Inter,system-ui,sans-serif;color:#fff}
+.ax-hane.dolu path{fill:var(--marka);stroke:var(--marka)}
+.ax-hane.sira path{fill:#eef3fe;stroke:var(--marka);stroke-width:2.5}
+.ax-hane.sira em{width:26%;height:2.5px;top:58%;margin:auto;background:var(--marka)}
+.ax-hane.odak svg{filter:drop-shadow(0 0 calc(4 * var(--u)) rgba(29,99,237,.6))}
+.login-pf-page #kc-otp-login-form label[for=otp]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body[data-page-id="login-login-otp"] #kc-form-options{display:none}
+.aidexa-geri{display:block;margin:calc(14 * var(--u)) 0 0;text-align:center;font-size:max(13px,calc(13 * var(--u)));font-weight:600;text-decoration:none}
+.login-pf-page .pf-c-tile{display:block;margin:0 0 8px;padding:10px 12px;border:1px solid #8191b4;border-radius:0;box-shadow:none;color:var(--murekkep)}
+.login-pf-page .pf-c-tile:before{border-radius:0}.login-pf-page .pf-c-tile__header{display:flex;gap:10px;align-items:center}
+.login-pf-page .pf-c-tile__input:checked+.pf-c-tile{border-color:var(--marka);box-shadow:0 0 0 1px var(--marka)}
+
+/* Aynı çerçeveyi kullanan öteki giriş sayfaları */
+.login-pf-page #kc-username{display:flex;align-items:center;gap:8px;text-align:left}
+.login-pf-page #kc-attempted-username{margin:0;font-size:15px}
+.login-pf-page .instruction,.login-pf-page #kc-info-message{margin:12px 0;font-size:14px;color:var(--soluk)}
+.login-pf-page #kc-totp-secret-qr-code{display:block;max-width:200px;margin:8px auto}
+.login-pf-page #kc-totp-settings{margin:12px 0;padding-left:18px;font-size:13px;color:var(--soluk)}
+.login-pf-page #kc-totp-settings li,.login-pf-page #kc-totp-settings p{color:var(--soluk)}
+.login-pf-page #kc-totp-settings li{margin-bottom:8px}
+.login-pf-page #kc-totp-secret-key{overflow-wrap:anywhere;font-weight:600}
+.login-pf-page #kc-info,.login-pf-page #kc-info-wrapper{margin:12px 0 0;padding:0;background:none;font-size:13px;text-align:left}
+.login-pf-page #kc-select-try-another-way-form .form-group{margin:12px 0 0;text-align:center}
+.login-pf-page .select-auth-container{margin-top:12px}
+.login-pf-page .select-auth-box-parent{border-color:#dbe3f3}
+
+/* Tablet ve telefon: önce giriş kutusu, altında slogan ve fener. Arka plan kalbi ve uzun çizgiler yoktur. */
+@media(max-width:1036px){
+ :root{--u:1px}
+ html.login-pf body{align-items:flex-start}
+ .aidexa-sahne{overflow:clip;display:flex;flex-direction:column;align-items:center;gap:22px;width:100%;min-height:100vh;padding:28px 20px 36px}
+ .aidexa-ark,.aidexa-hero h1,.aidexa-trust{display:none}
+ .aidexa-hero{display:contents}
+ .aidexa-brand{order:1;gap:14px}.aidexa-brand img{width:76px}.aidexa-brand strong{font-size:25px}.aidexa-brand small{font-size:12px;letter-spacing:.1em}
+ .login-pf-page{order:2;align-self:center;width:100%;max-width:428px;margin:0}
+ .login-pf-page #kc-page-title{font-size:20px}
+ .login-pf-page .card-pf{--k:22px;padding:26px 22px 24px}
+ .login-pf-page input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]){font-size:16px}
+ .login-pf-page #password[type=password]:not(:placeholder-shown){font-size:18px}
+ .aidexa-motto{order:3;width:100%;max-width:480px;margin:6px 0 0;text-align:center}
+ .aidexa-motto p{font-size:15px}
+ .aidexa-fener text{font-size:19px;letter-spacing:.04em}
+ .aidexa-fener,.aidexa-isik{width:100%;max-width:480px;height:auto;aspect-ratio:560/140}
+}
+@media(max-width:360px){.aidexa-brand img{width:60px}.aidexa-brand strong{font-size:22px}.aidexa-brand small{font-size:11px;letter-spacing:.02em}.login-pf-page .card-pf{padding:24px 16px 22px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(forced-colors:active){
+ .aidexa-ark,.aidexa-isik{display:none}
+ .login-pf-page .card-pf,.login-pf-page input,.login-pf-page select{clip-path:none!important}
+ .login-pf-page input:not([type=checkbox]):not([type=radio]),.login-pf-page select{border:1px solid!important;border-image:none!important}
+ .ax-hane path{fill:Canvas;stroke:CanvasText}.ax-hane.dolu path,.ax-hane.sira path{fill:Canvas;stroke:Highlight}.ax-hane em{color:CanvasText}
+}

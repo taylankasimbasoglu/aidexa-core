@@ -6,10 +6,10 @@ html .sh-mi:hover{background:#e9ebee}
 html .sh-mi.sel{background:#dbe6fc;color:#0b0f14;font-weight:500}
 html .sh-mi.sel svg{color:#1d63ed}
 /* EXA-121 (27.12.2026): "CORE" yazısı logodaki CORE mavisidir; logoya basınca anlamı açılır. */
-html .sh-brand b span{color:#0481be}
+html .sh-brand b span{color:#1d63ed}
 html .sh-side .sh-brand{cursor:pointer;border-radius:8px 8px 0 0}
 html .sh-side .sh-brand:hover{background:#e9ebee}
-html .sh-side .sh-brand:focus-visible{outline:3px solid #0481be;outline-offset:-1px}
+html .sh-side .sh-brand:focus-visible{outline:3px solid #1d63ed;outline-offset:-1px}
 #menu-dar{all:unset;box-sizing:border-box;position:fixed;z-index:6;top:73px;left:227px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer;color:#1d63ed;opacity:0;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(11,15,20,.35));transition:left .18s ease,opacity .12s,transform .12s}
 #menu-dar .dis{fill:currentColor;stroke:#fff}
 #menu-dar .ok{fill:none;stroke:#fff}

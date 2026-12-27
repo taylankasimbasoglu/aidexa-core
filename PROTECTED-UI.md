@@ -44,7 +44,9 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **KAR-043 (kullanıcı kararı, 27.12.2026; Linear EXA-123):** Ayar, izin ve yetki açıp kapatan düğme tek biçimdir (`AidexaUI.switchToggle`, `AidexaUI.switchRow`, `ui-kit.css` `.ui-switch`): açıkken yuvarlak sağda ve mavi #1d63ed, kapalıyken solda ve kırmızı #dc2626. Kaydet düğmesi olan ekranda değişen satırda "Değişti" ve "Geri al" çıkar. İnsan Kaynakları Yönetimi ve Benim Sayfam ekranlarındaki bütün aç/kapat düğmeleri aynı görünümü `menu.css` içindeki aynı bloktan alır. Belge Koçan ekranları kendi prototipindeki gibi kalır.
 
-**Logo penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** İnsan Kaynakları Yönetimi ve Benim Sayfam ekranlarında sol menünün en üstündeki logoya basınca iki bölümlü pencere açılır: "Logomuzun anlamı" ve "Tasarımın açılımı" (`portal/insan_kaynaklari/logo-penceresi.js`, `logo-penceresi.css`). "Marka Kataloğu" yazısı bulunmaz. Penceredeki maviler ve menüdeki "CORE" yazısı logodaki CORE yazısının rengidir: #0481be. Diğer düğme ve bağlantılar KAR-036 canlı mavisinde kalır.
+**Logo penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** İnsan Kaynakları Yönetimi ve Benim Sayfam ekranlarında sol menünün en üstündeki logoya basınca iki bölümlü pencere açılır: "Logomuzun anlamı" ve "Tasarımın açılımı" (`portal/insan_kaynaklari/logo-penceresi.js`, `logo-penceresi.css`). "Marka Kataloğu" yazısı bulunmaz. Penceredeki maviler ve menüdeki "CORE" yazısı marka rengidir: #1d63ed (KAR-048).
+
+**KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.
 

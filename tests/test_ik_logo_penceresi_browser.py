@@ -8,7 +8,7 @@ import insan_kaynaklari_fixture as fx  # noqa: E402
 import insan_kaynaklari as ik  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-CORE = 'rgb(4, 129, 190)'
+CORE = 'rgb(29, 99, 237)'
 
 
 def main():

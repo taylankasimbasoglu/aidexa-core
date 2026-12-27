@@ -1,6 +1,6 @@
-/* EXA-121 (kullanıcı kararı, 27.12.2026): sol menüdeki logoya basınca açılan "Logomuzun anlamı" penceresi. Mavi, logodaki CORE yazısının rengidir (#0481be). */
+/* EXA-121 (kullanıcı kararı, 27.12.2026): sol menüdeki logoya basınca açılan "Logomuzun anlamı" penceresi. Mavi, logodaki CORE yazısının rengidir (#1d63ed). */
 @font-face{font-family:"Logo Anlam";src:url(gorsel/logo-anlam-yazi.woff2) format("woff2");font-weight:700;font-display:swap}
-#logo-pencere{--core:#0481be;box-sizing:border-box;width:min(1060px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:#0b0f14;box-shadow:0 24px 70px #0b0f1473;overflow:auto;font-family:inherit}
+#logo-pencere{--core:#1d63ed;box-sizing:border-box;width:min(1060px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:0;border:0;border-radius:16px;background:#fff;color:#0b0f14;box-shadow:0 24px 70px #0b0f1473;overflow:auto;font-family:inherit}
 #logo-pencere::backdrop{background:#0b0f1480}
 #logo-pencere *{box-sizing:border-box}
 #logo-pencere h2,#logo-pencere h3,#logo-pencere p,#logo-pencere ol,#logo-pencere ul,#logo-pencere figure{margin:0;padding:0;list-style:none}

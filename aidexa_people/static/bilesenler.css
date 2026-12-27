@@ -1,0 +1,86 @@
+/* AIDEXA İnsan Kaynakları bileşenleri (KAR-050). Ölçü ve renk Personel Listesi, Bordro ve Raporlar ekranlarıyla aynıdır. */
+/* düğme baş */
+.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #cbd4de;border-radius:8px;background:#fff;color:#14181d;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.ax-dugme svg{width:16px;height:16px;flex:none;color:#1d63ed}
+.ax-dugme:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-dugme:active{background:#dbe6fc;transform:translateY(1px)}
+.ax-dugme.ana{background:#1d63ed;border-color:#1d63ed;color:#fff}
+.ax-dugme.ana:hover{background:#1552d0;border-color:#1552d0}
+.ax-dugme.ana:active{background:#1147b8;border-color:#1147b8}
+.ax-dugme.sil{border-color:#d13438;color:#b10e1c}
+.ax-dugme.sil:hover{background:#fde0e1;border-color:#b10e1c}
+.ax-dugme.sil:active{background:#f1a0a4}
+.ax-dugme.ana svg,.ax-dugme.sil svg{color:inherit}
+.ax-dugme.kucuk{min-height:34px;padding:0 10px;gap:6px;font-size:13px}
+.ax-dugme:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-dugme:disabled{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ax-dugme{transition:none}}
+/* düğme son */
+/* sekme baş */
+.ax-sekmeler{display:flex;gap:6px;overflow-x:auto;padding:5px 5px 0;margin:-5px -5px 0;border-bottom:1px solid #dfe5ec}
+.ax-sekme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;flex:none;padding:9px 12px;border-bottom:3px solid transparent;color:#39424e;font:13.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.ax-sekme svg{width:15px;height:15px;flex:none}
+.ax-sekme:hover{background:#edf3ff;color:#1147b8}
+.ax-sekme:active{background:#dbe6fc}
+.ax-sekme[aria-selected=true]{border-bottom-color:#1d63ed;color:#1147b8;font-weight:600}
+.ax-sekme:focus-visible{outline:3px solid #1d63ed;outline-offset:-1px}
+/* sekme son */
+/* rozet baş */
+.ax-rozet{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #cbd4de;border-radius:999px;background:#eceff3;color:#14181d;font:500 12.5px/1.2 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+.ax-rozet::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.ax-rozet.tamam{background:#dcf5e3;border-color:#6fcf8b;color:#0e6b2f}
+.ax-rozet.bekleyen{background:#ffedcc;border-color:#f7b955;color:#8a4500}
+.ax-rozet.ret{background:#fde0e1;border-color:#f1a0a4;color:#b10e1c}
+.ax-rozet.yeni{background:#dbe6fc;border-color:#8fb3f8;color:#1147b8}
+/* rozet son */
+/* süzme baş */
+.ax-suzme{display:flex;flex-wrap:wrap;gap:6px}
+.ax-suz{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid #b8c4d2;border-radius:999px;background:#fff;color:#0b0f14;font:13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.ax-suz svg{width:13px;height:13px;flex:none}
+.ax-suz small{color:#39424e;font-size:11.5px;font-weight:500}
+.ax-suz:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-suz:active{background:#dbe6fc}
+.ax-suz[aria-pressed=true]{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.ax-suz:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+/* süzme son */
+/* form baş */
+.ax-alan{display:block;min-width:0;color:#0b0f14;font:14px 'Segoe UI',Arial,sans-serif}
+.ax-etiket{display:block;margin-bottom:4px;color:#39424e;font-size:12px}
+.ax-kutu{box-sizing:border-box;width:100%;min-height:40px;padding:0 12px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#0b0f14;font:14px 'Segoe UI',Arial,sans-serif}
+textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
+.ax-kutu:hover{border-color:#1d63ed}
+.ax-kutu:focus{border-color:#1d63ed;outline:3px solid #1d63ed;outline-offset:1px}
+.ax-kutu[aria-invalid=true]{border-color:#b10e1c}
+.ax-kutu:disabled{border-color:#cbd4de;background:#eef1f5;color:#4b5563;cursor:not-allowed}
+.ax-hata{display:block;margin-top:4px;color:#b10e1c;font-size:12.5px}
+/* form son */
+/* kart baş */
+.ax-kart{box-sizing:border-box;padding:18px 20px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 6px #293f541f}
+.ax-kart-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ax-kart-bas h3{margin:0;font-size:17px;font-weight:600}
+.ax-kart p{margin:0}
+.ax-not{color:#39424e;font-size:12.5px;line-height:1.5}
+/* kart son */
+/* tablo baş */
+.ax-tablo-alan{overflow-x:auto}
+.ax-tablo-alan:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-tablo{width:100%;border-collapse:collapse;color:#0b0f14;font:13.5px 'Segoe UI',Arial,sans-serif}
+.ax-tablo th{padding:8px 10px;border-bottom:1px solid #cbd4de;color:#39424e;font-size:12px;font-weight:500;text-align:left;white-space:nowrap}
+.ax-tablo td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
+.ax-tablo tbody tr:last-child td{border-bottom:0}
+.ax-kisi{display:flex;align-items:center;gap:10px}
+.ax-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#0b0f14;font-size:12px;font-weight:600}
+/* tablo son */
+/* pencere baş */
+.ax-pencere{box-sizing:border-box;width:calc(100% - 32px);max-width:560px;max-height:calc(100dvh - 64px);margin:40px auto auto;padding:20px 24px;overflow:auto;border:1px solid #dfe5ec;border-radius:14px;background:#fff;color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 12px 40px rgba(20,35,60,.35)}
+.ax-pencere::backdrop{background:rgba(11,15,20,.55)}
+.ax-pencere-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ax-pencere-bas h3{margin:0;font-size:17px;font-weight:600}
+.ax-pencere p{margin:0 0 14px}
+.ax-kapat{all:unset;display:inline-flex;padding:6px;margin:-6px;border-radius:50%;cursor:pointer}
+.ax-kapat svg{width:20px;height:20px}
+.ax-kapat:hover{background:#d3e1fd}
+.ax-kapat:active{background:#bcd1fb}
+.ax-kapat:focus-visible{outline:3px solid #1d63ed}
+.ax-pencere-alt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+/* pencere son */

@@ -21,7 +21,7 @@ def serve(route, requests):
         return route.fulfill(status=200, content_type='text/html; charset=utf-8', headers=h,
                              body=(static / 'design-catalog.html').read_text(encoding='utf-8'))
     name = u[len(P) + 1:] if u.startswith(P + '/') else ''
-    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js', 'tarih-secici.js', 'tarih-secici.css') and (static / name).is_file():
+    if name in ('ui-kit.css', 'ui-kit.js', 'design-catalog.js', 'design-catalog.css', 'aidx-icons.js', 'tarih-secici.js', 'tarih-secici.css', 'bilesenler.js', 'bilesenler.css') and (static / name).is_file():
         ctype = 'text/css' if name.endswith('.css') else 'text/javascript'
         return route.fulfill(status=200, content_type=ctype, headers=h, body=(static / name).read_text(encoding='utf-8'))
     route.fulfill(status=404, body='')
@@ -125,6 +125,54 @@ def kod_calisir(b, kodlar):
     c.close()
 
 
+# KAR-050: katalogdaki bileşen -> canlı ekranlardaki (HarcamaAvans) karşılığı.
+CANLI = [('.ax-dugme.ana', 'button', 'b bp'), ('.ax-dugme:not(.ana,.sil,.kucuk)', 'button', 'b bs'), ('.ax-dugme.sil', 'button', 'b bd'), ('.ax-dugme.kucuk', 'button', 'b bs bsm'),
+         ('.ax-sekme[aria-selected=true]', 'button', 'tab on'), ('.ax-sekme[aria-selected=false]', 'button', 'tab'),
+         ('.ax-rozet.tamam', 'span', 'ch g'), ('.ax-rozet.bekleyen', 'span', 'ch a'), ('.ax-rozet.ret', 'span', 'ch r'), ('.ax-rozet.yeni', 'span', 'ch i'), ('.ax-rozet:not(.tamam,.bekleyen,.ret,.yeni)', 'span', 'ch n'),
+         ('.ax-suz[aria-pressed=true]', 'button', 'pk on'), ('.ax-suz[aria-pressed=false]', 'button', 'pk'), ('input.ax-kutu', 'input', 'inp'), ('.ax-etiket', 'span', 'lbl'),
+         ('.ax-kart', 'section', 'card'), ('.ax-avatar', 'span', 'av'), ('.ax-pencere', 'div', 'mdl')]
+OLCU = ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'borderTopWidth', 'borderTopColor', 'borderBottomWidth', 'borderBottomColor', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft', 'minHeight', 'boxShadow', 'columnGap']
+
+
+def ik_bilesenleri(b, p):
+    """KAR-050: örnekler canlı ekranlarla aynı ölçü ve renkte; kopyalanan her kod boş sayfada çalışır; dar ekranda taşma yok."""
+    olc = 'e => { const s = getComputedStyle(e); return %s.map(k => s[k] === "auto" ? "0px" : s[k]) }' % OLCU
+    canli = (root / 'portal/insan_kaynaklari/ekranlar/HarcamaAvans.dc.html').read_text(encoding='utf-8')
+    stil = re.search(r'<style[^>]*>(.*?)</style>', canli, re.S)[1]
+    hata = []
+    c = b.new_context(viewport={'width': 1000, 'height': 700})
+    q = c.new_page()
+    q.on('pageerror', lambda e: hata.append(str(e)))
+    q.set_content('<!doctype html><style>' + stil + 'body{font-size:14px;color:#0b0f14}</style>' + ''.join(f'<{t} class="{s}" data-i="{i}"></{t}>' for i, (_, t, s) in enumerate(CANLI)))
+    for i, (secici, _, sinif) in enumerate(CANLI):
+        yeni, eski = (dict(zip(OLCU, x.evaluate(olc))) for x in (p.locator('.ax-ornek ' + secici).first, q.locator(f'[data-i="{i}"]')))
+        assert yeni == eski, (secici, sinif, {k: (yeni[k], eski[k]) for k in OLCU if yeni[k] != eski[k]})
+    kod = {s: p.locator(f'#sec-ik-{s} .dugme-kod code').text_content() for s in ('dugme', 'sekme', 'rozet', 'suzme', 'form', 'kart', 'tablo', 'pencere')}
+    ac = lambda s: q.set_content('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + kod[s])
+    q.set_viewport_size({'width': 320, 'height': 640})
+    for s in kod:
+        ac(s)
+        assert q.evaluate('document.documentElement.scrollWidth <= innerWidth'), s
+    ac('sekme')
+    q.locator('#s1').press('ArrowLeft')
+    assert q.evaluate('document.activeElement.id') == 's3' and q.locator('#b3').is_visible() and q.locator('#b1').is_hidden()
+    q.locator('#s2').click()
+    assert q.locator('#b2').is_visible() and q.locator('[aria-selected=true]').count() == 1
+    ac('suzme')
+    q.evaluate("document.addEventListener('ax-suz', e => { window.secilen = e.detail })")
+    q.locator('.ax-suz').nth(1).click()
+    assert q.evaluate('window.secilen') == 'bekleyen' and q.locator('[aria-pressed=true]').count() == 1
+    ac('pencere')
+    pn = q.locator('dialog')
+    for kapat in (lambda: q.keyboard.press('Escape'), lambda: q.locator('.ax-kapat').click(), lambda: q.get_by_text('Vazgeç').click(), lambda: q.get_by_text('Onayla', exact=True).click()):
+        q.locator('[data-pencere]').click()
+        assert pn.is_visible()
+        kapat()
+        assert pn.is_hidden() and q.evaluate("document.activeElement.hasAttribute('data-pencere')")
+    assert pn.evaluate('e=>e.returnValue') == 'onay' and not hata, hata
+    c.close()
+
+
 def main():
     # Kaynak denetimi: sentetik sayfa ağ çağrısı yapmaz.
     src = (static / 'design-catalog.js').read_text(encoding='utf-8')
@@ -213,8 +261,8 @@ def main():
             for c, baslik in (('ozellik', 'Özellikler'), ('calisma', 'Nasıl çalışır')):
                 k = dugmeler.nth(i).locator('.dugme-' + c)
                 assert k.is_visible() and k.locator('h3').inner_text() == baslik and k.locator('li').count() >= 3
-        kodlar = [k.text_content() for k in p.locator('section[data-dugme] .dugme-kod code').all()]
-        assert len(kodlar) == 3
+        kodlar = [p.locator(f'#sec-{s} .dugme-kod code').text_content() for s in ('menu-dar', 'ac-kapat')]
+        ik_bilesenleri(b, p)
         p.locator('.dugme-kod summary').first.click()
         p.locator('.dugme-kod button').first.click()
         p.locator('#st', has_text='Kod').wait_for()

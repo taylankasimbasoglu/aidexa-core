@@ -7,9 +7,11 @@
 <link rel="stylesheet" href="/panel/people-v1/ui/design-catalog.css">
 <link rel="stylesheet" href="/panel/people-v1/ui/ui-kit.css">
 <link rel="stylesheet" href="/panel/people-v1/ui/tarih-secici.css">
+<link rel="stylesheet" href="/panel/people-v1/ui/bilesenler.css">
 <script defer src="/panel/people-v1/ui/aidx-icons.js"></script>
 <script defer src="/panel/people-v1/ui/ui-kit.js"></script>
 <script defer src="/panel/people-v1/ui/tarih-secici.js"></script>
+<script defer src="/panel/people-v1/ui/bilesenler.js"></script>
 <script defer src="/panel/people-v1/ui/design-catalog.js"></script>
 </head>
 <body>
@@ -395,6 +397,456 @@
 <!-- IK-ICONS:END --></ul>
 </section>
 
+<!-- KAR-050 baş -->
+<section id="sec-ik-dugme" data-dugme="ikDugme" aria-labelledby="h-ik-dugme">
+<h2 id="h-ik-dugme">İnsan Kaynakları düğmeleri</h2>
+<p class="note">Mavi düğme ekranın ana işlemidir; beyaz düğme yardımcı işlem, kırmızı düğme silme içindir. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-dugme">
+<button class="ax-dugme ana" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Kaydet</button>
+<button class="ax-dugme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Değiştir</button>
+<button class="ax-dugme sil" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Sil</button>
+<button class="ax-dugme kucuk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button>
+<button class="ax-dugme ana" type="button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Onayla</button>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Yükseklik 40 px, küçük düğmede 34 px; köşe 8 px.</li>
+<li>Ana düğme mavi #1d63ed, yazısı beyazdır.</li>
+<li>Yardımcı düğme beyaz zeminli, simgesi mavidir.</li>
+<li>Silme düğmesinin yazısı ve çerçevesi kırmızıdır.</li>
+<li>Her düğmede 16 px SVG simge vardır.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Üstüne gelince zemin değişir, basınca koyulaşır ve 1 px iner.</li>
+<li>Klavyeyle gelinen düğmenin çevresinde mavi çerçeve belirir.</li>
+<li>Kullanılamayan düğme soluk görünür ve basılmaz.</li>
+<li>Bir ekranda tek ana düğme bulunur.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları düğmeleri (KAR-050) --&gt;
+&lt;style&gt;
+.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #cbd4de;border-radius:8px;background:#fff;color:#14181d;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.ax-dugme svg{width:16px;height:16px;flex:none;color:#1d63ed}
+.ax-dugme:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-dugme:active{background:#dbe6fc;transform:translateY(1px)}
+.ax-dugme.ana{background:#1d63ed;border-color:#1d63ed;color:#fff}
+.ax-dugme.ana:hover{background:#1552d0;border-color:#1552d0}
+.ax-dugme.ana:active{background:#1147b8;border-color:#1147b8}
+.ax-dugme.sil{border-color:#d13438;color:#b10e1c}
+.ax-dugme.sil:hover{background:#fde0e1;border-color:#b10e1c}
+.ax-dugme.sil:active{background:#f1a0a4}
+.ax-dugme.ana svg,.ax-dugme.sil svg{color:inherit}
+.ax-dugme.kucuk{min-height:34px;padding:0 10px;gap:6px;font-size:13px}
+.ax-dugme:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-dugme:disabled{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ax-dugme{transition:none}}
+&lt;/style&gt;
+&lt;button class="ax-dugme ana" type="button"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12l5 5L20 7"/&gt;&lt;/svg&gt;Kaydet&lt;/button&gt;
+&lt;button class="ax-dugme" type="button"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/&gt;&lt;/svg&gt;Değiştir&lt;/button&gt;
+&lt;button class="ax-dugme sil" type="button"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/&gt;&lt;/svg&gt;Sil&lt;/button&gt;
+&lt;button class="ax-dugme kucuk" type="button"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 6l12 12M18 6L6 18"/&gt;&lt;/svg&gt;Vazgeç&lt;/button&gt;
+&lt;button class="ax-dugme ana" type="button" disabled&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12l5 5L20 7"/&gt;&lt;/svg&gt;Onayla&lt;/button&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-sekme" data-dugme="ikSekme" aria-labelledby="h-ik-sekme">
+<h2 id="h-ik-sekme">İnsan Kaynakları sekmeleri</h2>
+<p class="note">Aynı ekrandaki bölümler arasında geçiş için kullanılır. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-sekme">
+<div class="ax-sekmeler" role="tablist" aria-label="İzin bölümleri">
+<button class="ax-sekme" type="button" role="tab" id="s1" aria-controls="b1" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Talepler</button>
+<button class="ax-sekme" type="button" role="tab" id="s2" aria-controls="b2" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>Bakiyeler</button>
+<button class="ax-sekme" type="button" role="tab" id="s3" aria-controls="b3" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg>Tanımlar</button>
+</div>
+<div id="b1" role="tabpanel" aria-labelledby="s1"><p>Talepler burada görünür.</p></div>
+<div id="b2" role="tabpanel" aria-labelledby="s2" hidden><p>Bakiyeler burada görünür.</p></div>
+<div id="b3" role="tabpanel" aria-labelledby="s3" hidden><p>Tanımlar burada görünür.</p></div>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Seçili sekmenin altında 3 px mavi çizgi vardır, yazısı kalındır.</li>
+<li>Diğer sekmeler gri yazılıdır.</li>
+<li>Yazı 13,5 px, simge 15 px.</li>
+<li>Sığmayan sekmeler yana kaydırılır, alt satıra inmez.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Sekmeye basınca yalnız o bölüm görünür.</li>
+<li>Üstüne gelince zemin açık mavi olur.</li>
+<li>Klavyede sağ ve sol ok sekmeler arasında gezdirir; Home ilk, End son sekmeye gider.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları sekmeleri (KAR-050) --&gt;
+&lt;style&gt;
+.ax-sekmeler{display:flex;gap:6px;overflow-x:auto;padding:5px 5px 0;margin:-5px -5px 0;border-bottom:1px solid #dfe5ec}
+.ax-sekme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;flex:none;padding:9px 12px;border-bottom:3px solid transparent;color:#39424e;font:13.5px 'Segoe UI',Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.ax-sekme svg{width:15px;height:15px;flex:none}
+.ax-sekme:hover{background:#edf3ff;color:#1147b8}
+.ax-sekme:active{background:#dbe6fc}
+.ax-sekme[aria-selected=true]{border-bottom-color:#1d63ed;color:#1147b8;font-weight:600}
+.ax-sekme:focus-visible{outline:3px solid #1d63ed;outline-offset:-1px}
+&lt;/style&gt;
+&lt;div class="ax-sekmeler" role="tablist" aria-label="İzin bölümleri"&gt;
+&lt;button class="ax-sekme" type="button" role="tab" id="s1" aria-controls="b1" aria-selected="true"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/&gt;&lt;/svg&gt;Talepler&lt;/button&gt;
+&lt;button class="ax-sekme" type="button" role="tab" id="s2" aria-controls="b2" aria-selected="false" tabindex="-1"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/&gt;&lt;/svg&gt;Bakiyeler&lt;/button&gt;
+&lt;button class="ax-sekme" type="button" role="tab" id="s3" aria-controls="b3" aria-selected="false" tabindex="-1"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/&gt;&lt;/svg&gt;Tanımlar&lt;/button&gt;
+&lt;/div&gt;
+&lt;div id="b1" role="tabpanel" aria-labelledby="s1"&gt;&lt;p&gt;Talepler burada görünür.&lt;/p&gt;&lt;/div&gt;
+&lt;div id="b2" role="tabpanel" aria-labelledby="s2" hidden&gt;&lt;p&gt;Bakiyeler burada görünür.&lt;/p&gt;&lt;/div&gt;
+&lt;div id="b3" role="tabpanel" aria-labelledby="s3" hidden&gt;&lt;p&gt;Tanımlar burada görünür.&lt;/p&gt;&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll('.ax-sekmeler').forEach(function (cubuk) {
+  var hepsi = [].slice.call(cubuk.querySelectorAll('[role=tab]'));
+  function sec(s, odak) {
+    hepsi.forEach(function (x) {
+      var acik = x === s, bolum = document.getElementById(x.getAttribute('aria-controls'));
+      x.setAttribute('aria-selected', String(acik));
+      x.tabIndex = acik ? 0 : -1;
+      if (bolum) bolum.hidden = !acik;
+    });
+    if (odak) s.focus();
+  }
+  hepsi.forEach(function (s, i) {
+    s.addEventListener('click', function () { sec(s); });
+    s.addEventListener('keydown', function (e) {
+      var son = hepsi.length - 1, y = { ArrowRight: i === son ? 0 : i + 1, ArrowLeft: i ? i - 1 : son, Home: 0, End: son }[e.key];
+      if (y === undefined) return;
+      e.preventDefault();
+      sec(hepsi[y], true);
+    });
+  });
+});
+&lt;/script&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-rozet" aria-labelledby="h-ik-rozet">
+<h2 id="h-ik-rozet">İnsan Kaynakları durum rozetleri</h2>
+<p class="note">Bir kaydın durumunu gösterir; basılmaz. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-rozet">
+<span class="ax-rozet tamam">Onaylandı</span>
+<span class="ax-rozet bekleyen">Bekliyor</span>
+<span class="ax-rozet ret">Reddedildi</span>
+<span class="ax-rozet yeni">Yeni</span>
+<span class="ax-rozet">Taslak</span>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Yeşil tamam, turuncu bekleyen, kırmızı ret, mavi yeni, gri taslaktır.</li>
+<li>Yazının solunda aynı renkte nokta vardır.</li>
+<li>Yazı 12,5 px, köşeler ovaldir.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Durum her zaman yazıyla da belirtilir; yalnız renge bırakılmaz.</li>
+<li>Tabloda, kartta ve pencere başlığında aynı görünür.</li>
+<li>Durum değişince yazı ve renk birlikte değişir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları durum rozetleri (KAR-050) --&gt;
+&lt;style&gt;
+.ax-rozet{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #cbd4de;border-radius:999px;background:#eceff3;color:#14181d;font:500 12.5px/1.2 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+.ax-rozet::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.ax-rozet.tamam{background:#dcf5e3;border-color:#6fcf8b;color:#0e6b2f}
+.ax-rozet.bekleyen{background:#ffedcc;border-color:#f7b955;color:#8a4500}
+.ax-rozet.ret{background:#fde0e1;border-color:#f1a0a4;color:#b10e1c}
+.ax-rozet.yeni{background:#dbe6fc;border-color:#8fb3f8;color:#1147b8}
+&lt;/style&gt;
+&lt;span class="ax-rozet tamam"&gt;Onaylandı&lt;/span&gt;
+&lt;span class="ax-rozet bekleyen"&gt;Bekliyor&lt;/span&gt;
+&lt;span class="ax-rozet ret"&gt;Reddedildi&lt;/span&gt;
+&lt;span class="ax-rozet yeni"&gt;Yeni&lt;/span&gt;
+&lt;span class="ax-rozet"&gt;Taslak&lt;/span&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-suzme" data-dugme="ikSuzme" aria-labelledby="h-ik-suzme">
+<h2 id="h-ik-suzme">İnsan Kaynakları süzme düğmeleri</h2>
+<p class="note">Listede yalnız istenen durumdaki kayıtları gösterir. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-suzme">
+<div class="ax-suzme" role="group" aria-label="Duruma göre süz">
+<button class="ax-suz" type="button" value="" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Tümü <small>12</small></button>
+<button class="ax-suz" type="button" value="bekleyen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2"/></svg>Bekleyen <small>4</small></button>
+<button class="ax-suz" type="button" value="biten" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Biten <small>8</small></button>
+</div>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Oval ve ince çerçevelidir; yazı 13 px, simge 13 px.</li>
+<li>Seçili düğme açık mavi zeminli ve mavi çerçevelidir.</li>
+<li>Yanında kayıt sayısı küçük yazılabilir.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Basınca o düğme seçilir, öncekinin seçimi kalkar.</li>
+<li>Seçilen değer "ax-suz" olayıyla listeye bildirilir.</li>
+<li>Klavyede Tab ile gelinir, boşluk ya da Enter ile seçilir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları süzme düğmeleri (KAR-050) --&gt;
+&lt;style&gt;
+.ax-suzme{display:flex;flex-wrap:wrap;gap:6px}
+.ax-suz{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid #b8c4d2;border-radius:999px;background:#fff;color:#0b0f14;font:13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.ax-suz svg{width:13px;height:13px;flex:none}
+.ax-suz small{color:#39424e;font-size:11.5px;font-weight:500}
+.ax-suz:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-suz:active{background:#dbe6fc}
+.ax-suz[aria-pressed=true]{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.ax-suz:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+&lt;/style&gt;
+&lt;div class="ax-suzme" role="group" aria-label="Duruma göre süz"&gt;
+&lt;button class="ax-suz" type="button" value="" aria-pressed="true"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/&gt;&lt;/svg&gt;Tümü &lt;small&gt;12&lt;/small&gt;&lt;/button&gt;
+&lt;button class="ax-suz" type="button" value="bekleyen" aria-pressed="false"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 7v5l3 2"/&gt;&lt;/svg&gt;Bekleyen &lt;small&gt;4&lt;/small&gt;&lt;/button&gt;
+&lt;button class="ax-suz" type="button" value="biten" aria-pressed="false"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12l5 5L20 7"/&gt;&lt;/svg&gt;Biten &lt;small&gt;8&lt;/small&gt;&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll('.ax-suzme').forEach(function (grup) {
+  grup.addEventListener('click', function (e) {
+    var d = e.target.closest('.ax-suz');
+    if (!d) return;
+    grup.querySelectorAll('.ax-suz').forEach(function (x) { x.setAttribute('aria-pressed', String(x === d)); });
+    grup.dispatchEvent(new CustomEvent('ax-suz', { detail: d.value, bubbles: true }));
+  });
+});
+&lt;/script&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-form" aria-labelledby="h-ik-form">
+<h2 id="h-ik-form">İnsan Kaynakları form kutuları</h2>
+<p class="note">Bilgi girişi ve seçim kutuları. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-form">
+<label class="ax-alan"><span class="ax-etiket">Ad soyad</span><input class="ax-kutu" type="text" value="Örnek Kişi"></label>
+<label class="ax-alan"><span class="ax-etiket">Birim</span><select class="ax-kutu"><option>Birim 1</option><option>Birim 2</option></select></label>
+<label class="ax-alan"><span class="ax-etiket">Telefon</span><input class="ax-kutu" type="text" value="12" aria-invalid="true" aria-describedby="tel-hata"><span class="ax-hata" id="tel-hata">Telefon numarası eksik.</span></label>
+<label class="ax-alan"><span class="ax-etiket">Sicil no</span><input class="ax-kutu" type="text" value="0001" disabled></label>
+<label class="ax-alan"><span class="ax-etiket">Açıklama</span><textarea class="ax-kutu"></textarea></label>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Kutu yüksekliği 40 px, köşe 8 px, çerçeve gri #9aa6b6.</li>
+<li>Alanın adı kutunun üstünde 12 px yazar.</li>
+<li>Değiştirilemeyen kutu gri zeminlidir.</li>
+<li>Hatalı kutunun çerçevesi kırmızıdır, nedeni altında yazar.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Üstüne gelince çerçeve mavi olur.</li>
+<li>Kutuya girilince mavi kalın çerçeve belirir.</li>
+<li>Alanın adına basınca kutuya girilir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları form kutuları (KAR-050) --&gt;
+&lt;style&gt;
+.ax-alan{display:block;min-width:0;color:#0b0f14;font:14px 'Segoe UI',Arial,sans-serif}
+.ax-etiket{display:block;margin-bottom:4px;color:#39424e;font-size:12px}
+.ax-kutu{box-sizing:border-box;width:100%;min-height:40px;padding:0 12px;border:1px solid #9aa6b6;border-radius:8px;background:#fff;color:#0b0f14;font:14px 'Segoe UI',Arial,sans-serif}
+textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
+.ax-kutu:hover{border-color:#1d63ed}
+.ax-kutu:focus{border-color:#1d63ed;outline:3px solid #1d63ed;outline-offset:1px}
+.ax-kutu[aria-invalid=true]{border-color:#b10e1c}
+.ax-kutu:disabled{border-color:#cbd4de;background:#eef1f5;color:#4b5563;cursor:not-allowed}
+.ax-hata{display:block;margin-top:4px;color:#b10e1c;font-size:12.5px}
+&lt;/style&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Ad soyad&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="Örnek Kişi"&gt;&lt;/label&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Birim&lt;/span&gt;&lt;select class="ax-kutu"&gt;&lt;option&gt;Birim 1&lt;/option&gt;&lt;option&gt;Birim 2&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Telefon&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="12" aria-invalid="true" aria-describedby="tel-hata"&gt;&lt;span class="ax-hata" id="tel-hata"&gt;Telefon numarası eksik.&lt;/span&gt;&lt;/label&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Sicil no&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="0001" disabled&gt;&lt;/label&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Açıklama&lt;/span&gt;&lt;textarea class="ax-kutu"&gt;&lt;/textarea&gt;&lt;/label&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-kart" aria-labelledby="h-ik-kart">
+<h2 id="h-ik-kart">İnsan Kaynakları kartı</h2>
+<p class="note">Aynı konudaki bilgileri bir arada tutar. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-kart">
+<div class="ax-kart">
+<div class="ax-kart-bas"><h3>Yıllık izin</h3><button class="ax-dugme kucuk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/></svg>Takvimi aç</button></div>
+<p>Kalan 14 gün</p>
+<p class="ax-not">Son güncelleme: bugün</p>
+</div>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Beyaz zemin, ince gri çerçeve, 8 px köşe ve hafif gölge.</li>
+<li>İç boşluk 18 × 20 px, başlık 17 px.</li>
+<li>Açıklama yazısı 12,5 px ve gridir.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Başlık solda, kartın işlemi sağda durur.</li>
+<li>Dar ekranda düğme başlığın altına iner.</li>
+<li>Kartın kendisine basılmaz; işlem içindeki düğmeyle yapılır.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları kartı (KAR-050) --&gt;
+&lt;style&gt;
+.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #cbd4de;border-radius:8px;background:#fff;color:#14181d;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.ax-dugme svg{width:16px;height:16px;flex:none;color:#1d63ed}
+.ax-dugme:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-dugme:active{background:#dbe6fc;transform:translateY(1px)}
+.ax-dugme.ana{background:#1d63ed;border-color:#1d63ed;color:#fff}
+.ax-dugme.ana:hover{background:#1552d0;border-color:#1552d0}
+.ax-dugme.ana:active{background:#1147b8;border-color:#1147b8}
+.ax-dugme.sil{border-color:#d13438;color:#b10e1c}
+.ax-dugme.sil:hover{background:#fde0e1;border-color:#b10e1c}
+.ax-dugme.sil:active{background:#f1a0a4}
+.ax-dugme.ana svg,.ax-dugme.sil svg{color:inherit}
+.ax-dugme.kucuk{min-height:34px;padding:0 10px;gap:6px;font-size:13px}
+.ax-dugme:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-dugme:disabled{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ax-dugme{transition:none}}
+.ax-kart{box-sizing:border-box;padding:18px 20px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 6px #293f541f}
+.ax-kart-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ax-kart-bas h3{margin:0;font-size:17px;font-weight:600}
+.ax-kart p{margin:0}
+.ax-not{color:#39424e;font-size:12.5px;line-height:1.5}
+&lt;/style&gt;
+&lt;div class="ax-kart"&gt;
+&lt;div class="ax-kart-bas"&gt;&lt;h3&gt;Yıllık izin&lt;/h3&gt;&lt;button class="ax-dugme kucuk" type="button"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 5h14v15H5zM5 10h14M9 3v4M15 3v4"/&gt;&lt;/svg&gt;Takvimi aç&lt;/button&gt;&lt;/div&gt;
+&lt;p&gt;Kalan 14 gün&lt;/p&gt;
+&lt;p class="ax-not"&gt;Son güncelleme: bugün&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-tablo" aria-labelledby="h-ik-tablo">
+<h2 id="h-ik-tablo">İnsan Kaynakları tablosu</h2>
+<p class="note">Kayıt listeleri. Yönetim ekranlarının sıralanan tablosu aşağıdaki "Tablo ve sıralama" bölümündedir. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-tablo">
+<div class="ax-tablo-alan" tabindex="0" role="region" aria-label="Personel listesi">
+<table class="ax-tablo">
+<thead><tr><th scope="col">Personel</th><th scope="col">Birim</th><th scope="col">Durum</th></tr></thead>
+<tbody>
+<tr><td><span class="ax-kisi"><span class="ax-avatar" aria-hidden="true">AB</span>Örnek Kişi A</span></td><td>Birim 1</td><td><span class="ax-rozet tamam">Onaylandı</span></td></tr>
+<tr><td><span class="ax-kisi"><span class="ax-avatar" aria-hidden="true">CD</span>Örnek Kişi B</span></td><td>Birim 2</td><td><span class="ax-rozet bekleyen">Bekliyor</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Sütun başlıkları 12 px gri, satırlar 13,5 px.</li>
+<li>Satırlar ince gri çizgiyle ayrılır; son satırda çizgi yoktur.</li>
+<li>Kişinin solunda 32 px baş harf dairesi durur.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Dar ekranda tablo kendi içinde yana kaydırılır, sayfa taşmaz.</li>
+<li>Klavyede tabloya gelip ok tuşlarıyla kaydırılır.</li>
+<li>Durum sütununda durum rozeti kullanılır.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları tablosu (KAR-050) --&gt;
+&lt;style&gt;
+.ax-rozet{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid #cbd4de;border-radius:999px;background:#eceff3;color:#14181d;font:500 12.5px/1.2 'Segoe UI',Arial,sans-serif;white-space:nowrap}
+.ax-rozet::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:currentColor}
+.ax-rozet.tamam{background:#dcf5e3;border-color:#6fcf8b;color:#0e6b2f}
+.ax-rozet.bekleyen{background:#ffedcc;border-color:#f7b955;color:#8a4500}
+.ax-rozet.ret{background:#fde0e1;border-color:#f1a0a4;color:#b10e1c}
+.ax-rozet.yeni{background:#dbe6fc;border-color:#8fb3f8;color:#1147b8}
+.ax-tablo-alan{overflow-x:auto}
+.ax-tablo-alan:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-tablo{width:100%;border-collapse:collapse;color:#0b0f14;font:13.5px 'Segoe UI',Arial,sans-serif}
+.ax-tablo th{padding:8px 10px;border-bottom:1px solid #cbd4de;color:#39424e;font-size:12px;font-weight:500;text-align:left;white-space:nowrap}
+.ax-tablo td{padding:9px 10px;border-bottom:1px solid #e8edf2;vertical-align:middle}
+.ax-tablo tbody tr:last-child td{border-bottom:0}
+.ax-kisi{display:flex;align-items:center;gap:10px}
+.ax-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;border-radius:50%;background:#dbe4ef;color:#0b0f14;font-size:12px;font-weight:600}
+&lt;/style&gt;
+&lt;div class="ax-tablo-alan" tabindex="0" role="region" aria-label="Personel listesi"&gt;
+&lt;table class="ax-tablo"&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Personel&lt;/th&gt;&lt;th scope="col"&gt;Birim&lt;/th&gt;&lt;th scope="col"&gt;Durum&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;span class="ax-kisi"&gt;&lt;span class="ax-avatar" aria-hidden="true"&gt;AB&lt;/span&gt;Örnek Kişi A&lt;/span&gt;&lt;/td&gt;&lt;td&gt;Birim 1&lt;/td&gt;&lt;td&gt;&lt;span class="ax-rozet tamam"&gt;Onaylandı&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;span class="ax-kisi"&gt;&lt;span class="ax-avatar" aria-hidden="true"&gt;CD&lt;/span&gt;Örnek Kişi B&lt;/span&gt;&lt;/td&gt;&lt;td&gt;Birim 2&lt;/td&gt;&lt;td&gt;&lt;span class="ax-rozet bekleyen"&gt;Bekliyor&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;</code></pre>
+</details>
+</section>
+
+<section id="sec-ik-pencere" aria-labelledby="h-ik-pencere">
+<h2 id="h-ik-pencere">İnsan Kaynakları penceresi</h2>
+<p class="note">Onay ve kısa formlar için ekranın üstünde açılır. Esas görünüm: KAR-050.</p>
+<div class="ax-ornek ax-ornek-pencere">
+<button class="ax-dugme" type="button" data-pencere="onay-penceresi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Pencereyi aç</button>
+<dialog class="ax-pencere" id="onay-penceresi" aria-labelledby="onay-baslik">
+<div class="ax-pencere-bas"><h3 id="onay-baslik">Talebi onayla</h3><button class="ax-kapat" type="button" aria-label="Kapat" data-kapat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p>Bu talep onaylanacak.</p>
+<div class="ax-pencere-alt"><button class="ax-dugme" type="button" data-kapat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button><button class="ax-dugme ana" type="button" value="onay" data-kapat><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>Onayla</button></div>
+</dialog>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Beyaz zemin, 14 px köşe, en çok 560 px genişlik.</li>
+<li>Arkadaki ekran koyu perdeyle örtülür.</li>
+<li>Başlık solda, kapatma simgesi sağ üsttedir.</li>
+<li>Düğmeler sağ alttadır; ana işlem en sağda durur.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Açılınca arkadaki ekran kullanılamaz.</li>
+<li>Esc, kapatma simgesi ve Vazgeç pencereyi kapatır.</li>
+<li>Kapanınca klavye, pencereyi açan düğmeye döner.</li>
+<li>İçerik uzunsa pencerenin içi kayar.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · İnsan Kaynakları penceresi (KAR-050) --&gt;
+&lt;style&gt;
+.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #cbd4de;border-radius:8px;background:#fff;color:#14181d;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.ax-dugme svg{width:16px;height:16px;flex:none;color:#1d63ed}
+.ax-dugme:hover{background:#edf3ff;border-color:#5b8ff5}
+.ax-dugme:active{background:#dbe6fc;transform:translateY(1px)}
+.ax-dugme.ana{background:#1d63ed;border-color:#1d63ed;color:#fff}
+.ax-dugme.ana:hover{background:#1552d0;border-color:#1552d0}
+.ax-dugme.ana:active{background:#1147b8;border-color:#1147b8}
+.ax-dugme.sil{border-color:#d13438;color:#b10e1c}
+.ax-dugme.sil:hover{background:#fde0e1;border-color:#b10e1c}
+.ax-dugme.sil:active{background:#f1a0a4}
+.ax-dugme.ana svg,.ax-dugme.sil svg{color:inherit}
+.ax-dugme.kucuk{min-height:34px;padding:0 10px;gap:6px;font-size:13px}
+.ax-dugme:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-dugme:disabled{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ax-dugme{transition:none}}
+.ax-pencere{box-sizing:border-box;width:calc(100% - 32px);max-width:560px;max-height:calc(100dvh - 64px);margin:40px auto auto;padding:20px 24px;overflow:auto;border:1px solid #dfe5ec;border-radius:14px;background:#fff;color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 12px 40px rgba(20,35,60,.35)}
+.ax-pencere::backdrop{background:rgba(11,15,20,.55)}
+.ax-pencere-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ax-pencere-bas h3{margin:0;font-size:17px;font-weight:600}
+.ax-pencere p{margin:0 0 14px}
+.ax-kapat{all:unset;display:inline-flex;padding:6px;margin:-6px;border-radius:50%;cursor:pointer}
+.ax-kapat svg{width:20px;height:20px}
+.ax-kapat:hover{background:#d3e1fd}
+.ax-kapat:active{background:#bcd1fb}
+.ax-kapat:focus-visible{outline:3px solid #1d63ed}
+.ax-pencere-alt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+&lt;/style&gt;
+&lt;button class="ax-dugme" type="button" data-pencere="onay-penceresi"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/&gt;&lt;/svg&gt;Pencereyi aç&lt;/button&gt;
+&lt;dialog class="ax-pencere" id="onay-penceresi" aria-labelledby="onay-baslik"&gt;
+&lt;div class="ax-pencere-bas"&gt;&lt;h3 id="onay-baslik"&gt;Talebi onayla&lt;/h3&gt;&lt;button class="ax-kapat" type="button" aria-label="Kapat" data-kapat&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 6l12 12M18 6L6 18"/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/div&gt;
+&lt;p&gt;Bu talep onaylanacak.&lt;/p&gt;
+&lt;div class="ax-pencere-alt"&gt;&lt;button class="ax-dugme" type="button" data-kapat&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 6l12 12M18 6L6 18"/&gt;&lt;/svg&gt;Vazgeç&lt;/button&gt;&lt;button class="ax-dugme ana" type="button" value="onay" data-kapat&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12l5 5L20 7"/&gt;&lt;/svg&gt;Onayla&lt;/button&gt;&lt;/div&gt;
+&lt;/dialog&gt;
+&lt;script&gt;
+document.querySelectorAll('[data-pencere]').forEach(function (d) {
+  var p = document.getElementById(d.getAttribute('data-pencere'));
+  d.addEventListener('click', function () { p.showModal(); });
+  p.querySelectorAll('[data-kapat]').forEach(function (k) { k.addEventListener('click', function () { p.close(k.value); }); });
+});
+&lt;/script&gt;</code></pre>
+</details>
+</section>
+
+<!-- KAR-050 son -->
 <section id="sec-eylem" data-dugme="button" aria-labelledby="h-eylem">
 <h2 id="h-eylem">Eylem düğmeleri</h2>
 <p class="note">Kaydet, sil, vazgeç, onayla, reddet, dışa aktar, yenile, filtrele. Her düğmede simge vardır. Sil ve Reddet onay ister. Çift gönderime karşı korunur.</p>

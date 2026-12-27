@@ -5,7 +5,11 @@ import json
 root=Path(__file__).resolve().parents[1]; static=root/'aidexa_people/static'
 with sync_playwright() as w:
     b=w.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']); p=b.new_page(viewport={'width':1440,'height':900}); errors=[]; p.on('pageerror',lambda e:errors.append(str(e)))
-    p.set_content((root/'ui/AIDEXA-V10-Logo-Birlesik-Prototip.html').read_text());p.locator('header.top .brand img').wait_for();assert p.locator('header.top .brand img').evaluate('(x)=>x.complete&&x.naturalWidth===256');p.locator('#goWork').click(); logo=p.frame_locator('#workFrame').locator('.brandmark img');logo.wait_for();assert logo.evaluate('(x)=>x.complete&&x.naturalWidth===256')
+    # Ornek ailede 28 Aralik dogum gunu var: kutlama penceresi o gun acilir ve dugmenin ustunu orter. Gun sabitlenir, pencere ayrica denenir.
+    v10=(root/'ui/AIDEXA-V10-Logo-Birlesik-Prototip.html').read_text()
+    k=b.new_page();k.on('pageerror',lambda e:errors.append(str(e)));k.clock.set_fixed_time('2026-12-28T09:00:00Z');k.set_content(v10);k.locator('#specialDialog[open]').wait_for();assert 'Deniz' in k.locator('#specialMessages').inner_text();k.locator('#celebrationContinue').click();k.locator('#specialDialog').wait_for(state='hidden');k.close()
+    p.clock.set_fixed_time('2026-12-10T09:00:00Z')
+    p.set_content(v10);assert not p.locator('#specialDialog').is_visible();p.locator('header.top .brand img').wait_for();assert p.locator('header.top .brand img').evaluate('(x)=>x.complete&&x.naturalWidth===256');p.locator('#goWork').click(); logo=p.frame_locator('#workFrame').locator('.brandmark img');logo.wait_for();assert logo.evaluate('(x)=>x.complete&&x.naturalWidth===256')
     print('PASS: original PNG decoded in both pages')
     p=b.new_page(viewport={'width':1440,'height':900});p.on('pageerror',lambda e:errors.append(str(e)))
     # Localhost navigation is blocked by this environment. Test DOM + fetch contract via set_content.

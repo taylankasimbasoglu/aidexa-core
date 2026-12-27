@@ -7,7 +7,7 @@ window.AdminYetki = (() => {
   const KAPSAM = {kurum: 'Bütün kurum', kendi_lokasyon: 'Kendi lokasyonu', kendi_birim: 'Kendi birimi ve altı', kendi: 'Yalnız kendisi', birim: 'Atamada seçilen birim'};
   const HASSAS = {ucret: 'Ücret', kimlik: 'TC kimlik no', iban: 'IBAN', saglik: 'Sağlık bilgisi', belge: 'Personel belgeleri'};
   const NEREDEN = {unvan: 'Unvan', ek: 'Ek rol', vekalet: 'Vekalet'};
-  const BOLUM = [['roller', 'Roller'], ['unvanlar', 'Unvanlar'], ['kisiler', 'Kişiler ve ek roller'], ['kim', 'Kim neyi görür?'], ['gecis', 'Karşılaştırma ve geçiş']];
+  const BOLUM = [['roller', 'Roller'], ['unvanlar', 'Unvanlar'], ['kisiler', 'Kişiler ve ek roller'], ['vekalet', 'Vekalet'], ['kim', 'Kim neyi görür?'], ['gecis', 'Karşılaştırma ve geçiş']];
   const S = {bolum: 'roller', kisi: '', bak: 'rol', secili: {rol: '', unvan: '', kisi: ''}, ara: '', bos: false, fark: 'degisen'};
   let A, V, sira = 0; // A: admin.js yardımcıları, V: son okunan kayıtlar
 
@@ -56,7 +56,7 @@ window.AdminYetki = (() => {
       b.onclick = () => { S.bolum = k; S.ara = ''; ciz().catch(e => A.message(e.message)); }; sekme.append(b);
     }
     const govde = el('div', undefined, 'yet-govde'); A.panel.append(sekme, govde);
-    await ({roller, unvanlar, kisiler, kim, gecis})[S.bolum](govde, no);
+    await ({roller, unvanlar, kisiler, vekalet, kim, gecis})[S.bolum](govde, no);
   }
 
   // ---- Roller
@@ -177,6 +177,58 @@ window.AdminYetki = (() => {
       catch (x) { hata.textContent = x.message; hata.hidden = false; } finally { kaydet.disabled = false; }
     };
     A.dialog('Ek rol ver', f, true);
+  }
+
+  // ---- Vekalet (A-266): vekile geçecek yetkiler tek tek seçilir
+  const VEKNEDEN = {leave: 'İzin', assignment: 'Görevlendirme', other: 'Diğer'};
+  const vekilYolu = v => 'yetki/vekalet/' + v.source + '/' + v.id;
+  async function vekalet(g, no) {
+    const k = await istek('yetki/vekalet'); if (no !== sira || !A.acik()) return;
+    g.append(el('p', 'Vekile, vekil olduğu kişinin yetkilerinden hangilerinin geçeceğini buradan seçin. Seçilen yetki yalnız vekalet süresince geçerlidir.', 'muted'));
+    if (!k.items.length) { g.append(el('p', 'Süren ya da başlayacak vekalet yok. Vekalet, izin talebinden veya İnsan Kaynakları › Vekalet ekranından açılır.', 'adm-note')); return; }
+    const kisi = (ad, unvan) => { const x = el('div'); x.append(el('strong', ad), el('small', unvan || 'Unvanı yok', 'yet-alt')); return x; };
+    g.append(A.table(['Vekil olunan', 'Vekil', 'Süre', 'Nedeni', 'Vekile geçen yetkiler', 'İşlem'], k.items.map(v => [kisi(v.principal_name, v.principal_title), kisi(v.deputy_name, v.deputy_title),
+      tarih(v.starts) + ' – ' + tarih(v.ends) + (v.starts > k.today ? ' (başlamadı)' : ''), VEKNEDEN[v.reason] || '',
+      v.decided || v.given ? v.total + ' yetkinin ' + v.given + ' tanesi' : el('span', 'Henüz seçilmedi; hiçbiri geçmiyor', 'yet-bos'), A.btn('Yetkileri belirle', () => vekaletPenceresi(v))])));
+  }
+  async function vekaletPenceresi(v) {
+    const k = await istek(vekilYolu(v)), f = el('form', undefined, 'adm-user-form yet-form'), secili = new Set(k.items.filter(x => x.given).map(x => x.key));
+    const L = k.items.map((x, i) => ({...x, sira: i, ad: x.module ? x.name : HASSAS[x.name], modul: x.module || 'Hassas bilgiler', nereden: [...new Set(x.from.map(y => y.role))].join(', ')}));
+    f.append(el('p', v.principal_name + ' yetkilerinden hangileri ' + v.deputy_name + ' adlı vekile verilsin?', 'yet-soru'), satir('Süre', tarih(v.starts) + ' – ' + tarih(v.ends)));
+    const hata = el('p', '', 'adm-note adm-warn'), say = el('span', '', 'yet-sayac'), alt = el('div', undefined, 'adm-dlg-foot'), kaydet = AidexaUI.button('save', {type: 'submit'}); hata.hidden = true; hata.setAttribute('role', 'alert'); say.setAttribute('aria-live', 'polite');
+    const sayac = () => { say.textContent = L.length + ' yetkinin ' + secili.size + ' tanesi verilecek'; };
+    if (!L.length) f.append(el('p', 'Bu kişinin rolünden gelen devredilebilir bir yetkisi yok.', 'adm-note'));
+    else {
+      const ara = el('input'), bar = el('div', undefined, 'yet-suz'), liste = el('div', undefined, 'yet-moduller yet-vekil'), satirlar = new Map(), F = {modul: '', durum: '', sira: 'modul'};
+      ara.type = 'search'; ara.placeholder = 'Yetki ara'; ara.setAttribute('aria-label', 'Yetki ara');
+      for (const x of L) {
+        const s = AidexaUI.switchRow({label: x.ad, note: x.nereden, checked: x.given, onChange: a => { if (a) secili.add(x.key); else secili.delete(x.key); sayac(); }});
+        s.querySelector('[role=switch]').setAttribute('aria-label', x.modul + ': ' + x.ad); satirlar.set(x.key, s);
+      }
+      const gorunen = () => { const t = kucuk(ara.value.trim()); return L.filter(x => (!t || kucuk(x.ad + ' ' + x.modul + ' ' + x.nereden).includes(t)) && (!F.modul || x.modul === F.modul) && (!F.durum || (F.durum === 'verilen') === secili.has(x.key))); };
+      const diz = () => {
+        const G = gorunen(), adla = (a, b) => a.ad.localeCompare(b.ad, 'tr'), grup = F.sira === 'modul' ? [...new Set(G.map(x => x.modul))].map(m => [m, G.filter(x => x.modul === m)])
+          : [['', [...G].sort(F.sira === 'ad' ? adla : (a, b) => F.sira === 'duzey' ? b.level - a.level || adla(a, b) : secili.has(b.key) - secili.has(a.key) || adla(a, b))]];
+        liste.replaceChildren(...grup.map(([m, X]) => { const b = el('section'); if (m) b.append(el('h3', m)); for (const x of X) { const s = satirlar.get(x.key); s.querySelector('small').textContent = (F.sira === 'modul' ? '' : x.modul + ' · ') + (x.module ? DUZEY[x.level] : 'Görür') + ' · Rol: ' + x.nereden; b.append(s); } return b; }));
+        if (!G.length) liste.append(el('p', 'Bu seçime uyan yetki yok.', 'adm-note'));
+        hep.textContent = G.length < L.length ? 'Listelenenleri seç' : 'Tümünü seç'; hic.textContent = G.length < L.length ? 'Listelenenleri kaldır' : 'Tümünü kaldır'; hep.disabled = hic.disabled = !G.length;
+      };
+      const toplu = a => { for (const x of gorunen()) { satirlar.get(x.key).set(a); if (a) secili.add(x.key); else secili.delete(x.key); } sayac(); diz(); };
+      const hep = A.btn('Tümünü seç', () => toplu(true)), hic = A.btn('Tümünü kaldır', () => toplu(false)); hep.type = hic.type = 'button'; ara.oninput = diz;
+      const moduller = [...new Set(L.map(x => x.modul))];
+      bar.append(alan('Ara', ara), alan('Modül', secim('Modül', [['', 'Bütün modüller'], ...moduller.map(m => [m, m])], '', x => { F.modul = x; diz(); })), alan('Durum', secim('Durum', [['', 'Hepsi'], ['verilen', 'Verilenler'], ['verilmeyen', 'Verilmeyenler']], '', x => { F.durum = x; diz(); })),
+        alan('Sırala', secim('Sırala', [['modul', 'Modüle göre'], ['ad', 'Ada göre'], ['duzey', 'Yetki düzeyine göre'], ['durum', 'Verilenler önce']], 'modul', x => { F.sira = x; diz(); })));
+      const toplam = el('div', undefined, 'adm-toolbar yet-toplu'); toplam.append(hep, hic); f.append(bar, toplam, liste); diz();
+    }
+    f.append(el('p', 'Sağlık bilgisi ve portal yöneticisi yetkisi vekile verilmez, listede görünmez. Vekil bu yetkileri başkasına devredemez.', 'adm-note'));
+    if (k.lockedDuties.length) f.append(el('p', '“' + k.lockedDuties.join('”, “') + '” görevi bu listede yoktur; İnsan Kaynakları › Vekalet ekranından verilir.', 'adm-note'));
+    sayac(); alt.append(say, AidexaUI.button('cancel', {onClick: () => A.kapat()}), kaydet); f.append(hata, alt); kaydet.hidden = !L.length;
+    f.onsubmit = async e => {
+      e.preventDefault(); kaydet.disabled = true; hata.hidden = true;
+      try { await istek(vekilYolu(v), {items: [...secili], version: k.version}); A.kapat(); await yenile(secili.size ? 'Vekile ' + secili.size + ' yetki verildi.' : 'Vekile hiçbir yetki verilmedi.'); }
+      catch (x) { hata.textContent = x.message; hata.hidden = false; } finally { kaydet.disabled = false; }
+    };
+    A.dialog('Vekilin yetkileri', f, true);
   }
 
   // ---- Kim neyi görür?

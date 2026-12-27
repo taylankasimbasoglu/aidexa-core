@@ -157,6 +157,61 @@ class Kayit(unittest.TestCase):
             c.execute('INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,%s)', (did, k))
         v = self.y.kisi(vekil); self.assertEqual([r['kind'] for r in v['roles']], ['vekalet']); self.assertEqual(list(v['sensitive']), ['ucret'])
 
+    def vekil(self, asil, vekil, gun=2, basla=0):
+        i = str(uuid4())
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends) VALUES(%s,%s,%s,'other',%s,%s)", (i, asil, vekil, today() + timedelta(basla), today() + timedelta(gun)))
+        return i
+
+    def test_vekile_yalniz_secilen_yetki_gecer(self):
+        k = self.rol(screens={'ik/raporlar': 3, 'ik/ik-butcesi': 2}, sensitive=['saglik', 'ucret', 'iban']); tid, ad = self.unvan(); self.bagla(tid, k); asil, vekil, uc = self.kisi(ad), self.kisi(), self.kisi(); i = self.vekil(asil, vekil)
+        self.assertEqual(self.y.kisi(vekil)['roles'], [])  # seçim yoksa unvandan gelen hiçbir yetki geçmez
+        g = self.y.vekalet('manual', i); self.assertEqual(([x['key'] for x in g['items']], g['decided'], g['version']), (['ik/ik-butcesi', 'ik/raporlar', 'hassas/ucret', 'hassas/iban'], False, None)); self.assertFalse(any(x['given'] for x in g['items']))
+        for kotu in (['hassas/saglik'], ['ik/personel-listesi'], ['yok']):
+            with self.assertRaises(Conflict): self.y.vekalet_ver(self.a, 'manual', i, {'items': kotu, 'version': None})
+        with self.assertRaises(Invalid): self.y.vekalet_ver(self.a, 'manual', i, {'items': ['ik/raporlar', 'ik/raporlar'], 'version': None})
+        self.assertEqual(self.y.vekalet_ver(self.a, 'manual', i, {'items': ['ik/raporlar', 'hassas/ucret'], 'version': None}), {'version': 1, 'given': 2, 'total': 4})
+        v = self.y.kisi(vekil); self.assertEqual(({e: x['level'] for e, x in v['screens'].items()}, list(v['sensitive']), [r['kind'] for r in v['roles']]), ({'ik/raporlar': 3}, ['ucret'], ['vekalet']))
+        with self.assertRaises(Conflict): self.y.vekalet_ver(self.a, 'manual', i, {'items': [], 'version': None})
+        x = next(z for z in self.y.vekaletler()['items'] if str(z['id']) == i); self.assertEqual((x['decided'], x['given'], x['total']), (True, 2, 4))
+        j = self.vekil(vekil, uc); self.assertEqual(self.y.vekalet('manual', j)['items'], [])  # vekaletle gelen yetki yeniden devredilemez
+        self.y.vekalet_ver(self.a, 'manual', i, {'items': [], 'version': 1}); self.assertEqual(self.y.kisi(vekil)['roles'], [])
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: L = [r[0] for r in c.execute('SELECT action FROM aidexa_people.audit WHERE target=%s ORDER BY id', (vekil,)).fetchall()]
+        self.assertTrue({'delegation.yetki:2/4', 'delegation.ver:ik/raporlar', 'delegation.ver:hassas/ucret', 'delegation.yetki:0/4', 'delegation.al:ik/raporlar'} <= set(L), L)
+
+    def test_vekilin_yetkisi_kaynagi_ve_suresiyle_biter(self):
+        k = self.rol(screens={'ik/raporlar': 1}); tid, ad = self.unvan(); self.bagla(tid, k); asil, vekil, yeni = self.kisi(ad), self.kisi(), self.kisi()
+        i = self.vekil(asil, vekil, 9, 3); self.y.vekalet_ver(self.a, 'manual', i, {'items': ['ik/raporlar'], 'version': None}); self.assertEqual(self.y.kisi(vekil)['roles'], [])  # başlamadı
+        def yaz(q, *p):
+            with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute(q, p)
+        yaz('UPDATE aidexa_people.staff_delegation SET starts=%s WHERE id=%s', today(), i); self.assertEqual(list(self.y.kisi(vekil)['screens']), ['ik/raporlar'])
+        yaz('UPDATE aidexa_people.staff_delegation SET deputy=%s WHERE id=%s', yeni, i)  # vekil değişti: eski seçim yeni vekile geçmez
+        self.assertEqual((self.y.kisi(yeni)['roles'], self.y.kisi(vekil)['roles']), ([], [])); g = self.y.vekalet('manual', i); self.assertEqual((g['decided'], g['version'], [x['given'] for x in g['items']]), (False, 1, [False]))
+        self.y.vekalet_ver(self.a, 'manual', i, {'items': ['ik/raporlar'], 'version': 1}); self.assertEqual(list(self.y.kisi(yeni)['screens']), ['ik/raporlar'])
+        self.bagla(tid, None, k); self.assertEqual(self.y.kisi(yeni)['roles'], []); self.bagla(tid, k); self.assertEqual(len(self.y.kisi(yeni)['roles']), 1)
+        yaz('UPDATE aidexa_people.staff_delegation SET starts=%s,ends=%s WHERE id=%s', today() - timedelta(5), today() - timedelta(1), i); self.assertEqual(self.y.kisi(yeni)['roles'], [])
+        with self.assertRaises(Conflict): self.y.vekalet('manual', i)
+
+    def test_izindeki_vekil_ve_onceden_secilen_ek_rol(self):
+        k = self.rol(screens={'ik/raporlar': 2}); asil, vekil = self.kisi(), self.kisi(); self.ek(asil, k); i, j = str(uuid4()), self.vekil(asil, vekil)
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute('INSERT INTO aidexa_people.staff_delegation_duty(delegation_id,duty_code) VALUES(%s,%s)', (j, k))
+        self.assertEqual([x['given'] for x in self.y.vekalet('manual', j)['items']], [True]); self.assertEqual(len(self.y.kisi(vekil)['roles']), 1)  # bugün geçen yetki açık görünür
+        self.y.vekalet_ver(self.a, 'manual', j, {'items': [], 'version': None}); self.assertEqual(self.y.kisi(vekil)['roles'], [])  # Admin'in seçimi geçerlidir
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
+            kol = {r[0] for r in c.execute("SELECT column_name FROM information_schema.columns WHERE table_schema='aidexa_people' AND table_name='leave_request' AND is_nullable='NO' AND column_default IS NULL")}
+            tur = c.execute('SELECT code FROM aidexa_people.leave_type ORDER BY code LIMIT 1').fetchone()[0]; deger = {'id': i, 'subject': asil, 'starts': today(), 'ends': today(), 'days': 1, 'requested': 1, 'charged': 1, 'note': '', 'type': tur, 'leave_type': tur, 'kind': tur, 'status': 'approved', 'deputy': vekil}
+            kol |= {'status', 'deputy', 'charged'}; c.execute('INSERT INTO aidexa_people.leave_request(%s) VALUES(%s)' % (','.join(sorted(kol)), ','.join(['%s'] * len(kol))), [deger[x] for x in sorted(kol)])
+        try:
+            self.assertEqual(self.y.kisi(vekil)['roles'], []); self.y.vekalet_ver(self.a, 'leave', i, {'items': ['ik/raporlar'], 'version': None}); self.assertEqual(self.y.kisi(vekil)['screens']['ik/raporlar']['level'], 2)
+            with self.assertRaises(Missing): self.y.vekalet('leave', j)
+            with self.assertRaises(Invalid): self.y.vekalet('baska', i)
+        finally:
+            with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c: c.execute('DELETE FROM aidexa_people.leave_request WHERE id=%s', (i,))
+
+    def test_salt_okunur_rolden_vekile_gecen_salt_okunur_kalir(self):
+        k, t = self.rol(all=True, screens={}), self.rol('t', all=True, tour=True, screens={}); asil, gezen, vekil = self.kisi(), self.kisi(), self.kisi(); self.ek(asil, k); self.ek(gezen, t); i, j = self.vekil(asil, vekil), self.vekil(gezen, vekil)
+        K = [x['key'] for x in self.y.vekalet('manual', i)['items']]; self.assertFalse([x for x in K if x.startswith('app/project-proposal-studio/')]); self.y.vekalet_ver(self.a, 'manual', i, {'items': K[:3], 'version': None})
+        self.assertEqual({e: x['level'] for e, x in self.y.kisi(vekil)['screens'].items()}, dict.fromkeys(K[:3], 1)); self.assertEqual(self.y.vekalet('manual', j)['items'], [])  # Tanıtım devredilmez
+
     def test_oneriler_onaysiz_yazilmaz_ve_var_olani_degistirmez(self):
         L = self.y.listing(); self.assertEqual(L['state'], 'hazirlik'); self.assertEqual(len(L['suggestedRoles']), len(oneri.ROLLER)); self.assertTrue(all(t['role'] is None for t in L['titles']))
         T = {t['name']: t for t in L['titles']}; ozel = self.rol(); self.bagla(str(T['Muhasebe Uzmanı']['id']), ozel)

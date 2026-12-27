@@ -1,5 +1,5 @@
 """Mount into existing verified portal Flask app. No independent login or token parsing."""
-import hmac, os, re
+import hmac, os, re, time
 from datetime import date, datetime
 from uuid import UUID
 from decimal import Decimal
@@ -75,6 +75,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     yetki=Yetki(store,catalog)
     from .hassas import Hassas, Kapali, BELGE_GOVDE
     hassas=Hassas(store)
+    from .anahtar_yedek import AnahtarYedek, GOVDE as YEDEK_GOVDE, TAZE as YEDEK_TAZE
+    anahtar_yedek=AnahtarYedek(store,hassas)
     from .hr_records import ALANLAR, HrRecords, IsgEgitim
     from .dokuman import Dokumanlar
     dokumanlar=Dokumanlar(store,hassas)
@@ -186,8 +188,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return r
     def me():
         from .celebrations import celebrations
-        a=actor()
+        a,roller=actor(with_roles=True)
         snapshot=store.snapshot(a)
+        if 'portal-admin' in roller:  # A-272: anahtar yedeği bildirimi ve hatırlatmaları; Çalışma Sayfam › Bildirimler
+            with store.tx() as c: snapshot['adminNotices']=anahtar_yedek.bildirimler(c,a)
         snapshot['page']=page_settings.mine(a) if snapshot.get('status')=='linked' else None
         snapshot['celebrations']=celebrations(snapshot.get('profile'),snapshot.get('family',[]),snapshot.get('prefs',{}),texts=(snapshot['page'] or {}).get('texts'))
         snapshot['familyRequests']=family_requests.mine(a) if (snapshot.get('profile') or {}).get('type')=='staff' else []
@@ -443,6 +447,23 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     kok='/admin/hr/people/<sub>/hassas'
     for method,path,fn in [('GET','/admin/hr/hassas/yeni',hassas_yeni),('GET',kok,hassas_ozet),('GET',kok+'/<alan>',hassas_goster),('PUT',kok+'/<alan>',hassas_yaz),('PUT',kok+'/belge/<ident>',hassas_belge_ekle),
                            ('GET',kok+'/belge/<ident>',hassas_belge_indir),('DELETE',kok+'/belge/<ident>',hassas_belge_sil),('GET','/admin/hassas/goruntulemeler',hassas_goruntulemeler)]:
+        app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # A-272: Admin › Şifreli bilgiler. Yalnız portal-admin. Yedek almak ayrıca son birkaç dakikada girilmiş tek kullanımlık şifre ister (kayan pencere sayılmaz).
+    def taze_kod():
+        try: t=(verified_claims() or {}).get('auth_time')
+        except Exception: abort(503)
+        return type(t) in (int,float) and 0<=time.time()-t<=YEDEK_TAZE
+    def sifreli_liste(): return {**anahtar_yedek.listele(actor(True)),'taze':taze_kod()}
+    def sifreli_yedek():
+        a=actor(True);d=body()
+        if not taze_kod():
+            r=jsonify(error='Tek kullanımlık şifrenizi yeniden girmeniz gerekiyor',code='yeniden_dogrula');r.status_code=403;return r
+        ad,veri=anahtar_yedek.yedekle(a,d)
+        r=app.response_class(veri,mimetype='application/octet-stream');r.headers.set('Content-Disposition','attachment',filename=ad)
+        r.headers['Content-Security-Policy']="default-src 'none'; sandbox";return r
+    def sifreli_denetle(): a=actor(True);request.max_content_length=YEDEK_GOVDE;return anahtar_yedek.denetle(a,body(limit=YEDEK_GOVDE))
+    def sifreli_kisi(ident): return anahtar_yedek.kisi_ekle(actor(True),ident,body())
+    for method,path,fn in [('GET','/admin/sifreli',sifreli_liste),('POST','/admin/sifreli/yedek',sifreli_yedek),('POST','/admin/sifreli/denetle',sifreli_denetle),('PUT','/admin/sifreli/kisi/<ident>',sifreli_kisi)]:
         app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121: İşe Alım, İşe Başlatma ve Oryantasyon Takibi.
     from .recruitment import Recruitment

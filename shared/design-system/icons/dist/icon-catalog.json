@@ -931,6 +931,10 @@
      "context": "panel() simgesi"
     },
     {
+     "source": "portal/portal.js:128",
+     "context": "icon()"
+    },
+    {
      "source": "portal/portal.js:71",
      "context": "görev satırı"
     },
@@ -1364,6 +1368,10 @@
    "alias_of": "shield",
    "symbol": "aidx-ui-shield",
    "usages": [
+    {
+     "source": "portal/admin.html:1",
+     "context": "data-icon"
+    },
     {
      "source": "portal/admin.html:1",
      "context": "data-icon"

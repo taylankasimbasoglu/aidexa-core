@@ -165,7 +165,7 @@ with sync_playwright() as w:
     i = tohum(); p = yeni(); ac(p)
 
     # K05 menü sırası, sayılar; başlık metni HTML olarak yorumlanmaz, "düzenle" sözcüğü başlığı düğmeye çevirmez
-    m = p.inner_text('#menu'); sira = [m.index(x) for x in ('Görev oluştur', 'Panel', 'Görev takvimi', 'Öncelik matrisi', 'Odak ve alışkanlık', 'Bugün', 'Tüm görevler', 'Acil İşler', 'Süresi geçmiş', 'Gelen görevler', 'Yanıt bekleyenler', 'Bildirimler', 'Kabul ve onay', 'Davetler', 'Akıllı listeler', 'Ekip ve planlama', 'Ekip görevleri', 'Hedefler', 'Birimler', 'Arşiv', 'Çöp kutusu')]; assert sira == sorted(sira), sira
+    m = p.inner_text('#menu'); sira = [m.index(x) for x in ('Görev oluştur', 'Panel', 'Görev takvimi', 'Öncelik matrisi', 'Odak ve alışkanlık', 'Bugün', 'Tüm görevler', 'Acil İşler', 'Süresi geçmiş', 'Gelen görevler', 'Ekip ve planlama', 'Ekip görevleri', 'Hedefler', 'Yanıt bekleyenler', 'Bildirimler', 'Kabul ve onay', 'Davetler', 'Akıllı listeler', 'Birimler', 'Arşiv', 'Çöp kutusu')]; assert sira == sorted(sira), sira
     assert 'Sabitlenenler' not in m and menu(p, 'Tüm görevler').locator('em').inner_text() == '5' and menu(p, 'Genel Merkez').locator('em').inner_text() == '1' and menu(p, 'Kabul ve onay').locator('em').inner_text() == '2'
     assert p.locator('.tablo .gorev-ad', has_text='<b>Kalın</b> başlık').count() == 1 and p.locator('.tablo .gorev-ad.ui-btn').count() == 0
     assert [x.inner_text().strip() for x in p.locator('[aria-label="Liste sekmeleri"] button').all()] == ['Tüm görevler', 'Son kullanılanlar', 'Benimle paylaşılan', 'Kişisel']

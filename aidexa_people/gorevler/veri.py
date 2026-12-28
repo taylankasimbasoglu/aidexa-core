@@ -33,8 +33,10 @@ BILDIRIM = ("FROM aidexa_people.gorev_bildirim b LEFT JOIN aidexa_people.staff_t
             "WHEN b.tur='davet' THEN b.olay IN ('davet_iptal','davet_cikarildi') OR (e.active AND EXISTS(SELECT 1 FROM aidexa_people.gorev_davet d WHERE d.etkinlik=e.id AND d.kisi=b.kime AND d.cikarildi_at IS NULL)) "
             "WHEN b.tur IN ('yaklasan','gecikme','takili') THEN "
             "%(ben)s IN (t.assignee,t.atayan) AND " + GORUNUM['acik'] + " AND CASE b.tur WHEN 'takili' THEN t.status='blocked' WHEN 'yaklasan' THEN b.gun=t.due AND t.due=%(bugun)s::date+1 ELSE b.gun=t.due AND t.due<%(bugun)s END ELSE true END")
-# Davetli etkinlik: bir kişinin düzenlediği ve seçtiği kişilere açtığı takvim kaydı. Birim ve kurum etkinlikleri buraya girmez.
-ETKINLIK = ("FROM aidexa_people.calendar_entry e LEFT JOIN aidexa_people.gorev_davet d ON d.etkinlik=e.id AND d.kisi=%(ben)s AND d.cikarildi_at IS NULL WHERE e.active AND e.kind='event' AND e.created_by IS NOT NULL AND cardinality(e.audience_subjects)>0 "
+# Davetli etkinlik: bir kişinin düzenlediği ve seçtiği kişilere açtığı takvim kaydı. Birim ve kurum etkinlikleri (sonradan kişilere açılmış olsa da) buraya girmez;
+# kaynağından ayrılır. calendar_service.DAVETLI ile aynı olmalıdır.
+DAVETLI = 'Görevler etkinliği'
+ETKINLIK = ("FROM aidexa_people.calendar_entry e LEFT JOIN aidexa_people.gorev_davet d ON d.etkinlik=e.id AND d.kisi=%(ben)s AND d.cikarildi_at IS NULL WHERE e.active AND e.kind='event' AND e.source='" + DAVETLI + "' AND e.created_by IS NOT NULL AND cardinality(e.audience_subjects)>0 "
             "AND (e.created_by=%(ben)s OR d.kisi IS NOT NULL)")
 
 
@@ -122,11 +124,11 @@ class Veri:
     # Etkinlik ve davetler: etkinliğin kendisi Benim Sayfam takviminin kaydıdır
     def etkinlikler(self, ben, bas, son): return self._hepsi('SELECT e.*,d.yanit AS yanitim ' + ETKINLIK + ' AND e.starts BETWEEN %(bas)s AND %(son)s ORDER BY e.starts,e.start_time NULLS FIRST,e.id LIMIT 1000', {'ben': ben, 'bas': bas, 'son': son})
     def etkinlik(self, ben, i, kilit=False): return self._bir('SELECT e.*,d.yanit AS yanitim ' + ETKINLIK + ' AND e.id=%(id)s' + (' FOR UPDATE OF e' if kilit else ''), {'ben': ben, 'id': i})
-    def etkinlik_sayisi(self, ben, bugun): return self._bir('SELECT count(*) AS n FROM aidexa_people.calendar_entry WHERE created_by=%s AND active AND starts>=%s AND cardinality(audience_subjects)>0', (ben, bugun))['n']
+    def etkinlik_sayisi(self, ben, bugun): return self._bir('SELECT count(*) AS n FROM aidexa_people.calendar_entry WHERE created_by=%s AND active AND starts>=%s AND source=%s', (ben, bugun, DAVETLI))['n']
     def etkinlik_ekle(self, i, ben, x):
         """Dönüş: yazıldı mı (aynı kimlikle kayıt varsa hayır)."""
-        return bool(self._bir("INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,half_day,source,active,created_by,audience_subjects,start_time,end_time,place,note) VALUES(%s,'event',%s,%s,%s,false,'Görevler etkinliği',true,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1 AS x",
-                              (i, x['baslik'], x['gun'], x['gun'], ben, [ben], x['saat'], x['bitis'], x['yer'], x['aciklama'])))
+        return bool(self._bir("INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,half_day,source,active,created_by,audience_subjects,start_time,end_time,place,note) VALUES(%s,'event',%s,%s,%s,false,%s,true,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1 AS x",
+                              (i, x['baslik'], x['gun'], x['gun'], DAVETLI, ben, [ben], x['saat'], x['bitis'], x['yer'], x['aciklama'])))
     def etkinlik_yaz(self, i, x):
         self.c.execute('UPDATE aidexa_people.calendar_entry SET title=%s,starts=%s,ends=%s,start_time=%s,end_time=%s,place=%s,note=%s,version=version+1 WHERE id=%s', (x['baslik'], x['gun'], x['gun'], x['saat'], x['bitis'], x['yer'], x['aciklama'], i))
     def etkinlik_kapat(self, i): self.c.execute('UPDATE aidexa_people.calendar_entry SET active=false,version=version+1 WHERE id=%s', (i,))

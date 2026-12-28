@@ -6,6 +6,8 @@ from .calendar_special import upcoming
 from .calendar_verified import validate_bundle,merge_holidays,bundle_rows
 from .calendar_notifications import notification_key
 
+DAVETLI='Görevler etkinliği'  # EXA-109: kişinin Görevler'den davetle açtığı etkinliğin kaynağı; yalnız düzenleyen ve davetliler görür (gorevler/veri.py ile aynı)
+
 def revoke(c, rows):
     for key in {key for r in rows for key in (notification_key(r), notification_key({k:v for k,v in r.items() if k != "id"}))}:
         c.execute("DELETE FROM aidexa_people.calendar_notification WHERE notification_key=%s", (key,))
@@ -77,7 +79,7 @@ class CalendarService:
         return {'total':row['total']}
     def list(self):
         """Yönetim listesi. Kişilerin Görevler'den gönderdiği davetli etkinlikler (EXA-109) yalnız katılımcılarınındır, burada görünmez."""
-        with self.store.tx() as c:return c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE created_by IS NULL OR cardinality(audience_subjects)=0 ORDER BY starts,id LIMIT 5000').fetchall()
+        with self.store.tx() as c:return c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE created_by IS NULL OR source<>%s ORDER BY starts,id LIMIT 5000',(DAVETLI,)).fetchall()
     def put(self,actor,ident,d):
         p=validate(d); targets=multi_targets(d); saat=hours(d); ident=uuid(ident)
         with self.store.tx() as c:

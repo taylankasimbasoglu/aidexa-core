@@ -305,6 +305,26 @@ class GorevlerPostgres(unittest.TestCase):
         with self.assertRaises(Missing): self.h.etkinlik_sil(a, j, {'version': 1})
         self.assertIn(UUID(j), {x['id'] for x in CalendarService(self.s).list()}); self.assertEqual([x['id'] for x in OwnPage(self.s).mine(a)['events']['own']], [j]); self.sql('DELETE FROM aidexa_people.calendar_entry WHERE id=%s', (j,))
 
+    def test_bugunku_takvim_kayitlari_kaybolmaz(self):
+        """Amirin Benim Sayfam'dan açtığı etkinlik, yönetici onu sonradan seçilen kişilere açsa da iki listede kalır; ayrım yalnız Görevler'in davetli etkinliğine uygulanır ve 084 kurulu değilken de çalışır."""
+        from contextlib import contextmanager
+        from psycopg.rows import dict_row
+        from aidexa_people import calendar_service
+        from aidexa_people.gorevler import veri
+        self.assertEqual(calendar_service.DAVETLI, veri.DAVETLI); a, b = self.kisi(), self.kisi(ad='Ren'); j, davetli = str(uuid4()), str(self.etkinlik(a, [b])['id'])
+        self.sql("INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,active,source,created_by,audience_units) VALUES(%s,'event','Birim günü',%s,%s,true,'Birim etkinliği',%s,%s::uuid[])", (j, self.son, self.son, a, [self.b1])); self.addCleanup(self.sql, 'DELETE FROM aidexa_people.calendar_entry WHERE id=%s', (j,))
+        CalendarService(self.s).put('test-admin', j, dict(kind='event', title='Birim günü', starts=self.son, ends=self.son, half_day=False, source='Birim etkinliği', active=True, version=1, audience_subjects=[a, b]))
+        self.assertEqual(self.sql('SELECT created_by,audience_subjects FROM aidexa_people.calendar_entry WHERE id=%s', (j,)), [(a, [a, b])])
+        def denetle(s): self.assertEqual({str(x['id']) for x in CalendarService(s).list()} & {j, davetli}, {j}); self.assertEqual([x['id'] for x in OwnPage(s).mine(a)['events']['own']], [j])
+        denetle(self.s); self.assertEqual({str(x['id']) for x in self.h.etkinlikler(a)['items']}, {davetli})
+        for f in (lambda: self.h.etkinlik_sil(a, j, {'version': 2}), lambda: self.etkinlik(a, [], j, 2)):
+            with self.assertRaises(Missing): f()
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN'], row_factory=dict_row) as c:  # 084 geri alınmış gibi; işlem sonunda bırakılır
+            c.execute('DROP TABLE aidexa_people.gorev_davet CASCADE')
+            @contextmanager
+            def tx(): yield c
+            s = Store(DSN); s.tx = tx; denetle(s); c.rollback()
+
     def test_ortak_bos_saat(self):
         """Ortak boş saat: etkinlikler ve isteyenin görebildiği saatli görevler sayılır; neden ve kim dönmez."""
         a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); e = self.etkinlik(b, [d], saat='09:00', bitis='10:30'); self.ver(b, saat='13:00'); self.ver(d, saat='15:00', bitis='16:00', gorunurluk='ozel')

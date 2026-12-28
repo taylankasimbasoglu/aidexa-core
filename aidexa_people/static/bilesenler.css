@@ -91,5 +91,5 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-bilgi dt{color:#44546a}
 .ax-bilgi dd{margin:0}
 .ax-not{color:#44546a;font:12px/1.4 'Segoe UI',Arial,sans-serif}
-.ax-sahip{display:inline-block;padding:3px 0;border:0;border-bottom:1px solid #1d63ed;background:none;color:#1d63ed;font:13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.ax-sahip{display:inline-block;text-decoration:none;padding:3px 0;border:0;border-bottom:1px solid #1d63ed;background:none;color:#1d63ed;font:13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
 .ax-sahip:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}

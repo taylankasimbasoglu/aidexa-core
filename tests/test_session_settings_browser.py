@@ -36,8 +36,8 @@ def main():
         assert save.locator('svg.adm-ico').count()==1 and save.inner_text().strip()=='Kaydet'
         bg=lambda:save.evaluate("e=>getComputedStyle(e).backgroundColor")
         assert bg()=='rgb(29, 99, 237)',bg()  # #1d63ed, siyah degil
-        save.hover();p.wait_for_timeout(250);assert bg()=='rgb(38, 77, 124)',bg()
-        p.mouse.down();p.wait_for_timeout(250);assert bg()=='rgb(29, 61, 99)',bg();p.mouse.up();p.mouse.move(5,5)
+        save.hover();p.wait_for_timeout(250);assert bg()=='rgb(21, 82, 208)',bg()
+        p.mouse.down();p.wait_for_timeout(250);assert bg()=='rgb(17, 71, 184)',bg();p.mouse.up();p.mouse.move(5,5)
         ai.focus();p.keyboard.press('Tab');assert save.evaluate("e=>document.activeElement===e")
         assert save.evaluate("e=>getComputedStyle(e).outlineStyle")=='solid' and save.evaluate("e=>parseFloat(getComputedStyle(e).outlineWidth)")>=3
         # degisiklik yok

@@ -1,5 +1,5 @@
 {
- "_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi. K-7 ve 19.12.2026 (EXA-70 canlı ölçüm, DS-03 PR #61): ui-kit ana buton #315f97 fabrika değeri; renk vektörlerinin expected değerleri Node 22 ile yeniden üretildi (girdiler değişmedi). KAR-031 (22.12.2026, EXA-100): Gece, Mor ve Fluent gri kapsamlari kaldirildi; bu kapsamlarin 5 vektoru cikarildi, diger vektorlerin girdileri ve expected degerleri degismedi. KAR-031 (22.12.2026, EXA-100 PR 2): V10 fabrika degerleri page-bg #fafafa, border #e0e0e0, sidebar-bg #f5f5f5, menu-active-bg #ebebeb, menu-active-text #243348; v10 vektorlerinin expected degerleri ayni JS dogrulayicidan Node 22 ile yeniden uretildi (girdiler degismedi). KAR-031 (22.12.2026, EXA-100 PR 4): portal-blue (/admin) acik deger seti (page-bg #fafafa, surface #ffffff, sidebar-bg #f5f5f5, border #e0e0e0); menu metni cifti #f2f7ff -> #243348; portal-blue vektorlerinin expected degerleri ayni JS dogrulayicidan Node 22 ile yeniden uretildi (girdiler degismedi). KAR-031 (EXA-100 PR 4): people-management page-bg #fafafa; ilgili vektorlerin expected degerleri ayni JS dogrulayicidan yeniden uretildi. KAR-054 (28.12.2026, EXA-123): ui-kit ana dugme #1d63ed, hover #1552d0; ui-kit vektorlerinin expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi (girdiler degismedi).",
+ "_note": "DS-07/EXA-64 esdegerlik vektorleri. expected: shared/design-system/theme-color-validator.mjs (PR #52, dal feat/exa-59-kar018-faz11, blob e4c09b26a68b4d4d959d568659c148eefe505943; RULES ve factory-tokens.json main ile ayni) Node 22 ile uretildi. Tipografi politikasi: KAR-018 K3 fabrika degeri (13px/1,45, Segoe UI, en az 12px). K-7 (18.12.2026, EXA-70/EXA-71): fabrika renk duzeltmelerinden sonra yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (degismedi) Node 22 ile yeniden uretildi; girdiler degismedi. 18.12.2026 kullanici karari (EXA-71): V10 govde 14px/20px (line_height orani 1,4286), ui-kit odak #3c6da8, portal-night accent-text (#4596ea) ve kontrast ciftleri eklendi; tum expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi, girdiler degismedi. EXA-59 (18.12.2026 23:44, karar 1): odak denetimi varsayilan enforce oldu (LOW_FOCUS_CONTRAST hata, focusChecks her sonucta); girdiler ayni, yalniz renk vektorlerinin expected degerleri ayni JS dogrulayicidan (Node) yeniden uretildi ve 4 odak vektoru eklendi. K-7 ve 19.12.2026 (EXA-70 canlı ölçüm, DS-03 PR #61): ui-kit ana buton #315f97 fabrika değeri; renk vektörlerinin expected değerleri Node 22 ile yeniden üretildi (girdiler değişmedi). KAR-031 (22.12.2026, EXA-100): Gece, Mor ve Fluent gri kapsamlari kaldirildi; bu kapsamlarin 5 vektoru cikarildi, diger vektorlerin girdileri ve expected degerleri degismedi. KAR-031 (22.12.2026, EXA-100 PR 2): V10 fabrika degerleri page-bg #fafafa, border #e0e0e0, sidebar-bg #f5f5f5, menu-active-bg #ebebeb, menu-active-text #243348; v10 vektorlerinin expected degerleri ayni JS dogrulayicidan Node 22 ile yeniden uretildi (girdiler degismedi). KAR-031 (22.12.2026, EXA-100 PR 4): portal-blue (/admin) acik deger seti (page-bg #fafafa, surface #ffffff, sidebar-bg #f5f5f5, border #e0e0e0); menu metni cifti #f2f7ff -> #243348; portal-blue vektorlerinin expected degerleri ayni JS dogrulayicidan Node 22 ile yeniden uretildi (girdiler degismedi). KAR-031 (EXA-100 PR 4): people-management page-bg #fafafa; ilgili vektorlerin expected degerleri ayni JS dogrulayicidan yeniden uretildi. KAR-054 (28.12.2026, EXA-123): ui-kit ana dugme #1d63ed, hover #1552d0; ui-kit vektorlerinin expected degerleri ayni JS dogrulayicidan Node ile yeniden uretildi (girdiler degismedi). Ayni kararla update-notice vektorleri de (dugme renkleri) yeniden uretildi.",
  "validator_blob": "e4c09b26a68b4d4d959d568659c148eefe505943",
  "source_commit": "c4197a4",
  "factory_blob": "3c5787abfb9a20df847c86efa55869318ffabcdc",
@@ -231,6 +231,24 @@
       "foreground": "notice-link",
       "background": "notice-bg",
       "ratio": 4.6986
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-hover-bg",
+      "ratio": 6.6675
      }
     ],
     "colors": {
@@ -241,12 +259,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#ffffff",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -287,23 +305,23 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 12.7883,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 15.2699,
+      "ratio": 6.6675,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      }
     ],
     "focusChecks": []
@@ -1407,6 +1425,24 @@
       "foreground": "notice-link",
       "background": "notice-bg",
       "ratio": 4.6986
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-hover-bg",
+      "ratio": 6.6675
      }
     ],
     "colors": {
@@ -1417,12 +1453,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#ffffff",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -1463,23 +1499,23 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 12.7883,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 15.2699,
+      "ratio": 6.6675,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      }
     ],
     "focusChecks": []
@@ -1883,9 +1919,15 @@
     "notice-primary-border": "#08a0c6"
    },
    "expected": {
-    "ok": true,
+    "ok": false,
     "eligibleForPublish": false,
-    "errors": [],
+    "errors": [
+     {
+      "code": "LOW_CONTRAST",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg"
+     }
+    ],
     "warnings": [
      {
       "code": "BELOW_TARGET",
@@ -1904,6 +1946,18 @@
       "foreground": "notice-link",
       "background": "notice-bg",
       "ratio": 4.6986
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-hover-bg",
+      "ratio": 4.5395
      }
     ],
     "colors": {
@@ -1914,12 +1968,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
      "notice-primary-border": "#08a0c6",
      "notice-primary-text": "#ced3f8",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -1960,23 +2014,23 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 8.7068,
-      "pass": true,
-      "meetsTarget": true
+      "ratio": 3.5217,
+      "pass": false,
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 10.3963,
+      "ratio": 4.5395,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      }
     ],
     "focusChecks": []
@@ -2418,8 +2472,8 @@
      "notice-link": "#3c6da8",
      "notice-button-bg": "#98e774",
      "notice-button-text": "#9b29b1",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#720fb3",
      "notice-primary-hover-bg": "#7d9f37",
      "notice-primary-hover-border": "#3902eb"
@@ -2470,7 +2524,7 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 1.4827,
+      "ratio": 1.6675,
       "pass": false,
       "meetsTarget": false
      },
@@ -3053,8 +3107,8 @@
      "notice-link": "#3f7891",
      "notice-button-bg": "#ffffff",
      "notice-button-text": "#0b635f",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#317930",
      "notice-primary-hover-bg": "#f9fd1a",
      "notice-primary-hover-border": "#2e10e3"
@@ -3105,7 +3159,7 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 2.38,
+      "ratio": 1.0388,
       "pass": false,
       "meetsTarget": false
      },
@@ -3179,12 +3233,12 @@
      "notice-more": "#4c39bc",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#6a81fb",
-     "notice-button-text": "#34475d",
+     "notice-button-text": "#1d63ed",
      "notice-primary-bg": "#ab58d8",
      "notice-primary-border": "#c5a02b",
      "notice-primary-text": "#7338b7",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -3225,7 +3279,7 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 2.7868,
+      "ratio": 1.5138,
       "pass": false,
       "meetsTarget": false
      },
@@ -3239,7 +3293,7 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 2.1657,
+      "ratio": 1.0575,
       "pass": false,
       "meetsTarget": false
      }
@@ -3392,7 +3446,20 @@
       "background": "notice-button-bg"
      }
     ],
-    "warnings": [],
+    "warnings": [
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-hover-bg",
+      "ratio": 6.6675
+     }
+    ],
     "colors": {
      "notice-bg": "#a915b2",
      "notice-text": "#243348",
@@ -3402,11 +3469,11 @@
      "notice-link": "#469aa0",
      "notice-button-bg": "#8d63f7",
      "notice-button-text": "#e98407",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#ffffff",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -3454,16 +3521,16 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 12.7883,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 15.2699,
+      "ratio": 6.6675,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      }
     ],
     "focusChecks": []
@@ -3632,7 +3699,7 @@
      "notice-button-bg": "#dcbca7",
      "notice-button-text": "#c337c8",
      "notice-primary-bg": "#b39a94",
-     "notice-primary-border": "#243348",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#e07b09",
      "notice-primary-hover-bg": "#802ee3",
      "notice-primary-hover-border": "#56368e"
@@ -3920,6 +3987,18 @@
       "foreground": "notice-link",
       "background": "notice-bg",
       "ratio": 4.6986
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg",
+      "ratio": 5.1726
      }
     ],
     "colors": {
@@ -3930,12 +4009,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#ffffff",
      "notice-primary-hover-bg": "#c5c94e",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -3976,16 +4055,16 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 12.7883,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
@@ -4333,6 +4412,18 @@
       "foreground": "notice-more",
       "background": "notice-bg",
       "ratio": 4.8091
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-bg",
+      "ratio": 5.1726
      }
     ],
     "colors": {
@@ -4343,12 +4434,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#8b0506",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
      "notice-primary-border": "#37846d",
      "notice-primary-text": "#ffffff",
      "notice-primary-hover-bg": "#27a38d",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -4389,16 +4480,16 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 12.7883,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
@@ -4553,8 +4644,8 @@
      "notice-link": "#ee4237",
      "notice-button-bg": "#74cf7d",
      "notice-button-text": "#413d5d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#302264",
      "notice-primary-hover-bg": "#0433b7",
      "notice-primary-hover-border": "#16d580"
@@ -4605,7 +4696,7 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 1.0673,
+      "ratio": 2.6388,
       "pass": false,
       "meetsTarget": false
      },
@@ -4692,7 +4783,7 @@
      "notice-more": "#ff62cc",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#0cae52",
-     "notice-button-text": "#34475d",
+     "notice-button-text": "#1d63ed",
      "notice-primary-bg": "#cd078f",
      "notice-primary-border": "#f2e49f",
      "notice-primary-text": "#ffffff",
@@ -4738,7 +4829,7 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 3.2611,
+      "ratio": 1.7715,
       "pass": false,
       "meetsTarget": false
      },
@@ -4812,7 +4903,14 @@
       "background": "notice-primary-bg"
      }
     ],
-    "warnings": [],
+    "warnings": [
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-primary-text",
+      "background": "notice-primary-hover-bg",
+      "ratio": 6.6675
+     }
+    ],
     "colors": {
      "notice-bg": "#a626c2",
      "notice-text": "#243348",
@@ -4823,9 +4921,9 @@
      "notice-button-bg": "#6f777c",
      "notice-button-text": "#451c89",
      "notice-primary-bg": "#85d2d5",
-     "notice-primary-border": "#243348",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#ffffff",
-     "notice-primary-hover-bg": "#1b2635",
+     "notice-primary-hover-bg": "#1552d0",
      "notice-primary-hover-border": "#42449f"
     },
     "checks": [
@@ -4881,9 +4979,9 @@
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 15.2699,
+      "ratio": 6.6675,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      }
     ],
     "focusChecks": []
@@ -4939,6 +5037,12 @@
       "foreground": "notice-title",
       "background": "notice-bg",
       "ratio": 4.5985
+     },
+     {
+      "code": "BELOW_TARGET",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg",
+      "ratio": 5.1726
      }
     ],
     "colors": {
@@ -4949,12 +5053,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#ffffff",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#b40046",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -4995,21 +5099,21 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 9.5222,
+      "ratio": 5.1726,
       "pass": true,
-      "meetsTarget": true
+      "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 1.8446,
+      "ratio": 1.3403,
       "pass": false,
       "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 2.2026,
+      "ratio": 1.0398,
       "pass": false,
       "meetsTarget": false
      }
@@ -5091,7 +5195,7 @@
      "notice-button-bg": "#c16f82",
      "notice-button-text": "#6dd16a",
      "notice-primary-bg": "#c957e2",
-     "notice-primary-border": "#243348",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#794144",
      "notice-primary-hover-bg": "#b0e144",
      "notice-primary-hover-border": "#4b5a25"
@@ -5311,12 +5415,12 @@
      "notice-more": "#e17d99",
      "notice-link": "#f9e6cb",
      "notice-button-bg": "#e71d8d",
-     "notice-button-text": "#34475d",
+     "notice-button-text": "#1d63ed",
      "notice-primary-bg": "#94d618",
      "notice-primary-border": "#2e56b0",
      "notice-primary-text": "#ffffff",
      "notice-primary-hover-bg": "#b06238",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -5357,7 +5461,7 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 2.2482,
+      "ratio": 1.2213,
       "pass": false,
       "meetsTarget": false
      },
@@ -5753,6 +5857,11 @@
      },
      {
       "code": "LOW_CONTRAST",
+      "foreground": "notice-button-text",
+      "background": "notice-button-bg"
+     },
+     {
+      "code": "LOW_CONTRAST",
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg"
      },
@@ -5780,12 +5889,6 @@
       "foreground": "notice-link",
       "background": "notice-bg",
       "ratio": 4.6986
-     },
-     {
-      "code": "BELOW_TARGET",
-      "foreground": "notice-button-text",
-      "background": "notice-button-bg",
-      "ratio": 5.9986
      }
     ],
     "colors": {
@@ -5796,12 +5899,12 @@
      "notice-more": "#5b6b7f",
      "notice-link": "#3c6da8",
      "notice-button-bg": "#decd8e",
-     "notice-button-text": "#34475d",
-     "notice-primary-bg": "#243348",
-     "notice-primary-border": "#243348",
+     "notice-button-text": "#1d63ed",
+     "notice-primary-bg": "#1d63ed",
+     "notice-primary-border": "#1d63ed",
      "notice-primary-text": "#8307a1",
-     "notice-primary-hover-bg": "#1b2635",
-     "notice-primary-hover-border": "#1b2635"
+     "notice-primary-hover-bg": "#1552d0",
+     "notice-primary-hover-border": "#1552d0"
     },
     "checks": [
      {
@@ -5842,21 +5945,21 @@
      {
       "foreground": "notice-button-text",
       "background": "notice-button-bg",
-      "ratio": 5.9986,
-      "pass": true,
+      "ratio": 3.2585,
+      "pass": false,
       "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-bg",
-      "ratio": 1.5286,
+      "ratio": 1.6174,
       "pass": false,
       "meetsTarget": false
      },
      {
       "foreground": "notice-primary-text",
       "background": "notice-primary-hover-bg",
-      "ratio": 1.8252,
+      "ratio": 1.2548,
       "pass": false,
       "meetsTarget": false
      }

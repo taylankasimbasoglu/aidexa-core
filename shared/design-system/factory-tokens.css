@@ -114,13 +114,13 @@
   --aidx-notice-more: #5b6b7f;
   --aidx-notice-link: #3c6da8;
   --aidx-notice-button-bg: #fff;
-  --aidx-notice-button-text: #34475d;
-  --aidx-notice-button-border: 1px solid #cbd4de;
-  --aidx-notice-primary-bg: #243348;
-  --aidx-notice-primary-border: #243348;
+  --aidx-notice-button-text: #1d63ed;
+  --aidx-notice-button-border: 1px solid #1d63ed;
+  --aidx-notice-primary-bg: #1d63ed;
+  --aidx-notice-primary-border: #1d63ed;
   --aidx-notice-primary-text: #fff;
-  --aidx-notice-primary-hover-bg: #1b2635;
-  --aidx-notice-primary-hover-border: #1b2635;
+  --aidx-notice-primary-hover-bg: #1552d0;
+  --aidx-notice-primary-hover-border: #1552d0;
 }
 
 [data-aidx-token-scope="status"] {

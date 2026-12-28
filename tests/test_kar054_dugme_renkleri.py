@@ -44,5 +44,17 @@ class DugmeRenkleri(unittest.TestCase):
                 self.assertNotIn('bs', c[1].split() if c else [], (p.name, etiket[:120]))
         self.assertGreater(sayi, 3)
 
+    def test_kirmizi_dugme_uzerine_gelince_kirmizi_kalir(self):
+        """Beyaz yazılı kırmızı düğme üzerine gelince açık pembeye dönmez; yazı okunur kalır."""
+        sayi = 0
+        for p in sorted((ROOT / 'portal/insan_kaynaklari').rglob('*')):
+            if p.suffix not in ('.html', '.css'): continue
+            s = p.read_text(encoding='utf-8').lower()
+            for c in set(re.findall(r'([.][\w.-]+)\{[^}]*background:#dc2626;(?:border-color:#dc2626;)?color:#fff', s)):
+                for blok in re.findall(re.escape(c) + r':hover[^{,]*\{([^}]*)\}', s):
+                    sayi += 1
+                    if 'background' in blok: self.assertIn(SIL_UZERINDE, blok, (p.name, c))
+        self.assertGreater(sayi, 20)
+
 
 if __name__ == '__main__': unittest.main()

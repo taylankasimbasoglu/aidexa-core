@@ -34,17 +34,17 @@
 
 .un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-btn {
   background: var(--aidx-notice-button-bg, #fff);
-  color: var(--aidx-notice-button-text, #34475d);
-  border: var(--aidx-notice-button-border, 1px solid #cbd4de);
+  color: var(--aidx-notice-button-text, #1d63ed);
+  border: var(--aidx-notice-button-border, 1px solid #1d63ed);
 }
 
 .un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-primary {
-  background: var(--aidx-notice-primary-bg, #243348);
-  border-color: var(--aidx-notice-primary-border, #243348);
+  background: var(--aidx-notice-primary-bg, #1d63ed);
+  border-color: var(--aidx-notice-primary-border, #1d63ed);
   color: var(--aidx-notice-primary-text, #fff);
 }
 
 .un-box:where([data-aidx-token-scope="update-notice"][data-aidx-preview="update-notice"]) .un-primary:hover:not(:disabled) {
-  background: var(--aidx-notice-primary-hover-bg, #1b2635);
-  border-color: var(--aidx-notice-primary-hover-border, #1b2635);
+  background: var(--aidx-notice-primary-hover-bg, #1552d0);
+  border-color: var(--aidx-notice-primary-hover-border, #1552d0);
 }

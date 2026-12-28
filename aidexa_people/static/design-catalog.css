@@ -71,3 +71,11 @@ h2{font-size:18px;margin:0 0 8px}
 .ust-serit-ornek{display:flex;flex-wrap:wrap;gap:10px 28px;padding:14px 0}
 .ust-serit-ornek span{display:inline-flex;align-items:center;gap:8px;color:#39424e}
 .ust-serit-ornek svg{width:20px;height:20px}
+.ax-ornek-benim{display:grid;gap:16px;justify-items:start}.ax-ornek-benim .ax-alan{width:min(420px,100%)}
+/* KAR-054: düğme renkleri tablosu */
+.renk-tablo-kap{overflow-x:auto}.renk-tablo{width:100%;min-width:680px;border-collapse:collapse}
+.renk-tablo th,.renk-tablo td{padding:12px 10px;border-bottom:1px solid #dfe5ec;text-align:left;vertical-align:middle}
+.renk-tablo thead th{color:#44546a;font-weight:600}.renk-tablo th small{display:block;color:#44546a;font-weight:400}
+.renk-dizi{display:flex;flex-wrap:wrap;gap:8px}
+.renk-kare{display:flex;flex-wrap:wrap;gap:16px 28px;margin:0 0 16px;padding:0;list-style:none}.renk-kare li{display:flex;align-items:center;gap:10px}.renk-kare b{display:block}
+.ax-dugme.uzerinde{background:#edf3ff}.ax-dugme.ana.uzerinde{background:#1552d0;border-color:#1552d0}.ax-dugme.sil.uzerinde{background:#ff0000;border-color:#ff0000}

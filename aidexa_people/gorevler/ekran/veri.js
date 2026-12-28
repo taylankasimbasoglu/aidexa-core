@@ -34,7 +34,7 @@ export const SUZGEC = [['atama', 'Atama', 'kisi'], ['oncelik', 'Öncelik', 'uyar
 // KAR-044 modül renkleri; listede olmayan modül sıradaki rengi alır.
 const RENK = { 'insan-kaynaklari': '#1d4ed8', 'egitim-ve-kurumsal-yetkinlik-gelistirme': '#be185d', 'isg-yonetimi': '#15803d', 'sosyal-yardim-hizmetleri': '#c2410c', 'giyim-yardimi-ve-magaza-operasyonlari': '#6d28d9', 'mali-isler-bagis-ve-finansal-kontrol': '#0e7490', 'belge-kocan-yonetimi': '#a16207', 'arsiv-yonetimi': '#92400e', 'idari-isler-ve-kurumsal-varlik-yonetimi': '#b91c1c', 'kurumsal-uyum-kalite-ve-denetim': '#475569', 'afet-acil-durum-ve-saglik-operasyonlari': '#4d7c0f' };
 
-const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {}, takvim: 'ay', takvimRenk: 'gorev', altKapali: false, matSekme: '', matSira: {}, panelKart: ['stat', 'yuzde', 'birim', 'yak', 'trend', 'bolum', 'disgelen'], panelSira: ['stat', 'yuzde', 'birim', 'yak', 'gec', 'bana', 'buhafta', 'takili', 'durum', 'oncelik', 'trend', 'bolum', 'disgelen'], panelSekme: '', panelKapali: [] };
+const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {}, takvim: 'ay', takvimRenk: 'gorev', altKapali: false, matSekme: '', matSira: {}, panelKart: ['stat', 'yuzde', 'birim', 'yak', 'trend', 'bolum', 'disgelen'], panelSira: ['stat', 'yuzde', 'birim', 'yak', 'gec', 'bana', 'buhafta', 'takili', 'durum', 'oncelik', 'trend', 'bolum', 'disgelen'], panelSekme: '', panelKapali: [], ekipSekme: '' };
 // Görünüm seçimleri, son kullanılanlar ve sabitlenen listeler kişinin hesabında saklanır (yalnız kendisi görür); tarayıcıya yazılmaz.
 export const T = { ...VARSAYILAN }, SABIT_LISTE_SINIR = 30;
 let bekleyen = {}, zamanlayici, yaziliyor = false;
@@ -52,7 +52,7 @@ addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
 // Ekran prototipteki gibi Panel ile açılır.
-export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
+export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
@@ -114,6 +114,12 @@ export function sayim(l) {
 export function topla(l) { const t = { acik: 0, acil: 0, gecikmis: 0, tamam: 0 }; for (const x of l) for (const k in t) t[k] += x[k]; const hepsi_ = t.acik + t.tamam; return { ...t, n: hepsi_, p: hepsi_ ? Math.round(t.tamam / hepsi_ * 100) : 0 }; }
 export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); Object.assign(T, S.sec.tercih); await yukle('acik', 'biten'); }
 export async function bildirimYukle() { const d = await api('GET', '/gorevler/bildirimler'); S.bildirimler = d.items; S.okunmamis = d.okunmamis; }
+// Verisi ayrı uçtan gelen ekranlar: açılırken, yenilenirken ve bir görev değişince okunur.
+const EKRAN_VERI = {
+  bildirim: bildirimYukle, ekip: async () => { S.ekip = await api('GET', '/gorevler/ekip'); },
+  hedef: async () => { S.hedefler = (await api('GET', '/gorevler/hedefler')).items; S.sec.hedefler = S.hedefler.map(({ id, ad: a }) => ({ id, ad: a })); },
+};
+export const ekranVerisi = () => S.ekran in EKRAN_VERI, ekranYukle = async () => EKRAN_VERI[S.ekran]?.();
 
 function tarihUygun(t, v) {
   if (v === 'yok') return !t;

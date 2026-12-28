@@ -8,7 +8,7 @@ import { ekran } from './kopru.js';
 
 const { S, T } = V;
 const say = f => V.liste(g => V.acikMi(g) && f(g)).length;
-// K05 sıralaması. Sırası gelmemiş bölümler (Odak ve alışkanlık, Ekip ve planlama, Davetler, Raporlar, Yönetim)
+// K05 sıralaması. Sırası gelmemiş bölümler (Raporlar, Yönetim)
 // kendi aşamasında buraya eklenir; o zamana kadar çalışmayan düğme gösterilmez.
 const ANA = [['bugun', 'gunes', V.bugunde], ['hepsi', 'gorevler', () => true], ['acil', 'uyari', V.acilMi], ['gecikmis', 'saat', V.gec]];
 const AKILLI = [['onemli', 'yildiz', 'Önemli', g => g.acil], ['planli', 'takvim', 'Planlanan', g => !!g.son], ['bu', 'takvim', 'Sonraki 7 gün', V.LISTE.bu[1]], ['plansiz', 'gelen', 'Planlanmamış', g => !g.son], ['tamam', 'tik', 'Tamamlananlar', null], ['bana', 'kisi', 'Bana atanmış', g => g.benim]];
@@ -34,6 +34,7 @@ export function menuCiz(kok) {
     ...(sabit.length || T.sabitListe.length ? bolum('m-sabit', 'Sabitlenenler', T.sabitListe.map(x => oge('sl-' + x.k, x.birim ? 'birim' : 'liste', x.ad, null, S.ekran === 'gorev' && listeAnahtar() === x.k, () => { V.tercih({ gorunum: x.gorunum }); ekran.git({ fil: x.fil, tur: x.tur, birim: x.birim, modul: x.modul }); })),
       sabit.map(g => oge('sg-' + g.id, 'igne', g.baslik, null, S.detay === g.id, () => ekran.detayAc(g.id)))) : []),
     ...bolum('m-akilli', 'Akıllı listeler', AKILLI.map(([k, ico, ad, f]) => oge(k, ico, ad, f ? say(f) : V.liste(V.bitti).length, S.ekran === 'gorev' && S.fil === k && !S.birim, () => { if (k === 'bu') V.tercih({ gorunum: 'liste', grupla: 'gun' }); if (k === 'plansiz') V.tercih({ gorunum: 'liste' }); ekran.git({ fil: k }); }))),
+    ...bolum('m-plan', 'Ekip ve planlama', [['ekip', 'kisiler', 'Ekip görevleri', null], ['hedef', 'hedef', 'Hedefler', S.sec.hedefler.length]].map(([k, ico, ad, n]) => oge(k, ico, ad, n, S.ekran === k, () => ekran.git({ ekran: k })))),
     ...bolum('m-birim', 'Birimler', birimSira.map(([b, gs]) => {
       const ad = V.birimAd(b), alt = h('div', { id: 'm-b-' + (b || 'yok'), class: 'alt' }, V.modulGrup(gs).map(m => oge(`b-${m.kutu}`, null, m.kisa, m.gs.filter(V.acikMi).length, S.birim === b && S.modul === m.modul && !!S.modul, () => ekran.git({ birim: b, modul: m.modul }), 'ic')));
       return [h('div', { class: 'msatir' }, oge('b-' + b, 'birim', ad, gs.filter(V.acikMi).length, S.ekran === 'gorev' && !!b && S.birim === b && !S.modul, () => ekran.git(b ? { birim: b } : { fil: 'hepsi' })), ackapa(ad, alt, false)), alt];

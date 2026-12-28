@@ -238,8 +238,38 @@ class GorevlerPostgres(unittest.TestCase):
         self.assertTrue(self.gorur(a, x)); self.assertFalse(self.gorur(b, x))
         with self.assertRaises(Forbidden): self.h.ozet('yok-' + uuid4().hex)
 
+    def test_ekip_gorevleri_ve_is_yuku(self):
+        """Ekip ekranı yalnız üyeye açılır; sayılar görebildiği görevlerden gelir, iş yükünün tamamı yalnız amire gider."""
+        a, b, d, yabanci = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'), self.kisi(ad='Mei'); e = self.ekip({a: 'sahip', b: 'icerik', d: 'salt'}); self.ekip({a: 'sahip', d: 'icerik'}, aktif=False)
+        self.ver(a, b, ekip=e); i = self.ver(a, b, ekip=e); self.yap(b, i, 'durum', durum='doing'); self.sql('UPDATE aidexa_people.staff_task SET due=%s WHERE id=%s', (today() - timedelta(days=2), i))
+        i = self.ver(a, b, ekip=e); self.yap(a, i, 'durum', durum='done'); i = self.ver(b, gorunurluk='ozel'); self.ver(d, gorunurluk='ozel'); self.ver(b, son=(today() + timedelta(days=90)).isoformat()); self.yap(a, self.ver(a, b, ekip=e), 'cop')
+        def bak(ben):
+            r = self.h.ekip_gorevleri(ben); self.assertEqual([x['id'] for x in r['ekipler']], [UUID(e)]); return r, {u['ad'].split()[0]: u for u in r['ekipler'][0]['uyeler']}
+        r, u = bak(a); self.assertTrue(r['ekipler'][0]['amir']); self.assertEqual(list(u), ['Aoi', 'Ren', 'Yui']); self.assertEqual(r['bas'], today().replace(day=1)); self.assertEqual(u['Yui']['sayi']['acik'], 0)  # özel görev amire sayılmaz
+        self.assertEqual(u['Ren']['sayi'], dict(acik=3, baslamadi=2, suruyor=1, tamam=1, gecikmis=1)); y = u['Ren']['yuk']; self.assertEqual((y['biten'], y['gecikmis'], y['zamaninda']), (1, 1, 1)); self.assertEqual(y['atanan'], y['biten'] + y['donem_acik'])
+        r, u = bak(b); self.assertFalse(r['ekipler'][0]['amir']); self.assertEqual(u['Ren']['sayi']['acik'], 4); self.assertEqual({k: x['yuk'] is None for k, x in u.items()}, {'Aoi': True, 'Ren': False, 'Yui': True}); self.assertEqual(r['ben'], u['Ren']['sayi'])
+        self.assertEqual(self.h.ekip_gorevleri(yabanci)['ekipler'], [])
+
+    def test_hedefler(self):
+        """Hedef ilerlemesi yalnız görülebilen görevlerden hesaplanır; hedefi ilgisi olmayan görmez, silinince görevler kalır."""
+        a, b, d, yabanci = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'), self.kisi(self.birim('Depo Birimi'), 'Mei'); self.ekip({a: 'sahip', b: 'icerik'}); h, bitis = str(uuid4()), (today() + timedelta(days=20)).isoformat(); al = lambda k: {str(x['id']): x for x in self.h.hedefler(k)['items']}
+        with self.assertRaises(Forbidden): self.h.hedef_ekle(a, h, {'ad': 'Arşivi tamamla', 'bitis': bitis, 'kim': anahtar(d)})  # ekip dışından sahip olmaz
+        with self.assertRaises(Invalid): self.h.hedef_ekle(a, h, {'ad': 'Arşivi tamamla', 'bitis': (today() - timedelta(days=1)).isoformat(), 'kim': None})
+        self.h.hedef_ekle(a, h, {'ad': 'Arşivi tamamla', 'bitis': bitis, 'kim': anahtar(b)})
+        with self.assertRaises(Conflict): self.h.hedef_ekle(a, h, {'ad': 'Yine', 'bitis': bitis, 'kim': None})
+        self.assertEqual((al(b)[h]['durum'], al(b)[h]['toplam'], al(b)[h]['sahip']['ad']), ('yolunda', 0, 'Ren Sato')); self.assertEqual((al(d), al(yabanci)), ({}, {}))
+        i, j = self.ver(a, d, izleyenler=[anahtar(b)]), self.ver(b, gorunurluk='ozel')
+        with self.assertRaises(Invalid): self.yap(b, j, 'duzenle', alanlar={'hedef': str(uuid4())})
+        self.assertEqual(self.yap(a, i, 'duzenle', alanlar={'hedef': h})['hedef'], {'id': UUID(h), 'ad': 'Arşivi tamamla'}); self.yap(b, j, 'duzenle', alanlar={'hedef': h}); self.yap(b, j, 'durum', durum='done')
+        self.assertEqual([(al(k)[h]['biten'], al(k)[h]['toplam']) for k in (b, a, d)], [(1, 2), (0, 1), (0, 1)])  # özel görev amire ve kabul edene sayılmaz
+        g = self.h.gecmis(a, i)['items'][0]; self.assertEqual(g['degisen']['hedef'], [None, 'Arşivi tamamla'])
+        self.sql('UPDATE aidexa_people.staff_task SET due=%s WHERE id=%s', (today() - timedelta(days=1), i)); self.assertEqual(al(a)[h]['durum'], 'risk'); self.assertFalse(al(d)[h]['silebilir'])
+        with self.assertRaises(Forbidden): self.h.hedef_sil(d, h)
+        with self.assertRaises(Missing): self.h.hedef_sil(yabanci, h)
+        self.h.hedef_sil(a, h); self.assertEqual((al(a), al(b)), ({}, {})); self.assertIsNone(self.h.tek(a, i)['hedef']); self.assertEqual(self.h.secenekler(a)['hedefler'], []); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.gorev_hedef WHERE id=%s', (h,))[0][0], 1)
+
     def test_veritabani_hazir_degil(self):
-        """Ayar açık, 083 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
+        """Ayar açık, 084 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
         a = self.kisi(); ad = 'takvim_rengi'; self.sql(f'ALTER TABLE aidexa_people.staff_task RENAME COLUMN {ad} TO {ad}_yok'); h = hizmet(self.s)
         try:
             for f in (lambda: h.secenekler(a), lambda: h.liste(a), lambda: h.ozet(a), lambda: h.bildirimler(a)):
@@ -319,7 +349,7 @@ class GorevlerPostgres(unittest.TestCase):
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}).status_code, 403)
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}, headers=b).status_code, 200)
         r = c.get(P + '/gorevler').get_json()['items']; self.assertEqual([(x['id'], x['saat'], x['son']) for x in r], [(i, '09:30', self.son)])
-        for y in ('', '/secenekler', '/bildirimler', f'/kayit/{i}', f'/kayit/{i}/gecmis', f'/kayit/{i}/dosyalar'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
+        for y in ('', '/secenekler', '/bildirimler', '/ekip', '/hedefler', f'/kayit/{i}', f'/kayit/{i}/gecmis', f'/kayit/{i}/dosyalar'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
         y = f'{P}/gorevler/kayit/{i}/dosyalar/{uuid4()}'; self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': O.b64(O.pdf())}, headers=b).status_code, 503); self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': 'A' * 1100000}, headers=b).status_code, 400); self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}).status_code, 403)
         self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}, headers=b).status_code, 200); self.assertEqual(c.get(P + '/gorevler/secenekler').get_json()['tercih'], {'gorunum': 'pano'}); s = c.get(f'{P}/gorevler/kayit/{i}').get_json()['version']
         self.assertEqual(len(c.patch(P + '/gorevler/toplu', json={'islem': 'durum', 'durum': 'doing', 'kayitlar': [{'id': i, 'version': s}]}, headers=b).get_json()['items']), 1)

@@ -15,16 +15,19 @@ export async function hataGoster(e) {
   ekran.ciz(true); // alanlar kayıtlı değere döner
 }
 export async function tazele(haber = true) {
-  try { await V.yukle(...new Set(['acik', 'biten', ...Object.keys(V.S.yuklu)])); if (V.S.ekran === 'bildirim') await V.bildirimYukle(); ekran.ciz(); if (haber) bildir('Liste yenilendi'); }
+  try { await V.yukle(...new Set(['acik', 'biten', ...Object.keys(V.S.yuklu)])); await V.ekranYukle(); ekran.ciz(); if (haber) bildir('Liste yenilendi'); }
   catch (e) { bildir(e.message, true); }
 }
+
+/** Sayıları sunucudan gelen ekranda (Ekip görevleri, Hedefler) görev değişince sayılar arkadan yenilenir. */
+const sayiTaze = () => { if (['ekip', 'hedef'].includes(V.S.ekran)) V.ekranYukle().then(() => ekran.ciz()).catch(() => {}); };
 
 /** Dönüş: güncel görev; hata olursa null. */
 export async function yap(id, islem, ek = {}, haber = '') {
   try {
     const r = await sirala(id, () => V.api('PATCH', '/gorevler/kayit/' + id, { version: V.S.gorevler.get(id).version, islem, ...ek }));
     if (r.gorunmuyor) { V.S.gorevler.delete(id); if (V.S.detay === id) ekran.detayKapat(); } else V.islendi(r);
-    ekran.ciz(); if (haber) bildir(haber); return r;
+    ekran.ciz(); if (haber) bildir(haber); sayiTaze(); return r;
   } catch (e) { await hataGoster(e); return null; }
 }
 /** Her görevin kendi değişikliği (takvimde birlikte taşıma). Biri kurala takılırsa ötekiler sürer. liste: [[görev, alanlar]]. Dönüş: [işlenen sayısı, ilk neden]. */
@@ -97,7 +100,7 @@ export const planYap = (g, plan) => kisisel(g.id, { plan }, 'Planım güncellend
 
 export async function olustur(d, haber = 'Görev eklendi') {
   const id = crypto.randomUUID(); await V.api('PUT', '/gorevler/kayit/' + id, d);
-  const g = V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); if (haber) bildir(haber); return g;
+  const g = V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); if (haber) bildir(haber); sayiTaze(); return g;
 }
 export async function yenile(id) { V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); }
 export async function baglantiKopyala(g) {

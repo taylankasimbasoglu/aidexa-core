@@ -9,6 +9,8 @@ import { bildirimCiz, onayCiz } from './onay.js';
 import { takvimCiz } from './takvim.js';
 import { matrisCiz } from './matris.js';
 import { panelCiz } from './panel.js';
+import { ekipCiz } from './ekip.js';
+import { hedefCiz } from './hedef.js';
 import { altCiz } from './altcubuk.js';
 import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
@@ -20,7 +22,7 @@ let hazir = false;
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
+  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }
@@ -33,7 +35,7 @@ const hataEkran = (e, tekrar) => e.ad === 'hazir_degil' ? durum(simge('saat', 'b
 async function git(hedef) {
   Object.assign(S, { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', takGun: '', takSec: '' }, hedef); S.toplu.clear(); menuKapat(false); kutuKapat();
   const ek = S.ekran === 'gorev' && ['arsiv', 'cop'].includes(S.fil) ? S.fil : '';
-  if ((ek && !S.yuklu[ek]) || S.ekran === 'bildirim') { yukleniyor(); try { if (ek) await V.yukle(ek); else await V.bildirimYukle(); } catch (e) { return hataEkran(e, () => git(hedef)); } }
+  if ((ek && !S.yuklu[ek]) || V.ekranVerisi()) { yukleniyor(); try { if (ek) await V.yukle(ek); else await V.ekranYukle(); } catch (e) { return hataEkran(e, () => git(hedef)); } }
   ciz(); scrollTo(0, 0); ana.focus({ preventScroll: true });
 }
 Object.assign(ekran, { ciz, git, detayAc, detayKapat, formAc });

@@ -39,7 +39,7 @@ export function cember(p, boy, kalin, yazi = '') {
   if (yazi) s.append(svg('text', { x: boy / 2, y: boy / 2 + 4, 'text-anchor': 'middle' }, yazi));
   return s;
 }
-const basHarf = ad => ad.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr') || '?';
+export const basHarf = ad => ad.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr') || '?';
 export const kisiRozet = k => h('span', { class: 'avatar', title: V.ad(k), 'aria-hidden': 'true' }, basHarf(V.ad(k)));
 
 /* Süzgeç */

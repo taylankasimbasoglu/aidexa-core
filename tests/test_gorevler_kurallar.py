@@ -84,9 +84,16 @@ class Kurallar(unittest.TestCase):
         d = {'gorunum': 'cizelge', 'panelKart': ['stat', 'trend'], 'panelSira': list(K.PANEL), 'panelSekme': 'a/b', 'panelKapali': ['x']}; self.assertEqual(K.tercih(d), d)
         for d in ({'panelKart': ['baska']}, {'panelSira': 'stat'}, {'panelKart': ['stat'] * 14}, {'gorunum': 'gantt'}):
             with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
-        d = {'takvim': 'cokhafta', 'takvimRenk': 'durum', 'altKapali': True, 'matSekme': 'a/b', 'matSira': {'0': 'azalan'}}; self.assertEqual(K.tercih(d), d)
+        d = {'takvim': 'cokhafta', 'takvimRenk': 'durum', 'altKapali': True, 'matSekme': 'a/b', 'ekipSekme': 'x', 'matSira': {'0': 'azalan'}}; self.assertEqual(K.tercih(d), d)
         for d in ({'takvim': 'x'}, {'takvimRenk': 'x'}, {'altKapali': 1}, {'matSira': {'0': 'x'}}):
             with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
+
+    def test_hedef(self):
+        self.assertEqual(K.hedef({'ad': ' Arşivi tamamla ', 'bitis': '2027-01-31', 'kim': None}), ('Arşivi tamamla', date(2027, 1, 31), None))
+        for v in ({'ad': ' ', 'bitis': '2027-01-31', 'kim': None}, {'ad': 'a', 'bitis': None, 'kim': None}, {'ad': 'a', 'bitis': '31.01.2027', 'kim': None}, {'ad': 'a', 'bitis': '2027-01-31', 'kim': 'aoi'}, {'ad': 'a', 'bitis': '2027-01-31'}, {'ad': 'a' * 161, 'bitis': '2027-01-31', 'kim': None}):
+            with self.subTest(v), self.assertRaises(Invalid): K.hedef(v)
+        b = date(2026, 12, 28); u = b + timedelta(days=3); d = lambda *a: K.hedef_durum(a[0], b, *a[1:])
+        self.assertEqual([d(u, 0, 0, False), d(u, 2, 1, True), d(b, 2, 1, False), d(b - timedelta(days=1), 2, 1, True), d(b - timedelta(days=1), 2, 2, False), d(b - timedelta(days=1), 0, 0, False)], ['yolunda', 'risk', 'yolunda', 'gecti', 'tamam', 'gecti'])
 
     def test_yetkiler(self):
         self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))

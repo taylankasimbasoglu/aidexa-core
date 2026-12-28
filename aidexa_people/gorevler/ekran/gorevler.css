@@ -644,6 +644,33 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
  .menu-dar #menu .mbas{height:1px;margin:8px 4px;padding:0;background:var(--g-cizgi)}
 }
 
+/* Ekip görevleri ve Hedefler */
+.rozet.mavi{background:#e6f0ff;color:#1e4f8a}
+.ek-say{display:flex;flex-wrap:wrap;gap:6px}
+.ek-say .rozet:not([class*=" d-"]){background:var(--g-secili);color:var(--g-secili-yazi)}
+.ek-say .rozet:last-child:not(.d-blocked){background:#eceef1;color:#39424e}
+.kart>.ek-say+*{margin-top:12px}
+.ek-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:12px 0}
+.ek-izgara .kart{margin:0}
+.ek-kisi{display:flex;align-items:center;gap:10px}
+.ek-izgara .ek-say{margin-top:12px}
+.ek-b{padding:16px 16px 12px;margin:0}
+.ek-not{padding:0 16px 12px;margin-top:-6px}
+.ek-alt{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px;font-size:13px}
+.ek-alt .rozet{background:#eceef1;color:#39424e;white-space:normal}
+.ek-yuk tbody th{font-weight:600}
+.ek-yuk :is(th,td):not(:first-child){text-align:right}
+.hd-izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));align-items:start;gap:12px;margin:12px 0}
+.hd-izgara .kart{margin:0}
+.hd-b{display:flex;align-items:flex-start;gap:8px;margin-bottom:4px}
+.hd-b .sd{margin:-6px -6px 0 0}
+.hd-b h2{margin:0;overflow-wrap:anywhere}
+.hd-c{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.hd-c .cubuk{flex:1}
+.hd-l{margin-top:12px}
+.hd-l li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid var(--g-cizgi)}
+.hd-e{margin-top:12px}
+
 /* Dar ekran */
 @media(max-width:900px){
  :root{--menu:0px}
@@ -704,6 +731,7 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
  .tablo .k-baslik{min-width:270px}
  .bos{padding:28px 16px}
 }
+@media(max-width:600px){.hd-izgara,.ek-izgara{grid-template-columns:minmax(0,1fr)}}
 @media(pointer:coarse){.sd{width:40px;height:40px}.sd.mini{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition:none!important}

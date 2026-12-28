@@ -671,6 +671,19 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
 .hd-l li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid var(--g-cizgi)}
 .hd-e{margin-top:12px}
 
+/* Etkinlik ve davetler */
+.rozet.mor{background:#ece6fa;color:#4b3390}
+.tv-t.tv-e{background:#f0ebfb;box-shadow:inset 4px 0 0 #6b4fbb}
+.tv-e .tv-ad{color:#3b2a75;font-weight:600}
+.tv-e .rozet{max-width:100%;padding:1px 5px;font-size:11px;white-space:normal}
+.tv-ge{border-left:4px solid #6b4fbb;padding-left:12px}
+.tv-ol{display:flex;justify-content:flex-end;margin-bottom:12px}
+.et-b{font-size:17px;margin-bottom:6px;overflow-wrap:anywhere}
+.et-n{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.et-k{margin:14px 0}
+.et-k li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--g-cizgi)}
+.et-y{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+
 /* Dar ekran */
 @media(max-width:900px){
  :root{--menu:0px}
@@ -740,4 +753,4 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
  .ef-b,.ef-y{animation:son 1.6s linear both}
 }
 @media(forced-colors:active){.tk[aria-checked=true],.cubuk i,.dagilim i,.g-renk,.benek,.gr-lej i{forced-color-adjust:none}}
-@media print{#menu,#ust,.hizli,.toplu,#alt-cubuk,.tv-yan,.tv-ust .dugmeler,.tv-sec,.mx summary,.mx-ac,.tsec,.ekle,.ust-arac,.araclar,.seg,.cipler,.l-ekle,.ayir,.sd,.pn-tut,#bildirim-serit{display:none!important}.zc-kay{overflow:visible}.tv{display:block}.tv-kay{overflow:visible}.govde{margin:0}.tablo-kap{overflow:visible}.tablo th,.tablo td{white-space:normal}.tablo .k-baslik{min-width:0}body{background:#fff}}
+@media print{#menu,#ust,.tv-ol,.hizli,.toplu,#alt-cubuk,.tv-yan,.tv-ust .dugmeler,.tv-sec,.mx summary,.mx-ac,.tsec,.ekle,.ust-arac,.araclar,.seg,.cipler,.l-ekle,.ayir,.sd,.pn-tut,#bildirim-serit{display:none!important}.zc-kay{overflow:visible}.tv{display:block}.tv-kay{overflow:visible}.govde{margin:0}.tablo-kap{overflow:visible}.tablo th,.tablo td{white-space:normal}.tablo .k-baslik{min-width:0}body{background:#fff}}

@@ -7,6 +7,7 @@ import { rozet } from './onay.js';
 import { aramaKutu, durumSec, gorevAd, halka, kisiRozet, oncelikEt, suzgecDugme, suzgecSerit, svg, tamKutu, ucNokta, yildiz } from './liste.js';
 import { secimKutu, topluSerit } from './toplu.js';
 import { tutamak } from './surukle.js';
+import { olusturDugme } from './etkinlik.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -63,10 +64,17 @@ function serit(g, t) {
   return h('div', { ...ozellik(g, `tv-s${bas ? ' bas' : ''}${son ? ' son' : ''}`), title: ad }, yaz ? [tut(g, 'tt-'), adDugme(g, g.baslik, { 'aria-label': ad })] : '\u00a0');
 }
 
+/* Etkinlikler görevlerle birlikte görünür; sürüklenmez, basınca ayrıntısı açılır. */
+let olaylar = [];
+const gunOlay = t => olaylar.filter(o => o.gun === t), olaySaat = o => (o.saat ? aralik(o) : 'Tüm gün');
+const olayOz = (o, ek = '') => ({ class: `tv-t tv-e ${ek}${o.gun < V.bugun() ? ' gecti' : ''}`, title: `Etkinlik: ${o.baslik} · ${olaySaat(o)}${o.yer ? ' · ' + o.yer : ''}`, onclick: () => ekran.etkinlikAc(o.id) });
+const olayAd = o => h('button', { type: 'button', class: 'tv-ad', 'data-odak': 'te-' + o.id, 'aria-label': `Etkinlik: ${o.baslik}` }, o.baslik);
+const olayCip = o => h('div', olayOz(o), olayAd(o), o.saat && h('span', { class: 'tv-saat' }, o.saat), o.yanitim === 'bekliyor' && h('span', { class: 'rozet bekler' }, 'Yanıt bekleniyor'));
+
 /* Ay ve çok haftalık */
 function hucre(t, ad) {
   const b = V.bugun(), sp = liste.filter(g => yayilan(g) && t >= g.baslangic && t <= g.son).sort((x, y) => x.baslangic.localeCompare(y.baslangic) || y.son.localeCompare(x.son) || x.id.localeCompare(y.id)), l = liste.filter(g => g.son === t && !yayilan(g)).sort(sirala);
-  return h('div', { class: `tv-c${t === b ? ' bu-gun' : ''}${S.takSec === t ? ' secili' : ''}${t < b && b <= V.gunEkle(pencere()[0], pencere()[1] - 1) && !sp.length && !l.length ? ' bos-gecen' : ''}`, 'data-birak': t }, h('div', { class: 'tv-g' }, h('button', { type: 'button', class: 'tv-no', 'aria-label': V.tr(t) + ' gününe git', 'aria-current': t === b ? 'date' : null, 'data-odak': 'gn-' + t, onclick: () => gunAc(t) }, h('span', { class: 'tv-ga' }, V.gunKisa(t)), ad), t >= b && simgeDugme('Görev ekle', 'arti', () => ekran.formAc({ son: t }), 'mini', { 'aria-label': V.tr(t) + ' için görev ekle', 'data-odak': 'ge-' + t })), sp.map(g => serit(g, t)), l.map(cip));
+  return h('div', { class: `tv-c${t === b ? ' bu-gun' : ''}${S.takSec === t ? ' secili' : ''}${t < b && b <= V.gunEkle(pencere()[0], pencere()[1] - 1) && !sp.length && !l.length && !gunOlay(t).length ? ' bos-gecen' : ''}`, 'data-birak': t }, h('div', { class: 'tv-g' }, h('button', { type: 'button', class: 'tv-no', 'aria-label': V.tr(t) + ' gününe git', 'aria-current': t === b ? 'date' : null, 'data-odak': 'gn-' + t, onclick: () => gunAc(t) }, h('span', { class: 'tv-ga' }, V.gunKisa(t)), ad), t >= b && simgeDugme('Görev ekle', 'arti', () => ekran.formAc({ son: t }), 'mini', { 'aria-label': V.tr(t) + ' için görev ekle', 'data-odak': 'ge-' + t })), sp.map(g => serit(g, t)), gunOlay(t).map(olayCip), l.map(cip));
 }
 const ay = () => { const [b, n] = pencere(), on = mod() === 'ay' ? (new Date(Date.parse(b)).getUTCDay() + 6) % 7 : 0; return h('div', { class: 'tv-ay' }, GUNLER.map(x => h('div', { class: 'tv-h' }, x)), Array.from({ length: on }, () => h('div', { class: 'tv-c tv-on' })), dizi(b, n).map(t => hucre(t, mod() === 'ay' ? String(+t.slice(8)) : ddaa(t)))); };
 
@@ -75,25 +83,25 @@ function saatlik() {
   const [b, n] = pencere(), gunler = dizi(b, n), bg = V.bugun(), iki = s => String(s).padStart(2, '0') + ':00', saatler = Array.from({ length: SON - BAS }, (_, i) => BAS + i), px = m => (m - BAS * 60) / 60 * SAAT + 'px';
   const simdi = dk(new Date().toLocaleTimeString('tr-TR', { timeZone: 'Europe/Istanbul', hour: '2-digit', minute: '2-digit' })), gunun = t => liste.filter(g => g.son === t).sort(sirala);
   const blok = t => {
-    const l = gunun(t).filter(saatli).map(g => ({ g, a: dk(g.saat), b: dk(g.saat) + sure(g) })).sort((x, y) => x.a - y.a || y.b - x.b), kol = [];
+    const l = [...gunOlay(t), ...gunun(t)].filter(saatli).map(g => ({ g, a: dk(g.saat), b: dk(g.saat) + sure(g) })).sort((x, y) => x.a - y.a || y.b - x.b), kol = [];
     l.forEach(x => { let i = kol.findIndex(e => e <= x.a); if (i < 0) i = kol.push(0) - 1; kol[i] = x.b; x.s = i; });
-    return l.map(x => h('div', { ...ozellik(x.g, 'tv-b'), title: `${x.g.baslik} · ${aralik(x.g)}`, '--ust': px(x.a), '--boy': Math.max(24, (Math.min(x.b, SON * 60) - x.a) / 60 * SAAT) + 'px', '--sol': x.s * 100 / kol.length + '%', '--en': 100 / kol.length + '%' }, h('div', { class: 'tv-bs' }, tut(x.g, 'tt-'), tamKutu(x.g), adDugme(x.g)), h('span', { class: 'tv-saat' }, aralik(x.g))));
+    return l.map(x => h('div', { ...(x.g.gun ? olayOz(x.g, 'tv-b') : { ...ozellik(x.g, 'tv-b'), title: `${x.g.baslik} · ${aralik(x.g)}` }), '--ust': px(x.a), '--boy': Math.max(24, (Math.min(x.b, SON * 60) - x.a) / 60 * SAAT) + 'px', '--sol': x.s * 100 / kol.length + '%', '--en': 100 / kol.length + '%' }, h('div', { class: 'tv-bs' }, x.g.gun ? olayAd(x.g) : [tut(x.g, 'tt-'), tamKutu(x.g), adDugme(x.g)]), h('span', { class: 'tv-saat' }, aralik(x.g))));
   };
   return [h('div', { class: 'tv-kay', 'data-kay': 'saat', tabindex: '0', role: 'region', 'aria-label': 'Saat çizelgesi' }, h('div', { class: 'tv-saatlik', '--n': n },
     h('div', { class: 'tv-sh' }), gunler.map(t => h('div', { class: 'tv-sh' + (t === bg ? ' bu-gun' : '') }, h('button', { type: 'button', class: 'tv-no', 'aria-label': V.tr(t) + ' gününe git', 'aria-current': t === bg ? 'date' : null, 'data-odak': 'gn-' + t, onclick: () => gunAc(t) }, `${V.gunKisa(t)} ${n === 1 ? V.tr(t) : ddaa(t)}`))),
-    h('div', { class: 'tv-sl' }, 'Tüm gün'), gunler.map(t => h('div', { class: 'tv-tum', 'data-birak': t }, gunun(t).filter(g => !saatli(g)).map(cip))),
+    h('div', { class: 'tv-sl' }, 'Tüm gün'), gunler.map(t => h('div', { class: 'tv-tum', 'data-birak': t }, gunOlay(t).filter(o => !saatli(o)).map(olayCip), gunun(t).filter(g => !saatli(g)).map(cip))),
     h('div', {}, saatler.map(s => h('div', { class: 'tv-sl' }, iki(s)))), gunler.map(t => h('div', { class: 'tv-gun' }, saatler.map(s => h('div', { class: 'tv-dilim', 'data-birak': `${t}T${iki(s)}` })), blok(t), t === bg && simdi >= BAS * 60 && simdi < SON * 60 && h('i', { class: 'tv-simdi', '--ust': px(simdi) }))))),
   h('p', { class: 'soluk tv-not' }, 'Bloğun boyu görevin süresini gösterir. Bir görevi başka bir saate sürükleyince tarihi ve saati değişir, süresi korunur.')];
 }
 
 /* Yıl ve Gündem */
 const yil = () => h('div', { class: 'tv-yil' }, Array.from({ length: 12 }, (_, i) => {
-  const t = `${gun().slice(0, 4)}-${String(i + 1).padStart(2, '0')}-01`, l = liste.filter(g => g.son.startsWith(t.slice(0, 7)));
-  return h('button', { type: 'button', class: 'kart', 'data-odak': 'yl-' + i, onclick: () => { S.takGun = t; V.tercih({ takvim: 'ay' }); ekran.ciz(); } }, h('b', {}, `${V.ayAd(t)} ${t.slice(0, 4)}`), h('span', { class: 'soluk' }, `${l.length} görev`), l.slice(0, 4).map(g => { const { onclick: _, ...o } = ozellik(g); return h('span', o, h('span', { class: 'tv-ad' }, g.baslik)); }), l.length > 4 && h('span', { class: 'soluk' }, `+${l.length - 4} görev daha`));
+  const t = `${gun().slice(0, 4)}-${String(i + 1).padStart(2, '0')}-01`, l = liste.filter(g => g.son.startsWith(t.slice(0, 7))), ol = olaylar.filter(o => o.gun.startsWith(t.slice(0, 7)));
+  return h('button', { type: 'button', class: 'kart', 'data-odak': 'yl-' + i, onclick: () => { S.takGun = t; V.tercih({ takvim: 'ay' }); ekran.ciz(); } }, h('b', {}, `${V.ayAd(t)} ${t.slice(0, 4)}`), h('span', { class: 'soluk' }, `${l.length} görev${ol.length ? ` · ${ol.length} etkinlik` : ''}`), ol.slice(0, 2).map(o => h('span', { class: 'tv-t tv-e' }, h('span', { class: 'tv-ad' }, o.baslik))), l.slice(0, 4).map(g => { const { onclick: _, ...o } = ozellik(g); return h('span', o, h('span', { class: 'tv-ad' }, g.baslik)); }), l.length > 4 && h('span', { class: 'soluk' }, `+${l.length - 4} görev daha`));
 }));
 const gundem = () => {
-  const b = V.bugun(), gunler = [...new Set(liste.map(g => g.son))];
-  return gunler.length ? gunler.map(t => h('section', { class: 'kart tv-gundem', 'aria-label': V.tr(t) }, h('h2', {}, V.tr(t) + (t === b ? ' · Bugün' : '')), liste.filter(g => g.son === t).map(g => h('div', { class: 'onay-satir' + (V.bitti(g) ? ' bitti' : '') }, tamKutu(g), secimKutu(g), h('span', { class: 'esne' }, gorevAd(g), ' ', rozet(g), halka(g), h('span', { class: 'soluk tv-alt' }, (g.saat ? (g.bitis ? aralik(g) : g.saat) + ' · ' : '') + V.kutuAd(g))), oncelikEt(g), kisiRozet(g.sorumlu), durumSec(g), yildiz(g), ucNokta(g))))) : bosDurum('Gösterilecek görev yok.', 'Bu ayda son tarihi olan görev yok. Oklarla başka bir aya geçebilirsiniz.');
+  const b = V.bugun(), gunler = [...new Set([...liste.map(g => g.son), ...olaylar.map(o => o.gun)])].sort();
+  return gunler.length ? gunler.map(t => h('section', { class: 'kart tv-gundem', 'aria-label': V.tr(t) }, h('h2', {}, V.tr(t) + (t === b ? ' · Bugün' : '')), gunOlay(t).map(o => h('div', { class: 'onay-satir tv-ge' }, h('span', { class: 'esne' }, h('button', { type: 'button', class: 'gorev-ad', 'data-odak': 'te-' + o.id, onclick: () => ekran.etkinlikAc(o.id) }, o.baslik), h('span', { class: 'soluk tv-alt' }, `${olaySaat(o)} · ${o.yer || 'Konum yok'}`)), h('span', { class: 'rozet mor' }, 'Etkinlik'))), liste.filter(g => g.son === t).map(g => h('div', { class: 'onay-satir' + (V.bitti(g) ? ' bitti' : '') }, tamKutu(g), secimKutu(g), h('span', { class: 'esne' }, gorevAd(g), ' ', rozet(g), halka(g), h('span', { class: 'soluk tv-alt' }, (g.saat ? (g.bitis ? aralik(g) : g.saat) + ' · ' : '') + V.kutuAd(g))), oncelikEt(g), kisiRozet(g.sorumlu), durumSec(g), yildiz(g), ucNokta(g))))) : bosDurum('Gösterilecek görev yok.', 'Bu ayda son tarihi olan görev yok. Oklarla başka bir aya geçebilirsiniz.');
 };
 
 /* Birim ve kategori doluluğu */
@@ -122,6 +130,7 @@ const yan = l => h('aside', { class: 'kart tv-yan', 'data-birak': 'yok', 'aria-l
 export function takvimCiz(kok) {
   const l = V.suzulen(), [b, n] = pencere(), son = V.gunEkle(b, n - 1), ayli = ['ay', 'cokhafta'].includes(mod());
   liste = l.filter(g => g.son && (mod() === 'yil' ? g.son.slice(0, 4) === b.slice(0, 4) : ayli && yayilan(g) ? g.son >= b && g.baslangic <= son : g.son >= b && g.son <= son)).sort((x, y) => x.son.localeCompare(y.son) || sirala(x, y));
+  const ara = S.ara.trim().toLocaleLowerCase('tr'); olaylar = V.suzgecSayi() ? [] : S.etkinlikler.filter(o => o.gun <= son && (mod() === 'yil' ? o.gun.slice(0, 4) === b.slice(0, 4) : o.gun >= b) && (!ara || o.baslik.toLocaleLowerCase('tr').includes(ara))); // görev süzgeci etkinliğe uymaz
   const secim = topluSerit(liste), govde = { yil, gundem, ay, cokhafta: ay }[mod()] || saatlik;
-  kok.replaceChildren(h('div', { class: 'tv' }, h('div', { class: 'tv-ana' }, S.toplu.size ? h('div', { class: 'not-serit tv-sec', role: 'status' }, simge('tik'), h('b', {}, `${S.toplu.size} görev seçili`), h('span', { class: 'esne' }, 'Birinden tutup sürükleyerek hepsini birlikte taşıyabilirsiniz')) : '', ust(l), suzgecSerit() || '', govde(), doluluk(l)), yan(l.filter(V.acikMi).sort((x, y) => (x.son || '9').localeCompare(y.son || '9') || sirala(x, y)))), secim);
+  kok.replaceChildren(h('div', { class: 'tv-ol' }, olusturDugme('tv-olustur', S.takSec >= V.bugun() ? S.takSec : null)), h('div', { class: 'tv' }, h('div', { class: 'tv-ana' }, S.toplu.size ? h('div', { class: 'not-serit tv-sec', role: 'status' }, simge('tik'), h('b', {}, `${S.toplu.size} görev seçili`), h('span', { class: 'esne' }, 'Birinden tutup sürükleyerek hepsini birlikte taşıyabilirsiniz')) : '', ust(l), suzgecSerit() || '', govde(), doluluk(l)), yan(l.filter(V.acikMi).sort((x, y) => (x.son || '9').localeCompare(y.son || '9') || sirala(x, y)))), secim);
 }

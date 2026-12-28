@@ -26,6 +26,9 @@ RENKLER = ('', '#c7d2fe', '#fbcfe8', '#bae6fd', '#fde68a', '#ddd6fe', '#bbf7d0',
 NOT_ETIKET, NOT_DUGUM, NOT_DERINLIK = ('b', 'i', 'u', 's', 'mark', 'ul', 'ol', 'li', 'p', 'a', 'br'), 500, 12
 DOSYA_SINIR = 20  # bir görevde
 HEDEF_SINIR = 50  # bir kişinin eklediği açık hedef
+YANIT = ('kabul', 'belki', 'ret')  # etkinlik davetine verilebilen yanıtlar
+DAVET_SINIR, ETKINLIK_SINIR = 50, 200  # bir etkinliğin davetlisi, bir kişinin düzenlediği gelecek etkinlik
+BOS_SAAT = (8, 18)  # ortak boş saat aranan aralık
 TOPLU_SINIR = 100
 # Değişebilecek başlangıç değerleri (tek yer): kişi Görevler'i ilk açtığında kurulan kendi grupları (ad, renk, Bitti grubu mu)
 ILK_GRUPLAR = (('Yapılacaklar', '#315f97', False), ('Bitti', '#2e9e5b', True))
@@ -256,6 +259,23 @@ def hedef(d):
     if not isinstance(d['ad'], str) or not d['ad'].strip(): raise Invalid('Hedef adı girin')
     if d['bitis'] is None: raise Invalid('Bitiş tarihi seçin')
     return text(d['ad'], 160), day(d['bitis']), None if d['kim'] is None else kisi_anahtari(d['kim'], 'Hedefin sahibini seçin')
+
+
+def etkinlik(d):
+    """Dönüş: ({baslik, gun, saat, bitis, yer, aciklama}, davetlilerin anahtarları)."""
+    shape(d, ('version', 'baslik', 'gun', 'saat', 'bitis', 'yer', 'aciklama', 'davetliler'))
+    if not isinstance(d['baslik'], str) or not d['baslik'].strip(): raise Invalid('Etkinlik adı zorunlu')
+    if d['gun'] is None: raise Invalid('Etkinlik gününü seçin')
+    a, b = saat(d['saat']), saat(d['bitis'])
+    if (a is None) != (b is None): raise Invalid('Başlangıç ve bitiş saatini birlikte seçin')
+    if a and b <= a: raise Invalid('Bitiş saati başlangıç saatinden sonra olmalı')
+    kim = [kisi_anahtari(k, 'Katılımcıyı listeden seçin') for k in liste(d['davetliler'], DAVET_SINIR, f'En çok {DAVET_SINIR} katılımcı eklenebilir')]
+    return {'baslik': text(d['baslik'], 160), 'gun': day(d['gun']), 'saat': a, 'bitis': b, 'yer': text(d['yer'], 160, False), 'aciklama': satirlar(d['aciklama'], 500)}, list(dict.fromkeys(kim))
+
+
+def bos_saatler(dolu):
+    """dolu: [(başlangıç, bitiş)] 'SS:DD'. Dönüş: kimsenin dolu olmadığı 1 saatlik aralıkların başlangıcı."""
+    s = lambda n: f'{n:02d}:00'; return [s(n) for n in range(*BOS_SAAT) if all(b <= s(n) or a >= s(n + 1) for a, b in dolu)]
 
 
 def hedef_durum(bitis, bugun, toplam, biten, riskli):

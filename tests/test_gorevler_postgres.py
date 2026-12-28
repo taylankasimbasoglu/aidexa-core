@@ -6,11 +6,13 @@ from unittest import mock
 from uuid import UUID, uuid4
 import psycopg
 import hassas_ornek as O
+from aidexa_people.calendar_service import CalendarService
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
 from aidexa_people.gorevler.aidexa import HazirDegil, hizmet
 from aidexa_people.gorevler.veri import anahtar
 from aidexa_people.hassas import Hassas, Kapali, Kasa
+from aidexa_people.sayfam import OwnPage
 from aidexa_people.tasks import Tasks
 
 DSN = os.getenv('AIDEXA_PEOPLE_TEST_DSN')
@@ -268,6 +270,47 @@ class GorevlerPostgres(unittest.TestCase):
         with self.assertRaises(Missing): self.h.hedef_sil(yabanci, h)
         self.h.hedef_sil(a, h); self.assertEqual((al(a), al(b)), ({}, {})); self.assertIsNone(self.h.tek(a, i)['hedef']); self.assertEqual(self.h.secenekler(a)['hedefler'], []); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.gorev_hedef WHERE id=%s', (h,))[0][0], 1)
 
+    def etkinlik(self, ben, davet=(), i=None, version=None, **k):
+        i = i or str(uuid4()); return self.h.etkinlik_yaz(ben, i, {'version': version, 'baslik': 'Saha toplantısı', 'gun': self.son, 'saat': '09:00', 'bitis': '10:00', 'yer': 'Toplantı salonu', 'aciklama': '', 'davetliler': [anahtar(x) for x in davet], **k})
+    def takvim(self, ben): return {str(x['id']) for x in CalendarService(self.s).snapshot(sub=ben)['events'] if x.get('id')}
+
+    def test_etkinlik_ve_davet(self):
+        """Etkinlik Benim Sayfam takviminin kaydıdır; yalnız düzenleyen ve davetliler görür, yanıt takvime yansır, haber yalnız AIDEXA bildirimidir."""
+        a, b, d, yabanci = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(ad='Yui'), self.kisi(ad='Mei'); e = self.etkinlik(a, [b, d, a]); i = str(e['id']); al = lambda k: {str(x['id']): x for x in self.h.etkinlikler(k)['items']}
+        self.assertEqual(([(x['ad'], x['yanit']) for x in e['davetliler']], e['benim'], e['yanitim'], e['saat']), ([('Ren Sato', 'bekliyor'), ('Yui Sato', 'bekliyor')], True, None, '09:00')); self.assertEqual((al(b)[i]['benim'], al(b)[i]['yanitim'], al(yabanci)), (False, 'bekliyor', {}))
+        self.assertEqual([i in self.takvim(k) for k in (a, b, d, yabanci)], [True, True, True, False]); self.assertNotIn(UUID(i), {x['id'] for x in CalendarService(self.s).list()}); self.assertEqual(OwnPage(self.s).mine(a)['events']['own'], [])
+        x = self.h.bildirimler(b)['items'][0]; self.assertEqual((x['olay'], x['baslik'], str(x['etkinlik']), x['kim'], x['saat'], x['gorev']), ('davet', 'Saha toplantısı', i, 'Aoi Sato', '09:00', None)); self.assertEqual((self.olaylar(a), self.olaylar(yabanci)), ([], []))
+        self.assertEqual(self.h.etkinlik_yanit(b, i, {'yanit': 'ret'})['yanitim'], 'ret'); self.h.etkinlik_yanit(d, i, {'yanit': 'kabul'}); self.assertEqual([i in self.takvim(k) for k in (b, d)], [False, True]); self.assertEqual({x['ad']: x['yanit'] for x in al(a)[i]['davetliler']}, {'Ren Sato': 'ret', 'Yui Sato': 'kabul'}); self.assertEqual(self.olaylar(a), [])
+        for f in (lambda: self.h.etkinlik_yanit(yabanci, i, {'yanit': 'kabul'}), lambda: self.h.etkinlik_sil(yabanci, i, {'version': 1}), lambda: self.etkinlik(yabanci, [], i, 1)):
+            with self.assertRaises(Missing): f()
+        for f in (lambda: self.h.etkinlik_yanit(a, i, {'yanit': 'kabul'}), lambda: self.h.etkinlik_sil(d, i, {'version': 1}), lambda: self.etkinlik(d, [], i, 1)):
+            with self.assertRaises(Forbidden): f()
+        with self.assertRaises(Conflict): self.etkinlik(yabanci, [], i)
+        with self.assertRaises(Conflict): self.etkinlik(a, [b], i, 7)
+        with self.assertRaises(Invalid): self.etkinlik(a, gun=(today() - timedelta(days=1)).isoformat())
+        with self.assertRaises(Missing): self.h.etkinlik_yaz(a, str(uuid4()), {'version': None, 'baslik': 'x', 'gun': self.son, 'saat': None, 'bitis': None, 'yer': '', 'aciklama': '', 'davetliler': ['f' * 64]})
+        # Saat değişince yanıtlar yeniden istenir; çıkarılan kişi artık görmez, haberi kalır
+        r = self.etkinlik(a, [b, yabanci], i, 1, saat='14:00', bitis='15:00'); self.assertEqual({x['ad']: x['yanit'] for x in r['davetliler']}, {'Ren Sato': 'bekliyor', 'Mei Sato': 'bekliyor'}); self.assertEqual((al(d), i in self.takvim(b), i in self.takvim(d)), ({}, True, False))
+        self.assertEqual((self.olaylar(b), self.olaylar(d), self.olaylar(yabanci)), (['davet_zaman', 'davet'], ['davet_cikarildi'], ['davet'])); self.assertIsNone(self.h.bildirimler(d)['items'][0]['etkinlik'])
+        self.h.etkinlik_yanit(b, i, {'yanit': 'belki'}); r = self.etkinlik(a, [b, yabanci], i, 2, saat='14:00', bitis='15:00', baslik='Yeni ad'); self.assertIn('belki', {x['yanit'] for x in r['davetliler']})  # yalnız ad değişti
+        self.h.etkinlik_sil(a, i, {'version': 3}); self.assertEqual((al(a), al(b), i in self.takvim(b)), ({}, {}, False)); self.assertEqual(self.olaylar(b), ['davet_iptal']); self.assertEqual(self.sql('SELECT active FROM aidexa_people.calendar_entry WHERE id=%s', (i,)), [(False,)])
+        self.ayar(kapali_bildirim=['davet']); self.etkinlik(a, [b]); self.assertEqual(self.olaylar(b), [])
+
+    def test_gecmis_etkinlik_ve_birim_etkinligi(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = str(self.etkinlik(a, [b])['id']); self.sql('UPDATE aidexa_people.calendar_entry SET starts=%s,ends=%s WHERE id=%s', (today() - timedelta(days=1), today() - timedelta(days=1), i))
+        with self.assertRaises(Conflict): self.h.etkinlik_yanit(b, i, {'yanit': 'kabul'})
+        with self.assertRaises(Conflict): self.etkinlik(a, [b], i, 1)
+        self.h.etkinlik_sil(a, i, {'version': 1}); j = str(uuid4()); self.sql("INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,active,source,created_by,audience_units) VALUES(%s,'event','Birim günü',%s,%s,true,'Birim etkinliği',%s,%s::uuid[])", (j, self.son, self.son, a, [self.b1]))
+        self.assertEqual(self.h.etkinlikler(a)['items'], [])  # birim etkinliği kendi ekranından yönetilir
+        with self.assertRaises(Missing): self.h.etkinlik_sil(a, j, {'version': 1})
+        self.assertIn(UUID(j), {x['id'] for x in CalendarService(self.s).list()}); self.assertEqual([x['id'] for x in OwnPage(self.s).mine(a)['events']['own']], [j]); self.sql('DELETE FROM aidexa_people.calendar_entry WHERE id=%s', (j,))
+
+    def test_ortak_bos_saat(self):
+        """Ortak boş saat: etkinlikler ve isteyenin görebildiği saatli görevler sayılır; neden ve kim dönmez."""
+        a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); e = self.etkinlik(b, [d], saat='09:00', bitis='10:30'); self.ver(b, saat='13:00'); self.ver(d, saat='15:00', bitis='16:00', gorunurluk='ozel')
+        sor = lambda ben, *k, haric=None: self.h.bos_saatler(ben, {'gun': self.son, 'kim': [anahtar(x) for x in k], 'haric': haric}); r = sor(a, b, d); self.assertEqual(r, {'saatler': ['08:00', '11:00', '12:00', '14:00', '15:00', '16:00', '17:00']})  # gizli görev saati açığa çıkmaz
+        self.assertEqual(len(sor(a)['saatler']), 10); self.assertIn('09:00', sor(b, haric=str(e['id']))['saatler']); self.h.etkinlik_yanit(d, str(e['id']), {'yanit': 'ret'}); self.assertIn('09:00', sor(a, d)['saatler'])
+
     def test_veritabani_hazir_degil(self):
         """Ayar açık, 084 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
         a = self.kisi(); ad = 'takvim_rengi'; self.sql(f'ALTER TABLE aidexa_people.staff_task RENAME COLUMN {ad} TO {ad}_yok'); h = hizmet(self.s)
@@ -349,7 +392,7 @@ class GorevlerPostgres(unittest.TestCase):
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}).status_code, 403)
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}, headers=b).status_code, 200)
         r = c.get(P + '/gorevler').get_json()['items']; self.assertEqual([(x['id'], x['saat'], x['son']) for x in r], [(i, '09:30', self.son)])
-        for y in ('', '/secenekler', '/bildirimler', '/ekip', '/hedefler', f'/kayit/{i}', f'/kayit/{i}/gecmis', f'/kayit/{i}/dosyalar'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
+        for y in ('', '/secenekler', '/bildirimler', '/ekip', '/hedefler', '/etkinlikler', f'/kayit/{i}', f'/kayit/{i}/gecmis', f'/kayit/{i}/dosyalar'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
         y = f'{P}/gorevler/kayit/{i}/dosyalar/{uuid4()}'; self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': O.b64(O.pdf())}, headers=b).status_code, 503); self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': 'A' * 1100000}, headers=b).status_code, 400); self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}).status_code, 403)
         self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}, headers=b).status_code, 200); self.assertEqual(c.get(P + '/gorevler/secenekler').get_json()['tercih'], {'gorunum': 'pano'}); s = c.get(f'{P}/gorevler/kayit/{i}').get_json()['version']
         self.assertEqual(len(c.patch(P + '/gorevler/toplu', json={'islem': 'durum', 'durum': 'doing', 'kayitlar': [{'id': i, 'version': s}]}, headers=b).get_json()['items']), 1)

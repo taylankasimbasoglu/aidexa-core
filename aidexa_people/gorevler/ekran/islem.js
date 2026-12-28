@@ -15,7 +15,7 @@ export async function hataGoster(e) {
   ekran.ciz(true); // alanlar kayıtlı değere döner
 }
 export async function tazele(haber = true) {
-  try { await V.yukle(...new Set(['acik', 'biten', ...Object.keys(V.S.yuklu)])); await V.ekranYukle(); ekran.ciz(); if (haber) bildir('Liste yenilendi'); }
+  try { await V.yukle(...new Set(['acik', 'biten', ...Object.keys(V.S.yuklu)])); await V.etkinlikYukle(); if (V.S.ekran !== 'davet') await V.ekranYukle(); ekran.ciz(); if (haber) bildir('Liste yenilendi'); }
   catch (e) { bildir(e.message, true); }
 }
 

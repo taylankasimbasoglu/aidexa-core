@@ -11,6 +11,7 @@ import { cizelgeCiz } from './cizelge.js';
 import { bugunKutu, hizliKutu } from './hizli.js';
 import { grupSil, satirEkle, yeniGrup } from './gruplar.js';
 import { secimKutu, topluSerit } from './toplu.js';
+import { olusturDugme } from './etkinlik.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -181,7 +182,7 @@ export function listeCiz(kok) {
   kok.replaceChildren(
     h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, baslik, ' ', h('button', { type: 'button', class: 'arac sabitle' + (sabit ? ' on' : ''), 'aria-pressed': String(sabit), title: sabit ? 'Bu listeyi Sabitlenenlerden çıkar' : 'Bu listeyi sol menüdeki Sabitlenenlere ekle', 'data-odak': 'sabitle', onclick: sabitle }, simge('igne'), sabit ? 'Sabitlendi' : 'Listeyi sabitle')),
       h('p', { class: 'alt-yazi' }, `${alt} · ${liste.filter(V.acikMi).length} açık görev`))),
-    h('div', { class: 'ust-arac' }, sekmeler('Görünüm', [['pano', 'Pano', { simge: 'pano' }], ['liste', 'Liste', { simge: 'liste' }], ['grafik', 'Grafikler', { simge: 'grafik' }], ['cizelge', 'Zaman çizelgesi', { simge: 'cizelge' }]], T.gorunum, v => { V.tercih({ gorunum: v }); ekran.ciz(); }, 'gorunum'), aramaKutu('ara-ust'), suzgecDugme('sz1'), dsDugme('ikinci', 'Yenile', 'yenile', () => I.tazele(), { 'data-odak': 'yenile' }), dsDugme('ana', 'Oluştur', 'arti', () => ekran.formAc(), { 'data-odak': 'olustur' })),
+    h('div', { class: 'ust-arac' }, sekmeler('Görünüm', [['pano', 'Pano', { simge: 'pano' }], ['liste', 'Liste', { simge: 'liste' }], ['grafik', 'Grafikler', { simge: 'grafik' }], ['cizelge', 'Zaman çizelgesi', { simge: 'cizelge' }]], T.gorunum, v => { V.tercih({ gorunum: v }); ekran.ciz(); }, 'gorunum'), aramaKutu('ara-ust'), suzgecDugme('sz1'), dsDugme('ikinci', 'Yenile', 'yenile', () => I.tazele(), { 'data-odak': 'yenile' }), olusturDugme('olustur')),
     sekmeler('Liste sekmeleri', [['', 'Tüm görevler'], ['son', 'Son kullanılanlar'], ['paylasilan', 'Benimle paylaşılan'], ['kisisel', 'Kişisel']], S.lsek, v => sec('lsek', v), 'lsek'), ayir || '',
     duz && (mg.length || sekme) ? sekmeler('Birim sekmeleri', [['', 'Tümü', { sayi: kaynak.length }], ...mg.map(x => [x.kutu, x.ad, { renk: x.c, sayi: x.gs.length }]), ...(sekme && !mg.some(x => x.kutu === sekme) ? [[sekme, V.modulAd(sekme.split('/')[1]), { sayi: 0 }]] : [])], sekme, sekSec, 'bsek') : '',
     hizliKutu(), h('div', { class: 'cipler' }, [['hepsi', 'Tümü'], ['bugun', 'Bugün'], ['acik', 'Tamamlanmamış'], ['acil', 'Acil İşler'], ['gecikmis', 'Süresi geçmiş'], ['bana', 'Bana atanan']].map(([k, ad]) => { const on = S.fil === k && duz; return h('button', { type: 'button', class: 'cip' + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-odak': 'cf-' + k, onclick: () => ekran.git({ fil: k }) }, ad); })),

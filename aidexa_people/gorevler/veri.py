@@ -28,8 +28,14 @@ GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_terci
 
 
 # Tarihe ve duruma bağlı bildirim yalnız geçerliyken görünür: görev bitince, tarihi değişince ya da başkasına geçince listeden düşer.
-BILDIRIM = ("FROM aidexa_people.gorev_bildirim b JOIN aidexa_people.staff_task t ON t.id=b.gorev WHERE b.kime=%(ben)s AND NOT b.tur=ANY(%(kapali)s) AND (b.tur NOT IN ('yaklasan','gecikme','takili') OR "
-            "(%(ben)s IN (t.assignee,t.atayan) AND " + GORUNUM['acik'] + " AND CASE b.tur WHEN 'takili' THEN t.status='blocked' WHEN 'yaklasan' THEN b.gun=t.due AND t.due=%(bugun)s::date+1 ELSE b.gun=t.due AND t.due<%(bugun)s END))")
+# Davet bildirimi etkinlik sürdükçe ve kişi davetliyken görünür; iptal ve listeden çıkarılma haberi kalır.
+BILDIRIM = ("FROM aidexa_people.gorev_bildirim b LEFT JOIN aidexa_people.staff_task t ON t.id=b.gorev LEFT JOIN aidexa_people.calendar_entry e ON e.id=b.etkinlik WHERE b.kime=%(ben)s AND NOT b.tur=ANY(%(kapali)s) AND CASE "
+            "WHEN b.tur='davet' THEN b.olay IN ('davet_iptal','davet_cikarildi') OR (e.active AND EXISTS(SELECT 1 FROM aidexa_people.gorev_davet d WHERE d.etkinlik=e.id AND d.kisi=b.kime AND d.cikarildi_at IS NULL)) "
+            "WHEN b.tur IN ('yaklasan','gecikme','takili') THEN "
+            "%(ben)s IN (t.assignee,t.atayan) AND " + GORUNUM['acik'] + " AND CASE b.tur WHEN 'takili' THEN t.status='blocked' WHEN 'yaklasan' THEN b.gun=t.due AND t.due=%(bugun)s::date+1 ELSE b.gun=t.due AND t.due<%(bugun)s END ELSE true END")
+# Davetli etkinlik: bir kişinin düzenlediği ve seçtiği kişilere açtığı takvim kaydı. Birim ve kurum etkinlikleri buraya girmez.
+ETKINLIK = ("FROM aidexa_people.calendar_entry e LEFT JOIN aidexa_people.gorev_davet d ON d.etkinlik=e.id AND d.kisi=%(ben)s AND d.cikarildi_at IS NULL WHERE e.active AND e.kind='event' AND e.created_by IS NOT NULL AND cardinality(e.audience_subjects)>0 "
+            "AND (e.created_by=%(ben)s OR d.kisi IS NOT NULL)")
 
 
 def _yaz(alanlar): return {k: Jsonb(v) if k == 'not_bicim' and v is not None else v for k, v in alanlar.items()}
@@ -100,6 +106,32 @@ class Veri:
         say = lambda ad, k: f"count(*) FILTER(WHERE {k}) AS {ad}"
         return {r['kisi']: r for r in self._hepsi('SELECT t.assignee AS kisi,' + ','.join((say('acik', acik), say('baslamadi', "t.status='new'"), say('suruyor', "t.status='doing'"), say('tamam', "t.status='done'"), say('gecikmis', gec), say('atanan', donem), say('biten', bitti), say('donem_acik', f'{donem} AND {acik}'), say('zamaninda', f"{bitti} AND (t.due IS NULL OR {gun}<=t.due)")))
                                                   + ' FROM aidexa_people.staff_task t ' + EKIBI + "WHERE NOT t.arsiv AND t.status<>'cancelled' AND t.assignee=ANY(%(kisiler)s) AND " + GORUR + ' GROUP BY t.assignee', self._p(ben, birim, ayar, bugun=bugun, kisiler=list(kisiler), bas=bas, son=son))}
+    # Etkinlik ve davetler: etkinliğin kendisi Benim Sayfam takviminin kaydıdır
+    def etkinlikler(self, ben, bas, son): return self._hepsi('SELECT e.*,d.yanit AS yanitim ' + ETKINLIK + ' AND e.starts BETWEEN %(bas)s AND %(son)s ORDER BY e.starts,e.start_time NULLS FIRST,e.id LIMIT 1000', {'ben': ben, 'bas': bas, 'son': son})
+    def etkinlik(self, ben, i, kilit=False): return self._bir('SELECT e.*,d.yanit AS yanitim ' + ETKINLIK + ' AND e.id=%(id)s' + (' FOR UPDATE OF e' if kilit else ''), {'ben': ben, 'id': i})
+    def etkinlik_sayisi(self, ben, bugun): return self._bir('SELECT count(*) AS n FROM aidexa_people.calendar_entry WHERE created_by=%s AND active AND starts>=%s AND cardinality(audience_subjects)>0', (ben, bugun))['n']
+    def etkinlik_ekle(self, i, ben, x):
+        """Dönüş: yazıldı mı (aynı kimlikle kayıt varsa hayır)."""
+        return bool(self._bir("INSERT INTO aidexa_people.calendar_entry(id,kind,title,starts,ends,half_day,source,active,created_by,audience_subjects,start_time,end_time,place,note) VALUES(%s,'event',%s,%s,%s,false,'Görevler etkinliği',true,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING 1 AS x",
+                              (i, x['baslik'], x['gun'], x['gun'], ben, [ben], x['saat'], x['bitis'], x['yer'], x['aciklama'])))
+    def etkinlik_yaz(self, i, x):
+        self.c.execute('UPDATE aidexa_people.calendar_entry SET title=%s,starts=%s,ends=%s,start_time=%s,end_time=%s,place=%s,note=%s,version=version+1 WHERE id=%s', (x['baslik'], x['gun'], x['gun'], x['saat'], x['bitis'], x['yer'], x['aciklama'], i))
+    def etkinlik_kapat(self, i): self.c.execute('UPDATE aidexa_people.calendar_entry SET active=false,version=version+1 WHERE id=%s', (i,))
+    def davetliler(self, idler): return self._hepsi(f"SELECT d.etkinlik,d.kisi,d.yanit,p.first_name||' '||p.last_name AS ad FROM aidexa_people.gorev_davet d JOIN aidexa_people.person p ON p.subject=d.kisi AND {PERSONEL} WHERE d.etkinlik=ANY(%s) AND d.cikarildi_at IS NULL ORDER BY p.first_name,p.last_name,d.kisi", (list(idler),))
+    def davet_ekle(self, i, kisi): self.c.execute("INSERT INTO aidexa_people.gorev_davet(etkinlik,kisi) VALUES(%s,%s) ON CONFLICT(etkinlik,kisi) DO UPDATE SET yanit='bekliyor',yanit_at=NULL,cikarildi_at=NULL", (i, kisi))
+    def davet_cikar(self, i, kisiler): self.c.execute('UPDATE aidexa_people.gorev_davet SET cikarildi_at=clock_timestamp() WHERE etkinlik=%s AND kisi=ANY(%s)', (i, list(kisiler)))
+    def davet_yanit(self, i, yanit, kisi=None):
+        """kisi verilmezse bütün davetlilerin yanıtı (zamanı değişen etkinlik)."""
+        self.c.execute("UPDATE aidexa_people.gorev_davet SET yanit=%s,yanit_at=CASE WHEN %s<>'bekliyor' THEN clock_timestamp() END WHERE etkinlik=%s AND (%s::text IS NULL OR kisi=%s) AND cikarildi_at IS NULL", (yanit, yanit, i, kisi, kisi))
+    def etkinlik_gorenler(self, i):
+        """Takvimde görecekler: düzenleyen ve katılmayacağını söylemeyen davetliler."""
+        self.c.execute("UPDATE aidexa_people.calendar_entry e SET audience_subjects=ARRAY[e.created_by]||ARRAY(SELECT d.kisi FROM aidexa_people.gorev_davet d WHERE d.etkinlik=e.id AND d.cikarildi_at IS NULL AND d.yanit<>'ret' AND d.kisi<>e.created_by ORDER BY 1) WHERE e.id=%s", (i,))
+    def dolu_saatler(self, ben, birim, ayar, kisiler, gun, haric):
+        """O gün seçilen kişilerden en az birinin dolu olduğu saatler: katıldığı etkinlikler ve isteyenin görebildiği saatli açık görevleri. Kimin, neden dolu olduğu dönmez."""
+        p = self._p(ben, birim, ayar, kisiler=list(kisiler), gun=gun, haric=haric)
+        return self._hepsi("SELECT to_char(e.start_time,'HH24:MI') AS a,to_char(e.end_time,'HH24:MI') AS b FROM aidexa_people.calendar_entry e WHERE e.active AND e.start_time IS NOT NULL AND %(gun)s BETWEEN e.starts AND e.ends AND e.id IS DISTINCT FROM %(haric)s::uuid AND (e.audience_subjects && %(kisiler)s::varchar[] "
+                           "OR EXISTS(SELECT 1 FROM aidexa_people.person p WHERE p.subject=ANY(%(kisiler)s) AND (p.subject=e.audience_subject OR p.unit_id=e.audience_unit OR p.unit_id=ANY(e.audience_units)))) "
+                           "UNION SELECT to_char(t.saat,'HH24:MI'),to_char(COALESCE(t.bitis_saati,CASE WHEN t.saat>='23:00' THEN '23:59' ELSE t.saat+interval '1 hour' END),'HH24:MI') FROM aidexa_people.staff_task t " + EKIBI + 'WHERE t.assignee=ANY(%(kisiler)s) AND t.due=%(gun)s AND t.saat IS NOT NULL AND ' + GORUNUM['acik'] + ' AND ' + GORUR, p)
     def hedefler(self, ben, birim, ayar): return self._hepsi('SELECT h.id,h.ad,h.bitis,h.sahip,h.ekleyen FROM aidexa_people.gorev_hedef h WHERE ' + HEDEF_GORUR + ' ORDER BY h.bitis,h.ad,h.id LIMIT 500', self._p(ben, birim, ayar))
     def hedef(self, ben, birim, ayar, i, kilit=False): return self._bir('SELECT h.id,h.sahip,h.ekleyen FROM aidexa_people.gorev_hedef h WHERE h.id=%(id)s AND ' + HEDEF_GORUR + (' FOR UPDATE' if kilit else ''), self._p(ben, birim, ayar, id=i))
     def hedef_gorevleri(self, ben, birim, ayar, idler):
@@ -182,8 +214,8 @@ class Veri:
     def olay_var(self, gorev, olay): return bool(self._bir('SELECT 1 AS x FROM aidexa_people.gorev_gecmis WHERE gorev=%s AND olay=%s LIMIT 1', (gorev, olay)))
     def gecmis(self, gorev): return self._hepsi('SELECT id,kim,olay,degisen,aciklama,at FROM aidexa_people.gorev_gecmis WHERE gorev=%s ORDER BY id DESC LIMIT 500', (gorev,))
     def ekip_adlari(self, idler): return {str(r['id']): r['ad'] for r in self._hepsi('SELECT id,ad FROM aidexa_people.gorev_ekip WHERE id=ANY(%s::uuid[])', (list(idler),))}
-    def bildirim_ekle(self, kime, gorev, tur, olay, kim):
-        self.c.execute('INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,kim) VALUES(%s,%s,%s,%s,%s,%s)', (uuid4(), kime, gorev, tur, olay, kim))
+    def bildirim_ekle(self, kime, gorev, tur, olay, kim, etkinlik=None):
+        self.c.execute('INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,kim,etkinlik) VALUES(%s,%s,%s,%s,%s,%s,%s)', (uuid4(), kime, gorev, tur, olay, kim, etkinlik))
     def bildirim_turet(self, ben, bugun):
         """Son tarihe 1 gün kaldı (sorumluya) ve süresi geçti (sorumluya ve verene); her son tarih için bir kez yazılır."""
         self.c.execute("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,gun) SELECT gen_random_uuid(),%(ben)s::varchar,t.id,x.tur,x.tur,t.due FROM aidexa_people.staff_task t CROSS JOIN (VALUES('yaklasan'),('gecikme')) x(tur) WHERE " + GORUNUM['acik'] +
@@ -192,7 +224,7 @@ class Veri:
         self.c.execute("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,zaman,created_at) SELECT gen_random_uuid(),k.kisi,k.gorev,'hatirlatici','hatirlatici',k.hatirlatici,k.hatirlatici FROM aidexa_people.gorev_kisisel k JOIN aidexa_people.staff_task t ON t.id=k.gorev "
                        "WHERE k.kisi=%s AND k.hatirlatici<=clock_timestamp() AND " + GORUNUM['acik'] + ' ON CONFLICT(kime,gorev,zaman) WHERE zaman IS NOT NULL DO NOTHING', (ben,))
     def bildirimler(self, ben, bugun, kapali, sinir):
-        return self._hepsi('SELECT b.id,b.gorev,b.tur,b.olay,b.kim,b.gun,b.created_at,b.okundu_at ' + BILDIRIM + ' ORDER BY b.created_at DESC,b.id LIMIT %(sinir)s', {'ben': ben, 'bugun': bugun, 'kapali': kapali, 'sinir': sinir})
+        return self._hepsi('SELECT b.id,b.gorev,b.tur,b.olay,b.kim,b.gun,b.created_at,b.okundu_at,b.etkinlik,e.title AS etkinlik_ad,e.starts AS etkinlik_gun,e.start_time AS etkinlik_saat ' + BILDIRIM + ' ORDER BY b.created_at DESC,b.id LIMIT %(sinir)s', {'ben': ben, 'bugun': bugun, 'kapali': kapali, 'sinir': sinir})
     def okunmamis(self, ben, bugun, kapali): return self._bir('SELECT count(*) AS n ' + BILDIRIM + ' AND b.okundu_at IS NULL', {'ben': ben, 'bugun': bugun, 'kapali': kapali})['n']
     def okundu(self, ben, idler, okundu=True):
         self.c.execute('UPDATE aidexa_people.gorev_bildirim SET okundu_at=CASE WHEN %s THEN clock_timestamp() END WHERE kime=%s AND (okundu_at IS NULL)=%s AND (%s OR id=ANY(%s))', (okundu, ben, okundu, idler is None, idler or []))

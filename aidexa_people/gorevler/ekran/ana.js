@@ -9,6 +9,7 @@ import { bildirimCiz, onayCiz } from './onay.js';
 import { takvimCiz } from './takvim.js';
 import { matrisCiz } from './matris.js';
 import { panelCiz } from './panel.js';
+import { davetCiz, etkinlikAc } from './etkinlik.js';
 import { ekipCiz } from './ekip.js';
 import { hedefCiz } from './hedef.js';
 import { altCiz } from './altcubuk.js';
@@ -22,7 +23,7 @@ let hazir = false;
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
+  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }
@@ -38,7 +39,7 @@ async function git(hedef) {
   if ((ek && !S.yuklu[ek]) || V.ekranVerisi()) { yukleniyor(); try { if (ek) await V.yukle(ek); else await V.ekranYukle(); } catch (e) { return hataEkran(e, () => git(hedef)); } }
   ciz(); scrollTo(0, 0); ana.focus({ preventScroll: true });
 }
-Object.assign(ekran, { ciz, git, detayAc, detayKapat, formAc });
+Object.assign(ekran, { ciz, git, detayAc, detayKapat, formAc, etkinlikAc });
 
 /* Dar ekranda menü soldan açılır */
 const perde = h('div', { class: 'perde', hidden: true, onclick: () => menuKapat() }), acar = simgeDugme('Menüyü aç', 'menu', () => { document.body.classList.add('menu-acik'); perde.hidden = false; acar.setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus(); }, 'menu-ac', { 'aria-controls': 'menu-ic', 'aria-expanded': 'false' });

@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 from ..db import gecmis_kimligi
 from ..hassas import BELGE_GOVDE, Kapali, belge_adi, belge_coz
+from ..calendar_service import revoke
 from ..onboarding import task_changed, task_plan
 from .hizmet import Gorevler
 from .veri import Veri
@@ -20,7 +21,7 @@ def acik(env=None):
 
 EKRAN = Path(__file__).parent / 'ekran'
 ORTAK = ('ui-kit.js', 'ui-kit.css', 'tarih-secici.js', 'tarih-secici.css', 'searchable-select.js')  # AIDEXA Design System dosyaları
-MODUL = ('gorevler.css', 'altcubuk.js', 'ana.js', 'cizelge.js', 'hizli.js', 'toplu.js', 'grafik.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'ekip.js', 'hedef.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'matris.js', 'menu.js', 'onay.js', 'panel.js', 'pano.js', 'simge.js', 'surukle.js', 'takvim.js', 'veri.js')
+MODUL = ('gorevler.css', 'altcubuk.js', 'ana.js', 'cizelge.js', 'hizli.js', 'toplu.js', 'grafik.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'ekip.js', 'hedef.js', 'etkinlik.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'matris.js', 'menu.js', 'onay.js', 'panel.js', 'pano.js', 'simge.js', 'surukle.js', 'takvim.js', 'veri.js')
 # Ortak kabuğun kalp düğmesi (KAR-039): İnsan Kaynakları kapalıyken de çalışsın diye aynı dosyalar bu adresten verilir; kopya tutulmaz.
 KABUK = {'kalp.css': 'menu.css', 'kalp.js': 'menu.js'}
 KABUK_YERI = next((p for p in (EKRAN.parents[2] / 'insan_kaynaklari', EKRAN.parents[2] / 'portal/insan_kaynaklari') if p.is_dir()), None)  # kapsayıcıda ve depoda
@@ -52,7 +53,10 @@ class AidexaKapi:
     def kisiyi_kilitle(self, c, ben): self.store.lock(c, ben, staff=True)
     def kimlik(self, c, kim, olay='', aciklama=''): gecmis_kimligi(c, kim, olay, aciklama)
     def iz(self, c, kim, hedef, islem): self.store.audit(c, kim, hedef, 'gorev.' + islem)
-    def bildir(self, v, kime, gorev, tur, olay, kim): v.bildirim_ekle(kime, gorev, tur, olay, kim)
+    def bildir(self, v, kime, gorev, tur, olay, kim, etkinlik=None): v.bildirim_ekle(kime, gorev, tur, olay, kim, etkinlik)
+    # Etkinlik, Benim Sayfam takvimiyle aynı kayıttır: aynı kilit kullanılır, zamanı değişen ya da kalkan etkinliğin takvim bildirimi oradan da düşer.
+    def takvim_kilitle(self, c): c.execute('SELECT pg_advisory_xact_lock(8216005)')
+    def takvim_degisti(self, c, eski): revoke(c, [eski])
     def bag_kilitle(self, c, gorev): return task_plan(c, gorev)
     def bag_degisti(self, c, kim, bag, durum): task_changed(c, self.store, kim, bag, durum)
 
@@ -82,6 +86,11 @@ def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
     def gorev_hedefler(): return h.hedefler(actor())
     def gorev_hedef_ekle(ident): return h.hedef_ekle(actor(), ident, body())
     def gorev_hedef_sil(ident): a = actor(); body(); return h.hedef_sil(a, ident)
+    def gorev_etkinlikler(): return h.etkinlikler(actor(), istek.args.get('bas'), istek.args.get('son'))
+    def gorev_etkinlik_yaz(ident): return h.etkinlik_yaz(actor(), ident, body())
+    def gorev_etkinlik_yanit(ident): return h.etkinlik_yanit(actor(), ident, body())
+    def gorev_etkinlik_sil(ident): return h.etkinlik_sil(actor(), ident, body())
+    def gorev_bos_saat(): return h.bos_saatler(actor(), body())
     def gorev_secenek(): return h.secenekler(actor())
     def gorev_tek(ident): return h.tek(actor(), ident)
     def gorev_gecmis(ident): return h.gecmis(actor(), ident)
@@ -106,7 +115,7 @@ def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
     def gorev_ayar(): return h.ayar_yaz(actor(True), body())
     def gorev_ekip(ident): return h.ekip_yaz(actor(True), ident, body())
     def gorev_dosya(ident): actor(); return dosya(ident) if ident != 'gorevler.html' else dosya('')
-    return [('GET', '/gorevler', gorev_liste), ('GET', '/gorevler/dosya/<ident>', gorev_dosya), ('GET', '/gorevler/ozet', gorev_ozet), ('GET', '/gorevler/secenekler', gorev_secenek), ('GET', '/gorevler/ekip', gorev_ekipler), ('GET', '/gorevler/hedefler', gorev_hedefler), ('PUT', '/gorevler/hedefler/<ident>', gorev_hedef_ekle), ('DELETE', '/gorevler/hedefler/<ident>', gorev_hedef_sil), ('GET', '/gorevler/bildirimler', gorev_bildirim), ('PUT', '/gorevler/bildirimler', gorev_okundu),
+    return [('GET', '/gorevler', gorev_liste), ('GET', '/gorevler/dosya/<ident>', gorev_dosya), ('GET', '/gorevler/ozet', gorev_ozet), ('GET', '/gorevler/secenekler', gorev_secenek), ('GET', '/gorevler/ekip', gorev_ekipler), ('GET', '/gorevler/hedefler', gorev_hedefler), ('PUT', '/gorevler/hedefler/<ident>', gorev_hedef_ekle), ('DELETE', '/gorevler/hedefler/<ident>', gorev_hedef_sil), ('GET', '/gorevler/etkinlikler', gorev_etkinlikler), ('PUT', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_yaz), ('PATCH', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_yanit), ('DELETE', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_sil), ('PATCH', '/gorevler/bos-saat', gorev_bos_saat), ('GET', '/gorevler/bildirimler', gorev_bildirim), ('PUT', '/gorevler/bildirimler', gorev_okundu),
             ('GET', '/gorevler/kayit/<ident>', gorev_tek), ('PUT', '/gorevler/kayit/<ident>', gorev_olustur), ('PATCH', '/gorevler/kayit/<ident>', gorev_islem), ('GET', '/gorevler/kayit/<ident>/gecmis', gorev_gecmis),
             ('PATCH', '/gorevler/kayit/<ident>/kisisel', gorev_kisisel), ('PUT', '/gorevler/gruplar/<ident>', gorev_grup), ('DELETE', '/gorevler/gruplar/<ident>', gorev_grup_sil),
             ('PATCH', '/gorevler/toplu', gorev_toplu), ('PATCH', '/gorevler/tercih', gorev_tercih), ('GET', '/gorevler/kayit/<ident>/dosyalar', gorev_dosyalar), ('PUT', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_ekle),

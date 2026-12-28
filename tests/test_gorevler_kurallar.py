@@ -95,6 +95,13 @@ class Kurallar(unittest.TestCase):
         b = date(2026, 12, 28); u = b + timedelta(days=3); d = lambda *a: K.hedef_durum(a[0], b, *a[1:])
         self.assertEqual([d(u, 0, 0, False), d(u, 2, 1, True), d(b, 2, 1, False), d(b - timedelta(days=1), 2, 1, True), d(b - timedelta(days=1), 2, 2, False), d(b - timedelta(days=1), 0, 0, False)], ['yolunda', 'risk', 'yolunda', 'gecti', 'tamam', 'gecti'])
 
+    def test_etkinlik(self):
+        d = {'version': None, 'baslik': ' Saha toplantısı ', 'gun': '2027-01-05', 'saat': '09:00', 'bitis': '10:30', 'yer': 'Toplantı salonu', 'aciklama': 'Gündem:\nplan', 'davetliler': ['a' * 64, 'a' * 64]}
+        self.assertEqual(K.etkinlik(d), ({'baslik': 'Saha toplantısı', 'gun': date(2027, 1, 5), 'saat': '09:00', 'bitis': '10:30', 'yer': 'Toplantı salonu', 'aciklama': 'Gündem:\nplan'}, ['a' * 64])); K.etkinlik({**d, 'saat': None, 'bitis': None})
+        for k in ({'baslik': ' '}, {'gun': None}, {'bitis': None}, {'saat': None}, {'bitis': '09:00'}, {'saat': '25:00'}, {'yer': 'a' * 161}, {'aciklama': 'a' * 501}, {'davetliler': ['aoi']}, {'davetliler': ['a' * 64] * 51}, {'baska': 1}):
+            with self.subTest(k), self.assertRaises(Invalid): K.etkinlik({**d, **k})
+        self.assertEqual(K.bos_saatler([('08:30', '10:00'), ('12:00', '17:59')]), ['10:00', '11:00']); self.assertEqual(len(K.bos_saatler([])), 10)
+
     def test_yetkiler(self):
         self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))
         self.assertLessEqual({'duzenle', 'ata', 'durum', 'cop'}, yap('a')); self.assertNotIn('cop', yap('b')); self.assertIn('duzenle', yap('b'))

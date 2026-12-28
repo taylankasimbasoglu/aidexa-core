@@ -1,6 +1,6 @@
 """Görevler işlemleri: oturum sahibinin adıyla çalışır, her kural burada (sunucuda) denetlenir.
 
-Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti(), dosya_oku(), dosya_adi(), sifrele(), ac(), dosya_kapali().
+Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti(), takvim_kilitle(), takvim_degisti(), dosya_oku(), dosya_adi(), sifrele(), ac(), dosya_kapali().
 """
 import re
 from datetime import timedelta
@@ -92,10 +92,10 @@ class Gorevler:
         s = v.cozumle(set(anahtarlar))
         if len(s) != len(set(anahtarlar)): raise Missing(hata)
         return s
-    def _bildir(self, v, ayar, kimlere, gorev, tur, olay, kim):
+    def _bildir(self, v, ayar, kimlere, gorev, tur, olay, kim, etkinlik=None):
         if tur in ayar['kapali_bildirim']: return
         for k in dict.fromkeys(kimlere):
-            if k and k != kim: self.kapi.bildir(v, k, gorev, tur, olay, kim)
+            if k and k != kim: self.kapi.bildir(v, k, gorev, tur, olay, kim, etkinlik)
     def _iliski_denetle(self, v, ben, p, ayar, d, ident):
         for k, ad in (('birim', 'Birimi'), ('kaynak', 'Kaynağı')):
             if d.get(k) and not v.birim_var(d[k]): raise Invalid(ad + ' listeden seçin')
@@ -338,6 +338,65 @@ class Gorevler:
             if ben not in (h['sahip'], h['ekleyen']): raise Forbidden('Hedefi yalnız sahibi ya da ekleyen silebilir.')
             v.hedef_kapat(ident); self.kapi.iz(c, ben, h['sahip'], 'hedef_sil'); return {'id': ident, 'deleted': True}
 
+    # Etkinlik ve davetler: etkinlik Benim Sayfam takviminin kaydıdır, yanıtlar burada tutulur. Yalnız düzenleyen ve davetliler görür.
+    def _etkinlik_disa(self, v, ben, l):
+        kisiler = {}; adlar = v.adlar({e['created_by'] for e in l}); s = lambda t: t and t.strftime('%H:%M')
+        for d in v.davetliler([e['id'] for e in l]): kisiler.setdefault(d['etkinlik'], []).append({'key': anahtar(d['kisi']), 'ad': d['ad'], 'yanit': d['yanit']})
+        return [{'id': e['id'], 'version': e['version'], 'baslik': e['title'], 'gun': e['starts'], 'saat': s(e['start_time']), 'bitis': s(e['end_time']), 'yer': e['place'], 'aciklama': e['note'], 'duzenleyen': {'key': anahtar(e['created_by']), 'ad': adlar.get(e['created_by'], '')},
+                 'benim': e['created_by'] == ben, 'yanitim': e['yanitim'], 'davetliler': kisiler.get(e['id'], [])} for e in l]
+    def etkinlikler(self, ben, bas=None, son=None):
+        b = today(); bas = K.day(bas) if bas else b - timedelta(days=60); son = K.day(son) if son else b + timedelta(days=400)
+        if not 0 <= (son - bas).days <= 800: raise Invalid('Geçersiz tarih aralığı')
+        with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); return {'items': self._etkinlik_disa(v, ben, v.etkinlikler(ben, bas, son))}
+    def _etkinlik_kilitle(self, c, v, ben, ident, surum=None):
+        self.kapi.kisiyi_kilitle(c, ben); self.kapi.takvim_kilitle(c); self._ben(v, ben); e = v.etkinlik(ben, ident, kilit=True)
+        if e and surum is not None:
+            if e['created_by'] != ben: raise Forbidden('Etkinliği yalnız düzenleyen değiştirebilir.')
+            if e['version'] != version(surum): raise Conflict('Etkinlik siz açtıktan sonra değişti. Güncel hâli yüklendi, tekrar deneyin.')
+        return e
+    def etkinlik_yaz(self, ben, ident, d):
+        ident = uuid(ident); x, kim = K.etkinlik(d)
+        with self.kapi.islem() as c:
+            v = Veri(c); e = self._etkinlik_kilitle(c, v, ben, ident, d['version']); ayar = v.ayar(); davet = set(self._coz(v, kim).values()) - {ben}; zaman = False
+            if (d['version'] is None) != (e is None): raise Conflict('Bu etkinlik zaten eklendi') if e else Missing('Etkinlik bulunamadı')
+            if x['gun'] < today(): raise Invalid('Etkinlik günü geçmişte olamaz')
+            if e:
+                if e['starts'] < today(): raise Conflict('Geçmiş etkinlik değiştirilemez')
+                zaman = (e['starts'], *(t and t.strftime('%H:%M') for t in (e['start_time'], e['end_time']))) != (x['gun'], x['saat'], x['bitis'])
+                v.etkinlik_yaz(ident, x)
+                if zaman or e['title'] != x['baslik']: self.kapi.takvim_degisti(c, e)
+            else:
+                if v.etkinlik_sayisi(ben, today()) >= K.ETKINLIK_SINIR: raise Conflict(f'En çok {K.ETKINLIK_SINIR} gelecek etkinlik düzenlenebilir')
+                if not v.etkinlik_ekle(ident, ben, x): raise Conflict('Bu etkinlik zaten eklendi')
+            onceki = {k['kisi'] for k in v.davetliler([ident])}; v.davet_cikar(ident, onceki - davet)
+            for k in sorted(davet - onceki): v.davet_ekle(ident, k)
+            if zaman: v.davet_yanit(ident, 'bekliyor')  # yeni zaman için yeniden yanıt istenir
+            v.etkinlik_gorenler(ident)
+            bildir = lambda kimlere, olay: self._bildir(v, ayar, sorted(kimlere), None, 'davet', olay, ben, ident); bildir(davet - onceki, 'davet'); bildir(onceki - davet, 'davet_cikarildi')
+            if zaman or (e and e['place'] != x['yer']): bildir(davet & onceki, 'davet_zaman' if zaman else 'davet_yer')
+            self.kapi.iz(c, ben, str(ident), 'etkinlik_duzenle' if e else 'etkinlik_ekle'); return self._etkinlik_disa(v, ben, [v.etkinlik(ben, ident)])[0]
+    def etkinlik_yanit(self, ben, ident, d):
+        ident = uuid(ident); shape(d, ('yanit',)); yanit = K.secim(d['yanit'], K.YANIT, 'Yanıtı listeden seçin')
+        with self.kapi.islem() as c:
+            v = Veri(c); e = self._etkinlik_kilitle(c, v, ben, ident)
+            if not e: raise Missing('Etkinlik bulunamadı')
+            if not e['yanitim']: raise Forbidden('Bu etkinliğe davetli değilsiniz.')
+            if e['starts'] < today(): raise Conflict('Geçmiş etkinliğe yanıt verilemez')
+            v.davet_yanit(ident, yanit, ben); v.etkinlik_gorenler(ident); return self._etkinlik_disa(v, ben, [v.etkinlik(ben, ident)])[0]
+    def etkinlik_sil(self, ben, ident, d):
+        ident = uuid(ident); shape(d, ('version',))
+        with self.kapi.islem() as c:
+            v = Veri(c); e = self._etkinlik_kilitle(c, v, ben, ident, version(d['version']))
+            if not e: raise Missing('Etkinlik bulunamadı')
+            v.etkinlik_kapat(ident); self.kapi.takvim_degisti(c, e)
+            if e['starts'] >= today(): self._bildir(v, v.ayar(), [k['kisi'] for k in v.davetliler([ident])], None, 'davet', 'davet_iptal', ben, ident)
+            self.kapi.iz(c, ben, str(ident), 'etkinlik_sil'); return {'id': ident, 'deleted': True}
+    def bos_saatler(self, ben, d):
+        shape(d, ('gun', 'kim', 'haric')); gun = K.day(d['gun']); kim = [K.kisi_anahtari(k) for k in K.liste(d['kim'], K.DAVET_SINIR, 'Çok fazla kişi seçildi')]; haric = None if d['haric'] is None else uuid(d['haric'])
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); kisiler = {ben, *self._coz(v, kim).values()}
+            return {'saatler': K.bos_saatler([(r['a'], r['b']) for r in v.dolu_saatler(ben, p['unit_id'], v.ayar(), kisiler, gun, haric)])}
+
     # Kişisel düzen
     def tercih_yaz(self, ben, d):
         x = K.tercih(d)
@@ -374,7 +433,8 @@ class Gorevler:
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); n = self._okunmamis(v, ben, ayar); r = v.bildirimler(ben, today(), ayar['kapali_bildirim'], 100); baslik = v.gorunen_basliklar(ben, p['unit_id'], ayar, {x['gorev'] for x in r}); adlar = v.adlar({x['kim'] for x in r if x['kim']})
             # Görme yetkisi kalmayan görevin başlığı bildirimde de görünmez.
-            return {'okunmamis': n, 'items': [{'id': x['id'], 'gun': x['gun'], 'tur': x['tur'], 'olay': x['olay'], 'kim': adlar.get(x['kim'], ''), 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else '', 'at': x['created_at'], 'okundu': bool(x['okundu_at'])} for x in r]}
+            return {'okunmamis': n, 'items': [{'id': x['id'], 'gun': x['gun'], 'tur': x['tur'], 'olay': x['olay'], 'kim': adlar.get(x['kim'], ''), 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else '', 'at': x['created_at'], 'okundu': bool(x['okundu_at']),
+                                                    **({'baslik': x['etkinlik_ad'], 'etkinlik': None if x['olay'] in ('davet_iptal', 'davet_cikarildi') else x['etkinlik'], 'gun': x['etkinlik_gun'], 'saat': x['etkinlik_saat'] and x['etkinlik_saat'].strftime('%H:%M')} if x['tur'] == 'davet' else {})} for x in r]}
     def okundu(self, ben, d):
         shape(d, ('idler',), ('okundu',)); okundu = boolean(d.get('okundu', True)); idler = None if d['idler'] is None else [uuid(x) for x in K.liste(d['idler'], 100, 'Geçersiz liste')]
         if idler is None and not okundu: raise Invalid('Okunmadı yapılacak bildirimi seçin')

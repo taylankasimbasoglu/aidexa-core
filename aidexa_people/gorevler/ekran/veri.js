@@ -52,7 +52,7 @@ addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
 // Ekran prototipteki gibi Panel ile açılır.
-export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
+export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], etkinlikler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
@@ -112,11 +112,12 @@ export function sayim(l) {
 }
 /** Sayımların toplamı ve tamamlanma yüzdesi (p). */
 export function topla(l) { const t = { acik: 0, acil: 0, gecikmis: 0, tamam: 0 }; for (const x of l) for (const k in t) t[k] += x[k]; const hepsi_ = t.acik + t.tamam; return { ...t, n: hepsi_, p: hepsi_ ? Math.round(t.tamam / hepsi_ * 100) : 0 }; }
-export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); Object.assign(T, S.sec.tercih); await yukle('acik', 'biten'); }
+export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); Object.assign(T, S.sec.tercih); await Promise.all([yukle('acik', 'biten'), etkinlikYukle()]); }
 export async function bildirimYukle() { const d = await api('GET', '/gorevler/bildirimler'); S.bildirimler = d.items; S.okunmamis = d.okunmamis; }
+export async function etkinlikYukle() { S.etkinlikler = (await api('GET', '/gorevler/etkinlikler')).items; }
 // Verisi ayrı uçtan gelen ekranlar: açılırken, yenilenirken ve bir görev değişince okunur.
 const EKRAN_VERI = {
-  bildirim: bildirimYukle, ekip: async () => { S.ekip = await api('GET', '/gorevler/ekip'); },
+  bildirim: bildirimYukle, davet: etkinlikYukle, ekip: async () => { S.ekip = await api('GET', '/gorevler/ekip'); },
   hedef: async () => { S.hedefler = (await api('GET', '/gorevler/hedefler')).items; S.sec.hedefler = S.hedefler.map(({ id, ad: a }) => ({ id, ad: a })); },
 };
 export const ekranVerisi = () => S.ekran in EKRAN_VERI, ekranYukle = async () => EKRAN_VERI[S.ekran]?.();

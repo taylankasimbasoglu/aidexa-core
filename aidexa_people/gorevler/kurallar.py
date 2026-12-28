@@ -29,6 +29,8 @@ HEDEF_SINIR = 50  # bir kişinin eklediği açık hedef
 YANIT = ('kabul', 'belki', 'ret')  # etkinlik davetine verilebilen yanıtlar
 DAVET_SINIR, ETKINLIK_SINIR = 50, 200  # bir etkinliğin davetlisi, bir kişinin düzenlediği gelecek etkinlik
 BOS_SAAT = (8, 18)  # ortak boş saat aranan aralık
+ODAK_SURE = (15, 25, 45, 50)  # dakika
+ODAK_GUN_SINIR, KISISEL_SINIR = 60, 50  # bir günde odak kaydı; kişinin alışkanlığı ve geri sayımı
 TOPLU_SINIR = 100
 # Değişebilecek başlangıç değerleri (tek yer): kişi Görevler'i ilk açtığında kurulan kendi grupları (ad, renk, Bitti grubu mu)
 ILK_GRUPLAR = (('Yapılacaklar', '#315f97', False), ('Bitti', '#2e9e5b', True))
@@ -259,6 +261,26 @@ def hedef(d):
     if not isinstance(d['ad'], str) or not d['ad'].strip(): raise Invalid('Hedef adı girin')
     if d['bitis'] is None: raise Invalid('Bitiş tarihi seçin')
     return text(d['ad'], 160), day(d['bitis']), None if d['kim'] is None else kisi_anahtari(d['kim'], 'Hedefin sahibini seçin')
+
+
+def odak(d):
+    shape(d, ('dk', 'gorev'))
+    if type(d['dk']) is not int or d['dk'] not in ODAK_SURE: raise Invalid('Odak süresini listeden seçin')
+    return d['dk'], None if d['gorev'] is None else uuid(d['gorev'])
+
+
+def aliskanlik_gunu(d, bugun):
+    """Yalnız son yedi gün işaretlenir."""
+    shape(d, ('gun', 'yapildi')); g = day(d['gun'])
+    if not 0 <= (bugun - g).days <= 6: raise Invalid('Yalnız son yedi gün işaretlenebilir')
+    return g, boolean(d['yapildi'])
+
+
+def seri(gunler, bugun):
+    """Bugünden geriye aralıksız yapılan gün sayısı."""
+    n = 0
+    while bugun - timedelta(days=n) in gunler: n += 1
+    return n
 
 
 def etkinlik(d):

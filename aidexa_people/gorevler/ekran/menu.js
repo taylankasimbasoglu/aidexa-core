@@ -28,7 +28,7 @@ export function menuCiz(kok) {
 
   koru(kok, () => kok.replaceChildren(
     h('button', { type: 'button', class: 'yeni', 'data-odak': 'm-yeni', onclick: () => ekran.formAc() }, simge('arti'), 'Görev oluştur'),
-    ...[['panel', 'panel', 'Panel'], ['takvim', 'takvim', 'Görev takvimi'], ['matris', 'grafik', 'Öncelik matrisi']].map(([k, ico, ad]) => oge(k === 'takvim' ? 'tak' : k, ico, ad, null, S.ekran === k, () => ekran.git({ ekran: k }))),
+    ...[['panel', 'panel', 'Panel'], ['takvim', 'takvim', 'Görev takvimi'], ['matris', 'grafik', 'Öncelik matrisi'], ['odak', 'odak', 'Odak ve alışkanlık']].map(([k, ico, ad]) => oge(k === 'takvim' ? 'tak' : k, ico, ad, null, S.ekran === k, () => ekran.git({ ekran: k }))),
     ...ANA.map(([k, ico, f]) => fil(k, ico, V.LISTE[k][0], say(f))),
     h('div', { class: 'msatir' }, fil('gelen', 'gelen', 'Gelen görevler', say(g => !!g.kaynak)), ackapa('Gelen görevler', gelen)), gelen,
     ...bolum('m-yanit', 'Yanıt bekleyenler', oge('bildirim', 'zil', 'Bildirimler', S.okunmamis, S.ekran === 'bildirim', () => ekran.git({ ekran: 'bildirim' })), oge('onay', 'tik', 'Kabul ve onay', onaySayi(), S.ekran === 'onay', () => ekran.git({ ekran: 'onay' })), oge('davet', 'takvim', 'Davetler', davetSayi(), S.ekran === 'davet', () => ekran.git({ ekran: 'davet' }))),

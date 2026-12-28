@@ -397,6 +397,44 @@ class Gorevler:
             v = Veri(c); p = self._ben(v, ben); kisiler = {ben, *self._coz(v, kim).values()}
             return {'saatler': K.bos_saatler([(r['a'], r['b']) for r in v.dolu_saatler(ben, p['unit_id'], v.ayar(), kisiler, gun, haric)])}
 
+    # Odak ve alışkanlık: yalnız sahibine açık. Bilerek işlem kaydı, görev geçmişi ve bildirim yazılmaz (KVKK).
+    def odak(self, ben):
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); b = today(); l = v.odak_kayitlari(ben, 50); baslik = v.gorunen_basliklar(ben, p['unit_id'], v.ayar(), {x['gorev'] for x in l if x['gorev']})
+            return {**v.odak_ozeti(ben, b), 'kayit': [{'id': x['id'], 'dk': x['dk'], 'at': x['created_at'], 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else ''} for x in l],
+                    'aliskanlik': [{'id': a['id'], 'ad': a['ad'], 'gunler': [g for g in a['gunler'] if (b - g).days < 7], 'seri': K.seri(set(a['gunler']), b)} for a in v.aliskanliklar(ben)], 'geri': v.geri_sayimlar(ben)}
+    def odak_ekle(self, ben, ident, d):
+        ident = uuid(ident); dk, gorev = K.odak(d)
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); p = self._ben(v, ben)
+            if gorev and not v.gorunen_basliklar(ben, p['unit_id'], v.ayar(), [gorev]): raise Invalid('Görevi listeden seçin')
+            if v.odak_ozeti(ben, today())['bugun'] >= K.ODAK_GUN_SINIR: raise Conflict('Bugün için odak kaydı sınırına ulaşıldı')
+            if not v.odak_ekle(ident, ben, gorev, dk): raise Conflict('Bu odak kaydı zaten var')
+            return {'id': ident}
+    def _kisisel_ekle(self, ben, ident, liste, ekle, ad):
+        ident = uuid(ident)
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); self._ben(v, ben)
+            if len(liste(v)) >= K.KISISEL_SINIR: raise Conflict(f'En çok {K.KISISEL_SINIR} {ad} eklenebilir')
+            if not ekle(v, ident): raise Conflict(f'Bu {ad} zaten eklendi')
+            return {'id': ident}
+    def _kisisel_sil(self, ben, ident, sil):
+        ident = uuid(ident)
+        with self.kapi.islem() as c:
+            v = Veri(c); self._ben(v, ben)
+            if not sil(v, ident): raise Missing('Kayıt bulunamadı')
+            return {'id': ident, 'deleted': True}
+    def aliskanlik_ekle(self, ben, ident, d): shape(d, ('ad',)); ad = text(d['ad']); return self._kisisel_ekle(ben, ident, lambda v: v.aliskanliklar(ben), lambda v, i: v.aliskanlik_ekle(i, ben, ad), 'alışkanlık')
+    def aliskanlik_gun(self, ben, ident, d):
+        ident = uuid(ident); gun, yapildi = K.aliskanlik_gunu(d, today())
+        with self.kapi.islem() as c:
+            v = Veri(c); self._ben(v, ben)
+            if not v.aliskanlik_var(ident, ben): raise Missing('Kayıt bulunamadı')
+            v.aliskanlik_gun(ident, gun, yapildi); return {'id': ident}
+    def aliskanlik_sil(self, ben, ident): return self._kisisel_sil(ben, ident, lambda v, i: v.aliskanlik_sil(i, ben))
+    def geri_sayim_ekle(self, ben, ident, d): shape(d, ('ad', 'tarih')); ad, tarih = text(d['ad']), K.day(d['tarih']); return self._kisisel_ekle(ben, ident, lambda v: v.geri_sayimlar(ben), lambda v, i: v.geri_sayim_ekle(i, ben, ad, tarih), 'geri sayım')
+    def geri_sayim_sil(self, ben, ident): return self._kisisel_sil(ben, ident, lambda v, i: v.geri_sayim_sil(i, ben))
+
     # Kişisel düzen
     def tercih_yaz(self, ben, d):
         x = K.tercih(d)

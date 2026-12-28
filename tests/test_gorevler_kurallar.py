@@ -102,6 +102,15 @@ class Kurallar(unittest.TestCase):
             with self.subTest(k), self.assertRaises(Invalid): K.etkinlik({**d, **k})
         self.assertEqual(K.bos_saatler([('08:30', '10:00'), ('12:00', '17:59')]), ['10:00', '11:00']); self.assertEqual(len(K.bos_saatler([])), 10)
 
+    def test_odak_ve_aliskanlik(self):
+        self.assertEqual(K.odak({'dk': 25, 'gorev': None}), (25, None)); b = date(2026, 12, 28); g = lambda n: b - timedelta(days=n)
+        for v in ({'dk': 20, 'gorev': None}, {'dk': True, 'gorev': None}, {'dk': '25', 'gorev': None}, {'dk': 25}, {'dk': 25, 'gorev': 'x'}):
+            with self.subTest(v), self.assertRaises(Invalid): K.odak(v)
+        self.assertEqual(K.aliskanlik_gunu({'gun': '2026-12-22', 'yapildi': True}, b), (g(6), True))
+        for v in ('2026-12-21', '2026-12-29'):
+            with self.subTest(v), self.assertRaises(Invalid): K.aliskanlik_gunu({'gun': v, 'yapildi': True}, b)
+        self.assertEqual([K.seri(x, b) for x in (set(), {g(1)}, {g(0), g(1), g(3)})], [0, 0, 2])
+
     def test_yetkiler(self):
         self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))
         self.assertLessEqual({'duzenle', 'ata', 'durum', 'cop'}, yap('a')); self.assertNotIn('cop', yap('b')); self.assertIn('duzenle', yap('b'))

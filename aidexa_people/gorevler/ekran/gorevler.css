@@ -684,6 +684,31 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
 .et-k li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--g-cizgi)}
 .et-y{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
 
+/* Odak ve alışkanlık */
+.od-iki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px;margin-top:12px}
+.od-pomo h2{text-align:center}
+.od-pomo .fg{margin:16px 0 12px}
+.od-saat{position:relative;width:220px;height:220px;margin:0 auto 12px}
+.od-saat svg{width:100%;height:100%}
+#od-sure{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.od-ozet{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.od-stat{padding:12px 14px;border:1px solid var(--g-cizgi);border-radius:12px}
+.od-stat b{display:block;font-size:24px}
+.od-kay{overflow-x:auto;margin-bottom:12px}
+.od-al{width:100%;border-collapse:collapse}
+.od-al :is(th,td){padding:8px 4px;border-bottom:1px solid var(--g-cizgi);text-align:center}
+.od-al thead :is(th,td){border-bottom-width:2px;font-size:12px;color:#4a5462}
+.od-al :is(th,td):first-child{min-width:140px;text-align:left}
+.od-al tbody th{font-weight:400;overflow-wrap:anywhere}
+.od-seri{white-space:nowrap;font-size:13px}
+.od-k{vertical-align:middle;display:inline-grid;place-items:center;width:32px;height:32px;padding:0;border:1.5px solid #8a94a3;border-radius:50%;background:#fff;color:#fff;cursor:pointer}
+.od-k:hover{border-color:#1f8a4c}
+.od-k.on{background:#1f8a4c;border-color:#1f8a4c}
+.od-gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.od-gs .kart{margin:0}
+.od-gun{display:block;font-size:28px;line-height:1.25}
+.seg+.kart{margin-top:12px}
+
 /* Dar ekran */
 @media(max-width:900px){
  :root{--menu:0px}
@@ -744,6 +769,8 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
  .tablo .k-baslik{min-width:270px}
  .bos{padding:28px 16px}
 }
+@media(max-width:900px){.od-iki{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.od-al :is(th,td){padding:8px 1px}.od-al :is(th,td):first-child{min-width:88px;font-size:13px}.od-k{width:28px;height:28px}}
 @media(max-width:600px){.hd-izgara,.ek-izgara{grid-template-columns:minmax(0,1fr)}}
 @media(pointer:coarse){.sd{width:40px;height:40px}.sd.mini{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){

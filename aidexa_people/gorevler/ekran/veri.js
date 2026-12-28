@@ -52,7 +52,7 @@ addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
 // Ekran prototipteki gibi Panel ile açılır.
-export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], etkinlikler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
+export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], etkinlikler: [], odak: null, okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
@@ -118,6 +118,7 @@ export async function etkinlikYukle() { S.etkinlikler = (await api('GET', '/gore
 // Verisi ayrı uçtan gelen ekranlar: açılırken, yenilenirken ve bir görev değişince okunur.
 const EKRAN_VERI = {
   bildirim: bildirimYukle, davet: etkinlikYukle, ekip: async () => { S.ekip = await api('GET', '/gorevler/ekip'); },
+  odak: async () => { S.odak = await api('GET', '/gorevler/odak'); },
   hedef: async () => { S.hedefler = (await api('GET', '/gorevler/hedefler')).items; S.sec.hedefler = S.hedefler.map(({ id, ad: a }) => ({ id, ad: a })); },
 };
 export const ekranVerisi = () => S.ekran in EKRAN_VERI, ekranYukle = async () => EKRAN_VERI[S.ekran]?.();

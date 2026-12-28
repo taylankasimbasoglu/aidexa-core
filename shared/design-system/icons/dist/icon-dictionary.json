@@ -1,9 +1,9 @@
 {
- "version": "ds04-1135f144f30e",
+ "version": "ds04-9a66d26f924e",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 66,
+  "ui": 67,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -456,6 +456,14 @@
    "symbol": "aidx-ui-star",
    "source": "shared/design-system/icons/src/ui/star.svg",
    "sha256": "998f935ce5f38d8e1f1dfef8c37f6eef21b83f49a4aef460e2fb7ce56b4c5673"
+  },
+  {
+   "id": "ui/stopwatch",
+   "set": "ui",
+   "key": "stopwatch",
+   "symbol": "aidx-ui-stopwatch",
+   "source": "shared/design-system/icons/src/ui/stopwatch.svg",
+   "sha256": "5382ae9bfe9fe4f27e65c6848d08d0c3ac46bb3c0f2876ab73d82f8c9527f289"
   },
   {
    "id": "ui/strike",

@@ -2,6 +2,7 @@
 import * as V from './veri.js';
 import { bildir, h, menuAc } from './dom.js';
 import { efekt } from './efekt.js';
+import { grupListe, grupTasi } from './gruplar.js';
 import { ekran } from './kopru.js';
 
 const kuyruk = new Map();
@@ -28,7 +29,7 @@ export async function yap(id, islem, ek = {}, haber = '') {
 }
 export const duzenle = (id, alanlar, haber = '') => yap(id, 'duzenle', { alanlar }, haber);
 export async function kisisel(id, alan, haber) {
-  try { await sirala(id, () => V.api('PATCH', `/gorevler/kayit/${id}/kisisel`, alan)); Object.assign(V.S.gorevler.get(id).kisisel, alan); ekran.ciz(); bildir(haber); return true; }
+  try { await sirala(id, () => V.api('PATCH', `/gorevler/kayit/${id}/kisisel`, alan)); Object.assign(V.S.gorevler.get(id).kisisel, alan); ekran.ciz(); if (haber) bildir(haber); return true; }
   catch (e) { await hataGoster(e); return false; }
 }
 
@@ -40,7 +41,7 @@ export async function durumYap(g, d) {
   if (V.bekliyor(g)) { bildir(ONCE + (d === 'done' ? 'tamamlanamaz' : 'başlatılamaz'), true); return ekran.ciz(); }
   if (!V.yapar(g, 'durum')) { bildir('Bu görevin durumunu değiştirme yetkiniz yok.', true); return ekran.ciz(); }
   const r = await yap(g.id, 'durum', { durum: d }); if (!r) return;
-  if (r.durum === 'done') efekt(false); else if (r.durum === 'review') efekt(true); else bildir('Durum güncellendi');
+  if (r.durum === 'done') efekt(false); else if (r.durum === 'review') efekt(true); else bildir('Durum güncellendi'); return r;
 }
 /** Yuvarlak kutu ve "Görevi tamamla" düğmesi. */
 export const tamamla = g => durumYap(g, V.bitti(g) ? (g.ise_baslatma ? 'doing' : 'new') : 'done');
@@ -73,15 +74,16 @@ export const planYap = (g, plan) => kisisel(g.id, { plan }, 'Planım güncellend
 
 export async function olustur(d, haber = 'Görev eklendi') {
   const id = crypto.randomUUID(); await V.api('PUT', '/gorevler/kayit/' + id, d);
-  const g = V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); bildir(haber); return g;
+  const g = V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); if (haber) bildir(haber); return g;
 }
+export async function yenile(id) { V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); }
 export async function baglantiKopyala(g) {
   const u = location.href.split('#')[0] + '#gorev-' + g.id;
   try { await navigator.clipboard.writeText(u); bildir('Görev bağlantısı kopyalandı'); }
   catch { const i = h('input', { value: u, readonly: true, 'aria-label': 'Görev bağlantısı' }); setTimeout(() => i.select(), 0); await window.AidexaUI.dialog({ title: 'Görev bağlantısını kopyalayın', body: i, actions: [{ kind: 'cancel', label: 'Kapat', value: null }] }); }
 }
 async function kopyala(g) {
-  const b = V.bugun(), son = g.son && g.son < b ? b : g.son || b, d = { baslik: (g.baslik.slice(0, 151) + ' (kopya)'), aciklama: g.aciklama, kime: V.benimMi(g.sorumlu) ? null : g.sorumlu?.key || null, birim: g.birim, modul: g.modul, oncelik: V.oncelik(g), son, baslangic: g.baslangic && g.baslangic > son ? null : g.baslangic,
+  const b = V.bugun(), son = g.son && g.son < b ? b : g.son || b, d = { baslik: (g.baslik.slice(0, 151) + ' (kopya)'), ...(g.notlar ? { notlar: g.notlar } : { aciklama: g.aciklama }), kime: V.benimMi(g.sorumlu) ? null : g.sorumlu?.key || null, birim: g.birim, modul: g.modul, oncelik: V.oncelik(g), son, baslangic: g.baslangic && g.baslangic > son ? null : g.baslangic,
     saat: g.saat, bitis: g.bitis, etiketler: g.etiketler, kaynak: g.kaynak, kayit: g.kayit, gorunurluk: g.gorunurluk, panoda: g.panoda, asamalar: g.asamalar.map(a => ({ ad: a.ad, kim: a.sorumlu?.key || null })) };
   try { await olustur(d, 'Görev kopyalandı'); } catch (e) { await hataGoster(e); }
 }
@@ -94,7 +96,8 @@ export function gorevMenu(dugme, id) {
     r.push({ ad: 'Kopyala', simge: 'kopya', islem: () => kopyala(g) }, { ad: 'Görev bağlantısını kopyala', simge: 'baglanti', islem: () => baglantiKopyala(g) });
     if (d) r.push('-', { baslik: 'Modüle taşı' }, ...V.S.sec.moduller.map(m => ({ ad: m.ad, secili: g.modul === m.id, kapali: g.modul === m.id, islem: () => duzenle(id, { modul: m.id }, 'Modül değiştirildi') })));
     r.push('-', { ad: g.kisisel.bugun ? "Bugün'den çıkar" : "Bugün'e ekle", simge: 'gunes', islem: () => bugunTikle(g) }, { ad: g.kisisel.sabit ? 'Sabitlemeyi kaldır' : 'Sabitle', simge: 'igne', islem: () => sabitTikle(g) },
-      '-', { baslik: 'Planıma al' }, ...V.PLAN.map(([k, a]) => ({ ad: a, secili: g.kisisel.plan === k, kapali: g.kisisel.plan === k, islem: () => planYap(g, k) })));
+      '-', { baslik: 'Planıma al' }, ...V.PLAN.map(([k, a]) => ({ ad: a, secili: g.kisisel.plan === k, kapali: g.kisisel.plan === k, islem: () => planYap(g, k) })),
+      '-', { baslik: 'Gruba taşı' }, ...grupListe().map(o => ({ ad: o.ad, secili: (g.kisisel.grup || '') === o.id, kapali: (g.kisisel.grup || '') === o.id, islem: () => grupTasi(g, o.id) })));
     if (V.yapar(g, 'cop')) r.push('-', { ad: 'Sil', simge: 'cop', islem: () => copAt(g) });
     return r;
   }, 'Görev seçenekleri');

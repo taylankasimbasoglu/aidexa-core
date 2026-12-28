@@ -1,4 +1,5 @@
 """Görevler iş kuralları (GRV-K01, K02, K03). Veri tabanı ve web çatısı bilmez."""
+import json
 import re
 
 from .temel import Invalid, boolean, day, shape, text, uuid
@@ -14,9 +15,15 @@ BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama s
 PLAN = ('', 'bugun', 'hafta', 'sonra')
 ASAMA_SINIR, IZLEYEN_SINIR, ETIKET_SINIR = 30, 50, 20
 SON_TARIH_BUGUN = 'Son tarih zorunlu olduğu için bugün olarak verildi'
-ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda')
+ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda', 'notlar')
 SAAT = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
 ANAHTAR = re.compile(r'[0-9a-f]{64}')
+BAGLANTI = re.compile(r'(https?://|mailto:)[^\s<>"\\]{1,480}')
+NOT_ETIKET, NOT_DUGUM, NOT_DERINLIK = ('b', 'i', 'u', 's', 'mark', 'ul', 'ol', 'li', 'p', 'a', 'br'), 500, 12
+DOSYA_SINIR = 20  # bir görevde
+TOPLU_SINIR = 100
+# Değişebilecek başlangıç değerleri (tek yer): kişi Görevler'i ilk açtığında kurulan kendi grupları (ad, renk, Bitti grubu mu)
+ILK_GRUPLAR = (('Yapılacaklar', '#315f97', False), ('Bitti', '#2e9e5b', True))
 
 
 def satirlar(v, sinir=1000):
@@ -25,6 +32,38 @@ def satirlar(v, sinir=1000):
     v = '\n'.join(text(x, sinir, False) for x in v.replace('\r\n', '\n').split('\n')).strip()
     if len(v) > sinir: raise Invalid(f'Açıklama en çok {sinir} karakter olabilir')
     return v
+
+
+def notlar(v):
+    """Biçimli not: HTML değil, izinli düğümlerin listesi. Dönüş: (düğümler, düz yazı). Düğüm: metin ya da {'e': etiket, 'c': [...], 'h': bağlantı}."""
+    if v is None: return None, ''
+    sayac, duz = [0], []
+    def gez(l, derin):
+        if not isinstance(l, list) or derin > NOT_DERINLIK: raise Invalid('Not kaydedilemedi: biçim geçersiz')
+        out = []
+        for x in l:
+            sayac[0] += 1
+            if sayac[0] > NOT_DUGUM: raise Invalid('Notta çok fazla biçim var; sadeleştirip tekrar deneyin')
+            if isinstance(x, str):
+                if any(ord(c) < 32 or 0xD800 <= ord(c) < 0xE000 for c in x): raise Invalid('Geçersiz metin')
+                out.append(x); duz.append(x); continue
+            shape(x, ('e',), ('c', 'h')); e = secim(x['e'], NOT_ETIKET, 'Not kaydedilemedi: biçim geçersiz')
+            if e == 'br': shape(x, ('e',)); out.append({'e': e}); duz.append('\n'); continue
+            if (e == 'a') != ('h' in x): raise Invalid('Not kaydedilemedi: biçim geçersiz')
+            if e in ('p', 'li') and duz and not duz[-1].endswith('\n'): duz.append('\n')
+            y = {'e': e, 'c': gez(x.get('c', []), derin + 1)}
+            if e == 'a': y['h'] = baglanti(x['h'])
+            if e in ('p', 'li'): duz.append('\n')
+            out.append(y)
+        return out
+    agac = gez(v, 0); metin = ''.join(duz).strip()
+    if len(metin) > 1000: raise Invalid('Not en çok 1000 karakter olabilir')
+    return (agac, metin) if metin else (None, '')
+
+
+def baglanti(v):
+    if not isinstance(v, str) or not BAGLANTI.fullmatch(v.strip()): raise Invalid('Bağlantı https:// ile başlamalı')
+    return v.strip()
 
 
 def saat(v):
@@ -63,8 +102,11 @@ def alanlar(d, moduller):
     cevir = {'baslik': lambda v: text(v, 160), 'aciklama': satirlar, 'birim': bos(uuid), 'ekip': bos(uuid), 'kaynak': bos(uuid), 'once': bos(uuid),
              'modul': lambda v: secim(v, {'', *moduller}, 'Modülü listeden seçin'), 'oncelik': lambda v: secim(v, YENI_ONCELIK, 'Önceliği seçin'),
              'baslangic': bos(day), 'son': bos(day), 'saat': saat, 'bitis': saat, 'etiketler': etiketler, 'kayit': lambda v: text(v, 60, False),
-             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin'), 'panoda': boolean}
-    return {k: cevir[k](d[k]) for k in ALANLAR if k in d}
+             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin'), 'panoda': boolean, 'notlar': lambda v: v}
+    out = {k: cevir[k](d[k]) for k in ALANLAR if k in d}
+    if 'notlar' in out: out['notlar'], out['aciklama'] = notlar(d['notlar'])
+    elif 'aciklama' in out: out['notlar'] = None  # düz yazı gelirse eski biçim kalmaz
+    return out
 
 
 def sira_denetle(g, now, son_degisti):
@@ -176,3 +218,37 @@ def ekip(d):
         if k in uyeler: raise Invalid('Aynı kişi ekibe iki kez eklenemez')
         rol = secim(u['rol'], ROL, 'Ekip rolünü seçin'); uyeler[k] = (rol, rol == 'ozel' and boolean(u.get('duzenle', False)))
     return text(d['ad'], 80), None if d['birim'] is None else uuid(d['birim']), boolean(d['aktif']), uyeler
+
+
+def toplu(d):
+    """Toplu işlem: her görev kendi sürümü ve kendi kurallarıyla tek tek işlenir. Dönüş: (işlem, ek alanlar, [(kimlik, sürüm)])."""
+    shape(d, ('islem', 'kayitlar'), ('durum', 'kime', 'alanlar', 'grup')); ad = secim(d['islem'], ('durum', 'ata', 'duzenle', 'cop', 'grup'), 'Geçersiz işlem')
+    ek = {'durum': ('durum',), 'ata': ('kime',), 'duzenle': ('alanlar',), 'cop': (), 'grup': ('grup',)}[ad]; shape(d, ('islem', 'kayitlar', *ek))
+    if ad == 'duzenle': shape(d['alanlar'], (), ('son', 'oncelik'))
+    l = [(uuid(shape(x, ('id', 'version'))['id']), x['version']) for x in liste(d['kayitlar'], TOPLU_SINIR, f'Bir kerede en çok {TOPLU_SINIR} görev seçilebilir')]
+    if not l or len({i for i, _ in l}) != len(l): raise Invalid('Görevleri seçin')
+    return ad, {k: d[k] for k in ek}, l
+
+
+SIRA = ('son', 'oncelik', 'baslik', 'ekleme')
+GRUPLA = ('durum', 'sorumlu', 'birim', 'modul', 'oncelik', 'gun', 'plan', 'ozel')
+LISTE_KAYDI = ('k', 'ad', 'fil', 'tur', 'birim', 'modul', 'gorunum')
+
+
+def tercih(d):
+    """Kişinin görünüm seçimleri; yalnız bilinen anahtarlar, sınırlı boyut."""
+    m = lambda sinir=160: lambda v: text(v, sinir, False)
+    dizi = lambda f, sinir: lambda v: [f(x) for x in liste(v, sinir, 'Görünüm seçimi kaydedilemedi: çok fazla kayıt')]
+    def sozluk(f):
+        def coz(v):
+            if not isinstance(v, dict) or len(v) > 100: raise Invalid('Görünüm seçimi geçersiz')
+            return {text(k, 80): f(x) for k, x in v.items()}
+        return coz
+    cevir = {'gorunum': lambda v: secim(v, ('pano', 'liste'), 'Görünümü seçin'), 'sort': lambda v: secim(v, SIRA, 'Sıralamayı seçin'), 'grupla': lambda v: secim(v, GRUPLA, 'Gruplamayı seçin'),
+             'gizliKol': dizi(m(20), 20), 'ekKol': dizi(m(20), 20), 'ayir': sozluk(boolean), 'sekme': sozluk(m(120)), 'sabitListe': dizi(lambda x: {k: text(shape(x, LISTE_KAYDI)[k], 160, False) for k in LISTE_KAYDI}, 30),
+             'son': dizi(lambda x: str(uuid(x)), 20), 'kapaliGrup': dizi(m(), 100), 'menu': sozluk(boolean)}
+    shape(d, (), tuple(cevir))
+    if not d: raise Invalid('Değişen alan yok')
+    out = {k: cevir[k](v) for k, v in d.items()}
+    if len(json.dumps(out, ensure_ascii=False).encode()) > 16384: raise Invalid('Görünüm seçimi kaydedilemedi: çok fazla kayıt')
+    return out

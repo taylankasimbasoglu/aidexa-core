@@ -56,9 +56,11 @@ button.cip:hover{background:var(--ui-btn-soft)}
 .say-dolu{min-width:20px;padding:1px 6px;border-radius:10px;background:var(--ui-btn);color:#fff;font-size:12px;text-align:center}
 
 /* Düzen ve sol menü (K05) */
-#menu{position:fixed;inset:0 auto 0 0;width:260px;padding:28px 10px 24px;background:#fff;border-right:1px solid var(--g-cizgi);overflow-y:auto;z-index:20}
+#menu{position:fixed;inset:0 auto 0 0;width:260px;padding:13px 10px 24px;background:#fff;border-right:1px solid var(--g-cizgi);overflow-y:auto;overflow-x:hidden;z-index:20}
+#menu-dar{z-index:21;left:239px}
 .govde{margin-left:260px;min-width:0}
-#ust{display:flex;align-items:center;gap:8px;padding:12px 24px 0}
+#ust{display:flex;align-items:center;gap:8px;padding:12px 24px 0 32px}
+#ust .sh-actions{display:flex;align-items:center;gap:10px}
 #ust .geri{color:var(--ui-btn);font-weight:600;text-decoration:none;padding:6px 0}
 #ust .geri:hover{text-decoration:underline}
 #ana{padding:14px 24px 48px}
@@ -147,6 +149,11 @@ button.cip:hover{background:var(--ui-btn-soft)}
 .takvim-yaprak b{font-size:22px;line-height:1.1;color:var(--ui-btn)}
 .satir-ekle{display:flex;align-items:center;gap:8px}
 .satir-ekle input{flex:1;min-width:0}
+.hizli{padding:10px 14px}
+.hizli>.soluk{padding-top:4px}
+.hz-on{display:flex;flex-wrap:wrap;gap:6px}
+.hz-on:not(:empty){margin-top:8px}
+.hz-on .hata-yazi{min-height:0;font-size:13px}
 .satir-ekle input,.alan input,.alan select,.alan textarea,.arac-sec select,.arac-sec .ss-trigger,.kl-n,.hc-kutu input,.hc-kutu select,.gerekce textarea{min-height:36px;padding:7px 10px;border:1px solid #c5cad1;border-radius:8px;background:#fff}
 .onay-satir{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--g-cizgi)}
 h2+.onay-satir{border-top:0}
@@ -234,6 +241,30 @@ button.hc:hover,button.hc[aria-expanded=true]{background:#fff;box-shadow:inset 0
 .aralik{padding:2px 8px;border-radius:10px;background:var(--g-secili);color:var(--g-secili-yazi);font-weight:600}
 .aralik.yok{background:#eceef1;color:#39424e}
 
+.grup-ic{display:flex;align-items:center;background:#f8fafd}
+.grup-ic>button:first-child{flex:1}
+.grup-ic>.sd{position:sticky;right:8px;justify-content:center;width:32px;padding:0;background:#f8fafd}
+.sat-ekle-w{display:flex;align-items:center;gap:8px;padding-left:6px;color:var(--ui-btn)}
+.sat-ekle{flex:1;max-width:560px;min-height:32px;padding:5px 8px;border:1px solid transparent;border-radius:8px;background:none;color:var(--g-yazi)}
+.sat-ekle::placeholder{color:var(--ui-btn);opacity:1}
+.sat-ekle:hover{border-color:var(--g-cizgi)}
+.sat-ekle:focus{border-color:var(--ui-btn);background:#fff}
+.yeni-grup{padding:10px 18px;border-top:1px solid var(--g-cizgi)}
+.yeni-grup #yg-ad{max-width:260px}
+.yeni-grup #yg-renk{flex:none;width:48px;padding:3px}
+
+/* Toplu seçim (GRV-K12): kare kutu seçer, yuvarlak kutu tamamlar */
+.tsec{flex:none;width:16px;height:16px;margin:0;accent-color:var(--ui-btn);cursor:pointer}
+.toplu{position:fixed;left:50%;bottom:72px;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 40px);padding:10px 14px;border:1px solid var(--g-cizgi);border-radius:14px;background:#fff;box-shadow:0 10px 28px rgba(20,40,70,.22);transform:translateX(-50%)}
+.toplu>b{display:inline-flex;align-items:center;gap:6px}
+.toplu select{min-height:34px;padding:5px 8px;border:1px solid #c5cad1;border-radius:8px;background:#fff}
+.toplu-kisi{width:170px}
+.toplu .tarih-kutular,.toplu .tarih-kutular>div{display:flex;align-items:center;gap:6px;margin:0}
+.toplu .tarih label{margin:0;font-size:13px;font-weight:400;white-space:nowrap}
+.toplu .tarih-kutu{width:140px;height:34px}
+.toplu .tarih-not:empty{display:none}
+main:has(>.toplu){padding-bottom:200px!important}
+
 /* Pano */
 .pano{display:grid;grid-template-columns:repeat(5,minmax(250px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
 .kol{padding:10px;border-radius:12px;background:#e9edf4;align-self:start;min-height:120px}
@@ -244,8 +275,8 @@ button.hc:hover,button.hc[aria-expanded=true]{background:#fff;box-shadow:inset 0
 .pk{position:relative;margin-bottom:10px;padding:10px 6px 10px 12px;border:1px solid var(--g-cizgi);border-radius:10px;background:#fff}
 .pk.gec{border-left:3px solid #dc2626}
 .pk:hover{box-shadow:0 2px 8px rgba(20,40,70,.12)}
-.pk-bas{display:flex;align-items:flex-start;gap:8px;padding-left:14px}
-.pk-bas .tk{margin-top:6px}
+.pk-bas{display:flex;align-items:flex-start;gap:4px;padding-left:14px}
+.pk-bas :is(.tk,.tsec){margin-top:6px}
 .pk-bas .esne{padding-top:6px}
 .pk-bas .yildiz{margin-right:-8px}
 .pk-alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-left:14px}
@@ -308,6 +339,26 @@ dialog.detay{width:min(520px,100vw);max-width:none;height:100vh;height:100dvh;ma
 .fg .tarih-not{min-height:0;font-size:12px}
 .fg .tarih.zorunlu label::after{content:" *";color:var(--ui-danger)}
 .not-yer .not-serit:last-child{margin:0}
+/* Biçimli not ve dosyalar */
+.ned{border:1px solid #c5cad1;border-radius:8px;background:#fff}
+.ned-bar{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-bottom:1px solid var(--g-cizgi);border-radius:8px 8px 0 0;background:#f8fafd}
+.ned-sep{width:1px;margin:2px 4px;background:var(--g-cizgi)}
+.ned-alan{min-height:90px;padding:8px 10px;border-radius:0 0 8px 8px;line-height:1.5;overflow-wrap:anywhere}
+.ned-alan.oku{min-height:0;padding:0}
+.ned-alan:focus-visible{outline:3px solid var(--ui-focus);outline-offset:-2px}
+.ned-alan:empty::before{content:attr(data-ph);color:var(--g-soluk)}
+.ned-alan a{color:var(--ui-btn)}
+.ned-alan mark{background:#fff1a8;color:inherit}
+.ned-alan ul{list-style:disc}
+.ned-alan :is(ul,ol){margin:4px 0;padding-left:22px}
+.ned>small{display:block;padding:0 10px 6px;font-size:12px}
+.dosyalar{margin-top:16px}
+.dosyalar h3{margin-bottom:6px;font-size:12px;color:#4a5462}
+.dosya{display:flex;align-items:center;gap:8px;padding:4px 0}
+.dosya a{min-width:0;color:var(--ui-btn);font-weight:600;overflow-wrap:anywhere}
+.dosya small{flex:1;white-space:nowrap}
+.dosyalar .satir-ekle{flex-wrap:wrap;margin:8px 0 4px}
+.dosyalar .satir-ekle input{flex:1 1 200px}
 .kl-h{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px}
 .kl-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px;border-radius:8px}
 .kl-r.sirada{background:var(--g-secili)}
@@ -350,8 +401,26 @@ button.ss-trigger{min-height:36px;padding:7px 10px;border-color:#c5cad1;border-r
 @keyframes belir{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
 @keyframes son{0%,80%{opacity:1}100%{opacity:0}}
 
+/* Kalp düğmesiyle daraltılan menü (KAR-039): yalnız simgeler */
+@media(min-width:901px){
+ #menu,.govde{transition:width .18s ease,margin-left .18s ease}
+ .menu-dar #menu{width:68px;padding-inline:8px}
+ .menu-dar .govde{margin-left:68px}
+ .menu-dar #menu-dar{left:47px}
+ .menu-dar #menu :is(.mo em,.mo.ic,.msatir .ui-toggle,.mbas>*){display:none}
+ .menu-dar #menu .mo{justify-content:center;gap:0;min-height:36px;padding:8px 0;border-radius:8px}
+ .menu-dar #menu .mo .et{position:absolute;width:1px;height:1px;flex:none;clip-path:inset(50%)}
+ .menu-dar #menu .yeni{justify-content:center;gap:0;width:44px;padding:12px 0;margin-inline:auto;font-size:0}
+ .menu-dar #menu .mbas{height:1px;margin:8px 4px;padding:0;background:var(--g-cizgi)}
+}
+
 /* Dar ekran */
 @media(max-width:900px){
+ #menu-dar{display:none}
+ .menu-dar #menu .mrk{justify-content:flex-start}
+ .menu-dar #menu .mrk>:not(.brandmark){display:block}
+ .menu-dar #menu .mrk-anlam{margin:4px 0 8px 66px;padding:4px 10px}
+ .menu-dar #menu :is(.mrk-anlam,.mrk-don) span{display:inline}
  #menu{visibility:hidden;transform:translateX(-100%);transition:transform .18s ease-out,visibility .18s}
  .menu-acik #menu{visibility:visible;transform:none;box-shadow:10px 0 30px rgba(20,40,70,.25)}
  .govde{margin-left:0}
@@ -360,6 +429,9 @@ button.ss-trigger{min-height:36px;padding:7px 10px;border-color:#c5cad1;border-r
  #ana{padding:12px 16px 40px}
 }
 @media(max-width:600px){
+ .toplu{bottom:12px;gap:6px;width:calc(100vw - 24px);max-width:none;max-height:45vh;overflow-y:auto}
+ .toplu select,.toplu-kisi{flex:1 1 120px;width:auto}
+ #ust .geri{white-space:nowrap}
  .fg{grid-template-columns:minmax(0,1fr)}
  .seg:not(.ust-arac .seg){flex-wrap:nowrap;overflow-x:auto}
  .seg button{white-space:nowrap;flex:none}
@@ -384,4 +456,4 @@ button.ss-trigger{min-height:36px;padding:7px 10px;border-color:#c5cad1;border-r
  .ef-b,.ef-y{animation:son 1.6s linear both}
 }
 @media(forced-colors:active){.tk[aria-checked=true],.cubuk i,.dagilim i,.g-renk,.benek{forced-color-adjust:none}}
-@media print{#menu,#ust,.ust-arac,.araclar,.seg,.cipler,.l-ekle,.ayir,.sd,#bildirim-serit{display:none!important}.govde{margin:0}.tablo-kap{overflow:visible}.tablo th,.tablo td{white-space:normal}.tablo .k-baslik{min-width:0}body{background:#fff}}
+@media print{#menu,#ust,.hizli,.toplu,.tsec,.ekle,.ust-arac,.araclar,.seg,.cipler,.l-ekle,.ayir,.sd,#bildirim-serit{display:none!important}.govde{margin:0}.tablo-kap{overflow:visible}.tablo th,.tablo td{white-space:normal}.tablo .k-baslik{min-width:0}body{background:#fff}}

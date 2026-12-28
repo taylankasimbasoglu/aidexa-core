@@ -10,7 +10,7 @@ import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
 import { tazele } from './islem.js';
 
-const { S } = V, $ = id => document.getElementById(id), ana = $('ana'), menu = $('menu');
+const { S } = V, $ = id => document.getElementById(id), ana = $('ana'), menu = $('menu-ic');
 let hazir = false;
 
 function ciz(zorla = false) {
@@ -26,7 +26,7 @@ const hataEkran = (e, tekrar) => durum(simge(e.kod === 403 ? 'kilit' : 'uyari', 
   e.kod === 401 ? h('a', { class: 'ui-btn btn-primary dg', href: '/giris' }, 'Giriş yap') : e.kod === 403 ? h('a', { class: 'ui-btn btn-secondary dg', href: '/benim-sayfam' }, 'Benim Sayfam') : dsDugme('ana', 'Tekrar dene', 'yenile', tekrar));
 
 async function git(hedef) {
-  Object.assign(S, { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '' }, hedef); menuKapat(false); kutuKapat();
+  Object.assign(S, { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '' }, hedef); S.toplu.clear(); menuKapat(false); kutuKapat();
   const ek = S.ekran === 'gorev' && ['arsiv', 'cop'].includes(S.fil) ? S.fil : '';
   if ((ek && !S.yuklu[ek]) || S.ekran === 'bildirim') { yukleniyor(); try { if (ek) await V.yukle(ek); else await V.bildirimYukle(); } catch (e) { return hataEkran(e, () => git(hedef)); } }
   ciz(); scrollTo(0, 0); ana.focus({ preventScroll: true });
@@ -34,10 +34,13 @@ async function git(hedef) {
 Object.assign(ekran, { ciz, git, detayAc, detayKapat, formAc });
 
 /* Dar ekranda menü soldan açılır */
-const perde = h('div', { class: 'perde', hidden: true, onclick: () => menuKapat() }), acar = simgeDugme('Menüyü aç', 'menu', () => { document.body.classList.add('menu-acik'); perde.hidden = false; acar.setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus(); }, 'menu-ac', { 'aria-controls': 'menu', 'aria-expanded': 'false' });
+const perde = h('div', { class: 'perde', hidden: true, onclick: () => menuKapat() }), acar = simgeDugme('Menüyü aç', 'menu', () => { document.body.classList.add('menu-acik'); perde.hidden = false; acar.setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus(); }, 'menu-ac', { 'aria-controls': 'menu-ic', 'aria-expanded': 'false' });
 function menuKapat(odak = true) { if (!document.body.classList.contains('menu-acik')) return; document.body.classList.remove('menu-acik'); perde.hidden = true; acar.setAttribute('aria-expanded', 'false'); if (odak) acar.focus(); }
 document.body.append(perde); $('ust').prepend(acar);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) menuKapat(); });
+
+// Üst şeritteki ortak "Görev ekle" (ust.js) bu ekranda sayfayı yenilemeden pencereyi açar.
+$('ust').addEventListener('click', e => { if (hazir && e.target.closest('[data-us=gorev]')) { e.preventDefault(); formAc(); } });
 
 async function basla() {
   yukleniyor();

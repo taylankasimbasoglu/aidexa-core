@@ -1,9 +1,9 @@
 {
- "version": "ds04-68ffac60fac1",
+ "version": "ds04-1135f144f30e",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 58,
+  "ui": 66,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -48,6 +48,14 @@
    "symbol": "aidx-ui-board",
    "source": "shared/design-system/icons/src/ui/board.svg",
    "sha256": "784af3bb70f89ba3748dbe9d3fec397dbf1d2d6d8a535c61a7ffee408c9924be"
+  },
+  {
+   "id": "ui/bold",
+   "set": "ui",
+   "key": "bold",
+   "symbol": "aidx-ui-bold",
+   "source": "shared/design-system/icons/src/ui/bold.svg",
+   "sha256": "7f0a24ea7429f7e4f14db13bb62ef01e9bb2a6034fbabf5649ecf08271d2e9ee"
   },
   {
    "id": "ui/book",
@@ -128,6 +136,14 @@
    "symbol": "aidx-ui-chevron-right",
    "source": "shared/design-system/icons/src/ui/chevron-right.svg",
    "sha256": "5a07d7bef365327cf5b959300af8bb82aef3691a679e5cd44d062ac6ca8a29e7"
+  },
+  {
+   "id": "ui/clear-format",
+   "set": "ui",
+   "key": "clear-format",
+   "symbol": "aidx-ui-clear-format",
+   "source": "shared/design-system/icons/src/ui/clear-format.svg",
+   "sha256": "a432b6d8cebbc1e13249944652f8bfdeb69ea633eb66043e9909761e16902105"
   },
   {
    "id": "ui/clock",
@@ -218,6 +234,14 @@
    "sha256": "2ec11cdb20e97112748463e9f3aef9bb7688c1879159b4c5fef13ed1159bc5e1"
   },
   {
+   "id": "ui/highlight",
+   "set": "ui",
+   "key": "highlight",
+   "symbol": "aidx-ui-highlight",
+   "source": "shared/design-system/icons/src/ui/highlight.svg",
+   "sha256": "5e53669cd7541aa1a1c1012398b2b2462b97982af87b05ff0dc52f7a48ae5d46"
+  },
+  {
    "id": "ui/home",
    "set": "ui",
    "key": "home",
@@ -242,12 +266,36 @@
    "sha256": "1336495eff69f6068c3ced71464a5542039f1b7584e3ab12b6c3b804d73acb60"
   },
   {
+   "id": "ui/italic",
+   "set": "ui",
+   "key": "italic",
+   "symbol": "aidx-ui-italic",
+   "source": "shared/design-system/icons/src/ui/italic.svg",
+   "sha256": "c37bd987767161b1dfa60fafd6a479f8f1071f2be24911a465de5b1c5d987f32"
+  },
+  {
    "id": "ui/layers",
    "set": "ui",
    "key": "layers",
    "symbol": "aidx-ui-layers",
    "source": "shared/design-system/icons/src/ui/layers.svg",
    "sha256": "c884ceeabcc11cdb5ac52edeecccf04e2c310565392a125b02ce3574140a7a96"
+  },
+  {
+   "id": "ui/list-bullet",
+   "set": "ui",
+   "key": "list-bullet",
+   "symbol": "aidx-ui-list-bullet",
+   "source": "shared/design-system/icons/src/ui/list-bullet.svg",
+   "sha256": "5c43c644f8af51418c22c7b53e3d0468e8aee5b03795928e4331693a4521f8b5"
+  },
+  {
+   "id": "ui/list-ordered",
+   "set": "ui",
+   "key": "list-ordered",
+   "symbol": "aidx-ui-list-ordered",
+   "source": "shared/design-system/icons/src/ui/list-ordered.svg",
+   "sha256": "7ed35304254665752627a5f3b47ad8d9ff7936ff009de161fb64064e3a868064"
   },
   {
    "id": "ui/mail",
@@ -410,6 +458,14 @@
    "sha256": "998f935ce5f38d8e1f1dfef8c37f6eef21b83f49a4aef460e2fb7ce56b4c5673"
   },
   {
+   "id": "ui/strike",
+   "set": "ui",
+   "key": "strike",
+   "symbol": "aidx-ui-strike",
+   "source": "shared/design-system/icons/src/ui/strike.svg",
+   "sha256": "6fff50990e76ba1e1b9ed10e68cca4c5e0cbbdd160a84f0b7c44f579347be70c"
+  },
+  {
    "id": "ui/table",
    "set": "ui",
    "key": "table",
@@ -456,6 +512,14 @@
    "symbol": "aidx-ui-truck",
    "source": "shared/design-system/icons/src/ui/truck.svg",
    "sha256": "9de71082c9ae75abb62a515cb04dd525fdcbe2024b176cd9b04007dce649f187"
+  },
+  {
+   "id": "ui/underline",
+   "set": "ui",
+   "key": "underline",
+   "symbol": "aidx-ui-underline",
+   "source": "shared/design-system/icons/src/ui/underline.svg",
+   "sha256": "d1809fc0323c66cf34be8dd442750ef7169b3e20b0726edbb6db37371feac4ff"
   },
   {
    "id": "ui/users",

@@ -1,11 +1,11 @@
 // Görevler ekranının verisi: sunucu bağlantısı, sabitler, süzme, sıralama ve gruplama. Kuralların kendisi sunucudadır.
-const P = '/panel/people-v1';
+export const P = '/panel/people-v1';
 
 export class Hata extends Error { constructor(kod, ileti) { super(ileti); this.kod = kod; } }
 let csrf = '';
-export async function api(yontem, yol, govde) {
+export async function api(yontem, yol, govde, kapanis = false) {
   let r;
-  try { r = await fetch(P + yol, { method: yontem, credentials: 'same-origin', headers: { Accept: 'application/json', ...(govde ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } : {}) }, body: govde && JSON.stringify(govde) }); }
+  try { r = await fetch(P + yol, { method: yontem, credentials: 'same-origin', headers: { Accept: 'application/json', ...(govde ? { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf } : {}) }, body: govde && JSON.stringify(govde), keepalive: kapanis }); }
   catch { throw new Hata(0, 'Bağlantı kurulamadı. İnternetinizi denetleyip tekrar deneyin.'); }
   const d = await r.json().catch(() => null);
   if (r.ok && d) return d;
@@ -19,7 +19,7 @@ export const oncelik = g => (g.oncelik === 'high' ? 'urgent' : g.oncelik); // es
 export const oncelikAd = k => ONCELIK.find(x => x[0] === k)[1];
 export const PLAN = [['', 'Yeni atanan', '#8a94a3'], ['bugun', 'Bugün yap', '#1d63ed'], ['hafta', 'Gelecek hafta yap', '#6b4fbb'], ['sonra', 'Sonra yap', '#b26a00']];
 export const SIRA = [['son', 'Son tarih'], ['oncelik', 'Öncelik'], ['baslik', 'Başlık'], ['ekleme', 'Eklenme sırası']];
-export const GRUPLA = [['durum', 'Durum'], ['sorumlu', 'Sorumlu'], ['birim', 'Birim'], ['modul', 'Modül'], ['oncelik', 'Öncelik'], ['gun', 'Gün'], ['plan', 'Planım']];
+export const GRUPLA = [['durum', 'Durum'], ['sorumlu', 'Sorumlu'], ['birim', 'Birim'], ['modul', 'Modül'], ['oncelik', 'Öncelik'], ['gun', 'Gün'], ['plan', 'Planım'], ['ozel', 'Kendi gruplarım']];
 export const DONEM = [['', 'Tümü'], ['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['ileri', 'İlerleyen aylar']];
 export const TARIH = [['yok', 'Tarih yok'], ['gec', 'Süresi geçmiş'], ['bugun', 'Bugün'], ['hafta', 'Önümüzdeki 7 gün'], ['ay', 'Bu ay'], ['ileri', 'İlerleyen aylar']];
 export const GELEN = ['Genel Merkez', 'Şube', 'Temsilcilik'];
@@ -28,20 +28,30 @@ export const SUZGEC = [['atama', 'Atama', 'kisi'], ['oncelik', 'Öncelik', 'uyar
 // KAR-044 modül renkleri; listede olmayan modül sıradaki rengi alır.
 const RENK = { 'insan-kaynaklari': '#1d4ed8', 'egitim-ve-kurumsal-yetkinlik-gelistirme': '#be185d', 'isg-yonetimi': '#15803d', 'sosyal-yardim-hizmetleri': '#c2410c', 'giyim-yardimi-ve-magaza-operasyonlari': '#6d28d9', 'mali-isler-bagis-ve-finansal-kontrol': '#0e7490', 'belge-kocan-yonetimi': '#a16207', 'arsiv-yonetimi': '#92400e', 'idari-isler-ve-kurumsal-varlik-yonetimi': '#b91c1c', 'kurumsal-uyum-kalite-ve-denetim': '#475569', 'afet-acil-durum-ve-saglik-operasyonlari': '#4d7c0f' };
 
-const okuYerel = () => { try { return JSON.parse(localStorage.getItem('aidexa-gorevler') || '{}'); } catch { return {}; } };
-const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [] };
-// Kişisel görünüm seçimleri bu tarayıcıda hatırlanır; görev verisi yazılmaz, yalnız kimlik ve seçim.
-export const T = { ...VARSAYILAN, ...okuYerel() };
-export function tercih(d) { Object.assign(T, d); try { localStorage.setItem('aidexa-gorevler', JSON.stringify(T)); } catch { /* yalnız bu sayfada kalır */ } }
+const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {} };
+// Görünüm seçimleri, son kullanılanlar ve sabitlenen listeler kişinin hesabında saklanır (yalnız kendisi görür); tarayıcıya yazılmaz.
+export const T = { ...VARSAYILAN }, SABIT_LISTE_SINIR = 30;
+let bekleyen = {}, zamanlayici, yaziliyor = false;
+const KIRP = { son: 20, sabitListe: SABIT_LISTE_SINIR, kapaliGrup: -100 };
+export function tercih(d) {
+  for (const [k, n] of Object.entries(KIRP)) if (d[k]?.length > Math.abs(n)) d[k] = n < 0 ? d[k].slice(n) : d[k].slice(0, n);
+  Object.assign(T, d); Object.assign(bekleyen, d); clearTimeout(zamanlayici); zamanlayici = setTimeout(tercihYaz, 400);
+}
+async function tercihYaz(kapanis = false) {
+  if (yaziliyor || !Object.keys(bekleyen).length || !csrf) return; const d = bekleyen; bekleyen = {}; yaziliyor = true;
+  try { await api('PATCH', '/gorevler/tercih', d, kapanis); } catch (e) { if (e.kod < 500 && e.kod) console.warn('Görünüm seçimi kaydedilemedi'); else bekleyen = { ...d, ...bekleyen }; } // bağlantı gelince bir sonraki seçimle yeniden gönderilir
+  yaziliyor = false; if (!kapanis && Object.keys(bekleyen).some(k => !(k in d))) zamanlayici = setTimeout(tercihYaz, 400);
+}
+addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
-export const S = { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', yuklu: {} };
+export const S = { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', yuklu: {}, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
 export const bugun = () => gunYaz.format(new Date());
 export const gunEkle = (t, n) => new Date(Date.parse(t) + n * 864e5).toISOString().slice(0, 10);
-const aySonu = () => { const [y, m] = bugun().split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+export const aySonu = (t = bugun()) => { const [y, m] = t.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 export const tr = t => (t ? t.slice(0, 10).split('-').reverse().join('.') : 'Tarih yok');
 export const zaman = t => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
 export const gunOnce = t => Math.round((Date.parse(bugun()) - Date.parse(t)) / 864e5) + ' gün önce';
@@ -78,7 +88,7 @@ export async function yukle(...gorunum) {
   gorunum.forEach((x, i) => { for (const g of hepsi()) if (ait[x](g)) S.gorevler.delete(g.id); S.yuklu[x] = d[i].devami ? 'devami' : 'tam'; });
   d.forEach(x => { x.items.forEach(ayarla); S.okunmamis = x.okunmamis; });
 }
-export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); await yukle('acik', 'biten'); }
+export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); Object.assign(T, S.sec.tercih); await yukle('acik', 'biten'); }
 export async function bildirimYukle() { const d = await api('GET', '/gorevler/bildirimler'); S.bildirimler = d.items; S.okunmamis = d.okunmamis; }
 
 function tarihUygun(t, v) {
@@ -145,6 +155,7 @@ export function gruplar(l, g = T.grupla) {
   if (g === 'durum') return DURUM.map(([k, a, c]) => ({ k: 'd:' + k, ad: a, c, gs: l.filter(x => x.durum === k) }));
   if (g === 'plan') return PLAN.map(([k, a, c]) => ({ k: 'p:' + (k || 'yeni'), ad: a, c, gs: l.filter(x => x.kisisel.plan === k) }));
   if (g === 'modul') return modulGrup(l);
+  if (g === 'ozel') return [...S.sec.gruplar.map(o => ({ k: 'ozel:' + o.id, ad: o.ad, c: o.renk, grup: o, gs: l.filter(x => x.kisisel.grup === o.id) })), { k: 'ozel:', ad: 'Grupsuz', c: '#8a94a3', gs: l.filter(x => !S.sec.gruplar.some(o => o.id === x.kisisel.grup)) }];
   const F = { sorumlu: [x => x.sorumlu?.key || '', x => ad(x.sorumlu)], birim: [x => x.birim || '', x => birimAd(x.birim)], oncelik: [oncelik, x => oncelikAd(oncelik(x))], gun: [x => x.son || '', null] }[g], m = new Map();
   for (const x of l) { const k = F[0](x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
   let r = [...m];

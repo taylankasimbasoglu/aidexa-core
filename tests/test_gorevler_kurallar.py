@@ -44,6 +44,25 @@ class Kurallar(unittest.TestCase):
         v = K.yeni({**d, 'etiketler': ['Aylık', 'aylık'], 'modul': 'm', 'saat': '09:00', 'bitis': '10:00', 'aciklama': 'a\r\nb'}, {'m': 'M'}, BUGUN, A)[0]
         self.assertEqual((v['etiketler'], v['aciklama']), (['Aylık'], 'a\nb'))
 
+    def test_bicimli_not(self):
+        """Not HTML değildir: yalnız izinli düğümler geçer, betik ve tehlikeli bağlantı geri çevrilir."""
+        agac = ['Bir ', {'e': 'b', 'c': ['kalın']}, {'e': 'p', 'c': [{'e': 'a', 'h': 'https://ornek.test/a?b=1', 'c': ['bağ']}]}, {'e': 'ul', 'c': [{'e': 'li', 'c': ['x']}, {'e': 'li', 'c': ['<script>']}]}, {'e': 'br'}]
+        self.assertEqual(K.notlar(agac), (agac, 'Bir kalın\nbağ\nx\n<script>')); self.assertEqual(K.notlar(None), (None, '')); self.assertEqual(K.notlar([{'e': 'p', 'c': [{'e': 'br'}]}]), (None, ''))
+        derin = ['x']
+        for _ in range(20): derin = [{'e': 'b', 'c': derin}]
+        for k in ('metin', [1], [{'e': 'script', 'c': ['x']}], [{'e': 'img'}], [{'e': 'b', 'c': ['x'], 'onclick': 'x'}], [{'e': 'b', 'c': ['x'], 'h': 'https://a.test'}], [{'e': 'a', 'c': ['x']}], [{'e': 'br', 'c': []}], [{'e': ['b']}], ['a\x00'], ['x' * 1001], ['x'] * 501, derin,
+                  *([{'e': 'a', 'h': h, 'c': ['x']}] for h in ('javascript:alert(1)', 'data:text/html,x', '//ornek.test', 'https://a.test/"onclick="x', 'https://a b', 5))):
+            with self.subTest(k), self.assertRaises(Invalid): K.notlar(k)
+        d = K.alanlar({'notlar': agac}, {}); self.assertEqual(d['aciklama'], 'Bir kalın\nbağ\nx\n<script>'); self.assertIsNone(K.alanlar({'aciklama': 'düz'}, {})['notlar'])
+
+    def test_toplu_ve_tercih(self):
+        i = '11111111-1111-4111-8111-111111111111'; self.assertEqual(K.toplu({'islem': 'durum', 'durum': 'done', 'kayitlar': [{'id': i, 'version': 2}]})[1], {'durum': 'done'})
+        for d in ({'islem': 'onayla', 'kayitlar': [{'id': i, 'version': 1}]}, {'islem': 'cop', 'kayitlar': []}, {'islem': 'cop', 'kayitlar': [{'id': i, 'version': 1}] * 2}, {'islem': 'cop', 'durum': 'done', 'kayitlar': [{'id': i, 'version': 1}]}, {'islem': 'duzenle', 'alanlar': {'baslik': 'x'}, 'kayitlar': [{'id': i, 'version': 1}]}):
+            with self.subTest(d), self.assertRaises(Invalid): K.toplu(d)
+        d = {'gorunum': 'pano', 'grupla': 'ozel', 'ayir': {'hepsi': True}, 'sekme': {'hepsi': ''}, 'kapaliGrup': ['d:new'], 'menu': {'m-birim': False}, 'sabitListe': [dict(k='f:acil', ad='Acil İşler', fil='acil', tur='', birim='', modul='', gorunum='liste')]}; self.assertEqual(K.tercih(d), d)
+        for d in ({}, {'baska': 1}, {'gorunum': 'x'}, {'son': ['x']}, {'menu': {'a': 'b'}}, {'sabitListe': [{'k': 'x'}]}, {'kapaliGrup': ['x'] * 101}, {'kapaliGrup': ['ş' * 160] * 100}):
+            with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
+
     def test_yetkiler(self):
         self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))
         self.assertLessEqual({'duzenle', 'ata', 'durum', 'cop'}, yap('a')); self.assertNotIn('cop', yap('b')); self.assertIn('duzenle', yap('b'))

@@ -1,6 +1,6 @@
 """Görevler işlemleri: oturum sahibinin adıyla çalışır, her kural burada (sunucuda) denetlenir.
 
-Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti().
+Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti(), dosya_oku(), dosya_adi(), sifrele(), ac(), dosya_kapali().
 """
 import re
 
@@ -37,11 +37,13 @@ class Gorevler:
             v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); return self._disa(v, ben, p, ayar, [self._bul(v, ben, p, ayar, uuid(ident))])[0]
     def secenekler(self, ben):
         with self.kapi.islem() as c:
-            v = Veri(c); self._ben(v, ben); ayar = v.ayar(); ekipler = [e for e in v.ekipler() if e['aktif']]; uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); benim = {u['ekip'] for u in uyeler if u['kisi'] == ben}
+            v = Veri(c); self._ben(v, ben); tercih = v.tercih(ben)
+            if tercih is None: v.ilk_gruplar(ben, K.ILK_GRUPLAR)
+            ayar = v.ayar(); ekipler = [e for e in v.ekipler() if e['aktif']]; uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); benim = {u['ekip'] for u in uyeler if u['kisi'] == ben}
             return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or ''} for r in v.personel()],
                     'birimler': v.birimler(), 'moduller': [{'id': k, 'ad': a} for k, a in self.moduller.items()],
                     'ekipler': [{'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'uyeler': [{'key': anahtar(u['kisi']), 'rol': u['rol']} for u in uyeler if u['ekip'] == e['id'] and e['id'] in benim]} for e in ekipler],
-                    'gruplar': v.gruplar(ben), 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}
+                    'gruplar': v.gruplar(ben), 'tercih': tercih or {}, 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}
     def gecmis(self, ben, ident):
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); satir = v.gecmis(g['id'])
@@ -111,7 +113,7 @@ class Gorevler:
             self.kapi.kimlik(c, ben, 'olusturuldu', '. '.join(filter(None, (notu, n2))))
             v.ekle(ident, ben, {'assignee': sorumlu, 'acil_is': acil, **{SUTUN[k]: y for k, y in x.items()}, **durum})
             v.asamalari_yaz(ident, [(None, ad, s[k] if k else None) for _, ad, k in asama]); v.izleyenleri_yaz(ident, [s[k] for k in izleyen])
-            self._atama_bildir(v, ayar, ident, sorumlu, durum, ben); self.kapi.iz(c, ben, sorumlu, 'olustur')
+            v.ilk_gruba(ident, sorumlu); self._atama_bildir(v, ayar, ident, sorumlu, durum, ben); self.kapi.iz(c, ben, sorumlu, 'olustur')
             return {'id': ident, 'version': 1}
     def islem(self, ben, ident, d):
         ad = d.get('islem') if isinstance(d, dict) else None
@@ -176,7 +178,7 @@ class Gorevler:
         if g['status'] in ('done', 'review'): raise Conflict('Tamamlanan ya da onay bekleyen görev başkasına verilemez; önce yeniden açın.')
         if not g['due'] and K.son_tarih_zorunlu(ayar, yeni == ben): raise Invalid('Görevi vermeden önce son tarihi seçin')
         if g['ekip']: K.ekip_denetle(ayar, ben, yeni, v.ekip_rolleri(g['ekip']))
-        durum, notu = self._atama(v, ayar, ben, yeni, g['priority']); self.kapi.kimlik(c, ben, 'ata', notu); self._atama_bildir(v, ayar, g['id'], yeni, durum, ben)
+        durum, notu = self._atama(v, ayar, ben, yeni, g['priority']); self.kapi.kimlik(c, ben, 'ata', notu); v.ilk_gruba(g['id'], yeni); self._atama_bildir(v, ayar, g['id'], yeni, durum, ben)
         # Başka birime verilen görevin vereni, veren kişidir; veren kaydı kalmamışsa da yeni veren olur.
         return {'assignee': yeni, **durum, **({'atayan': ben} if durum['disaridan'] or not g['atayan'] else {})}
     def _duzenle(self, c, v, ben, p, ayar, g, d):
@@ -220,7 +222,53 @@ class Gorevler:
         v.izleyenleri_yaz(g['id'], sorted(kisiler))
         v.olay(g['id'], ben, 'izleyenler', degisen={'izleyenler': [sorted(eski), sorted(kisiler)]}); self._bildir(v, ayar, sorted(kisiler - eski), g['id'], 'atama', 'izleyen_eklendi', ben)
 
+    # Toplu işlem: her görev ayrı işlenir; biri kurala takılırsa ötekiler etkilenmez
+    def toplu(self, ben, d):
+        ad, ek, kayitlar = K.toplu(d); tamam, kalan = [], []
+        for i, surum in kayitlar:
+            try: tamam.append(self.kisisel(ben, i, ek) if ad == 'grup' else self.islem(ben, i, {'version': surum, 'islem': ad, **ek}))
+            except (Conflict, Forbidden, Invalid, Missing) as e: kalan.append({'id': i, 'neden': str(e)})
+        return {'items': tamam, 'kalan': kalan}
+
+    # Dosyalar: görevi gören indirir, düzenleyebilen ekler ve listeden kaldırır; dosya silinmez
+    def dosyalar(self, ben, ident):
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); r = v.dosyalar(g['id']); adlar = v.adlar({x['ekleyen'] for x in r if x['ekleyen']})
+            return {'kapali': self.kapi.dosya_kapali(), 'items': [{'id': x['id'], 'baglanti': x['baglanti'], 'ad': x['baglanti'] or self._dosya_ad(x), 'boyut': x['boyut'], 'bicim': x['bicim'], 'ekleyen': adlar.get(x['ekleyen'], ''), 'at': x['created_at']} for x in r]}
+    def _dosya_ad(self, x):
+        try: return self.kapi.ac(x['ad_anahtar_no'], x['ad'], 'ad:' + str(x['id'])).decode()
+        except self.kapi.Kapali: return 'Adı okunamayan dosya'
+    def _dosya_gorev(self, c, ben, ident):
+        self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident), kilit=True)
+        if 'duzenle' not in g['yapabilir']: raise self._neden('duzenle', g)
+        return v, g
+    def dosya_ekle(self, ben, ident, dosya, d):
+        dosya = uuid(dosya)
+        if isinstance(d, dict) and 'baglanti' in d: shape(d, ('baglanti',)); alan, icerik = {'baglanti': K.baglanti(d['baglanti'])}, None
+        else: shape(d, ('ad', 'icerik')); bicim, icerik = self.kapi.dosya_oku(d['icerik']); ad = self.kapi.dosya_adi(d['ad'], bicim); alan = {'bicim': bicim, 'boyut': len(icerik)}
+        with self.kapi.islem() as c:
+            v, g = self._dosya_gorev(c, ben, ident)
+            if len(v.dosyalar(g['id'])) >= K.DOSYA_SINIR: raise Conflict(f'Bir göreve en çok {K.DOSYA_SINIR} dosya eklenebilir')
+            if icerik is not None: (alan['anahtar_no'], alan['veri']), (alan['ad_anahtar_no'], alan['ad']) = self.kapi.sifrele(c, 'veri:' + str(dosya), icerik), self.kapi.sifrele(c, 'ad:' + str(dosya), ad.encode())
+            if not v.dosya_ekle({'id': dosya, 'gorev': g['id'], 'ekleyen': ben, **alan}): raise Conflict('Bu dosya zaten eklendi')
+            return self._dosya_bitir(c, v, ben, g, 'dosya_eklendi')
+    def dosya_kaldir(self, ben, ident, dosya):
+        with self.kapi.islem() as c:
+            v, g = self._dosya_gorev(c, ben, ident); x = v.dosya(g['id'], uuid(dosya))
+            if not x: raise Missing('Dosya bulunamadı')
+            v.dosya_kaldir(x['id'], ben); return self._dosya_bitir(c, v, ben, g, 'dosya_kaldirildi')
+    def _dosya_bitir(self, c, v, ben, g, olay): v.olay(g['id'], ben, olay); self.kapi.iz(c, ben, g['assignee'], olay); return {'id': g['id'], 'version': v.yaz(g['id'], {})}
+    def dosya_indir(self, ben, ident, dosya):
+        """(ad, biçim, içerik). Önce kayıt yazılır; yazılamazsa dosya verilmez."""
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); x = v.dosya(g['id'], uuid(dosya))
+            if not x or x['baglanti']: raise Missing('Dosya bulunamadı')
+            self.kapi.iz(c, ben, g['assignee'], 'dosya_indir'); return self.kapi.ac(x['ad_anahtar_no'], x['ad'], 'ad:' + str(x['id'])).decode(), x['bicim'], self.kapi.ac(x['anahtar_no'], x['veri'], 'veri:' + str(x['id']))
+
     # Kişisel düzen
+    def tercih_yaz(self, ben, d):
+        x = K.tercih(d)
+        with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); v.tercih_yaz(ben, x); return {'tamam': True}
     def kisisel(self, ben, ident, d):
         shape(d, (), ('sabit', 'bugun', 'plan', 'grup')); ident = uuid(ident)
         if not d: raise Invalid('Değişen alan yok')

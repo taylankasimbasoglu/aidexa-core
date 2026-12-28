@@ -1,8 +1,10 @@
 """Görevler modülünün AIDEXA bağı (A-267): oturum, işlem kaydı, bildirim, İşe Başlatma ve adresler yalnız buradan geçer."""
 import os
 from pathlib import Path
+from urllib.parse import quote
 
 from ..db import gecmis_kimligi
+from ..hassas import BELGE_GOVDE, Kapali, belge_adi, belge_coz
 from ..onboarding import task_changed, task_plan
 from .hizmet import Gorevler
 
@@ -16,7 +18,7 @@ def acik(env=None):
 
 EKRAN = Path(__file__).parent / 'ekran'
 ORTAK = ('ui-kit.js', 'ui-kit.css', 'tarih-secici.js', 'tarih-secici.css', 'searchable-select.js')  # AIDEXA Design System dosyaları
-MODUL = ('gorevler.css', 'ana.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'menu.js', 'onay.js', 'pano.js', 'simge.js', 'veri.js')
+MODUL = ('gorevler.css', 'ana.js', 'hizli.js', 'toplu.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'menu.js', 'onay.js', 'pano.js', 'simge.js', 'veri.js')
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 
 
@@ -28,7 +30,8 @@ def dosya(ad):
 
 
 class AidexaKapi:
-    def __init__(self, store): self.store = store
+    Kapali = Kapali
+    def __init__(self, store, hassas=None): self.store, self.hassas = store, hassas
     def islem(self): return self.store.tx()
     def kisiyi_kilitle(self, c, ben): self.store.lock(c, ben, staff=True)
     def kimlik(self, c, kim, olay='', aciklama=''): gecmis_kimligi(c, kim, olay, aciklama)
@@ -37,13 +40,26 @@ class AidexaKapi:
     def bag_kilitle(self, c, gorev): return task_plan(c, gorev)
     def bag_degisti(self, c, kim, bag, durum): task_changed(c, self.store, kim, bag, durum)
 
+    # Dosyalar Doküman Yönetimi ile aynı kasada şifrelenir; biçim içerikten bulunur (PDF, JPEG, PNG), en çok 700 KB
+    def dosya_oku(self, v): return belge_coz(v)
+    def dosya_adi(self, ad, bicim): return belge_adi(ad, bicim)
+    def dosya_kapali(self):
+        """Dosya eklenemiyorsa nedeni, eklenebiliyorsa boş yazı."""
+        try: self._kasa().anahtarlar(); return ''
+        except Kapali: return 'Dosya ekleme şu anda kapalı: sunucuda şifreleme anahtarı hazır değil. Bağlantı ekleyebilirsiniz.'
+    def _kasa(self):
+        if not self.hassas: raise Kapali('Dosya ekleme kapalı')
+        return self.hassas.kasa
+    def sifrele(self, c, alan, veri): self._kasa(); return self.hassas.sifrele(c, 'gorev_dosya', alan, 'gorev', veri)
+    def ac(self, no, paket, alan): return self._kasa().ac(no, paket, 'gorev_dosya', alan, 'gorev')
 
-def hizmet(store, katalog=None): return Gorevler(AidexaKapi(store), [IK, *((m['id'], m['title']) for m in katalog or ())])
+
+def hizmet(store, katalog=None, hassas=None): return Gorevler(AidexaKapi(store, hassas), [IK, *((m['id'], m['title']) for m in katalog or ())])
 
 
-def uclar(store, katalog, actor, body, istek):
+def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
     """api.py'nin ekleyeceği (yöntem, adres, işlev) listesi. actor(True): portal yöneticisi ve doğrulama kodu."""
-    h = hizmet(store, katalog)
+    h = hizmet(store, katalog, hassas)
     def gorev_liste(): return h.liste(actor(), istek.args.get('gorunum', 'acik'))
     def gorev_secenek(): return h.secenekler(actor())
     def gorev_tek(ident): return h.tek(actor(), ident)
@@ -53,6 +69,16 @@ def uclar(store, katalog, actor, body, istek):
     def gorev_kisisel(ident): return h.kisisel(actor(), ident, body())
     def gorev_grup(ident): return h.grup_yaz(actor(), ident, body())
     def gorev_grup_sil(ident): a = actor(); body(); return h.grup_sil(a, ident)
+    def gorev_toplu(): return h.toplu(actor(), body())
+    def gorev_tercih(): return h.tercih_yaz(actor(), body())
+    def gorev_dosyalar(ident): return h.dosyalar(actor(), ident)
+    def gorev_dosya_ekle(ident, dosya_id):
+        a = actor(); istek.max_content_length = BELGE_GOVDE  # portal genel sınırı 16 KB; yalnız bu uçta dosya boyutuna açılır
+        return h.dosya_ekle(a, ident, dosya_id, body(BELGE_GOVDE))
+    def gorev_dosya_kaldir(ident, dosya_id): a = actor(); body(); return h.dosya_kaldir(a, ident, dosya_id)
+    def gorev_dosya_indir(ident, dosya_id):
+        ad, bicim, veri = h.dosya_indir(actor(), ident, dosya_id); r = yanit(veri, mimetype=bicim); r.headers['Content-Disposition'] = "attachment; filename*=UTF-8''" + quote(ad, safe='')  # Türkçe harfli ad
+        r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; return r
     def gorev_bildirim(): return h.bildirimler(actor())
     def gorev_okundu(): return h.okundu(actor(), body())
     def gorev_tanim(): actor(True); return h.tanimlar()
@@ -62,4 +88,5 @@ def uclar(store, katalog, actor, body, istek):
     return [('GET', '/gorevler', gorev_liste), ('GET', '/gorevler/dosya/<ident>', gorev_dosya), ('GET', '/gorevler/secenekler', gorev_secenek), ('GET', '/gorevler/bildirimler', gorev_bildirim), ('PUT', '/gorevler/bildirimler', gorev_okundu),
             ('GET', '/gorevler/kayit/<ident>', gorev_tek), ('PUT', '/gorevler/kayit/<ident>', gorev_olustur), ('PATCH', '/gorevler/kayit/<ident>', gorev_islem), ('GET', '/gorevler/kayit/<ident>/gecmis', gorev_gecmis),
             ('PATCH', '/gorevler/kayit/<ident>/kisisel', gorev_kisisel), ('PUT', '/gorevler/gruplar/<ident>', gorev_grup), ('DELETE', '/gorevler/gruplar/<ident>', gorev_grup_sil),
-            ('GET', '/admin/gorevler/tanimlar', gorev_tanim), ('PUT', '/admin/gorevler/ayarlar', gorev_ayar), ('PUT', '/admin/gorevler/ekipler/<ident>', gorev_ekip)]
+            ('PATCH', '/gorevler/toplu', gorev_toplu), ('PATCH', '/gorevler/tercih', gorev_tercih), ('GET', '/gorevler/kayit/<ident>/dosyalar', gorev_dosyalar), ('PUT', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_ekle),
+            ('DELETE', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_kaldir), ('GET', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_indir), ('GET', '/admin/gorevler/tanimlar', gorev_tanim), ('PUT', '/admin/gorevler/ayarlar', gorev_ayar), ('PUT', '/admin/gorevler/ekipler/<ident>', gorev_ekip)]

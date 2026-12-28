@@ -16,7 +16,7 @@ const AKILLI = [['onemli', 'yildiz', 'Önemli', g => g.acil], ['planli', 'takvim
 export function menuCiz(kok) {
   const oge = (anahtar, ico, ad, n, on, git, sinif = '') => h('button', { type: 'button', class: `mo ${sinif} ${on ? 'on' : ''}`.trim(), 'aria-current': on ? 'page' : null, title: ad, 'data-odak': 'm-' + anahtar, onclick: git }, ico && simge(ico), h('span', { class: 'et' }, ad), n != null && h('em', {}, String(n)));
   const fil = (k, ico, ad, n) => oge(k, ico, ad, n, S.ekran === 'gorev' && S.fil === k && !S.birim && !S.tur, () => ekran.git({ fil: k }));
-  const ackapa = (ad, hedef, acik = true) => window.AidexaUI.treeToggle({ label: ad, target: hedef, open: acik, remember: 'aidexa-gorevler-menu-' + hedef.id });
+  const ackapa = (ad, hedef, acik = true) => window.AidexaUI.treeToggle({ label: ad, target: hedef, open: T.menu[hedef.id] ?? acik, onToggle: v => { const { [hedef.id]: _, ...m } = T.menu; V.tercih({ menu: v === acik ? m : { ...m, [hedef.id]: v } }); } });
   const bolum = (id, ad, ...ic) => { const alt = h('div', { id, class: 'alt' }, ic); return [h('div', { class: 'mbas' }, h('span', {}, ad), ackapa(ad, alt)), alt]; };
 
   const gelen = h('div', { id: 'm-gelen', class: 'alt' }, V.GELEN.map(t => oge('gelen-' + t, null, t, say(g => g.kaynak && V.kaynakTur(g.kaynak) === t), S.ekran === 'gorev' && S.fil === 'gelen' && S.tur === t, () => ekran.git({ fil: 'gelen', tur: t }), 'ic')));

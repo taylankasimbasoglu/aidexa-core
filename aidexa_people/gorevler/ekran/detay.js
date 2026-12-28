@@ -5,17 +5,21 @@ import { simge } from './simge.js';
 import * as I from './islem.js';
 import { yanitDugme } from './onay.js';
 import { cember, etiketOku, kisiSec, tarihAlan } from './liste.js';
+import { dosyaBol } from './dosyalar.js';
+import { grupListe, grupTasi } from './gruplar.js';
+import { notDuzenle, notGoster } from './not.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
-let pencere = null, son = '', gecmis = null, geri = null, emin = false;
+let pencere = null, son = '', gecmis = null, geri = null, emin = false, dosyalar = null, not_ = null;
 
 export async function detayAc(id) {
+  if (not_ && not_.id !== id && !await not_.yaz()) return; // kısaltılması gereken not kaybolmasın
   if (!S.gorevler.has(id)) {
     try { V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); } catch (e) { bildir(e.message, true); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; }
   }
   if (!pencere) geri = document.activeElement?.dataset?.odak || '';
-  S.detay = id; son = ''; gecmis = null; emin = false; V.tercih({ son: [id, ...T.son.filter(x => x !== id)].slice(0, 20) }); history.replaceState(null, '', location.pathname + location.search + '#gorev-' + id);
+  S.detay = id; son = ''; gecmis = null; dosyalar = null; not_ = null; emin = false; V.tercih({ son: [id, ...T.son.filter(x => x !== id)].slice(0, 20) }); history.replaceState(null, '', location.pathname + location.search + '#gorev-' + id);
   if (!pencere) {
     pencere = h('dialog', { class: 'detay', 'aria-label': 'Görev detayı', oncancel: e => { e.preventDefault(); if (e.target === pencere) detayKapat(); }, onclick: e => { if (e.target === pencere) detayKapat(); } });
     pencere.addEventListener('input', e => { if (e.target.matches('input[data-odak],textarea[data-odak]')) e.target.dataset.kirli = '1'; });
@@ -25,23 +29,42 @@ export async function detayAc(id) {
   ekran.ciz();
 }
 export function detayKapat() {
-  if (!pencere) return; document.activeElement?.blur?.(); // yazılmakta olan alan kaydedilsin
-  const p = pencere; pencere = null; S.detay = ''; pencereKapat(p); history.replaceState(null, '', location.pathname + location.search); ekran.ciz();
+  if (!pencere) return; if (not_ && S.gorevler.has(S.detay)) { const n = not_; if (n.kirli()) return void n.yaz().then(oldu => { if (oldu && !n.kirli()) detayKapat(); }); } document.activeElement?.blur?.(); // yazılmakta olan alan kaydedilsin
+  const p = pencere; pencere = null; not_ = null; S.detay = ''; pencereKapat(p); history.replaceState(null, '', location.pathname + location.search); ekran.ciz();
   if (geri) document.querySelector(`[data-odak="${CSS.escape(geri)}"]`)?.focus();
 }
 export function detayCiz(zorla = false) {
   const g = pencere && S.gorevler.get(S.detay); if (!pencere) return; if (!g) return detayKapat();
   if (gecmis?.surum !== g.version && gecmis?.bekle !== g.version) gecmisYukle(g);
-  const yeni = JSON.stringify([g, gecmis?.items, emin]); if (yeni === son && !zorla) return; son = yeni;
-  // Kaydedilmemiş yazı, başka bir alan kaydedilirken silinmez.
-  const kirli = [...pencere.querySelectorAll('[data-kirli]')].map(e => [e.dataset.odak, e.value]);
-  koru(pencere, () => { pencere.replaceChildren(h('div', { class: 'det', 'data-kay': 'det' }, govde(g))); if (!zorla) for (const [k, v] of kirli) { const e = pencere.querySelector(`[data-odak="${k}"]`); if (e) { e.value = v; e.dataset.kirli = '1'; } } });
+  if (dosyalar?.surum !== g.version && dosyalar?.bekle !== g.version) dosyaYukle(g);
+  const yeni = JSON.stringify([g, emin, S.sec.gruplar]); if (yeni === son && !zorla) return; son = yeni;
+  sakla(() => pencere.replaceChildren(h('div', { class: 'det', 'data-kay': 'det' }, govde(g))), zorla);
+}
+/** Kaydedilmemiş yazı ve not imleci, yeniden çizimde korunur. */
+function sakla(ciz, zorla = false) {
+  const kirli = [...pencere.querySelectorAll('[data-kirli]')].map(e => [e.dataset.odak, e.value]), s = getSelection(), r = not_ && not_.alan === document.activeElement && s.rangeCount && s.getRangeAt(0), yer = r && [r.startContainer, r.startOffset, r.endContainer, r.endOffset];
+  koru(pencere, () => { ciz(); if (!zorla) for (const [k, v] of kirli) { const e = pencere.querySelector(`[data-odak="${k}"]`); if (e && e.value !== v) { e.value = v; e.dataset.kirli = '1'; } } });
+  if (yer && not_?.alan === document.activeElement && yer[0].isConnected) s.setBaseAndExtent(...yer);
+}
+/** Geçmiş ve dosyalar gelince yalnız kendi bölümleri yenilenir; basılmakta olan düğme yerinden oynamaz. */
+const bolumCiz = (ad, icerik) => { const e = pencere?.querySelector('.' + ad); if (e) sakla(() => e.replaceChildren(...[icerik].flat(3).filter(Boolean))); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) not_?.yaz(); }); // sekme kapanırken yazılan not kaybolmasın
+async function dosyaYukle(g) {
+  const surum = g.version; dosyalar = { ...dosyalar, bekle: surum }; let y;
+  try { y = { surum, d: await V.api('GET', `/gorevler/kayit/${g.id}/dosyalar`) }; } catch { y = { surum, d: null, hata: true }; }
+  if (S.detay !== g.id || dosyalar?.bekle !== surum) return; dosyalar = y; bolumCiz('b-dosya', dosyaBol(g, y.d, y.hata, V.yapar(g, 'duzenle')));
+}
+/** Yazılmakta ya da kaydedilmekte olan not, ekran yeniden çizilirken aynı kutuda kalır. */
+function notAlan(g) {
+  if (!V.yapar(g, 'duzenle')) { not_ = null; return notGoster(g); }
+  if (!not_ || not_.id !== g.id || !(not_.mesgul() || not_.kirli() || not_.alan === document.activeElement)) not_ = notDuzenle(g, async l => !!await I.duzenle(g.id, { notlar: l }));
+  return not_.el;
 }
 async function gecmisYukle(g) {
   const surum = g.version; gecmis = { ...gecmis, bekle: surum };
   try { const d = await V.api('GET', `/gorevler/kayit/${g.id}/gecmis`); if (S.detay !== g.id || gecmis.bekle !== surum) return; gecmis = { surum, items: d.items }; }
   catch { if (S.detay !== g.id) return; gecmis = { surum, items: null, hata: true }; }
-  son = ''; detayCiz();
+  bolumCiz('b-gecmis', gecmisBol());
 }
 
 /* Kabul, amir onayı, tamamlama onayı ve geri dönüş notları */
@@ -94,7 +117,7 @@ function asamalar(g) {
 }
 
 /* Geçmiş */
-const OLAY = { olusturuldu: 'görevi oluşturdu', durum: 'durumu değiştirdi', duzenle: 'görevi düzenledi', degisti: 'görevi düzenledi', ata: 'sorumluyu değiştirdi', kabul: 'görevi kabul etti', kabul_ret: 'görevi geri çevirdi', amir_onay: 'amir onayı verdi', amir_ret: 'amir onayı vermedi', onaya_gonderildi: 'görevi tamamladı, onaya gönderdi', onayla: 'tamamlamayı onayladı', geri_gonder: 'görevi geri gönderdi', cop: 'çöp kutusuna taşıdı', geri_al: 'çöp kutusundan geri aldı', arsiv: 'arşivledi', arsivden: 'arşivden çıkardı', acil: 'Acil İşler işaretini değiştirdi', asamalar: 'aşama listesini değiştirdi', asama_bitti: 'aşamayı tamamladı', asama_acildi: 'aşamayı yeniden açtı', izleyenler: 'izleyenleri değiştirdi', donus_kapat: 'geri dönüş notunu kapattı' };
+const OLAY = { olusturuldu: 'görevi oluşturdu', durum: 'durumu değiştirdi', duzenle: 'görevi düzenledi', degisti: 'görevi düzenledi', ata: 'sorumluyu değiştirdi', kabul: 'görevi kabul etti', kabul_ret: 'görevi geri çevirdi', amir_onay: 'amir onayı verdi', amir_ret: 'amir onayı vermedi', onaya_gonderildi: 'görevi tamamladı, onaya gönderdi', onayla: 'tamamlamayı onayladı', geri_gonder: 'görevi geri gönderdi', cop: 'çöp kutusuna taşıdı', geri_al: 'çöp kutusundan geri aldı', arsiv: 'arşivledi', arsivden: 'arşivden çıkardı', acil: 'Acil İşler işaretini değiştirdi', asamalar: 'aşama listesini değiştirdi', dosya_eklendi: 'dosya ekledi', dosya_kaldirildi: 'dosyayı kaldırdı', asama_bitti: 'aşamayı tamamladı', asama_acildi: 'aşamayı yeniden açtı', izleyenler: 'izleyenleri değiştirdi', donus_kapat: 'geri dönüş notunu kapattı' };
 const ALAN = { title: 'Başlık', description: 'Notlar', assignee: 'Sorumlu', atayan: 'Veren', due: 'Son tarih', baslangic: 'Başlangıç', saat: 'Başlangıç saati', bitis_saati: 'Bitiş saati', priority: 'Öncelik', status: 'Durum', birim: 'Birim', modul: 'Modül', kaynak: 'Kaynak', ekip: 'Ekip', etiketler: 'Etiketler', kayit: 'Bağlı kayıt', gorunurluk: 'Görünürlük' };
 const deger = (k, v) => (v == null || v === '' || (Array.isArray(v) && !v.length) ? 'yok' : k === 'due' || k === 'baslangic' ? V.tr(v) : k === 'saat' || k === 'bitis_saati' ? String(v).slice(0, 5) : k === 'priority' ? V.oncelikAd(v === 'high' ? 'urgent' : v) : k === 'status' ? V.durumAd(v) : k === 'modul' ? V.modulAd(v) : k === 'gorunurluk' ? (v === 'ozel' ? 'özel' : 'çalışma alanı') : Array.isArray(v) ? v.join(', ') : String(v));
 function gecmisBol() {
@@ -119,11 +142,11 @@ function govde(g) {
       al('Durum', sec('d-durum', [...V.DURUM.filter(x => x[0] !== 'review' || g.durum === 'review'), ...(V.cop(g) ? [['cancelled', V.durumAd('cancelled')]] : [])], g.durum, v => I.durumYap(g, v), !V.yapar(g, 'durum') && !V.yapar(g, 'onayla'))), al('Öncelik', sec('d-oncelik', V.ONCELIK, V.oncelik(g), v => yaz('oncelik', v))),
       tarih('Başlangıç tarihi', 'baslangic', 'd-baslangic'), tarih('Son tarih', 'son', 'd-son'), al('Başlangıç saati', saat('saat', 'd-saat')), al('Bitiş saati', saat('bitis', 'd-bitis')),
       al('Etiketler (virgülle ayırın)', h('input', { type: 'text', value: g.etiketler.join(', '), disabled: !dz, 'data-odak': 'd-etiket', onchange: e => yaz('etiketler', etiketOku(e.target.value)) }), true),
-      al('Sorumlu', sorumlu), al('Planım', sec('d-plan', V.PLAN, g.kisisel.plan, v => I.planYap(g, v), false)), al('Görünürlük', sec('d-gorunurluk', gorunurlukSec(), g.gorunurluk, v => yaz('gorunurluk', v))),
+      al('Sorumlu', sorumlu), al('Grup', sec('d-grup', grupListe().map(o => [o.id, o.ad]), g.kisisel.grup || '', v => grupTasi(g, v), false)), al('Planım', sec('d-plan', V.PLAN, g.kisisel.plan, v => I.planYap(g, v), false)), al('Görünürlük', sec('d-gorunurluk', gorunurlukSec(), g.gorunurluk, v => yaz('gorunurluk', v))),
       al('Önce bitmesi gereken görev', [sec('d-once', [['', 'Yok'], ...onceki], g.once ? g.once.id || 'gizli' : '', v => v !== 'gizli' && yaz('once', v || null)), g.once && g.once.bitti === false && h('small', { class: 'turuncu-yazi' }, 'Bağlı görev henüz tamamlanmadı.')]),
       h('div', { class: 'alan tam', role: 'group', 'aria-label': 'İzleyenler (işbirlikçiler)' }, h('span', {}, 'İzleyenler (işbirlikçiler)'), g.izleyenler.length ? h('div', { class: 'cipler dar' }, g.izleyenler.map(k => h('span', { class: 'cip etiketli' }, V.ad(k), iz && simgeDugme(V.ad(k) + ' izleyeni kaldır', 'kapat', () => izYaz(izAd.filter(x => x !== k.key)), 'mini')))) : h('p', { class: 'soluk' }, 'İzleyen yok. İzleyenler görevi görür ve değişikliklerden haberdar olur.'), iz)),
-    gecmisBol(), asamalar(g),
-    al('Notlar', h('textarea', { rows: '4', maxlength: '1000', disabled: !dz, value: g.aciklama, 'data-odak': 'd-not', onchange: e => yaz('aciklama', e.target.value) }), true),
+    h('div', { class: 'b-gecmis' }, gecmisBol()), asamalar(g),
+    h('div', { class: 'alan notlar', role: 'group', 'aria-label': 'Notlar' }, h('span', {}, 'Notlar'), notAlan(g)), h('div', { class: 'b-dosya' }, dosyaBol(g, dosyalar?.d, dosyalar?.hata, dz)),
     h('div', { class: 'ayak' }, h('span', { class: 'soluk esne' }, dz ? 'Değişiklikler otomatik kaydedilir.' : 'Bu görevi yalnız görüntüleyebilirsiniz.'),
       (V.yapar(g, 'arsiv') || V.yapar(g, 'arsivden')) && dsDugme('ikinci', g.arsivde ? 'Arşivden çıkar' : 'Arşivle', 'arsiv', () => I.arsivTikle(g)), V.yapar(g, 'geri_al') && dsDugme('ikinci', 'Geri al', 'geri-al', () => I.yap(id, 'geri_al', {}, 'Görev geri alındı')), V.yapar(g, 'cop') && dsDugme('sil', 'Sil', 'cop', () => I.copAt(g)), dsDugme('ana', 'Tamam', 'tik', detayKapat))];
 }

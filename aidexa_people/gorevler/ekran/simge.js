@@ -1,6 +1,16 @@
 // Görevler ekranının simgeleri: [Design System sözlüğündeki ad, çizim]. Çizimler shared/design-system/icons kaynağıyla aynıdır;
 // tests/test_gorevler_ekran.py denetler. Yeni simge önce sözlüğe eklenir.
 export const SIMGE = {
+  'kalin': ['ui/bold', '<path d="M7 4h6a4 4 0 0 1 0 8H7zM7 12h7a4 4 0 0 1 0 8H7z"/>'],
+  'italik': ['ui/italic', '<path d="M10 4h7M7 20h7M14 4l-4 16"/>'],
+  'alti-cizili': ['ui/underline', '<path d="M7 4v7a5 5 0 0 0 10 0V4M5 20h14"/>'],
+  'ustu-cizili': ['ui/strike', '<path d="M17 7c-1-2-3-3-5-3-3 0-5 1.5-5 4 0 1.6 1 2.7 3 3.5M7 17c1 2 3 3 5 3 3 0 5-1.5 5-4 0-.8-.3-1.5-.8-2M4 12h16"/>'],
+  'madde': ['ui/list-bullet', '<circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/><path d="M9 6h11M9 12h11M9 18h11"/>'],
+  'numara': ['ui/list-ordered', '<path d="M10 6h10M10 12h10M10 18h10M3.5 5 5 4v5M3.5 15.5c.3-1.3 2.7-1.3 2.7.2 0 1-2.7 2-2.7 3.800h2.900"/>'],
+  'vurgula': ['ui/highlight', '<path d="m8 12 7-8 5 5-8 7zM8 12l4 4-2 2H5zM4 21h16"/>'],
+  'bicim-sil': ['ui/clear-format', '<path d="M5 5h12M11 5 9 16M6 19h6M15 14l5 5m0-5-5 5"/>'],
+  'atac': ['ik/paperclip', '<path d="M21 12l-8.500 8.500a5 5 0 0 1-7-7L14 5a3.500 3.500 0 0 1 5 5l-8.500 8.500a2 2 0 0 1-3-3L15 7"/>'],
+  'yukle': ['ik/upload', '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'],
   'panel': ['ui/home', '<path d="m3 10 9-7 9 7v10h-6v-7H9v7H3z"/>'],
   'takvim': ['ui/calendar', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>'],
   'gunes': ['ik/sun', '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'],

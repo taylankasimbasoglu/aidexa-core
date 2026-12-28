@@ -6,6 +6,9 @@ import * as I from './islem.js';
 import { rozet } from './onay.js';
 import { listeAnahtar } from './menu.js';
 import { panoCiz } from './pano.js';
+import { bugunKutu, hizliKutu } from './hizli.js';
+import { grupSil, satirEkle, yeniGrup } from './gruplar.js';
+import { secimKutu, topluSerit } from './toplu.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -71,15 +74,8 @@ function bugunUst(l) {
     h('div', { class: 'esne' }, h('h2', {}, SELAM()), h('p', { class: 'soluk' }, "Bugün: son tarihi bugün olan görevler ve Bugün'e eklediğiniz görevler.")), h('div', { class: 'bugun-c' }, h('p', { class: 'soluk' }, metin), cubuk(V.yuzde(l), metin)));
 }
 function bugunAlt() {
-  const g = h('input', { type: 'text', id: 'bugun-yeni', maxlength: '160', placeholder: "Bugüne görev ekle: adını yazın, Enter'a basın", 'aria-label': 'Bugüne görev ekle' });
-  const ekle = async () => {
-    const baslik = g.value.trim(); if (!baslik) { bildir('Görev adı yazın', true); return g.focus(); }
-    const ben = S.sec.kisiler.find(k => k.key === S.sec.ben);
-    try { await I.olustur({ baslik, kime: null, birim: ben?.birim || null, son: V.bugun() }, 'Görev Bugün listesine eklendi'); const y = document.getElementById('bugun-yeni'); y.value = ''; y.focus(); } catch (e) { await I.hataGoster(e); }
-  };
-  g.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ekle(); } });
   const on = V.liste(x => V.acikMi(x) && !V.bugunde(x) && (V.gec(x) || x.kisisel.plan === 'bugun') && V.suzgecUygun(x)).sort((a, b) => (a.son || '9').localeCompare(b.son || '9'));
-  return [h('div', { class: 'kart satir-ekle' }, simge('arti'), g, dsDugme('ikinci', 'Ekle', 'arti', ekle)),
+  return [bugunKutu(),
     h('section', { class: 'kart', 'aria-label': 'Öneriler' }, h('h2', {}, 'Öneriler: geciken ve Bugün yap planındakiler'), on.length ? on.map(x => h('div', { class: 'onay-satir' }, h('div', { class: 'esne' }, gorevAd(x), h('div', { class: 'soluk' }, h('span', { class: V.gec(x) ? 'kirmizi' : '' }, V.tr(x.son)), ' · ' + V.modulAd(x.modul))), dsDugme('ikinci', "Bugün'e ekle", 'gunes', () => I.bugunTikle(x), { class: 'kucuk', 'data-odak': 'be-' + x.id }))) : h('p', { class: 'soluk' }, 'Öneri yok.'))];
 }
 
@@ -109,7 +105,7 @@ export function tarihAlan(ad, deger, degisti, oz = {}) {
   if (deger) t.yaz(deger); hazir = true; k.deger = () => t.deger() || null; if (oz.kapali) k.querySelectorAll('input,button').forEach(x => { x.disabled = true; }); return k;
 }
 const HUCRE = {
-  baslik: g => h('div', { class: 'td-ad' }, tamKutu(g), gorevAd(g), g.gorunurluk === 'ozel' && h('span', { class: 'ufak', title: 'Yalnız ben, sorumlu ve izleyenler' }, simge('kilit')), g.kisisel.sabit && h('span', { class: 'ufak mavi', title: 'Sabitlendi' }, simge('igne')), rozet(g), halka(g), yildiz(g), ucNokta(g)),
+  baslik: g => h('div', { class: 'td-ad' }, tamKutu(g), secimKutu(g), gorevAd(g), g.gorunurluk === 'ozel' && h('span', { class: 'ufak', title: 'Yalnız ben, sorumlu ve izleyenler' }, simge('kilit')), g.kisisel.sabit && h('span', { class: 'ufak mavi', title: 'Sabitlendi' }, simge('igne')), rozet(g), halka(g), yildiz(g), ucNokta(g)),
   sorumlu: g => hucre(g, 'Sorumlu', 'hs', [kisiRozet(g.sorumlu), h('span', { class: 'soluk' }, V.ad(g.sorumlu))], k => k.append(kisiSec(g.sorumlu, v => { kutuKapat(true); if (v) I.yap(g.id, 'ata', { kime: v }, 'Sorumlu değiştirildi'); }))),
   durum: g => durumSec(g),
   son: g => hucre(g, 'Son tarih', 'ht', sonTarih(g), k => k.append(tarihAlan('Son tarih', g.son, v => { kutuKapat(true); I.duzenle(g.id, { son: v }, 'Son tarih güncellendi'); }, { enAz: V.bugun() }))),
@@ -133,10 +129,10 @@ function tablo(l) {
     const d = gs.map(g => g.son).filter(Boolean).sort(), a = d.length ? (d[0] === d.at(-1) ? ddaa(d[0]) : `${ddaa(d[0])} – ${ddaa(d.at(-1))}`) : '—', dag = V.DURUM.map(([k, ad, c]) => [ad, c, gs.filter(g => g.durum === k).length]).filter(x => x[2]);
     return h('tr', { class: 'ozet' }, kol.map(([k], i) => h('td', {}, !i ? 'Özet' : k === 'durum' ? h('span', { class: 'dagilim', role: 'img', 'aria-label': dag.map(x => `${x[0]}: ${x[2]}`).join(', ') }, dag.map(([ad, c, n]) => h('i', { title: `${ad}: ${n}`, '--c': c, '--n': n }))) : k === 'son' ? h('span', { class: 'aralik' + (d.length ? '' : ' yok') }, a) : null)), h('td', { colspan: ek.length + 1 }));
   };
-  const grup = ({ k, ad, c, gs }) => {
-    const on = !T.kapaliGrup.includes(k), gc = gs.filter(V.gec).length;
-    return h('tbody', {}, h('tr', { class: 'grup', '--c': c }, h('th', { colspan: N, scope: 'rowgroup' }, h('button', { type: 'button', 'aria-expanded': String(on), 'data-odak': 'gr-' + k, onclick: () => grupTikle(k) }, h('i', { class: 'g-renk' }), h('b', {}, ad), h('span', { class: 'soluk' }, `${gs.length} görev`), h('span', { class: 'soluk' }, `${gc} gecikmiş`), h('span', { class: 'cubuk', '--p': (l.length ? Math.round(gs.length / l.length * 100) : 0) + '%' }, h('i', {})), simge(on ? 'yukari' : 'asagi')))),
-      on && (gs.length ? [gs.map(satir), ozet(gs)] : h('tr', {}, h('td', { colspan: N, class: 'soluk' }, 'Görev yok'))));
+  const grup = ({ k, ad, c, gs, grup: o }) => {
+    const ekle = !T.kapaliGrup.includes(k) && satirEkle(k, ad), on = !T.kapaliGrup.includes(k), gc = gs.filter(V.gec).length;
+    return h('tbody', {}, h('tr', { class: 'grup', '--c': c }, h('th', { colspan: N, scope: 'rowgroup' }, h('div', { class: 'grup-ic' }, h('button', { type: 'button', 'aria-expanded': String(on), 'data-odak': 'gr-' + k, onclick: () => grupTikle(k) }, h('i', { class: 'g-renk' }), h('b', {}, ad), h('span', { class: 'soluk' }, `${gs.length} görev`), h('span', { class: 'soluk' }, `${gc} gecikmiş`), h('span', { class: 'cubuk', '--p': (l.length ? Math.round(gs.length / l.length * 100) : 0) + '%' }, h('i', {})), simge(on ? 'yukari' : 'asagi')), o && simgeDugme(o.ad + ' grubunu sil', 'cop', () => grupSil(o), '', { title: 'Grubu sil', 'data-odak': 'gs-' + o.id })))),
+      on && [gs.length ? gs.map(satir) : h('tr', {}, h('td', { colspan: N, class: 'soluk' }, 'Görev yok')), ekle && h('tr', { class: 'ekle' }, h('td', { colspan: N }, ekle)), !!gs.length && ozet(gs)]);
   };
   let govde;
   if (V.ayirAcik()) { // K08: birim başlığı altında modül grupları
@@ -162,7 +158,7 @@ function listeKart(l) {
   const grupla = h('span', { class: 'arac-sec' }, h('select', { 'aria-label': 'Grupla', 'data-odak': 'gp', value: T.grupla, disabled: V.ayirAcik(), onchange: e => { V.tercih({ grupla: e.target.value }); ekran.ciz(); } }, V.GRUPLA.map(([k, ad]) => h('option', { value: k }, 'Grupla: ' + ad))));
   return h('div', { class: 'kart sifir' }, h('div', { class: 'l-bas' }, h('span', { class: 'soluk' }, `${l.length} görev`), nokta), S.fil !== 'arsiv' && h('button', { type: 'button', class: 'l-ekle', 'data-odak': 'l-ekle', onclick: () => ekran.formAc() }, simge('gorev-ekle'), 'Görev ekle'),
     h('div', { class: 'araclar' }, aramaKutu('ara-tablo'), kisi, suzgecDugme('sz2'), sirala, dugme('arac', gizleAd, S.gizle ? 'goz' : 'kapat', gizle, { 'data-odak': 'gz' }), grupla, sutun),
-    l.length ? tablo(l) : bosDurum('Bu listede görev yok', S.fil === 'arsiv' ? '' : 'Yeni bir görev ekleyin ya da başka bir birim veya kategori seçin.'));
+    l.length || (T.grupla === 'ozel' && !V.ayirAcik()) ? tablo(l) : bosDurum('Bu listede görev yok', S.fil === 'arsiv' ? '' : 'Yeni bir görev ekleyin ya da başka bir birim veya kategori seçin.'), T.grupla === 'ozel' && !V.ayirAcik() && yeniGrup());
 }
 
 /* Çöp kutusu: yalnız geri alma */
@@ -176,7 +172,7 @@ export function listeCiz(kok) {
   const { kaynak, liste } = V.gorunen(); if (S.fil === 'cop') return copEkran(kok, liste);
   const baslik = S.modul ? V.modulAd(S.modul) : S.birim ? V.birimAd(S.birim) : V.LISTE[S.fil][0] + (S.tur ? ' · ' + S.tur : ''), alt = S.modul ? V.birimAd(S.birim) : S.birim ? 'Birime ait tüm kategoriler' : 'Tüm birim ve kategoriler';
   const a = listeAnahtar(), sabit = T.sabitListe.some(x => x.k === a), pano = T.gorunum === 'pano', duz = !S.birim, sekme = T.sekme[S.fil] || '', mg = duz ? V.modulGrup(kaynak) : [];
-  const sabitle = () => { V.tercih({ sabitListe: sabit ? T.sabitListe.filter(x => x.k !== a) : [...T.sabitListe, { k: a, ad: baslik, fil: S.fil, tur: S.tur, birim: S.birim, modul: S.modul, gorunum: T.gorunum }] }); ekran.ciz(); bildir(sabit ? 'Liste sabitlenenlerden çıkarıldı' : 'Liste sabitlendi'); };
+  const sabitle = () => { if (!sabit && T.sabitListe.length >= V.SABIT_LISTE_SINIR) return bildir(`En çok ${V.SABIT_LISTE_SINIR} liste sabitlenebilir`, true); V.tercih({ sabitListe: sabit ? T.sabitListe.filter(x => x.k !== a) : [...T.sabitListe, { k: a, ad: baslik, fil: S.fil, tur: S.tur, birim: S.birim, modul: S.modul, gorunum: T.gorunum }] }); ekran.ciz(); bildir(sabit ? 'Liste sabitlenenlerden çıkarıldı' : 'Liste sabitlendi'); };
   const ayir = V.ayirVar() && h('label', { class: 'ayir' }, simge('birim'), 'Birime göre ayır', window.AidexaUI.switchToggle({ label: 'Birime göre ayır', checked: V.ayirAcik(), onChange: v => { V.tercih({ ayir: { ...T.ayir, [S.fil]: v } }); ekran.ciz(); bildir(v ? 'Görevler birime göre ayrıldı' : 'Birime göre ayırma kapatıldı'); } }));
   if (ayir) ayir.querySelector('button').dataset.odak = 'ayir';
   const sekSec = v => { V.tercih({ sekme: { ...T.sekme, [S.fil]: v } }); ekran.ciz(); };
@@ -186,7 +182,7 @@ export function listeCiz(kok) {
     h('div', { class: 'ust-arac' }, sekmeler('Görünüm', [['pano', 'Pano', { simge: 'pano' }], ['liste', 'Liste', { simge: 'liste' }]], T.gorunum, v => { V.tercih({ gorunum: v }); ekran.ciz(); }, 'gorunum'), aramaKutu('ara-ust'), suzgecDugme('sz1'), dsDugme('ikinci', 'Yenile', 'yenile', () => I.tazele(), { 'data-odak': 'yenile' }), dsDugme('ana', 'Oluştur', 'arti', () => ekran.formAc(), { 'data-odak': 'olustur' })),
     sekmeler('Liste sekmeleri', [['', 'Tüm görevler'], ['son', 'Son kullanılanlar'], ['paylasilan', 'Benimle paylaşılan'], ['kisisel', 'Kişisel']], S.lsek, v => sec('lsek', v), 'lsek'), ayir || '',
     duz && (mg.length || sekme) ? sekmeler('Birim sekmeleri', [['', 'Tümü', { sayi: kaynak.length }], ...mg.map(x => [x.kutu, x.ad, { renk: x.c, sayi: x.gs.length }]), ...(sekme && !mg.some(x => x.kutu === sekme) ? [[sekme, V.modulAd(sekme.split('/')[1]), { sayi: 0 }]] : [])], sekme, sekSec, 'bsek') : '',
-    h('div', { class: 'cipler' }, [['hepsi', 'Tümü'], ['bugun', 'Bugün'], ['acik', 'Tamamlanmamış'], ['acil', 'Acil İşler'], ['gecikmis', 'Süresi geçmiş'], ['bana', 'Bana atanan']].map(([k, ad]) => { const on = S.fil === k && duz; return h('button', { type: 'button', class: 'cip' + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-odak': 'cf-' + k, onclick: () => ekran.git({ fil: k }) }, ad); })),
+    hizliKutu(), h('div', { class: 'cipler' }, [['hepsi', 'Tümü'], ['bugun', 'Bugün'], ['acik', 'Tamamlanmamış'], ['acil', 'Acil İşler'], ['gecikmis', 'Süresi geçmiş'], ['bana', 'Bana atanan']].map(([k, ad]) => { const on = S.fil === k && duz; return h('button', { type: 'button', class: 'cip' + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-odak': 'cf-' + k, onclick: () => ekran.git({ fil: k }) }, ad); })),
     suzgecSerit() || '', uyari('acik', 'biten', ...(S.fil === 'arsiv' ? ['arsiv'] : [])), S.fil === 'bugun' ? bugunUst(liste) : '', S.fil === 'hepsi' && duz ? sekmeler('Dönem', V.DONEM, S.donem, v => sec('donem', v), 'donem') : '',
-    ...(pano ? [panoCiz(liste)] : [listeKart(liste)]), ...(S.fil === 'bugun' ? bugunAlt() : []));
+    ...(pano ? [panoCiz(liste)] : [listeKart(liste)]), ...(S.fil === 'bugun' ? bugunAlt() : []), topluSerit(liste));
 }

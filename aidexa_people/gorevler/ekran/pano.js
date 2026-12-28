@@ -5,6 +5,7 @@ import { simge } from './simge.js';
 import * as I from './islem.js';
 import { rozet } from './onay.js';
 import { gorevAd, grupTikle, halka, oncelikEt, tamKutu, ucNokta, yildiz } from './liste.js';
+import { secimKutu } from './toplu.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -24,7 +25,7 @@ const pano = (l, kutu = null) => h('div', { class: 'pano', 'data-kay': 'pano' + 
 function kart(g) {
   const p = g.panoda && g.asamalar.length;
   return h('article', { class: 'pk' + (V.gec(g) ? ' gec' : '') + (V.bitti(g) ? ' bitti' : ''), 'data-gorev': g.id },
-    h('div', { class: 'pk-bas' }, tutamak(g), tamKutu(g), h('span', { class: 'esne' }, gorevAd(g), ' ', rozet(g), halka(g)), yildiz(g), ucNokta(g)),
+    h('div', { class: 'pk-bas' }, tutamak(g), tamKutu(g), secimKutu(g), h('span', { class: 'esne' }, gorevAd(g), ' ', rozet(g), halka(g)), yildiz(g), ucNokta(g)),
     h('div', { class: 'pk-alt' }, V.gec(g) ? h('span', { class: 'gun gec' }, simge('saat'), V.gunOnce(g.son) + ' geçti') : h('span', { class: 'gun' }, simge('takvim'), V.tr(g.son)), oncelikEt(g)),
     h('div', { class: 'pk-alt' }, h('span', { class: 'etiket' }, simge('birim'), V.birimAd(g.birim)), h('span', { class: 'etiket' }, V.modulAd(g.modul)), g.kaynak && h('span', { class: 'etiket mavi' }, simge('birim'), 'Gönderen: ' + V.birimAd(g.kaynak)), !!g.asamalar.length && h('span', { class: 'etiket' }, simge('tik'), `${V.biten(g)}/${g.asamalar.length}`), g.kayit && h('span', { class: 'etiket mavi' }, simge('baglanti'), g.kayit)),
     p && h('ul', { class: 'pk-liste' }, g.asamalar.map(a => h('li', { class: a.bitti ? 'bitti' : '' }, a.bitti ? simge('tik') : h('i', {}), a.ad))));

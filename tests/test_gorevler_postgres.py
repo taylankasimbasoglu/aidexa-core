@@ -1,14 +1,16 @@
 """EXA-109 / GRV-K01…K20: yeni Görevler; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
-import json, os, unittest
+import json, os, shutil, tempfile, unittest
 from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 from uuid import UUID, uuid4
 import psycopg
+import hassas_ornek as O
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
 from aidexa_people.gorevler.aidexa import hizmet
 from aidexa_people.gorevler.veri import anahtar
+from aidexa_people.hassas import Hassas, Kapali, Kasa
 from aidexa_people.tasks import Tasks
 
 DSN = os.getenv('AIDEXA_PEOPLE_TEST_DSN')
@@ -164,6 +166,53 @@ class GorevlerPostgres(unittest.TestCase):
         self.yap(a, i, 'durum', durum='done'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), bitti); self.yap(b, i, 'durum', durum='doing'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), g)
         self.h.grup_sil(b, g); self.assertIsNone(self.h.tek(b, i)['kisisel']['grup'])
 
+    def kasa(self):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)  # kullanılan anahtarın kimliği veritabanında kalır; test bitince silinir
+        for q in ('DELETE FROM aidexa_people.hassas_anahtar', 'DELETE FROM aidexa_people.gorev_dosya'): self.addCleanup(self.sql, q)
+        return Hassas(self.s, Kasa(O.anahtar_yaz(Path(d) / 'anahtar', O.anahtar())))
+
+    def test_ilk_acilis_gruplari_ve_tercih(self):
+        """İlk açılışta Yapılacaklar ve Bitti kurulur; görünüm seçimleri hesapta durur ve yalnız sahibine döner."""
+        a, b = self.kisi(), self.kisi(); i, j = self.ver(a), self.ver(a); self.yap(a, j, 'durum', durum='done'); s = self.h.secenekler(a); self.assertEqual([(g['ad'], g['bitti']) for g in s['gruplar']], [('Yapılacaklar', False), ('Bitti', True)]); self.assertEqual(s['tercih'], {})
+        yap, bit = (g['id'] for g in s['gruplar']); grup = lambda x, ben=a: self.h.tek(ben, x)['kisisel']['grup']; self.assertEqual((grup(i), grup(j)), (yap, bit)); self.assertEqual(grup(self.ver(b, a)), yap); self.yap(a, j, 'durum', durum='new'); self.yap(a, i, 'durum', durum='done'); self.assertEqual(grup(i), bit)
+        self.h.tercih_yaz(a, {'gorunum': 'pano', 'son': [i]}); self.h.tercih_yaz(a, {'grupla': 'ozel'}); self.assertEqual(self.h.secenekler(a)['tercih'], {'gorunum': 'pano', 'son': [i], 'grupla': 'ozel'}); self.assertEqual(self.h.secenekler(b)['tercih'], {})
+        for g in (yap, bit): self.h.grup_sil(a, str(g))
+        self.assertEqual(self.h.secenekler(a)['gruplar'], [])  # silinen gruplar yeniden kurulmaz
+        with self.assertRaises(Forbidden): self.h.tercih_yaz('yok-' + uuid4().hex, {'gorunum': 'pano'})
+        self.sql('DELETE FROM aidexa_people.person WHERE subject=%s', (a,)); self.assertEqual(self.sql('SELECT 1 FROM aidexa_people.gorev_tercih WHERE kisi=%s', (a,)), [])
+
+    def test_toplu_islem(self):
+        """Kurala takılan görev ötekileri durdurmaz ve değişmez."""
+        a, b, m = self.kisi(), self.kisi(), self.kisi(self.b2); i, j, k = self.ver(a), self.ver(b, a), self.ver(m, a); kay = lambda *l: [{'id': x, 'version': self.surum(x)} for x in l]
+        r = self.h.toplu(a, {'islem': 'durum', 'durum': 'done', 'kayitlar': kay(i, j, k)}); self.assertEqual([(x['id'], x['durum']) for x in r['items']], [(UUID(i), 'done'), (UUID(j), 'review')]); self.assertEqual([str(x['id']) for x in r['kalan']], [k]); self.assertIn('kabul', r['kalan'][0]['neden'].lower()); self.assertEqual(self.durum(k)[0], 'new')
+        r = self.h.toplu(b, {'islem': 'cop', 'kayitlar': kay(i, j)}); self.assertEqual([str(x['id']) for x in r['items']], [j]); self.assertEqual(self.durum(i)[0], 'done')
+        i, j = self.ver(a), self.ver(a); r = self.h.toplu(a, {'islem': 'duzenle', 'alanlar': {'oncelik': 'low'}, 'kayitlar': [{'id': i, 'version': 9}, *kay(j)]}); self.assertEqual((len(r['items']), len(r['kalan'])), (1, 1)); self.assertEqual(self.h.tek(a, i)['oncelik'], 'normal')
+        g = self.h.secenekler(a)['gruplar'][1]['id']; self.assertEqual(self.h.toplu(a, {'islem': 'grup', 'grup': str(g), 'kayitlar': kay(i, j)})['kalan'], []); self.assertEqual(self.h.tek(a, i)['kisisel']['grup'], g)
+
+    def test_bicimli_not(self):
+        a, b = self.kisi(), self.kisi(); i = self.ver(a, b); l = [{'e': 'b', 'c': ['Gizli kalın']}, ' yazı']; r = self.yap(b, i, 'duzenle', alanlar={'notlar': l}); self.assertEqual((r['notlar'], r['aciklama']), (l, 'Gizli kalın yazı'))
+        self.assertNotIn('Gizli', json.dumps(self.h.gecmis(a, i), default=str)); self.assertNotIn('Gizli', str(self.sql('SELECT degisen,aciklama FROM aidexa_people.gorev_gecmis WHERE gorev=%s', (i,))))
+        r = self.yap(b, i, 'duzenle', alanlar={'aciklama': 'Düz'}); self.assertEqual((r['notlar'], r['aciklama']), (None, 'Düz'))
+
+    def test_dosyalar(self):
+        """Dosya şifreli durur; görevi gören indirir, düzenleyebilen ekler; kaldırılan silinmez, geçmişe yazılır."""
+        a, b, yabanci = self.kisi(), self.kisi(), self.kisi(self.b2); h = hizmet(self.s, hassas=self.kasa()); i = self.ver(a, b, gorunurluk='ozel'); d, u = str(uuid4()), str(uuid4()); pdf = {'ad': '../../Tutanak.exe', 'icerik': O.b64(O.pdf())}
+        h.dosya_ekle(b, i, d, pdf); h.dosya_ekle(b, i, u, {'baglanti': 'https://ornek.test/dosya'}); l = h.dosyalar(a, i); self.assertEqual((l['kapali'], [(str(x['id']), x['bicim'], x['ekleyen']) for x in l['items']]), ('', [(d, 'application/pdf', 'Aoi Sato'), (u, None, 'Aoi Sato')])); self.assertEqual(l['items'][0]['ad'], 'Tutanak.pdf')
+        self.assertEqual(h.dosya_indir(a, i, d), ('Tutanak.pdf', 'application/pdf', O.pdf())); (veri, ad), = self.sql('SELECT veri,ad FROM aidexa_people.gorev_dosya WHERE id=%s', (d,)); self.assertNotIn(b'%PDF', bytes(veri)); self.assertNotIn(b'Tutanak', bytes(ad))
+        for f in (lambda: h.dosyalar(yabanci, i), lambda: h.dosya_indir(yabanci, i, d), lambda: h.dosya_ekle(yabanci, i, str(uuid4()), pdf), lambda: h.dosya_kaldir(yabanci, i, d), lambda: h.dosya_indir(a, self.ver(a), d), lambda: h.dosya_indir(a, i, u)):
+            with self.assertRaises(Missing): f()
+        for k in ({'ad': 'x.html', 'icerik': O.b64(b'<html><script>')}, {'baglanti': 'javascript:alert(1)'}, {'ad': 'x.pdf', 'icerik': O.b64(b'%PDF-1.4' + b'0' * 716800)}, {**pdf, 'baglanti': 'https://a.test'}, {}):
+            with self.subTest(list(k)), self.assertRaises(Invalid): h.dosya_ekle(b, i, str(uuid4()), k)
+        with self.assertRaises(Conflict): h.dosya_ekle(b, i, d, pdf)
+        e = self.ekip({a: 'sahip', b: 'salt'}); j = self.ver(a, b, ekip=e)
+        with self.assertRaises(Forbidden): h.dosya_ekle(b, j, str(uuid4()), pdf)
+        h.dosya_kaldir(b, i, d); self.assertEqual([str(x['id']) for x in h.dosyalar(a, i)['items']], [u]); self.assertEqual(self.sql('SELECT kaldiran FROM aidexa_people.gorev_dosya WHERE id=%s', (d,)), [(b,)])
+        with self.assertRaises(Missing): h.dosya_indir(a, i, d)
+        self.assertEqual([x['olay'] for x in h.gecmis(a, i)['items'] if x['olay'].startswith('dosya')], ['dosya_kaldirildi', 'dosya_eklendi', 'dosya_eklendi'])
+        with self.assertRaises(psycopg.Error), psycopg.connect(DSN) as c: c.execute('DELETE FROM aidexa_people.gorev_dosya')
+        k = hizmet(self.s, hassas=Hassas(self.s, Kasa(''))); self.assertIn('kapalı', k.dosyalar(a, i)['kapali']); k.dosya_ekle(a, i, str(uuid4()), {'baglanti': 'mailto:aoi@ornek.test'})
+        with self.assertRaises(Kapali): k.dosya_ekle(a, i, str(uuid4()), pdf)
+
     def test_gecmis_silinmez(self):
         a, b = self.kisi(), self.kisi(); i = self.ver(a, b); self.yap(b, i, 'duzenle', alanlar={'aciklama': 'Gizli metin'})
         self.assertNotIn('Gizli metin', json.dumps(self.h.gecmis(a, i), default=str))
@@ -210,7 +259,13 @@ class GorevlerPostgres(unittest.TestCase):
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}).status_code, 403)
         self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}, headers=b).status_code, 200)
         r = c.get(P + '/gorevler').get_json()['items']; self.assertEqual([(x['id'], x['saat'], x['son']) for x in r], [(i, '09:30', self.son)])
-        for y in ('', '/secenekler', '/bildirimler', f'/kayit/{i}', f'/kayit/{i}/gecmis'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
+        for y in ('', '/secenekler', '/bildirimler', f'/kayit/{i}', f'/kayit/{i}/gecmis', f'/kayit/{i}/dosyalar'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
+        y = f'{P}/gorevler/kayit/{i}/dosyalar/{uuid4()}'; self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': O.b64(O.pdf())}, headers=b).status_code, 503); self.assertEqual(c.put(y, json={'ad': 'a.pdf', 'icerik': 'A' * 1100000}, headers=b).status_code, 400); self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}).status_code, 403)
+        self.assertEqual(c.patch(P + '/gorevler/tercih', json={'gorunum': 'pano'}, headers=b).status_code, 200); self.assertEqual(c.get(P + '/gorevler/secenekler').get_json()['tercih'], {'gorunum': 'pano'}); s = c.get(f'{P}/gorevler/kayit/{i}').get_json()['version']
+        self.assertEqual(len(c.patch(P + '/gorevler/toplu', json={'islem': 'durum', 'durum': 'doing', 'kayitlar': [{'id': i, 'version': s}]}, headers=b).get_json()['items']), 1)
+        with mock.patch.object(Hassas, '__init__', lambda h, s, k=self.kasa().kasa: h.__dict__.update(store=s, kasa=k)): ck = istemci('1')
+        self.assertEqual(ck.put(y, json={'ad': 'Tutanağı.pdf', 'icerik': O.b64(O.pdf())}, headers=b).status_code, 200); r = ck.get(y); self.assertEqual((r.data, r.mimetype, r.headers['Content-Security-Policy'], r.headers['X-Content-Type-Options']), (O.pdf(), 'application/pdf', "default-src 'none'; sandbox", 'nosniff')); self.assertEqual(r.headers['Content-Disposition'], "attachment; filename*=UTF-8''Tutana%C4%9F%C4%B1.pdf")
+        self.assertEqual(ck.delete(y, json={}, headers=b).status_code, 200); self.assertEqual(ck.get(y).status_code, 404)
         v = {'version': self.h.tanimlar()['ayar']['version'], **VARSAYILAN}
         self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 403); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 403)
         roller.append('portal-admin'); self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 200); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 200)

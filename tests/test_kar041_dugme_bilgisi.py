@@ -47,7 +47,12 @@ class AyarDugmesi(unittest.TestCase):
 
     def test_her_dugme_durumunu_soyler(self):
         for f in sorted((ROOT / 'portal/insan_kaynaklari/ekranlar').glob('*.html')):
-            for b in re.findall(r'<button[^>]*role="switch"[^>]*>', f.read_text(encoding='utf-8')): self.assertIn('aria-checked="{{', b, f.name)
+            for b in re.findall(r'<button[^>]*role="switch"[^>]*>', f.read_text(encoding='utf-8')): self.assertRegex(b, r'aria-checked="(\{\{|\$\{)', f.name)
+
+    def test_kutucuktan_yapilmis_ac_kapat_dugmesi_yok(self):
+        """KAR-053: gizli onay kutusu ve boş span ile çizilen eski düğme kütüphane düğmesinin yerini tutmaz."""
+        for f in sorted((ROOT / 'portal/insan_kaynaklari/ekranlar').glob('*.html')):
+            self.assertNotRegex(f.read_text(encoding='utf-8'), r'type="checkbox"[^>]*>\s*<span></span>', f.name)
 
 
 class TarihSecici(unittest.TestCase):

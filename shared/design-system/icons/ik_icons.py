@@ -28,7 +28,8 @@ BEGIN, END = '<!-- IK-ICONS:BEGIN (ik_icons.py üretir, elle düzenlemeyin) -->'
 FRAME = {'viewBox': '0 0 24 24', 'fill': 'none', 'stroke': 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}
 SCREENS = 'portal/insan_kaynaklari'
 # Örnek ekranlar kaldırılacak; mobil ekranlar Versiyon 3'te (A-258).
-SKIP = re.compile(r'^Mobil|Ornek\.dc\.html$')
+# renkli-simge.js: 64x64 renkli takım; renkli_simgeler.py üretir ve kendi kaynağıyla denetler (KAR-053).
+SKIP = re.compile(r'^Mobil|Ornek\.dc\.html$|^renkli-simge\.js$')
 NUM = re.compile(r'[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?')
 ARITY = dict(M=2, L=2, H=1, V=1, C=6, S=4, Q=4, T=2, A=7, Z=0)
 PATH_LITERAL = re.compile(r'[Mm] ?[-\d.][MmLlHhVvCcSsQqTtAaZz\d\s.,-]*')

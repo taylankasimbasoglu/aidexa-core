@@ -104,7 +104,7 @@ def ayar(t):
     temiz(p)
     cek(p, 'benim-1-ilk')
     kutu = p.get_by_label('Projeler ve yardım bedelleri açık')
-    kutu.locator('..').click()
+    kutu.click()
     son(p, 'Projeler ve yardım bedelleri kapatıldı')
     y = a.yazmalar[-1]
     assert y[1].startswith('/admin/hr/definitions/component/') and y[2] == {'version': None, 'active': True, 'data': dict(name='aidPrices', on=False, hideable=True, ownerUnitId=None, all=True, unitIds=[])}, y
@@ -114,7 +114,7 @@ def ayar(t):
     d = p.locator('#yo-detay')
     d.get_by_label('Sorumlu').select_option(label='İdari İşler Müdürlüğü')
     son(p, 'sorumlusu: İdari İşler Müdürlüğü')
-    d.get_by_label('Personel kendi sayfasında gizleyebilsin').locator('..').click()
+    d.get_by_label('Personel kendi sayfasında gizleyebilsin').click()
     son(p, 'personel artık gizleyemez')
     d.get_by_label('Seçilen birim ve şubeler').click()
     son(p, 'seçilen yerler görecek')
@@ -136,7 +136,7 @@ def ayar(t):
     a.b('IDM')['active'] = False
     p = t.ac(a, YOL + '#support')
     assert 'İdari İşler Müdürlüğü (pasif)' in p.inner_text('#yo-detay')
-    p.get_by_label('Personel kendi sayfasında gizleyebilsin').locator('..').click()
+    p.get_by_label('Personel kendi sayfasında gizleyebilsin').click()
     son(p, 'personel gizleyebilir')
     assert r['data']['unitIds'] == [] and r['data']['ownerUnitId'] is None
     p.get_by_label('Bileşen ara').fill('hava')
@@ -240,10 +240,10 @@ def duyuru(t):
     # Kart metinleri
     sec(p, 'Otomatik slayt geçişi')
     d.get_by_role('button', name='Düzenle').click()
-    f.get_by_label('Fotoğraf değişme süresi').fill('2')
+    f.get_by_label('Başlangıç süresi').fill('2')
     f.get_by_role('button', name='Kaydet').click()
     p.wait_for_selector('form [role=alert]:has-text("3 ile 60")')
-    f.get_by_label('Fotoğraf değişme süresi').fill('12')
+    f.get_by_label('Başlangıç süresi').fill('12')
     kaydet(p, 'Geçiş süresi güncellendi')
     assert a.yazmalar[-1] == ('PUT', '/admin/hr/page/texts/hiz', {'version': None, 'values': {'hiz': 12}}) and '12' in d.inner_text()
     sec(p, 'Hizmet yılı ve kıdem')

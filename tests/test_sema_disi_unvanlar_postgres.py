@@ -27,7 +27,7 @@ class SemaDisiUnvanlar(unittest.TestCase):
         bos, kisi, kadro, rol, hareket, amir = (self.ekle(x) for x in ('Memur', 'Sekreter', 'Teknisyen', 'Mühendis', 'Tercüman', 'Ekip Lideri')); sub = 'test-' + uuid4().hex
         self.c.execute("INSERT INTO aidexa_people.person(subject,first_name,last_name,account_type) VALUES(%s,'Şema','Test','staff')", (sub,)); self.c.execute('INSERT INTO aidexa_people.person_titles(person_subject,title_id) VALUES(%s,%s)', (sub, kisi))
         self.c.execute("INSERT INTO aidexa_people.unit_titles(unit_id,title_id,sort_order) SELECT id,%s,999 FROM aidexa_people.units WHERE code='YK'", (kadro,))
-        self.c.execute("INSERT INTO aidexa_people.duty(code,name) VALUES('unvan-testi','Unvan testi') ON CONFLICT(code) DO NOTHING")
+        self.c.execute("INSERT INTO aidexa_people.duty(code,name) VALUES('unvan_testi','Unvan testi') ON CONFLICT(code) DO NOTHING")
         self.c.execute('INSERT INTO aidexa_people.title_duty(title_id,duty_code,updated_by) SELECT %s,code,%s FROM aidexa_people.duty ORDER BY code LIMIT 1', (rol, 'test'))
         self.c.execute("UPDATE aidexa_people.units SET manager_title='Ekip Lideri' WHERE code='RDK'")
         n = self.q('SELECT count(*) FROM aidexa_people.titles')[0][0]; k = self.q('SELECT count(*) FROM aidexa_people.unit_titles')[0][0]; s = []; self.c.add_notice_handler(lambda d: s.append(d.message_primary))

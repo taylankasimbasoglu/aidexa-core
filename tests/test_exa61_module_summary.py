@@ -38,7 +38,7 @@ class ModuleSummaryStatic(unittest.TestCase):
         self.assertIn("statePanel('empty'", JS)
 
     def test_primary_button_color_is_project_blue(self):
-        self.assertRegex(CSS, r'\.btn-primary\{background:#315f97;border-color:#315f97\}')
+        self.assertRegex(CSS, r'\.btn-primary\{background:#1d63ed;border-color:#1d63ed\}')
 
     def test_state_css_exists(self):
         self.assertIn('.statebox{', CSS)

@@ -47,12 +47,12 @@ def main():
             route.fulfill(status=404,body='')
         p.route('https://portal.test/**',handler);p.goto('https://portal.test'+P+'/admin/ds03');p.wait_for_function('window.pg');p.wait_for_timeout(300)  # .15s gecis animasyonu biter
         css=lambda sel,prop:p.locator(sel).first.evaluate('(e,k)=>getComputedStyle(e)[k]',prop)
-        # ---- merkezi degiskenler: 18.12.2026 kararlari (ana buton #315f97, hover #29507f, odak #3c6da8) ----
+        # ---- merkezi degiskenler: 18.12.2026 kararlari ; düğme renkleri KAR-054 (--ui-btn, --ui-sil) ----
         v=p.evaluate("['--ui-blue','--ui-blue-hover','--ui-line','--ui-text','--ui-focus','--ui-on-blue','--ui-surface','--ui-surface-hover','--ui-line-strong','--ui-muted','--ui-danger','--ui-danger-line','--ui-danger-bg','--ui-blue-pressed','--ui-radius-control'].map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim())")
-        assert v==['#315f97','#29507f','#cbd4de','#34475d','#3c6da8','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#9b4355','#e3b9c2','#fbf1f3','#23446d','8px'],v
+        assert v==['#315f97','#29507f','#cbd4de','#34475d','#3c6da8','#fff','#fff','#f0f5fc','#7a9ac2','#66778a','#dc2626','#e3b9c2','#fbf1f3','#23446d','8px'],v
         # ---- mevcut A-31 davranisi korunur; data-ui olmayan dugme etkilenmez ----
-        assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(49, 95, 151)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
-        assert 'btn-edit' in p.locator('#legacyEdit').get_attribute('class') and css('#legacyEdit','backgroundColor')=='rgb(255, 255, 255)' and css('#legacyEdit','borderTopColor')=='rgb(203, 212, 222)'
+        assert 'btn-add' in p.locator('#legacyAdd').get_attribute('class') and css('#legacyAdd','backgroundColor')=='rgb(29, 99, 237)' and css('#legacyAdd','color')=='rgb(255, 255, 255)'
+        assert 'btn-edit' in p.locator('#legacyEdit').get_attribute('class') and css('#legacyEdit','backgroundColor')=='rgb(255, 255, 255)' and css('#legacyEdit','borderTopColor')=='rgb(29, 99, 237)'
         assert p.locator('#plain').get_attribute('class') is None and p.locator('#plain svg').count()==0
         assert p.locator('#submit').get_attribute('class') is None   # "Kaydet" metni tek basina dugmeyi donusturmez (yalniz data-ui ile)
         # ---- eylem dugmeleri: Turkce metin, ikon, varyant renkleri ----
@@ -61,9 +61,9 @@ def main():
         assert bar.locator('button:visible svg.ui-ico[aria-hidden=true]').count()==11
         assert 'btn-secondary' in p.locator('#marked').get_attribute('class') and p.locator('#marked svg.ui-ico').count()==1
         save=bar.get_by_role('button',name='Kaydet',exact=True);delete=bar.get_by_role('button',name='Sil',exact=True)
-        assert css('#bar [data-ui=save]','backgroundColor')=='rgb(49, 95, 151)' and css('#bar [data-ui=save]','color')=='rgb(255, 255, 255)'
-        assert css('#bar [data-ui=delete]','color')=='rgb(155, 67, 85)' and css('#bar [data-ui=delete]','borderTopColor')=='rgb(227, 185, 194)'
-        assert css('#bar [data-ui=cancel]','backgroundColor')=='rgb(255, 255, 255)' and css('#bar [data-ui=cancel] svg','color')=='rgb(49, 95, 151)'
+        assert css('#bar [data-ui=save]','backgroundColor')=='rgb(29, 99, 237)' and css('#bar [data-ui=save]','color')=='rgb(255, 255, 255)'
+        assert css('#bar [data-ui=delete]','color')=='rgb(255, 255, 255)' and css('#bar [data-ui=delete]','backgroundColor')=='rgb(220, 38, 38)' and css('#bar [data-ui=delete]','borderTopColor')=='rgb(220, 38, 38)'
+        assert css('#bar [data-ui=cancel]','backgroundColor')=='rgb(255, 255, 255)' and css('#bar [data-ui=cancel] svg','color')=='rgb(29, 99, 237)'
         # ---- cift gonderim korumasi ----
         save.click();p.wait_for_function("log.includes('save')")
         assert save.get_attribute('aria-busy')=='true' and save.is_disabled()
@@ -109,7 +109,7 @@ def main():
         p.evaluate("gates.form()");p.wait_for_function("!document.getElementById('f').hasAttribute('aria-busy')")
         assert p.locator('#submit').inner_text()=='Kaydet' and not p.locator('#submit').is_disabled()
         p.fill('input[name=name]','hata');p.locator('#submit').click();p.wait_for_function("window.gates.form&&log.filter(x=>x==='submit:hata').length===1");p.evaluate("gates.form()")
-        err=p.locator('#f .ui-state[data-ui-form-error]');err.wait_for();assert err.inner_text()=='Kayıt reddedildi.' and err.get_attribute('role')=='alert' and css('#f .ui-state','color')=='rgb(155, 67, 85)'
+        err=p.locator('#f .ui-state[data-ui-form-error]');err.wait_for();assert err.inner_text()=='Kayıt reddedildi.' and err.get_attribute('role')=='alert' and css('#f .ui-state','color')=='rgb(220, 38, 38)'
         p.fill('input[name=name]','Ali');p.locator('#submit').click();p.wait_for_function("log.includes('submit:Ali')");assert err.inner_text()=='';p.evaluate("gates.form()")
         # ---- durumlar ----
         p.evaluate("AidexaUI.state(document.getElementById('st'),'loading',{region:document.getElementById('region')})")
@@ -117,7 +117,7 @@ def main():
         p.evaluate("AidexaUI.state(document.getElementById('st'),'empty',{region:document.getElementById('region')})")
         assert st.inner_text()=='Kayıt bulunamadı.' and p.locator('#region').get_attribute('aria-busy') is None and st.get_attribute('data-ui-state')=='empty'
         p.evaluate("AidexaUI.state(document.getElementById('st'),'error',{onRetry:()=>log.push('retry')})")
-        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') and css('#st','color')=='rgb(155, 67, 85)'
+        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') and css('#st','color')=='rgb(220, 38, 38)'
         st.get_by_role('button',name='Tekrar dene').click();p.wait_for_function("log.includes('retry')")
         p.evaluate("AidexaUI.state(document.getElementById('st'),'clear')");assert st.inner_text()=='' and st.get_attribute('data-ui-state') is None
         # ---- sayfalama ----

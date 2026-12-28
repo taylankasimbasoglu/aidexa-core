@@ -49,12 +49,17 @@ class Ekranlar(unittest.TestCase):
 
 class Okunurluk(unittest.TestCase):
     def test_yazi_en_az_4_5(self):
-        cift = [(CANLI['ana-yazi'], CANLI[k]) for k in ('ana', 'ana-uzerinde', 'silme-kenar', 'silme-uzerinde')]
+        cift = [(CANLI['ana-yazi'], CANLI[k]) for k in ('ana', 'ana-uzerinde', 'silme-kenar')]
         cift += [(CANLI['secili-yazi'], CANLI[k]) for k in ('secili-zemin', 'avatar-zemin', 'acik-mavi-basili', 'ikincil-uzerinde-zemin')]
         cift += [(CANLI[s + '-text'], CANLI[s + '-bg']) for s in ('success', 'warning', 'error', 'info')]
-        cift += [(CANLI['ana'], z) for z in ('#ffffff', '#fafafa')]
+        cift += [(CANLI[k], '#ffffff') for k in ('hata-yazisi', 'ana')] + [(CANLI['ana'], '#fafafa')]
         for y, z in cift:
             with self.subTest(yazi=y, zemin=z): self.assertGreaterEqual(ratio(y, z), 4.5)
+
+    def test_silme_uzerinde_kullanici_karari(self):
+        # KAR-054: üzerine gelince #ff0000 kullanıcının seçimidir; beyaz yazı 4,0:1'dir. Yalnız bu renk ve yalnız bu durum istisnadır.
+        self.assertEqual(CANLI['silme-uzerinde'], '#ff0000'); self.assertEqual(CANLI['silme-kenar'], '#dc2626')
+        self.assertGreaterEqual(ratio(CANLI['ana-yazi'], CANLI['silme-uzerinde']), 3.9)
 
     def test_odak_en_az_3(self):
         for z in ('#ffffff', '#fafafa', '#ebebeb', '#f3f5f7', CANLI['secili-zemin']):

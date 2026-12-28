@@ -23,7 +23,7 @@ def main():
         p.goto('https://portal.test/admin')
         add=p.get_by_role('button',name='Yeni kullanıcı',exact=True);add.wait_for()
         assert 'btn-add' in add.get_attribute('class') and add.locator('svg.ui-ico').count()==1
-        assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(49, 95, 151)'
+        assert add.evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(29, 99, 237)'
         assert p.locator('#adminNav a.nav').evaluate_all("x=>x.map(a=>[a.getAttribute('href'),a.textContent])")==[['/tasarim-yonetimi','◐ Tasarım Yönetimi'],['/yenilikler/yonetim','✦ Yenilikler']]
         p.locator('#reload').click();p.wait_for_function("document.querySelectorAll('#adminNav a.nav').length===2")  # Yenile menuyu cogaltmaz
         ed=p.get_by_role('button',name='Düzenle',exact=True);assert 'btn-edit' in ed.get_attribute('class') and ed.locator('svg.ui-ico').count()==1

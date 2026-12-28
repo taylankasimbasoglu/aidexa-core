@@ -44,10 +44,12 @@ class ColorRoleMapTest(unittest.TestCase):
         self.assertEqual(len({r['key'] for r in roles}), 156)
         states = [r['state'] for r in roles]
         # K-7 (18.12.2026): 8 ölçüm bekleyen sınır satırı ve Yenilikler tablo başlığı uygulandı.
-        self.assertEqual(states.count('applied'), 48)
+        self.assertEqual(states.count('applied'), 43)
         self.assertEqual(states.count('measure-required'), 0)
-        self.assertEqual(states.count('kept'), 112)
-        self.assertEqual((ROLES['counts']['applied'], ROLES['counts']['measure_required'], ROLES['counts']['kept']), (48, 0, 112))
+        self.assertEqual(states.count('kept'), 91)
+        self.assertEqual((ROLES['counts']['applied'], ROLES['counts']['measure_required'], ROLES['counts']['kept']), (43, 0, 91))
+        # KAR-054 (28.12.2026): düğme, seçili sekme ve hata yazısı renkleri kullanıcı kararıyla değişti.
+        self.assertEqual((states.count('kar-054'), ROLES['counts']['kar_054']), (26, 26))
         self.assertEqual(ROLES['counts']['admin_editable_fields'], 73)
 
     def test_every_role_matches_source(self):
@@ -59,7 +61,10 @@ class ColorRoleMapTest(unittest.TestCase):
     def test_applied_changes_only_where_decided(self):
         for role in ROLES['roles']:
             with self.subTest(no=role['source_no'], key=role['key']):
-                if role['state'] == 'applied':
+                if role['state'] == 'kar-054':
+                    self.assertIn(role['factory_value'], ('#1d63ed', '#dc2626', '#ffffff'))
+                    self.assertNotEqual(role['factory_value'], role['source_value'])
+                elif role['state'] == 'applied':
                     self.assertNotEqual(role['factory_value'], role['source_value'])
                     self.assertNotEqual(role['recommendation'], 'Yalnız sınır gerekliyse')
                 else:
@@ -81,7 +86,7 @@ class ColorRoleMapTest(unittest.TestCase):
         for role in ROLES['roles']:
             by_no.setdefault(role['source_no'], []).append(role)
         for no in (7, 8, 46, 47, 116):
-            self.assertEqual({r['factory_value'] for r in by_no[no]}, {'#315f97'})
+            self.assertEqual({r['factory_value'] for r in by_no[no]}, {'#1d63ed'})
         for no in (12, 88, 96, 132):
             self.assertEqual({r['factory_value'] for r in by_no[no]}, {'#3c6da8'})
             self.assertGreaterEqual(ratio('#3c6da8', '#f3f5f7'), 3)
@@ -90,7 +95,9 @@ class ColorRoleMapTest(unittest.TestCase):
 
     def test_preserved_groups_unchanged(self):
         for role in ROLES['roles']:
-            if role['group'] in ('D', 'JS') or role['source_no'] in (18, 35, 36, 51, 128):
+            if role['source_no'] in (10, 11, 30, 120):  # KAR-054: Sil düğmesi ve hata yazısı kırmızısı
+                self.assertEqual(role['state'], 'kar-054')
+            elif role['group'] in ('D', 'JS') or role['source_no'] in (18, 35, 36, 51):
                 with self.subTest(no=role['source_no']):
                     self.assertEqual(role['state'], 'kept')
 
@@ -113,6 +120,7 @@ class ContrastPolicyTest(unittest.TestCase):
 
     def test_primary_on_white(self):
         self.assertAlmostEqual(ratio('#ffffff', '#315f97'), 6.5332, places=4)
+        self.assertGreaterEqual(ratio('#ffffff', '#1d63ed'), 4.5)
 
 
 class TypographyMenuPolicyTest(unittest.TestCase):

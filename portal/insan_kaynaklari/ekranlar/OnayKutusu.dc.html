@@ -16,7 +16,7 @@
 .onk-b:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line)}.onk-b:active{background:#dbe6fc;transform:translateY(1px)}
 .onk-b:focus-visible,.onk-t:focus-visible,.onk-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 .onk-b.p{background:var(--ds-btn);border-color:var(--ds-btn);color:#fff}.onk-b.p svg{color:#fff}.onk-b.p:hover{background:var(--ds-btn-hover)}.onk-b.p:active{background:var(--ds-btn-active)}
-.onk-b.r{border-color:#b10e1c;color:#b10e1c}.onk-b.r svg{color:#b10e1c}.onk-b.r:hover{background:#fde0e1}.onk-b.r:active{background:#f1a0a4}
+.onk-b.r{background:#dc2626;border-color:#dc2626;color:#fff}.onk-b.r:hover{background:#ff0000;border-color:#ff0000}.onk-b.r svg{color:#fff}.onk-b.r:hover{background:#ff0000;border-color:#ff0000}.onk-b.r:active{background:#f1a0a4}
 .onk-b[disabled]{opacity:.55;cursor:not-allowed}
 .onk-b.on{background:#dbe6fc;color:#1147b8;border-color:#1d63ed}
 .onk-t{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#39424e;border:1px solid transparent}
@@ -94,7 +94,7 @@
 <p class="onk-m" style="margin:10px 0;font-size:13.5px;line-height:1.5"><b>{{red.ad}}</b> · {{red.metin}}</p>
 <p class="onk-s" style="margin:0 0 10px">{{red.bilgi}}</p>
 <sc-if value="{{red.notVar}}" hint-placeholder-val="{{ true }}"><label class="onk-f">{{red.notAd}}<textarea class="onk-i" rows="3" maxlength="300" value="{{red.not}}" onInput="{{red.setNot}}"></textarea></label></sc-if>
-<sc-if value="{{red.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:8px;color:#b10e1c;font-size:13px">{{red.err}}</div></sc-if>
+<sc-if value="{{red.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top:8px;color:#dc2626;font-size:13px">{{red.err}}</div></sc-if>
 <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;margin-top:14px"><button class="onk-b" type="button" onClick="{{red.vazgec}}">Vazgeç</button><button class="onk-b r" type="button" disabled="{{mesgul}}" onClick="{{red.evet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M6 6l12 12M18 6L6 18"/></svg> Reddet</button></div>
 </div></div></sc-if>
 </div>

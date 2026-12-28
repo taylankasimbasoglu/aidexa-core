@@ -70,7 +70,7 @@ def run():
 
             # 4) Ana buton rengi proje mavisi.
             color = page.evaluate("()=>{const b=document.createElement('button');b.className='btn btn-primary';document.body.append(b);const c=getComputedStyle(b).backgroundColor;b.remove();return c}")
-            record('ana-buton-rengi', 'PASS' if color == 'rgb(49, 95, 151)' else 'FAIL', color)
+            record('ana-buton-rengi', 'PASS' if color == 'rgb(29, 99, 237)' else 'FAIL', color)
             record('sayfa-hatasi', 'PASS' if not errors else 'FAIL', '; '.join(errors)[:120])
         finally:
             browser.close()

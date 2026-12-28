@@ -64,7 +64,7 @@ def test_preview_bridge():
                 assert page.locator("#add").evaluate("e => getComputedStyle(e).transitionDuration") == "0s"
                 assert page.locator("#disabled").is_disabled()
                 page.locator("#add").hover()
-                assert page.locator("#add").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(41, 80, 127)"
+                assert page.locator("#add").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(21, 82, 208)"
                 page.keyboard.press("Tab")
                 assert page.locator("#add").evaluate("e => getComputedStyle(e).outlineWidth") == "3px"
                 page.mouse.move(0, 0)
@@ -72,8 +72,8 @@ def test_preview_bridge():
                   e.style.setProperty('--aidx-button-primary','#112233');
                   e.style.setProperty('--aidx-button-primary-hover','#223344'); }""")
                 assert page.locator("#add").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(17, 34, 51)"
-                assert page.locator("#outside").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(49, 95, 151)"
-                assert page.locator("#notice-btn").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(36, 51, 72)"
+                assert page.locator("#outside").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(29, 99, 237)"
+                assert page.locator("#notice-btn").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(29, 99, 237)"
                 page.locator("#add").hover()
                 assert page.locator("#add").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(34, 51, 68)"
                 page.close()

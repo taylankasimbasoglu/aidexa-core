@@ -175,7 +175,7 @@ def main():
         assert css('#t4 .ui-state','color')=='rgb(102, 119, 138)'
         ev("t4.state('loading')");assert sr.locator('.ui-state').inner_text()=='Yükleniyor…' and t4.get_attribute('aria-busy')=='true'
         ev("t4.state('error',{onRetry:()=>log.push('retry4')})");st=t4.locator('.ui-state')
-        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') and t4.get_attribute('aria-busy') is None and css('#t4 .ui-state','color')=='rgb(155, 67, 85)'
+        assert st.get_attribute('role')=='alert' and st.inner_text().startswith('İşlem tamamlanamadı. Bağlantınızı kontrol edip tekrar deneyin.') and t4.get_attribute('aria-busy') is None and css('#t4 .ui-state','color')=='rgb(220, 38, 38)'
         st.get_by_role('button',name='Tekrar dene').click();until("log.includes('retry4')")
         ev("t4.update({rows:[{a:'İSG',b:'01.12.2026'}]})");assert t4.locator('tbody tr').count()==1 and t4.locator('tbody .ui-state').count()==0 and t4.locator('tbody td').first.inner_text()=='İSG'
         ev("t4.state('loading')");ev("t4.state('clear')");assert t4.locator('tbody td').first.inner_text()=='İSG' and t4.get_attribute('aria-busy') is None
@@ -209,7 +209,7 @@ def main():
         for sel in ('input[name=name]','select[name=unit]','.ss-trigger'):assert css('#ff '+sel,'borderBottomColor')=='rgb(102, 119, 138)' and css('#ff '+sel,'borderTopColor')=='rgb(82, 103, 129)',sel
         assert [css('#ff .ui-hint',k) for k in ('fontSize','lineHeight')]==['12px','16px'] and [css('#ff .ui-required-note',k) for k in ('fontSize','lineHeight')]==['12px','16px']
         hint=nw.locator('.ui-hint');assert hint.inner_text()=='Kimlik kartındaki gibi yazın.' and name.get_attribute('aria-describedby')==hint.get_attribute('id')
-        assert css('#ff .ui-hint','color')=='rgb(74, 93, 115)' and css('#ff .ui-req','color')=='rgb(155, 67, 85)'
+        assert css('#ff .ui-hint','color')=='rgb(74, 93, 115)' and css('#ff .ui-req','color')=='rgb(220, 38, 38)'
         # baslangic hatasi (error secenegi)
         reg=f.get_by_role('textbox',name='Sicil numarası',exact=True);rw=f.locator('.ui-field:has(input[name=reg])')
         assert reg.get_attribute('aria-invalid')=='true' and rw.locator('.ui-field-error').inner_text()=='Sicil numarası başka bir kayıtta kullanılıyor.' and reg.get_attribute('aria-describedby')==rw.locator('.ui-field-error').get_attribute('id')
@@ -222,7 +222,7 @@ def main():
         assert err.inner_text()=='Bu alan zorunludur.' and err.is_visible() and name.get_attribute('aria-invalid')=='true'
         assert name.get_attribute('aria-describedby').split()==[hint.get_attribute('id'),err.get_attribute('id')]
         assert [css('#ff .ui-field-error:not([hidden])',k) for k in ('fontSize','lineHeight')]==['12px','16px']
-        assert css('#ff .ui-field-error:not([hidden])','color')=='rgb(155, 67, 85)' and css('#ff input[name=name]','borderTopColor')=='rgb(155, 67, 85)'
+        assert css('#ff .ui-field-error:not([hidden])','color')=='rgb(220, 38, 38)' and css('#ff input[name=name]','borderTopColor')=='rgb(220, 38, 38)'
         for n in ['start','unit','consent']:assert f.locator(f'[name={n}]').get_attribute('aria-invalid')=='true',n
         assert f.locator('[name=email]').get_attribute('aria-invalid') is None and f.locator('[name=note]').get_attribute('aria-invalid') is None
         # duzeltince hata kalkar
@@ -240,7 +240,7 @@ def main():
         assert not any(x.startswith('submit:') for x in ev('log'))
         assert ev("document.activeElement.classList.contains('ss-trigger')") and trig.get_attribute('aria-invalid')=='true'
         assert tw.locator('.ui-field-error').inner_text()=='Bu alan zorunludur.' and tw.locator('.ui-field-error').get_attribute('id') in trig.get_attribute('aria-describedby').split()
-        assert css('#ff .ss-trigger','borderTopColor')=='rgb(155, 67, 85)'
+        assert css('#ff .ss-trigger','borderTopColor')=='rgb(220, 38, 38)'
         p.keyboard.press('Enter');p.locator('.ss-search').fill('müh');p.keyboard.press('ArrowDown');p.keyboard.press('Enter')
         assert tw.locator('select').input_value()=='Mühendis' and trig.get_attribute('aria-invalid') is None and tw.locator('.ui-field-error').is_hidden()
         # ---- A-28 "?" yardimi (helpKey) ----

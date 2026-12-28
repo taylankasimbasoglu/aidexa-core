@@ -37,8 +37,8 @@ PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', '
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
-KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'tarih-secici.js', 'tarih-secici.css'})
-KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml'}
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'tarih-secici.js', 'tarih-secici.css', 'renkli-simge.js'})
+KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml', 'renkli-simge.js': 'text/javascript'}
 # Design System tarih seçicisi (KAR-042) tek dosyadır; aidexa_people/static içinden aynen sunulur.
 ORTAK_VARLIK = {'tarih-secici.js': 'text/javascript', 'tarih-secici.css': 'text/css'}
 ORTAK_KOK = next(k for k in (ROOT.parent / 'aidexa_people' / 'static', ROOT.parent.parent / 'aidexa_people' / 'static') if k.is_dir())
@@ -168,6 +168,7 @@ def kabuk(dosya, giris=False, calisan=False, izin=None):
             '<script src="' + VARLIK + 'menu.js" defer></script>\n'
             '<script src="' + VARLIK + 'tarih-secici.js" defer></script>\n'
             '<script src="' + VARLIK + 'tarih-kutu.js" defer></script>\n'
+            + ('<script src="' + VARLIK + 'renkli-simge.js" defer></script>\n' if dosya == 'BenimSayfam' else '') +
             '<script src="' + VARLIK + 'preact.min.js" defer></script>\n'
             '<script src="' + VARLIK + 'adresler.js" defer></script>\n'
             + ('<script src="' + VARLIK + 'gercek.js" defer></script>\n' if kaynak else '') +

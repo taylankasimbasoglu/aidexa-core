@@ -60,7 +60,7 @@ def test_fallback_and_components():
                 assert after['#notice .un-warn'][9] == 'none'
                 assert page.locator('#notice .un-primary:disabled').is_disabled()
                 page.locator('#notice .un-primary').first.hover()
-                assert page.locator('#notice .un-primary').first.evaluate('e=>getComputedStyle(e).backgroundColor') == 'rgb(27, 38, 53)'
+                assert page.locator('#notice .un-primary').first.evaluate('e=>getComputedStyle(e).backgroundColor') == 'rgb(21, 82, 208)'
                 print('PASS table and notice isolation/fallback/hover', width, flush=True)
         finally:
             browser.close()

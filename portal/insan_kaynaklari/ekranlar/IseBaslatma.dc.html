@@ -22,7 +22,7 @@ a{color:#1d63ed}
 .b:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .bp{background:#1d63ed;color:#fff}.bp:hover{background:#1552d0}.bp:active{background:#1147b8}
 .bs{background:#fff;border-color:#c5cfdb;color:#0b0f14}.bs:hover{background:#eef2f7}.bs:active{background:#e0e7f0}
-.bx{background:#fff;border-color:#b10e1c;color:#b10e1c}.bx:hover{background:#fde0e1}.bx:active{background:#f1a0a4}
+.bx{background:#dc2626;border-color:#dc2626;color:#fff}.bx:hover{background:#ff0000;border-color:#ff0000}.bx:active{background:#b10e1c;border-color:#b10e1c}
 .bsm{padding:6px 10px;font-size:13px}
 .f{font:inherit;font-size:13.5px;padding:8px 10px;border:1px solid #c5cfdb;border-radius:8px;background:#fff;color:#0b0f14;max-width:100%}
 .f:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
@@ -75,7 +75,7 @@ a{color:#1d63ed}
 .gt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 16px;padding:14px 16px;border:1px solid #dfe5ec;border-left:4px solid #c5cfdb;border-radius:8px;background:#fff}
 .gt.gecikti{border-left-color:#b10e1c}.gt.devam{border-left-color:#8a4500}.gt.yeni{border-left-color:#1d63ed}.gt.tamam{border-left-color:#0e6b2f;background:#fafcfb}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#1d63ed;--ds-edit-line:#1d63ed;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
@@ -97,7 +97,7 @@ a{color:var(--ds-blue)}
 .sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
 .sh-search input::placeholder{color:var(--ds-sub);opacity:1}
 .sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
-.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-search kbd{background:#edf1f5;color:#14181d;font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
 .sh-actions{display:flex;align-items:center;gap:10px;flex:none}
 .sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
 .sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
@@ -116,7 +116,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);color:var(--ds-btn-active);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
@@ -197,7 +197,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl">Tehlike sınıfı<select class="f" value="{{ekle.tehlike}}" onChange="{{ekle.setTeh}}"><option value="Az tehlikeli">Az tehlikeli</option><option value="Tehlikeli">Tehlikeli</option><option value="Çok tehlikeli">Çok tehlikeli</option></select></label>
 <label style="display: flex; align-items: center; gap: 8px; font-size: 13.5px; min-height: 38px"><input type="checkbox" checked="{{ekle.arac}}" onChange="{{ekle.setArac}}" style="width: 18px; height: 18px">Araç kullanacak</label>
 <button class="b bp" type="button" disabled="{{mesgul}}" onClick="{{ekle.kaydet}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6L9 17l-5-5"/></svg>Planı oluştur</button><button class="b bs" type="button" onClick="{{ekle.kapat}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 6l12 12M18 6L6 18"/></svg>Vazgeç</button></div>
-<sc-if value="{{ekle.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 10px 0 0; font-size: 13px; color: #b10e1c">{{ekle.err}}</p></sc-if></section></sc-if>
+<sc-if value="{{ekle.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 10px 0 0; font-size: 13px; color: #dc2626">{{ekle.err}}</p></sc-if></section></sc-if>
 
 <sc-if value="{{bos}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 32px 20px; text-align: center"><h2 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">Henüz işe başlatma planı yok</h2><p style="margin: 0 0 16px; font-size: 14px; color: #39424e">Yeni personel kaydettiğinizde planı burada kendiliğinden açılır.</p><div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px"><a class="b bp a-btn" href="YeniPersonel.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M16 20c0-3.300-2.700-5.500-6-5.500S4 16.700 4 20M10 4a3.500 3.500 0 1 1 0 7 3.500 3.500 0 0 1 0-7M19 8v6M16 11h6"/></svg>Yeni personel ekle</a><button class="b bs" type="button" disabled title="Örnek plan yalnız prototipte vardır; burada gerçek kayıtlar gösterilir."><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg>Örnek planı göster</button></div></section></sc-if>
 
@@ -249,7 +249,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fl" style="flex: 1 1 170px; min-width: 0">Anlatan<select class="f" value="{{o.anlatan}}" onChange="{{o.setA}}"><sc-for list="{{o.kisi}}" as="b" hint-placeholder-count="2"><option value="{{b.v}}">{{b.l}}</option></sc-for></select></label>
 <label class="fl">Tarih<input class="f" type="date" value="{{o.tarih}}" onChange="{{o.setT}}"></label><label class="fl">Saat<input class="f" type="time" value="{{o.saat}}" onChange="{{o.setS}}"></label><label class="fl">Süre (saat)<input class="f" type="number" min="0.5" max="8" step="0.5" value="{{o.sure}}" onInput="{{o.setU}}" style="width: 84px"></label>
 <label class="fl" style="flex: 2 1 220px; min-width: 0">Konu<input class="f" type="text" value="{{o.konu}}" onInput="{{o.setK}}"></label>
-<button class="b bs bsm" type="button" onClick="{{o.sil}}" aria-label="{{o.silL}}" style="min-height: 38px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>Çıkar</button></div>
+<button class="b bx bsm" type="button" onClick="{{o.sil}}" aria-label="{{o.silL}}" style="min-height: 38px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>Çıkar</button></div>
 <sc-if value="{{o.uy}}" hint-placeholder-val="{{ false }}"><div style="margin-top: 6px; font-size: 12.5px; color: #8a4500">{{o.uy}}</div></sc-if></div></sc-for></div></div></sc-if>
 
 <label class="fl" style="margin-top: 14px">{{a.yzL}}<textarea class="f" rows="9" value="{{a.yazi}}" onInput="{{a.setYazi}}" style="resize: vertical; line-height: 1.5"></textarea></label>

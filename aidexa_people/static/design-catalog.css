@@ -29,6 +29,9 @@ h2{font-size:18px;margin:0 0 8px}
 .ik-simgeler li{display:flex;align-items:center;gap:8px;min-width:0}
 .ik-simgeler svg{width:20px;height:20px;flex:none}
 .ik-simgeler code{font:11px/16px Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
+.renkli-simge{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.renkli-simge li{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.renkli-simge code{font:11px/16px Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
 /* KAR-039 menü daraltma düğmesi örneği; ölçü ve renk portal/insan_kaynaklari/menu.css ile aynıdır */
 .menu-dar-ornek{position:relative;height:150px;border:1px solid #e4e7eb;border-radius:8px;overflow:hidden;background:#fff}
 #ornek-menu{box-sizing:border-box;width:200px;height:100%;padding:24px 16px;background:#f7f8f9;display:grid;gap:14px;align-content:start;transition:width .18s ease}
@@ -68,3 +71,11 @@ h2{font-size:18px;margin:0 0 8px}
 .ust-serit-ornek{display:flex;flex-wrap:wrap;gap:10px 28px;padding:14px 0}
 .ust-serit-ornek span{display:inline-flex;align-items:center;gap:8px;color:#39424e}
 .ust-serit-ornek svg{width:20px;height:20px}
+.ax-ornek-benim{display:grid;gap:16px;justify-items:start}.ax-ornek-benim .ax-alan{width:min(420px,100%)}
+/* KAR-054: düğme renkleri tablosu */
+.renk-tablo-kap{overflow-x:auto}.renk-tablo{width:100%;min-width:680px;border-collapse:collapse}
+.renk-tablo th,.renk-tablo td{padding:12px 10px;border-bottom:1px solid #dfe5ec;text-align:left;vertical-align:middle}
+.renk-tablo thead th{color:#44546a;font-weight:600}.renk-tablo th small{display:block;color:#44546a;font-weight:400}
+.renk-dizi{display:flex;flex-wrap:wrap;gap:8px}
+.renk-kare{display:flex;flex-wrap:wrap;gap:16px 28px;margin:0 0 16px;padding:0;list-style:none}.renk-kare li{display:flex;align-items:center;gap:10px}.renk-kare b{display:block}
+.ax-dugme.uzerinde{background:#edf3ff}.ax-dugme.ana.uzerinde{background:#1552d0;border-color:#1552d0}.ax-dugme.sil.uzerinde{background:#ff0000;border-color:#ff0000}

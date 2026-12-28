@@ -29,7 +29,7 @@ body{margin:0}
 .pkart .bp{background:#1d63ed;color:#fff;border:1px solid #1d63ed}
 .pkart .bp:hover{background:#1552d0;border-color:#1552d0;box-shadow:0 2px 8px rgba(17,71,184,.35)}
 .pkart .bp:active{background:#1147b8;transform:translateY(1px);box-shadow:none}
-.pkart .bs{background:#fff;color:#0b0f14;border:1px solid #cbd4de}
+.pkart .bs{background:#fff;color:#1d63ed;border:1px solid #1d63ed}
 .pkart .bs svg{color:#1d63ed}
 .pkart .bs:hover{background:#edf3ff;border-color:#5b8ff5}
 .pkart .bs:active{background:#dbe6fc;transform:translateY(1px)}
@@ -105,7 +105,7 @@ body{margin:0}
 <sc-if value="{{secilmedi}}"><p class="note" style="font-size: 14px">Kartını görmek istediğiniz personeli seçin.</p></sc-if>
 </div></sc-if>
 <sc-if value="{{bekle}}"><p role="status" class="mut" style="font-size: 14px">Personel kaydı alınıyor…</p></sc-if>
-<sc-if value="{{hata}}"><div role="alert" class="card" style="color: #b10e1c; font-size: 14px">Personel kaydı alınamadı: {{hata}} <button class="b bs sm" type="button" onClick="{{tekrar}}">Yeniden dene</button></div></sc-if>
+<sc-if value="{{hata}}"><div role="alert" class="card" style="color: #dc2626; font-size: 14px">Personel kaydı alınamadı: {{hata}} <button class="b bs sm" type="button" onClick="{{tekrar}}">Yeniden dene</button></div></sc-if>
 <sc-if value="{{var}}"><div>
 <section aria-label="Özet" class="card" style="padding-bottom: 12px">
 <div class="oz">
@@ -125,7 +125,7 @@ body{margin:0}
 <sc-if value="{{b.foto}}"><div style="display: flex; flex-wrap: wrap; gap: 20px"><div class="avatar" style="{{k.fotoStil}}" role="img" aria-label="{{k.fotoAria}}">{{k.fotoIni}}</div><div style="flex: 1 1 260px; font-size: 14px; line-height: 1.6"><b>50 × 60 mm biyometrik fotoğraf</b><ul style="margin: 6px 0 0; padding-left: 18px"><li>Yüz karşıdan, gözler açık ve düz arka plan.</li><li>JPG veya PNG; en az 600 × 720 piksel.</li><li>Yalnız İK yükler ve değiştirir.</li></ul></div></div></sc-if>
 <sc-if value="{{b.alanVar}}"><div class="gps"><sc-for list="{{b.gruplar}}" as="g"><div><sc-if value="{{g.bas}}"><h3 class="gb">{{g.bas}}</h3></sc-if><dl class="{{g.sin}}"><sc-for list="{{g.l}}" as="f"><div><dt>{{f.l}}</dt><dd><sc-if value="{{f.duz}}"><span class="{{f.sin}}">{{f.v}}</span></sc-if><sc-if value="{{f.chip}}"><span class="{{f.cls}}">{{f.v}}</span></sc-if><sc-if value="{{f.goz}}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="font-variant-numeric: tabular-nums; letter-spacing: 1px">{{f.v}}</span><button class="b bs kc" type="button" onClick="{{f.tog}}" aria-pressed="{{f.acik}}" aria-label="{{f.l}}: {{f.btn}}"><sc-if value="{{f.acik}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 20C5 20 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9.1 9.1 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg></sc-if><sc-if value="{{f.kapa}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>{{f.btn}}</button></div></sc-if><sc-if value="{{f.notVar}}"><div class="note">{{f.not}}</div></sc-if></dd></div></sc-for></dl></div></sc-for></div></sc-if>
 <sc-for list="{{b.tablolar}}" as="t"><div><sc-if value="{{t.bas}}"><div class="sub">{{t.bas}}</div></sc-if><div style="overflow-x: auto"><div class="{{t.sin}}"><div class="gr h" style="{{t.kol}}"><sc-for list="{{t.basliklar}}" as="h"><div>{{h.t}}</div></sc-for></div><sc-for list="{{t.satirlar}}" as="r"><div class="gr" style="{{t.kol}}"><sc-for list="{{r.h}}" as="h"><div><sc-if value="{{h.duz}}"><span>{{h.t}}</span></sc-if><sc-if value="{{h.bel}}"><span style="display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere"><span style="color: #1d63ed; display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg></span>{{h.t}}</span></sc-if><sc-if value="{{h.cls}}"><span class="{{h.cls}}">{{h.t}}</span></sc-if><sc-if value="{{h.indir}}"><button class="b bs sm" type="button" onClick="{{h.indir}}" aria-label="{{h.ad}}" style="margin-left: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>İndir</button></sc-if></div></sc-for></div></sc-for><sc-if value="{{t.bosVar}}"><div class="mut" style="padding: 12px 4px; font-size: 13.5px">{{t.bos}}</div></sc-if></div></div></div></sc-for>
-<sc-if value="{{b.hata}}"><div role="alert" style="color: #b10e1c; font-size: 13.5px; margin-top: 10px">{{b.hata}}</div></sc-if><sc-if value="{{b.notVar}}"><p class="note">{{b.not}}</p></sc-if></sc-if>
+<sc-if value="{{b.hata}}"><div role="alert" style="color: #dc2626; font-size: 13.5px; margin-top: 10px">{{b.hata}}</div></sc-if><sc-if value="{{b.notVar}}"><p class="note">{{b.not}}</p></sc-if></sc-if>
 </section></sc-for>
 </div></sc-if>
 </main>

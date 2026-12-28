@@ -13,6 +13,7 @@ class Forbidden(Exception): pass
 TZ = ZoneInfo('Europe/Istanbul')
 LEVELS = ((1,'İlk Yılımız'),(3,'Deneyim'),(5,'Kurumsal Birikim'),(10,'Kurumsal Kıdem'),(15,'Değerli Yolculuk'),(20,'Kurumsal Emektar'))
 PREFS = frozenset('city tenure badge leave family holidays events announcements celebrate auto images weather clock development recognition inspiration achievements feedback support colleagues news aidPrices sidebarCollapsed shareBirthday shareService calendarReminders'.split())
+SLIDE_SECONDS=(5,7,10,15,30,60)
 KINDS={'child':'Çocuğumun doğum günü','spouse':'Eşimin doğum günü','marriage':'Evlilik yıl dönümü','self':'Doğum günüm','other':'Doğum günü'}
 EVENTS={'birth':'Doğum günü','marriage':'Evlilik yıl dönümü','death':'Vefat günü','other':'Özel gün'}
 
@@ -73,7 +74,7 @@ def family(d):
     return (text(d['name']),d['kind'],d['event'],t.year,t.month,t.day)
 
 def prefs(d):
-    shape(d,(),PREFS|{'cityName','cityMode','celebrationDays','calendarReminderDays'})
+    shape(d,(),PREFS|{'cityName','cityMode','celebrationDays','calendarReminderDays','slideSeconds'})
     out={k:boolean(v) for k,v in d.items() if k in PREFS}
     if 'cityMode' in d:
         if d['cityMode'] not in ('manual','auto'):raise Invalid('Geçersiz şehir seçim modu')
@@ -87,6 +88,10 @@ def prefs(d):
         v=d['calendarReminderDays']
         if type(v) is not int or not 0<=v<=30: raise Invalid('Geçersiz hatırlatma süresi')
         out['calendarReminderDays']=v
+    if 'slideSeconds' in d:  # KAR-053: herkes kendi süresini seçer; seçmeyende yöneticinin süresi geçerlidir
+        v=d['slideSeconds']
+        if type(v) is not int or v not in SLIDE_SECONDS: raise Invalid('Geçersiz slayt süresi')
+        out['slideSeconds']=v
     return out
 
 def occurrence(y,m,d): return date(y,m,min(d,calendar.monthrange(y,m)[1]))

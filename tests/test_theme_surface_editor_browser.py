@@ -85,8 +85,8 @@ def test_editor_renders_typed_fields_with_svg_icons_and_primary_button(browser):
             assert btn.locator('svg').count() == 1, btn.text_content()
         save = page.locator('.tp-surface button.btn-primary', has_text='Kaydet')
         bg = save.evaluate("el => getComputedStyle(el).backgroundColor")
-        assert bg == 'rgb(49, 95, 151)', bg  # #315f97
-        assert ratio('#ffffff', '#315f97') >= 4.5
+        assert bg == 'rgb(29, 99, 237)', bg  # #1d63ed
+        assert ratio('#ffffff', '#1d63ed') >= 4.5
     finally:
         ctx.close()
 

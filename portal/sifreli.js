@@ -68,7 +68,7 @@ window.AdminSifreli = (() => {
     if (pasif) k.append(el('p', 'İK görev yetkisi pasif: listedeki kişiler şu an göremez. Sistem Ayarları › Görev Yetkileri’nden etkinleştirin.', 'adm-note adm-warn'));
     const ad = (x, not) => { const d = el('div'); d.append(el('b', x.name || x.subject)); if (not) d.append(el('small', not, 'sif-not')); return d; };
     k.append(A.table(['Kişi', 'Unvan', 'Ücret, IBAN, TC, belge', 'Sağlık bilgisi', 'Başlangıç', ''], [...V.kisiler.map(x => {
-      const kal = A.btn('Kaldır', () => kaldir(x)); kal.setAttribute('aria-label', 'Kaldır: ' + x.name);
+      const kal = A.btn('Kaldır', () => kaldir(x), 'btn btn-sil'); kal.setAttribute('aria-label', 'Kaldır: ' + x.name);
       return [ad(x, [x.unit && 'Yalnız ' + x.unit, x.ends && tarih(x.ends) + ' tarihine kadar'].filter(Boolean).join(' · ')), x.title || 'Unvanı yok', izin(yazar), x.health ? izin(yazar) : el('span', 'Görmez', 'sif-not'), tarih(x.starts) + (x.starts > V.bugun ? ' (başlamadı)' : ''), kal];
     }), ...V.vekiller.map(x => [ad(x, x.principal_name + ' yerine vekil'), x.title || 'Unvanı yok', izin(x.yaz), el('span', 'Görmez', 'sif-not'), tarih(x.ends) + ' tarihine kadar', ''])]));
     if (V.rolden) k.append(el('p', 'Rolüyle gören kişiler Roller ve yetkiler › Kim neyi görür? bölümündedir.', 'sif-not'));

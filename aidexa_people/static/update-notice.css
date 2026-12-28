@@ -13,8 +13,8 @@
 .un-box .un-link{display:inline-block;margin:2px 0 10px;color:#3c6da8;text-decoration:underline;text-underline-offset:2px;font-weight:600}
 .un-box .un-link:focus-visible,.un-box .un-btn:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}
 .un-box .un-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.un-box .un-btn{border:1px solid #cbd4de;border-radius:7px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:#34475d;white-space:nowrap}
-.un-box .un-btn:hover:not(:disabled){background:#f0f5fc;border-color:#7a9ac2}
-.un-box .un-primary{background:#243348;border-color:#243348;color:#fff}
-.un-box .un-primary:hover:not(:disabled){background:#1b2635;border-color:#1b2635}
+.un-box .un-btn{border:1px solid #1d63ed;border-radius:7px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:#1d63ed;white-space:nowrap}
+.un-box .un-btn:hover:not(:disabled){background:#edf3ff;border-color:#1d63ed}
+.un-box .un-primary{background:#1d63ed;border-color:#1d63ed;color:#fff}
+.un-box .un-primary:hover:not(:disabled){background:#1552d0;border-color:#1552d0}
 .un-box .un-btn:disabled{opacity:.6;cursor:not-allowed}

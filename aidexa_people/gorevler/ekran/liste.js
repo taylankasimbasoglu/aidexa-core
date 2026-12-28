@@ -6,6 +6,8 @@ import * as I from './islem.js';
 import { rozet } from './onay.js';
 import { listeAnahtar } from './menu.js';
 import { panoCiz } from './pano.js';
+import { grafikCiz } from './grafik.js';
+import { cizelgeCiz } from './cizelge.js';
 import { bugunKutu, hizliKutu } from './hizli.js';
 import { grupSil, satirEkle, yeniGrup } from './gruplar.js';
 import { secimKutu, topluSerit } from './toplu.js';
@@ -166,12 +168,12 @@ function copEkran(kok, l) {
   kok.replaceChildren(h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Çöp kutusu'), h('p', { class: 'alt-yazi' }, `${l.length} görev. Geri alabilirsiniz.`))), uyari('cop'),
     h('div', { class: 'kart sifir' }, l.length ? l.map(g => h('div', { class: 'onay-satir ic' }, h('div', { class: 'esne' }, gorevAd(g), h('div', { class: 'soluk' }, V.kutuAd(g))), V.yapar(g, 'geri_al') && dsDugme('ikinci', 'Geri al', 'geri-al', () => I.yap(g.id, 'geri_al', {}, 'Görev geri alındı'), { class: 'kucuk', 'data-odak': 'cg-' + g.id, 'aria-label': `${g.baslik}: geri al` }))) : bosDurum('Çöp kutusu boş')));
 }
-const uyari = (...k) => (k.some(x => S.yuklu[x] === 'devami') ? h('p', { class: 'not-serit' }, simge('bilgi'), 'Görev sayısı çok fazla olduğu için yalnız ilk 1000 kayıt gösteriliyor.') : '');
+export const uyari = (...k) => (k.some(x => S.yuklu[x] === 'devami') ? h('p', { class: 'not-serit' }, simge('bilgi'), 'Görev sayısı çok fazla olduğu için yalnız ilk 1000 kayıt gösteriliyor.') : '');
 
 export function listeCiz(kok) {
   const { kaynak, liste } = V.gorunen(); if (S.fil === 'cop') return copEkran(kok, liste);
   const baslik = S.modul ? V.modulAd(S.modul) : S.birim ? V.birimAd(S.birim) : V.LISTE[S.fil][0] + (S.tur ? ' · ' + S.tur : ''), alt = S.modul ? V.birimAd(S.birim) : S.birim ? 'Birime ait tüm kategoriler' : 'Tüm birim ve kategoriler';
-  const a = listeAnahtar(), sabit = T.sabitListe.some(x => x.k === a), pano = T.gorunum === 'pano', duz = !S.birim, sekme = T.sekme[S.fil] || '', mg = duz ? V.modulGrup(kaynak) : [];
+  const a = listeAnahtar(), sabit = T.sabitListe.some(x => x.k === a), duz = !S.birim, sekme = T.sekme[S.fil] || '', mg = duz ? V.modulGrup(kaynak) : [];
   const sabitle = () => { if (!sabit && T.sabitListe.length >= V.SABIT_LISTE_SINIR) return bildir(`En çok ${V.SABIT_LISTE_SINIR} liste sabitlenebilir`, true); V.tercih({ sabitListe: sabit ? T.sabitListe.filter(x => x.k !== a) : [...T.sabitListe, { k: a, ad: baslik, fil: S.fil, tur: S.tur, birim: S.birim, modul: S.modul, gorunum: T.gorunum }] }); ekran.ciz(); bildir(sabit ? 'Liste sabitlenenlerden çıkarıldı' : 'Liste sabitlendi'); };
   const ayir = V.ayirVar() && h('label', { class: 'ayir' }, simge('birim'), 'Birime göre ayır', window.AidexaUI.switchToggle({ label: 'Birime göre ayır', checked: V.ayirAcik(), onChange: v => { V.tercih({ ayir: { ...T.ayir, [S.fil]: v } }); ekran.ciz(); bildir(v ? 'Görevler birime göre ayrıldı' : 'Birime göre ayırma kapatıldı'); } }));
   if (ayir) ayir.querySelector('button').dataset.odak = 'ayir';
@@ -179,10 +181,10 @@ export function listeCiz(kok) {
   kok.replaceChildren(
     h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, baslik, ' ', h('button', { type: 'button', class: 'arac sabitle' + (sabit ? ' on' : ''), 'aria-pressed': String(sabit), title: sabit ? 'Bu listeyi Sabitlenenlerden çıkar' : 'Bu listeyi sol menüdeki Sabitlenenlere ekle', 'data-odak': 'sabitle', onclick: sabitle }, simge('igne'), sabit ? 'Sabitlendi' : 'Listeyi sabitle')),
       h('p', { class: 'alt-yazi' }, `${alt} · ${liste.filter(V.acikMi).length} açık görev`))),
-    h('div', { class: 'ust-arac' }, sekmeler('Görünüm', [['pano', 'Pano', { simge: 'pano' }], ['liste', 'Liste', { simge: 'liste' }]], T.gorunum, v => { V.tercih({ gorunum: v }); ekran.ciz(); }, 'gorunum'), aramaKutu('ara-ust'), suzgecDugme('sz1'), dsDugme('ikinci', 'Yenile', 'yenile', () => I.tazele(), { 'data-odak': 'yenile' }), dsDugme('ana', 'Oluştur', 'arti', () => ekran.formAc(), { 'data-odak': 'olustur' })),
+    h('div', { class: 'ust-arac' }, sekmeler('Görünüm', [['pano', 'Pano', { simge: 'pano' }], ['liste', 'Liste', { simge: 'liste' }], ['grafik', 'Grafikler', { simge: 'grafik' }], ['cizelge', 'Zaman çizelgesi', { simge: 'cizelge' }]], T.gorunum, v => { V.tercih({ gorunum: v }); ekran.ciz(); }, 'gorunum'), aramaKutu('ara-ust'), suzgecDugme('sz1'), dsDugme('ikinci', 'Yenile', 'yenile', () => I.tazele(), { 'data-odak': 'yenile' }), dsDugme('ana', 'Oluştur', 'arti', () => ekran.formAc(), { 'data-odak': 'olustur' })),
     sekmeler('Liste sekmeleri', [['', 'Tüm görevler'], ['son', 'Son kullanılanlar'], ['paylasilan', 'Benimle paylaşılan'], ['kisisel', 'Kişisel']], S.lsek, v => sec('lsek', v), 'lsek'), ayir || '',
     duz && (mg.length || sekme) ? sekmeler('Birim sekmeleri', [['', 'Tümü', { sayi: kaynak.length }], ...mg.map(x => [x.kutu, x.ad, { renk: x.c, sayi: x.gs.length }]), ...(sekme && !mg.some(x => x.kutu === sekme) ? [[sekme, V.modulAd(sekme.split('/')[1]), { sayi: 0 }]] : [])], sekme, sekSec, 'bsek') : '',
     hizliKutu(), h('div', { class: 'cipler' }, [['hepsi', 'Tümü'], ['bugun', 'Bugün'], ['acik', 'Tamamlanmamış'], ['acil', 'Acil İşler'], ['gecikmis', 'Süresi geçmiş'], ['bana', 'Bana atanan']].map(([k, ad]) => { const on = S.fil === k && duz; return h('button', { type: 'button', class: 'cip' + (on ? ' on' : ''), 'aria-pressed': String(on), 'data-odak': 'cf-' + k, onclick: () => ekran.git({ fil: k }) }, ad); })),
     suzgecSerit() || '', uyari('acik', 'biten', ...(S.fil === 'arsiv' ? ['arsiv'] : [])), S.fil === 'bugun' ? bugunUst(liste) : '', S.fil === 'hepsi' && duz ? sekmeler('Dönem', V.DONEM, S.donem, v => sec('donem', v), 'donem') : '',
-    ...(pano ? [panoCiz(liste)] : [listeKart(liste)]), ...(S.fil === 'bugun' ? bugunAlt() : []), topluSerit(liste));
+    ({ pano: panoCiz, grafik: grafikCiz, cizelge: cizelgeCiz }[T.gorunum] || listeKart)(liste), ...(S.fil === 'bugun' ? bugunAlt() : []), topluSerit(liste));
 }

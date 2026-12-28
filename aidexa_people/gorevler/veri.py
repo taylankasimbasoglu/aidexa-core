@@ -19,6 +19,9 @@ OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS 
        "LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s LEFT JOIN aidexa_people.gorev_kisisel k ON k.gorev=t.id AND k.kisi=%(ben)s WHERE ")
 GORUNUM = {'acik': "t.status IN ('new','doing','blocked','review') AND NOT t.arsiv", 'biten': "t.status='done' AND NOT t.arsiv", 'arsiv': "t.arsiv AND t.status<>'cancelled'", 'cop': "t.status='cancelled'"}
 
+# Her migration'dan (080–083) bir sütun: biri yoksa modül bu veritabanında çalışamaz.
+GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_tercih', 'veri'), ('staff_task', 'takvim_rengi'))
+
 
 # Tarihe ve duruma bağlı bildirim yalnız geçerliyken görünür: görev bitince, tarihi değişince ya da başkasına geçince listeden düşer.
 BILDIRIM = ("FROM aidexa_people.gorev_bildirim b JOIN aidexa_people.staff_task t ON t.id=b.gorev WHERE b.kime=%(ben)s AND NOT b.tur=ANY(%(kapali)s) AND (b.tur NOT IN ('yaklasan','gecikme','takili') OR "
@@ -34,6 +37,11 @@ class Veri:
     def __init__(self, c): self.c = c
     def _hepsi(self, q, p=()): return self.c.execute(q, p).fetchall()
     def _bir(self, q, p=()): return self.c.execute(q, p).fetchone()
+
+    def hazir(self):
+        """Modülün tabloları kurulu mu (080–083 uygulanmış mı)."""
+        return self._bir("SELECT count(*) AS n FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class s ON s.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=s.relnamespace JOIN unnest(%s::text[],%s::text[]) g(tablo,sutun) ON g.tablo=s.relname AND g.sutun=a.attname "
+                         "WHERE n.nspname='aidexa_people' AND NOT a.attisdropped", tuple(map(list, zip(*GEREKEN))))['n'] == len(GEREKEN)
 
     # AIDEXA'nın gerçek kayıtları
     def personel(self):
@@ -74,6 +82,11 @@ class Veri:
     def _p(self, ben, birim, ayar, **k): return dict(k, ben=ben, birim=birim, kurum=ayar['gorunurluk_kapsam'] == 'kurum')
     def gorevler(self, ben, birim, ayar, gorunum, sinir):
         return self._hepsi(OKU + GORUR + ' AND ' + GORUNUM[gorunum] + (' ORDER BY COALESCE(k.sabit,false) DESC,t.due NULLS LAST,t.created_at,t.id' if gorunum == 'acik' else ' ORDER BY t.updated_at DESC,t.id') + ' LIMIT %(sinir)s', self._p(ben, birim, ayar, sinir=sinir))
+    def ozet(self, ben, birim, ayar, bugun):
+        """Birim ve modüle göre sayılar; yalnız kişinin görebildiği, arşivde ve çöpte olmayan görevler."""
+        acik = GORUNUM['acik']
+        return self._hepsi(f"SELECT t.birim,t.modul,count(*) FILTER(WHERE {acik}) AS acik,count(*) FILTER(WHERE {acik} AND (t.acil_is OR t.priority IN ('high','urgent','critical'))) AS acil,count(*) FILTER(WHERE {acik} AND t.due<%(bugun)s) AS gecikmis,count(*) FILTER(WHERE t.status='done') AS tamam "
+                           "FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s WHERE NOT t.arsiv AND t.status<>'cancelled' AND " + GORUR + ' GROUP BY t.birim,t.modul', self._p(ben, birim, ayar, bugun=bugun))
     def gorev(self, ben, birim, ayar, i, kilit=False):
         return self._bir(OKU + 't.id=%(id)s AND ' + GORUR + (' FOR UPDATE OF t' if kilit else ''), self._p(ben, birim, ayar, id=i))
     def gorunen_basliklar(self, ben, birim, ayar, idler):
@@ -145,6 +158,7 @@ class Veri:
     def olay(self, gorev, kim, olay, aciklama='', degisen=None):
         """staff_task dışında kalan değişiklikler; satırın kendi değişiklikleri veri tabanında kendiliğinden yazılır."""
         self.c.execute('INSERT INTO aidexa_people.gorev_gecmis(gorev,kim,olay,degisen,aciklama) VALUES(%s,%s,%s,%s,%s)', (gorev, kim, olay, json.dumps(degisen or {}, ensure_ascii=False), aciklama[:500]))
+    def olay_var(self, gorev, olay): return bool(self._bir('SELECT 1 AS x FROM aidexa_people.gorev_gecmis WHERE gorev=%s AND olay=%s LIMIT 1', (gorev, olay)))
     def gecmis(self, gorev): return self._hepsi('SELECT id,kim,olay,degisen,aciklama,at FROM aidexa_people.gorev_gecmis WHERE gorev=%s ORDER BY id DESC LIMIT 500', (gorev,))
     def ekip_adlari(self, idler): return {str(r['id']): r['ad'] for r in self._hepsi('SELECT id,ad FROM aidexa_people.gorev_ekip WHERE id=ANY(%s::uuid[])', (list(idler),))}
     def bildirim_ekle(self, kime, gorev, tur, olay, kim):

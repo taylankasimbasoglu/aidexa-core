@@ -32,6 +32,8 @@ class Gorevler:
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); r = v.gorevler(ben, p['unit_id'], ayar, gorunum, LISTE_SINIR + 1)
             return {'items': self._disa(v, ben, p, ayar, r[:LISTE_SINIR]), 'devami': len(r) > LISTE_SINIR, 'okunmamis': self._okunmamis(v, ben, ayar)}
+    def ozet(self, ben):
+        with self.kapi.islem() as c: v = Veri(c); p = self._ben(v, ben); return {'items': v.ozet(ben, p['unit_id'], v.ayar(), today())}
     def _okunmamis(self, v, ben, ayar): v.bildirim_turet(ben, today()); return v.okunmamis(ben, today(), ayar['kapali_bildirim'])
     def tek(self, ben, ident):
         with self.kapi.islem() as c:
@@ -131,15 +133,16 @@ class Gorevler:
             if g['status'] != alan.get('status', g['status']):
                 if ayar['bitti_oto'] and 'done' in (g['status'], alan['status']): v.bitti_grubu(ident, g['assignee'], alan['status'] == 'done')
                 self.kapi.bag_degisti(c, ben, bag, alan['status'])
-                if alan['status'] == 'done' and ad in ('durum', 'onayla'): tekrar = self._tekrar(c, v, ben, {**g, **alan})
+                if alan['status'] == 'done' and ad in ('durum', 'onayla'): tekrar = self._tekrar(c, v, ben, ayar, {**g, **alan})
             self.kapi.iz(c, ben, g['assignee'], ad); son = v.gorev(ben, p['unit_id'], ayar, ident)
             # Devredilen görev artık görünmüyorsa yalnız sonuç döner.
             sonuc = self._disa(v, ben, p, ayar, [son])[0] if son else {'id': ident, 'version': yeni, 'gorunmuyor': True}
             if tekrar and (t := v.gorev(ben, p['unit_id'], ayar, tekrar)): sonuc['tekrar'] = self._disa(v, ben, p, ayar, [t])[0]
             return sonuc
-    def _tekrar(self, c, v, ben, g):
+    def _tekrar(self, c, v, ben, ayar, g):
         """Yinelenen görev tamamlanınca sıradaki kopyası başlatılmamış olarak açılır. Kabul ve amir onayı seri boyunca geçerlidir; hatırlatıcı ve tamamlama notu taşınmaz."""
-        if not g['yineleme'] or not g['due'] or g['bagli'] or v.tekrari_var(g['id']) or not v.kisi(g['assignee']): return None
+        if not g['yineleme'] or not g['due'] or g['bagli'] or v.tekrari_var(g['id']): return None
+        if not v.kisi(g['assignee']): return self._tekrar_yok(v, ayar, g)
         gun = g['yineleme_gun'] or g['due'].day
         try: son = K.sonraki(g['yineleme'], g['due'], today(), gun)
         except (OverflowError, ValueError): return None  # takvimin son yılı
@@ -148,6 +151,10 @@ class Gorevler:
         v.asamalari_yaz(yeni, [(None, a['ad'], a['sorumlu']) for a in v.asamalar([g['id']])]); v.izleyenleri_yaz(yeni, [i['kisi'] for i in v.izleyenler([g['id']])]); v.ilk_gruba(yeni, g['assignee'])
         for x in v.dosyalar(g['id']): self._dosya_tasi(c, v, ben, g['id'], yeni, x['id'])
         self.kapi.iz(c, ben, g['assignee'], 'tekrar'); return yeni
+    def _tekrar_yok(self, v, ayar, g):
+        """Sorumlu ayrıldıysa kopya açılmaz: geçmişe yazılır ve bir kez görevi verene (o da ayrıldıysa sorumlunun ekip amirlerine) bildirilir. Veren görevi kendisi tamamlasa da haberi alır."""
+        if v.olay_var(g['id'], 'tekrar_acilamadi'): return
+        v.olay(g['id'], None, 'tekrar_acilamadi'); self._bildir(v, ayar, self._onaylayanlar(v, g), g['id'], 'onay', 'tekrar_acilamadi', None)
     def _dosya_tasi(self, c, v, ben, gorev, yeni, i):
         x, n = v.dosya(gorev, i), uuid4(); alan = {'id': n, 'gorev': yeni, 'ekleyen': x['ekleyen'], 'baglanti': x['baglanti'], 'bicim': x['bicim'], 'boyut': x['boyut']}
         try:

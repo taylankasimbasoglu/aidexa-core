@@ -56,6 +56,8 @@ export const SIMGE = {
   'geri': ['ik/arrow-left', '<path d="M19 12H5M11 6l-6 6 6 6"/>'],
   'goz': ['ik/eye', '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>'],
   'grafik': ['ui/chart', '<path d="M3 3v18h18M7 16v-5m5 5V7m5 9V4"/>'],
+  'ayar': ['ui/settings', '<circle cx="12" cy="12" r="3"/><path d="m9 3 6 0 1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>'],
+  'cizelge': ['ik/timeline', '<path d="M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4"/>'],
   'gonder': ['ik/send', '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'],
 };
 

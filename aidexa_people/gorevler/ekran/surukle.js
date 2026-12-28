@@ -1,4 +1,4 @@
-// Tutamakla sürükleme: pano, takvim ve matris ortak kullanır. Bırakılabilen yer [data-birak] taşır.
+// Tutamakla sürükleme: pano, takvim, matris ve panel ortak kullanır. Bırakılabilen yer [data-birak] taşır.
 import { h } from './dom.js';
 import { simge } from './simge.js';
 

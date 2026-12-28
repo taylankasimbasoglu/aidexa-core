@@ -263,22 +263,25 @@ SIRA = ('son', 'oncelik', 'baslik', 'ekleme')
 GRUPLA = ('durum', 'sorumlu', 'birim', 'modul', 'oncelik', 'gun', 'plan', 'ozel')
 TAKVIM = ('yil', 'ay', 'hafta', 'gun', 'gundem', 'cokgun', 'cokhafta')
 TAKVIM_RENK = ('gorev', 'birim', 'durum', 'oncelik')
+GORUNUM = ('pano', 'liste', 'grafik', 'cizelge')
+PANEL = ('stat', 'yuzde', 'birim', 'yak', 'gec', 'bana', 'buhafta', 'takili', 'durum', 'oncelik', 'trend', 'bolum', 'disgelen')  # panel kartları
 LISTE_KAYDI = ('k', 'ad', 'fil', 'tur', 'birim', 'modul', 'gorunum')
 
 
 def tercih(d):
     """Kişinin görünüm seçimleri; yalnız bilinen anahtarlar, sınırlı boyut."""
     m = lambda sinir=160: lambda v: text(v, sinir, False)
+    kart = lambda v: secim(v, PANEL, 'Panel kartını seçin')
     dizi = lambda f, sinir: lambda v: [f(x) for x in liste(v, sinir, 'Görünüm seçimi kaydedilemedi: çok fazla kayıt')]
     def sozluk(f):
         def coz(v):
             if not isinstance(v, dict) or len(v) > 100: raise Invalid('Görünüm seçimi geçersiz')
             return {text(k, 80): f(x) for k, x in v.items()}
         return coz
-    cevir = {'gorunum': lambda v: secim(v, ('pano', 'liste'), 'Görünümü seçin'), 'sort': lambda v: secim(v, SIRA, 'Sıralamayı seçin'), 'grupla': lambda v: secim(v, GRUPLA, 'Gruplamayı seçin'),
+    cevir = {'gorunum': lambda v: secim(v, GORUNUM, 'Görünümü seçin'), 'sort': lambda v: secim(v, SIRA, 'Sıralamayı seçin'), 'grupla': lambda v: secim(v, GRUPLA, 'Gruplamayı seçin'),
              'gizliKol': dizi(m(20), 20), 'ekKol': dizi(m(20), 20), 'ayir': sozluk(boolean), 'sekme': sozluk(m(120)), 'sabitListe': dizi(lambda x: {k: text(shape(x, LISTE_KAYDI)[k], 160, False) for k in LISTE_KAYDI}, 30),
              'son': dizi(lambda x: str(uuid(x)), 20), 'kapaliGrup': dizi(m(), 100), 'menu': sozluk(boolean),
-             'takvim': lambda v: secim(v, TAKVIM, 'Takvim görünümünü seçin'), 'takvimRenk': lambda v: secim(v, TAKVIM_RENK, 'Takvim rengini seçin'), 'altKapali': boolean, 'matSekme': m(120), 'matSira': sozluk(lambda v: secim(v, ('artan', 'azalan'), 'Sıralamayı seçin'))}
+             'takvim': lambda v: secim(v, TAKVIM, 'Takvim görünümünü seçin'), 'takvimRenk': lambda v: secim(v, TAKVIM_RENK, 'Takvim rengini seçin'), 'altKapali': boolean, 'panelKart': dizi(kart, len(PANEL)), 'panelSira': dizi(kart, len(PANEL)), 'panelSekme': m(120), 'panelKapali': dizi(m(40), 100), 'matSekme': m(120), 'matSira': sozluk(lambda v: secim(v, ('artan', 'azalan'), 'Sıralamayı seçin'))}
     shape(d, (), tuple(cevir))
     if not d: raise Invalid('Değişen alan yok')
     out = {k: cevir[k](v) for k, v in d.items()}

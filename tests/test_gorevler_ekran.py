@@ -58,6 +58,21 @@ class GorevlerEkran(unittest.TestCase):
         self.assertEqual(liste('RENKLER'), K.RENKLER[1:]); self.assertEqual(liste('TAKVIM'), K.TAKVIM)
         for y in liste('YINELEME'): K.yineleme(y + ':99:gun' if y == 'ozel' else y)
 
+    def test_veritabani_hazir_degilse_ayri_durum(self):
+        """083 uygulanmamış sunucu: uç 503 ve hazir_degil der, ekranın kendisi ve dosyaları açılır."""
+        with mock.patch.object(aidexa.Veri, 'hazir', return_value=False), mock.patch.dict(os.environ, {'AIDEXA_GOREVLER_YENI': '1'}):
+            app = Flask('t'); app.secret_key = 'x' * 32
+            register(app, mock.MagicMock(), lambda: ['portal-access'], lambda: dict(active=True, sub='aoi', acr='2', auth_time=time.time()), lambda s: True, '2', public_origin='https://portal.test', catalog=[]); c = app.test_client()
+            with c.session_transaction() as s: s.update(sub='aoi', access_token='t', csrf='c' * 32)
+            for yol in ('secenekler', 'ozet', 'bildirimler'):
+                r = c.get(f'{P}/gorevler/{yol}'); self.assertEqual((r.status_code, r.get_json()['code']), (503, 'hazir_degil'), yol)
+            r = c.get('/benim-sayfam?ekran=gorevler'); self.assertEqual(r.status_code, 200); r.close()
+
+    def test_panel_kartlari_sunucuyla_ayni(self):
+        v = (EKRAN / 'veri.js').read_text('utf-8'); self.assertEqual(tuple(re.findall(r"'(\w+)'", re.search(r'panelSira: \[(.*?)\]', v)[1])), K.PANEL)
+        kart = (EKRAN / 'panel.js').read_text('utf-8').split('export const KART = {')[1].split('\n};')[0]; self.assertEqual(set(re.findall(r"(\w+): \['[A-ZİÖÜŞÇ]", kart)), set(K.PANEL))
+        l = (EKRAN / 'liste.js').read_text('utf-8'); self.assertEqual(set(re.findall(r"\['(\w+)', '[^']+', \{ simge: '\w+' \}\]", re.search(r"sekmeler\('Görünüm', (.*?)\], T\.gorunum", l)[1])), set(K.GORUNUM))
+
     def test_yazim_kurallari(self):
         """Satır içi stil ve betik, HTML olarak yazılan veri, emoji ve kalıcı silme düğmesi yoktur."""
         for f in [*EKRAN.glob('*.js'), *EKRAN.glob('*.html'), *EKRAN.glob('*.css')]:

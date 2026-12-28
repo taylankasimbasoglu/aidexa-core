@@ -8,6 +8,7 @@ import { listeCiz } from './liste.js';
 import { bildirimCiz, onayCiz } from './onay.js';
 import { takvimCiz } from './takvim.js';
 import { matrisCiz } from './matris.js';
+import { panelCiz } from './panel.js';
 import { altCiz } from './altcubuk.js';
 import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
@@ -19,13 +20,14 @@ let hazir = false;
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => ({ onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
+  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }
 const durum = (...ic) => { ana.replaceChildren(h('div', { class: 'kart bos', role: 'status' }, ic)); };
 const yukleniyor = () => durum(h('span', { class: 'doner', 'aria-hidden': 'true' }), h('h3', {}, 'Görevler yükleniyor…'));
-const hataEkran = (e, tekrar) => durum(simge(e.kod === 403 ? 'kilit' : 'uyari', 'buyuk'), h('h3', {}, e.kod === 403 ? 'Görevler açılamadı' : 'Görevler yüklenemedi'), h('p', {}, e.kod === 403 ? `${e.message}. Gerekliyse sistem yöneticinize başvurun.`.replace('..', '.') : e.message),
+const hataEkran = (e, tekrar) => e.ad === 'hazir_degil' ? durum(simge('saat', 'buyuk'), h('h3', {}, 'Görevler henüz hazır değil'), h('p', {}, 'Bu bölümün sunucu kurulumu tamamlanmadı. Görevleriniz duruyor; kurulum bitince burada görünecek. Sürerse sistem yöneticinize haber verin.'),
+  h('div', { class: 'dugmeler orta' }, dsDugme('ana', 'Tekrar dene', 'yenile', tekrar), h('a', { class: 'ui-btn btn-secondary dg', href: '/benim-sayfam' }, 'Benim Sayfam'))) : durum(simge(e.kod === 403 ? 'kilit' : 'uyari', 'buyuk'), h('h3', {}, e.kod === 403 ? 'Görevler açılamadı' : 'Görevler yüklenemedi'), h('p', {}, e.kod === 403 ? `${e.message}. Gerekliyse sistem yöneticinize başvurun.`.replace('..', '.') : e.message),
   e.kod === 401 ? h('a', { class: 'ui-btn btn-primary dg', href: '/giris' }, 'Giriş yap') : e.kod === 403 ? h('a', { class: 'ui-btn btn-secondary dg', href: '/benim-sayfam' }, 'Benim Sayfam') : dsDugme('ana', 'Tekrar dene', 'yenile', tekrar));
 
 async function git(hedef) {

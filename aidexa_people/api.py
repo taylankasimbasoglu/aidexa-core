@@ -175,7 +175,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             except Conflict as e: return jsonify(error=str(e)),409
             except Missing as e: return jsonify(error=str(e)),404
             except Forbidden as e: return jsonify(error=str(e)),403
-            except Kapali as e: return jsonify(error=str(e)),503
+            except Kapali as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),503
             except psycopg.errors.UniqueViolation: return jsonify(error='Bu kayıt zaten mevcut'),409
             except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
             except ThemeRulesUnavailable: return jsonify(error='Tema kuralları yüklenemedi'),503

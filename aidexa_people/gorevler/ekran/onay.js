@@ -41,6 +41,7 @@ export function onayCiz(kok) {
 }
 
 /* Bildirimler */
+const OLAY_TUR = { tekrar_acilamadi: ['Yinelenen görev', 'yenile'] }; // türünden ayrı ad ve simgeyle görünen bildirim
 export const TUR = { atama: ['Görev atandı', 'kisi'], onay: ['Kabul ve onay', 'tik'], yaklasan: ['Son tarihe 1 gün kaldı', 'takvim'], gecikme: ['Süresi geçti', 'saat'], takili: ['Takılı', 'uyari'], asama: ['Aşama sırası', 'katman'], hatirlatici: ['Hatırlatıcı', 'saat'] };
 function metin(b) {
   const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”` : 'Görme yetkiniz olmayan bir görev', k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
@@ -48,6 +49,7 @@ function metin(b) {
     kabul_bekliyor: `${k} size ${x} görevini verdi · kabulünüz bekleniyor`, atandi: `${k} size ${x} görevini verdi`, amir_onayi_bekliyor: `${x} Kritik görevi ${g ? V.ad(g.sorumlu) + ' kişisine' : 'ekibinize'} geldi · amir onayınız bekleniyor`,
     tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,
     kabul_edildi: `${k} ${x} görevini kabul etti`, amir_onayladi: `${x} için amir onayı verildi`, geri_cevrildi: `${x} geri çevrildi (${k})${neden}`, amir_onaylamadi: `${x} için amir onayı verilmedi (${k})${neden}`,
+    tekrar_acilamadi: `${x} yinelenen görevinin sıradaki kopyası açılamadı: sorumlusu artık çalışmıyor. Sürmesi gerekiyorsa başka birine yeni görev verin`,
     sira_sizde: `${x} görevinde aşama sırası sizde`, asamalar_bitti: `${x} görevinin tüm aşamaları tamamlandı`, izleyen_eklendi: `${k} sizi ${x} görevine izleyen olarak ekledi`,
     yaklasan: `${x} görevinin son tarihi yarın (${V.tr(b.gun)})`, gecikme: `${x} görevinin süresi doldu (${b.gun ? V.gunOnce(b.gun) : ''})${sorumlu}`, takildi: `${x} Takılı durumda${sorumlu}`, hatirlatici: `Hatırlatıcı: ${b.gorev ? b.baslik : x}`,
   })[b.olay] || `${x} görevinde değişiklik var`;
@@ -58,7 +60,7 @@ export async function okundu(idler, evet = true) {
 }
 async function bildirimAc(b) { kutuKapat(); if (!b.okundu) await okundu([b.id]); if (b.gorev) ekran.detayAc(b.gorev); }
 export function bildirimSatir(b, kisa = false) {
-  const [ad, ico] = TUR[b.tur], govde = [h('span', { class: 'b-ik t-' + b.tur }, simge(ico)), h('span', { class: 'esne' }, h('span', { class: 'b-metin' }, !b.okundu && h('i', { class: 'yeni-nokta', role: 'img', 'aria-label': 'Okunmadı' }), metin(b)), h('small', { class: 'soluk' }, `${ad} · ${V.zaman(b.at)}`))];
+  const [ad, ico] = OLAY_TUR[b.olay] || TUR[b.tur], govde = [h('span', { class: 'b-ik t-' + b.tur }, simge(ico)), h('span', { class: 'esne' }, h('span', { class: 'b-metin' }, !b.okundu && h('i', { class: 'yeni-nokta', role: 'img', 'aria-label': 'Okunmadı' }), metin(b)), h('small', { class: 'soluk' }, `${ad} · ${V.zaman(b.at)}`))];
   if (kisa) return h('button', { type: 'button', class: 'b-satir' + (b.okundu ? '' : ' okunmadi'), onclick: () => bildirimAc(b) }, govde);
   return h('div', { class: 'b-satir' + (b.okundu ? '' : ' okunmadi') }, govde, h('span', { class: 'dugmeler' }, b.gorev && dsDugme('ikinci', 'Göreve git', 'sag', () => bildirimAc(b), { class: 'kucuk', 'data-odak': 'bg-' + b.id }),
     simgeDugme(b.okundu ? 'Okunmadı yap' : 'Okundu say', b.okundu ? 'yenile' : 'tik', () => okundu([b.id], !b.okundu), 'cerceve', { 'data-odak': 'bo-' + b.id })));

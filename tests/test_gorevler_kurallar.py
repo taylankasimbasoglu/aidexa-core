@@ -81,6 +81,9 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(K.alanlar({'renk': '#bae6fd'}, {}), {'renk': '#bae6fd'})
         for v in ('red', '#000000', None):
             with self.subTest(v), self.assertRaises(Invalid): K.alanlar({'renk': v}, {})
+        d = {'gorunum': 'cizelge', 'panelKart': ['stat', 'trend'], 'panelSira': list(K.PANEL), 'panelSekme': 'a/b', 'panelKapali': ['x']}; self.assertEqual(K.tercih(d), d)
+        for d in ({'panelKart': ['baska']}, {'panelSira': 'stat'}, {'panelKart': ['stat'] * 14}, {'gorunum': 'gantt'}):
+            with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
         d = {'takvim': 'cokhafta', 'takvimRenk': 'durum', 'altKapali': True, 'matSekme': 'a/b', 'matSira': {'0': 'azalan'}}; self.assertEqual(K.tercih(d), d)
         for d in ({'takvim': 'x'}, {'takvimRenk': 'x'}, {'altKapali': 1}, {'matSira': {'0': 'x'}}):
             with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)

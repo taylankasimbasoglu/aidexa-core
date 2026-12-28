@@ -8,7 +8,7 @@ import psycopg
 import hassas_ornek as O
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
-from aidexa_people.gorevler.aidexa import hizmet
+from aidexa_people.gorevler.aidexa import HazirDegil, hizmet
 from aidexa_people.gorevler.veri import anahtar
 from aidexa_people.hassas import Hassas, Kapali, Kasa
 from aidexa_people.tasks import Tasks
@@ -212,6 +212,42 @@ class GorevlerPostgres(unittest.TestCase):
         with self.assertRaises(psycopg.Error), psycopg.connect(DSN) as c: c.execute('DELETE FROM aidexa_people.gorev_dosya')
         k = hizmet(self.s, hassas=Hassas(self.s, Kasa(''))); self.assertIn('kapalı', k.dosyalar(a, i)['kapali']); k.dosya_ekle(a, i, str(uuid4()), {'baglanti': 'mailto:aoi@ornek.test'})
         with self.assertRaises(Kapali): k.dosya_ekle(a, i, str(uuid4()), pdf)
+
+    def test_ayrilan_sorumlunun_yinelenen_gorevi(self):
+        ayril = lambda k: self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (k,)); kopya = lambda i: self.sql('SELECT count(*) FROM aidexa_people.staff_task WHERE tekrar_kaynagi=%s', (i,))[0][0]
+        a, b, m = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Yui'); self.ekip({m: 'sahip', b: 'icerik'}); i, j = self.ver(a, b, yineleme='hafta'), self.ver(a, b, yineleme='gun'); ayril(b)
+        self.assertNotIn('tekrar', self.yap(a, i, 'durum', durum='done')); self.assertEqual((kopya(i), self.olaylar(a)), (0, ['tekrar_acilamadi']))  # veren kendisi tamamlasa da haberi alır
+        g = self.h.gecmis(a, i)['items'][0]; self.assertEqual((g['olay'], g['kim']), ('tekrar_acilamadi', 'AIDEXA')); b1 = self.h.bildirimler(a)['items'][0]; self.assertEqual((str(b1['gorev']), b1['tur'], b1['okundu']), (i, 'onay', False))
+        self.yap(a, i, 'durum', durum='doing'); self.yap(a, i, 'durum', durum='done'); self.assertEqual(self.olaylar(a), ['tekrar_acilamadi'])  # yeniden açıp kapatınca ikinci kez bildirilmez
+        ayril(a); self.assertEqual(self.olaylar(m), []); self.yap(m, j, 'durum', durum='done'); self.assertEqual((kopya(j), self.olaylar(m)), (0, ['tekrar_acilamadi']))  # veren de ayrıldıysa ekip amirine
+
+    def test_panel_sayilari_yalniz_gorunen_gorevlerden(self):
+        a, b, m, dis = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'), self.kisi(self.b2, 'Haruto'); A = 'arsiv-yonetimi'
+        self.ver(a, birim=self.b1, modul=A, oncelik='urgent'); i = self.ver(a, birim=self.b1, modul=A); self.sql('UPDATE aidexa_people.staff_task SET due=%s WHERE id=%s', ((today() - timedelta(days=2)).isoformat(), i)); self.yap(b, self.ver(b, birim=self.b1), 'durum', durum='done')
+        self.ver(a, birim=self.b1, gorunurluk='ozel', acil=True)  # yalnız a görür
+        for _ in range(3): self.ver(m, birim=self.b2, modul=A, oncelik='critical')  # başka birimin görevleri
+        self.yap(m, self.ver(m, birim=self.b2, modul=A), 'durum', durum='done'); x = self.ver(m, birim=self.b2, modul=A, izleyenler=[anahtar(a)]); self.yap(a, self.ver(a, birim=self.b1), 'cop'); self.yap(b, self.ver(b, birim=self.b1), 'arsiv')
+        ozet = lambda k: {(str(r['birim']), r['modul']): (r['acik'], r['acil'], r['gecikmis'], r['tamam']) for r in self.h.ozet(k)['items']}
+        self.assertEqual(ozet(a), {(self.b1, A): (2, 1, 1, 0), (self.b1, ''): (1, 1, 0, 1), (self.b2, A): (1, 0, 0, 0)}); self.assertEqual(ozet(b), {(self.b1, A): (2, 1, 1, 0), (self.b1, ''): (0, 0, 0, 1)})
+        self.assertEqual(ozet(dis), {(self.b2, A): (4, 3, 0, 1)}); self.assertEqual(ozet(self.kisi(self.birim('Boş Birim'))), {})
+        for k in (a, b, m, dis):  # sayılar, aynı kişinin listelerinde gördüğü kayıtlarla birebir aynıdır
+            say = {}
+            for t in self.h.liste(k)['items'] + self.h.liste(k, 'biten')['items']:
+                s = say.setdefault((str(t['birim']), t['modul']), [0, 0, 0, 0]); acik = t['durum'] != 'done'; s[0] += acik; s[1] += acik and (t['acil'] or t['oncelik'] in ('high', 'urgent', 'critical')); s[2] += acik and bool(t['son']) and t['son'] < today(); s[3] += not acik
+            self.assertEqual({n: tuple(v) for n, v in say.items()}, ozet(k))
+        self.assertTrue(self.gorur(a, x)); self.assertFalse(self.gorur(b, x))
+        with self.assertRaises(Forbidden): self.h.ozet('yok-' + uuid4().hex)
+
+    def test_veritabani_hazir_degil(self):
+        """Ayar açık, 083 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
+        a = self.kisi(); ad = 'takvim_rengi'; self.sql(f'ALTER TABLE aidexa_people.staff_task RENAME COLUMN {ad} TO {ad}_yok'); h = hizmet(self.s)
+        try:
+            for f in (lambda: h.secenekler(a), lambda: h.liste(a), lambda: h.ozet(a), lambda: h.bildirimler(a)):
+                with self.assertRaises(HazirDegil) as e: f()
+                self.assertEqual(e.exception.code, 'hazir_degil')
+            self.assertTrue(Tasks(self.s).listing(a)); self.assertEqual(self.s.snapshot(a)['status'], 'linked')
+        finally: self.sql(f'ALTER TABLE aidexa_people.staff_task RENAME COLUMN {ad}_yok TO {ad}')
+        self.assertEqual(h.liste(a)['items'], [])  # değişiklik uygulanınca yeniden başlatma gerekmez
 
     def test_yineleme(self):
         """Tamamlanınca sıradaki kopya bir kez açılır; onay gerekiyorsa onaydan sonra. Kopyada aşamalar işaretsizdir, hatırlatıcı ve tamamlama notu yoktur."""

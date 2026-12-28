@@ -1,7 +1,7 @@
 // Görevler ekranının verisi: sunucu bağlantısı, sabitler, süzme, sıralama ve gruplama. Kuralların kendisi sunucudadır.
 export const P = '/panel/people-v1';
 
-export class Hata extends Error { constructor(kod, ileti) { super(ileti); this.kod = kod; } }
+export class Hata extends Error { constructor(kod, ileti, ad = '') { super(ileti); this.kod = kod; this.ad = ad; } }
 let csrf = '';
 export async function api(yontem, yol, govde, kapanis = false) {
   let r;
@@ -9,6 +9,7 @@ export async function api(yontem, yol, govde, kapanis = false) {
   catch { throw new Hata(0, 'Bağlantı kurulamadı. İnternetinizi denetleyip tekrar deneyin.'); }
   const d = await r.json().catch(() => null);
   if (r.ok && d) return d;
+  if (d?.code === 'hazir_degil') throw new Hata(r.status, d.error, d.code);
   throw new Hata(r.status, r.status === 401 ? 'Oturumunuz kapandı. Yeniden giriş yapın.' : (r.status < 500 && d && (d.error || d.message)) || 'İşlem tamamlanamadı. Biraz sonra tekrar deneyin.');
 }
 
@@ -33,7 +34,7 @@ export const SUZGEC = [['atama', 'Atama', 'kisi'], ['oncelik', 'Öncelik', 'uyar
 // KAR-044 modül renkleri; listede olmayan modül sıradaki rengi alır.
 const RENK = { 'insan-kaynaklari': '#1d4ed8', 'egitim-ve-kurumsal-yetkinlik-gelistirme': '#be185d', 'isg-yonetimi': '#15803d', 'sosyal-yardim-hizmetleri': '#c2410c', 'giyim-yardimi-ve-magaza-operasyonlari': '#6d28d9', 'mali-isler-bagis-ve-finansal-kontrol': '#0e7490', 'belge-kocan-yonetimi': '#a16207', 'arsiv-yonetimi': '#92400e', 'idari-isler-ve-kurumsal-varlik-yonetimi': '#b91c1c', 'kurumsal-uyum-kalite-ve-denetim': '#475569', 'afet-acil-durum-ve-saglik-operasyonlari': '#4d7c0f' };
 
-const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {}, takvim: 'ay', takvimRenk: 'gorev', altKapali: false, matSekme: '', matSira: {} };
+const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {}, takvim: 'ay', takvimRenk: 'gorev', altKapali: false, matSekme: '', matSira: {}, panelKart: ['stat', 'yuzde', 'birim', 'yak', 'trend', 'bolum', 'disgelen'], panelSira: ['stat', 'yuzde', 'birim', 'yak', 'gec', 'bana', 'buhafta', 'takili', 'durum', 'oncelik', 'trend', 'bolum', 'disgelen'], panelSekme: '', panelKapali: [] };
 // Görünüm seçimleri, son kullanılanlar ve sabitlenen listeler kişinin hesabında saklanır (yalnız kendisi görür); tarayıcıya yazılmaz.
 export const T = { ...VARSAYILAN }, SABIT_LISTE_SINIR = 30;
 let bekleyen = {}, zamanlayici, yaziliyor = false;
@@ -50,11 +51,13 @@ async function tercihYaz(kapanis = false) {
 addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
-export const S = { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, toplu: new Set() };
+// Ekran prototipteki gibi Panel ile açılır.
+export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
 export const bugun = () => gunYaz.format(new Date());
+export const gunu = t => gunYaz.format(new Date(t)); // zaman damgasının İstanbul günü
 export const gunEkle = (t, n) => new Date(Date.parse(t) + n * 864e5).toISOString().slice(0, 10);
 export const aySonu = (t = bugun()) => { const [y, m] = t.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
 export const tr = t => (t ? t.slice(0, 10).split('-').reverse().join('.') : 'Tarih yok');
@@ -100,7 +103,15 @@ export async function yukle(...gorunum) {
   const ait = { acik: g => acikMi(g) && !g.arsivde, biten: g => bitti(g) && !g.arsivde, arsiv: g => g.arsivde && !cop(g), cop };
   gorunum.forEach((x, i) => { for (const g of hepsi()) if (ait[x](g)) S.gorevler.delete(g.id); S.yuklu[x] = d[i].devami ? 'devami' : 'tam'; });
   d.forEach(x => { x.items.forEach(ayarla); S.okunmamis = x.okunmamis; });
+  S.ozet = ['acik', 'biten'].some(x => S.yuklu[x] === 'devami') ? (await api('GET', '/gorevler/ozet')).items : null;
 }
+/** Birim ve modüle göre sayılar: {kutu, birim, modul, kisa, ad, c, acik, acil, gecikmis, tamam}. Liste 1000 kayıtla kesildiyse tam sayılar sunucudan gelir; süzgeç varken eldeki liste sayılır. */
+export function sayim(l) {
+  const n = (gs, f) => gs.filter(f).length;
+  return S.ozet && !S.ara.trim() && !suzgecSayi() ? modulGrup(S.ozet).map(({ gs: [o], ...x }) => ({ ...x, ...o })) : modulGrup(l).map(({ gs, ...x }) => ({ ...x, acik: n(gs, acikMi), acil: n(gs, acilMi), gecikmis: n(gs, gec), tamam: n(gs, bitti) }));
+}
+/** Sayımların toplamı ve tamamlanma yüzdesi (p). */
+export function topla(l) { const t = { acik: 0, acil: 0, gecikmis: 0, tamam: 0 }; for (const x of l) for (const k in t) t[k] += x[k]; const hepsi_ = t.acik + t.tamam; return { ...t, n: hepsi_, p: hepsi_ ? Math.round(t.tamam / hepsi_ * 100) : 0 }; }
 export async function baslat() { csrf = (await api('GET', '/context')).csrf; S.sec = await api('GET', '/gorevler/secenekler'); Object.assign(T, S.sec.tercih); await yukle('acik', 'biten'); }
 export async function bildirimYukle() { const d = await api('GET', '/gorevler/bildirimler'); S.bildirimler = d.items; S.okunmamis = d.okunmamis; }
 

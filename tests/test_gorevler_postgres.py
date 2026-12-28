@@ -77,6 +77,23 @@ class GorevlerPostgres(unittest.TestCase):
         # Amir ayrılırsa görev kilitli kalmaz.
         self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (m,)); self.assertEqual(self.yap(b, i, 'durum', durum='doing')['durum'], 'doing')
 
+    def test_tarihe_bagli_bildirimler(self):
+        """1 gün kaldı sorumluya, süresi geçti ve Takılı sorumluya ve verene gider; geçerliliği bitince listeden düşer, okundu bilgisi kalır."""
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b, son=(today() + timedelta(days=1)).isoformat()); tur = lambda k: sorted(x['tur'] for x in self.h.bildirimler(k)['items'])
+        self.assertEqual((tur(b), tur(a)), (['atama', 'yaklasan'], [])); self.assertEqual(self.h.liste(b)['okunmamis'], 2); self.assertEqual(tur(b), ['atama', 'yaklasan'])  # ikinci okumada yinelenmez
+        self.sql('UPDATE aidexa_people.staff_task SET due=%s WHERE id=%s', (today() - timedelta(days=2), i)); self.assertEqual((tur(b), tur(a)), (['atama', 'gecikme'], ['gecikme']))
+        x = self.h.bildirimler(a)['items'][0]; self.assertEqual(self.h.okundu(a, {'idler': [str(x['id'])]})['okunmamis'], 0); self.assertTrue(self.h.bildirimler(a)['items'][0]['okundu'])
+        self.assertEqual(self.h.okundu(a, {'idler': [str(x['id'])], 'okundu': False})['okunmamis'], 1); self.h.okundu(b, {'idler': [str(x['id'])]}); self.assertEqual(self.h.bildirimler(a)['okunmamis'], 1)
+        with self.assertRaises(Invalid): self.h.okundu(a, {'idler': None, 'okundu': False})
+        self.yap(b, i, 'durum', durum='blocked'); self.assertEqual((tur(a), tur(b)), (['gecikme', 'takili'], ['atama', 'gecikme'])); self.ayar(kapali_bildirim=['gecikme']); self.assertEqual(tur(a), ['takili']); self.ayar()
+        self.yap(a, i, 'durum', durum='done'); self.assertEqual((tur(a), 'gecikme' in tur(b)), ([], False))
+
+    def test_panoda_ve_donus_kapatma(self):
+        a, b, c = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.b1, 'Mei'); i = self.ver(a, b, birim=self.b1, panoda=True); self.yap(b, i, 'kabul_ret', gerekce='Yetişmez')
+        with self.assertRaises(Forbidden): self.yap(c, i, 'donus_kapat')
+        g = self.yap(a, i, 'donus_kapat'); self.assertEqual((g['donus'], g['panoda']), (None, True)); self.assertNotIn('donus_kapat', g['yapabilir']); self.assertIn('kabul_ret', [x['olay'] for x in self.h.gecmis(a, i)['items']])
+        self.assertFalse(self.yap(a, i, 'duzenle', alanlar={'panoda': False})['panoda']); self.assertIn('tur', self.h.secenekler(a)['birimler'][0])
+
     def test_yeniden_atama(self):
         a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); i = self.ver(a, b); self.yap(b, i, 'ata', kime=anahtar(d)); self.assertEqual(self.durum(i), ('new', d, 'bekliyor', '', b, ''))
         self.yap(d, i, 'kabul_ret', gerekce='Uygun değil'); self.assertEqual(self.durum(i)[1], b)

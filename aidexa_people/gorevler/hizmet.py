@@ -15,7 +15,7 @@ BEKLIYOR = 'Kabul ve onay bitmeden görev başlatılamaz ve tamamlanamaz.'
 RENK = re.compile(r'#[0-9a-f]{6}')
 # işlem: zorunlu ek alanlar
 ISLEM = {'durum': ('durum',), 'duzenle': ('alanlar',), 'ata': ('kime',), 'kabul': (), 'kabul_ret': ('gerekce',), 'amir_onay': (), 'amir_ret': ('gerekce',), 'onayla': (), 'geri_gonder': ('gerekce',),
-         'cop': (), 'geri_al': (), 'arsiv': (), 'arsivden': (), 'acil': ('acil',), 'asamalar': ('asamalar',), 'asama': ('asama', 'bitti'), 'izleyenler': ('izleyenler',)}
+         'cop': (), 'geri_al': (), 'arsiv': (), 'arsivden': (), 'acil': ('acil',), 'asamalar': ('asamalar',), 'asama': ('asama', 'bitti'), 'izleyenler': ('izleyenler',), 'donus_kapat': ()}
 
 
 class Gorevler:
@@ -30,7 +30,8 @@ class Gorevler:
         if gorunum not in ('acik', 'biten', 'arsiv', 'cop'): raise Invalid('Geçersiz görünüm')
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); r = v.gorevler(ben, p['unit_id'], ayar, gorunum, LISTE_SINIR + 1)
-            return {'items': self._disa(v, ben, p, ayar, r[:LISTE_SINIR]), 'devami': len(r) > LISTE_SINIR, 'okunmamis': v.okunmamis(ben)}
+            return {'items': self._disa(v, ben, p, ayar, r[:LISTE_SINIR]), 'devami': len(r) > LISTE_SINIR, 'okunmamis': self._okunmamis(v, ben, ayar)}
+    def _okunmamis(self, v, ben, ayar): v.bildirim_turet(ben, today()); return v.okunmamis(ben, today(), ayar['kapali_bildirim'])
     def tek(self, ben, ident):
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); return self._disa(v, ben, p, ayar, [self._bul(v, ben, p, ayar, uuid(ident))])[0]
@@ -40,7 +41,7 @@ class Gorevler:
             return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or ''} for r in v.personel()],
                     'birimler': v.birimler(), 'moduller': [{'id': k, 'ad': a} for k, a in self.moduller.items()],
                     'ekipler': [{'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'uyeler': [{'key': anahtar(u['kisi']), 'rol': u['rol']} for u in uyeler if u['ekip'] == e['id'] and e['id'] in benim]} for e in ekipler],
-                    'gruplar': v.gruplar(ben), 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto')}}
+                    'gruplar': v.gruplar(ben), 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}
     def gecmis(self, ben, ident):
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); satir = v.gecmis(g['id'])
@@ -71,7 +72,7 @@ class Gorevler:
             if 'yapabilir' not in g: self._yetki(v, ben, ayar, g)
             a = asama.get(g['id'], []); sira = next((x for x in a if not x['bitti_at']), None); o = once.get(g['once_bitmeli'])
             out.append({'id': g['id'], 'version': g['version'], **{k: g[s] for k, s in SUTUN.items() if k not in ('once', 'saat', 'bitis')}, 'saat': g['saat'] and g['saat'].strftime('%H:%M'), 'bitis': g['bitis_saati'] and g['bitis_saati'].strftime('%H:%M'),
-                        'durum': g['status'], 'acil': g['acil_is'], 'arsivde': g['arsiv'], 'not': g['note'], 'kalan': (g['due'] - now).days if g['due'] else None, 'sorumlu': kisi(g['assignee']), 'veren': kisi(g['atayan']), 'benim': g['assignee'] == ben,
+                        'durum': g['status'], 'acil': g['acil_is'], 'arsivde': g['arsiv'], 'not': g['note'], 'kalan': (g['due'] - now).days if g['due'] else None, 'sorumlu': kisi(g['assignee']), 'veren': kisi(g['atayan']), 'benim': g['assignee'] == ben, 'amirim': bool(g['amirim']),
                         'kabul': g['kabul'], 'amir_onay': g['amir_onay'], 'disaridan': g['disaridan'], 'donus': {'tur': g['donus'], 'kim': kisi(g['donus_kim']), 'gerekce': g['donus_gerekce']} if g['donus'] else None,
                         'once': {'id': o['id'], 'baslik': o['title'], 'bitti': o['status'] == 'done'} if o else {'id': None, 'baslik': 'Görme yetkiniz olmayan bir görev', 'bitti': None} if g['once_bitmeli'] else None,
                         'asamalar': [{'id': x['id'], 'ad': x['ad'], 'sorumlu': kisi(x['sorumlu']), 'bitti': bool(x['bitti_at']), 'bitti_at': x['bitti_at'], 'bitiren': kisi(x['bitiren'])} for x in a],
@@ -146,6 +147,7 @@ class Gorevler:
         if notu is not None and yeni != 'done': raise Invalid('Not yalnız görevi tamamlarken yazılır')
         if yeni == s or (yeni == 'done' and s == 'review'): raise Conflict('Görev zaten bu durumda')
         if g['bagli'] and (yeni == 'blocked' or (yeni == 'new') or (s == 'done' and yeni != 'doing')): raise Invalid('İşe Başlatma görevi yalnız başlatılır, tamamlanır ya da yeniden açılır')
+        if yeni == 'blocked': self._bildir(v, ayar, [g['assignee'], g['atayan']], g['id'], 'takili', 'takildi', ben)
         if yeni != 'done': return {'status': yeni}
         alan = {'status': 'done', **({'note': notu} if notu else {})}; onay = self._onaylayanlar(v, g)
         if not g['bagli'] and K.onay_gerekir(ayar, ben, g['atayan'], g['assignee'], onay):
@@ -190,6 +192,7 @@ class Gorevler:
         if x.get('oncelik') == 'critical' != g['priority'] and g['disaridan'] and g['amir_onay'] == '' and ayar['kritik_onay'] and g['status'] not in ('done', 'review') and not g['amirim'] and (a := v.amirleri(g['assignee'])):
             alan['amir_onay'] = 'bekliyor'; self._bildir(v, ayar, a, g['id'], 'onay', 'amir_onayi_bekliyor', ben)
         return alan
+    def _donus_kapat(self, c, v, ben, p, ayar, g, d): return {'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
     def _acil(self, c, v, ben, p, ayar, g, d): return {'acil_is': boolean(d['acil'])}
     def _cop(self, c, v, ben, p, ayar, g, d): return {'status': 'cancelled'}
     def _geri_al(self, c, v, ben, p, ayar, g, d): return {'status': g['onceki_durum'] or 'new'}
@@ -247,12 +250,13 @@ class Gorevler:
             return {'id': ident, 'deleted': True}
     def bildirimler(self, ben):
         with self.kapi.islem() as c:
-            v = Veri(c); p = self._ben(v, ben); r = v.bildirimler(ben, 100); baslik = v.gorunen_basliklar(ben, p['unit_id'], v.ayar(), {x['gorev'] for x in r}); adlar = v.adlar({x['kim'] for x in r if x['kim']})
+            v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); n = self._okunmamis(v, ben, ayar); r = v.bildirimler(ben, today(), ayar['kapali_bildirim'], 100); baslik = v.gorunen_basliklar(ben, p['unit_id'], ayar, {x['gorev'] for x in r}); adlar = v.adlar({x['kim'] for x in r if x['kim']})
             # Görme yetkisi kalmayan görevin başlığı bildirimde de görünmez.
-            return {'okunmamis': v.okunmamis(ben), 'items': [{'id': x['id'], 'tur': x['tur'], 'olay': x['olay'], 'kim': adlar.get(x['kim'], ''), 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else '', 'at': x['created_at'], 'okundu': bool(x['okundu_at'])} for x in r]}
+            return {'okunmamis': n, 'items': [{'id': x['id'], 'gun': x['gun'], 'tur': x['tur'], 'olay': x['olay'], 'kim': adlar.get(x['kim'], ''), 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else '', 'at': x['created_at'], 'okundu': bool(x['okundu_at'])} for x in r]}
     def okundu(self, ben, d):
-        shape(d, ('idler',)); idler = None if d['idler'] is None else [uuid(x) for x in K.liste(d['idler'], 100, 'Geçersiz liste')]
-        with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); v.okundu(ben, idler); return {'okunmamis': v.okunmamis(ben)}
+        shape(d, ('idler',), ('okundu',)); okundu = boolean(d.get('okundu', True)); idler = None if d['idler'] is None else [uuid(x) for x in K.liste(d['idler'], 100, 'Geçersiz liste')]
+        if idler is None and not okundu: raise Invalid('Okunmadı yapılacak bildirimi seçin')
+        with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); v.okundu(ben, idler, okundu); return {'okunmamis': self._okunmamis(v, ben, v.ayar())}
 
     # Kurum ayarları ve ekipler: çağıran yetkiyi (Tanımlar ve ayarlar) denetlemiş olmalıdır
     def tanimlar(self):

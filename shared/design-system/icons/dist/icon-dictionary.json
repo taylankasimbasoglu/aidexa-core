@@ -1,9 +1,9 @@
 {
- "version": "ds04-4d046339a0b1",
+ "version": "ds04-68ffac60fac1",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 53,
+  "ui": 58,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -40,6 +40,14 @@
    "symbol": "aidx-ui-bell",
    "source": "shared/design-system/icons/src/ui/bell.svg",
    "sha256": "18181ca581da254a03032194431fbf59578ef3a6b1576f311ae18805a2e65027"
+  },
+  {
+   "id": "ui/board",
+   "set": "ui",
+   "key": "board",
+   "symbol": "aidx-ui-board",
+   "source": "shared/design-system/icons/src/ui/board.svg",
+   "sha256": "784af3bb70f89ba3748dbe9d3fec397dbf1d2d6d8a535c61a7ffee408c9924be"
   },
   {
    "id": "ui/book",
@@ -178,6 +186,14 @@
    "sha256": "2fc99bf4e1a1704df868a974cf2024a21eb389d99ec95a82124638d956c2593d"
   },
   {
+   "id": "ui/grip",
+   "set": "ui",
+   "key": "grip",
+   "symbol": "aidx-ui-grip",
+   "source": "shared/design-system/icons/src/ui/grip.svg",
+   "sha256": "3681bdd5a5835f2f69dfaf3c8181138140c974bc79055238ce29ea17fb82ace0"
+  },
+  {
    "id": "ui/heart",
    "set": "ui",
    "key": "heart",
@@ -216,6 +232,14 @@
    "symbol": "aidx-ui-id",
    "source": "shared/design-system/icons/src/ui/id.svg",
    "sha256": "b1f220c54bc7ef19697ca73a3171de6db0d91f52d225a7db73577daccf4053a1"
+  },
+  {
+   "id": "ui/inbox",
+   "set": "ui",
+   "key": "inbox",
+   "symbol": "aidx-ui-inbox",
+   "source": "shared/design-system/icons/src/ui/inbox.svg",
+   "sha256": "1336495eff69f6068c3ced71464a5542039f1b7584e3ab12b6c3b804d73acb60"
   },
   {
    "id": "ui/layers",
@@ -288,6 +312,14 @@
    "symbol": "aidx-ui-pig",
    "source": "shared/design-system/icons/src/ui/pig.svg",
    "sha256": "5d04a10659f8db91d8ebcfde2e075636e2744c10285089f2d345d953d2b9f4ed"
+  },
+  {
+   "id": "ui/pin",
+   "set": "ui",
+   "key": "pin",
+   "symbol": "aidx-ui-pin",
+   "source": "shared/design-system/icons/src/ui/pin.svg",
+   "sha256": "9c8e06a1dd00aecde33e630a310b2379abf812e6b63f2d0f0bd4786e053cfb43"
   },
   {
    "id": "ui/plus",
@@ -384,6 +416,14 @@
    "symbol": "aidx-ui-table",
    "source": "shared/design-system/icons/src/ui/table.svg",
    "sha256": "6b96cfc749eef21c078bf8e24eb38f7dc1457b2d195eb42a233488198fb63507"
+  },
+  {
+   "id": "ui/task-add",
+   "set": "ui",
+   "key": "task-add",
+   "symbol": "aidx-ui-task-add",
+   "source": "shared/design-system/icons/src/ui/task-add.svg",
+   "sha256": "6065bccafa0b297c5c031faed6a03d6409218e4e8c11f9f56f4a23e1107bd00f"
   },
   {
    "id": "ui/tasks",

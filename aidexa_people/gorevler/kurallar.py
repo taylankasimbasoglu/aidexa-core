@@ -10,11 +10,11 @@ YENI_ONCELIK = ('critical', 'urgent', 'normal', 'low')
 GORUNURLUK = ('calisma', 'ozel')
 SON_TARIH = ('hepsi', 'baskasi', 'istege')
 ROL = {'sahip': 'Sahip', 'icerik': 'İçerik düzenleyici', 'salt': 'Salt okunur', 'ozel': 'Özel izinler'}
-BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası'}
+BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası', 'yaklasan': 'Son tarihe 1 gün kaldı', 'gecikme': 'Süresi geçti', 'takili': 'Takılı'}
 PLAN = ('', 'bugun', 'hafta', 'sonra')
 ASAMA_SINIR, IZLEYEN_SINIR, ETIKET_SINIR = 30, 50, 20
 SON_TARIH_BUGUN = 'Son tarih zorunlu olduğu için bugün olarak verildi'
-ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk')
+ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda')
 SAAT = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
 ANAHTAR = re.compile(r'[0-9a-f]{64}')
 
@@ -63,7 +63,7 @@ def alanlar(d, moduller):
     cevir = {'baslik': lambda v: text(v, 160), 'aciklama': satirlar, 'birim': bos(uuid), 'ekip': bos(uuid), 'kaynak': bos(uuid), 'once': bos(uuid),
              'modul': lambda v: secim(v, {'', *moduller}, 'Modülü listeden seçin'), 'oncelik': lambda v: secim(v, YENI_ONCELIK, 'Önceliği seçin'),
              'baslangic': bos(day), 'son': bos(day), 'saat': saat, 'bitis': saat, 'etiketler': etiketler, 'kayit': lambda v: text(v, 60, False),
-             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin')}
+             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin'), 'panoda': boolean}
     return {k: cevir[k](d[k]) for k in ALANLAR if k in d}
 
 
@@ -130,6 +130,7 @@ def yapabilir(ben, g, ayar):
         if sorumlu: s |= {'durum', 'arsiv'}
         if g['creator'] == ben and g['status'] in ('new', 'doing'): s.add('cop')
         return s
+    if sorumlu and g.get('donus'): s.add('donus_kapat')
     if duzenler: s |= {'duzenle', 'ata', 'acil', 'asamalar', 'izleyenler', 'arsiv'}
     if yonetir and not salt or (sorumlu and veren): s.add('cop')
     if (sorumlu or duzenler) and not bekliyor(g): s |= {'durum', 'asama'}
@@ -139,7 +140,7 @@ def yapabilir(ben, g, ayar):
 def yeni(d, moduller, now, ayar):
     shape(d, ('baslik', 'kime'), (*ALANLAR, 'acil', 'izleyenler', 'asamalar', 'hizli'))
     v = {'aciklama': '', 'birim': None, 'modul': '', 'ekip': None, 'oncelik': 'normal', 'baslangic': None, 'son': None, 'saat': None, 'bitis': None,
-         'etiketler': [], 'kaynak': None, 'kayit': '', 'once': None, 'gorunurluk': 'calisma', **alanlar(d, moduller)}
+         'etiketler': [], 'kaynak': None, 'kayit': '', 'once': None, 'gorunurluk': 'calisma', 'panoda': False, **alanlar(d, moduller)}
     kime = None if d['kime'] is None else kisi_anahtari(d['kime'], 'Görevin verileceği kişiyi seçin'); notu = ''
     if v['son'] is None and son_tarih_zorunlu(ayar, kime is None):
         if not boolean(d.get('hizli', False)): raise Invalid('Son tarihi seçin')

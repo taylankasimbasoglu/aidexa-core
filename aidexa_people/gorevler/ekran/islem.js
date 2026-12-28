@@ -1,0 +1,101 @@
+// Görev işlemleri. Her işlem sunucuya gider; ekran yalnız sunucunun döndürdüğü hâli gösterir.
+import * as V from './veri.js';
+import { bildir, h, menuAc } from './dom.js';
+import { efekt } from './efekt.js';
+import { ekran } from './kopru.js';
+
+const kuyruk = new Map();
+/** Aynı görevin işlemleri sırayla gider; sürüm numarası her zaman son yanıttan alınır. */
+const sirala = (id, is) => { const p = (kuyruk.get(id) || Promise.resolve()).then(is, is); kuyruk.set(id, p.catch(() => {})); return p; };
+
+export async function hataGoster(e) {
+  bildir(e instanceof V.Hata ? e.message : 'İşlem tamamlanamadı. Listeyi yenileyip tekrar deneyin.', true);
+  if (e.kod === 409 || e.kod === 404) await tazele(false);
+  ekran.ciz(true); // alanlar kayıtlı değere döner
+}
+export async function tazele(haber = true) {
+  try { await V.yukle(...new Set(['acik', 'biten', ...Object.keys(V.S.yuklu)])); if (V.S.ekran === 'bildirim') await V.bildirimYukle(); ekran.ciz(); if (haber) bildir('Liste yenilendi'); }
+  catch (e) { bildir(e.message, true); }
+}
+
+/** Dönüş: güncel görev; hata olursa null. */
+export async function yap(id, islem, ek = {}, haber = '') {
+  try {
+    const r = await sirala(id, () => V.api('PATCH', '/gorevler/kayit/' + id, { version: V.S.gorevler.get(id).version, islem, ...ek }));
+    if (r.gorunmuyor) { V.S.gorevler.delete(id); if (V.S.detay === id) ekran.detayKapat(); } else V.ayarla(r);
+    ekran.ciz(); if (haber) bildir(haber); return r;
+  } catch (e) { await hataGoster(e); return null; }
+}
+export const duzenle = (id, alanlar, haber = '') => yap(id, 'duzenle', { alanlar }, haber);
+export async function kisisel(id, alan, haber) {
+  try { await sirala(id, () => V.api('PATCH', `/gorevler/kayit/${id}/kisisel`, alan)); Object.assign(V.S.gorevler.get(id).kisisel, alan); ekran.ciz(); bildir(haber); return true; }
+  catch (e) { await hataGoster(e); return false; }
+}
+
+const ONCE = 'Görev kabul ve onaydan geçmeden ';
+export async function durumYap(g, d) {
+  if (d === 'review') d = 'done';
+  if (d === g.durum || (d === 'done' && g.durum === 'review' && !V.yapar(g, 'onayla'))) { if (g.durum === 'review') bildir('Onay bekleniyor: ' + V.ad(g.veren)); return ekran.ciz(); }
+  if (d === 'done' && g.durum === 'review') return onayla(g);
+  if (V.bekliyor(g)) { bildir(ONCE + (d === 'done' ? 'tamamlanamaz' : 'başlatılamaz'), true); return ekran.ciz(); }
+  if (!V.yapar(g, 'durum')) { bildir('Bu görevin durumunu değiştirme yetkiniz yok.', true); return ekran.ciz(); }
+  const r = await yap(g.id, 'durum', { durum: d }); if (!r) return;
+  if (r.durum === 'done') efekt(false); else if (r.durum === 'review') efekt(true); else bildir('Durum güncellendi');
+}
+/** Yuvarlak kutu ve "Görevi tamamla" düğmesi. */
+export const tamamla = g => durumYap(g, V.bitti(g) ? (g.ise_baslatma ? 'doing' : 'new') : 'done');
+export async function onayla(g) { const r = await yap(g.id, 'onayla'); if (r) efekt(false); }
+
+/** Gerekçe penceresi: boş gerekçe gönderilmez. */
+export async function gerekceli(g, islem, baslik, soru, haber) {
+  const alan = h('textarea', { rows: '3', maxlength: '500', 'aria-label': soru }), uyari = h('p', { class: 'hata-yazi', role: 'alert' }); let metin = '';
+  alan.addEventListener('input', () => { metin = alan.value.trim(); });
+  for (;;) {
+    alan.value = metin; const v = await window.AidexaUI.dialog({ title: baslik, body: h('div', { class: 'gerekce' }, h('label', {}, soru, alan), uyari), actions: [{ kind: 'cancel', label: 'Vazgeç', value: false }, { kind: 'send', label: 'Gönder', value: true }] });
+    if (!v) return;
+    if (metin) break; uyari.textContent = 'Gerekçe yazmadan gönderilemez.';
+  }
+  await yap(g.id, islem, { gerekce: metin }, haber);
+}
+export const kabulRet = g => gerekceli(g, 'kabul_ret', 'Görevi geri çevir', 'Geri çevirme gerekçesini yazın', 'Görev geri çevrildi');
+export const amirRet = g => gerekceli(g, 'amir_ret', 'Onay verme', 'Onay vermeme gerekçesini yazın', 'Amir onayı verilmedi');
+export const geriGonder = g => gerekceli(g, 'geri_gonder', 'Görevi geri gönder', 'Geri gönderme gerekçesini yazın (neyin düzeltilmesi gerekiyor?)', `Görev ${V.ad(g.sorumlu)} kişisine geri gönderildi`);
+
+export async function copAt(g) {
+  if (!await window.AidexaUI.confirm({ title: 'Görev çöp kutusuna taşınsın mı?', message: `“${g.baslik}” Çöp kutusundan geri alınabilir.`, confirmText: 'Sil', danger: true })) return;
+  if (await yap(g.id, 'cop', {}, 'Çöp kutusuna taşındı') && V.S.detay === g.id) ekran.detayKapat();
+}
+export const arsivTikle = g => yap(g.id, g.arsivde ? 'arsivden' : 'arsiv', {}, g.arsivde ? 'Görev arşivden çıkarıldı' : 'Görev arşivlendi');
+export const acilTikle = g => yap(g.id, 'acil', { acil: !g.acil }, g.acil ? 'Acil İşler listesinden çıkarıldı' : 'Acil İşler listesine eklendi');
+export const sabitTikle = g => kisisel(g.id, { sabit: !g.kisisel.sabit }, g.kisisel.sabit ? 'Sabitleme kaldırıldı' : 'Görev sabitlendi');
+export const bugunTikle = g => kisisel(g.id, { bugun: !g.kisisel.bugun }, g.kisisel.bugun ? 'Bugün listesinden çıkarıldı' : 'Bugün listesine eklendi');
+export const planYap = (g, plan) => kisisel(g.id, { plan }, 'Planım güncellendi');
+
+export async function olustur(d, haber = 'Görev eklendi') {
+  const id = crypto.randomUUID(); await V.api('PUT', '/gorevler/kayit/' + id, d);
+  const g = V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); ekran.ciz(); bildir(haber); return g;
+}
+export async function baglantiKopyala(g) {
+  const u = location.href.split('#')[0] + '#gorev-' + g.id;
+  try { await navigator.clipboard.writeText(u); bildir('Görev bağlantısı kopyalandı'); }
+  catch { const i = h('input', { value: u, readonly: true, 'aria-label': 'Görev bağlantısı' }); setTimeout(() => i.select(), 0); await window.AidexaUI.dialog({ title: 'Görev bağlantısını kopyalayın', body: i, actions: [{ kind: 'cancel', label: 'Kapat', value: null }] }); }
+}
+async function kopyala(g) {
+  const b = V.bugun(), son = g.son && g.son < b ? b : g.son || b, d = { baslik: (g.baslik.slice(0, 151) + ' (kopya)'), aciklama: g.aciklama, kime: V.benimMi(g.sorumlu) ? null : g.sorumlu?.key || null, birim: g.birim, modul: g.modul, oncelik: V.oncelik(g), son, baslangic: g.baslangic && g.baslangic > son ? null : g.baslangic,
+    saat: g.saat, bitis: g.bitis, etiketler: g.etiketler, kaynak: g.kaynak, kayit: g.kayit, gorunurluk: g.gorunurluk, panoda: g.panoda, asamalar: g.asamalar.map(a => ({ ad: a.ad, kim: a.sorumlu?.key || null })) };
+  try { await olustur(d, 'Görev kopyalandı'); } catch (e) { await hataGoster(e); }
+}
+
+/** Görevin ⋮ menüsü. */
+export function gorevMenu(dugme, id) {
+  menuAc(dugme, () => {
+    const g = V.S.gorevler.get(id), b = V.bugun(), r = [], d = V.yapar(g, 'duzenle');
+    if (d) r.push({ ad: g.son === b ? 'Son tarihi 7 gün sonraya al' : 'Son tarihi bugüne al', simge: 'takvim', islem: () => duzenle(id, { son: g.son === b ? V.gunEkle(b, 7) : b }, 'Son tarih güncellendi') });
+    r.push({ ad: 'Kopyala', simge: 'kopya', islem: () => kopyala(g) }, { ad: 'Görev bağlantısını kopyala', simge: 'baglanti', islem: () => baglantiKopyala(g) });
+    if (d) r.push('-', { baslik: 'Modüle taşı' }, ...V.S.sec.moduller.map(m => ({ ad: m.ad, secili: g.modul === m.id, kapali: g.modul === m.id, islem: () => duzenle(id, { modul: m.id }, 'Modül değiştirildi') })));
+    r.push('-', { ad: g.kisisel.bugun ? "Bugün'den çıkar" : "Bugün'e ekle", simge: 'gunes', islem: () => bugunTikle(g) }, { ad: g.kisisel.sabit ? 'Sabitlemeyi kaldır' : 'Sabitle', simge: 'igne', islem: () => sabitTikle(g) },
+      '-', { baslik: 'Planıma al' }, ...V.PLAN.map(([k, a]) => ({ ad: a, secili: g.kisisel.plan === k, kapali: g.kisisel.plan === k, islem: () => planYap(g, k) })));
+    if (V.yapar(g, 'cop')) r.push('-', { ad: 'Sil', simge: 'cop', islem: () => copAt(g) });
+    return r;
+  }, 'Görev seçenekleri');
+}

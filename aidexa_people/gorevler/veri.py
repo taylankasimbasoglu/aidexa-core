@@ -4,7 +4,7 @@ import json
 from uuid import uuid4
 
 SUTUN = {'baslik': 'title', 'aciklama': 'description', 'birim': 'birim', 'modul': 'modul', 'ekip': 'ekip', 'oncelik': 'priority', 'baslangic': 'baslangic', 'son': 'due',
-         'saat': 'saat', 'bitis': 'bitis_saati', 'etiketler': 'etiketler', 'kaynak': 'kaynak', 'kayit': 'bagli_kayit', 'once': 'once_bitmeli', 'gorunurluk': 'gorunurluk'}
+         'saat': 'saat', 'bitis': 'bitis_saati', 'etiketler': 'etiketler', 'kaynak': 'kaynak', 'kayit': 'bagli_kayit', 'once': 'once_bitmeli', 'gorunurluk': 'gorunurluk', 'panoda': 'panoda'}
 YAZILAN = frozenset(SUTUN.values()) | {'assignee', 'atayan', 'status', 'note', 'acil_is', 'arsiv', 'kabul', 'amir_onay', 'disaridan', 'donus', 'donus_kim', 'donus_gerekce'}
 PERSONEL = "p.active AND p.account_type='staff'"
 # Kişinin görevdeki yeri. GORUR tek görünürlük kuralıdır; liste ve tek kayıt aynı ifadeyi kullanır.
@@ -16,6 +16,11 @@ OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS 
        "k.sabit,k.bugun AS bugun_gunu,k.plan,k.grup FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif "
        "LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s LEFT JOIN aidexa_people.gorev_kisisel k ON k.gorev=t.id AND k.kisi=%(ben)s WHERE ")
 GORUNUM = {'acik': "t.status IN ('new','doing','blocked','review') AND NOT t.arsiv", 'biten': "t.status='done' AND NOT t.arsiv", 'arsiv': "t.arsiv AND t.status<>'cancelled'", 'cop': "t.status='cancelled'"}
+
+
+# Tarihe ve duruma bağlı bildirim yalnız geçerliyken görünür: görev bitince, tarihi değişince ya da başkasına geçince listeden düşer.
+BILDIRIM = ("FROM aidexa_people.gorev_bildirim b JOIN aidexa_people.staff_task t ON t.id=b.gorev WHERE b.kime=%(ben)s AND NOT b.tur=ANY(%(kapali)s) AND (b.tur NOT IN ('yaklasan','gecikme','takili') OR "
+            "(%(ben)s IN (t.assignee,t.atayan) AND " + GORUNUM['acik'] + " AND CASE b.tur WHEN 'takili' THEN t.status='blocked' WHEN 'yaklasan' THEN b.gun=t.due AND t.due=%(bugun)s::date+1 ELSE b.gun=t.due AND t.due<%(bugun)s END))")
 
 
 def anahtar(sub): return hashlib.sha256(('task:' + sub).encode()).hexdigest()
@@ -37,7 +42,7 @@ class Veri:
         return {k: r['subject'] for r in self._hepsi(f'SELECT p.subject FROM aidexa_people.person p WHERE {PERSONEL}') if (k := anahtar(r['subject'])) in anahtarlar}
     def adlar(self, kisiler):
         return {r['subject']: r['ad'] for r in self._hepsi("SELECT subject,first_name||' '||last_name AS ad FROM aidexa_people.person WHERE subject=ANY(%s)", (list(kisiler),))}
-    def birimler(self): return self._hepsi('SELECT id,name AS ad,parent_id AS ust FROM aidexa_people.units WHERE active ORDER BY sort_order NULLS LAST,name')
+    def birimler(self): return self._hepsi('SELECT u.id,u.name AS ad,u.parent_id AS ust,y.name AS tur FROM aidexa_people.units u LEFT JOIN aidexa_people.unit_types y ON y.id=u.unit_type_id WHERE u.active ORDER BY u.sort_order NULLS LAST,u.name')
     def birim_var(self, i): return bool(self._bir('SELECT 1 FROM aidexa_people.units WHERE id=%s AND active', (i,)))
     def birim_adlari(self, idler): return {str(r['id']): r['name'] for r in self._hepsi('SELECT id,name FROM aidexa_people.units WHERE id=ANY(%s::uuid[])', (list(idler),))}
 
@@ -119,7 +124,12 @@ class Veri:
     def ekip_adlari(self, idler): return {str(r['id']): r['ad'] for r in self._hepsi('SELECT id,ad FROM aidexa_people.gorev_ekip WHERE id=ANY(%s::uuid[])', (list(idler),))}
     def bildirim_ekle(self, kime, gorev, tur, olay, kim):
         self.c.execute('INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,kim) VALUES(%s,%s,%s,%s,%s,%s)', (uuid4(), kime, gorev, tur, olay, kim))
-    def bildirimler(self, ben, sinir):
-        return self._hepsi('SELECT b.id,b.gorev,b.tur,b.olay,b.kim,b.created_at,b.okundu_at FROM aidexa_people.gorev_bildirim b WHERE b.kime=%s ORDER BY b.created_at DESC,b.id LIMIT %s', (ben, sinir))
-    def okunmamis(self, ben): return self._bir('SELECT count(*) AS n FROM aidexa_people.gorev_bildirim WHERE kime=%s AND okundu_at IS NULL', (ben,))['n']
-    def okundu(self, ben, idler): self.c.execute('UPDATE aidexa_people.gorev_bildirim SET okundu_at=clock_timestamp() WHERE kime=%s AND okundu_at IS NULL AND (%s OR id=ANY(%s))', (ben, idler is None, idler or []))
+    def bildirim_turet(self, ben, bugun):
+        """Son tarihe 1 gün kaldı (sorumluya) ve süresi geçti (sorumluya ve verene); her son tarih için bir kez yazılır."""
+        self.c.execute("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,gun) SELECT gen_random_uuid(),%(ben)s::varchar,t.id,x.tur,x.tur,t.due FROM aidexa_people.staff_task t CROSS JOIN (VALUES('yaklasan'),('gecikme')) x(tur) WHERE " + GORUNUM['acik'] +
+                       " AND ((x.tur='yaklasan' AND t.assignee=%(ben)s::varchar AND t.due=%(bugun)s::date+1) OR (x.tur='gecikme' AND %(ben)s::varchar IN (t.assignee,t.atayan) AND t.due<%(bugun)s)) ON CONFLICT(kime,gorev,tur,gun) WHERE gun IS NOT NULL DO NOTHING", {'ben': ben, 'bugun': bugun})
+    def bildirimler(self, ben, bugun, kapali, sinir):
+        return self._hepsi('SELECT b.id,b.gorev,b.tur,b.olay,b.kim,b.gun,b.created_at,b.okundu_at ' + BILDIRIM + ' ORDER BY b.created_at DESC,b.id LIMIT %(sinir)s', {'ben': ben, 'bugun': bugun, 'kapali': kapali, 'sinir': sinir})
+    def okunmamis(self, ben, bugun, kapali): return self._bir('SELECT count(*) AS n ' + BILDIRIM + ' AND b.okundu_at IS NULL', {'ben': ben, 'bugun': bugun, 'kapali': kapali})['n']
+    def okundu(self, ben, idler, okundu=True):
+        self.c.execute('UPDATE aidexa_people.gorev_bildirim SET okundu_at=CASE WHEN %s THEN clock_timestamp() END WHERE kime=%s AND (okundu_at IS NULL)=%s AND (%s OR id=ANY(%s))', (okundu, ben, okundu, idler is None, idler or []))

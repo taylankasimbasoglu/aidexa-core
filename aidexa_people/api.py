@@ -804,6 +804,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
+    def gorevler_ui():
+        # EXA-109: yeni ekran AIDEXA_GOREVLER_YENI=1 iken eskisinin yerine gecer; adres ve giris kurali ayni kalir.
+        if not gorevler.acik(): return self_ui('self-tasks.html')
+        actor();return gorevler.dosya('gorevler.html')
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
         from flask import redirect
@@ -852,7 +856,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
-            if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
+            if old=='/me/home-ui': render=lambda asset:gorevler_ui() if request.args.get('ekran')=='gorevler' else home_ui(asset)
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

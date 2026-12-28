@@ -1,9 +1,9 @@
 {
- "version": "ds04-4d046339a0b1",
+ "version": "ds04-68ffac60fac1",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 53,
+  "ui": 58,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
@@ -139,11 +139,16 @@
   ]
  ],
  "ui_without_usage": [
+  "board",
   "edit",
+  "grip",
+  "inbox",
   "org-chevron",
   "org-toggle",
+  "pin",
   "save",
-  "sort"
+  "sort",
+  "task-add"
  ],
  "dynamic_call_sites": [
   "portal/portal.js:126 x.i",
@@ -231,6 +236,15 @@
      "context": "data-icon"
     }
    ]
+  },
+  {
+   "id": "ui/board",
+   "set": "ui",
+   "key": "board",
+   "symbol": "aidx-ui-board",
+   "source": "shared/design-system/icons/src/ui/board.svg",
+   "sha256": "784af3bb70f89ba3748dbe9d3fec397dbf1d2d6d8a535c61a7ffee408c9924be",
+   "usages": []
   },
   {
    "id": "ui/book",
@@ -574,6 +588,15 @@
    ]
   },
   {
+   "id": "ui/grip",
+   "set": "ui",
+   "key": "grip",
+   "symbol": "aidx-ui-grip",
+   "source": "shared/design-system/icons/src/ui/grip.svg",
+   "sha256": "3681bdd5a5835f2f69dfaf3c8181138140c974bc79055238ce29ea17fb82ace0",
+   "usages": []
+  },
+  {
    "id": "ui/heart",
    "set": "ui",
    "key": "heart",
@@ -662,6 +685,15 @@
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
+  },
+  {
+   "id": "ui/inbox",
+   "set": "ui",
+   "key": "inbox",
+   "symbol": "aidx-ui-inbox",
+   "source": "shared/design-system/icons/src/ui/inbox.svg",
+   "sha256": "1336495eff69f6068c3ced71464a5542039f1b7584e3ab12b6c3b804d73acb60",
+   "usages": []
   },
   {
    "id": "ui/layers",
@@ -818,6 +850,15 @@
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
+  },
+  {
+   "id": "ui/pin",
+   "set": "ui",
+   "key": "pin",
+   "symbol": "aidx-ui-pin",
+   "source": "shared/design-system/icons/src/ui/pin.svg",
+   "sha256": "9c8e06a1dd00aecde33e630a310b2379abf812e6b63f2d0f0bd4786e053cfb43",
+   "usages": []
   },
   {
    "id": "ui/plus",
@@ -1040,6 +1081,15 @@
      "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     }
    ]
+  },
+  {
+   "id": "ui/task-add",
+   "set": "ui",
+   "key": "task-add",
+   "symbol": "aidx-ui-task-add",
+   "source": "shared/design-system/icons/src/ui/task-add.svg",
+   "sha256": "6065bccafa0b297c5c031faed6a03d6409218e4e8c11f9f56f4a23e1107bd00f",
+   "usages": []
   },
   {
    "id": "ui/tasks",

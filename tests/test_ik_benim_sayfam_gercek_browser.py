@@ -154,12 +154,14 @@ def tercihler(t):
     p.locator('#drawer select[name="speed"] option:checked:has-text("30 saniye")').wait_for(state='attached')
     p.wait_for_selector('text=Tercihiniz kaydedildi')
     assert son(a)[2] == {'version': 9, 'settings': {'slideSeconds': 30}}
+    p.locator('#drawer select[name="speed"] option[value="9"]').wait_for(state='detached')  # kayıttan sonra liste yeniden çizilir
     assert h.locator('option').count() == 6
     # KAR-043: aç/kapat düğmesi kütüphanedeki düğmedir
     g = p.locator('#drawer button[role="switch"][data-pref="clock"]')
     assert g.is_checked() and g.evaluate('e => [e.offsetWidth, getComputedStyle(e, "::after").backgroundColor]') == [44, 'rgb(29, 99, 237)']
     g.focus(); p.keyboard.press('Space')
     p.locator('#drawer button[data-pref="clock"][aria-checked="false"]').wait_for()
+    p.locator('#localClock').wait_for(state='hidden')  # düğme hemen döner; saat kayıt tamamlanınca gizlenir
     assert son(a)[2]['settings'] == {'clock': False} and p.locator('#localClock').is_hidden()
     assert p.locator('#drawer [data-pref="precise"]').is_disabled() and not p.locator('#drawer .switch, #drawer [data-pref][type=checkbox]').count()
     p.locator('#close').click()

@@ -23,6 +23,13 @@ class RenkliSimgeler(unittest.TestCase):
             self.assertIn('hava-' + ad, s)
             if ad in ('acik', 'az', 'parcali') or ad.startswith('s-'): self.assertIn('hava-' + ad + '-gece', s)
 
+    def test_bulut_tonu(self):
+        # Kullanıcı kararı (28.12.2026): mavi açık havadır; parçalı bulutlu, kapalı ve yağışlı havada bulut gridir
+        mavi = ('#4DABF5', '#1583DE', '#5DB4F6', '#2C90E6')
+        for ad, svg in R.load().items():
+            if not ad.startswith('hava-') or ad.startswith('hava-acik'): continue
+            self.assertEqual(any('fill="%s"' % m in svg for m in mavi), ad.startswith('hava-az'), ad)
+
     def test_slayt_suresi(self):
         for v in SLIDE_SECONDS: self.assertEqual(prefs({'slideSeconds': v}), {'slideSeconds': v})
         for v in (0, 6, 61, '7', 7.0, True, None):

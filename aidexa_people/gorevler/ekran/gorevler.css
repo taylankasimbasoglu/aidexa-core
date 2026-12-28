@@ -887,3 +887,10 @@ dialog.ui-dialog:has(.pn-sec){width:min(760px,calc(100vw - 32px));overflow-y:aut
 .klv-ip{margin:14px 0 0;padding:10px 12px;border:1px solid #b9d3ee;border-radius:10px;background:#eef5ff;line-height:1.5}
 .klv-alt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:18px}
 @media(max-width:760px){.klv{grid-template-columns:minmax(0,1fr)}}
+.klv-yan .et{white-space:normal}
+h1:has(+.klv-soru){display:inline-block;vertical-align:middle}
+button.ui-btn.dg:disabled{opacity:.6}
+/* Yeni görevde aşama satırı: ad, sorumlu, sil */
+.form .kl-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px) auto}
+@media(max-width:600px){.form .kl-r{grid-template-columns:minmax(0,1fr) auto}.form .kl-r>:is(select,.ss){order:1;grid-column:1/-1;width:100%}.ta-uye>.sd{order:1}.ta-uye>:is(select,.ss){order:2}.ta-uye>label{order:3}}
+.tv-ust .klv-soru{margin:0 auto 0 0}

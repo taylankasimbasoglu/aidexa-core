@@ -1,8 +1,10 @@
 """Görevler iş kuralları (GRV-K01, K02, K03). Veri tabanı ve web çatısı bilmez."""
 import json
 import re
+from calendar import monthrange
+from datetime import date, datetime, timedelta
 
-from .temel import Invalid, boolean, day, shape, text, uuid
+from .temel import TZ, Invalid, boolean, day, shape, text, uuid
 
 DURUM = {'new': 'Başlatılmadı', 'doing': 'Devam ediyor', 'blocked': 'Takılı', 'review': 'Onay bekliyor', 'done': 'Tamamlandı', 'cancelled': 'Çöp kutusu'}
 SECILEN_DURUM = ('new', 'doing', 'blocked', 'done')  # review ve cancelled yalnız kendi işlemleriyle oluşur
@@ -11,14 +13,16 @@ YENI_ONCELIK = ('critical', 'urgent', 'normal', 'low')
 GORUNURLUK = ('calisma', 'ozel')
 SON_TARIH = ('hepsi', 'baskasi', 'istege')
 ROL = {'sahip': 'Sahip', 'icerik': 'İçerik düzenleyici', 'salt': 'Salt okunur', 'ozel': 'Özel izinler'}
-BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası', 'yaklasan': 'Son tarihe 1 gün kaldı', 'gecikme': 'Süresi geçti', 'takili': 'Takılı'}
+BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası', 'yaklasan': 'Son tarihe 1 gün kaldı', 'gecikme': 'Süresi geçti', 'takili': 'Takılı', 'hatirlatici': 'Hatırlatıcı'}
 PLAN = ('', 'bugun', 'hafta', 'sonra')
 ASAMA_SINIR, IZLEYEN_SINIR, ETIKET_SINIR = 30, 50, 20
 SON_TARIH_BUGUN = 'Son tarih zorunlu olduğu için bugün olarak verildi'
-ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda', 'notlar')
+ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda', 'notlar', 'yineleme', 'renk')
 SAAT = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
 ANAHTAR = re.compile(r'[0-9a-f]{64}')
 BAGLANTI = re.compile(r'(https?://|mailto:)[^\s<>"\\]{1,480}')
+YINELEME = re.compile(r'|gun|haftaici|hafta|ay|yil|ozel:[1-9]\d?:(gun|hafta|ay|yil)', re.ASCII)
+RENKLER = ('', '#c7d2fe', '#fbcfe8', '#bae6fd', '#fde68a', '#ddd6fe', '#bbf7d0', '#fed7aa', '#e2e8f0')  # takvim rengi; boş: modülün rengi
 NOT_ETIKET, NOT_DUGUM, NOT_DERINLIK = ('b', 'i', 'u', 's', 'mark', 'ul', 'ol', 'li', 'p', 'a', 'br'), 500, 12
 DOSYA_SINIR = 20  # bir görevde
 TOPLU_SINIR = 100
@@ -72,6 +76,31 @@ def saat(v):
     return v
 
 
+def yineleme(v):
+    if not isinstance(v, str) or not YINELEME.fullmatch(v): raise Invalid('Yinelemeyi seçin')
+    return v
+
+
+def sonraki(kural, son, now, gun):
+    """Yinelenen görevin sıradaki son tarihi: aralık korunur, geçmiş günler atlanır. gun: ayın asıl günü; kısa ayda ayın son günü olur."""
+    tur, *ek = kural.split(':'); n, birim = (int(ek[0]), ek[1]) if ek else (1, tur); d, i = son, 0
+    while i == 0 or d < now:
+        i += 1
+        if birim == 'haftaici': d += timedelta(days={4: 3, 5: 2}.get(d.weekday(), 1))
+        elif birim in ('gun', 'hafta'): d = son + timedelta(days=i * n * (7 if birim == 'hafta' else 1))
+        else: y, ay = divmod(son.year * 12 + son.month - 1 + i * n * (12 if birim == 'yil' else 1), 12); d = date(y, ay + 1, min(gun, monthrange(y, ay + 1)[1]))
+    return d
+
+
+def hatirlatici(v, simdi):
+    """Kişinin seçtiği yerel (İstanbul) gün ve saat."""
+    if v is None: return None
+    try: z = datetime.strptime(v, '%Y-%m-%dT%H:%M').replace(tzinfo=TZ)
+    except (TypeError, ValueError): raise Invalid('Hatırlatıcının gününü ve saatini seçin') from None
+    if z <= simdi: raise Invalid('Hatırlatıcı geçmiş bir zamana kurulamaz')
+    return z
+
+
 def secim(v, izinli, hata):
     if not isinstance(v, str) or v not in izinli: raise Invalid(hata)
     return v
@@ -102,7 +131,7 @@ def alanlar(d, moduller):
     cevir = {'baslik': lambda v: text(v, 160), 'aciklama': satirlar, 'birim': bos(uuid), 'ekip': bos(uuid), 'kaynak': bos(uuid), 'once': bos(uuid),
              'modul': lambda v: secim(v, {'', *moduller}, 'Modülü listeden seçin'), 'oncelik': lambda v: secim(v, YENI_ONCELIK, 'Önceliği seçin'),
              'baslangic': bos(day), 'son': bos(day), 'saat': saat, 'bitis': saat, 'etiketler': etiketler, 'kayit': lambda v: text(v, 60, False),
-             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin'), 'panoda': boolean, 'notlar': lambda v: v}
+             'gorunurluk': lambda v: secim(v, GORUNURLUK, 'Görünürlüğü seçin'), 'panoda': boolean, 'notlar': lambda v: v, 'yineleme': yineleme, 'renk': lambda v: secim(v, RENKLER, 'Takvim rengini listeden seçin')}
     out = {k: cevir[k](d[k]) for k in ALANLAR if k in d}
     if 'notlar' in out: out['notlar'], out['aciklama'] = notlar(d['notlar'])
     elif 'aciklama' in out: out['notlar'] = None  # düz yazı gelirse eski biçim kalmaz
@@ -182,7 +211,7 @@ def yapabilir(ben, g, ayar):
 def yeni(d, moduller, now, ayar):
     shape(d, ('baslik', 'kime'), (*ALANLAR, 'acil', 'izleyenler', 'asamalar', 'hizli'))
     v = {'aciklama': '', 'birim': None, 'modul': '', 'ekip': None, 'oncelik': 'normal', 'baslangic': None, 'son': None, 'saat': None, 'bitis': None,
-         'etiketler': [], 'kaynak': None, 'kayit': '', 'once': None, 'gorunurluk': 'calisma', 'panoda': False, **alanlar(d, moduller)}
+         'etiketler': [], 'kaynak': None, 'kayit': '', 'once': None, 'gorunurluk': 'calisma', 'panoda': False, 'yineleme': '', 'renk': '', **alanlar(d, moduller)}
     kime = None if d['kime'] is None else kisi_anahtari(d['kime'], 'Görevin verileceği kişiyi seçin'); notu = ''
     if v['son'] is None and son_tarih_zorunlu(ayar, kime is None):
         if not boolean(d.get('hizli', False)): raise Invalid('Son tarihi seçin')
@@ -232,6 +261,8 @@ def toplu(d):
 
 SIRA = ('son', 'oncelik', 'baslik', 'ekleme')
 GRUPLA = ('durum', 'sorumlu', 'birim', 'modul', 'oncelik', 'gun', 'plan', 'ozel')
+TAKVIM = ('yil', 'ay', 'hafta', 'gun', 'gundem', 'cokgun', 'cokhafta')
+TAKVIM_RENK = ('gorev', 'birim', 'durum', 'oncelik')
 LISTE_KAYDI = ('k', 'ad', 'fil', 'tur', 'birim', 'modul', 'gorunum')
 
 
@@ -246,7 +277,8 @@ def tercih(d):
         return coz
     cevir = {'gorunum': lambda v: secim(v, ('pano', 'liste'), 'Görünümü seçin'), 'sort': lambda v: secim(v, SIRA, 'Sıralamayı seçin'), 'grupla': lambda v: secim(v, GRUPLA, 'Gruplamayı seçin'),
              'gizliKol': dizi(m(20), 20), 'ekKol': dizi(m(20), 20), 'ayir': sozluk(boolean), 'sekme': sozluk(m(120)), 'sabitListe': dizi(lambda x: {k: text(shape(x, LISTE_KAYDI)[k], 160, False) for k in LISTE_KAYDI}, 30),
-             'son': dizi(lambda x: str(uuid(x)), 20), 'kapaliGrup': dizi(m(), 100), 'menu': sozluk(boolean)}
+             'son': dizi(lambda x: str(uuid(x)), 20), 'kapaliGrup': dizi(m(), 100), 'menu': sozluk(boolean),
+             'takvim': lambda v: secim(v, TAKVIM, 'Takvim görünümünü seçin'), 'takvimRenk': lambda v: secim(v, TAKVIM_RENK, 'Takvim rengini seçin'), 'altKapali': boolean, 'matSekme': m(120), 'matSira': sozluk(lambda v: secim(v, ('artan', 'azalan'), 'Sıralamayı seçin'))}
     shape(d, (), tuple(cevir))
     if not d: raise Invalid('Değişen alan yok')
     out = {k: cevir[k](v) for k, v in d.items()}

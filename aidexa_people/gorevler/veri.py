@@ -6,8 +6,8 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 
 SUTUN = {'baslik': 'title', 'aciklama': 'description', 'birim': 'birim', 'modul': 'modul', 'ekip': 'ekip', 'oncelik': 'priority', 'baslangic': 'baslangic', 'son': 'due',
-         'saat': 'saat', 'bitis': 'bitis_saati', 'etiketler': 'etiketler', 'kaynak': 'kaynak', 'kayit': 'bagli_kayit', 'once': 'once_bitmeli', 'gorunurluk': 'gorunurluk', 'panoda': 'panoda', 'notlar': 'not_bicim'}
-YAZILAN = frozenset(SUTUN.values()) | {'assignee', 'atayan', 'status', 'note', 'acil_is', 'arsiv', 'kabul', 'amir_onay', 'disaridan', 'donus', 'donus_kim', 'donus_gerekce'}
+         'saat': 'saat', 'bitis': 'bitis_saati', 'etiketler': 'etiketler', 'kaynak': 'kaynak', 'kayit': 'bagli_kayit', 'once': 'once_bitmeli', 'gorunurluk': 'gorunurluk', 'panoda': 'panoda', 'notlar': 'not_bicim', 'yineleme': 'yineleme', 'renk': 'takvim_rengi'}
+YAZILAN = frozenset(SUTUN.values()) | {'assignee', 'atayan', 'status', 'note', 'acil_is', 'arsiv', 'kabul', 'amir_onay', 'disaridan', 'donus', 'donus_kim', 'donus_gerekce', 'yineleme_gun', 'tekrar_kaynagi'}
 PERSONEL = "p.active AND p.account_type='staff'"
 # Kişinin görevdeki yeri. GORUR tek görünürlük kuralıdır; liste ve tek kayıt aynı ifadeyi kullanır.
 AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_people.gorev_ekip e ON e.id=a.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye u ON u.ekip=a.ekip AND u.kisi=t.assignee "
@@ -15,7 +15,7 @@ AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_peopl
 GORUR = ("(%(ben)s IN (t.assignee,t.creator,t.atayan) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_izleyen i WHERE i.gorev=t.id AND i.kisi=%(ben)s) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_asama s WHERE s.gorev=t.id AND s.sorumlu=%(ben)s) "
          "OR (t.amir_onay='bekliyor' AND " + AMIRIM + ") OR (t.gorunurluk='calisma' AND (%(kurum)s OR t.birim=%(birim)s OR r.rol IS NOT NULL OR " + AMIRIM + ")))")
 OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS amirim,EXISTS(SELECT 1 FROM aidexa_people.onboarding_task o WHERE o.task_id=t.id) AS bagli,"
-       "k.sabit,k.bugun AS bugun_gunu,k.plan,k.grup FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif "
+       "k.sabit,k.bugun AS bugun_gunu,k.plan,k.grup,k.hatirlatici FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif "
        "LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s LEFT JOIN aidexa_people.gorev_kisisel k ON k.gorev=t.id AND k.kisi=%(ben)s WHERE ")
 GORUNUM = {'acik': "t.status IN ('new','doing','blocked','review') AND NOT t.arsiv", 'biten': "t.status='done' AND NOT t.arsiv", 'arsiv': "t.arsiv AND t.status<>'cancelled'", 'cop': "t.status='cancelled'"}
 
@@ -82,6 +82,7 @@ class Veri:
     def ekle(self, i, ben, alanlar):
         s = {'id': i, 'creator': ben, 'atayan': ben, **_yaz(alanlar)}; assert set(s) - {'id', 'creator'} <= YAZILAN
         self.c.execute(f"INSERT INTO aidexa_people.staff_task({','.join(s)}) VALUES({','.join(['%s'] * len(s))})", tuple(s.values()))
+    def tekrari_var(self, i): return bool(self._bir('SELECT 1 AS x FROM aidexa_people.staff_task WHERE tekrar_kaynagi=%s', (i,)))
     def yaz(self, i, alanlar):
         assert set(alanlar) <= YAZILAN
         return self._bir('UPDATE aidexa_people.staff_task SET ' + ''.join(k + '=%s,' for k in alanlar) + 'version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version', (*_yaz(alanlar).values(), i))['version']
@@ -103,7 +104,7 @@ class Veri:
 
     # Kişisel düzen: her sorgu kişinin kendisiyle sınırlıdır
     def kisisel_yaz(self, gorev, ben, alanlar):
-        assert set(alanlar) <= {'sabit', 'bugun', 'plan', 'grup'}
+        assert set(alanlar) <= {'sabit', 'bugun', 'plan', 'grup', 'hatirlatici'}
         s = {'gorev': gorev, 'kisi': ben, **alanlar}
         self.c.execute(f"INSERT INTO aidexa_people.gorev_kisisel({','.join(s)}) VALUES({','.join(['%s'] * len(s))}) ON CONFLICT(gorev,kisi) DO UPDATE SET " + ','.join(f'{k}=EXCLUDED.{k}' for k in alanlar) + (',onceki_grup=NULL' if 'grup' in alanlar else ''), tuple(s.values()))
     def gruplar(self, ben): return self._hepsi('SELECT id,ad,renk,sira,bitti FROM aidexa_people.gorev_grup WHERE sahip=%s ORDER BY sira,ad,id', (ben,))
@@ -152,6 +153,9 @@ class Veri:
         """Son tarihe 1 gün kaldı (sorumluya) ve süresi geçti (sorumluya ve verene); her son tarih için bir kez yazılır."""
         self.c.execute("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,gun) SELECT gen_random_uuid(),%(ben)s::varchar,t.id,x.tur,x.tur,t.due FROM aidexa_people.staff_task t CROSS JOIN (VALUES('yaklasan'),('gecikme')) x(tur) WHERE " + GORUNUM['acik'] +
                        " AND ((x.tur='yaklasan' AND t.assignee=%(ben)s::varchar AND t.due=%(bugun)s::date+1) OR (x.tur='gecikme' AND %(ben)s::varchar IN (t.assignee,t.atayan) AND t.due<%(bugun)s)) ON CONFLICT(kime,gorev,tur,gun) WHERE gun IS NOT NULL DO NOTHING", {'ben': ben, 'bugun': bugun})
+        # Zamanı gelen hatırlatıcı yalnız kuran kişiye, her zaman için bir kez; bitmiş görevde yazılmaz.
+        self.c.execute("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,zaman,created_at) SELECT gen_random_uuid(),k.kisi,k.gorev,'hatirlatici','hatirlatici',k.hatirlatici,k.hatirlatici FROM aidexa_people.gorev_kisisel k JOIN aidexa_people.staff_task t ON t.id=k.gorev "
+                       "WHERE k.kisi=%s AND k.hatirlatici<=clock_timestamp() AND " + GORUNUM['acik'] + ' ON CONFLICT(kime,gorev,zaman) WHERE zaman IS NOT NULL DO NOTHING', (ben,))
     def bildirimler(self, ben, bugun, kapali, sinir):
         return self._hepsi('SELECT b.id,b.gorev,b.tur,b.olay,b.kim,b.gun,b.created_at,b.okundu_at ' + BILDIRIM + ' ORDER BY b.created_at DESC,b.id LIMIT %(sinir)s', {'ben': ben, 'bugun': bugun, 'kapali': kapali, 'sinir': sinir})
     def okunmamis(self, ben, bugun, kapali): return self._bir('SELECT count(*) AS n ' + BILDIRIM + ' AND b.okundu_at IS NULL', {'ben': ben, 'bugun': bugun, 'kapali': kapali})['n']

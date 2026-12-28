@@ -6,6 +6,7 @@ import * as I from './islem.js';
 import { rozet } from './onay.js';
 import { gorevAd, grupTikle, halka, oncelikEt, tamKutu, ucNokta, yildiz } from './liste.js';
 import { secimKutu } from './toplu.js';
+import { tutamak as tut } from './surukle.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -33,21 +34,6 @@ function kart(g) {
 
 /** Yalnız tutamaktan sürüklenir; klavyede Enter ya da boşluk taşıma menüsünü açar. */
 function tutamak(g) {
-  const b = h('button', { type: 'button', class: 'tutamak', 'aria-label': `${g.baslik}: sürükleyerek taşı`, title: 'Sürükleyerek taşı', 'data-odak': 'tt-' + g.id, 'aria-haspopup': 'menu', 'aria-expanded': 'false' }, simge('tut'));
   const guncel = () => S.gorevler.get(g.id);
-  b.addEventListener('click', e => { if (e.detail === 0) menuAc(b, () => [{ baslik: 'Şu duruma taşı' }, ...V.DURUM.filter(x => x[0] !== 'review').map(([k, ad]) => ({ ad, secili: guncel().durum === k, kapali: guncel().durum === k, islem: () => I.durumYap(guncel(), k) }))], 'Taşı'); });
-  b.addEventListener('pointerdown', e => {
-    if (e.button || !e.isPrimary) return; e.preventDefault(); b.focus({ preventScroll: true });
-    const x0 = e.clientX, y0 = e.clientY; let golge = null, hedef = null; b.setPointerCapture(e.pointerId);
-    const git = o => {
-      if (!golge) { if (Math.hypot(o.clientX - x0, o.clientY - y0) < 5) return; golge = h('div', { class: 'golge' }, g.baslik); document.body.append(golge); document.body.classList.add('tasiniyor'); }
-      golge.style.setProperty('--x', o.clientX + 12 + 'px'); golge.style.setProperty('--y', o.clientY + 8 + 'px');
-      const y = document.elementFromPoint(o.clientX, o.clientY)?.closest('[data-birak]') || null; if (y !== hedef) { hedef?.classList.remove('uzerinde'); hedef = y; hedef?.classList.add('uzerinde'); }
-      if (o.clientY < 60) scrollBy(0, -12); else if (o.clientY > innerHeight - 60) scrollBy(0, 12);
-    };
-    const birak = iptal => { b.removeEventListener('pointermove', git); b.removeEventListener('pointerup', son); b.removeEventListener('pointercancel', son); document.removeEventListener('keydown', vaz, true); golge?.remove(); hedef?.classList.remove('uzerinde'); document.body.classList.remove('tasiniyor'); if (!iptal && golge && hedef) I.durumYap(guncel(), hedef.dataset.birak); };
-    const son = o => birak(o.type === 'pointercancel'), vaz = o => { if (o.key === 'Escape') { o.preventDefault(); birak(true); } };
-    b.addEventListener('pointermove', git); b.addEventListener('pointerup', son); b.addEventListener('pointercancel', son); document.addEventListener('keydown', vaz, true);
-  });
-  return b;
+  return tut(g.baslik, 'tt-' + g.id, { ad: () => g.baslik, birak: y => I.durumYap(guncel(), y.dataset.birak), menu: b => menuAc(b, () => [{ baslik: 'Şu duruma taşı' }, ...V.DURUM.filter(x => x[0] !== 'review').map(([k, ad]) => ({ ad, secili: guncel().durum === k, kapali: guncel().durum === k, islem: () => I.durumYap(guncel(), k) }))], 'Taşı') });
 }

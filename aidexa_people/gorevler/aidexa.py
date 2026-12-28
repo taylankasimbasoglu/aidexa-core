@@ -18,15 +18,18 @@ def acik(env=None):
 
 EKRAN = Path(__file__).parent / 'ekran'
 ORTAK = ('ui-kit.js', 'ui-kit.css', 'tarih-secici.js', 'tarih-secici.css', 'searchable-select.js')  # AIDEXA Design System dosyaları
-MODUL = ('gorevler.css', 'ana.js', 'hizli.js', 'toplu.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'menu.js', 'onay.js', 'pano.js', 'simge.js', 'veri.js')
+MODUL = ('gorevler.css', 'altcubuk.js', 'ana.js', 'hizli.js', 'toplu.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'matris.js', 'menu.js', 'onay.js', 'pano.js', 'simge.js', 'surukle.js', 'takvim.js', 'veri.js')
+# Ortak kabuğun kalp düğmesi (KAR-039): İnsan Kaynakları kapalıyken de çalışsın diye aynı dosyalar bu adresten verilir; kopya tutulmaz.
+KABUK = {'kalp.css': 'menu.css', 'kalp.js': 'menu.js'}
+KABUK_YERI = next((p for p in (EKRAN.parents[2] / 'insan_kaynaklari', EKRAN.parents[2] / 'portal/insan_kaynaklari') if p.is_dir()), None)  # kapsayıcıda ve depoda
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
 
 
 def dosya(ad):
     """Ekranın dosyaları; yalnız listedekiler verilir. Oturum denetimi çağırandadır."""
     from flask import abort, send_from_directory
-    if ad not in ('gorevler.html', *MODUL, *ORTAK): abort(404)
-    r = send_from_directory(EKRAN.parent.parent / 'static' if ad in ORTAK else EKRAN, ad); r.headers['Content-Security-Policy'] = CSP; return r
+    if ad not in ('gorevler.html', *MODUL, *ORTAK, *KABUK) or (ad in KABUK and not KABUK_YERI): abort(404)
+    r = send_from_directory(KABUK_YERI if ad in KABUK else EKRAN.parent.parent / 'static' if ad in ORTAK else EKRAN, KABUK.get(ad, ad)); r.headers['Content-Security-Policy'] = CSP; return r
 
 
 class AidexaKapi:

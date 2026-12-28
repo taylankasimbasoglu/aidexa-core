@@ -1,8 +1,8 @@
 """EXA-109 / GRV-K01…K03: Görevler iş kuralları (veri tabanı gerekmez) ve paket sınırı (A-267)."""
 import ast, unittest
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
-from aidexa_people.domain import Invalid
+from aidexa_people.domain import TZ, Invalid
 from aidexa_people.gorevler import aidexa, kurallar as K
 
 A = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi')
@@ -61,6 +61,28 @@ class Kurallar(unittest.TestCase):
             with self.subTest(d), self.assertRaises(Invalid): K.toplu(d)
         d = {'gorunum': 'pano', 'grupla': 'ozel', 'ayir': {'hepsi': True}, 'sekme': {'hepsi': ''}, 'kapaliGrup': ['d:new'], 'menu': {'m-birim': False}, 'sabitListe': [dict(k='f:acil', ad='Acil İşler', fil='acil', tur='', birim='', modul='', gorunum='liste')]}; self.assertEqual(K.tercih(d), d)
         for d in ({}, {'baska': 1}, {'gorunum': 'x'}, {'son': ['x']}, {'menu': {'a': 'b'}}, {'sabitListe': [{'k': 'x'}]}, {'kapaliGrup': ['x'] * 101}, {'kapaliGrup': ['ş' * 160] * 100}):
+            with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
+
+    def test_yineleme(self):
+        s = lambda kural, son, now='2026-01-01', gun=None: K.sonraki(kural, date.fromisoformat(son), date.fromisoformat(now), gun or int(son[8:])).isoformat()
+        for kural, son, beklenen in (('gun', '2026-12-31', '2027-01-01'), ('hafta', '2026-12-28', '2027-01-04'), ('haftaici', '2026-12-31', '2027-01-01'), ('haftaici', '2027-01-01', '2027-01-04'), ('haftaici', '2027-01-02', '2027-01-04'), ('haftaici', '2027-01-03', '2027-01-04'),
+                                     ('ay', '2027-01-31', '2027-02-28'), ('ay', '2026-12-15', '2027-01-15'), ('yil', '2028-02-29', '2029-02-28'), ('ozel:2:hafta', '2026-12-28', '2027-01-11'), ('ozel:3:ay', '2026-11-30', '2027-02-28'), ('ozel:10:gun', '2026-12-28', '2027-01-07'), ('ozel:2:yil', '2026-12-28', '2028-12-28')):
+            with self.subTest(kural, son=son): self.assertEqual(s(kural, son), beklenen)
+        self.assertEqual(s('ay', '2027-02-28', gun=31), '2027-03-31')  # kısa aydan sonra asıl güne döner
+        self.assertEqual(s('hafta', '2026-12-01', '2026-12-28'), '2026-12-29'); self.assertEqual(s('gun', '2026-12-20', '2026-12-28'), '2026-12-28')  # geçen günler atlanır
+        for y in ('', 'gun', 'ozel:99:ay'): self.assertEqual(K.alanlar({'yineleme': y}, {}), {'yineleme': y})
+        for y in (None, 'saat', 'ozel', 'ozel:0:gun', 'ozel:100:gun', 'ozel:١:gun', 'ozel:2:saat', 'gun\n', ['gun']):
+            with self.subTest(y), self.assertRaises(Invalid): K.alanlar({'yineleme': y}, {})
+
+    def test_hatirlatici_renk_ve_takvim_tercihi(self):
+        simdi = datetime(2026, 12, 28, 9, 0, tzinfo=TZ); self.assertIsNone(K.hatirlatici(None, simdi)); self.assertEqual(K.hatirlatici('2026-12-28T09:01', simdi).utcoffset(), timedelta(hours=3))
+        for v in ('2026-12-28T09:00', '2025-01-01T10:00', '2026-12-28', '2026-13-01T10:00', 5, ''):
+            with self.subTest(v), self.assertRaises(Invalid): K.hatirlatici(v, simdi)
+        self.assertEqual(K.alanlar({'renk': '#bae6fd'}, {}), {'renk': '#bae6fd'})
+        for v in ('red', '#000000', None):
+            with self.subTest(v), self.assertRaises(Invalid): K.alanlar({'renk': v}, {})
+        d = {'takvim': 'cokhafta', 'takvimRenk': 'durum', 'altKapali': True, 'matSekme': 'a/b', 'matSira': {'0': 'azalan'}}; self.assertEqual(K.tercih(d), d)
+        for d in ({'takvim': 'x'}, {'takvimRenk': 'x'}, {'altKapali': 1}, {'matSira': {'0': 'x'}}):
             with self.subTest(d), self.assertRaises(Invalid): K.tercih(d)
 
     def test_yetkiler(self):

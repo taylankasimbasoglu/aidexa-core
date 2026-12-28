@@ -6,16 +6,16 @@ import * as I from './islem.js';
 import { kisiSec, tarihAlan } from './liste.js';
 
 const { S } = V;
-export function formAc({ birim = S.birim, modul = S.modul } = {}) {
+export function formAc({ birim = S.birim, modul = S.modul, son = null, oncelik = 'normal' } = {}) {
   if (document.querySelector('dialog.form')) return;
-  const ben = S.sec.kisiler.find(k => k.key === S.sec.ben), f = { baslik: '', kime: '', birim: birim || ben?.birim || '', modul: modul || '', ekip: '', son: null, saat: '', bitis: '', aciklama: '', liste: [], panoda: false, oncelik: 'normal', kaynak: '', kayit: '' }, geri = document.activeElement;
+  const ben = S.sec.kisiler.find(k => k.key === S.sec.ben), f = { baslik: '', kime: '', birim: birim || ben?.birim || '', modul: modul || '', ekip: '', son, saat: '', bitis: '', aciklama: '', liste: [], panoda: false, oncelik, kaynak: '', kayit: '' }, geri = document.activeElement;
   const kapat = () => { pencereKapat(d); if (geri?.isConnected) geri.focus(); };
   const dolu = () => f.baslik.trim() || f.aciklama.trim() || f.liste.length || f.kime;
   const vazgec = async () => { if (dolu() && !await window.AidexaUI.confirm({ title: 'Yazdıklarınız silinsin mi?', message: 'Görev kaydedilmedi.', confirmText: 'Kaydetmeden kapat', danger: true })) return; kapat(); };
   const al = (ad, icerik, tam) => h('label', { class: 'alan' + (tam ? ' tam' : '') }, h('span', {}, ad), icerik), gir = (alan, oz) => h('input', { value: f[alan], oninput: e => { f[alan] = e.target.value; }, id: 'f-' + alan, ...oz });
   const sec = (alan, l, degisti) => h('select', { id: 'f-' + alan, value: f[alan], onchange: e => { f[alan] = e.target.value; degisti?.(); } }, l.map(([k, ad]) => h('option', { value: k }, ad)));
   const birimler = S.sec.birimler.map(b => [b.id, b.ad]), hata = h('p', { class: 'hata-yazi', role: 'alert' }), kisiYer = h('div', { class: 'alan' }), listeYer = h('ul', { class: 'kl' }), notYer = h('div', { class: 'tam not-yer', 'aria-live': 'polite' });
-  const zorunlu = S.sec.ayar.son_tarih, tarih = tarihAlan('Son tarih', null, v => { f.son = v; }, { id: 'f-son', enAz: V.bugun() });
+  const zorunlu = S.sec.ayar.son_tarih, tarih = tarihAlan('Son tarih', son, v => { f.son = v; }, { id: 'f-son', enAz: V.bugun() });
   const yildizla = () => { tarih.classList.toggle('zorunlu', zorunlu === 'hepsi' || (zorunlu === 'baskasi' && f.kime !== S.sec.ben)); };
   const kisiCiz = () => {
     const ekip = S.sec.ekipler.find(e => e.id === f.ekip), uyeler = ekip?.uyeler.length ? ekip.uyeler.map(u => u.key) : null; if (uyeler && !uyeler.includes(f.kime)) f.kime = '';

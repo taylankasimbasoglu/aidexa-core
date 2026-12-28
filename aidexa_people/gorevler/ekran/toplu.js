@@ -15,7 +15,7 @@ async function gonder(idler, islem, ek) {
   let n = 0, neden = '';
   for (let i = 0; i < idler.length; i += SINIR) {
     const r = await V.api('PATCH', '/gorevler/toplu', { islem, kayitlar: idler.slice(i, i + SINIR).map(id => ({ id, version: S.gorevler.get(id).version })), ...ek });
-    for (const g of r.items) { n++; if (g.gorunmuyor) S.gorevler.delete(g.id); else if (g.baslik) V.ayarla(g); else Object.assign(S.gorevler.get(g.id).kisisel, { grup: g.grup }); }
+    for (const g of r.items) { n++; if (g.gorunmuyor) S.gorevler.delete(g.id); else if (g.baslik) V.islendi(g); else Object.assign(S.gorevler.get(g.id).kisisel, { grup: g.grup }); }
     neden ||= r.kalan[0]?.neden || '';
   }
   return [n, neden];

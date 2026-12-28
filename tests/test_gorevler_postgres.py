@@ -159,8 +159,8 @@ class GorevlerPostgres(unittest.TestCase):
     def test_kisisel_duzen_ve_bitti_grubu(self):
         a, b = self.kisi(), self.kisi(); i = self.ver(a, b); g, bitti = str(uuid4()), str(uuid4())
         for k, ad, z in ((g, 'Bu ay', False), (bitti, 'Bitti', True)): self.h.grup_yaz(b, k, dict(ad=ad, renk='#1d63ed', sira=1, bitti=z))
-        self.h.kisisel(b, i, {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': g}); self.assertEqual(self.h.tek(b, i)['kisisel'], {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': UUID(g)})
-        self.assertEqual(self.h.tek(a, i)['kisisel'], {'sabit': False, 'bugun': False, 'plan': '', 'grup': None}); self.assertEqual(self.surum(i), 1)
+        self.h.kisisel(b, i, {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': g}); self.assertEqual(self.h.tek(b, i)['kisisel'], {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': UUID(g), 'hatirlatici': None})
+        self.assertEqual(self.h.tek(a, i)['kisisel'], {'sabit': False, 'bugun': False, 'plan': '', 'grup': None, 'hatirlatici': None}); self.assertEqual(self.surum(i), 1)
         for f in (lambda: self.h.kisisel(a, i, {'grup': g}), lambda: self.h.grup_sil(a, g), lambda: self.h.grup_yaz(a, g, dict(ad='x', renk='#1d63ed', sira=1, bitti=False))):
             with self.assertRaises(Missing): f()
         self.yap(a, i, 'durum', durum='done'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), bitti); self.yap(b, i, 'durum', durum='doing'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), g)
@@ -212,6 +212,30 @@ class GorevlerPostgres(unittest.TestCase):
         with self.assertRaises(psycopg.Error), psycopg.connect(DSN) as c: c.execute('DELETE FROM aidexa_people.gorev_dosya')
         k = hizmet(self.s, hassas=Hassas(self.s, Kasa(''))); self.assertIn('kapalı', k.dosyalar(a, i)['kapali']); k.dosya_ekle(a, i, str(uuid4()), {'baglanti': 'mailto:aoi@ornek.test'})
         with self.assertRaises(Kapali): k.dosya_ekle(a, i, str(uuid4()), pdf)
+
+    def test_yineleme(self):
+        """Tamamlanınca sıradaki kopya bir kez açılır; onay gerekiyorsa onaydan sonra. Kopyada aşamalar işaretsizdir, hatırlatıcı ve tamamlama notu yoktur."""
+        g = lambda n: (today() + timedelta(days=n)).isoformat(); a, b, z = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Yui'); self.h = hizmet(self.s, [], self.kasa())
+        i = self.ver(a, b, baslangic=g(1), saat='09:00', bitis='10:00', yineleme='ozel:2:hafta', renk='#bae6fd', oncelik='urgent', acil=True, izleyenler=[anahtar(z)], asamalar=[{'ad': 'Say', 'kim': anahtar(z)}, {'ad': 'Yaz'}]); d, bag = str(uuid4()), str(uuid4())
+        self.h.dosya_ekle(b, i, d, {'ad': 'Liste.pdf', 'icerik': O.b64(O.pdf())}); self.h.dosya_ekle(b, i, bag, {'baglanti': 'https://ornek.test/a'}); self.h.kisisel(b, i, {'hatirlatici': g(2) + 'T08:30'}); self.yap(z, i, 'asama', asama=str(self.h.tek(b, i)['asamalar'][0]['id']), bitti=True)
+        r = self.yap(b, i, 'durum', durum='done', **{'not': 'Bitti'}); self.assertEqual(r['durum'], 'review'); self.assertNotIn('tekrar', r)
+        t = self.yap(a, i, 'onayla')['tekrar']; self.assertEqual((str(t['son']), str(t['baslangic']), t['saat'], t['bitis'], t['durum'], t['yineleme'], t['renk'], t['oncelik'], t['acil'], t['not']), (g(17), g(15), '09:00', '10:00', 'new', 'ozel:2:hafta', '#bae6fd', 'urgent', True, ''))
+        self.assertEqual((t['veren']['key'], t['sorumlu']['key'], [(x['ad'], x['bitti']) for x in t['asamalar']], t['asamalar'][0]['sorumlu']['key'], [x['key'] for x in t['izleyenler']]), (anahtar(a), anahtar(b), [('Say', False), ('Yaz', False)], anahtar(z), [anahtar(z)])); self.assertIsNone(self.h.tek(b, t['id'])['kisisel']['hatirlatici'])
+        l = self.h.dosyalar(b, str(t['id']))['items']; self.assertEqual(sorted(x['ad'] for x in l), ['Liste.pdf', 'https://ornek.test/a']); self.assertEqual(self.h.dosya_indir(b, str(t['id']), str(next(x['id'] for x in l if not x['baglanti'])))[2], O.pdf()); self.assertEqual(len(self.h.dosyalar(b, i)['items']), 2)
+        self.yap(a, i, 'durum', durum='new'); self.assertNotIn('tekrar', self.yap(a, i, 'durum', durum='done')); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.staff_task WHERE tekrar_kaynagi=%s', (i,))[0][0], 1)  # yeniden tamamlanınca ikinci kopya açılmaz
+        self.assertEqual(self.h.gecmis(a, str(t['id']))['items'][-1]['aciklama'], 'Yinelenen görevin sıradaki kopyası'); n = self.surum(str(t['id'])); self.assertEqual(self.h.toplu(a, {'islem': 'durum', 'durum': 'done', 'kayitlar': [{'id': str(t['id']), 'version': n}]})['items'][0]['tekrar']['son'].isoformat(), g(31))
+        i = self.ver(a, yineleme='gun'); self.sql('UPDATE aidexa_people.staff_task SET due=%s WHERE id=%s', (g(-4), i)); self.assertEqual(str(self.yap(a, i, 'durum', durum='done')['tekrar']['son']), g(0))  # geciken görevin kopyası geçmişte açılmaz
+        i = self.ver(a, yineleme='ay'); self.sql("UPDATE aidexa_people.staff_task SET due='2090-01-31' WHERE id=%s", (i,)); t = self.yap(a, i, 'durum', durum='done')['tekrar']; self.assertEqual(str(t['son']), '2090-02-28'); self.assertEqual(str(self.yap(a, str(t['id']), 'durum', durum='done')['tekrar']['son']), '2090-03-31')
+        i = self.ver(a, yineleme='hafta'); self.yap(a, i, 'cop'); self.yap(a, i, 'geri_al'); self.yap(a, i, 'duzenle', alanlar={'yineleme': ''}); self.assertNotIn('tekrar', self.yap(a, i, 'durum', durum='done'))
+
+    def test_hatirlatici(self):
+        """Yalnız kuran kişiye, zamanı gelince bir kez; bitmiş görevde ve kapatılmış türde çıkmaz."""
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b); self.h.okundu(b, {'idler': None}); zaman = self.son + 'T08:30'; self.h.kisisel(b, i, {'hatirlatici': zaman}); self.assertEqual((self.h.tek(b, i)['kisisel']['hatirlatici'], self.h.tek(a, i)['kisisel']['hatirlatici']), (zaman, None)); self.assertNotIn('hatirlatici', self.olaylar(b))
+        with self.assertRaises(Invalid): self.h.kisisel(b, i, {'hatirlatici': '2020-01-01T10:00'})
+        gecir = lambda dk: self.sql("UPDATE aidexa_people.gorev_kisisel SET hatirlatici=now()-%s*interval '1 minute' WHERE gorev=%s AND kisi=%s", (dk, i, b))
+        gecir(5); self.assertEqual(self.h.liste(b)['okunmamis'], 1); self.assertEqual(self.olaylar(b).count('hatirlatici'), 1); self.assertEqual(self.olaylar(b).count('hatirlatici'), 1); self.assertNotIn('hatirlatici', self.olaylar(a))
+        gecir(2); self.assertEqual(self.olaylar(b).count('hatirlatici'), 2); self.ayar(kapali_bildirim=['hatirlatici']); self.assertNotIn('hatirlatici', self.olaylar(b)); self.ayar()
+        self.h.kisisel(b, i, {'hatirlatici': None}); self.assertIsNone(self.h.tek(b, i)['kisisel']['hatirlatici']); gecir(1); self.yap(a, i, 'durum', durum='done'); self.assertEqual(self.olaylar(b).count('hatirlatici'), 2)
 
     def test_gecmis_silinmez(self):
         a, b = self.kisi(), self.kisi(); i = self.ver(a, b); self.yap(b, i, 'duzenle', alanlar={'aciklama': 'Gizli metin'})

@@ -41,7 +41,7 @@ export function onayCiz(kok) {
 }
 
 /* Bildirimler */
-export const TUR = { atama: ['Görev atandı', 'kisi'], onay: ['Kabul ve onay', 'tik'], yaklasan: ['Son tarihe 1 gün kaldı', 'takvim'], gecikme: ['Süresi geçti', 'saat'], takili: ['Takılı', 'uyari'], asama: ['Aşama sırası', 'katman'] };
+export const TUR = { atama: ['Görev atandı', 'kisi'], onay: ['Kabul ve onay', 'tik'], yaklasan: ['Son tarihe 1 gün kaldı', 'takvim'], gecikme: ['Süresi geçti', 'saat'], takili: ['Takılı', 'uyari'], asama: ['Aşama sırası', 'katman'], hatirlatici: ['Hatırlatıcı', 'saat'] };
 function metin(b) {
   const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”` : 'Görme yetkiniz olmayan bir görev', k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
   return ({
@@ -49,7 +49,7 @@ function metin(b) {
     tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,
     kabul_edildi: `${k} ${x} görevini kabul etti`, amir_onayladi: `${x} için amir onayı verildi`, geri_cevrildi: `${x} geri çevrildi (${k})${neden}`, amir_onaylamadi: `${x} için amir onayı verilmedi (${k})${neden}`,
     sira_sizde: `${x} görevinde aşama sırası sizde`, asamalar_bitti: `${x} görevinin tüm aşamaları tamamlandı`, izleyen_eklendi: `${k} sizi ${x} görevine izleyen olarak ekledi`,
-    yaklasan: `${x} görevinin son tarihi yarın (${V.tr(b.gun)})`, gecikme: `${x} görevinin süresi doldu (${b.gun ? V.gunOnce(b.gun) : ''})${sorumlu}`, takildi: `${x} Takılı durumda${sorumlu}`,
+    yaklasan: `${x} görevinin son tarihi yarın (${V.tr(b.gun)})`, gecikme: `${x} görevinin süresi doldu (${b.gun ? V.gunOnce(b.gun) : ''})${sorumlu}`, takildi: `${x} Takılı durumda${sorumlu}`, hatirlatici: `Hatırlatıcı: ${b.gorev ? b.baslik : x}`,
   })[b.olay] || `${x} görevinde değişiklik var`;
 }
 export async function okundu(idler, evet = true) {

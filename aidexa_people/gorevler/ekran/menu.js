@@ -8,7 +8,7 @@ import { ekran } from './kopru.js';
 
 const { S, T } = V;
 const say = f => V.liste(g => V.acikMi(g) && f(g)).length;
-// K05 sıralaması. Sırası gelmemiş bölümler (Panel, Görev takvimi, Öncelik matrisi, Odak ve alışkanlık, Ekip ve planlama, Davetler, Raporlar, Yönetim)
+// K05 sıralaması. Sırası gelmemiş bölümler (Panel, Odak ve alışkanlık, Ekip ve planlama, Davetler, Raporlar, Yönetim)
 // kendi aşamasında buraya eklenir; o zamana kadar çalışmayan düğme gösterilmez.
 const ANA = [['bugun', 'gunes', V.bugunde], ['hepsi', 'gorevler', () => true], ['acil', 'uyari', V.acilMi], ['gecikmis', 'saat', V.gec]];
 const AKILLI = [['onemli', 'yildiz', 'Önemli', g => g.acil], ['planli', 'takvim', 'Planlanan', g => !!g.son], ['bu', 'takvim', 'Sonraki 7 gün', V.LISTE.bu[1]], ['plansiz', 'gelen', 'Planlanmamış', g => !g.son], ['tamam', 'tik', 'Tamamlananlar', null], ['bana', 'kisi', 'Bana atanmış', g => g.benim]];
@@ -27,6 +27,7 @@ export function menuCiz(kok) {
 
   koru(kok, () => kok.replaceChildren(
     h('button', { type: 'button', class: 'yeni', 'data-odak': 'm-yeni', onclick: () => ekran.formAc() }, simge('arti'), 'Görev oluştur'),
+    ...[['takvim', 'takvim', 'Görev takvimi'], ['matris', 'grafik', 'Öncelik matrisi']].map(([k, ico, ad]) => oge(k === 'takvim' ? 'tak' : k, ico, ad, null, S.ekran === k, () => ekran.git({ ekran: k }))),
     ...ANA.map(([k, ico, f]) => fil(k, ico, V.LISTE[k][0], say(f))),
     h('div', { class: 'msatir' }, fil('gelen', 'gelen', 'Gelen görevler', say(g => !!g.kaynak)), ackapa('Gelen görevler', gelen)), gelen,
     ...bolum('m-yanit', 'Yanıt bekleyenler', oge('bildirim', 'zil', 'Bildirimler', S.okunmamis, S.ekran === 'bildirim', () => ekran.git({ ekran: 'bildirim' })), oge('onay', 'tik', 'Kabul ve onay', onaySayi(), S.ekran === 'onay', () => ekran.git({ ekran: 'onay' }))),

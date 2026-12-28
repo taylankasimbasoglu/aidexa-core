@@ -23,11 +23,34 @@ export async function tazele(haber = true) {
 export async function yap(id, islem, ek = {}, haber = '') {
   try {
     const r = await sirala(id, () => V.api('PATCH', '/gorevler/kayit/' + id, { version: V.S.gorevler.get(id).version, islem, ...ek }));
-    if (r.gorunmuyor) { V.S.gorevler.delete(id); if (V.S.detay === id) ekran.detayKapat(); } else V.ayarla(r);
+    if (r.gorunmuyor) { V.S.gorevler.delete(id); if (V.S.detay === id) ekran.detayKapat(); } else V.islendi(r);
     ekran.ciz(); if (haber) bildir(haber); return r;
   } catch (e) { await hataGoster(e); return null; }
 }
+/** Her görevin kendi değişikliği (takvimde birlikte taşıma). Biri kurala takılırsa ötekiler sürer. liste: [[görev, alanlar]]. Dönüş: [işlenen sayısı, ilk neden]. */
+export async function ayriDuzenle(liste) {
+  let n = 0, neden = '', eski = false;
+  for (const [{ id }, alanlar] of liste) {
+    try { V.islendi(await sirala(id, () => V.api('PATCH', '/gorevler/kayit/' + id, { version: V.S.gorevler.get(id).version, islem: 'duzenle', alanlar }))); n++; }
+    catch (e) { neden ||= e.message; eski ||= e.kod === 409 || e.kod === 404; if (!e.kod) break; }
+  }
+  if (eski) await tazele(false); return [n, neden];
+}
+export const saatEkle = (s, dk) => { const t = Math.min(+s.slice(0, 2) * 60 + +s.slice(3) + dk, 1439); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+/** Son tarihi ve istenirse saati değişen görevin alanları: kaç gün ve kaç saat sürdüğü korunur. */
+export function gunAlan(g, t, saat = '') {
+  const a = t === g.son ? {} : { son: t }, b = !g.baslangic ? null : g.son ? V.gunEkle(g.baslangic, Math.round((Date.parse(t) - Date.parse(g.son)) / 864e5)) : g.baslangic > t ? t : g.baslangic;
+  if (b !== g.baslangic) a.baslangic = b; if (saat && saat !== g.saat) { a.saat = saat; if (g.bitis) a.bitis = saatEkle(saat, (Date.parse('2000-01-01T' + g.bitis) - Date.parse('2000-01-01T' + g.saat)) / 6e4); }
+  return a;
+}
 export const duzenle = (id, alanlar, haber = '') => yap(id, 'duzenle', { alanlar }, haber);
+/** Kurulan hatırlatıcının zamanı gelince bildirimler yenilenir; ayrı bir sunucu zamanlayıcısı yoktur. */
+let bakildi = new Date().toISOString();
+export async function hatirlat() {
+  const an = new Date().toISOString(), zamani = g => new Date(g.kisisel.hatirlatici + ':00+03:00').toISOString(), l = V.hepsi().filter(g => g.kisisel.hatirlatici && V.acikMi(g) && zamani(g) > bakildi && zamani(g) <= an); if (!l.length) { bakildi = an; return; }
+  try { await V.bildirimYukle(); bakildi = an; } catch { return; } // bağlantı gelince yeniden denenir
+  ekran.ciz(); for (const g of l) if (V.S.bildirimler.some(b => b.tur === 'hatirlatici' && b.gorev === g.id)) bildir('Hatırlatıcı: ' + g.baslik);
+}
 export async function kisisel(id, alan, haber) {
   try { await sirala(id, () => V.api('PATCH', `/gorevler/kayit/${id}/kisisel`, alan)); Object.assign(V.S.gorevler.get(id).kisisel, alan); ekran.ciz(); if (haber) bildir(haber); return true; }
   catch (e) { await hataGoster(e); return false; }
@@ -84,7 +107,7 @@ export async function baglantiKopyala(g) {
 }
 async function kopyala(g) {
   const b = V.bugun(), son = g.son && g.son < b ? b : g.son || b, d = { baslik: (g.baslik.slice(0, 151) + ' (kopya)'), ...(g.notlar ? { notlar: g.notlar } : { aciklama: g.aciklama }), kime: V.benimMi(g.sorumlu) ? null : g.sorumlu?.key || null, birim: g.birim, modul: g.modul, oncelik: V.oncelik(g), son, baslangic: g.baslangic && g.baslangic > son ? null : g.baslangic,
-    saat: g.saat, bitis: g.bitis, etiketler: g.etiketler, kaynak: g.kaynak, kayit: g.kayit, gorunurluk: g.gorunurluk, panoda: g.panoda, asamalar: g.asamalar.map(a => ({ ad: a.ad, kim: a.sorumlu?.key || null })) };
+    saat: g.saat, bitis: g.bitis, etiketler: g.etiketler, kaynak: g.kaynak, kayit: g.kayit, gorunurluk: g.gorunurluk, panoda: g.panoda, yineleme: g.yineleme, renk: g.renk, asamalar: g.asamalar.map(a => ({ ad: a.ad, kim: a.sorumlu?.key || null })) };
   try { await olustur(d, 'Görev kopyalandı'); } catch (e) { await hataGoster(e); }
 }
 

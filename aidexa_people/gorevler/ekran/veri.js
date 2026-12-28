@@ -20,6 +20,11 @@ export const oncelikAd = k => ONCELIK.find(x => x[0] === k)[1];
 export const PLAN = [['', 'Yeni atanan', '#8a94a3'], ['bugun', 'Bugün yap', '#1d63ed'], ['hafta', 'Gelecek hafta yap', '#6b4fbb'], ['sonra', 'Sonra yap', '#b26a00']];
 export const SIRA = [['son', 'Son tarih'], ['oncelik', 'Öncelik'], ['baslik', 'Başlık'], ['ekleme', 'Eklenme sırası']];
 export const GRUPLA = [['durum', 'Durum'], ['sorumlu', 'Sorumlu'], ['birim', 'Birim'], ['modul', 'Modül'], ['oncelik', 'Öncelik'], ['gun', 'Gün'], ['plan', 'Planım'], ['ozel', 'Kendi gruplarım']];
+export const TAKVIM = [['yil', 'Yıl'], ['ay', 'Ay'], ['hafta', 'Hafta'], ['gun', 'Gün'], ['gundem', 'Gündem'], ['cokgun', 'Çok günlü'], ['cokhafta', 'Çok haftalık']];
+// Takvim rengi: seçilmemişse modülün sırasına göre gelir. Aynı liste kurallar.py'dedir.
+export const RENKLER = [['#c7d2fe', 'Lacivert'], ['#fbcfe8', 'Pembe'], ['#bae6fd', 'Mavi'], ['#fde68a', 'Sarı'], ['#ddd6fe', 'Mor'], ['#bbf7d0', 'Yeşil'], ['#fed7aa', 'Turuncu'], ['#e2e8f0', 'Gri']];
+export const YINELEME = [['', 'Yinelenmez'], ['gun', 'Günde bir'], ['haftaici', 'Hafta içi'], ['hafta', 'Haftada bir'], ['ay', 'Ayda bir'], ['yil', 'Yılda bir'], ['ozel', 'Özel']], ARALIK = [['gun', 'gün'], ['hafta', 'hafta'], ['ay', 'ay'], ['yil', 'yıl']];
+export const yinelemeAd = v => { const [t, n, b] = v.split(':'); return n ? `Her ${n} ${ARALIK.find(x => x[0] === b)[1]} bir` : YINELEME.find(x => x[0] === t)[1]; };
 export const DONEM = [['', 'Tümü'], ['bugun', 'Bugün'], ['hafta', 'Bu hafta'], ['ay', 'Bu ay'], ['ileri', 'İlerleyen aylar']];
 export const TARIH = [['yok', 'Tarih yok'], ['gec', 'Süresi geçmiş'], ['bugun', 'Bugün'], ['hafta', 'Önümüzdeki 7 gün'], ['ay', 'Bu ay'], ['ileri', 'İlerleyen aylar']];
 export const GELEN = ['Genel Merkez', 'Şube', 'Temsilcilik'];
@@ -28,7 +33,7 @@ export const SUZGEC = [['atama', 'Atama', 'kisi'], ['oncelik', 'Öncelik', 'uyar
 // KAR-044 modül renkleri; listede olmayan modül sıradaki rengi alır.
 const RENK = { 'insan-kaynaklari': '#1d4ed8', 'egitim-ve-kurumsal-yetkinlik-gelistirme': '#be185d', 'isg-yonetimi': '#15803d', 'sosyal-yardim-hizmetleri': '#c2410c', 'giyim-yardimi-ve-magaza-operasyonlari': '#6d28d9', 'mali-isler-bagis-ve-finansal-kontrol': '#0e7490', 'belge-kocan-yonetimi': '#a16207', 'arsiv-yonetimi': '#92400e', 'idari-isler-ve-kurumsal-varlik-yonetimi': '#b91c1c', 'kurumsal-uyum-kalite-ve-denetim': '#475569', 'afet-acil-durum-ve-saglik-operasyonlari': '#4d7c0f' };
 
-const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {} };
+const VARSAYILAN = { gorunum: 'liste', sort: 'son', grupla: 'durum', gizliKol: [], ekKol: [], ayir: {}, sekme: {}, sabitListe: [], son: [], kapaliGrup: [], menu: {}, takvim: 'ay', takvimRenk: 'gorev', altKapali: false, matSekme: '', matSira: {} };
 // Görünüm seçimleri, son kullanılanlar ve sabitlenen listeler kişinin hesabında saklanır (yalnız kendisi görür); tarayıcıya yazılmaz.
 export const T = { ...VARSAYILAN }, SABIT_LISTE_SINIR = 30;
 let bekleyen = {}, zamanlayici, yaziliyor = false;
@@ -45,7 +50,7 @@ async function tercihYaz(kapanis = false) {
 addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
-export const S = { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', yuklu: {}, toplu: new Set() };
+export const S = { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
@@ -74,13 +79,21 @@ const bul = (l, id) => (S.sec[l] || []).find(x => x.id === id);
 export const birimAd = id => (id ? bul('birimler', id)?.ad || 'Kapalı birim' : 'Birimi yok');
 export const modulAd = id => (id ? bul('moduller', id)?.ad || id : 'Modülü yok');
 const YEDEK = Object.values(RENK);
-export const modulRenk = id => RENK[id] || (id ? YEDEK[Math.max(0, S.sec.moduller.findIndex(x => x.id === id)) % YEDEK.length] : '#8a94a3');
+export const modulRenk = id => RENK[id] || (id ? YEDEK[moduldeki(id) % YEDEK.length] : '#8a94a3');
+const moduldeki = id => Math.max(0, S.sec.moduller.findIndex(x => x.id === id));
+export const gorevRenk = g => g.renk || RENKLER[moduldeki(g.modul) % RENKLER.length][0];
+export const birimRenk = id => YEDEK[Math.max(0, S.sec.birimler.findIndex(x => x.id === id)) % YEDEK.length];
 export const kaynakTur = id => { const t = bul('birimler', id)?.tur || ''; return GELEN.includes(t) ? t : ''; };
 export const kutuAd = g => `${birimAd(g.birim)} · ${modulAd(g.modul)}`;
 export const ad = k => k?.ad || 'Kayıt yok';
 export const ayarla = g => { S.gorevler.set(g.id, g); return g; };
+/** İşlem yanıtı: güncel görev ve varsa yinelenen görevin yeni kopyası. */
+export const islendi = ({ tekrar, ...g }) => { if (tekrar) ayarla(tekrar); return ayarla(g); };
 export const hepsi = () => [...S.gorevler.values()];
 export const liste = f => hepsi().filter(g => !cop(g) && !g.arsivde && f(g));
+
+/** Takvim ve matris: arama ve süzgece uyan, arşivde ve çöpte olmayan görevler. */
+export const suzulen = () => { const ara = S.ara.trim().toLocaleLowerCase('tr'); return liste(g => suzgecUygun(g) && (!ara || g.baslik.toLocaleLowerCase('tr').includes(ara))); };
 
 export async function yukle(...gorunum) {
   const d = await Promise.all(gorunum.map(x => api('GET', '/gorevler?gorunum=' + x)));

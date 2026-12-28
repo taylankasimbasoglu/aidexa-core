@@ -24,25 +24,25 @@ export const yildiz = g => simgeDugme(`Acil İşler'${g.acil ? 'den çıkar' : '
 export const ucNokta = g => { const b = simgeDugme('Görev seçenekleri', 'uc-nokta', () => I.gorevMenu(b, g.id), 'uc', { 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-label': `${g.baslik}: görev seçenekleri`, 'data-odak': 'un-' + g.id }); return b; };
 export const oncelikEt = g => { const k = V.oncelik(g); return h('span', { class: 'rozet o-' + k }, simge(V.ONCELIK.find(x => x[0] === k)[2]), V.oncelikAd(k)); };
 /** K11 ilerleme halkası: yalnız aşaması olan görevde. */
-export function halka(g) {
+export function halka(g, kisa = false) {
   const n = g.asamalar.length; if (!n) return null;
   const t = V.biten(g), p = Math.round(t / n * 100), tam = p === 100 && V.acikMi(g) && g.durum !== 'review' && !V.bekliyor(g) && V.yapar(g, 'durum');
-  return h('span', { class: 'ilr' + (p === 100 ? ' tam' : ''), title: `Kontrol listesi: ${t}/${n} tamamlandı` }, cember(p, 16, 3), `%${p} · ${t}/${n}`, tam && h('button', { type: 'button', class: 'ilr-b', title: 'Tüm aşamalar bitti, görevi tamamla', 'data-odak': 'ib-' + g.id, onclick: () => I.tamamla(g) }, 'Tamamla'));
+  return h('span', { class: 'ilr' + (p === 100 ? ' tam' : ''), title: `Kontrol listesi: ${t}/${n} tamamlandı` }, cember(p, 16, 3), kisa ? '%' + p : `%${p} · ${t}/${n}`, tam && !kisa && h('button', { type: 'button', class: 'ilr-b', title: 'Tüm aşamalar bitti, görevi tamamla', 'data-odak': 'ib-' + g.id, onclick: () => I.tamamla(g) }, 'Tamamla'));
 }
+export function svg(ad, oz, ...ic) { const e = document.createElementNS('http://www.w3.org/2000/svg', ad); for (const [k, v] of Object.entries(oz)) e.setAttribute(k, v); e.append(...ic); return e; }
 export function cember(p, boy, kalin, yazi = '') {
-  const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), r = (boy - kalin) / 2, C = 2 * Math.PI * r;
-  const oz = (e, o) => { for (const [k, v] of Object.entries(o)) e.setAttribute(k, v); return e; }, ek = (ad, o) => { const e = oz(document.createElementNS(NS, ad), o); s.append(e); return e; };
-  oz(s, { viewBox: `0 0 ${boy} ${boy}`, width: boy, height: boy, class: 'cember' + (p === 100 ? ' tam' : ''), 'aria-hidden': 'true' });
-  const o = { cx: boy / 2, cy: boy / 2, r, 'stroke-width': kalin }; ek('circle', { ...o, class: 'c0' }); if (p) ek('circle', { ...o, class: 'c1', 'stroke-dasharray': `${(p / 100 * C).toFixed(1)} ${C.toFixed(1)}`, transform: `rotate(-90 ${boy / 2} ${boy / 2})` });
-  if (yazi) ek('text', { x: boy / 2, y: boy / 2 + 4, 'text-anchor': 'middle' }).textContent = yazi;
+  const r = (boy - kalin) / 2, C = 2 * Math.PI * r, o = { cx: boy / 2, cy: boy / 2, r, 'stroke-width': kalin };
+  const s = svg('svg', { viewBox: `0 0 ${boy} ${boy}`, width: boy, height: boy, class: 'cember' + (p === 100 ? ' tam' : ''), 'aria-hidden': 'true' }, svg('circle', { ...o, class: 'c0' }));
+  if (p) s.append(svg('circle', { ...o, class: 'c1', 'stroke-dasharray': `${(p / 100 * C).toFixed(1)} ${C.toFixed(1)}`, transform: `rotate(-90 ${boy / 2} ${boy / 2})` }));
+  if (yazi) s.append(svg('text', { x: boy / 2, y: boy / 2 + 4, 'text-anchor': 'middle' }, yazi));
   return s;
 }
 const basHarf = ad => ad.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toLocaleUpperCase('tr') || '?';
 export const kisiRozet = k => h('span', { class: 'avatar', title: V.ad(k), 'aria-hidden': 'true' }, basHarf(V.ad(k)));
 
 /* Süzgeç */
-export function suzgecDugme(odak) {
-  const n = V.suzgecSayi(), b = dugme('cip' + (n ? ' on' : ''), 'Filtrele' + (n ? ' · ' + n : ''), 'suzgec', () => suzgecAc(b), { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-odak': odak }); return b;
+export function suzgecDugme(odak, kucuk = false) {
+  const n = V.suzgecSayi(), oz = { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-odak': odak }, b = kucuk ? simgeDugme('Filtrele', 'suzgec', () => suzgecAc(b), 'mini' + (n ? ' on' : ''), oz) : dugme('cip' + (n ? ' on' : ''), 'Filtrele' + (n ? ' · ' + n : ''), 'suzgec', () => suzgecAc(b), oz); return b;
 }
 const suzgecKutular = (k, degisti) => {
   const l = V.suzgecSecenek(k);
@@ -59,8 +59,8 @@ function suzgecAc(b) {
   };
   ciz(); k.yerles();
 }
-const suzgecSerit = () => (V.suzgecSayi() ? h('div', { class: 'cipler' }, V.SUZGEC.flatMap(([k]) => S.flt[k].map(v => { const ad = V.suzgecAd(k, v); return h('span', { class: 'cip etiketli' }, ad, simgeDugme(ad + ' ölçütünü kaldır', 'kapat', () => { S.flt[k] = S.flt[k].filter(x => x !== v); ekran.ciz(); }, 'mini')); }))) : null);
-function aramaKutu(id) {
+export const suzgecSerit = () => (V.suzgecSayi() ? h('div', { class: 'cipler' }, V.SUZGEC.flatMap(([k]) => S.flt[k].map(v => { const ad = V.suzgecAd(k, v); return h('span', { class: 'cip etiketli' }, ad, simgeDugme(ad + ' ölçütünü kaldır', 'kapat', () => { S.flt[k] = S.flt[k].filter(x => x !== v); ekran.ciz(); }, 'mini')); }))) : null);
+export function aramaKutu(id) {
   const g = h('input', { type: 'search', id, value: S.ara, placeholder: 'Görev ara', 'aria-label': 'Görev ara', autocomplete: 'off', oninput: e => { S.ara = e.target.value; ekran.ciz(); } });
   return h('label', { class: 'arama' }, simge('ara'), g);
 }
@@ -82,7 +82,7 @@ function bugunAlt() {
 /* Tablo */
 const KOL = [['baslik', 'Görev adı', ''], ['sorumlu', 'Sorumlu', 'atama'], ['durum', 'Durum', 'durum'], ['son', 'Son tarih', 'son'], ['oncelik', 'Öncelik', 'oncelik'], ['kutu', 'Birim / modül', 'kutu'], ['etiket', 'Etiketler', 'etiket']];
 const EK = [['baslangic', 'Başlangıç', g => (g.baslangic ? V.tr(g.baslangic) : '—')], ['saat', 'Saat', g => (g.saat ? g.saat + (g.bitis ? '–' + g.bitis : '') : '—')], ['kaynak', 'Kaynak', g => (g.kaynak ? V.birimAd(g.kaynak) : 'Kendi birimimiz')], ['kayit', 'Bağlı kayıt', g => g.kayit || '—'], ['atayan', 'Atayan', g => V.ad(g.veren)],
-  ['kontrol', 'Kontrol listesi', g => (g.asamalar.length ? `${V.biten(g)}/${g.asamalar.length}` : '—')], ['izleyen', 'İzleyenler', g => (g.izleyenler.length ? h('span', { class: 'avatarlar' }, g.izleyenler.map(kisiRozet)) : '—')], ['plan', 'Planım', g => V.PLAN.find(x => x[0] === g.kisisel.plan)[1]]];
+  ['yineleme', 'Yineleme', g => V.yinelemeAd(g.yineleme)], ['kontrol', 'Kontrol listesi', g => (g.asamalar.length ? `${V.biten(g)}/${g.asamalar.length}` : '—')], ['izleyen', 'İzleyenler', g => (g.izleyenler.length ? h('span', { class: 'avatarlar' }, g.izleyenler.map(kisiRozet)) : '—')], ['plan', 'Planım', g => V.PLAN.find(x => x[0] === g.kisisel.plan)[1]]];
 const sonTarih = g => (!g.son ? h('span', { class: 'soluk' }, '—') : V.bitti(g) ? h('span', { class: 'td-son bitti', title: 'Tamamlandı' }, simge('tik'), h('s', {}, V.tr(g.son))) : V.gec(g) ? h('span', { class: 'td-son gec', title: 'Süresi geçti' }, simge('uyari'), V.tr(g.son)) : h('span', { class: 'td-son', title: 'Zamanı var' }, h('i', { class: 'benek gri' }), V.tr(g.son)));
 export function durumSec(g, ek = {}) {
   const s = h('select', { class: 'durum-sec d-' + g.durum, 'aria-label': `${g.baslik}: durum`, 'data-odak': 'ds-' + g.id, disabled: !V.yapar(g, 'durum') && !V.yapar(g, 'onayla'), onchange: e => I.durumYap(V.S.gorevler.get(g.id), e.target.value), ...ek }, V.DURUM.filter(x => x[0] !== 'review' || g.durum === 'review').map(([k, ad]) => h('option', { value: k }, ad)));

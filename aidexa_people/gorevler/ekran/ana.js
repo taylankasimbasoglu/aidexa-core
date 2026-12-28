@@ -6,17 +6,20 @@ import { ekran } from './kopru.js';
 import { menuCiz, zilCiz } from './menu.js';
 import { listeCiz } from './liste.js';
 import { bildirimCiz, onayCiz } from './onay.js';
+import { takvimCiz } from './takvim.js';
+import { matrisCiz } from './matris.js';
+import { altCiz } from './altcubuk.js';
 import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
-import { tazele } from './islem.js';
+import { hatirlat, tazele } from './islem.js';
 
-const { S } = V, $ = id => document.getElementById(id), ana = $('ana'), menu = $('menu-ic');
+const { S } = V, $ = id => document.getElementById(id), ana = $('ana'), menu = $('menu-ic'), alt = $('alt-cubuk');
 let hazir = false;
 
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => (S.ekran === 'onay' ? onayCiz(ana) : S.ekran === 'bildirim' ? bildirimCiz(ana) : listeCiz(ana)));
+  koru(ana, () => ({ onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }
@@ -26,7 +29,7 @@ const hataEkran = (e, tekrar) => durum(simge(e.kod === 403 ? 'kilit' : 'uyari', 
   e.kod === 401 ? h('a', { class: 'ui-btn btn-primary dg', href: '/giris' }, 'Giriş yap') : e.kod === 403 ? h('a', { class: 'ui-btn btn-secondary dg', href: '/benim-sayfam' }, 'Benim Sayfam') : dsDugme('ana', 'Tekrar dene', 'yenile', tekrar));
 
 async function git(hedef) {
-  Object.assign(S, { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '' }, hedef); S.toplu.clear(); menuKapat(false); kutuKapat();
+  Object.assign(S, { ekran: 'gorev', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', takGun: '', takSec: '' }, hedef); S.toplu.clear(); menuKapat(false); kutuKapat();
   const ek = S.ekran === 'gorev' && ['arsiv', 'cop'].includes(S.fil) ? S.fil : '';
   if ((ek && !S.yuklu[ek]) || S.ekran === 'bildirim') { yukleniyor(); try { if (ek) await V.yukle(ek); else await V.bildirimYukle(); } catch (e) { return hataEkran(e, () => git(hedef)); } }
   ciz(); scrollTo(0, 0); ana.focus({ preventScroll: true });
@@ -49,6 +52,8 @@ async function basla() {
   const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (g) await detayAc(g[1]);
   const q = new URLSearchParams(location.search); if (q.get('yeni') === '1') { q.delete('yeni'); history.replaceState(null, '', location.pathname + '?' + q + location.hash); formAc(); }
 }
+// Kurulan hatırlatıcının zamanı gelince ekran açıkken de haber verilir; pencere açıkken ve sürüklerken beklenir.
+setInterval(() => { if (hazir && !document.hidden && !document.querySelector('dialog[open],.acilir,.golge')) hatirlat(); }, 15000);
 addEventListener('hashchange', () => { const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (hazir && g && g[1] !== S.detay) detayAc(g[1]); });
 // Sekmeye dönünce liste tazelenir; açık pencere varken yazılan bozulmasın diye beklenir.
 let en = Date.now();

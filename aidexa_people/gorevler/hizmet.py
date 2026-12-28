@@ -3,9 +3,10 @@
 Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti(), dosya_oku(), dosya_adi(), sifrele(), ac(), dosya_kapali().
 """
 import re
+from uuid import uuid4
 
 from . import kurallar as K
-from .temel import Conflict, Forbidden, Invalid, Missing, boolean, shape, text, today, uuid, version
+from .temel import TZ, Conflict, Forbidden, Invalid, Missing, boolean, shape, simdi, text, today, uuid, version
 from .veri import SUTUN, Veri, anahtar
 
 LISTE_SINIR = 1000
@@ -79,7 +80,7 @@ class Gorevler:
                         'once': {'id': o['id'], 'baslik': o['title'], 'bitti': o['status'] == 'done'} if o else {'id': None, 'baslik': 'Görme yetkiniz olmayan bir görev', 'bitti': None} if g['once_bitmeli'] else None,
                         'asamalar': [{'id': x['id'], 'ad': x['ad'], 'sorumlu': kisi(x['sorumlu']), 'bitti': bool(x['bitti_at']), 'bitti_at': x['bitti_at'], 'bitiren': kisi(x['bitiren'])} for x in a],
                         'sira_bende': bool(sira and (sira['sorumlu'] or g['assignee']) == ben), 'izleyenler': [kisi(k) for k in izleyen.get(g['id'], [])],
-                        'kisisel': {'sabit': bool(g['sabit']), 'bugun': g['bugun_gunu'] == now, 'plan': g['plan'] or '', 'grup': g['grup']},
+                        'kisisel': {'sabit': bool(g['sabit']), 'bugun': g['bugun_gunu'] == now, 'plan': g['plan'] or '', 'grup': g['grup'], 'hatirlatici': g['hatirlatici'] and g['hatirlatici'].astimezone(TZ).strftime('%Y-%m-%dT%H:%M')},
                         'ise_baslatma': g['bagli'], 'olusturma': g['created_at'], 'degisme': g['updated_at'], 'tamamlanma': g['tamamlandi_at'], 'yapabilir': sorted(g['yapabilir'])})
         return out
 
@@ -126,12 +127,33 @@ class Gorevler:
             asamam = ad == 'asama' and not K.bekliyor(g) and not g['arsiv'] and g['status'] != 'cancelled' and any(str(a['id']) == str(d['asama']) and a['sorumlu'] == ben for a in v.asamalar([ident]))
             if ad not in g['yapabilir'] and not asamam: raise self._neden(ad, g)
             self.kapi.kimlik(c, ben, ad); alan = getattr(self, '_' + ad)(c, v, ben, p, ayar, g, d) or {}; yeni = v.yaz(ident, alan); self.kapi.kimlik(c, ben)
+            tekrar = None
             if g['status'] != alan.get('status', g['status']):
                 if ayar['bitti_oto'] and 'done' in (g['status'], alan['status']): v.bitti_grubu(ident, g['assignee'], alan['status'] == 'done')
                 self.kapi.bag_degisti(c, ben, bag, alan['status'])
+                if alan['status'] == 'done' and ad in ('durum', 'onayla'): tekrar = self._tekrar(c, v, ben, {**g, **alan})
             self.kapi.iz(c, ben, g['assignee'], ad); son = v.gorev(ben, p['unit_id'], ayar, ident)
             # Devredilen görev artık görünmüyorsa yalnız sonuç döner.
-            return self._disa(v, ben, p, ayar, [son])[0] if son else {'id': ident, 'version': yeni, 'gorunmuyor': True}
+            sonuc = self._disa(v, ben, p, ayar, [son])[0] if son else {'id': ident, 'version': yeni, 'gorunmuyor': True}
+            if tekrar and (t := v.gorev(ben, p['unit_id'], ayar, tekrar)): sonuc['tekrar'] = self._disa(v, ben, p, ayar, [t])[0]
+            return sonuc
+    def _tekrar(self, c, v, ben, g):
+        """Yinelenen görev tamamlanınca sıradaki kopyası başlatılmamış olarak açılır. Kabul ve amir onayı seri boyunca geçerlidir; hatırlatıcı ve tamamlama notu taşınmaz."""
+        if not g['yineleme'] or not g['due'] or g['bagli'] or v.tekrari_var(g['id']) or not v.kisi(g['assignee']): return None
+        gun = g['yineleme_gun'] or g['due'].day
+        try: son = K.sonraki(g['yineleme'], g['due'], today(), gun)
+        except (OverflowError, ValueError): return None  # takvimin son yılı
+        yeni = uuid4(); self.kapi.kimlik(c, ben, 'olusturuldu', 'Yinelenen görevin sıradaki kopyası')
+        v.ekle(yeni, g['creator'], {**{s: g[s] for s in SUTUN.values()}, **{k: g[k] for k in ('assignee', 'atayan', 'acil_is', 'kabul', 'amir_onay', 'disaridan')}, 'due': son, 'baslangic': g['baslangic'] and son - (g['due'] - g['baslangic']), 'yineleme_gun': gun, 'tekrar_kaynagi': g['id']})
+        v.asamalari_yaz(yeni, [(None, a['ad'], a['sorumlu']) for a in v.asamalar([g['id']])]); v.izleyenleri_yaz(yeni, [i['kisi'] for i in v.izleyenler([g['id']])]); v.ilk_gruba(yeni, g['assignee'])
+        for x in v.dosyalar(g['id']): self._dosya_tasi(c, v, ben, g['id'], yeni, x['id'])
+        self.kapi.iz(c, ben, g['assignee'], 'tekrar'); return yeni
+    def _dosya_tasi(self, c, v, ben, gorev, yeni, i):
+        x, n = v.dosya(gorev, i), uuid4(); alan = {'id': n, 'gorev': yeni, 'ekleyen': x['ekleyen'], 'baglanti': x['baglanti'], 'bicim': x['bicim'], 'boyut': x['boyut']}
+        try:
+            for k, no, ad in () if x['baglanti'] else (('veri', 'anahtar_no', 'veri:'), ('ad', 'ad_anahtar_no', 'ad:')): alan[no], alan[k] = self.kapi.sifrele(c, ad + str(n), self.kapi.ac(x[no], x[k], ad + str(i)))
+        except self.kapi.Kapali: return v.olay(yeni, ben, 'dosya_kopyalanamadi')
+        v.dosya_ekle(alan)
     def _neden(self, ad, g):
         if g['status'] == 'cancelled' or g['arsiv']: return Conflict('Görev çöp kutusunda ya da arşivde; önce geri alın.')
         if ad in ('durum', 'asama') and K.bekliyor(g): return Conflict(BEKLIYOR)
@@ -190,6 +212,7 @@ class Gorevler:
         if x.get('ekip') and x['ekip'] != g['ekip']: K.ekip_denetle(ayar, ben, g['assignee'], v.ekip_rolleri(x['ekip']))
         if 'gorunurluk' in x and x['gorunurluk'] != g['gorunurluk'] and ben not in (g['assignee'], g['atayan'], g['creator']): raise Forbidden('Görünürlüğü yalnız sorumlu ve görevi veren değiştirebilir.')
         alan = {SUTUN[k]: y for k, y in x.items()}
+        if son or ('yineleme' in x and x['yineleme'] != g['yineleme']): alan['yineleme_gun'] = None  # asıl gün yeni son tarihten sayılır
         # Kritik onayı, görev verildikten sonra öncelik yükseltilerek aşılamaz.
         if x.get('oncelik') == 'critical' != g['priority'] and g['disaridan'] and g['amir_onay'] == '' and ayar['kritik_onay'] and g['status'] not in ('done', 'review') and not g['amirim'] and (a := v.amirleri(g['assignee'])):
             alan['amir_onay'] = 'bekliyor'; self._bildir(v, ayar, a, g['id'], 'onay', 'amir_onayi_bekliyor', ben)
@@ -270,13 +293,14 @@ class Gorevler:
         x = K.tercih(d)
         with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); v.tercih_yaz(ben, x); return {'tamam': True}
     def kisisel(self, ben, ident, d):
-        shape(d, (), ('sabit', 'bugun', 'plan', 'grup')); ident = uuid(ident)
+        shape(d, (), ('sabit', 'bugun', 'plan', 'grup', 'hatirlatici')); ident = uuid(ident)
         if not d: raise Invalid('Değişen alan yok')
         with self.kapi.islem() as c:
             self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); p = self._ben(v, ben); self._bul(v, ben, p, v.ayar(), ident); alan = {}
             if 'sabit' in d: alan['sabit'] = boolean(d['sabit'])
             if 'bugun' in d: alan['bugun'] = today() if boolean(d['bugun']) else None
             if 'plan' in d: alan['plan'] = K.secim(d['plan'], K.PLAN, 'Plan bölümünü seçin')
+            if 'hatirlatici' in d: alan['hatirlatici'] = K.hatirlatici(d['hatirlatici'], simdi())
             if 'grup' in d:
                 alan['grup'] = None if d['grup'] is None else uuid(d['grup'])
                 if alan['grup'] and alan['grup'] not in {x['id'] for x in v.gruplar(ben)}: raise Missing('Grup bulunamadı')

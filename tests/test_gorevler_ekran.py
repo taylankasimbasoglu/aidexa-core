@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 from flask import Flask
 from aidexa_people.api import register
-from aidexa_people.gorevler import aidexa
+from aidexa_people.gorevler import aidexa, kurallar as K
 
 KOK = Path(__file__).resolve().parents[1]; EKRAN = aidexa.EKRAN; SIMGE = KOK / 'shared/design-system/icons/src'; P = '/panel/people-v1'
 
@@ -34,6 +34,9 @@ class GorevlerEkran(unittest.TestCase):
         for ad in re.findall(r'gorevler/dosya/([\w.-]+)', html) + list(aidexa.MODUL):
             r = c.get(f'{P}/gorevler/dosya/{ad}'); self.assertEqual((r.status_code, r.headers['Content-Security-Policy']), (200, aidexa.CSP), ad); r.close()
         for ad in ('gorevler.html', 'management.js', '../aidexa.py', 'yok.js'): self.assertEqual(c.get(f'{P}/gorevler/dosya/{ad}').status_code, 404, ad)
+        # Kalp düğmesi İnsan Kaynakları'nın adresine bağlı değildir; aynı dosyalar buradan gelir.
+        self.assertNotIn('insan-kaynaklari', html)
+        for ad, asil in aidexa.KABUK.items(): r = c.get(f'{P}/gorevler/dosya/{ad}'); self.assertEqual(r.get_data(), (KOK / 'portal/insan_kaynaklari' / asil).read_bytes()); r.close()
         self.assertEqual(istemci('1', False).get(f'{P}/gorevler/dosya/ana.js').status_code, 401)
         self.assertNotIn('unsafe', aidexa.CSP)
 
@@ -49,6 +52,11 @@ class GorevlerEkran(unittest.TestCase):
         adlar = {a for a, _, _ in satir}
         for f in EKRAN.glob('*.js'):
             for ad in re.findall(r"\bsimge\('([\w-]+)'", f.read_text('utf-8')): self.assertIn(ad, adlar, f.name)
+
+    def test_takvim_secenekleri_sunucuyla_ayni(self):
+        v = (EKRAN / 'veri.js').read_text('utf-8'); liste = lambda ad: tuple(re.findall(r"\['([^']*)'", re.search(rf'\b{ad} = \[(.*?)\]\]', v)[1] + ']'))
+        self.assertEqual(liste('RENKLER'), K.RENKLER[1:]); self.assertEqual(liste('TAKVIM'), K.TAKVIM)
+        for y in liste('YINELEME'): K.yineleme(y + ':99:gun' if y == 'ozel' else y)
 
     def test_yazim_kurallari(self):
         """Satır içi stil ve betik, HTML olarak yazılan veri, emoji ve kalıcı silme düğmesi yoktur."""

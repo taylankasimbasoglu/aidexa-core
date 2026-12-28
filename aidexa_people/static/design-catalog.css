@@ -29,6 +29,9 @@ h2{font-size:18px;margin:0 0 8px}
 .ik-simgeler li{display:flex;align-items:center;gap:8px;min-width:0}
 .ik-simgeler svg{width:20px;height:20px;flex:none}
 .ik-simgeler code{font:11px/16px Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
+.renkli-simge{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.renkli-simge li{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.renkli-simge code{font:11px/16px Consolas,monospace;color:var(--sub);overflow-wrap:anywhere}
 /* KAR-039 menü daraltma düğmesi örneği; ölçü ve renk portal/insan_kaynaklari/menu.css ile aynıdır */
 .menu-dar-ornek{position:relative;height:150px;border:1px solid #e4e7eb;border-radius:8px;overflow:hidden;background:#fff}
 #ornek-menu{box-sizing:border-box;width:200px;height:100%;padding:24px 16px;background:#f7f8f9;display:grid;gap:14px;align-content:start;transition:width .18s ease}

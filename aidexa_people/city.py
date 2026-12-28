@@ -1,11 +1,29 @@
 """City library; no external image requests or user location tracking."""
-import base64,binascii,io,math,re,warnings
+import base64,binascii,io,json,math,re,warnings
+from functools import lru_cache
+from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from .domain import Invalid,Conflict,Missing,Forbidden,text,shape,version,boolean
 
 from .city_rules import tags,choose_images,select_city,fresh
 
 LABELS={0:'Açık',1:'Az bulutlu',2:'Parçalı bulutlu',3:'Kapalı',45:'Sis',48:'Kırağılı sis',51:'Hafif çisenti',53:'Çisenti',55:'Yoğun çisenti',56:'Donan çisenti',57:'Donan çisenti',61:'Hafif yağmur',63:'Yağmur',65:'Kuvvetli yağmur',66:'Donan yağmur',67:'Donan yağmur',71:'Hafif kar',73:'Kar',75:'Yoğun kar',77:'Kar tanecikleri',80:'Hafif sağanak',81:'Sağanak',82:'Kuvvetli sağanak',85:'Kar sağanağı',86:'Yoğun kar sağanağı',95:'Gök gürültülü sağanak',96:'Dolu ve gök gürültüsü',99:'Şiddetli dolu ve gök gürültüsü'}
+@lru_cache(maxsize=1)
+def _sources():
+    rows=json.loads((Path(__file__).resolve().parent/'sehir_fotograflari'/'liste.json').read_text(encoding='utf-8'))
+    return {(r['title'],r['attribution']):r['source'] for r in rows}
+def license_url(name):
+    m=re.fullmatch(r'CC (BY(?:-SA)?) (\d\.\d)',name)
+    if m:return f'https://creativecommons.org/licenses/{m[1].lower()}/{m[2]}/'
+    return 'https://creativecommons.org/publicdomain/zero/1.0/' if name=='CC0' else 'https://artlibre.org/licence/lal/en/' if name.startswith('FAL') else ''
+def credit(r):
+    """KAR-053: kartta yalnız fotoğraf sahibinin adı; lisans, değişiklik ve kaynak ada basınca açılan penceredeki ayrı alanlardır."""
+    p=[x.strip() for x in (r['attribution'] or '').split(' · ') if x.strip()]
+    if not p:return None
+    out={'author':re.sub(r'^Fotoğraf:\s*','',p[0]),'license':'','licenseUrl':'','change':'','detail':'','source':_sources().get((r['title'],r['attribution']),'')}
+    if len(p)==4 and p[1]=='Wikimedia Commons':out.update(license=p[2],licenseUrl=license_url(p[2]),change=p[3][:1].upper()+p[3][1:])
+    else:out['detail']=' · '.join(p[1:])
+    return out
 def code(v):
     if not isinstance(v,str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,39}',v):raise Invalid('Geçersiz şehir kodu')
     return v
@@ -126,6 +144,7 @@ class CityService:
             if not images:
                 default=c.execute('SELECT title,note,attribution,version FROM aidexa_people.city_default_image WHERE id=1 AND active AND data IS NOT NULL').fetchone();images=[dict(default,slot=1,city='default')] if default else []
             else:images=[dict(x,city=row['code']) for x in images]
+            images=[dict(x,credit=credit(x)) for x in images]
         if weather:weather=dict(weather,label=LABELS.get(weather['code'],'Bilinmiyor'),stale=not fresh(weather) or bool(status and not status['ok']),source='Open-Meteo')
         return {'cities':cities,'selected':row['name'] if row else None,'interval':row['interval_seconds'] if row else 7,'images':images if prefs.get('images',True) else [],'weather':weather,'locationMode':mode,'weatherStatus':'disabled' if not prefs.get('weather',True) else 'error' if status and not status['ok'] else 'available' if weather and not weather['stale'] else 'stale' if weather else 'unavailable'}
     def image(self,ident,slot,admin=False):

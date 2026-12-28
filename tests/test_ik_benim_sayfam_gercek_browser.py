@@ -146,7 +146,36 @@ def tercihler(t):
     p.wait_for_selector('#cityName:has-text("Ankara")')
     assert son(a)[2] == {'version': 8, 'settings': {'cityName': 'Ankara', 'cityMode': 'manual'}}
     cek(p, 'sehir', False)
+    # KAR-053: herkes kendi slayt süresini seçer; yöneticinin süresi (9) başlangıç değeridir
+    h = p.locator('#drawer select[name="speed"]')
+    assert h.input_value() == '9' and h.locator('option').all_inner_texts() == ['5 saniye', '7 saniye', '9 saniye', '10 saniye', '15 saniye', '30 saniye', '60 saniye']
+    h.select_option('30')
+    p.locator('#drawer form[data-form="cityPref"] button[type="submit"]').click()
+    p.locator('#drawer select[name="speed"] option:checked:has-text("30 saniye")').wait_for(state='attached')
+    p.wait_for_selector('text=Tercihiniz kaydedildi')
+    assert son(a)[2] == {'version': 9, 'settings': {'slideSeconds': 30}}
+    p.locator('#drawer select[name="speed"] option[value="9"]').wait_for(state='detached')  # kayıttan sonra liste yeniden çizilir
+    assert h.locator('option').count() == 6
+    # KAR-043: aç/kapat düğmesi kütüphanedeki düğmedir
+    g = p.locator('#drawer button[role="switch"][data-pref="clock"]')
+    assert g.is_checked() and g.evaluate('e => [e.offsetWidth, getComputedStyle(e, "::after").backgroundColor]') == [44, 'rgb(29, 99, 237)']
+    g.focus(); p.keyboard.press('Space')
+    p.locator('#drawer button[data-pref="clock"][aria-checked="false"]').wait_for()
+    p.locator('#localClock').wait_for(state='hidden')  # düğme hemen döner; saat kayıt tamamlanınca gizlenir
+    assert son(a)[2]['settings'] == {'clock': False} and p.locator('#localClock').is_hidden()
+    assert p.locator('#drawer [data-pref="precise"]').is_disabled() and not p.locator('#drawer .switch, #drawer [data-pref][type=checkbox]').count()
     p.locator('#close').click()
+    # Fotoğrafın altında yalnız sahibinin adı; lisans ve kaynak ada basınca açılır
+    n = p.locator('#photoNote')
+    assert n.inner_text() == 'Fotoğraf: Ren Mori' and p.locator('#weatherIcon.renkli svg').count() == 1
+    n.locator('button').click()
+    w = p.locator('#photoInfo')
+    assert all(x in w.inner_text() for x in ('Ren Mori', 'CC BY-SA 3.0', 'Küçültüldü')) and w.locator('#photoInfoSource').get_attribute('href').startswith('https://commons.')
+    k = w.bounding_box(); g = p.viewport_size
+    assert k['height'] < 320 and abs(k['x'] + k['width'] / 2 - g['width'] / 2) < 12, k  # ortada küçük pencere
+    cek(p, 'fotograf-bilgisi', False)
+    p.locator('#photoInfoClose').click()
+    assert w.is_hidden()
     # aile kayıtlarını gizle / göster
     sekme(p, 'profil')
     p.locator('text=Aile kayıtlarım Benim Sayfam').locator('visible=true').first.click()
@@ -159,7 +188,10 @@ def aile(t):
     p = ac(t, a)
     p.locator('.v8 [data-open="family"]:visible').last.click()
     d = p.locator('#drawer')
-    assert d.locator('[data-family-edit="%s"]' % a.ailem[0]['id']).is_disabled()  # İK kaydı
+    k = a.ailem[0]['id']  # İK kaydı: kilitli düğme yerine açıklama
+    assert not d.locator('[data-family-edit="%s"], [data-family-del="%s"]' % (k, k)).count() and d.locator('text=Bu kaydı İK değiştirir').count() == 1
+    assert d.locator('.rowicon.renkli svg').count() == 2
+    assert d.locator('form[data-form="family"] .primary').evaluate('e => getComputedStyle(e).backgroundColor') == 'rgb(29, 99, 237)'
     f = d.locator('form[data-form="family"]')
     f.locator('[name=name]').fill('Mio')
     f.locator('[name=kind]').select_option('Vefat günü')

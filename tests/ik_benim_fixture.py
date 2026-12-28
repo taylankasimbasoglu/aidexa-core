@@ -86,8 +86,8 @@ class BenimApi(gf.Api):
                            units=[dict(name='İnsan Kaynakları', count=3), dict(name='Yetim Birimi', count=2)], total=5, contact=dict(work_email='ren@kurum.example', extension='1204', corporate_line='', mobile='0500 000 00 00'),
                            rules=[dict(id=gf.kimlik('r', '1'), kind='kural', name='Kurumsal iletişim kuralı', version='1.2', published=gun(-40), all=True), dict(id=gf.kimlik('r', '2'), kind='ozel', name='Arşiv kullanım talimatı', version='2.0', published=gun(-9), all=False)],
                            events=dict(units=[dict(id=gf.kimlik('b', 'IKM'), name='İnsan Kaynakları')], own=[]))
-        self.sehir.update(selected='İstanbul', weather=dict(temperature=11.4, label='Parçalı bulutlu', stale=False), weatherStatus='ok',
-                          images=[dict(city='istanbul', slot=i, version=1, title='Manzara %d' % i, note='Sentetik görsel', attribution='Test') for i in (1, 2, 3)])
+        self.sehir.update(selected='İstanbul', weather=dict(temperature=11.4, code=2, is_day=True, label='Parçalı bulutlu', stale=False), weatherStatus='ok',
+                          images=[dict(city='istanbul', slot=i, version=1, title='Manzara %d' % i, note='', attribution='Fotoğraf: Ren Mori · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü', credit=dict(author='Ren Mori', license='CC BY-SA 3.0', licenseUrl='https://creativecommons.org/licenses/by-sa/3.0/', change='Küçültüldü', detail='', source='https://commons.wikimedia.org/wiki/File:Ornek.jpg')) for i in (1, 2, 3)])
 
     def me(self, yol):
         j = super().me(yol)

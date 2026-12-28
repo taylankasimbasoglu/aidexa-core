@@ -141,7 +141,7 @@
   function kucuk(s) { return String(s == null ? '' : s).trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr'); }
   function sirala(l, f) { return l.slice().sort(function (a, b) { return f(a).localeCompare(f(b), 'tr'); }); }
   function adi(p) { return (p.first_name + ' ' + p.last_name).trim(); }
-  function harf(ad) { var t = String(ad).trim().split(/\s+/); return (t[0].charAt(0) + (t.length > 1 ? t[t.length - 1].charAt(0) : '')).toLocaleUpperCase('tr'); }
+  function harf(ad) { var t = String(ad).replace(/ \([^)]*\)( · \d+)?$/, '').trim().split(/\s+/); return (t[0].charAt(0) + (t.length > 1 ? t[t.length - 1].charAt(0) : '')).toLocaleUpperCase('tr'); }
   function iki(n) { return (n < 10 ? '0' : '') + n; }
   function ne_zaman() { return iki(alindi.getDate()) + '.' + iki(alindi.getMonth() + 1) + '.' + alindi.getFullYear() + ' ' + iki(alindi.getHours()) + ':' + iki(alindi.getMinutes()); }
   function kimlik() {
@@ -598,17 +598,29 @@
     });
     return { liste: l, birimden: function (k) { var n = 0, u = U[k]; while (u && n++ < 50) { if (kod[u.k]) return kod[u.k]; u = U[u.ust]; } return kod[MAKAM.gm] || null; } };
   }
-  /* Bütün personel (ayrılanlar aktif=false). ad: aynı adı taşıyanlarda sicil no eklenir; birimAd: aynı adlı birimlerde lokasyon eklenir. */
+  /* Ekranlar kişiyi ve birimi listede adıyla bulur; aynı ad iki kez kalırsa sıra no eklenir ve ad tekil olur. */
+  function tekilAd(l, kimlik, ad, yaz) {
+    var sahip = {};
+    l.slice().sort(function (a, b) { return kimlik(a) < kimlik(b) ? -1 : kimlik(a) > kimlik(b) ? 1 : 0; }).forEach(function (x) {
+      var k = kimlik(x), taban = ad(x), a = taban, n = 1; while (sahip[a] !== undefined && sahip[a] !== k) a = taban + ' · ' + (++n);
+      sahip[a] = k; if (a !== taban) yaz(x, a);
+    });
+  }
+  /* Bütün personel (ayrılanlar aktif=false). ad: aynı adı taşıyanlarda sicil no, sicil yoksa unvan eklenir; birimAd: aynı adlı birimlerde lokasyon eklenir.
+     İkisi de tekildir: gerekirse sonuna sıra no gelir. */
   function kadro() {
     var T = tanim(), Y = yerler(), U = {}, kod = {}, say = {}, kac = {};
     function lojistik(k) { var n = 0, u = kod[k]; while (u && n++ < 50) { if (/lojistik|dağıtım/i.test(u.ad)) return true; u = kod[u.ust]; } return false; }
     veri.kisi.forEach(function (p) { var a = adi(p); kac[a] = (kac[a] || 0) + 1; });
     T.units.forEach(function (u) { U[u.id] = u; kod[u.k] = u; say[u.ad] = (say[u.ad] || 0) + 1; });
-    return sirala(veri.kisi.map(function (p) {
+    var K = veri.kisi.map(function (p) {
       var a = adi(p), u = U[p.unit_id], y = u ? Y.birimden(u.k) : null;
-      return { sub: p.subject, tehlike: p.hazard_class || '', ad: kac[a] > 1 ? a + ' (' + (p.registry_no || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
+      return { sub: p.subject, tehlike: p.hazard_class || '', ad: kac[a] > 1 ? a + ' (' + (p.registry_no || p.title || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
         birimAd: u ? (say[u.ad] > 1 && y ? u.ad + ' (' + y.kisa + ')' : u.ad) : 'Birimi yok', yer: y ? y.ad : '—', yerId: y ? y.id : '', bas: !!u && u.yon === p.subject, amir: p.manager || '', loj: !!u && lojistik(u.k), arac: p.vehicle_use == null ? (p.titles || []).some(function (t) { return t.vehicle_use; }) : !!p.vehicle_use };
-    }), function (k) { return k.ad; });
+    });
+    tekilAd(K, function (k) { return k.sub; }, function (k) { return k.ad; }, function (k, a) { k.ad = a; });
+    tekilAd(K, function (k) { return k.birim; }, function (k) { return k.birimAd; }, function (k, a) { k.birimAd = a; });
+    return sirala(K, function (k) { return k.ad; });
   }
 
   /* İSG hedef kitlesi (k: kadro satırı). Sunucuda "elle taşıma yapan" işareti yoktur; Lojistik ve Dağıtım birimleri sayılır. */

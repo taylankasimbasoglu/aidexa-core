@@ -595,6 +595,8 @@ const tazele = () => {
   YERL = Y.liste.filter((y) => y.aktif).map((y) => y.ad); SUBJ = KADRO.map((k) => k[3]);
   BIRIML = Array.from(new Set(K.filter((k) => k.aktif && k.birim).map((k) => k.birimAd))).sort((a, b) => a.localeCompare(b, 'tr'));
 };
+/* Oturumdaki kişi adıyla değil kimliğiyle bulunur; aynı adlı başka çalışan seçilmez. */
+const benAd = () => SUBN[G.veri().baglam.subject] || G.ben().ad;
 const yerAd = (id) => Object.keys(YERID).find((a) => YERID[a] === id);
 const kisiOf = (n) => KISI[n] || ['—', '—', 'Kayıt bulunamadı', n, 0, ''];
 const yerOf = (p) => p[0];
@@ -645,7 +647,7 @@ class Component extends Kalici {
   constructor(props) {
     super(props); this._d = G.defter(this, this.defterTanimi());
     this.state = {
-      ...this.tInit(), ...this._d.oku(), tab: 'd', hOpen: false, hGitti: {}, rOpen: false, hSel: { oz: true, yon: true, bas: true }, rapor: 'idle', rTur: 'Değerlendirme durumu', rFmt: 'CSV (Excel ile açılır)', kapsam: 'birim', formMsg: '', fYer: 'Tümü', fBirim: 'Tümü', toast: '', subj: SUBJ.indexOf(G.ben().ad) >= 0 ? G.ben().ad : (SUBJ[0] || ''), self: true, on: { ust: true, ast: true, es: true }, n: {},
+      ...this.tInit(), ...this._d.oku(), tab: 'd', hOpen: false, hGitti: {}, rOpen: false, hSel: { oz: true, yon: true, bas: true }, rapor: 'idle', rTur: 'Değerlendirme durumu', rFmt: 'CSV (Excel ile açılır)', kapsam: 'birim', formMsg: '', fYer: 'Tümü', fBirim: 'Tümü', toast: '', subj: SUBJ.indexOf(benAd()) >= 0 ? benAd() : (SUBJ[0] || ''), self: true, on: { ust: true, ast: true, es: true }, n: {},
       g: emptyG(), gMesaj: '', gOk: true, dm: null, ym: null, hm: null, sm: null, kisiEk: ''
     };
     this.kyBasla({ ad: 'Performans',

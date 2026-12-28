@@ -18,6 +18,7 @@ from .domain import Conflict, Forbidden, Invalid, Missing, day, shape, text, tod
 from .hassas import ALANLAR, BELGE_BAYT, BELGELER, YETKI_YOK, belge_adi, belge_coz
 from .hr_records import HrRecords, kucuk
 
+IK_BIRIM_KODU = 'IKM'  # İnsan Kaynakları Müdürlüğü (036); birimin adı değişse de hatırlatma birimin başına gider
 BELGE_TUR = re.compile(r'[a-z][a-z_]{1,39}')
 SAGLIK_ADI = re.compile(r'sağlık|saglik|muayene|engel|kan grubu|rapor|aşı|tahlil')
 NEDENLER = {'istifa': 'İstifa', 'emeklilik': 'Emeklilik', 'fesih': 'İşveren feshi', 'ikale': 'Karşılıklı anlaşma (ikale)', 'sure': 'Sözleşme süresinin bitimi', 'devir': 'Kurum dışına devir'}
@@ -208,7 +209,7 @@ class PersonelEk:
         L = c.execute('SELECT d.subject,d.probation_end,p.first_name,p.last_name FROM aidexa_people.person_detail d JOIN aidexa_people.person p ON p.subject=d.subject WHERE p.active AND d.probation_end BETWEEN %s AND %s ORDER BY d.probation_end LIMIT 1000', (t, t + timedelta(days=gunler[-1]))).fetchall()
         if not L: return
         amir = self.personnel._graph(c)[3]
-        ik = {r['manager_subject'] for r in c.execute("SELECT manager_subject FROM aidexa_people.units WHERE active AND manager_subject IS NOT NULL AND name LIKE %s", ('İnsan Kaynakları%',)).fetchall()}
+        ik = {r['manager_subject'] for r in c.execute("SELECT manager_subject FROM aidexa_people.units WHERE active AND manager_subject IS NOT NULL AND (code=%s OR name LIKE %s)", (IK_BIRIM_KODU, 'İnsan Kaynakları%')).fetchall()}
         for r in L:
             kalan = (r['probation_end'] - t).days; esik = next(g for g in gunler if g >= kalan)
             ad = 'Deneme süresi bitiyor · ' + ' '.join(filter(None, (r['first_name'], r['last_name']))) + ' · ' + r['probation_end'].strftime('%d.%m.%Y')

@@ -163,6 +163,30 @@ def performans(t):
     assert not any('RED' in x for x in a.yazmalar)
 
 
+def ayni_ad(t):
+    """Aynı adlı çalışanlar (sicilli, sicilsiz, aynı unvanlı) ayrı kalır; ekran oturumdaki kişiyle açılır."""
+    a = gf.Api(gf.KISILER)
+    ben = next(k for k in a.kisiler if k['subject'] == 'kisi-0')
+    ayni = [k for k in a.kisiler if k['subject'] in ('kisi-1', 'kisi-2', 'kisi-3')]
+    for k in ayni:
+        k.update(first_name=ben['first_name'], last_name=ben['last_name'], registry_no=None, unvan=ayni[0]['unvan'], birim=ayni[0]['birim'])
+    p = t.ac(a, PERF)
+    K = p.evaluate("BKY_GERCEK.kadro().map((k) => [k.sub, k.ad])")
+    assert len({ad for _, ad in K}) == len(K) == len(a.kisiler), K
+    ad = dict(K)
+    assert ad['kisi-0'].endswith('(' + ben['registry_no'] + ')') and 'sicil yok' not in str(K), K
+    assert len([1 for k in ayni if ayni[0]['unvan'][0] in ad[k['subject']]]) == 3, K
+    assert p.evaluate("BKY_GERCEK.kadro().filter((k) => k.ad.startsWith('Aiko Tanaka')).map((k) => BKY_GERCEK.harf(k.ad))") == ['AT'] * 4
+    # Ad, kayıtların geliş sırasına bağlı değildir.
+    a.kisiler.reverse()
+    assert dict(t.ac(a, PERF).evaluate("BKY_GERCEK.kadro().map((k) => [k.sub, k.ad])")) == ad
+    p = t.ac(a, PERF)
+    sekme(p, '360° Geri Bildirim')
+    secili = p.evaluate("Array.from(document.querySelectorAll('select')).map((s) => s.value)")
+    assert ad['kisi-0'] in secili, secili
+    cek(p, 'performans-10-ayni-ad')
+
+
 def kaydet(p, metin=None):
     p.get_by_role('dialog').locator('button[type=submit]').click()
     if metin:
@@ -330,7 +354,7 @@ def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        secili = [f for f in (durumlar, performans, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, zimmet, istek, dar)
+        secili = [f for f in (durumlar, performans, ayni_ad, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, ayni_ad, zimmet, istek, dar)
         for f in secili:
             f(t)
         b.close()

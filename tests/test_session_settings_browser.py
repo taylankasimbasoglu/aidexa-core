@@ -1,5 +1,5 @@
 """Yonetim paneli > Yonetici guvenligi > 'Oturum ve guvenlik': iki sure alani (dakika), sinir dogrulamasi, Kaydet dugmesi
-(SVG ikon, birincil renk #315f97, hover/pressed/odak gorunur) ve kayit istegi. Sunucu yok: fetch taklit edilir."""
+(SVG ikon, birincil renk #1d63ed, hover/pressed/odak gorunur) ve kayit istegi. Sunucu yok: fetch taklit edilir."""
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
@@ -35,7 +35,7 @@ def main():
         save=p.locator('#saveSession')
         assert save.locator('svg.adm-ico').count()==1 and save.inner_text().strip()=='Kaydet'
         bg=lambda:save.evaluate("e=>getComputedStyle(e).backgroundColor")
-        assert bg()=='rgb(49, 95, 151)',bg()  # #315f97, siyah degil
+        assert bg()=='rgb(29, 99, 237)',bg()  # #1d63ed, siyah degil
         save.hover();p.wait_for_timeout(250);assert bg()=='rgb(38, 77, 124)',bg()
         p.mouse.down();p.wait_for_timeout(250);assert bg()=='rgb(29, 61, 99)',bg();p.mouse.up();p.mouse.move(5,5)
         ai.focus();p.keyboard.press('Tab');assert save.evaluate("e=>document.activeElement===e")

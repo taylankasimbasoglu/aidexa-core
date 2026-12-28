@@ -25,12 +25,12 @@ a{color:#1d63ed}a:hover{color:#1147b8}
 .bs svg{color:#1d63ed}
 .bs:hover{background:#edf3ff;border-color:#5b8ff5}
 .bs:active{background:#dbe6fc;transform:translateY(1px)}
-.bd{background:#fff;color:#b10e1c;border:1px solid #d13438}
-.bd:hover{background:#fde0e1;border-color:#b10e1c}
-.bd:active{background:#f1a0a4;transform:translateY(1px)}
-.br{background:#b10e1c;color:#fff;border:1px solid #b10e1c}
-.br:hover{background:#960b18;border-color:#960b18;box-shadow:0 2px 8px rgba(150,11,24,.35)}
-.br:active{background:#960b18;transform:translateY(1px);box-shadow:none}
+.bd{background:#dc2626;color:#fff;border:1px solid #dc2626}
+.bd:hover{background:#ff0000;border-color:#ff0000}
+.bd:active{background:#b10e1c;border-color:#b10e1c;transform:translateY(1px)}
+.br{background:#dc2626;color:#fff;border:1px solid #dc2626}
+.br:hover{background:#ff0000;border-color:#ff0000;box-shadow:0 2px 8px #ff000059}
+.br:active{background:#b10e1c;border-color:#b10e1c;transform:translateY(1px);box-shadow:none}
 .bsm{min-height:34px;padding:0 10px;font-size:13px;gap:6px}
 .b[disabled],.b[aria-disabled=true]{opacity:.55;cursor:not-allowed;box-shadow:none;transform:none}
 .nv{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;text-decoration:none;color:#e6edf5;font-size:14px;border:1px solid transparent}
@@ -70,7 +70,7 @@ a{color:#1d63ed}a:hover{color:#1147b8}
 .bar>i{display:block;height:100%;background:#1d63ed;border-radius:999px}
 .ov{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(11,15,20,.55);display:flex;justify-content:center;align-items:flex-start;padding:72px 16px 24px;z-index:20}
 .mdl{background:#fff;border-radius:14px;border:1px solid #dfe5ec;box-shadow:0 12px 40px rgba(20,35,60,.35);width:100%;max-width:640px;padding:20px 24px}
-.err{color:#b10e1c;font-size:12.5px;margin-top:4px}
+.err{color:#dc2626;font-size:12.5px;margin-top:4px}
 .ok{background:#dcf5e3;border:1px solid #6fcf8b;color:#0e6b2f;border-radius:8px;padding:10px 14px;font-size:13.5px;display:flex;align-items:center;gap:8px}
 .row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:8px;border:1px solid transparent;font-family:'Segoe UI', Arial, sans-serif;color:#0b0f14}
 .row:hover{background:#edf3ff;border-color:#bcd1fb}
@@ -136,7 +136,7 @@ a{color:#1d63ed}a:hover{color:#1147b8}
 .sg2.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
 .gt{font-size:12px;font-weight:600;color:#1147b8;padding:0 2px 6px;border-bottom:2px solid #d3e1fd;margin-bottom:8px;display:flex;justify-content:space-between;gap:6px}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#1d63ed;--ds-edit-line:#1d63ed;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
@@ -158,7 +158,7 @@ a{color:var(--ds-blue)}
 .sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
 .sh-search input::placeholder{color:var(--ds-sub);opacity:1}
 .sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
-.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-search kbd{background:#edf1f5;color:#14181d;font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
 .sh-actions{display:flex;align-items:center;gap:10px;flex:none}
 .sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
 .sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
@@ -177,7 +177,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);color:var(--ds-btn-active);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */

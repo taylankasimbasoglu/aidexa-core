@@ -1,15 +1,15 @@
 /* AIDEXA İnsan Kaynakları bileşenleri (KAR-050). Ölçü ve renk Personel Listesi, Bordro ve Raporlar ekranlarıyla aynıdır. */
 /* düğme baş */
-.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #cbd4de;border-radius:8px;background:#fff;color:#14181d;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
+.ax-dugme{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #1d63ed;border-radius:8px;background:#fff;color:#1d63ed;font:500 14px/1.2 'Segoe UI',Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease}
 .ax-dugme svg{width:16px;height:16px;flex:none;color:#1d63ed}
 .ax-dugme:hover{background:#edf3ff;border-color:#5b8ff5}
-.ax-dugme:active{background:#dbe6fc;transform:translateY(1px)}
+.ax-dugme:active{background:#dbe6fc;color:#1147b8;transform:translateY(1px)}
 .ax-dugme.ana{background:#1d63ed;border-color:#1d63ed;color:#fff}
 .ax-dugme.ana:hover{background:#1552d0;border-color:#1552d0}
 .ax-dugme.ana:active{background:#1147b8;border-color:#1147b8}
-.ax-dugme.sil{border-color:#d13438;color:#b10e1c}
-.ax-dugme.sil:hover{background:#fde0e1;border-color:#b10e1c}
-.ax-dugme.sil:active{background:#f1a0a4}
+.ax-dugme.sil{background:#dc2626;border-color:#dc2626;color:#fff}
+.ax-dugme.sil:hover{background:#ff0000;border-color:#ff0000}
+.ax-dugme.sil:active{background:#b10e1c;border-color:#b10e1c}
 .ax-dugme.ana svg,.ax-dugme.sil svg{color:inherit}
 .ax-dugme.kucuk{min-height:34px;padding:0 10px;gap:6px;font-size:13px}
 .ax-dugme:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
@@ -52,7 +52,7 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-kutu:focus{border-color:#1d63ed;outline:3px solid #1d63ed;outline-offset:1px}
 .ax-kutu[aria-invalid=true]{border-color:#b10e1c}
 .ax-kutu:disabled{border-color:#cbd4de;background:#eef1f5;color:#4b5563;cursor:not-allowed}
-.ax-hata{display:block;margin-top:4px;color:#b10e1c;font-size:12.5px}
+.ax-hata{display:block;margin-top:4px;color:#dc2626;font-size:12.5px}
 /* form son */
 /* kart baş */
 .ax-kart{box-sizing:border-box;padding:18px 20px;border:1px solid #dfe5ec;border-radius:8px;background:#fff;color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 2px 6px #293f541f}
@@ -84,3 +84,12 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-kapat:focus-visible{outline:3px solid #1d63ed}
 .ax-pencere-alt{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 /* pencere son */
+/* KAR-053: Benim Sayfam parçaları */
+.ax-bilgi{box-sizing:border-box;width:min(420px,100%);padding:22px;border:1px solid #dfe5ec;border-radius:14px;background:#fff;color:#14181d;font:14px/1.45 'Segoe UI',Arial,sans-serif;box-shadow:0 12px 40px rgba(11,15,20,.18)}
+.ax-bilgi h3{margin:0 0 12px;font-size:18px}
+.ax-bilgi dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 16px}
+.ax-bilgi dt{color:#44546a}
+.ax-bilgi dd{margin:0}
+.ax-not{color:#44546a;font:12px/1.4 'Segoe UI',Arial,sans-serif}
+.ax-sahip{display:inline-block;padding:3px 0;border:0;border-bottom:1px solid #1d63ed;background:none;color:#1d63ed;font:13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.ax-sahip:focus-visible{outline:3px solid #3c6da8;outline-offset:2px}

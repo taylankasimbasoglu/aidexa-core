@@ -14,10 +14,11 @@
  "counts": {
   "rows": 160,
   "keys": 156,
-  "applied": 48,
+  "applied": 43,
   "measure_required": 0,
-  "kept": 112,
-  "admin_editable_fields": 73
+  "kept": 91,
+  "admin_editable_fields": 73,
+  "kar_054": 26
  },
  "roles": [
   {
@@ -94,11 +95,11 @@
    "property": "border",
    "key": "training.action.secondary.border",
    "source_value": "#cbd4de",
-   "factory_value": "#cbd4de",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 5,
@@ -110,11 +111,11 @@
    "property": "border",
    "key": "training.header.link.border",
    "source_value": "#cbd4de",
-   "factory_value": "#cbd4de",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 6,
@@ -126,11 +127,11 @@
    "property": "color",
    "key": "training.action.secondary.text",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 6,
@@ -142,11 +143,11 @@
    "property": "color",
    "key": "training.header.link.text",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 7,
@@ -158,11 +159,11 @@
    "property": "background",
    "key": "training.action.primary.bg",
    "source_value": "#3e6fa9",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "İşlem varsayılanı",
-   "state": "applied"
+   "state": "kar-054"
   },
   {
    "source_no": 8,
@@ -174,11 +175,11 @@
    "property": "border-color",
    "key": "training.action.primary.border",
    "source_value": "#3e6fa9",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "İşlem varsayılanı",
-   "state": "applied"
+   "state": "kar-054"
   },
   {
    "source_no": 9,
@@ -201,32 +202,32 @@
    "module": "training",
    "source": "aidexa_people/static/training.css",
    "line": 3,
-   "column": 129,
+   "column": 174,
    "selector": "button.danger",
    "property": "color",
    "key": "training.action.danger.text",
    "source_value": "#9b4355",
-   "factory_value": "#9b4355",
+   "factory_value": "#ffffff",
    "candidate_value": null,
    "group": "D",
    "recommendation": "Durum çiftini koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 11,
    "module": "training",
    "source": "aidexa_people/static/training.css",
    "line": 3,
-   "column": 175,
+   "column": 160,
    "selector": "button.danger",
    "property": "border-color",
    "key": "training.action.danger.border",
    "source_value": "#e3b9c2",
-   "factory_value": "#e3b9c2",
+   "factory_value": "#dc2626",
    "candidate_value": null,
    "group": "D",
    "recommendation": "Durum çiftini koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 12,
@@ -270,11 +271,11 @@
    "property": "background",
    "key": "training.nav.selected.bg",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 15,
@@ -286,11 +287,11 @@
    "property": "border-color",
    "key": "training.nav.selected.border",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 16,
@@ -521,23 +522,23 @@
    "module": "training",
    "source": "aidexa_people/static/training.css",
    "line": 14,
-   "column": 124,
+   "column": 118,
    "selector": "#notice.error,.error",
    "property": "color",
    "key": "training.status.danger.text",
    "source_value": "#9b4355",
-   "factory_value": "#9b4355",
+   "factory_value": "#dc2626",
    "candidate_value": null,
    "group": "D",
    "recommendation": "Durum çiftini koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 31,
    "module": "training",
    "source": "aidexa_people/static/training.css",
    "line": 14,
-   "column": 167,
+   "column": 161,
    "selector": ".ok",
    "property": "color",
    "key": "training.status.success.text",
@@ -735,11 +736,11 @@
    "property": "border",
    "key": "releases.action.secondary.border",
    "source_value": "#cbd4de",
-   "factory_value": "#cbd4de",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 43,
@@ -751,11 +752,11 @@
    "property": "border",
    "key": "releases.nav.back.border",
    "source_value": "#cbd4de",
-   "factory_value": "#cbd4de",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 44,
@@ -767,11 +768,11 @@
    "property": "color",
    "key": "releases.action.secondary.text",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 44,
@@ -783,11 +784,11 @@
    "property": "color",
    "key": "releases.nav.back.text",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 45,
@@ -831,11 +832,11 @@
    "property": "background",
    "key": "releases.action.primary.bg",
    "source_value": "#3e6fa9",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "İşlem varsayılanı",
-   "state": "applied"
+   "state": "kar-054"
   },
   {
    "source_no": 47,
@@ -847,11 +848,11 @@
    "property": "border-color",
    "key": "releases.action.primary.border",
    "source_value": "#3e6fa9",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "İşlem varsayılanı",
-   "state": "applied"
+   "state": "kar-054"
   },
   {
    "source_no": 48,
@@ -1519,11 +1520,11 @@
    "property": "background",
    "key": "development.action.primary.bg",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "İşlem varsayılanı",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 86,
@@ -1535,11 +1536,11 @@
    "property": "background",
    "key": "development.toggle.selected.bg",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 86,
@@ -1551,11 +1552,11 @@
    "property": "background",
    "key": "development.action.add.bg",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "İşlem varsayılanı",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 87,
@@ -1567,11 +1568,11 @@
    "property": "border-color",
    "key": "development.action.primary.border",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "İşlem varsayılanı",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 87,
@@ -1583,11 +1584,11 @@
    "property": "border-color",
    "key": "development.toggle.selected.border",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 87,
@@ -1599,11 +1600,11 @@
    "property": "border-color",
    "key": "development.action.add.border",
    "source_value": "#315f97",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "B",
    "recommendation": "Koru",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 88,
@@ -2135,11 +2136,11 @@
    "property": "background",
    "key": "self-leave.action.primary.bg",
    "source_value": "#466c9d",
-   "factory_value": "#315f97",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "C",
    "recommendation": "İşlem varsayılanı",
-   "state": "applied"
+   "state": "kar-054"
   },
   {
    "source_no": 117,
@@ -2194,16 +2195,16 @@
    "module": "self-leave",
    "source": "aidexa_people/static/self-leave.css",
    "line": 1,
-   "column": 1424,
+   "column": 1418,
    "selector": "#notice.error",
    "property": "color",
    "key": "self-leave.status.danger.text",
    "source_value": "#9b4355",
-   "factory_value": "#9b4355",
+   "factory_value": "#dc2626",
    "candidate_value": null,
    "group": "D",
    "recommendation": "Durum çiftini koru",
-   "state": "kept",
+   "state": "kar-054",
    "previous_value": "#a22c42"
   },
   {
@@ -2329,11 +2330,11 @@
    "property": "background",
    "key": "city.action.add.bg",
    "source_value": "#34475d",
-   "factory_value": "#34475d",
+   "factory_value": "#1d63ed",
    "candidate_value": null,
    "group": "Fabrika",
    "recommendation": "7 hedefine göre istisna incele",
-   "state": "kept"
+   "state": "kar-054"
   },
   {
    "source_no": 129,

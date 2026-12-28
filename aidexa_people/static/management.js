@@ -6,7 +6,7 @@ const root='/panel/people-v1', view=document.querySelector('#view'), tabs=docume
 const el=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!==null)e.textContent=text;for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
 const tell=(t,error=false)=>{notice.textContent=t;notice.className=error?'error':''};
 async function api(path,method='GET',data){const r=await fetch(root+path,{method,credentials:'same-origin',cache:'no-store',headers:method==='GET'?{}:{'Content-Type':'application/json','X-CSRF-Token':csrf},...(data?{body:JSON.stringify(data)}:{})});let j;try{j=await r.json()}catch{}if(!r.ok)throw Error(j?.error||`İşlem başarısız (${r.status}). Yetkinizi ve MFA oturumunuzu kontrol edin.`);return j}
-const button=(t,fn)=>{const b=el('button',t,{type:'button'});b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){tell(e.message,true)}finally{b.disabled=false}};return b};
+const button=(t,fn)=>{const b=el('button',t,/^(Sil|Kaldır|Fotoğrafı kaldır)$/.test(t)?{type:'button',class:'danger'}:{type:'button'});b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){tell(e.message,true)}finally{b.disabled=false}};return b};
 function card(title){const d=el('article',null,{class:'card'});d.append(el('h2',title));view.append(d);return d}
 function field(f,key,label,value='',type='text',options){const l=el('label',label);let i=el(options?'select':'input',null,{name:key,...(options?{}:{type})});if(options)for(const [v,t] of options)i.append(el('option',t,{value:v}));if(type==='checkbox')i.checked=!!value;else i.value=value??'';l.append(i);f.append(l);return i}
 const val=(f,k)=>f.elements.namedItem(k).value;const check=(f,k)=>f.elements.namedItem(k).checked;

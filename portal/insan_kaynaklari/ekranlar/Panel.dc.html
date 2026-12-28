@@ -20,8 +20,8 @@ a{color:#1d63ed}
 .bp:hover{background:#1552d0}.bp:active{background:#1147b8}.bp:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .bs{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;padding:9px 14px;border-radius:8px;background:#fff;color:#0b0f14;border:1px solid #b9c4d2;text-decoration:none}
 .bs:hover{background:#eef2f7;border-color:#8fa0b5}.bs:active{background:#dfe6ef}.bs:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
-.br{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#fff;color:#b10e1c;border:1px solid #b10e1c}
-.br:hover{background:#fde0e1}.br:active{background:#f1a0a4}.br:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+.br{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#dc2626;color:#fff;border:1px solid #dc2626}
+.br:hover{background:#ff0000;border-color:#ff0000}.br:active{background:#b10e1c;border-color:#b10e1c}.br:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .bo{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:6px 11px;border-radius:8px;background:#1d63ed;color:#fff;border:1px solid #1d63ed}
 .bo:hover{background:#1552d0}.bo:active{background:#1147b8}.bo:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 .tab{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;padding:8px 12px;border-radius:8px;color:#39424e;border:1px solid transparent}
@@ -52,7 +52,7 @@ button.dd{border:0;background:none;font-family:inherit;cursor:pointer;text-align
 .ta:hover{border-color:#8fa0b5}.ta:focus-visible{outline:3px solid var(--ds-focus);outline-offset:1px}
 .ib{all:unset;position:relative;cursor:pointer;display:inline-flex;padding:6px;border-radius:8px;color:#0b0f14}.ib:hover{background:#eef2f7}.ib:active{background:#dfe6ef}.ib:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
 /* ===== DS-SHELL (IDEXA DS 1.0 / V10): ortak kabuk, menü, üst bar, buton ve belirteçler — tüm ekranlarda aynı blok ===== */
-:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#14181d;--ds-edit-line:#cbd4de;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
+:root{--ds-font:'Segoe UI',Arial,sans-serif;--ds-bg:#ffffff;--ds-card:#fff;--ds-line:#dfe5ec;--ds-text:#0b0f14;--ds-sub:#39424e;--ds-blue:#1d63ed;--ds-light:#dbe6fc;--ds-btn:#1d63ed;--ds-btn-hover:#1552d0;--ds-btn-active:#1147b8;--ds-edit-text:#1d63ed;--ds-edit-line:#1d63ed;--ds-edit-hover-bg:#edf3ff;--ds-edit-hover-line:#5b8ff5;--ds-focus:#1d63ed;--ds-nav-text:#14181d;--ds-nav-hover:#f0f3f7;--ds-nav-active-bg:#dbe6fc;--ds-nav-active-text:#1147b8;--ds-navlabel:#39424e;--ds-unread:#b10e1c;--ds-shadow:0 2px 6px #293f541f;--ds-nav-w:248px;--ds-top-h:58px}
 body{margin:0;font-family:var(--ds-font)}
 a{color:var(--ds-blue)}
 .sh-side{flex:0 0 var(--ds-nav-w);width:var(--ds-nav-w);max-width:100%;box-sizing:border-box;position:sticky;top:0;height:100vh;align-self:flex-start;background:#fff;border-right:1px solid var(--ds-line);display:flex;flex-direction:column;padding:13px 10px;min-width:0;z-index:5;font:13px/1.45 var(--ds-font);color:var(--ds-nav-text)}
@@ -74,7 +74,7 @@ a{color:var(--ds-blue)}
 .sh-search input{all:unset;flex:1;min-width:0;font:inherit;font-size:13px;color:var(--ds-text)}
 .sh-search input::placeholder{color:var(--ds-sub);opacity:1}
 .sh-search:focus-within{outline:3px solid var(--ds-focus);outline-offset:2px}
-.sh-search kbd{background:#edf1f5;color:var(--ds-edit-text);font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
+.sh-search kbd{background:#edf1f5;color:#14181d;font:inherit;font-size:10px;white-space:nowrap;padding:1px 6px;border-radius:5px}
 .sh-actions{display:flex;align-items:center;gap:10px;flex:none}
 .sh-ib{all:unset;position:relative;cursor:pointer;display:inline-flex;box-sizing:border-box;padding:6px;border-radius:6px;color:var(--ds-sub)}
 .sh-ib:hover{background:#edf2f7}.sh-ib:active{background:#e1e8f0}.sh-ib:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
@@ -93,7 +93,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 .bs{background:#fff;border:1px solid var(--ds-edit-line);color:var(--ds-edit-text);transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease}
 .bs svg{color:var(--ds-btn)}
 .bs:hover{background:var(--ds-edit-hover-bg);border-color:var(--ds-edit-hover-line);color:var(--ds-edit-text);box-shadow:none;transform:none}
-.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);transform:translateY(1px)}
+.bs:active{background:#dbe6fc;border-color:var(--ds-edit-hover-line);color:var(--ds-btn-active);transform:translateY(1px)}
 .bp:focus-visible,.btn:focus-visible,.bo:focus-visible,.bs:focus-visible{outline:3px solid var(--ds-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.bp,.btn,.bo,.bs{transition:none}}
 /* ===== /DS-SHELL ===== */
@@ -257,7 +257,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{tl.para}}" hint-placeholder-val="{{ false }}"><label class="fld" style="flex: 1 1 180px">Tutar (₺)<input class="inp" type="text" inputmode="decimal" aria-label="Tutar" value="{{tl.tutar}}" onInput="{{tl.setTutar}}" placeholder="Örnek: 3.500"></label></sc-if>
 <sc-if value="{{tl.mesai}}" hint-placeholder-val="{{ false }}"><label class="fld" style="flex: 1 1 180px">Süre (saat)<input class="inp" type="number" min="1" max="8" aria-label="Süre" value="{{tl.saat}}" onInput="{{tl.setSaat}}"></label></sc-if>
 <label class="fld" style="flex: 1 1 100%">Açıklama<textarea class="ta" rows="2" aria-label="Açıklama" value="{{tl.acik}}" onInput="{{tl.setAcik}}" placeholder="Talebin nedenini yazın"></textarea></label></div>
-<sc-if value="{{tl.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 8px; color: #b10e1c; font-size: 13px">{{tl.err}}</div></sc-if>
+<sc-if value="{{tl.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 8px; color: #dc2626; font-size: 13px">{{tl.err}}</div></sc-if>
 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px"><button class="bs" type="button" onClick="{{tl.kapat}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Vazgeç</button><button class="bp" type="button" onClick="{{tl.kaydet}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg> Talebi ekle</button></div>
 </div></div></sc-if>
 </main>

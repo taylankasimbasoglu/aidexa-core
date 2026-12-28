@@ -54,7 +54,7 @@ class StatusTokens(unittest.TestCase):
             for name, fallback in re.findall(r'var\(--aidx-((?:success|warning|error|info)-(?:text|bg|border)),(#[0-9a-fA-F]{6})\)', path.read_text(encoding='utf-8')):
                 used += 1
                 with self.subTest(path=path.name, token=name): self.assertEqual(fallback.lower(), CENTRAL[name])
-        self.assertEqual(used, 28)  # 16 secici, 27 bagli bildirim + ui-kit .ui-state hata metni (DS-03)
+        self.assertEqual(used, 21)  # KAR-054: beyaz zemindeki 7 hata yazisi/kenari bu esleme yerine #dc2626 kullanir (once 28)
 
 
 class LoginContrast(unittest.TestCase):

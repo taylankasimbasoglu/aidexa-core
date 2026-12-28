@@ -300,17 +300,17 @@
     },
     "ui-kit": {
       "button-primary": {
-        "value": "#315f97",
+        "value": "#1d63ed",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
-        "property": "--ui-blue",
+        "property": "--ui-btn",
         "occurrence": 1
       },
       "button-primary-hover": {
-        "value": "#29507f",
+        "value": "#1552d0",
         "source": "aidexa_people/static/ui-kit.css",
         "selector": ":root",
-        "property": "--ui-blue-hover",
+        "property": "--ui-btn-hover",
         "occurrence": 1
       },
       "border": {

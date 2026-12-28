@@ -52,7 +52,7 @@ addEventListener('pagehide', () => tercihYaz(true));
 
 const bosSuzgec = () => Object.fromEntries(SUZGEC.map(x => [x[0], []]));
 // Ekran prototipteki gibi Panel ile açılır.
-export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, hedefler: [], etkinlikler: [], odak: null, okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
+export const S = { ekran: 'panel', fil: 'hepsi', tur: '', birim: '', modul: '', lsek: '', donem: '', ara: '', gizle: false, kolSira: null, flt: bosSuzgec(), sec: null, gorevler: new Map(), devami: false, bildirimler: [], ekip: null, rapor: null, rp: { donem: 'ay', bas: null, son: null, kutu: '', kisi: '', hazir: 'faaliyet' }, hedefler: [], etkinlikler: [], odak: null, okunmamis: 0, bFil: '', detay: '', takGun: '', takSec: '', yuklu: {}, ozet: null, toplu: new Set() };
 export const suzgecSil = () => { S.flt = bosSuzgec(); };
 
 const gunYaz = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' });
@@ -60,6 +60,11 @@ export const bugun = () => gunYaz.format(new Date());
 export const gunu = t => gunYaz.format(new Date(t)); // zaman damgasının İstanbul günü
 export const gunEkle = (t, n) => new Date(Date.parse(t) + n * 864e5).toISOString().slice(0, 10);
 export const aySonu = (t = bugun()) => { const [y, m] = t.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+/** Rapor döneminin ilk ve son günü. */
+export function aralik(donem, bas, son) {
+  const b = bugun(), g = (new Date(Date.parse(b)).getUTCDay() + 6) % 7;
+  return donem === 'hafta' ? [gunEkle(b, -g), gunEkle(b, 6 - g)] : donem === '3ay' ? [gunEkle(b, -90), b] : donem === 'ozel' && bas && son ? [bas, son].sort() : [b.slice(0, 7) + '-01', aySonu()];
+}
 export const tr = t => (t ? t.slice(0, 10).split('-').reverse().join('.') : 'Tarih yok');
 export const zaman = t => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'short', timeStyle: 'short' });
 export const gunOnce = t => Math.round((Date.parse(bugun()) - Date.parse(t)) / 864e5) + ' gün önce';
@@ -119,6 +124,7 @@ export async function etkinlikYukle() { S.etkinlikler = (await api('GET', '/gore
 const EKRAN_VERI = {
   bildirim: bildirimYukle, davet: etkinlikYukle, ekip: async () => { S.ekip = await api('GET', '/gorevler/ekip'); },
   odak: async () => { S.odak = await api('GET', '/gorevler/odak'); },
+  rapor: async () => { const { donem, bas, son, kutu, kisi } = S.rp, [a, b] = aralik(donem, bas, son); S.rapor = await api('GET', '/gorevler/rapor?' + new URLSearchParams({ bas: a, son: b, kutu, kisi })); },
   hedef: async () => { S.hedefler = (await api('GET', '/gorevler/hedefler')).items; S.sec.hedefler = S.hedefler.map(({ id, ad: a }) => ({ id, ad: a })); },
 };
 export const ekranVerisi = () => S.ekran in EKRAN_VERI, ekranYukle = async () => EKRAN_VERI[S.ekran]?.();

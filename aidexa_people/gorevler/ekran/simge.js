@@ -62,6 +62,7 @@ export const SIMGE = {
   'oynat': ['ik/play', '<path d="M7 4l13 8-13 8z"/>'],
   'duraklat': ['ik/pause', '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'],
   'hedef': ['ik/target', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
+  'indir': ['ui/download', '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>'],
   'gonder': ['ik/send', '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'],
 };
 

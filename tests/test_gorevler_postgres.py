@@ -325,6 +325,29 @@ class GorevlerPostgres(unittest.TestCase):
             def tx(): yield c
             s = Store(DSN); s.tx = tx; denetle(s); c.rollback()
 
+    def rapor(self, ben, **k): return self.h.rapor(ben, (today() - timedelta(days=20)).isoformat(), (today() + timedelta(days=10)).isoformat(), **k)
+
+    def test_rapor(self):
+        """Rapor yalnız görülebilen görevleri sayar; kişi satırları amire ekibi, ötekilere yalnız kendisi; süreler geçmişten gelir."""
+        amir, b, d, yabanci = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'), self.kisi(self.b2, 'Mei'); self.ekip({amir: 'sahip', b: 'icerik'})
+        i, gizli, uzak = self.ver(amir, b, birim=self.b1, modul='arsiv-yonetimi'), self.ver(b, gorunurluk='ozel', birim=self.b1), self.ver(d, birim=self.b2, modul='arsiv-yonetimi'); self.yap(b, i, 'durum', durum='done'); k = self.ver(amir, d, birim=self.b2, kaynak=self.b1)
+        r = self.rapor(amir); say = lambda r: (r['olcum']['acilan'], r['olcum']['tamam']); self.assertEqual((say(r), say(self.rapor(b)), say(self.rapor(d)), say(self.rapor(yabanci))), ((2, 0), (2, 0), (2, 0), (2, 0)))
+        kim = {str(x['id']) for x in r['gorevler']}; self.assertEqual(kim, {i, k}); self.assertNotIn(gizli, json.dumps(r, default=str)); self.assertNotIn(uzak, json.dumps(r, default=str)); self.assertIn(uzak, {str(x['id']) for x in self.rapor(yabanci)['gorevler']})
+        self.assertEqual([(x['adim'], x['kimde'], x['veren']) for x in r['bekleyen']], [('kabul', 'Yui Sato', 'Aoi Sato'), ('tamamlama', 'Aoi Sato', 'Aoi Sato')] if r['bekleyen'][0]['adim'] == 'kabul' else [('tamamlama', 'Aoi Sato', 'Aoi Sato'), ('kabul', 'Yui Sato', 'Aoi Sato')])
+        self.yap(amir, i, 'onayla'); r = self.rapor(amir); self.assertEqual((r['olcum']['tamam'], r['olcum']['zamaninda'], r['olcum']['sure']), (1, 100, 0)); self.assertEqual([(x['adim'], x['sayi']) for x in r['onaylar']], [('tamamlama', 1)]); self.assertEqual(r['kaynaklar'], [{'kaynak': UUID(self.b1), 'acik': 1, 'toplam': 1}])
+        # Bitiş, satırdaki damgadan değil değiştirilemeyen geçmişten okunur
+        self.sql("UPDATE aidexa_people.staff_task SET tamamlandi_at='2020-01-01' WHERE id=%s", (i,)); self.assertEqual(self.rapor(amir)['olcum']['tamam'], 1)
+        self.assertEqual(([x['kim']['ad'] for x in r['yuk']], r['amir'], [x['kim']['ad'] for x in self.rapor(b)['yuk']], self.rapor(b)['amir']), (['Aoi Sato', 'Ren Sato'], True, ['Ren Sato'], False)); self.assertEqual(r['yuk'][1]['biten'], 1)
+        self.assertEqual((say(self.rapor(amir, kisi=anahtar(b))), say(self.rapor(amir, kutu=f'{self.b1}/arsiv-yonetimi'))), ((1, 1), (1, 1)))
+        for ben, hedef in ((b, amir), (amir, d), (yabanci, b)):
+            with self.assertRaises(Forbidden): self.rapor(ben, kisi=anahtar(hedef))
+        for kotu in ({'kisi': 'x'}, {'kutu': 'x/y'}):
+            with self.assertRaises(Invalid): self.rapor(amir, **kotu)
+        for x in (amir, b, d): self.assertNotIn(x, json.dumps(r, default=str))  # kişi kimliği tarayıcıya verilmez
+        # Kişisel kayıtlar rapora girmez; çöpteki görev sayılmaz
+        self.h.odak_ekle(b, str(uuid4()), {'dk': 25, 'gorev': None}); self.h.aliskanlik_ekle(b, str(uuid4()), {'ad': 'Gizli alışkanlık'}); y = json.dumps(self.rapor(amir), default=str); self.assertNotIn('Gizli', y); self.assertNotIn('odak', y)
+        self.yap(amir, k, 'cop'); self.assertEqual(self.rapor(amir)['olcum']['acilan'], 1)
+
     def test_ortak_bos_saat(self):
         """Ortak boş saat: etkinlikler ve isteyenin görebildiği saatli görevler sayılır; neden ve kim dönmez."""
         a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); e = self.etkinlik(b, [d], saat='09:00', bitis='10:30'); self.ver(b, saat='13:00'); self.ver(d, saat='15:00', bitis='16:00', gorunurluk='ozel')

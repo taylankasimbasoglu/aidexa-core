@@ -6,11 +6,12 @@ import re
 from datetime import timedelta
 from uuid import uuid4
 
-from . import kurallar as K
+from . import kurallar as K, rapor as R
 from .temel import TZ, Conflict, Forbidden, Invalid, Missing, boolean, shape, simdi, text, today, uuid, version
 from .veri import SUTUN, Veri, anahtar
 
 LISTE_SINIR = 1000
+RAPOR_SINIR = 20000  # bir raporda okunan görev
 ACIK_SINIR = 200  # bir kişinin verdiği açık görev sayısı
 DEGISTI = 'Görev siz açtıktan sonra değişti. Liste yenilendi, tekrar deneyin.'
 BEKLIYOR = 'Kabul ve onay bitmeden görev başlatılamaz ve tamamlanamaz.'
@@ -310,6 +311,26 @@ class Gorevler:
                 l = sorted(uyeler[e['id']], key=lambda u: (adlar[u['kisi']], u['kisi'])); amir = any(u['kisi'] == ben and u['rol'] == 'sahip' for u in l)
                 out.append({'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'amir': amir, 'uyeler': [{'key': anahtar(u['kisi']), 'ad': adlar[u['kisi']], 'rol': u['rol'], 'sayi': say(u['kisi']), 'yuk': yuk(u['kisi']) if amir or u['kisi'] == ben else None} for u in l]})
             return {'ben': say(ben), 'bas': bas, 'ekipler': out}
+
+    # Raporlar: süre ve oranlar silinmeyen geçmişten, yalnız kişinin görebildiği görevlerden hesaplanır. Kişi satırları ekip amirine ekibi, ötekilere yalnız kendisi. Odak ve alışkanlık rapora girmez.
+    def rapor(self, ben, bas, son, kutu='', kisi=''):
+        bas, son = R.aralik(K.day(bas), K.day(son)); sec = None
+        if kutu:
+            b, _, m = kutu.partition('/'); sec = (uuid(b) if b else None, text(m, 60, False))
+        if kisi: K.kisi_anahtari(kisi)
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); ekibim = v.ekibim(ben); adlar = v.adlar({ben} | ekibim); kimler = [ben, *sorted(ekibim - {ben}, key=lambda k: (adlar[k], k))]; secili = None
+            if kisi and not (secili := next((k for k in kimler if anahtar(k) == kisi), None)): raise Forbidden('Bu kişinin raporunu yalnız ekip amiri görebilir.')
+            g, gecmis = v.rapor(ben, p['unit_id'], ayar, RAPOR_SINIR + 1, sec, secili); l = R.hazirla(g[:RAPOR_SINIR], gecmis, today()); o = R.onceki(bas, son); gec = [x for x in l if x['gecikme']]
+            bek, biten = R.onaylar(l, bas, son, simdi()); liste = R.faaliyet(l, bas, son); goster = {x['g']['id'] for x in liste[:LISTE_SINIR]}; satir = [x for x in l if x['g']['id'] in goster or x['gecikme']]
+            amirler = {k: v.amirleri(k) for k in {b['x']['g']['assignee'] for b in bek if b['adim'] == 'amir'}}; onaylayan = {b['x']['g']['id']: self._onaylayanlar(v, b['x']['g']) for b in bek if b['adim'] == 'tamamlama'}
+            kimde = lambda b: {'kabul': lambda t: [t['assignee']], 'amir': lambda t: amirler[t['assignee']], 'tamamlama': lambda t: onaylayan[t['id']]}[b['adim']](b['x']['g'])
+            bek = [b for b in bek if kimde(b)]; adlar.update(v.adlar({x['g']['assignee'] for x in satir} | {k for b in bek for k in (*kimde(b), b['x']['g']['atayan']) if k})); ad = lambda k: adlar.get(k, 'Kayıt yok')
+            return {'bas': bas, 'son': son, 'amir': bool(ekibim), 'devami': len(g) > RAPOR_SINIR, 'kutular': v.rapor_kutulari(ben, p['unit_id'], ayar), 'kisiler': [{'key': anahtar(k), 'ad': ad(k)} for k in kimler],
+                    'olcum': {**R.olc(l, bas, son), 'geciken': len(gec), 'gecikme': int(sum(x['gecikme'] for x in gec) / len(gec) + .5) if gec else 0}, 'onceki': R.olc(l, *o), 'haftalar': R.haftalar(l, bas, son), 'moduller': R.moduller(l, bas, son),
+                    'yuk': [{**x, 'kim': {'key': anahtar(x['kim']), 'ad': ad(x['kim'])}} for x in R.kisiler(l, bas, son, [secili] if secili else kimler)], 'kaynaklar': R.kaynaklar(l), 'faaliyet': len(liste),
+                    'gorevler': [{'id': x['g']['id'], 'baslik': x['g']['title'], 'birim': x['g']['birim'], 'modul': x['g']['modul'], 'sorumlu': ad(x['g']['assignee']), 'durum': x['g']['status'], 'oncelik': x['g']['priority'], 'acildi': x['acildi'], 'son': x['g']['due'], 'bitti': x['bitti'], 'gecikme': x['gecikme'], 'faaliyet': x['g']['id'] in goster} for x in satir],
+                    'bekleyen': [{'id': b['x']['g']['id'], 'baslik': b['x']['g']['title'], 'adim': b['adim'], 'kimde': ', '.join(map(ad, kimde(b))), 'veren': ad(b['x']['g']['atayan']), 'saat': b['saat']} for b in bek], 'onaylar': biten}
 
     # Hedefler: ilerleme her kişi için görebildiği bağlı görevlerden hesaplanır
     def hedefler(self, ben):

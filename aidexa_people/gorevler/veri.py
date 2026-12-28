@@ -108,6 +108,15 @@ class Veri:
         say = lambda ad, k: f"count(*) FILTER(WHERE {k}) AS {ad}"
         return {r['kisi']: r for r in self._hepsi('SELECT t.assignee AS kisi,' + ','.join((say('acik', acik), say('baslamadi', "t.status='new'"), say('suruyor', "t.status='doing'"), say('tamam', "t.status='done'"), say('gecikmis', gec), say('atanan', donem), say('biten', bitti), say('donem_acik', f'{donem} AND {acik}'), say('zamaninda', f"{bitti} AND (t.due IS NULL OR {gun}<=t.due)")))
                                                   + ' FROM aidexa_people.staff_task t ' + EKIBI + "WHERE NOT t.arsiv AND t.status<>'cancelled' AND t.assignee=ANY(%(kisiler)s) AND " + GORUR + ' GROUP BY t.assignee', self._p(ben, birim, ayar, bugun=bugun, kisiler=list(kisiler), bas=bas, son=son))}
+    def rapor(self, ben, birim, ayar, sinir, kutu=None, kisi=None):
+        """Raporun görevleri ve geçmişi: yalnız isteyenin görebildiği, çöpte olmayan görevler. Dönüş: (görevler, geçmiş satırları)."""
+        l = self._hepsi('SELECT t.id,t.title,t.birim,t.modul,t.assignee,t.atayan,t.status,t.priority,t.due,t.arsiv,t.kaynak,t.kabul,t.amir_onay,t.created_at FROM aidexa_people.staff_task t ' + EKIBI + "WHERE t.status<>'cancelled' AND " + GORUR
+                        + (' AND t.birim IS NOT DISTINCT FROM %(kb)s::uuid AND t.modul=%(km)s' if kutu else '') + (' AND t.assignee=%(kisi)s' if kisi else '') + ' ORDER BY t.created_at DESC,t.id LIMIT %(sinir)s', self._p(ben, birim, ayar, sinir=sinir, kisi=kisi, **(dict(zip(('kb', 'km'), kutu)) if kutu else {})))
+        return l, self._hepsi("SELECT gorev,olay,degisen-ARRAY['description','note','title','not_bicim','etiketler'] AS degisen,at FROM aidexa_people.gorev_gecmis WHERE gorev=ANY(%s) AND (olay='olusturuldu' OR degisen ?| ARRAY['status','kabul','amir_onay','assignee']) ORDER BY id", ([g['id'] for g in l],))
+    def rapor_kutulari(self, ben, birim, ayar): return self._hepsi('SELECT DISTINCT t.birim,t.modul FROM aidexa_people.staff_task t ' + EKIBI + "WHERE t.status<>'cancelled' AND " + GORUR, self._p(ben, birim, ayar))
+    def ekibim(self, sub):
+        """Kişinin sahibi olduğu açık ekiplerin üyeleri."""
+        return {r['kisi'] for r in self._hepsi(f"SELECT DISTINCT u.kisi FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_people.gorev_ekip e ON e.id=a.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye u ON u.ekip=a.ekip JOIN aidexa_people.person p ON p.subject=u.kisi AND {PERSONEL} WHERE a.kisi=%s AND a.rol='sahip'", (sub,))}
     # Odak, alışkanlık, geri sayım: her sorgu kişinin kendisiyle sınırlıdır; başka hiçbir sorgu bu tabloları okumaz
     def odak_ozeti(self, ben, bugun): return self._bir("SELECT count(*) FILTER(WHERE (created_at AT TIME ZONE 'Europe/Istanbul')::date=%s) AS bugun,COALESCE(sum(dk),0)::int AS toplam FROM aidexa_people.gorev_odak WHERE kisi=%s", (bugun, ben))
     def odak_kayitlari(self, ben, sinir): return self._hepsi('SELECT id,gorev,dk,created_at FROM aidexa_people.gorev_odak WHERE kisi=%s ORDER BY created_at DESC,id LIMIT %s', (ben, sinir))

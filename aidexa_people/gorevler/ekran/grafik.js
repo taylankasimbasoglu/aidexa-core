@@ -5,7 +5,8 @@ import { cember, svg } from './liste.js';
 
 // Halkanın rengi yüzdesine göre: [en az yüzde, sınıf]
 const BANT = [[100, 'y5'], [90, 'y4'], [80, 'y3'], [50, 'y2'], [0, 'y1']];
-export function yuzdeHalka(p, boy, kalin) { const s = cember(p, boy, kalin, '%' + p); s.classList.add(BANT.find(x => p >= x[0])[1], 'h' + boy); return s; }
+export const bantSinif = p => BANT.find(x => p >= x[0])[1];
+export function yuzdeHalka(p, boy, kalin) { const s = cember(p, boy, kalin, '%' + p); s.classList.add(bantSinif(p), 'h' + boy); return s; }
 
 /** Birimlerin tamamlanma yüzdesi: [{birim, ad, moduller, acik, acil, gecikmis, tamam, n, p}]. */
 export function birimler(sayim) {

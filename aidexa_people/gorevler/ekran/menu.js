@@ -40,6 +40,7 @@ export function menuCiz(kok) {
       const ad = V.birimAd(b), alt = h('div', { id: 'm-b-' + (b || 'yok'), class: 'alt' }, V.modulGrup(gs).map(m => oge(`b-${m.kutu}`, null, m.kisa, m.gs.filter(V.acikMi).length, S.birim === b && S.modul === m.modul && !!S.modul, () => ekran.git({ birim: b, modul: m.modul }), 'ic')));
       return [h('div', { class: 'msatir' }, oge('b-' + b, 'birim', ad, gs.filter(V.acikMi).length, S.ekran === 'gorev' && !!b && S.birim === b && !S.modul, () => ekran.git(b ? { birim: b } : { fil: 'hepsi' })), ackapa(ad, alt, false)), alt];
     })),
+    oge('rapor', 'liste', 'Raporlar', null, S.ekran === 'rapor', () => ekran.git({ ekran: 'rapor' })),
     fil('arsiv', 'arsiv', 'Arşiv', arsivSay('arsiv')), fil('cop', 'cop', 'Çöp kutusu', arsivSay('cop'))));
 }
 

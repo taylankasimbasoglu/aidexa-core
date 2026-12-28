@@ -1,6 +1,6 @@
 """EXA-109: yeni Görevler ekranı (gerçek ekran dosyaları ve güvenlik başlığı, gerçek yetki kuralları, taklit veri)."""
 import json, os, re, sys
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from uuid import uuid4
@@ -14,7 +14,7 @@ P = '/panel/people-v1'; O = 'https://portal.test'; SAYFA = O + '/benim-sayfam?ek
 gun = lambda n: (today() + timedelta(days=n)).isoformat()
 AD = {'a' * 64: 'Aoi Sato', 'b' * 64: 'Ren Tanaka', 'c' * 64: 'Mei Nakamura'}; BEN, REN, MEI = AD; A, B = str(uuid4()), str(uuid4()); IK = 'insan-kaynaklari'
 AYAR = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi', bitti_oto=True, gorunurluk_kapsam='birim')
-db, bildirim, gonderilen, hatalar = {}, [], [], []; ariza = {}; hesap = {}; yinelenen = {}; ozet, devami = [], []; gruplar, dosyalar = [], {}; hedefler, ekipler = [], []; etkinlikler = []; ozel = {}; EKIP = str(uuid4())
+db, bildirim, gonderilen, hatalar = {}, [], [], []; ariza = {}; hesap = {}; yinelenen = {}; ozet, devami = [], []; gruplar, dosyalar = [], {}; hedefler, ekipler = [], []; etkinlikler = []; raporlar = []; ozel = {}; EKIP = str(uuid4())
 IKD = Path(__file__).resolve().parents[1] / 'portal' / 'insan_kaynaklari'
 
 
@@ -103,6 +103,11 @@ def sunucu(r):
         if m != 'GET': return js(200, {'id': k})
         def hedef(x): l = [y for y in db.values() if (y.get('hedef') or {}).get('id') == x['id']]; n = sum(y['durum'] == 'done' for y in l); return {**x, 'silebilir': True, 'durum': K.hedef_durum(today(), today(), len(l), n, any(y['son'] < gun(0) for y in l)), 'toplam': len(l), 'biten': n, 'gorevler': [{x: y[x] for x in ('id', 'baslik', 'durum', 'son')} for y in l]}
         return js(200, {'items': [hedef(x) for x in hedefler]})
+    if p == P + '/gorevler/rapor':
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}; raporlar.append(q); l = [x for x in db.values() if x['durum'] != 'cancelled' and (not q.get('kutu') or q['kutu'] == f"{x['birim']}/{x['modul']}")]; gec = lambda x: (today() - date.fromisoformat(x['son'])).days if x['son'] and x['durum'] != 'done' and x['son'] < gun(0) else 0
+        return js(200, dict(bas=q['bas'], son=q['son'], amir=True, devami=False, kutular=[dict(birim=A, modul=IK), dict(birim=A, modul='isg-yonetimi')], kisiler=[kisi(BEN), kisi(REN)], olcum=dict(acilan=len(l), tamam=1, zamaninda=100, sure=2.5, geciken=1, gecikme=2), onceki=dict(acilan=len(l) + 2, tamam=1, zamaninda=None, sure=None), haftalar=[dict(bas=gun(-7), acilan=3, tamam=0), dict(bas=gun(0), acilan=3, tamam=1)],
+                            moduller=[dict(birim=A, modul=IK, gorev=5, biten=4, geciken=1, p=80)], yuk=[dict(kim=kisi(k), atanan=4, biten=2, acik=2, geciken=n, zamaninda=50 if n else None) for n, k in enumerate((BEN, REN))], kaynaklar=[dict(kaynak=B, acik=1, toplam=1)], faaliyet=len(l), onaylar=[dict(adim='kabul', sayi=2, red=1, ort=30.5, enuzun=49.0)],
+                            gorevler=[dict(id=x['id'], baslik=x['baslik'], birim=x['birim'], modul=x['modul'], sorumlu=AD[x['kim']], durum=x['durum'], oncelik=x['oncelik'], acildi='2026-12-01', son=x['son'], bitti=gun(0) if x['durum'] == 'done' else None, gecikme=gec(x), faaliyet=True) for x in l], bekleyen=[dict(id=x['id'], baslik=x['baslik'], adim='kabul', kimde=AD[x['kim']], veren=AD[x['ver']], saat=52.0) for x in l if x['kabul'] == 'bekliyor']))
     if p == P + '/gorevler/ozet': return js(200, {'items': ozet})
     if p == P + '/gorevler/tercih': K.tercih(d); hesap.update(d); return js(200, {'tamam': True})
     if p.startswith(P + '/gorevler/gruplar/'):
@@ -165,7 +170,7 @@ with sync_playwright() as w:
     i = tohum(); p = yeni(); ac(p)
 
     # K05 menü sırası, sayılar; başlık metni HTML olarak yorumlanmaz, "düzenle" sözcüğü başlığı düğmeye çevirmez
-    m = p.inner_text('#menu'); sira = [m.index(x) for x in ('Görev oluştur', 'Panel', 'Görev takvimi', 'Öncelik matrisi', 'Odak ve alışkanlık', 'Bugün', 'Tüm görevler', 'Acil İşler', 'Süresi geçmiş', 'Gelen görevler', 'Ekip ve planlama', 'Ekip görevleri', 'Hedefler', 'Yanıt bekleyenler', 'Bildirimler', 'Kabul ve onay', 'Davetler', 'Akıllı listeler', 'Birimler', 'Arşiv', 'Çöp kutusu')]; assert sira == sorted(sira), sira
+    m = p.inner_text('#menu'); sira = [m.index(x) for x in ('Görev oluştur', 'Panel', 'Görev takvimi', 'Öncelik matrisi', 'Odak ve alışkanlık', 'Bugün', 'Tüm görevler', 'Acil İşler', 'Süresi geçmiş', 'Gelen görevler', 'Ekip ve planlama', 'Ekip görevleri', 'Hedefler', 'Yanıt bekleyenler', 'Bildirimler', 'Kabul ve onay', 'Davetler', 'Akıllı listeler', 'Birimler', 'Raporlar', 'Arşiv', 'Çöp kutusu')]; assert sira == sorted(sira), sira
     assert 'Sabitlenenler' not in m and menu(p, 'Tüm görevler').locator('em').inner_text() == '5' and menu(p, 'Genel Merkez').locator('em').inner_text() == '1' and menu(p, 'Kabul ve onay').locator('em').inner_text() == '2'
     assert p.locator('.tablo .gorev-ad', has_text='<b>Kalın</b> başlık').count() == 1 and p.locator('.tablo .gorev-ad.ui-btn').count() == 0
     assert [x.inner_text().strip() for x in p.locator('[aria-label="Liste sekmeleri"] button').all()] == ['Tüm görevler', 'Son kullanılanlar', 'Benimle paylaşılan', 'Kişisel']
@@ -389,6 +394,17 @@ with sync_playwright() as w:
     menu(p, 'Odak ve alışkanlık').click(); p.get_by_role('tab', name='Alışkanlık').click(); dugme(p, 'Ekle').click(); haber(p, 'Alışkanlık adı girin'); p.fill('#al-ad', 'Su iç'); p.keyboard.press('Enter'); haber(p, 'Alışkanlık eklendi'); k = p.locator('.od-k').last; k.focus(); p.keyboard.press('Space'); bekle(p, "document.querySelectorAll('.od-k.on').length===1"); assert p.locator('.od-k').count() == 7 and p.inner_text('.od-seri') == '1 gün' and p.evaluate("document.activeElement.getAttribute('aria-checked')") == 'true'
     dugme(p, 'Su iç alışkanlığını sil').click(); p.locator('dialog.ui-dialog').get_by_role('button', name='Sil').click(); p.get_by_text('Alışkanlık yok.').wait_for(); p.get_by_role('tab', name='Geri sayım').click(); p.get_by_text('Geri sayım yok.').wait_for(); dugme(p, 'Ekle').click(); haber(p, 'Etkinlik adı girin'); p.fill('#gs-ad', 'Tören'); dugme(p, 'Ekle').click(); haber(p, 'Tarih seçin'); p.fill('#gs-tarih-0', '.'.join(reversed(gun(12).split('-')))); dugme(p, 'Ekle').click(); haber(p, 'Geri sayım eklendi'); assert p.inner_text('.od-gun') == '12 gün' and 'kaldı' in p.inner_text('.od-gs')
 
+    # Raporlar: dönem ve birim sunucudan okunur; hazır raporlar, tablolar, CSV (formül koruması) ve basım
+    i = tohum(); g('=1+1;"x"', son=gun(1)); p.goto('about:blank'); ac(p); menu(p, 'Raporlar').click(); p.get_by_role('heading', name='Raporlar', exact=True).wait_for(); assert raporlar[-1]['bas'] == gun(0)[:8] + '01' and p.locator('.rp-kart>b').all_inner_texts() == ['7', '1', '%100', '2,5 gün', '1'], p.locator('.rp-kart>b').all_inner_texts()
+    assert '↓ 2 önceki döneme göre' in p.locator('.rp-kart').nth(0).inner_text() and 'önceki dönemle aynı' in p.locator('.rp-kart').nth(1).inner_text() and 'kıyas yok' in p.locator('.rp-kart').nth(2).inner_text() and p.locator('.rp-mod .cubuk.y3').count() == 1
+    with p.expect_download() as inen: dugme(p, 'CSV indir').click()
+    metin = Path(inen.value.path()).read_bytes().decode('utf-8'); assert metin.startswith('\ufeff"Görev";"Birim"') and '"\'=1+1;""x"""' in metin and inen.value.suggested_filename.startswith('faaliyet_raporu_'), metin[:400]
+    p.get_by_role('tab', name='Geciken işler').click(); assert p.locator('.rp-govde tbody tr').count() == 1 and '2 gün' in p.inner_text('.rp-govde'); p.get_by_role('tab', name='Kabul ve onay süreleri').click(); s = p.inner_text('.rp-govde'); assert 'Arşiv kutularını say' in s and '2,2 gün' in s and '30 saat' not in s and '1,3 gün' in s, s
+    p.get_by_role('tab', name='Gelen görevler (kaynağa göre)').click(); assert 'Arşiv Birimi (Genel Merkez)' in p.inner_text('.rp-govde'); p.get_by_role('tab', name='Kişi başına iş yükü').click(); assert 'tablosu aşağıda' in p.inner_text('.rp-govde') and 'Ekip amiri olarak ekibinizi görüyorsunuz' in p.inner_text('#ana')
+    n = len(raporlar); p.locator('#rp-donem').select_option('hafta'); bekle(p, 'document.getElementById("rp-aralik")!==null'); p.wait_for_timeout(200); assert len(raporlar) == n + 1 and raporlar[-1]['son'] > raporlar[-1]['bas']; p.locator('#rp-kutu').select_option(f'{A}/isg-yonetimi', force=True); p.wait_for_timeout(200); assert raporlar[-1]['kutu'] == f'{A}/isg-yonetimi' and p.locator('.rp-kart>b').first.inner_text() == '1'
+    p.locator('#rp-donem').select_option('ozel'); p.locator('#rp-bas-0').fill('01.11.2026'); p.locator('#rp-bas-0').press('Tab'); p.locator('#rp-son-0').fill('30.11.2026'); p.locator('#rp-son-0').press('Tab'); p.wait_for_timeout(300); assert (raporlar[-1]['bas'], raporlar[-1]['son']) == ('2026-11-01', '2026-11-30'), raporlar[-1]
+    p.emulate_media(media='print'); assert not p.locator('#rp-donem').is_visible() and p.locator('.rp-basim').first.is_visible(); p.emulate_media(media='screen'); p.get_by_role('tab', name='Aylık faaliyet raporu').click(); p.locator('.rp-govde .gorev-ad').first.click(); p.locator('.det').wait_for(); p.keyboard.press('Escape'); i = tohum()
+
     # Zamanı gelen hatırlatıcı ekran açıkken haber verir
     s = yeni(); s.clock.install(); db[i['dosya']]['kisisel']['hatirlatici'] = s.evaluate("new Date(Date.now()+60000).toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,16).replace(' ','T')"); ac(s); bildirim.insert(0, dict(id=str(uuid4()), tur='hatirlatici', olay='hatirlatici', kim='', gorev=i['dosya'], baslik='Personel dosyalarını düzenle', gun=None, at='2026-12-28T08:00:00Z', okundu=False)); s.clock.fast_forward(80000); haber(s, 'Hatırlatıcı: Personel dosyalarını düzenle'); assert s.inner_text('.rozet-say') == '4'; s.close()
 
@@ -403,7 +419,7 @@ with sync_playwright() as w:
     for ad in ('Ay', 'Hafta', 'Gündem', 'Yıl', 'Çok haftalık', 'Matris'): dugme(n.locator('#alt-cubuk'), ad).click(); assert tas() <= 390, ad
     for ad in ('Grafikler', 'Zaman çizelgesi'): dugme(n, 'Menüyü aç').click(); menu(n, 'Tüm görevler').click(); n.get_by_role('tab', name=ad).click(); assert tas() <= 390, ad
     dugme(n, 'Menüyü aç').click(); menu(n, 'Panel').click(); assert tas() <= 390
-    for ad in ('Ekip görevleri', 'Hedefler', 'Davetler', 'Odak ve alışkanlık'): dugme(n, 'Menüyü aç').click(); menu(n, ad).click(); n.get_by_role('heading', name=ad, exact=True).wait_for(); assert tas() <= 390, ad
+    for ad in ('Ekip görevleri', 'Hedefler', 'Davetler', 'Odak ve alışkanlık', 'Raporlar'): dugme(n, 'Menüyü aç').click(); menu(n, ad).click(); n.get_by_role('heading', name=ad, exact=True).wait_for(); assert tas() <= 390, ad
     dugme(n, 'Menüyü aç').click(); menu(n, 'Tüm görevler').click(); n.get_by_role('tab', name='Pano').click(); assert tas() <= 390; n.locator('.pk', has_text='Saha turunu').locator('.gorev-ad').click(); assert n.locator('.det').evaluate('e=>e.scrollWidth<=390'); n.keyboard.press('Escape'); dugme(n.locator('#ana'), 'Oluştur').click(); n.get_by_role('menuitem', name='Etkinlik').click(); n.locator('#e-baslik').wait_for(); assert n.locator('dialog.form').evaluate('e=>e.scrollWidth<=e.clientWidth'); n.keyboard.press('Escape'); dugme(n.locator('#ana'), 'Oluştur').click(); n.get_by_role('menuitem', name='Görev', exact=True).click(); assert n.locator('dialog.form').evaluate('e=>e.scrollWidth<=e.clientWidth')
     n.keyboard.press('Escape'); n.get_by_role('checkbox', name='Personel dosyalarını düzenle:').click(); n.locator('.ef-b').wait_for(); assert n.locator('.efekt i').count() == 0
     assert not hatalar, hatalar; b.close(); print('PASS: yeni Görevler ekranı')

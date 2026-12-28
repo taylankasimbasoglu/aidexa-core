@@ -13,6 +13,7 @@ import { davetCiz, etkinlikAc } from './etkinlik.js';
 import { ekipCiz } from './ekip.js';
 import { hedefCiz } from './hedef.js';
 import { odakCiz } from './odak.js';
+import { raporCiz } from './rapor.js';
 import { altCiz } from './altcubuk.js';
 import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
@@ -24,7 +25,7 @@ let hazir = false;
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz, odak: odakCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
+  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz, odak: odakCiz, rapor: raporCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }

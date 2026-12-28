@@ -12,6 +12,10 @@ def uuid(v):
     try: return UUID(str(v))
     except (ValueError,TypeError): raise Invalid('Geçersiz kayıt kimliği') from None
 
+def gecmis_kimligi(c,kim,olay='',aciklama=''):
+    """EXA-109: islem suresince Gorev gecmisine (080) yazilacak kisi, olay ve aciklama."""
+    c.execute("SELECT set_config('aidexa.gorev_kim',%s,true),set_config('aidexa.gorev_olay',%s,true),set_config('aidexa.gorev_aciklama',%s,true)",(kim,olay,aciklama))
+
 UNIT_SELECT=('SELECT u.id,u.code,u.name,u.parent_id,u.active,u.version,u.unit_type_id,u.manager_title AS manager_title_raw,u.manager_subject,u.functional_unit_id,'
  't.name AS type_name,t.default_manager_title AS type_default_title,t.active AS type_active,'
  'mp.first_name AS manager_first,mp.last_name AS manager_last,f.code AS functional_code,f.name AS functional_name,u.city_code,u.location_id,u.hazard_class,u.sort_order '

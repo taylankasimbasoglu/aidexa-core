@@ -7,6 +7,7 @@ veya SMS gitmez. Görev bitince adım da biter, sırasını bekleyen adım o zam
 import json
 import re
 from uuid import uuid4
+from .db import gecmis_kimligi
 from .domain import *
 
 HAZARD=('low','medium','high')
@@ -189,7 +190,7 @@ class Flow:
 class _Out:
     """Bildirimi kaydeder ve alıcının Görevler listesindeki karşılığını günceller."""
     def __init__(self,c,store,plan,actor):
-        self.c,self.store,self.plan,self.actor=c,store,plan,actor
+        self.c,self.store,self.plan,self.actor=c,store,plan,actor;gecmis_kimligi(c,actor)
         me=c.execute("SELECT 1 FROM aidexa_people.person WHERE subject=%s",(actor,)).fetchone();self.creator=actor if me else None;self.sent=[]
     def _task(self,a,who,session): return self.c.execute('SELECT t.id,t.status FROM aidexa_people.onboarding_task o JOIN aidexa_people.staff_task t ON t.id=o.task_id WHERE o.plan=%s AND o.step_id=%s AND o.recipient=%s AND o.session=%s FOR UPDATE OF t',(self.plan,a['id'],who,session)).fetchone()
     def active(self,who): return bool(self.c.execute("SELECT 1 FROM aidexa_people.person WHERE subject=%s AND active AND account_type='staff'",(who,)).fetchone())
@@ -321,6 +322,7 @@ class Onboarding:
             old=c.execute('SELECT version,removed FROM aidexa_people.onboarding_plan WHERE subject=%s FOR UPDATE',(sub,)).fetchone()
             if (old and not old['removed'] and old['version']!=v) or (v is not None and (not old or old['removed'])): raise Conflict('Plan siz açtıktan sonra değişti. Güncel plan yüklendi, tekrar deneyin.')
             if not old: c.execute("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by) VALUES(%s,%s,'low',%s)",(sub,p['start_date'] or today(),actor))
+            gecmis_kimligi(c,actor)
             c.execute("UPDATE aidexa_people.staff_task SET status='cancelled',version=version+1,updated_at=clock_timestamp() WHERE status IN ('new','doing') AND id IN (SELECT task_id FROM aidexa_people.onboarding_task WHERE plan=%s)",(sub,))
             c.execute('DELETE FROM aidexa_people.onboarding_task WHERE plan=%s',(sub,));c.execute('DELETE FROM aidexa_people.onboarding_notice WHERE plan=%s',(sub,))
             c.execute("UPDATE aidexa_people.onboarding_plan SET steps='[]',sent_on=NULL,removed=true,version=version+1,updated_at=clock_timestamp() WHERE subject=%s",(sub,))

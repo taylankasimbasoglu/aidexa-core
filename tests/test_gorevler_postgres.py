@@ -1,0 +1,216 @@
+"""EXA-109 / GRV-K01…K20: yeni Görevler; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
+import json, os, unittest
+from datetime import timedelta
+from pathlib import Path
+from unittest import mock
+from uuid import UUID, uuid4
+import psycopg
+from aidexa_people.db import Store
+from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
+from aidexa_people.gorevler.aidexa import hizmet
+from aidexa_people.gorevler.veri import anahtar
+from aidexa_people.tasks import Tasks
+
+DSN = os.getenv('AIDEXA_PEOPLE_TEST_DSN')
+VARSAYILAN = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi', gorunurluk_kapsam='birim', bitti_oto=True, kapali_bildirim=[])
+
+
+@unittest.skipUnless(DSN and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
+class GorevlerPostgres(unittest.TestCase):
+    def setUp(self):
+        self.s = Store(DSN); self.h = hizmet(self.s, [{'id': 'arsiv-yonetimi', 'title': 'Arşiv Yönetimi'}]); self.son = (today() + timedelta(days=3)).isoformat()
+        self.b1, self.b2 = self.birim('Kabul Birimi'), self.birim('Arşiv Birimi'); self.ayar(); self.addCleanup(self.ayar)
+    def sql(self, q, p=()):
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
+            r = c.execute(q, p); return r.fetchall() if r.description else None
+    def birim(self, ad):
+        i = str(uuid4()); self.sql("INSERT INTO aidexa_people.units(id,code,name) VALUES(%s,%s,%s)", (i, 'T' + i[:8].upper(), ad)); return i
+    def ayar(self, **k): self.h.ayar_yaz('test-admin', {'version': self.h.tanimlar()['ayar']['version'], **VARSAYILAN, **k})
+    def kisi(self, birim=None, ad='Aoi'):
+        sub = 'test-' + uuid4().hex
+        self.s.put_person('test-admin', sub, dict(first=ad, last='Sato', title='', unitId=birim or self.b1, start='2020-01-01', type='staff', active=True, version=None)); return sub
+    def ekip(self, uyeler, i=None, version=None, aktif=True):
+        i = i or str(uuid4()); self.h.ekip_yaz('test-admin', i, dict(version=version, ad='Arşiv Ekibi', birim=None, aktif=aktif, uyeler=[{'kim': anahtar(k), 'rol': r} for k, r in uyeler.items()])); return i
+    def ver(self, ben, kime=None, **k):
+        i = str(uuid4()); self.h.olustur(ben, i, {'baslik': 'Arşiv listesini hazırla', 'kime': kime and anahtar(kime), 'son': self.son, **k}); return i
+    def yap(self, ben, i, islem, **k): return self.h.islem(ben, i, {'version': self.surum(i), 'islem': islem, **k})
+    def surum(self, i): return self.sql('SELECT version FROM aidexa_people.staff_task WHERE id=%s', (i,))[0][0]
+    def durum(self, i): return self.sql('SELECT status,assignee,kabul,amir_onay,atayan,donus FROM aidexa_people.staff_task WHERE id=%s', (i,))[0]
+    def gorur(self, ben, i, gorunum='acik'): return i in {str(x['id']) for x in self.h.liste(ben, gorunum)['items']}
+    def olaylar(self, ben): return [x['olay'] for x in self.h.bildirimler(ben)['items']]
+
+    def test_ayni_birim_ve_tamamlama_onayi(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b, oncelik='critical'); self.assertEqual(self.durum(i)[2:4], ('', ''))
+        self.assertEqual(self.yap(b, i, 'durum', durum='doing')['durum'], 'doing'); self.assertEqual(self.yap(b, i, 'durum', durum='done', **{'not': 'Bitti'})['durum'], 'review')
+        self.assertEqual(self.olaylar(a), ['tamamlama_onayi_bekliyor'])
+        for k in ('onayla', 'geri_gonder'):
+            with self.assertRaises(Forbidden): self.yap(b, i, k, **({'gerekce': 'x'} if k == 'geri_gonder' else {}))
+        with self.assertRaises(Invalid): self.yap(a, i, 'geri_gonder', gerekce=' ')
+        r = self.yap(a, i, 'geri_gonder', gerekce='Ek liste eksik'); self.assertEqual((r['durum'], r['donus']['gerekce'], r['donus']['kim']['ad']), ('doing', 'Ek liste eksik', 'Aoi Sato'))
+        self.yap(b, i, 'durum', durum='done'); r = self.yap(a, i, 'onayla'); self.assertEqual((r['durum'], r['donus'], r['not']), ('done', None, 'Bitti')); self.assertTrue(r['tamamlanma'])
+        self.assertTrue(self.gorur(b, i, 'biten')); self.assertFalse(self.gorur(b, i))
+        i = self.ver(a, b); self.assertEqual(self.yap(a, i, 'durum', durum='done')['durum'], 'done')  # veren kendisi tamamlarsa kapanır
+        i = self.ver(a); self.assertEqual(self.yap(a, i, 'durum', durum='done')['durum'], 'done')
+
+    def test_baska_birim_kabul_ve_geri_cevirme(self):
+        a, b = self.kisi(), self.kisi(self.b2, 'Ren'); i = self.ver(a, b); self.assertEqual(self.durum(i)[2:4], ('bekliyor', '')); self.assertEqual(self.olaylar(b), ['kabul_bekliyor'])
+        for k in ('doing', 'done'):
+            with self.assertRaises(Conflict): self.yap(b, i, 'durum', durum=k)
+        with self.assertRaises(Forbidden): self.yap(a, i, 'kabul')
+        self.yap(b, i, 'kabul'); self.assertEqual(self.olaylar(a), ['kabul_edildi']); self.yap(b, i, 'durum', durum='doing')
+        i = self.ver(a, b)
+        with self.assertRaises(Invalid): self.yap(b, i, 'kabul_ret', gerekce='')
+        self.yap(b, i, 'kabul_ret', gerekce='Bu iş bizim birimin değil'); self.assertEqual(self.durum(i), ('new', a, '', '', a, 'kabul'))
+        g = self.h.gecmis(a, i)['items'][0]; self.assertEqual((g['olay'], g['kim'], g['aciklama']), ('kabul_ret', 'Ren Sato', 'Bu iş bizim birimin değil')); self.assertEqual(g['degisen']['assignee'], ['Ren Sato', 'Aoi Sato'])
+
+    def test_kritik_amir_onayi(self):
+        a, b, m, yabanci = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.b2, 'Yui'), self.kisi(); self.ekip({m: 'sahip', b: 'icerik'})
+        i = self.ver(a, b, oncelik='critical', gorunurluk='ozel'); self.assertEqual(self.durum(i)[2:4], ('bekliyor', 'bekliyor')); self.assertTrue(self.gorur(m, i)); self.assertIn('amir_onayi_bekliyor', self.olaylar(m))
+        self.yap(b, i, 'kabul')
+        with self.assertRaises(Conflict): self.yap(b, i, 'durum', durum='doing')
+        with self.assertRaises(Forbidden): self.yap(b, i, 'amir_onay')
+        with self.assertRaises(Missing): self.h.islem(yabanci, i, {'version': 2, 'islem': 'amir_onay'})
+        self.yap(m, i, 'amir_onay'); self.assertFalse(self.gorur(m, i)); self.yap(b, i, 'durum', durum='doing')  # özel görev, onay bitince amire de kapanır
+        i = self.ver(a, b, oncelik='critical'); self.yap(m, i, 'amir_ret', gerekce='Öncelik uygun değil'); self.assertEqual(self.durum(i), ('new', a, '', '', a, 'amir'))
+        # Normal verip sonra Kritik yapmak onayı atlatmaz.
+        i = self.ver(a, b); self.yap(b, i, 'kabul'); self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.assertEqual(self.durum(i)[3], 'bekliyor')
+        # Amir ayrılırsa görev kilitli kalmaz.
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (m,)); self.assertEqual(self.yap(b, i, 'durum', durum='doing')['durum'], 'doing')
+
+    def test_yeniden_atama(self):
+        a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); i = self.ver(a, b); self.yap(b, i, 'ata', kime=anahtar(d)); self.assertEqual(self.durum(i), ('new', d, 'bekliyor', '', b, ''))
+        self.yap(d, i, 'kabul_ret', gerekce='Uygun değil'); self.assertEqual(self.durum(i)[1], b)
+        with self.assertRaises(Missing): self.yap(b, i, 'ata', kime='0' * 64)
+        i = self.ver(a, b, gorunurluk='ozel'); self.yap(a, i, 'ata', kime=anahtar(a)); self.assertFalse(self.gorur(b, i))
+
+    def test_kural_ayarlari(self):
+        a, b = self.kisi(), self.kisi(self.b2); self.ayar(kabul=False, tam_onay=False, son_tarih='istege'); i = self.ver(a, b, son=None); self.assertEqual(self.durum(i)[2], ''); self.assertEqual(self.yap(b, i, 'durum', durum='done')['durum'], 'done')
+        self.ayar()
+        with self.assertRaises(Invalid): self.ver(a, b, son=None)
+        i = self.ver(a, son=None, hizli=True); r = self.h.tek(a, i); self.assertEqual((r['son'], r['kalan']), (today(), 0)); self.assertIn('Son tarih zorunlu', self.h.gecmis(a, i)['items'][0]['aciklama'])
+        with self.assertRaises(Invalid): self.yap(a, i, 'duzenle', alanlar={'son': None})
+        with self.assertRaises(Conflict): self.h.ayar_yaz('test-admin', {'version': 1, **VARSAYILAN})
+
+    def test_gorunurluk(self):
+        a, b, komsu, uzak, iz = self.kisi(), self.kisi(), self.kisi(), self.kisi(self.b2), self.kisi(self.b2)
+        acik, ozel = self.ver(a, b, izleyenler=[anahtar(iz)]), self.ver(a, b, gorunurluk='ozel', izleyenler=[anahtar(iz)])
+        self.assertEqual([(self.gorur(k, acik), self.gorur(k, ozel)) for k in (a, b, komsu, uzak, iz)], [(True, True), (True, True), (True, False), (False, False), (True, True)])
+        for k in (komsu, uzak):
+            with self.assertRaises(Missing): self.h.tek(k, ozel)
+            with self.assertRaises(Missing): self.h.gecmis(k, ozel)
+            with self.assertRaises(Missing): self.h.kisisel(k, ozel, {'sabit': True})
+        self.assertEqual(self.h.tek(komsu, acik)['yapabilir'], []); self.assertEqual(self.h.tek(iz, ozel)['yapabilir'], [])
+        with self.assertRaises(Forbidden): self.yap(komsu, acik, 'duzenle', alanlar={'baslik': 'x'})
+        self.ayar(gorunurluk_kapsam='kurum'); self.assertEqual((self.gorur(uzak, acik), self.gorur(uzak, ozel)), (True, False))
+        # Bağlı görev ve bildirim, görme yetkisi olmayana başlık vermez.
+        gizli = self.ver(a, gorunurluk='ozel'); j = self.ver(a, b, once=gizli); self.assertIsNone(self.h.tek(b, j)['once']['id'])
+        with self.assertRaises(Invalid): self.ver(b, once=gizli)
+        self.assertNotIn(b, json.dumps(self.h.liste(a), default=str) + json.dumps(self.h.secenekler(a), default=str) + json.dumps(self.h.gecmis(a, acik), default=str) + json.dumps(self.h.bildirimler(b), default=str))
+
+    def test_ekip_kurallari(self):
+        m, uye, salt, dis = self.kisi(), self.kisi(ad='Ren'), self.kisi(), self.kisi(); e = self.ekip({m: 'sahip', uye: 'icerik', salt: 'salt'})
+        i = self.ver(m, uye, ekip=e)
+        for ben, kime in ((uye, salt), (m, dis)):
+            with self.assertRaises(Invalid): self.ver(ben, kime, ekip=e)
+        with self.assertRaises(Forbidden): self.yap(salt, i, 'duzenle', alanlar={'baslik': 'x'})
+        j = self.ver(m, salt, ekip=e); self.yap(salt, j, 'durum', durum='doing')
+        with self.assertRaises(Forbidden): self.yap(salt, j, 'duzenle', alanlar={'baslik': 'x'})
+        with self.assertRaises(Conflict): self.ekip({m: 'sahip'}, e, 9)
+        self.ekip({m: 'sahip'}, e, 1, aktif=False)
+        with self.assertRaises(Invalid): self.ver(m, uye, ekip=e)
+
+    def test_asamalar(self):
+        a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Yui'); i = self.ver(a, b, gorunurluk='ozel', asamalar=[{'ad': 'Listele'}, {'ad': 'Denetle', 'kim': anahtar(d)}])
+        s = self.h.tek(b, i)['asamalar']; self.assertTrue(self.h.tek(b, i)['sira_bende']); self.assertTrue(self.gorur(d, i))
+        with self.assertRaises(Forbidden): self.yap(d, i, 'asama', asama=str(s[0]['id']), bitti=True)
+        self.yap(b, i, 'asama', asama=str(s[0]['id']), bitti=True); self.assertEqual(self.olaylar(d), ['sira_sizde']); self.assertTrue(self.h.tek(d, i)['sira_bende'])
+        self.yap(d, i, 'asama', asama=str(s[1]['id']), bitti=True); self.assertIn('asamalar_bitti', self.olaylar(b))
+        r = self.yap(b, i, 'asamalar', asamalar=[{'id': str(s[0]['id']), 'ad': 'Listele ve say'}, {'ad': 'Gönder'}]); self.assertEqual([(x['ad'], x['bitti']) for x in r['asamalar']], [('Listele ve say', True), ('Gönder', False)])
+        self.assertLessEqual({'asama_bitti', 'asamalar'}, {x['olay'] for x in self.h.gecmis(a, i)['items']})
+
+    def test_surum_cop_arsiv(self):
+        a, b = self.kisi(), self.kisi(); i = self.ver(a, b); self.h.islem(a, i, {'version': 1, 'islem': 'acil', 'acil': True})
+        with self.assertRaises(Conflict): self.h.islem(b, i, {'version': 1, 'islem': 'durum', 'durum': 'doing'})
+        self.yap(b, i, 'durum', durum='blocked')
+        with self.assertRaises(Forbidden): self.yap(b, i, 'cop')
+        self.yap(a, i, 'cop'); self.assertTrue(self.gorur(a, i, 'cop')); self.assertFalse(self.gorur(a, i))
+        with self.assertRaises(Conflict): self.yap(b, i, 'durum', durum='doing')
+        self.assertEqual(self.yap(a, i, 'geri_al')['durum'], 'blocked'); self.yap(a, i, 'arsiv'); self.assertTrue(self.gorur(a, i, 'arsiv')); self.assertFalse(self.gorur(a, i)); self.yap(a, i, 'arsivden'); self.assertTrue(self.gorur(a, i))
+
+    def test_kisisel_duzen_ve_bitti_grubu(self):
+        a, b = self.kisi(), self.kisi(); i = self.ver(a, b); g, bitti = str(uuid4()), str(uuid4())
+        for k, ad, z in ((g, 'Bu ay', False), (bitti, 'Bitti', True)): self.h.grup_yaz(b, k, dict(ad=ad, renk='#1d63ed', sira=1, bitti=z))
+        self.h.kisisel(b, i, {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': g}); self.assertEqual(self.h.tek(b, i)['kisisel'], {'sabit': True, 'bugun': True, 'plan': 'hafta', 'grup': UUID(g)})
+        self.assertEqual(self.h.tek(a, i)['kisisel'], {'sabit': False, 'bugun': False, 'plan': '', 'grup': None}); self.assertEqual(self.surum(i), 1)
+        for f in (lambda: self.h.kisisel(a, i, {'grup': g}), lambda: self.h.grup_sil(a, g), lambda: self.h.grup_yaz(a, g, dict(ad='x', renk='#1d63ed', sira=1, bitti=False))):
+            with self.assertRaises(Missing): f()
+        self.yap(a, i, 'durum', durum='done'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), bitti); self.yap(b, i, 'durum', durum='doing'); self.assertEqual(str(self.h.tek(b, i)['kisisel']['grup']), g)
+        self.h.grup_sil(b, g); self.assertIsNone(self.h.tek(b, i)['kisisel']['grup'])
+
+    def test_gecmis_silinmez(self):
+        a, b = self.kisi(), self.kisi(); i = self.ver(a, b); self.yap(b, i, 'duzenle', alanlar={'aciklama': 'Gizli metin'})
+        self.assertNotIn('Gizli metin', json.dumps(self.h.gecmis(a, i), default=str))
+        for dsn in (DSN, os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']):
+            for tablo in ('gorev_gecmis', 'gorev_tanim_gecmis'):
+                for q in ("UPDATE aidexa_people.{} SET kim='x'", 'DELETE FROM aidexa_people.{}', 'TRUNCATE aidexa_people.{}'):
+                    with self.subTest(q=q, tablo=tablo), self.assertRaises(psycopg.Error), psycopg.connect(dsn) as c: c.execute(q.format(tablo))
+        self.sql('DELETE FROM aidexa_people.person WHERE subject=%s', (b,)); self.assertEqual(self.sql('SELECT olay FROM aidexa_people.gorev_gecmis WHERE gorev=%s ORDER BY id', (i,)), [('olusturuldu',), ('duzenle',), ('kayit_silindi',)])
+
+    def test_eski_ekran_gecmise_yazar(self):
+        a, b = self.kisi(), self.kisi(); i = str(uuid4()); t = Tasks(self.s); t.create(a, i, dict(to=anahtar(b), title='Eski', description='', due=None, priority='high')); t.act(b, i, dict(version=1, action='finish', note='Tamam'))
+        self.assertEqual(self.sql('SELECT kim,olay FROM aidexa_people.gorev_gecmis WHERE gorev=%s ORDER BY id', (i,)), [(a, 'olusturuldu'), (b, 'durum')])
+        r = self.h.tek(b, i); self.assertEqual((r['oncelik'], r['durum'], str(r['birim']), r['gorunurluk'], r['veren']['key']), ('high', 'done', self.b1, 'ozel', anahtar(a))); self.assertFalse(self.gorur(self.kisi(), i, 'biten'))
+
+    def test_ise_baslatma_gorevi(self):
+        a, b, yeni = self.kisi(), self.kisi(), self.kisi(); i = str(uuid4()); plan = [dict(id='s1')]
+        self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,%s)", (yeni, a, json.dumps(plan)))
+        self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority) VALUES(%s,%s,%s,'Zimmet hazırla','high')", (i, b, a)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b))
+        with mock.patch('aidexa_people.gorevler.aidexa.task_changed') as degisti: r = self.yap(b, i, 'durum', durum='done')
+        self.assertEqual((r['durum'], r['ise_baslatma'], r['yapabilir']), ('done', True, ['arsiv', 'durum'])); self.assertEqual((degisti.call_args[0][2], degisti.call_args[0][3]['plan'], degisti.call_args[0][4]), (b, yeni, 'done'))
+        for k, d in (('ata', {'kime': anahtar(a)}), ('duzenle', {'alanlar': {'baslik': 'x'}})):
+            with self.assertRaises(Forbidden): self.yap(b, i, k, **d)
+        with self.assertRaises(Invalid): self.yap(b, i, 'durum', durum='blocked')
+        self.yap(b, i, 'arsiv'); self.sql("UPDATE aidexa_people.staff_task SET status='new' WHERE id=%s", (i,)); self.assertTrue(self.gorur(b, i))  # plan yeniden gönderirse görev arşivde kalmaz
+
+    def test_kapali_bildirim_ve_okundu(self):
+        a, b = self.kisi(), self.kisi(); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 1); self.assertEqual(self.h.okundu(b, {'idler': None}), {'okunmamis': 0})
+        self.ayar(kapali_bildirim=['atama']); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 0)
+
+    def test_adresler(self):
+        """Bayrak kapalıyken adres yoktur; açıkken ayarları yalnız portal yöneticisi değiştirir, yazma CSRF ister."""
+        import time
+        from flask import Flask
+        from aidexa_people.api import register
+        a = self.kisi(); roller = ['portal-access']; P = '/panel/people-v1'
+        def istemci(deger):
+            app = Flask('t'); app.secret_key = 'x' * 32
+            with mock.patch.dict(os.environ, {'AIDEXA_GOREVLER_YENI': deger}):
+                register(app, self.s, lambda: roller, lambda: dict(active=True, sub=a, acr='2', auth_time=time.time()), lambda s: True, '2', public_origin='https://portal.test', catalog=[])
+            c = app.test_client()
+            with c.session_transaction() as s: s.update(sub=a, access_token='t', csrf='c' * 32)
+            return c
+        self.assertEqual(istemci('').get(P + '/gorevler').status_code, 404); c = istemci('1'); b = {'Origin': 'https://portal.test', 'X-CSRF-Token': 'c' * 32}; i = str(uuid4())
+        self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}).status_code, 403)
+        self.assertEqual(c.put(f'{P}/gorevler/kayit/{i}', json={'baslik': 'İş', 'kime': None, 'son': self.son, 'saat': '09:30'}, headers=b).status_code, 200)
+        r = c.get(P + '/gorevler').get_json()['items']; self.assertEqual([(x['id'], x['saat'], x['son']) for x in r], [(i, '09:30', self.son)])
+        for y in ('', '/secenekler', '/bildirimler', f'/kayit/{i}', f'/kayit/{i}/gecmis'): self.assertEqual(c.get(P + '/gorevler' + y).status_code, 200, y)
+        v = {'version': self.h.tanimlar()['ayar']['version'], **VARSAYILAN}
+        self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 403); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 403)
+        roller.append('portal-admin'); self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 200); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 200)
+
+    def test_migration_eski_kayitlari_tasir(self):
+        """080 önceki şemadaki kayıtlara uygulanır: hiçbiri kaybolmaz, yeni alanlar dolar, geçmişe aktarılır."""
+        ad = 'aidexa_t_' + uuid4().hex[:12]; metin = (Path(__file__).resolve().parents[1] / 'migrations/080_gorevler_modulu.sql').read_text('utf-8').replace('aidexa_people.', ad + '.')
+        with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
+            c.execute(f"""CREATE SCHEMA {ad}; CREATE TABLE {ad}.units(id uuid PRIMARY KEY); CREATE TABLE {ad}.person(subject varchar(128) PRIMARY KEY,unit_id uuid);
+             CREATE TABLE {ad}.staff_task(id uuid PRIMARY KEY,assignee varchar(128) NOT NULL REFERENCES {ad}.person(subject) ON DELETE CASCADE,creator varchar(128) REFERENCES {ad}.person(subject) ON DELETE SET NULL,title varchar(160) NOT NULL,description varchar(1000) NOT NULL DEFAULT '',due date,
+              priority text NOT NULL DEFAULT 'normal' CHECK(priority IN ('normal','high','urgent')),status text NOT NULL DEFAULT 'new' CHECK(status IN ('new','doing','done','cancelled')),note varchar(500) NOT NULL DEFAULT '',version bigint NOT NULL DEFAULT 1,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now());
+             INSERT INTO {ad}.units VALUES('{self.b1}'); INSERT INTO {ad}.person VALUES('a',NULL),('b','{self.b1}');
+             INSERT INTO {ad}.staff_task(id,assignee,creator,title,priority,status) SELECT gen_random_uuid(),'b','a',s,p,s FROM unnest(ARRAY['new','doing','done','cancelled'],ARRAY['normal','high','urgent','normal']) x(s,p)""")
+            c.execute(metin)
+            r = c.execute(f'SELECT status,priority,gorunurluk,atayan,birim::text,onceki_durum,tamamlandi_at IS NOT NULL FROM {ad}.staff_task ORDER BY status').fetchall()
+            self.assertEqual(r, [('cancelled', 'normal', 'ozel', 'a', self.b1, 'new', False), ('doing', 'high', 'ozel', 'a', self.b1, '', False), ('done', 'urgent', 'ozel', 'a', self.b1, '', True), ('new', 'normal', 'ozel', 'a', self.b1, '', False)])
+            self.assertEqual(c.execute(f'SELECT olay,count(*) FROM {ad}.gorev_gecmis GROUP BY 1 ORDER BY 1').fetchall(), [('aktarildi', 3), ('olusturuldu', 4)]); c.rollback()
+
+
+if __name__ == '__main__': unittest.main()

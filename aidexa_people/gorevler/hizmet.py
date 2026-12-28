@@ -1,0 +1,276 @@
+"""Görevler işlemleri: oturum sahibinin adıyla çalışır, her kural burada (sunucuda) denetlenir.
+
+Dış dünya kapi üzerinden gelir (aidexa.py): islem(), kisiyi_kilitle(), kimlik(), iz(), bildir(), bag_kilitle(), bag_degisti().
+"""
+import re
+
+from . import kurallar as K
+from .temel import Conflict, Forbidden, Invalid, Missing, boolean, shape, text, today, uuid, version
+from .veri import SUTUN, Veri, anahtar
+
+LISTE_SINIR = 1000
+ACIK_SINIR = 200  # bir kişinin verdiği açık görev sayısı
+DEGISTI = 'Görev siz açtıktan sonra değişti. Liste yenilendi, tekrar deneyin.'
+BEKLIYOR = 'Kabul ve onay bitmeden görev başlatılamaz ve tamamlanamaz.'
+RENK = re.compile(r'#[0-9a-f]{6}')
+# işlem: zorunlu ek alanlar
+ISLEM = {'durum': ('durum',), 'duzenle': ('alanlar',), 'ata': ('kime',), 'kabul': (), 'kabul_ret': ('gerekce',), 'amir_onay': (), 'amir_ret': ('gerekce',), 'onayla': (), 'geri_gonder': ('gerekce',),
+         'cop': (), 'geri_al': (), 'arsiv': (), 'arsivden': (), 'acil': ('acil',), 'asamalar': ('asamalar',), 'asama': ('asama', 'bitti'), 'izleyenler': ('izleyenler',)}
+
+
+class Gorevler:
+    def __init__(self, kapi, moduller): self.kapi, self.moduller = kapi, dict(moduller)
+
+    # Okuma
+    def _ben(self, v, ben):
+        p = v.kisi(ben)
+        if not p: raise Forbidden('Bu işlem için personel kaydı gerekli')
+        return p
+    def liste(self, ben, gorunum='acik'):
+        if gorunum not in ('acik', 'biten', 'arsiv', 'cop'): raise Invalid('Geçersiz görünüm')
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); r = v.gorevler(ben, p['unit_id'], ayar, gorunum, LISTE_SINIR + 1)
+            return {'items': self._disa(v, ben, p, ayar, r[:LISTE_SINIR]), 'devami': len(r) > LISTE_SINIR, 'okunmamis': v.okunmamis(ben)}
+    def tek(self, ben, ident):
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); return self._disa(v, ben, p, ayar, [self._bul(v, ben, p, ayar, uuid(ident))])[0]
+    def secenekler(self, ben):
+        with self.kapi.islem() as c:
+            v = Veri(c); self._ben(v, ben); ayar = v.ayar(); ekipler = [e for e in v.ekipler() if e['aktif']]; uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); benim = {u['ekip'] for u in uyeler if u['kisi'] == ben}
+            return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or ''} for r in v.personel()],
+                    'birimler': v.birimler(), 'moduller': [{'id': k, 'ad': a} for k, a in self.moduller.items()],
+                    'ekipler': [{'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'uyeler': [{'key': anahtar(u['kisi']), 'rol': u['rol']} for u in uyeler if u['ekip'] == e['id'] and e['id'] in benim]} for e in ekipler],
+                    'gruplar': v.gruplar(ben), 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto')}}
+    def gecmis(self, ben, ident):
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); satir = v.gecmis(g['id'])
+            deger = lambda alan: {x for s in satir if isinstance(s['degisen'].get(alan), list) for x in s['degisen'][alan] if x}
+            adlar = v.adlar({s['kim'] for s in satir if s['kim']} | deger('assignee') | deger('atayan') | {k for s in satir for l in s['degisen'].get('izleyenler', ()) for k in l}); birim = v.birim_adlari(deger('birim') | deger('kaynak')); ekip = v.ekip_adlari(deger('ekip'))
+            sozluk = {'assignee': adlar, 'atayan': adlar, 'birim': birim, 'kaynak': birim, 'ekip': ekip}
+            def degisen(d):  # kişi kimliği tarayıcıya verilmez; ayrılan kişi ya da kapanan kayıt "Kayıt yok" görünür
+                return {k: [[adlar.get(y, 'Kayıt yok') for y in l] for l in x] if k == 'izleyenler' else [None if y is None else sozluk[k].get(y, 'Kayıt yok') for y in x] if k in sozluk else True if k == 'once_bitmeli' else x for k, x in d.items()}
+            return {'items': [{'id': s['id'], 'kim': adlar.get(s['kim'], 'Kayıt yok') if s['kim'] else 'AIDEXA', 'olay': s['olay'], 'degisen': degisen(s['degisen']), 'aciklama': s['aciklama'], 'at': s['at']} for s in satir]}
+    def _bul(self, v, ben, p, ayar, ident, kilit=False):
+        g = v.gorev(ben, p['unit_id'], ayar, ident, kilit)
+        if not g: raise Missing('Görev bulunamadı')
+        return self._yetki(v, ben, ayar, g)
+    def _onaylayanlar(self, v, g):
+        """Tamamlama onayı verenin; kaydı kalmamış ya da ayrılmışsa sorumlunun ekip amirlerinin."""
+        return [g['atayan']] if g['atayan'] and v.kisi(g['atayan']) else v.amirleri(g['assignee'])
+    def _yetki(self, v, ben, ayar, g):
+        if g['amir_onay'] == 'bekliyor' and not v.amirleri(g['assignee']): g['amir_onay'] = ''  # ekip kapandıysa ya da amir ayrıldıysa görev kilitli kalmaz
+        g['onaylayan'] = g['status'] == 'review' and ben in self._onaylayanlar(v, g); g['yapabilir'] = K.yapabilir(ben, g, ayar); return g
+    def _disa(self, v, ben, p, ayar, satirlar):
+        idler = [g['id'] for g in satirlar]; asama, izleyen = {}, {}
+        for a in v.asamalar(idler): asama.setdefault(a['gorev'], []).append(a)
+        for i in v.izleyenler(idler): izleyen.setdefault(i['gorev'], []).append(i['kisi'])
+        once = v.gorunen_basliklar(ben, p['unit_id'], ayar, {g['once_bitmeli'] for g in satirlar if g['once_bitmeli']})
+        adlar = v.adlar({k for g in satirlar for k in (g['assignee'], g['atayan'], g['creator'], g['donus_kim']) if k} | {k for l in izleyen.values() for k in l} | {k for l in asama.values() for a in l for k in (a['sorumlu'], a['bitiren']) if k})
+        kisi = lambda s: {'key': anahtar(s), 'ad': adlar.get(s, '')} if s else None; out = []; now = today()
+        for g in satirlar:
+            if 'yapabilir' not in g: self._yetki(v, ben, ayar, g)
+            a = asama.get(g['id'], []); sira = next((x for x in a if not x['bitti_at']), None); o = once.get(g['once_bitmeli'])
+            out.append({'id': g['id'], 'version': g['version'], **{k: g[s] for k, s in SUTUN.items() if k not in ('once', 'saat', 'bitis')}, 'saat': g['saat'] and g['saat'].strftime('%H:%M'), 'bitis': g['bitis_saati'] and g['bitis_saati'].strftime('%H:%M'),
+                        'durum': g['status'], 'acil': g['acil_is'], 'arsivde': g['arsiv'], 'not': g['note'], 'kalan': (g['due'] - now).days if g['due'] else None, 'sorumlu': kisi(g['assignee']), 'veren': kisi(g['atayan']), 'benim': g['assignee'] == ben,
+                        'kabul': g['kabul'], 'amir_onay': g['amir_onay'], 'disaridan': g['disaridan'], 'donus': {'tur': g['donus'], 'kim': kisi(g['donus_kim']), 'gerekce': g['donus_gerekce']} if g['donus'] else None,
+                        'once': {'id': o['id'], 'baslik': o['title'], 'bitti': o['status'] == 'done'} if o else {'id': None, 'baslik': 'Görme yetkiniz olmayan bir görev', 'bitti': None} if g['once_bitmeli'] else None,
+                        'asamalar': [{'id': x['id'], 'ad': x['ad'], 'sorumlu': kisi(x['sorumlu']), 'bitti': bool(x['bitti_at']), 'bitti_at': x['bitti_at'], 'bitiren': kisi(x['bitiren'])} for x in a],
+                        'sira_bende': bool(sira and (sira['sorumlu'] or g['assignee']) == ben), 'izleyenler': [kisi(k) for k in izleyen.get(g['id'], [])],
+                        'kisisel': {'sabit': bool(g['sabit']), 'bugun': g['bugun_gunu'] == now, 'plan': g['plan'] or '', 'grup': g['grup']},
+                        'ise_baslatma': g['bagli'], 'olusturma': g['created_at'], 'degisme': g['updated_at'], 'tamamlanma': g['tamamlandi_at'], 'yapabilir': sorted(g['yapabilir'])})
+        return out
+
+    # Yazma
+    def _coz(self, v, anahtarlar, hata='Seçilen personel bulunamadı'):
+        s = v.cozumle(set(anahtarlar))
+        if len(s) != len(set(anahtarlar)): raise Missing(hata)
+        return s
+    def _bildir(self, v, ayar, kimlere, gorev, tur, olay, kim):
+        if tur in ayar['kapali_bildirim']: return
+        for k in dict.fromkeys(kimlere):
+            if k and k != kim: self.kapi.bildir(v, k, gorev, tur, olay, kim)
+    def _iliski_denetle(self, v, ben, p, ayar, d, ident):
+        for k, ad in (('birim', 'Birimi'), ('kaynak', 'Kaynağı')):
+            if d.get(k) and not v.birim_var(d[k]): raise Invalid(ad + ' listeden seçin')
+        if d.get('once') and (d['once'] == ident or not v.gorunen_basliklar(ben, p['unit_id'], ayar, [d['once']])): raise Invalid('Önce bitmesi gereken görevi listeden seçin')
+    def _atama(self, v, ayar, veren, sorumlu, oncelik):
+        a, b = v.kisi(veren), v.kisi(sorumlu); return K.atama(ayar, veren, a and a['unit_id'], sorumlu, b and b['unit_id'], oncelik, bool(v.amirleri(sorumlu)))
+    def _atama_bildir(self, v, ayar, gorev, sorumlu, durum, ben):
+        self._bildir(v, ayar, [sorumlu], gorev, 'atama', 'kabul_bekliyor' if durum['kabul'] else 'atandi', ben)
+        if durum['amir_onay'] == 'bekliyor': self._bildir(v, ayar, v.amirleri(sorumlu), gorev, 'onay', 'amir_onayi_bekliyor', ben)
+    def olustur(self, ben, ident, d):
+        ident = uuid(ident)
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); x, kime, acil, izleyen, asama, notu = K.yeni(d, self.moduller, today(), ayar)
+            s = self._coz(v, [k for k in (kime, *izleyen, *(a[2] for a in asama)) if k]); sorumlu = s[kime] if kime else ben
+            self._iliski_denetle(v, ben, p, ayar, x, ident)
+            if x['ekip']: K.ekip_denetle(ayar, ben, sorumlu, v.ekip_rolleri(x['ekip']))
+            if v.acik_verdigi(ben) >= ACIK_SINIR: raise Conflict('Çok sayıda açık göreviniz var; önce birkaçını tamamlayın')
+            durum, n2 = self._atama(v, ayar, ben, sorumlu, x['oncelik'])
+            self.kapi.kimlik(c, ben, 'olusturuldu', '. '.join(filter(None, (notu, n2))))
+            v.ekle(ident, ben, {'assignee': sorumlu, 'acil_is': acil, **{SUTUN[k]: y for k, y in x.items()}, **durum})
+            v.asamalari_yaz(ident, [(None, ad, s[k] if k else None) for _, ad, k in asama]); v.izleyenleri_yaz(ident, [s[k] for k in izleyen])
+            self._atama_bildir(v, ayar, ident, sorumlu, durum, ben); self.kapi.iz(c, ben, sorumlu, 'olustur')
+            return {'id': ident, 'version': 1}
+    def islem(self, ben, ident, d):
+        ad = d.get('islem') if isinstance(d, dict) else None
+        if not isinstance(ad, str) or ad not in ISLEM: raise Invalid('Geçersiz işlem')
+        shape(d, ('version', 'islem', *ISLEM[ad]), ('not',) if ad == 'durum' else ()); surum = version(d['version']); ident = uuid(ident)
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); bag = self.kapi.bag_kilitle(c, ident); v = Veri(c); p = self._ben(v, ben); ayar = v.ayar(); g = self._bul(v, ben, p, ayar, ident, kilit=True)
+            if g['version'] != surum: raise Conflict(DEGISTI)
+            # Aşamayı, düzenleme yetkisi olmasa da aşamanın kendi sorumlusu bitirir.
+            asamam = ad == 'asama' and not K.bekliyor(g) and not g['arsiv'] and g['status'] != 'cancelled' and any(str(a['id']) == str(d['asama']) and a['sorumlu'] == ben for a in v.asamalar([ident]))
+            if ad not in g['yapabilir'] and not asamam: raise self._neden(ad, g)
+            self.kapi.kimlik(c, ben, ad); alan = getattr(self, '_' + ad)(c, v, ben, p, ayar, g, d) or {}; yeni = v.yaz(ident, alan); self.kapi.kimlik(c, ben)
+            if g['status'] != alan.get('status', g['status']):
+                if ayar['bitti_oto'] and 'done' in (g['status'], alan['status']): v.bitti_grubu(ident, g['assignee'], alan['status'] == 'done')
+                self.kapi.bag_degisti(c, ben, bag, alan['status'])
+            self.kapi.iz(c, ben, g['assignee'], ad); son = v.gorev(ben, p['unit_id'], ayar, ident)
+            # Devredilen görev artık görünmüyorsa yalnız sonuç döner.
+            return self._disa(v, ben, p, ayar, [son])[0] if son else {'id': ident, 'version': yeni, 'gorunmuyor': True}
+    def _neden(self, ad, g):
+        if g['status'] == 'cancelled' or g['arsiv']: return Conflict('Görev çöp kutusunda ya da arşivde; önce geri alın.')
+        if ad in ('durum', 'asama') and K.bekliyor(g): return Conflict(BEKLIYOR)
+        if (ad in ('kabul', 'kabul_ret') and g['kabul'] != 'bekliyor') or (ad in ('amir_onay', 'amir_ret') and g['amir_onay'] != 'bekliyor') or (ad in ('onayla', 'geri_gonder') and g['status'] != 'review'): return Conflict('Bu görevde bekleyen onay yok.')
+        if g['bagli']: return Forbidden('Bu görev İşe Başlatma planına bağlı; değişiklik plan ekranından yapılır.')
+        if ad == 'kabul' or ad == 'kabul_ret': return Forbidden('Görevi yalnız sorumlusu kabul edebilir ya da geri çevirebilir.')
+        if ad == 'amir_onay' or ad == 'amir_ret': return Forbidden('Bu onayı yalnız sorumlunun ekip amiri verebilir.')
+        if ad == 'onayla' or ad == 'geri_gonder': return Forbidden('Tamamlama onayını yalnız görevi veren verebilir.')
+        return Forbidden('Bu görevde bu işlemi yapma yetkiniz yok.')
+    def _gerekce(self, d):
+        if not isinstance(d['gerekce'], str) or not d['gerekce'].strip(): raise Invalid('Gerekçeyi yazın')
+        return text(d['gerekce'], 500)
+    def _durum(self, c, v, ben, p, ayar, g, d):
+        yeni = K.secim(d['durum'], K.SECILEN_DURUM, 'Durumu seçin'); s = g['status']; notu = text(d['not'], 500) if d.get('not') else None
+        if notu is not None and yeni != 'done': raise Invalid('Not yalnız görevi tamamlarken yazılır')
+        if yeni == s or (yeni == 'done' and s == 'review'): raise Conflict('Görev zaten bu durumda')
+        if g['bagli'] and (yeni == 'blocked' or (yeni == 'new') or (s == 'done' and yeni != 'doing')): raise Invalid('İşe Başlatma görevi yalnız başlatılır, tamamlanır ya da yeniden açılır')
+        if yeni != 'done': return {'status': yeni}
+        alan = {'status': 'done', **({'note': notu} if notu else {})}; onay = self._onaylayanlar(v, g)
+        if not g['bagli'] and K.onay_gerekir(ayar, ben, g['atayan'], g['assignee'], onay):
+            self.kapi.kimlik(c, ben, 'onaya_gonderildi'); self._bildir(v, ayar, onay, g['id'], 'onay', 'tamamlama_onayi_bekliyor', ben); return {**alan, 'status': 'review', 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
+        if ayar['tam_onay'] and not onay and g['atayan'] != g['assignee'] and not g['bagli']: self.kapi.kimlik(c, ben, 'durum', 'Görevi veren ve ekip amiri olmadığı için tamamlama onayı uygulanmadı')
+        self._bildir(v, ayar, [g['atayan']], g['id'], 'onay', 'tamamlandi', ben); return {**alan, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
+    def _onayla(self, c, v, ben, p, ayar, g, d):
+        self._bildir(v, ayar, [g['assignee']], g['id'], 'onay', 'tamamlama_onaylandi', ben); return {'status': 'done'}
+    def _geri_gonder(self, c, v, ben, p, ayar, g, d):
+        r = self._gerekce(d); self.kapi.kimlik(c, ben, 'geri_gonder', r); self._bildir(v, ayar, [g['assignee']], g['id'], 'onay', 'geri_gonderildi', ben)
+        return {'status': 'doing', 'donus': 'tamamlama', 'donus_kim': ben, 'donus_gerekce': r}
+    def _kabul(self, c, v, ben, p, ayar, g, d):
+        self._bildir(v, ayar, [g['atayan']], g['id'], 'onay', 'kabul_edildi', ben); return {'kabul': 'kabul'}
+    def _amir_onay(self, c, v, ben, p, ayar, g, d):
+        self._bildir(v, ayar, [g['assignee'], g['atayan']], g['id'], 'onay', 'amir_onayladi', ben); return {'amir_onay': 'onay'}
+    def _geri_don(self, c, v, ben, ayar, g, d, tur):
+        r = self._gerekce(d)
+        if not g['atayan'] or not v.kisi(g['atayan']): raise Conflict('Görevi veren kişinin kaydı etkin değil; görev geri dönemez. Ekip amirinizden görevi yeniden vermesini isteyin.')
+        self.kapi.kimlik(c, ben, 'kabul_ret' if tur == 'kabul' else 'amir_ret', r); self._bildir(v, ayar, [g['atayan'], g['assignee']], g['id'], 'onay', 'geri_cevrildi' if tur == 'kabul' else 'amir_onaylamadi', ben)
+        return {'assignee': g['atayan'], 'kabul': '', 'amir_onay': '', 'disaridan': False, 'status': 'new' if g['status'] == 'review' else g['status'], 'donus': tur, 'donus_kim': ben, 'donus_gerekce': r}
+    def _kabul_ret(self, c, v, ben, p, ayar, g, d): return self._geri_don(c, v, ben, ayar, g, d, 'kabul')
+    def _amir_ret(self, c, v, ben, p, ayar, g, d): return self._geri_don(c, v, ben, ayar, g, d, 'amir')
+    def _ata(self, c, v, ben, p, ayar, g, d):
+        k = K.kisi_anahtari(d['kime'], 'Görevin verileceği kişiyi seçin'); yeni = self._coz(v, [k])[k]
+        if yeni == g['assignee']: raise Conflict('Görev zaten bu kişide')
+        if g['status'] in ('done', 'review'): raise Conflict('Tamamlanan ya da onay bekleyen görev başkasına verilemez; önce yeniden açın.')
+        if not g['due'] and K.son_tarih_zorunlu(ayar, yeni == ben): raise Invalid('Görevi vermeden önce son tarihi seçin')
+        if g['ekip']: K.ekip_denetle(ayar, ben, yeni, v.ekip_rolleri(g['ekip']))
+        durum, notu = self._atama(v, ayar, ben, yeni, g['priority']); self.kapi.kimlik(c, ben, 'ata', notu); self._atama_bildir(v, ayar, g['id'], yeni, durum, ben)
+        # Başka birime verilen görevin vereni, veren kişidir; veren kaydı kalmamışsa da yeni veren olur.
+        return {'assignee': yeni, **durum, **({'atayan': ben} if durum['disaridan'] or not g['atayan'] else {})}
+    def _duzenle(self, c, v, ben, p, ayar, g, d):
+        shape(d['alanlar'], (), K.ALANLAR); x = K.alanlar(d['alanlar'], self.moduller)
+        if not x: raise Invalid('Değişen alan yok')
+        eski = {k: g[SUTUN[k]] for k in ('son', 'baslangic')} | {k: g[SUTUN[k]] and g[SUTUN[k]].strftime('%H:%M') for k in ('saat', 'bitis')}; son = 'son' in x and x['son'] != eski['son']
+        if son and x['son'] is None and K.son_tarih_zorunlu(ayar, g['assignee'] == g['atayan']): raise Invalid('Son tarih zorunlu; kaldırılamaz')
+        K.sira_denetle({**eski, **{k: x[k] for k in eski if k in x}}, today(), son); self._iliski_denetle(v, ben, p, ayar, {k: y for k, y in x.items() if k in ('birim', 'kaynak', 'once') and y != g[SUTUN[k]]}, g['id'])
+        if x.get('ekip') and x['ekip'] != g['ekip']: K.ekip_denetle(ayar, ben, g['assignee'], v.ekip_rolleri(x['ekip']))
+        if 'gorunurluk' in x and x['gorunurluk'] != g['gorunurluk'] and ben not in (g['assignee'], g['atayan'], g['creator']): raise Forbidden('Görünürlüğü yalnız sorumlu ve görevi veren değiştirebilir.')
+        alan = {SUTUN[k]: y for k, y in x.items()}
+        # Kritik onayı, görev verildikten sonra öncelik yükseltilerek aşılamaz.
+        if x.get('oncelik') == 'critical' != g['priority'] and g['disaridan'] and g['amir_onay'] == '' and ayar['kritik_onay'] and g['status'] not in ('done', 'review') and not g['amirim'] and (a := v.amirleri(g['assignee'])):
+            alan['amir_onay'] = 'bekliyor'; self._bildir(v, ayar, a, g['id'], 'onay', 'amir_onayi_bekliyor', ben)
+        return alan
+    def _acil(self, c, v, ben, p, ayar, g, d): return {'acil_is': boolean(d['acil'])}
+    def _cop(self, c, v, ben, p, ayar, g, d): return {'status': 'cancelled'}
+    def _geri_al(self, c, v, ben, p, ayar, g, d): return {'status': g['onceki_durum'] or 'new'}
+    def _arsiv(self, c, v, ben, p, ayar, g, d): return {'arsiv': True}
+    def _arsivden(self, c, v, ben, p, ayar, g, d): return {'arsiv': False}
+    def _asamalar(self, c, v, ben, p, ayar, g, d):
+        yeni = K.asamalar(d['asamalar']); eski = {a['id']: a for a in v.asamalar([g['id']])}
+        if any(i and i not in eski for i, _, _ in yeni): raise Conflict(DEGISTI)
+        s = self._coz(v, [k for i, _, k in yeni if k and not (i and eski[i]['sorumlu'] and anahtar(eski[i]['sorumlu']) == k)])
+        for a in eski.values():  # ayrılmış aşama sorumlusu, dokunulmadıkça kalır
+            if a['sorumlu']: s.setdefault(anahtar(a['sorumlu']), a['sorumlu'])
+        v.asamalari_yaz(g['id'], [(i, ad, s[k] if k else None) for i, ad, k in yeni])
+        v.olay(g['id'], ben, 'asamalar', degisen={'asamalar': [[a['ad'] for a in eski.values()], [ad for _, ad, _ in yeni]]})
+    def _asama(self, c, v, ben, p, ayar, g, d):
+        i = uuid(d['asama']); bitti = boolean(d['bitti']); a = v.asamalar([g['id']]); x = next((y for y in a if y['id'] == i), None)
+        if not x: raise Missing('Aşama bulunamadı')
+        if bool(x['bitti_at']) == bitti: raise Conflict('Aşama zaten bu durumda')
+        if g['status'] in ('done', 'review'): raise Conflict('Tamamlanan görevin aşaması değiştirilemez; önce yeniden açın.')
+        v.asama_bitir(i, ben, bitti); v.olay(g['id'], ben, 'asama_bitti' if bitti else 'asama_acildi', x['ad'])
+        if bitti:
+            sonra = next((y for y in a if not y['bitti_at'] and y['id'] != i), None)
+            self._bildir(v, ayar, [(sonra['sorumlu'] or g['assignee']) if sonra else g['assignee']], g['id'], 'asama', 'sira_sizde' if sonra else 'asamalar_bitti', ben)
+    def _izleyenler(self, c, v, ben, p, ayar, g, d):
+        yeni = K.izleyenler(d['izleyenler']); eski = {i['kisi'] for i in v.izleyenler([g['id']])}; s = {anahtar(k): k for k in eski}; s.update(self._coz(v, [k for k in yeni if k not in s])); kisiler = {s[k] for k in yeni}
+        v.izleyenleri_yaz(g['id'], sorted(kisiler))
+        v.olay(g['id'], ben, 'izleyenler', degisen={'izleyenler': [sorted(eski), sorted(kisiler)]}); self._bildir(v, ayar, sorted(kisiler - eski), g['id'], 'atama', 'izleyen_eklendi', ben)
+
+    # Kişisel düzen
+    def kisisel(self, ben, ident, d):
+        shape(d, (), ('sabit', 'bugun', 'plan', 'grup')); ident = uuid(ident)
+        if not d: raise Invalid('Değişen alan yok')
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); p = self._ben(v, ben); self._bul(v, ben, p, v.ayar(), ident); alan = {}
+            if 'sabit' in d: alan['sabit'] = boolean(d['sabit'])
+            if 'bugun' in d: alan['bugun'] = today() if boolean(d['bugun']) else None
+            if 'plan' in d: alan['plan'] = K.secim(d['plan'], K.PLAN, 'Plan bölümünü seçin')
+            if 'grup' in d:
+                alan['grup'] = None if d['grup'] is None else uuid(d['grup'])
+                if alan['grup'] and alan['grup'] not in {x['id'] for x in v.gruplar(ben)}: raise Missing('Grup bulunamadı')
+            v.kisisel_yaz(ident, ben, alan); return {'id': ident, **d}
+    def grup_yaz(self, ben, ident, d):
+        shape(d, ('ad', 'renk', 'sira', 'bitti')); ident = uuid(ident)
+        if not isinstance(d['renk'], str) or not RENK.fullmatch(d['renk']): raise Invalid('Grup rengini seçin')
+        if type(d['sira']) is not int or not 0 <= d['sira'] <= 1000: raise Invalid('Geçersiz sıra')
+        ad, bitti = text(d['ad'], 60), boolean(d['bitti'])
+        with self.kapi.islem() as c:
+            self.kapi.kisiyi_kilitle(c, ben); v = Veri(c); self._ben(v, ben); var = {g['id'] for g in v.gruplar(ben)}
+            if ident not in var and len(var) >= 50: raise Conflict('En çok 50 grup açılabilir')
+            if not v.grup_yaz(ident, ben, ad, d['renk'], d['sira'], bitti): raise Missing('Grup bulunamadı')
+            return {'id': ident}
+    def grup_sil(self, ben, ident):
+        with self.kapi.islem() as c:
+            v = Veri(c); self._ben(v, ben)
+            if not v.grup_sil(uuid(ident), ben): raise Missing('Grup bulunamadı')
+            return {'id': ident, 'deleted': True}
+    def bildirimler(self, ben):
+        with self.kapi.islem() as c:
+            v = Veri(c); p = self._ben(v, ben); r = v.bildirimler(ben, 100); baslik = v.gorunen_basliklar(ben, p['unit_id'], v.ayar(), {x['gorev'] for x in r}); adlar = v.adlar({x['kim'] for x in r if x['kim']})
+            # Görme yetkisi kalmayan görevin başlığı bildirimde de görünmez.
+            return {'okunmamis': v.okunmamis(ben), 'items': [{'id': x['id'], 'tur': x['tur'], 'olay': x['olay'], 'kim': adlar.get(x['kim'], ''), 'gorev': x['gorev'] if x['gorev'] in baslik else None, 'baslik': baslik[x['gorev']]['title'] if x['gorev'] in baslik else '', 'at': x['created_at'], 'okundu': bool(x['okundu_at'])} for x in r]}
+    def okundu(self, ben, d):
+        shape(d, ('idler',)); idler = None if d['idler'] is None else [uuid(x) for x in K.liste(d['idler'], 100, 'Geçersiz liste')]
+        with self.kapi.islem() as c: v = Veri(c); self._ben(v, ben); v.okundu(ben, idler); return {'okunmamis': v.okunmamis(ben)}
+
+    # Kurum ayarları ve ekipler: çağıran yetkiyi (Tanımlar ve ayarlar) denetlemiş olmalıdır
+    def tanimlar(self):
+        with self.kapi.islem() as c:
+            v = Veri(c); ekipler = v.ekipler(); uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); adlar = v.adlar({u['kisi'] for u in uyeler}); ayar = v.ayar(); ayar.pop('tek')
+            return {'ayar': ayar, 'ekipler': [{**e, 'uyeler': [{'key': anahtar(u['kisi']), 'ad': adlar[u['kisi']], 'rol': u['rol'], 'duzenle': u['duzenle']} for u in uyeler if u['ekip'] == e['id']]} for e in ekipler]}
+    def ayar_yaz(self, ben, d):
+        x = K.ayarlar(d)
+        with self.kapi.islem() as c:
+            v = Veri(c); eski = v.ayar(kilit=True)
+            if eski['version'] != version(d['version']): raise Conflict('Ayarlar siz açtıktan sonra değişti. Güncel ayarlar yüklendi, tekrar deneyin.')
+            v.ayar_yaz(x); v.tanim_gecmisi('ayar', None, ben, {k: eski[k] for k in x}, x); self.kapi.iz(c, ben, ben, 'ayar'); return {'version': eski['version'] + 1}
+    def ekip_yaz(self, ben, ident, d):
+        ident = uuid(ident); ad, birim, aktif, uyeler = K.ekip(d)
+        with self.kapi.islem() as c:
+            v = Veri(c); eski = v.ekip(ident, kilit=True)
+            if (eski and eski['version'] != d['version']) or (not eski and d['version'] is not None): raise Conflict('Ekip siz açtıktan sonra değişti. Güncel ekip yüklendi, tekrar deneyin.')
+            if birim and not v.birim_var(birim): raise Invalid('Birimi listeden seçin')
+            s = self._coz(v, uyeler); once = {**eski, 'uyeler': {u['kisi']: u['rol'] for u in v.ekip_uyeleri([ident])}} if eski else None
+            v.ekip_yaz(ident, ad, birim, aktif, {s[k]: u for k, u in uyeler.items()}); v.tanim_gecmisi('ekip', ident, ben, once, {'ad': ad, 'birim': birim, 'aktif': aktif, 'uyeler': {s[k]: u[0] for k, u in uyeler.items()}})
+            self.kapi.iz(c, ben, ben, 'ekip'); return {'id': ident, 'version': eski['version'] + 1 if eski else 1}

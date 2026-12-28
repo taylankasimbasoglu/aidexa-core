@@ -1,0 +1,75 @@
+"""EXA-109 / GRV-K01…K03: Görevler iş kuralları (veri tabanı gerekmez) ve paket sınırı (A-267)."""
+import ast, unittest
+from datetime import date
+from pathlib import Path
+from aidexa_people.domain import Invalid
+from aidexa_people.gorevler import aidexa, kurallar as K
+
+A = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi')
+BUGUN = date(2026, 12, 28); K64 = 'a' * 64
+G = dict(assignee='b', atayan='a', creator='a', status='new', kabul='', amir_onay='', arsiv=False, bagli=False, amirim=False, rol=None, duzenle=False, onaylayan=False)
+
+
+def yap(ben, ayar=A, **g): return K.yapabilir(ben, {**G, **g}, ayar)
+
+
+class Kurallar(unittest.TestCase):
+    def test_atama(self):
+        s = lambda ayar=A, onc='normal', amir=True, b1='x', b2='y', v='a': K.atama(ayar, v, b1, 'b', b2, onc, amir)
+        self.assertEqual((s()[0]['kabul'], s()[0]['amir_onay'], s()[0]['disaridan']), ('bekliyor', '', True))
+        self.assertEqual(s(b2='x')[0]['kabul'], ''); self.assertEqual(s(v='b')[0]['disaridan'], False)
+        self.assertEqual(s(b1=None, b2=None)[0]['kabul'], 'bekliyor')
+        self.assertEqual(s(onc='critical')[0]['amir_onay'], 'bekliyor')
+        r, notu = s(onc='critical', amir=False); self.assertEqual(r['amir_onay'], ''); self.assertIn('ekip amiri tanımlı değil', notu)
+        r = s({**A, 'kabul': False}, 'critical')[0]; self.assertEqual((r['kabul'], r['amir_onay']), ('', 'bekliyor'))
+        self.assertEqual(s({**A, 'kritik_onay': False}, 'critical')[0]['amir_onay'], '')
+
+    def test_tamamlama_onayi(self):
+        self.assertTrue(K.onay_gerekir(A, 'b', 'a', 'b', ['a'])); self.assertFalse(K.onay_gerekir(A, 'a', 'a', 'b', ['a'])); self.assertFalse(K.onay_gerekir(A, 'a', 'a', 'a', ['a']))
+        self.assertFalse(K.onay_gerekir({**A, 'tam_onay': False}, 'b', 'a', 'b', ['a'])); self.assertFalse(K.onay_gerekir(A, 'b', None, 'b', []))
+
+    def test_son_tarih(self):
+        d = dict(baslik='İş', kime=None); y = lambda ayar, **k: K.yeni({**d, **k}, {'m': 'M'}, BUGUN, ayar)
+        with self.assertRaises(Invalid): y(A)
+        v = y(A, hizli=True); self.assertEqual((v[0]['son'], v[-1]), (BUGUN, K.SON_TARIH_BUGUN))
+        b = {**A, 'son_tarih': 'baskasi'}; self.assertIsNone(y(b)[0]['son'])
+        with self.assertRaises(Invalid): y(b, kime=K64)
+        self.assertIsNone(y({**A, 'son_tarih': 'istege'}, kime=K64)[0]['son'])
+
+    def test_alan_denetimi(self):
+        d = dict(baslik='İş', kime=None, son='2026-12-30')
+        for k in (dict(son='2026-12-27'), dict(baslangic='2026-12-31'), dict(bitis='10:00'), dict(saat='10:00', bitis='10:00'), dict(saat='25:00'), dict(modul='yok'), dict(oncelik='high'), dict(gorunurluk='herkes'),
+                  dict(baslik=' '), dict(baslik='x' * 161), dict(kime='a'), dict(etiketler=['x'] * 21), dict(asamalar=[{'ad': ''}]), dict(izleyenler=['z']), dict(durum='done'), dict(aciklama='a\x00')):
+            with self.subTest(k), self.assertRaises(Invalid): K.yeni({**d, **k}, {'m': 'M'}, BUGUN, A)
+        v = K.yeni({**d, 'etiketler': ['Aylık', 'aylık'], 'modul': 'm', 'saat': '09:00', 'bitis': '10:00', 'aciklama': 'a\r\nb'}, {'m': 'M'}, BUGUN, A)[0]
+        self.assertEqual((v['etiketler'], v['aciklama']), (['Aylık'], 'a\nb'))
+
+    def test_yetkiler(self):
+        self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))
+        self.assertLessEqual({'duzenle', 'ata', 'durum', 'cop'}, yap('a')); self.assertNotIn('cop', yap('b')); self.assertIn('duzenle', yap('b'))
+        w = yap('b', kabul='bekliyor'); self.assertLessEqual({'kabul', 'kabul_ret'}, w); self.assertFalse({'durum', 'asama'} & w); self.assertNotIn('kabul', yap('a', kabul='bekliyor'))
+        self.assertIn('amir_onay', yap('m', amirim=True, amir_onay='bekliyor')); self.assertNotIn('amir_onay', yap('b', amir_onay='bekliyor'))
+        self.assertIn('onayla', yap('a', status='review', onaylayan=True)); self.assertNotIn('onayla', yap('b', status='review'))
+        self.assertIn('duzenle', yap('u', rol='icerik')); self.assertNotIn('duzenle', yap('u', rol='ozel')); self.assertIn('duzenle', yap('u', rol='ozel', duzenle=True))
+        self.assertEqual(yap('b', rol='salt'), {'durum', 'asama'})  # salt okunur üye kendisine verilen görevi yalnız ilerletir
+        self.assertEqual(yap('b', bagli=True), {'durum', 'arsiv'}); self.assertEqual(yap('a', bagli=True), {'cop'})
+        self.assertEqual(yap('a', status='cancelled'), {'geri_al'}); self.assertEqual(yap('a', status='cancelled', bagli=True), set()); self.assertEqual(yap('a', arsiv=True), {'arsivden'})
+
+    def test_ekip(self):
+        K.ekip_denetle(A, 'a', 'b', {'a': 'sahip', 'b': 'salt'})
+        for u in (None, {'a': 'icerik', 'b': 'salt'}, {'a': 'sahip'}):
+            with self.assertRaises(Invalid): K.ekip_denetle(A, 'a', 'b', u)
+        K.ekip_denetle({**A, 'ekip_amir': False}, 'a', 'b', {'b': 'salt'})
+
+
+class PaketSiniri(unittest.TestCase):
+    def test_disari_yalniz_iki_dosya_baglanir(self):
+        for p in Path(K.__file__).parent.glob('*.py'):
+            disari = [n for n in ast.walk(ast.parse(p.read_text('utf-8'))) if isinstance(n, ast.ImportFrom) and n.level > 1 or isinstance(n, (ast.Import, ast.ImportFrom)) and 'aidexa' in ast.dump(n).replace("module='aidexa'", '')]
+            if p.name not in ('temel.py', 'aidexa.py'): self.assertEqual(disari, [], p.name)
+            if p.name != 'veri.py': self.assertNotIn('aidexa_people.', p.read_text('utf-8'), p.name)  # SQL yalnız veri.py'de
+
+    def test_varsayilan_kapali(self): self.assertFalse(aidexa.acik({})); self.assertTrue(aidexa.acik({'AIDEXA_GOREVLER_YENI': '1'}))
+
+
+if __name__ == '__main__': unittest.main()

@@ -3,7 +3,7 @@
 Kişi kimliği tarayıcıya verilmez; kişi seçimi özet anahtarla yapılır. Bildirim genel metindir, görev içeriği taşımaz.
 """
 import hashlib
-from .db import uuid
+from .db import gecmis_kimligi,uuid
 from .domain import *
 
 PRIORITY=('normal','high','urgent')
@@ -82,6 +82,7 @@ class Tasks:
             r=c.execute(f'SELECT assignee,status,version FROM aidexa_people.staff_task WHERE id=%s AND {who}=%s FOR UPDATE',(ident,sub)).fetchone()
             if not r: raise Missing('Görev bulunamadı')
             if r['version']!=v or r['status'] not in allowed: raise Conflict('Görev güncellendi. Liste yenilendi, tekrar deneyin.')
+            gecmis_kimligi(c,sub)
             c.execute('UPDATE aidexa_people.staff_task SET status=%s,note=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(status,note,ident))
             task_changed(c,self.store,sub,link,status)
             self.store.audit(c,sub,r['assignee'],'task.'+d['action']);return {'id':str(ident),'status':status,'version':v+1}

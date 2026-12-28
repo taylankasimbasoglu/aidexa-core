@@ -14,6 +14,8 @@ import { ekipCiz } from './ekip.js';
 import { hedefCiz } from './hedef.js';
 import { odakCiz } from './odak.js';
 import { raporCiz } from './rapor.js';
+import { tanimCiz } from './tanim.js';
+import { kilavuzAc, kilavuzCiz, kilavuzDugme } from './kilavuz.js';
 import { altCiz } from './altcubuk.js';
 import { detayAc, detayCiz, detayKapat } from './detay.js';
 import { formAc } from './form.js';
@@ -25,7 +27,7 @@ let hazir = false;
 function ciz(zorla = false) {
   if (!hazir) return;
   menuCiz(menu); zilCiz($('zil-yer'));
-  koru(ana, () => ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz, odak: odakCiz, rapor: raporCiz }[S.ekran] || listeCiz)(ana)); altCiz(alt);
+  koru(ana, () => { ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz, odak: odakCiz, rapor: raporCiz, tanim: tanimCiz, kilavuz: kilavuzCiz }[S.ekran] || listeCiz)(ana); kilavuzDugme(ana); }); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
 }
@@ -49,8 +51,8 @@ function menuKapat(odak = true) { if (!document.body.classList.contains('menu-ac
 document.body.append(perde); $('ust').prepend(acar);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) menuKapat(); });
 
-// Üst şeritteki ortak "Görev ekle" (ust.js) bu ekranda sayfayı yenilemeden pencereyi açar.
-$('ust').addEventListener('click', e => { if (hazir && e.target.closest('[data-us=gorev]')) { e.preventDefault(); formAc(); } });
+// Üst şeritteki ortak "Görev ekle" (ust.js) bu ekranda sayfayı yenilemeden pencereyi açar; ortak "Kullanım kılavuzu" açık ekranın bölümüne gider.
+$('ust').addEventListener('click', e => { if (hazir && e.target.closest('[data-us=gorev]')) { e.preventDefault(); formAc(); } else if (hazir && e.target.closest('[data-us=kilavuz]')) { e.preventDefault(); e.stopPropagation(); kilavuzAc(); } });
 
 async function basla() {
   yukleniyor();

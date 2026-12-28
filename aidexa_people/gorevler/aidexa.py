@@ -21,7 +21,7 @@ def acik(env=None):
 
 EKRAN = Path(__file__).parent / 'ekran'
 ORTAK = ('ui-kit.js', 'ui-kit.css', 'tarih-secici.js', 'tarih-secici.css', 'searchable-select.js')  # AIDEXA Design System dosyaları
-MODUL = ('gorevler.css', 'altcubuk.js', 'ana.js', 'cizelge.js', 'hizli.js', 'toplu.js', 'grafik.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'ekip.js', 'hedef.js', 'etkinlik.js', 'odak.js', 'rapor.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'matris.js', 'menu.js', 'onay.js', 'panel.js', 'pano.js', 'simge.js', 'surukle.js', 'takvim.js', 'veri.js')
+MODUL = ('gorevler.css', 'altcubuk.js', 'ana.js', 'cizelge.js', 'hizli.js', 'toplu.js', 'grafik.js', 'gruplar.js', 'not.js', 'dosyalar.js', 'ekip.js', 'hedef.js', 'etkinlik.js', 'odak.js', 'rapor.js', 'tanim.js', 'otomasyon.js', 'kilavuz.js', 'detay.js', 'dom.js', 'efekt.js', 'form.js', 'islem.js', 'kopru.js', 'liste.js', 'matris.js', 'menu.js', 'onay.js', 'panel.js', 'pano.js', 'simge.js', 'surukle.js', 'takvim.js', 'veri.js')
 # Ortak kabuğun kalp düğmesi (KAR-039): İnsan Kaynakları kapalıyken de çalışsın diye aynı dosyalar bu adresten verilir; kopya tutulmaz.
 KABUK = {'kalp.css': 'menu.css', 'kalp.js': 'menu.js'}
 KABUK_YERI = next((p for p in (EKRAN.parents[2] / 'insan_kaynaklari', EKRAN.parents[2] / 'portal/insan_kaynaklari') if p.is_dir()), None)  # kapsayıcıda ve depoda
@@ -36,7 +36,7 @@ def dosya(ad):
 
 
 class HazirDegil(Kapali):
-    """Ayar açık ama veritabanı değişiklikleri (080–085) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
+    """Ayar açık ama veritabanı değişiklikleri (080–086) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
     code = 'hazir_degil'
 
 
@@ -99,7 +99,9 @@ def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
     def gorev_aliskanlik_sil(ident): a = actor(); body(); return h.aliskanlik_sil(a, ident)
     def gorev_geri_ekle(ident): return h.geri_sayim_ekle(actor(), ident, body())
     def gorev_geri_sil(ident): a = actor(); body(); return h.geri_sayim_sil(a, ident)
-    def gorev_secenek(): return h.secenekler(actor())
+    def gorev_secenek():
+        a, roller = actor(with_roles=True)
+        return {**h.secenekler(a), 'yonetici': 'portal-admin' in roller}  # yalnız menüyü seçer; yönetici uçları yetkiyi kendisi denetler
     def gorev_tek(ident): return h.tek(actor(), ident)
     def gorev_gecmis(ident): return h.gecmis(actor(), ident)
     def gorev_olustur(ident): return h.olustur(actor(), ident, body())
@@ -122,10 +124,17 @@ def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
     def gorev_tanim(): actor(True); return h.tanimlar()
     def gorev_ayar(): return h.ayar_yaz(actor(True), body())
     def gorev_ekip(ident): return h.ekip_yaz(actor(True), ident, body())
+    def gorev_renk(): return h.renk_yaz(actor(True), body())
+    def gorev_sablon(ident): return h.sablon_yaz(actor(True), ident, body())
+    def gorev_sablon_sil(ident): return h.sablon_sil(actor(True), ident, body())
+    def gorev_oto_ekle(ident): return h.otomasyon_ekle(actor(True), ident, body())
+    def gorev_oto_ac(ident): return h.otomasyon_ac(actor(True), ident, body())
+    def gorev_oto_sil(ident): return h.otomasyon_sil(actor(True), ident, body())
     def gorev_dosya(ident): actor(); return dosya(ident) if ident != 'gorevler.html' else dosya('')
     return [('GET', '/gorevler', gorev_liste), ('GET', '/gorevler/dosya/<ident>', gorev_dosya), ('GET', '/gorevler/ozet', gorev_ozet), ('GET', '/gorevler/secenekler', gorev_secenek), ('GET', '/gorevler/ekip', gorev_ekipler), ('GET', '/gorevler/rapor', gorev_rapor), ('GET', '/gorevler/hedefler', gorev_hedefler), ('PUT', '/gorevler/hedefler/<ident>', gorev_hedef_ekle), ('DELETE', '/gorevler/hedefler/<ident>', gorev_hedef_sil), ('GET', '/gorevler/etkinlikler', gorev_etkinlikler), ('PUT', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_yaz), ('PATCH', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_yanit), ('DELETE', '/gorevler/etkinlikler/<ident>', gorev_etkinlik_sil), ('PATCH', '/gorevler/bos-saat', gorev_bos_saat), ('GET', '/gorevler/odak', gorev_odak), ('PUT', '/gorevler/odak/<ident>', gorev_odak_ekle), ('PUT', '/gorevler/aliskanlik/<ident>', gorev_aliskanlik_ekle), ('PATCH', '/gorevler/aliskanlik/<ident>', gorev_aliskanlik_gun),
             ('DELETE', '/gorevler/aliskanlik/<ident>', gorev_aliskanlik_sil), ('PUT', '/gorevler/geri-sayim/<ident>', gorev_geri_ekle), ('DELETE', '/gorevler/geri-sayim/<ident>', gorev_geri_sil), ('GET', '/gorevler/bildirimler', gorev_bildirim), ('PUT', '/gorevler/bildirimler', gorev_okundu),
             ('GET', '/gorevler/kayit/<ident>', gorev_tek), ('PUT', '/gorevler/kayit/<ident>', gorev_olustur), ('PATCH', '/gorevler/kayit/<ident>', gorev_islem), ('GET', '/gorevler/kayit/<ident>/gecmis', gorev_gecmis),
             ('PATCH', '/gorevler/kayit/<ident>/kisisel', gorev_kisisel), ('PUT', '/gorevler/gruplar/<ident>', gorev_grup), ('DELETE', '/gorevler/gruplar/<ident>', gorev_grup_sil),
             ('PATCH', '/gorevler/toplu', gorev_toplu), ('PATCH', '/gorevler/tercih', gorev_tercih), ('GET', '/gorevler/kayit/<ident>/dosyalar', gorev_dosyalar), ('PUT', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_ekle),
-            ('DELETE', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_kaldir), ('GET', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_indir), ('GET', '/admin/gorevler/tanimlar', gorev_tanim), ('PUT', '/admin/gorevler/ayarlar', gorev_ayar), ('PUT', '/admin/gorevler/ekipler/<ident>', gorev_ekip)]
+            ('DELETE', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_kaldir), ('GET', '/gorevler/kayit/<ident>/dosyalar/<dosya_id>', gorev_dosya_indir), ('GET', '/admin/gorevler/tanimlar', gorev_tanim), ('PUT', '/admin/gorevler/ayarlar', gorev_ayar), ('PUT', '/admin/gorevler/ekipler/<ident>', gorev_ekip), ('PUT', '/admin/gorevler/renkler', gorev_renk),
+            ('PUT', '/admin/gorevler/sablonlar/<ident>', gorev_sablon), ('DELETE', '/admin/gorevler/sablonlar/<ident>', gorev_sablon_sil), ('PUT', '/admin/gorevler/otomasyon/<ident>', gorev_oto_ekle), ('PATCH', '/admin/gorevler/otomasyon/<ident>', gorev_oto_ac), ('DELETE', '/admin/gorevler/otomasyon/<ident>', gorev_oto_sil)]

@@ -13,11 +13,16 @@ YENI_ONCELIK = ('critical', 'urgent', 'normal', 'low')
 GORUNURLUK = ('calisma', 'ozel')
 SON_TARIH = ('hepsi', 'baskasi', 'istege')
 ROL = {'sahip': 'Sahip', 'icerik': 'İçerik düzenleyici', 'salt': 'Salt okunur', 'ozel': 'Özel izinler'}
-BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası', 'yaklasan': 'Son tarihe 1 gün kaldı', 'gecikme': 'Süresi geçti', 'takili': 'Takılı', 'hatirlatici': 'Hatırlatıcı', 'davet': 'Etkinlik daveti'}
+BILDIRIM = {'atama': 'Görev atama', 'onay': 'Kabul ve onay', 'asama': 'Aşama sırası', 'yaklasan': 'Son tarihe 1 gün kaldı', 'gecikme': 'Süresi geçti', 'takili': 'Takılı', 'hatirlatici': 'Hatırlatıcı', 'davet': 'Etkinlik daveti', 'otomasyon': 'Otomasyon'}
+OTO_ISLEM = {'bildir': 'Sorumluya bildir', 'izleyen': 'İzleyenleri bildir', 'kritik': 'Önceliği Kritik yap', 'acil': "Acil İşler'e ekle", 'bugun': 'Sorumlunun Bugün listesine ekle', 'takip': 'Takip görevi oluştur'}
+KURAL_ISLEM = ('bildir', 'kritik', 'acil')  # tek satırlık kuralda seçilebilenler
+OTO_KURAL_SINIR, OTO_CALISMA_SINIR = 50, 20  # kurumdaki kural sayısı; bir ekran işleminde çalışan en çok kural
+SABLON_SINIR = 50
 PLAN = ('', 'bugun', 'hafta', 'sonra')
 ASAMA_SINIR, IZLEYEN_SINIR, ETIKET_SINIR = 30, 50, 20
 SON_TARIH_BUGUN = 'Son tarih zorunlu olduğu için bugün olarak verildi'
 ALANLAR = ('baslik', 'aciklama', 'birim', 'modul', 'ekip', 'oncelik', 'baslangic', 'son', 'saat', 'bitis', 'etiketler', 'kaynak', 'kayit', 'once', 'gorunurluk', 'panoda', 'notlar', 'yineleme', 'renk', 'hedef')
+RENK = re.compile(r'#[0-9a-fA-F]{6}')
 SAAT = re.compile(r'([01]\d|2[0-3]):[0-5]\d')
 ANAHTAR = re.compile(r'[0-9a-f]{64}')
 BAGLANTI = re.compile(r'(https?://|mailto:)[^\s<>"\\]{1,480}')
@@ -246,6 +251,50 @@ def ayarlar(d):
             'gorunurluk_kapsam': secim(d['gorunurluk_kapsam'], ('birim', 'kurum'), 'Görünürlük kapsamını seçin'), 'kapali_bildirim': kapali}
 
 
+def renk(v):
+    if not isinstance(v, str) or not RENK.fullmatch(v): raise Invalid('Renk #RRGGBB biçiminde olmalı')
+    return v.lower()
+
+
+def renkler(d, moduller):
+    shape(d, ('version', 'moduller', 'yuzde'))
+    if not isinstance(d['moduller'], dict) or len(d['moduller']) > 200: raise Invalid('Modülü listeden seçin')
+    y = liste(d['yuzde'], 5, 'Yüzde renkleri eksik')
+    if len(y) != 5: raise Invalid('Yüzde renkleri eksik')
+    return {secim(k, moduller, 'Modülü listeden seçin'): renk(v) for k, v in d['moduller'].items()}, [renk(v) for v in y]
+
+
+def sablon(d):
+    """Dönüş: (ad, [(aşama adı, sorumlunun anahtarı ya da None)])."""
+    shape(d, ('version', 'ad', 'adimlar'))
+    if not isinstance(d['ad'], str) or not d['ad'].strip(): raise Invalid('Şablon adı girin')
+    l = [(ad, kim) for _, ad, kim in asamalar(d['adimlar'])]
+    if not l: raise Invalid('En az bir aşama girin')
+    return text(d['ad'], 80), l
+
+
+def otomasyon(d, moduller):
+    """Denetlenmiş kural. Koşul sorumluysa deger kişinin anahtarıdır; çağıran kişiye çevirir."""
+    shape(d, ('tur', 'ad', 'tetik', 'durum', 'kosul', 'deger', 'dogru', 'yanlis')); akis = secim(d['tur'], ('kural', 'akis'), 'Geçersiz kural') == 'akis'
+    if akis and (not isinstance(d['ad'], str) or not d['ad'].strip()): raise Invalid('Akış adı girin')
+    tetik = secim(d['tetik'], ('durum', 'olustur') if akis else ('durum',), 'Tetikleyiciyi seçin'); durum = secim(d['durum'], [k for k in DURUM if k != 'cancelled'], 'Durumu seçin') if tetik == 'durum' else None
+    kosul = None if d['kosul'] is None or not akis else secim(d['kosul'], ('oncelik', 'modul', 'sorumlu'), 'Koşulu seçin'); deger = None
+    if kosul:
+        if not d['deger']: raise Invalid('Koşul değerini seçin')
+        deger = kisi_anahtari(d['deger']) if kosul == 'sorumlu' else secim(d['deger'], YENI_ONCELIK if kosul == 'oncelik' else moduller, 'Koşul değerini seçin')
+    return {'tur': d['tur'], 'ad': text(d['ad'], 80) if akis else '', 'tetik': tetik, 'durum': durum, 'kosul': kosul, 'deger': deger, 'dogru': secim(d['dogru'], OTO_ISLEM if akis else KURAL_ISLEM, 'İşlemi seçin'),
+            'yanlis': secim(d['yanlis'], OTO_ISLEM, 'İşlemi seçin') if kosul and d['yanlis'] is not None else None}
+
+
+def kosul_tutar(kural, g):
+    """Koşulsuz kural her zaman tutar. Eski "Yüksek öncelik" Acil sayılır."""
+    if not kural['kosul']: return True
+    return {'oncelik': 'urgent' if g['priority'] == 'high' else g['priority'], 'modul': g['modul'], 'sorumlu': g['assignee']}[kural['kosul']] == kural['deger']
+
+
+def oto_not(kural, notu): return (f"Akış «{kural['ad']}»: " if kural['tur'] == 'akis' else 'Otomasyon: ') + notu
+
+
 def ekip(d):
     shape(d, ('version', 'ad', 'birim', 'aktif', 'uyeler')); uyeler = {}
     for u in liste(d['uyeler'], 200, 'Bir ekipte en çok 200 üye olabilir'):
@@ -337,7 +386,7 @@ def tercih(d):
     cevir = {'gorunum': lambda v: secim(v, GORUNUM, 'Görünümü seçin'), 'sort': lambda v: secim(v, SIRA, 'Sıralamayı seçin'), 'grupla': lambda v: secim(v, GRUPLA, 'Gruplamayı seçin'),
              'gizliKol': dizi(m(20), 20), 'ekKol': dizi(m(20), 20), 'ayir': sozluk(boolean), 'sekme': sozluk(m(120)), 'sabitListe': dizi(lambda x: {k: text(shape(x, LISTE_KAYDI)[k], 160, False) for k in LISTE_KAYDI}, 30),
              'son': dizi(lambda x: str(uuid(x)), 20), 'kapaliGrup': dizi(m(), 100), 'menu': sozluk(boolean),
-             'takvim': lambda v: secim(v, TAKVIM, 'Takvim görünümünü seçin'), 'takvimRenk': lambda v: secim(v, TAKVIM_RENK, 'Takvim rengini seçin'), 'altKapali': boolean, 'panelKart': dizi(kart, len(PANEL)), 'panelSira': dizi(kart, len(PANEL)), 'panelSekme': m(120), 'ekipSekme': m(40), 'panelKapali': dizi(m(40), 100), 'matSekme': m(120), 'matSira': sozluk(lambda v: secim(v, ('artan', 'azalan'), 'Sıralamayı seçin'))}
+             'takvim': lambda v: secim(v, TAKVIM, 'Takvim görünümünü seçin'), 'takvimRenk': lambda v: secim(v, TAKVIM_RENK, 'Takvim rengini seçin'), 'altKapali': boolean, 'panelKart': dizi(kart, len(PANEL)), 'panelSira': dizi(kart, len(PANEL)), 'panelSekme': m(120), 'ekipSekme': m(40), 'tanimSekme': m(20), 'panelKapali': dizi(m(40), 100), 'matSekme': m(120), 'matSira': sozluk(lambda v: secim(v, ('artan', 'azalan'), 'Sıralamayı seçin'))}
     shape(d, (), tuple(cevir))
     if not d: raise Invalid('Değişen alan yok')
     out = {k: cevir[k](v) for k, v in d.items()}

@@ -1,9 +1,9 @@
 {
- "version": "ds04-9a66d26f924e",
+ "version": "ds04-54e72e508d54",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 67,
+  "ui": 70,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
@@ -141,6 +141,7 @@
  "ui_without_usage": [
   "board",
   "bold",
+  "bolt",
   "clear-format",
   "edit",
   "grip",
@@ -151,6 +152,8 @@
   "list-ordered",
   "org-chevron",
   "org-toggle",
+  "palette",
+  "percent",
   "pin",
   "save",
   "sort",
@@ -262,6 +265,15 @@
    "symbol": "aidx-ui-bold",
    "source": "shared/design-system/icons/src/ui/bold.svg",
    "sha256": "7f0a24ea7429f7e4f14db13bb62ef01e9bb2a6034fbabf5649ecf08271d2e9ee",
+   "usages": []
+  },
+  {
+   "id": "ui/bolt",
+   "set": "ui",
+   "key": "bolt",
+   "symbol": "aidx-ui-bolt",
+   "source": "shared/design-system/icons/src/ui/bolt.svg",
+   "sha256": "69ea8b9e64178d4753622dc5db251c2f82fa8653f1f4eac65ed1dbbcc47d6cb0",
    "usages": []
   },
   {
@@ -898,6 +910,24 @@
    "symbol": "aidx-ui-org-toggle",
    "source": "shared/design-system/icons/src/ui/org-toggle.svg",
    "sha256": "37a92360192b3c5f7d05045d5d97a97bf41be861049fee50231a0485335b8f3a",
+   "usages": []
+  },
+  {
+   "id": "ui/palette",
+   "set": "ui",
+   "key": "palette",
+   "symbol": "aidx-ui-palette",
+   "source": "shared/design-system/icons/src/ui/palette.svg",
+   "sha256": "0fe5241eb8c691cfdeeb06b10b8345c140ee329d5b91f4d904b94d6e3f06867c",
+   "usages": []
+  },
+  {
+   "id": "ui/percent",
+   "set": "ui",
+   "key": "percent",
+   "symbol": "aidx-ui-percent",
+   "source": "shared/design-system/icons/src/ui/percent.svg",
+   "sha256": "6c4d4042db64de2e7c72be92f3bfe2c0fde99e904065b91feaf986de6d4e0638",
    "usages": []
   },
   {

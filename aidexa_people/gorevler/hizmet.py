@@ -48,7 +48,7 @@ class Gorevler:
             return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or ''} for r in v.personel()],
                     'birimler': v.birimler(), 'moduller': [{'id': k, 'ad': a} for k, a in self.moduller.items()],
                     'ekipler': [{'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'uyeler': [{'key': anahtar(u['kisi']), 'rol': u['rol']} for u in uyeler if u['ekip'] == e['id'] and e['id'] in benim]} for e in ekipler],
-                    'hedefler': [{'id': x['id'], 'ad': x['ad']} for x in v.hedefler(ben, p['unit_id'], ayar)], 'gruplar': v.gruplar(ben), 'tercih': tercih or {}, 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}
+                    'hedefler': [{'id': x['id'], 'ad': x['ad']} for x in v.hedefler(ben, p['unit_id'], ayar)], 'gruplar': v.gruplar(ben), 'tercih': tercih or {}, 'sablonlar': self._sablonlar(v), 'renkler': {'moduller': ayar['modul_renk'], 'yuzde': ayar['yuzde_renk']}, 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}
     def gecmis(self, ben, ident):
         with self.kapi.islem() as c:
             v = Veri(c); p = self._ben(v, ben); g = self._bul(v, ben, p, v.ayar(), uuid(ident)); satir = v.gecmis(g['id'])
@@ -119,8 +119,8 @@ class Gorevler:
             self.kapi.kimlik(c, ben, 'olusturuldu', '. '.join(filter(None, (notu, n2))))
             v.ekle(ident, ben, {'assignee': sorumlu, 'acil_is': acil, **{SUTUN[k]: y for k, y in x.items()}, **durum})
             v.asamalari_yaz(ident, [(None, ad, s[k] if k else None) for _, ad, k in asama]); v.izleyenleri_yaz(ident, [s[k] for k in izleyen])
-            v.ilk_gruba(ident, sorumlu); self._atama_bildir(v, ayar, ident, sorumlu, durum, ben); self.kapi.iz(c, ben, sorumlu, 'olustur')
-            return {'id': ident, 'version': 1}
+            v.ilk_gruba(ident, sorumlu); self._atama_bildir(v, ayar, ident, sorumlu, durum, ben); self.kapi.iz(c, ben, sorumlu, 'olustur'); self._otomasyon(c, v, ben, ayar, ident, 'olustur')
+            return {'id': ident, 'version': v.gorev(ben, p['unit_id'], ayar, ident)['version']}
     def islem(self, ben, ident, d):
         ad = d.get('islem') if isinstance(d, dict) else None
         if not isinstance(ad, str) or ad not in ISLEM: raise Invalid('Geçersiz işlem')
@@ -137,11 +137,45 @@ class Gorevler:
                 if ayar['bitti_oto'] and 'done' in (g['status'], alan['status']): v.bitti_grubu(ident, g['assignee'], alan['status'] == 'done')
                 self.kapi.bag_degisti(c, ben, bag, alan['status'])
                 if alan['status'] == 'done' and ad in ('durum', 'onayla'): tekrar = self._tekrar(c, v, ben, ayar, {**g, **alan})
+                if ad in ('durum', 'onayla', 'geri_gonder'): self._otomasyon(c, v, ben, ayar, ident, 'durum', alan['status'])
             self.kapi.iz(c, ben, g['assignee'], ad); son = v.gorev(ben, p['unit_id'], ayar, ident)
             # Devredilen görev artık görünmüyorsa yalnız sonuç döner.
             sonuc = self._disa(v, ben, p, ayar, [son])[0] if son else {'id': ident, 'version': yeni, 'gorunmuyor': True}
             if tekrar and (t := v.gorev(ben, p['unit_id'], ayar, tekrar)): sonuc['tekrar'] = self._disa(v, ben, p, ayar, [t])[0]
             return sonuc
+    # Otomasyon: yalnız ekrandan yapılan durum değişikliği ve görev oluşturma tetikler; kuralın yaptığı değişiklik başka kuralı çalıştırmaz.
+    def _otomasyon(self, c, v, ben, ayar, ident, tetik, durum=None):
+        """Kural, kuranın kendi yetkisiyle çalışır: görevi göremiyor ya da değiştiremiyorsa atlanır; kullanıcının işlemi bundan etkilenmez."""
+        for k in v.calisacaklar(tetik, durum, K.OTO_CALISMA_SINIR):
+            g = v.gorev(k['kuran'], k['kuran_birim'], ayar, ident)
+            if not g: continue
+            self._yetki(v, k['kuran'], ayar, g); islem = k['dogru'] if K.kosul_tutar(k, g) else k['yanlis']
+            # Dönen yazı görevin geçmişine düşer; görevin kendi satırını değiştiren işlem geçmişini kendisi yazar.
+            notu = islem and getattr(self, '_oto_' + islem)(c, v, ben, ayar, g, k)
+            if notu: v.olay(ident, None, 'otomasyon', K.oto_not(k, notu))
+        self.kapi.kimlik(c, ben)
+    def _oto_haber(self, v, ben, ayar, g, k, kimlere):
+        """İşlemi yapana ayrıca haber gitmez. Dönüş: bildirilenler."""
+        l = [x for x in kimlere if x != ben and v.kisi(x)] if 'otomasyon' not in ayar['kapali_bildirim'] else []
+        self._bildir(v, ayar, l, g['id'], 'otomasyon', 'oto_' + (k['durum'] or 'yeni'), ben); return l
+    def _oto_bildir(self, c, v, ben, ayar, g, k):
+        l = self._oto_haber(v, ben, ayar, g, k, [g['assignee']]); return l and v.adlar(l)[l[0]] + ' bilgilendirildi'
+    def _oto_izleyen(self, c, v, ben, ayar, g, k):
+        l = self._oto_haber(v, ben, ayar, g, k, [i['kisi'] for i in v.izleyenler([g['id']])]); return l and f'izleyenler bilgilendirildi ({len(l)} kişi)'
+    def _oto_yaz(self, c, v, g, k, alan, notu): self.kapi.kimlik(c, '', 'otomasyon', K.oto_not(k, notu)); v.yaz(g['id'], alan)
+    def _oto_kritik(self, c, v, ben, ayar, g, k):
+        if 'duzenle' in g['yapabilir'] and g['priority'] != 'critical': self._oto_yaz(c, v, g, k, self._duzenle(c, v, k['kuran'], None, ayar, g, {'alanlar': {'oncelik': 'critical'}}), 'öncelik Kritik yapıldı')
+    def _oto_acil(self, c, v, ben, ayar, g, k):
+        if 'acil' in g['yapabilir'] and not g['acil_is']: self._oto_yaz(c, v, g, k, {'acil_is': True}, "Acil İşler'e eklendi")
+    def _oto_bugun(self, c, v, ben, ayar, g, k):
+        if 'duzenle' not in g['yapabilir'] or v.bugun_mu(g['id'], g['assignee'], today()): return ''
+        v.kisisel_yaz(g['id'], g['assignee'], {'bugun': today()}); return 'sorumlunun Bugün listesine eklendi'
+    def _oto_takip(self, c, v, ben, ayar, g, k):
+        """Takip görevini, işlemi yapan kişi adına aynı sorumluya açar; atama kuralları aynen geçerlidir. Takip görevinden yeni takip doğmaz."""
+        if 'duzenle' not in g['yapabilir'] or g['otomasyon'] or v.takibi_var(k['id'], g['id']) or not v.kisi(g['assignee']) or v.acik_verdigi(ben) >= ACIK_SINIR: return ''
+        durum, notu = self._atama(v, ayar, ben, g['assignee'], 'normal'); yeni = uuid4(); self.kapi.kimlik(c, '', 'olusturuldu', '. '.join(filter(None, ('Otomasyon açtı', notu))))
+        v.ekle(yeni, ben, {'title': ('Takip: ' + g['title'])[:160], 'assignee': g['assignee'], 'birim': g['birim'], 'modul': g['modul'], 'gorunurluk': g['gorunurluk'], 'due': today() + timedelta(days=1), 'otomasyon': k['id'], 'otomasyon_kaynagi': g['id'], **durum})
+        v.ilk_gruba(yeni, g['assignee']); self._atama_bildir(v, ayar, yeni, g['assignee'], durum, ben); return 'takip görevi oluşturuldu'
     def _tekrar(self, c, v, ben, ayar, g):
         """Yinelenen görev tamamlanınca sıradaki kopyası başlatılmamış olarak açılır. Kabul ve amir onayı seri boyunca geçerlidir; hatırlatıcı ve tamamlama notu taşınmaz."""
         if not g['yineleme'] or not g['due'] or g['bagli'] or v.tekrari_var(g['id']): return None
@@ -502,14 +536,62 @@ class Gorevler:
     # Kurum ayarları ve ekipler: çağıran yetkiyi (Tanımlar ve ayarlar) denetlemiş olmalıdır
     def tanimlar(self):
         with self.kapi.islem() as c:
-            v = Veri(c); ekipler = v.ekipler(); uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); adlar = v.adlar({u['kisi'] for u in uyeler}); ayar = v.ayar(); ayar.pop('tek')
-            return {'ayar': ayar, 'ekipler': [{**e, 'uyeler': [{'key': anahtar(u['kisi']), 'ad': adlar[u['kisi']], 'rol': u['rol'], 'duzenle': u['duzenle']} for u in uyeler if u['ekip'] == e['id']]} for e in ekipler]}
+            v = Veri(c); ekipler = v.ekipler(); uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); oto = v.otomasyonlar(); adlar = v.adlar({u['kisi'] for u in uyeler} | {o['kuran'] for o in oto if o['kuran']}); ayar = v.ayar(); ayar.pop('tek')
+            return {'ayar': ayar, 'sablonlar': self._sablonlar(v), 'otomasyon': [{**o, 'kuran': adlar.get(o['kuran']), 'deger': anahtar(o['deger']) if o['kosul'] == 'sorumlu' else o['deger']} for o in oto], 'ekipler': [{**e, 'uyeler': [{'key': anahtar(u['kisi']), 'ad': adlar[u['kisi']], 'rol': u['rol'], 'duzenle': u['duzenle']} for u in uyeler if u['ekip'] == e['id']]} for e in ekipler]}
     def ayar_yaz(self, ben, d):
         x = K.ayarlar(d)
         with self.kapi.islem() as c:
             v = Veri(c); eski = v.ayar(kilit=True)
             if eski['version'] != version(d['version']): raise Conflict('Ayarlar siz açtıktan sonra değişti. Güncel ayarlar yüklendi, tekrar deneyin.')
             v.ayar_yaz(x); v.tanim_gecmisi('ayar', None, ben, {k: eski[k] for k in x}, x); self.kapi.iz(c, ben, ben, 'ayar'); return {'version': eski['version'] + 1}
+    def renk_yaz(self, ben, d):
+        moduller, yuzde = K.renkler(d, self.moduller)
+        with self.kapi.islem() as c:
+            v = Veri(c); eski = v.ayar(kilit=True)
+            if eski['version'] != version(d['version']): raise Conflict('Ayarlar siz açtıktan sonra değişti. Güncel ayarlar yüklendi, tekrar deneyin.')
+            v.renk_yaz(moduller, yuzde); v.tanim_gecmisi('renk', None, ben, {'moduller': eski['modul_renk'], 'yuzde': eski['yuzde_renk']}, {'moduller': moduller, 'yuzde': yuzde}); self.kapi.iz(c, ben, ben, 'renk'); return {'version': eski['version'] + 1}
+    def _sablonlar(self, v):
+        """Ayrılan sorumlunun yeri boş döner: aşamayı görevin sorumlusu yapar."""
+        l = v.sablonlar(); etkin = {r['subject'] for r in v.personel()} if any(a['kim'] for s in l for a in s['adimlar']) else ()
+        return [{**s, 'adimlar': [{'ad': a['ad'], 'kim': anahtar(a['kim']) if a['kim'] in etkin else None} for a in s['adimlar']]} for s in l]
+    def sablon_yaz(self, ben, ident, d):
+        ident = uuid(ident); ad, l = K.sablon(d)
+        with self.kapi.islem() as c:
+            v = Veri(c); v.ayar(kilit=True); eski = v.sablon(ident)
+            if (eski and (not eski['aktif'] or eski['version'] != d['version'])) or (not eski and d['version'] is not None): raise Conflict('Şablon siz açtıktan sonra değişti. Güncel şablon yüklendi, tekrar deneyin.')
+            if not eski and len(v.sablonlar()) >= K.SABLON_SINIR: raise Conflict(f'En çok {K.SABLON_SINIR} şablon eklenebilir')
+            s = self._coz(v, [k for _, k in l if k]); adimlar = [{'ad': a, 'kim': s[k] if k else None} for a, k in l]
+            v.sablon_yaz(ident, ad, adimlar); v.tanim_gecmisi('sablon', ident, ben, eski and {'ad': eski['ad'], 'adimlar': eski['adimlar']}, {'ad': ad, 'adimlar': adimlar}); self.kapi.iz(c, ben, ben, 'sablon'); return {'id': ident, 'version': eski['version'] + 1 if eski else 1}
+    def sablon_sil(self, ben, ident, d):
+        ident = uuid(ident); shape(d, ('version',))
+        with self.kapi.islem() as c:
+            v = Veri(c); eski = v.sablon(ident)
+            if not eski or not eski['aktif']: raise Missing('Şablon bulunamadı')
+            if eski['version'] != version(d['version']): raise Conflict('Şablon siz açtıktan sonra değişti. Güncel şablon yüklendi, tekrar deneyin.')
+            v.sablon_kapat(ident); v.tanim_gecmisi('sablon', ident, ben, {'ad': eski['ad'], 'aktif': True}, {'aktif': False}); self.kapi.iz(c, ben, ben, 'sablon_sil'); return {'id': ident, 'deleted': True}
+    def otomasyon_ekle(self, ben, ident, d):
+        ident = uuid(ident); x = K.otomasyon(d, self.moduller)
+        with self.kapi.islem() as c:
+            v = Veri(c); self._ben(v, ben); v.ayar(kilit=True); var = v.otomasyonlar()
+            if len(var) >= K.OTO_KURAL_SINIR: raise Conflict(f'En çok {K.OTO_KURAL_SINIR} kural eklenebilir')
+            if x['tur'] == 'kural' and any(o['tur'] == 'kural' and (o['durum'], o['dogru'], o['kuran']) == (x['durum'], x['dogru'], ben) for o in var): raise Conflict('Bu kural zaten var')
+            if x['kosul'] == 'sorumlu': x['deger'] = self._coz(v, [x['deger']])[x['deger']]
+            if not v.otomasyon_ekle(ident, ben, x): raise Conflict('Bu kural zaten var')
+            v.tanim_gecmisi('otomasyon', ident, ben, None, x); self.kapi.iz(c, ben, ben, 'otomasyon'); return {'id': ident, 'version': 1}
+    def _otomasyon_al(self, v, ident, surum):
+        o = v.otomasyon(ident)
+        if not o: raise Missing('Kural bulunamadı')
+        if o['version'] != version(surum): raise Conflict('Kural siz açtıktan sonra değişti. Güncel hâli yüklendi, tekrar deneyin.')
+        return o
+    def otomasyon_ac(self, ben, ident, d):
+        """Yalnız açar ve kapatır; kural değişmez, başkası açsa da kuranın yetkisiyle çalışır."""
+        ident = uuid(ident); shape(d, ('version', 'aktif')); aktif = boolean(d['aktif'])
+        with self.kapi.islem() as c:
+            v = Veri(c); o = self._otomasyon_al(v, ident, d['version']); v.otomasyon_ac(ident, aktif); v.tanim_gecmisi('otomasyon', ident, ben, {'aktif': o['aktif']}, {'aktif': aktif}); self.kapi.iz(c, ben, ben, 'otomasyon'); return {'id': ident, 'version': o['version'] + 1}
+    def otomasyon_sil(self, ben, ident, d):
+        ident = uuid(ident); shape(d, ('version',))
+        with self.kapi.islem() as c:
+            v = Veri(c); self._otomasyon_al(v, ident, d['version']); v.otomasyon_kapat(ident); v.tanim_gecmisi('otomasyon', ident, ben, {'silindi': False}, {'silindi': True}); self.kapi.iz(c, ben, ben, 'otomasyon_sil'); return {'id': ident, 'deleted': True}
     def ekip_yaz(self, ben, ident, d):
         ident = uuid(ident); ad, birim, aktif, uyeler = K.ekip(d)
         with self.kapi.islem() as c:

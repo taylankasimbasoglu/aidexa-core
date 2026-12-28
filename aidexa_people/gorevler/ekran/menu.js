@@ -5,12 +5,13 @@ import { simge } from './simge.js';
 import { hataGoster } from './islem.js';
 import { bildirimSatir, okundu, onaySayi } from './onay.js';
 import { davetSayi } from './etkinlik.js';
+import { kilavuzAc } from './kilavuz.js';
+import { tanimAc } from './tanim.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
 const say = f => V.liste(g => V.acikMi(g) && f(g)).length;
-// K05 sıralaması. Sırası gelmemiş bölümler (Raporlar, Yönetim)
-// kendi aşamasında buraya eklenir; o zamana kadar çalışmayan düğme gösterilmez.
+// K05 sıralaması.
 const ANA = [['bugun', 'gunes', V.bugunde], ['hepsi', 'gorevler', () => true], ['acil', 'uyari', V.acilMi], ['gecikmis', 'saat', V.gec]];
 const AKILLI = [['onemli', 'yildiz', 'Önemli', g => g.acil], ['planli', 'takvim', 'Planlanan', g => !!g.son], ['bu', 'takvim', 'Sonraki 7 gün', V.LISTE.bu[1]], ['plansiz', 'gelen', 'Planlanmamış', g => !g.son], ['tamam', 'tik', 'Tamamlananlar', null], ['bana', 'kisi', 'Bana atanmış', g => g.benim]];
 
@@ -18,7 +19,9 @@ export function menuCiz(kok) {
   const oge = (anahtar, ico, ad, n, on, git, sinif = '') => h('button', { type: 'button', class: `mo ${sinif} ${on ? 'on' : ''}`.trim(), 'aria-current': on ? 'page' : null, title: ad, 'data-odak': 'm-' + anahtar, onclick: git }, ico && simge(ico), h('span', { class: 'et' }, ad), n != null && h('em', {}, String(n)));
   const fil = (k, ico, ad, n) => oge(k, ico, ad, n, S.ekran === 'gorev' && S.fil === k && !S.birim && !S.tur, () => ekran.git({ fil: k }));
   const ackapa = (ad, hedef, acik = true) => window.AidexaUI.treeToggle({ label: ad, target: hedef, open: T.menu[hedef.id] ?? acik, onToggle: v => { const { [hedef.id]: _, ...m } = T.menu; V.tercih({ menu: v === acik ? m : { ...m, [hedef.id]: v } }); } });
-  const bolum = (id, ad, ...ic) => { const alt = h('div', { id, class: 'alt' }, ic); return [h('div', { class: 'mbas' }, h('span', {}, ad), ackapa(ad, alt)), alt]; };
+  const bolumK = (acik, id, ad, ...ic) => { const alt = h('div', { id, class: 'alt' }, ic); return [h('div', { class: 'mbas' }, h('span', {}, ad), ackapa(ad, alt, acik)), alt]; }, bolum = (...x) => bolumK(true, ...x);
+  // Tanımlar ekranını yalnız portal yöneticisi görür (sunucu da denetler); gizlilik kuralları ve kılavuz herkese açıktır.
+  const ts = S.ekran === 'tanim', yon = S.sec.yonetici, tan = (k, ico, ad, on) => oge('tanim-' + k, ico, ad, null, on, () => tanimAc(k));
 
   const gelen = h('div', { id: 'm-gelen', class: 'alt' }, V.GELEN.map(t => oge('gelen-' + t, null, t, say(g => g.kaynak && V.kaynakTur(g.kaynak) === t), S.ekran === 'gorev' && S.fil === 'gelen' && S.tur === t, () => ekran.git({ fil: 'gelen', tur: t }), 'ic')));
   const sabit = V.liste(g => g.kisisel.sabit), birimler = new Map();
@@ -41,7 +44,9 @@ export function menuCiz(kok) {
       return [h('div', { class: 'msatir' }, oge('b-' + b, 'birim', ad, gs.filter(V.acikMi).length, S.ekran === 'gorev' && !!b && S.birim === b && !S.modul, () => ekran.git(b ? { birim: b } : { fil: 'hepsi' })), ackapa(ad, alt, false)), alt];
     })),
     oge('rapor', 'liste', 'Raporlar', null, S.ekran === 'rapor', () => ekran.git({ ekran: 'rapor' })),
-    fil('arsiv', 'arsiv', 'Arşiv', arsivSay('arsiv')), fil('cop', 'cop', 'Çöp kutusu', arsivSay('cop'))));
+    fil('arsiv', 'arsiv', 'Arşiv', arsivSay('arsiv')), fil('cop', 'cop', 'Çöp kutusu', arsivSay('cop')),
+    ...bolumK(false, 'm-yonetim', 'Yönetim', yon && [oge('tanim', 'ayar', 'Tanımlar ve ayarlar', null, ts && !['oto', 'kvkk'].includes(T.tanimSekme), () => (['oto', 'kvkk'].includes(T.tanimSekme) ? tanimAc('ekip') : ekran.git({ ekran: 'tanim' }))), tan('oto', 'simsek', 'Otomasyon akışları', ts && T.tanimSekme === 'oto')], tan('kvkk', 'kilit', 'Gizlilik ve KVKK', ts && (!yon || T.tanimSekme === 'kvkk')),
+      oge('kilavuz', 'yardim', 'Kullanım kılavuzu', null, S.ekran === 'kilavuz', () => kilavuzAc('hizli')))));
 }
 
 export const listeAnahtar = () => (S.modul ? `m:${S.birim}/${S.modul}` : S.birim ? 'b:' + S.birim : `f:${S.fil}${S.tur ? '/' + S.tur : ''}`);

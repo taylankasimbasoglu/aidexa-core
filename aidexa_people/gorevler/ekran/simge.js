@@ -63,6 +63,11 @@ export const SIMGE = {
   'duraklat': ['ik/pause', '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'],
   'hedef': ['ik/target', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>'],
   'indir': ['ui/download', '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>'],
+  'palet': ['ui/palette', '<path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-.9 2-1.800 0-1.500-1-1.700-1-2.900 0-1 .8-1.800 2-1.800h2.500A3.500 3.500 0 0 0 21 11c0-4.500-4-8-9-8zM7.500 12.500h.01M9 8h.01M14 7.500h.01"/>'],
+  'simsek': ['ui/bolt', '<path d="M13 3 5 13.500h6L10 21l9-11h-6.500z"/>'],
+  'yuzde': ['ui/percent', '<path d="M19 5 5 19"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>'],
+  'kalkan': ['ui/shield', '<path d="m12 3 8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6zM8 12l3 3 5-6"/>'],
+  'yardim': ['ui/help', '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/>'],
   'gonder': ['ik/send', '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>'],
 };
 

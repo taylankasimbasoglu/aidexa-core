@@ -1,8 +1,9 @@
 // Ekip görevleri: kişinin üyesi olduğu ekipler, üyelere verilen görevler ve kişi başına iş yükü. Sayılar sunucudan, yalnız kişinin görebildiği görevlerden gelir.
 import * as V from './veri.js';
-import { bosDurum, h, sekmeler, simgeDugme } from './dom.js';
+import { bosDurum, dsDugme, h, sekmeler, simgeDugme } from './dom.js';
 import { simge } from './simge.js';
 import { basHarf, durumSec, gorevAd, oncelikEt, uyari } from './liste.js';
+import { tanimAc } from './tanim.js';
 import { ekran } from './kopru.js';
 
 const { S, T } = V;
@@ -31,8 +32,8 @@ function isYuku(e) {
 }
 export function ekipCiz(kok) {
   const { ben, ekipler } = S.ekip, e = ekipler.find(x => x.id === T.ekipSekme) || ekipler[0];
-  kok.replaceChildren(h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Ekip görevleri'), h('p', { class: 'alt-yazi' }, e ? `${e.birim ? V.birimAd(e.birim) + ' · ' : ''}${e.ad}: üyelere verilen görevler ve durumları` : 'Ekip oluşturulunca üyelere verilen görevleri buradan takip edin.'))), uyari('acik'), banaVerilen(ben),
-    ...(!e ? [h('div', { class: 'kart' }, bosDurum('Henüz ekip yok', 'Bir ekibe eklendiğinizde ekibin görevleri burada görünür.'))] : [
+  kok.replaceChildren(h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Ekip görevleri'), h('p', { class: 'alt-yazi' }, e ? `${e.birim ? V.birimAd(e.birim) + ' · ' : ''}${e.ad}: üyelere verilen görevler ve durumları` : 'Ekip oluşturulunca üyelere verilen görevleri buradan takip edin.')), S.sec.yonetici && dsDugme('ikinci', 'Ekipleri yönet', 'ayar', () => tanimAc('ekip'), { 'data-odak': 'ek-yonet' })), uyari('acik'), banaVerilen(ben),
+    ...(!e ? [h('div', { class: 'kart' }, bosDurum('Henüz ekip yok', S.sec.yonetici ? 'Tanımlar ekranından ekip oluşturun.' : 'Bir ekibe eklendiğinizde ekibin görevleri burada görünür.'), S.sec.yonetici && h('div', { class: 'dugmeler orta' }, dsDugme('ana', 'Tanımlara git', 'ayar', () => tanimAc('ekip'))))] : [
       sekmeler('Ekip seç', ekipler.map(x => [x.id, x.ad, { simge: 'kisiler' }]), e.id, v => { V.tercih({ ekipSekme: v }); ekran.ciz(); }, 'esek'),
       h('ul', { class: 'ek-izgara', 'aria-label': e.ad + ' üyeleri' }, e.uyeler.map(u => h('li', { class: 'kart' }, h('div', { class: 'ek-kisi' }, h('span', { class: 'avatar', 'aria-hidden': 'true' }, basHarf(u.ad)), h('div', {}, h('b', {}, u.ad), h('div', { class: 'soluk' }, ROL[u.rol]))), sayilar(u.sayi)))),
       ...e.uyeler.map(uyeGorev), isYuku(e)]));

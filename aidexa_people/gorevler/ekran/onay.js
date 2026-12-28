@@ -42,7 +42,7 @@ export function onayCiz(kok) {
 
 /* Bildirimler */
 const OLAY_TUR = { tekrar_acilamadi: ['Yinelenen görev', 'yenile'] }; // türünden ayrı ad ve simgeyle görünen bildirim
-export const TUR = { atama: ['Görev atandı', 'kisi'], onay: ['Kabul ve onay', 'tik'], yaklasan: ['Son tarihe 1 gün kaldı', 'takvim'], gecikme: ['Süresi geçti', 'saat'], takili: ['Takılı', 'uyari'], asama: ['Aşama sırası', 'katman'], hatirlatici: ['Hatırlatıcı', 'saat'], davet: ['Etkinlik daveti', 'takvim'] };
+export const TUR = { atama: ['Görev atandı', 'kisi'], onay: ['Kabul ve onay', 'tik'], yaklasan: ['Son tarihe 1 gün kaldı', 'takvim'], gecikme: ['Süresi geçti', 'saat'], takili: ['Takılı', 'uyari'], asama: ['Aşama sırası', 'katman'], hatirlatici: ['Hatırlatıcı', 'saat'], davet: ['Etkinlik daveti', 'takvim'], otomasyon: ['Otomasyon', 'simsek'] };
 function davetMetin(b) {
   const x = `“${b.baslik}”`, k = b.kim || 'Kayıt yok', z = V.tr(b.gun) + (b.saat ? ' ' + b.saat : '');
   return ({ davet: `${k} sizi ${x} etkinliğine davet etti · ${z}`, davet_zaman: `${x} etkinliğinin zamanı değişti: ${z} · yanıtınız yeniden bekleniyor`, davet_yer: `${x} etkinliğinin yeri değişti · ${z}`, davet_iptal: `${x} etkinliği iptal edildi (${k})`, davet_cikarildi: `${x} etkinliğinin katılımcı listesinden çıkarıldınız (${k})` })[b.olay] || `${x} etkinliğinde değişiklik var`;
@@ -56,6 +56,7 @@ function metin(b) {
     kabul_edildi: `${k} ${x} görevini kabul etti`, amir_onayladi: `${x} için amir onayı verildi`, geri_cevrildi: `${x} geri çevrildi (${k})${neden}`, amir_onaylamadi: `${x} için amir onayı verilmedi (${k})${neden}`,
     tekrar_acilamadi: `${x} yinelenen görevinin sıradaki kopyası açılamadı: sorumlusu artık çalışmıyor. Sürmesi gerekiyorsa başka birine yeni görev verin`,
     sira_sizde: `${x} görevinde aşama sırası sizde`, asamalar_bitti: `${x} görevinin tüm aşamaları tamamlandı`, izleyen_eklendi: `${k} sizi ${x} görevine izleyen olarak ekledi`,
+    ...Object.fromEntries(V.DURUM.map(([k2, ad]) => ['oto_' + k2, `${x} “${ad}” durumuna geçti`])), oto_yeni: `${x} görevi oluşturuldu`,
     yaklasan: `${x} görevinin son tarihi yarın (${V.tr(b.gun)})`, gecikme: `${x} görevinin süresi doldu (${b.gun ? V.gunOnce(b.gun) : ''})${sorumlu}`, takildi: `${x} Takılı durumda${sorumlu}`, hatirlatici: `Hatırlatıcı: ${b.gorev ? b.baslik : x}`,
   })[b.olay] || `${x} görevinde değişiklik var`;
 }

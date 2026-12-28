@@ -374,8 +374,74 @@ class GorevlerPostgres(unittest.TestCase):
         self.h.aliskanlik_gun(b, al, {'gun': today().isoformat(), 'yapildi': False}); self.assertEqual(self.h.odak(b)['aliskanlik'][0]['seri'], 0); self.h.aliskanlik_sil(b, al); self.h.geri_sayim_sil(b, gs); r = self.h.odak(b); self.assertEqual((r['aliskanlik'], r['geri'], r['toplam']), ([], [], 45))
         self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.gorev_aliskanlik_gun WHERE aliskanlik=%s', (al,)), [(0,)])
 
+    def kural(self, kuran, dogru, **k):
+        i = str(uuid4()); self.h.otomasyon_ekle(kuran, i, {'tur': 'akis', 'ad': 'Deneme akışı', 'tetik': 'durum', 'durum': 'blocked', 'kosul': None, 'deger': None, 'yanlis': None, **k, 'dogru': dogru}); self.addCleanup(self.kural_sil, i); return i
+    def kural_sil(self, i): self.sql('UPDATE aidexa_people.gorev_otomasyon SET aktif=false,silindi_at=now() WHERE id=%s', (i,))
+    def otolar(self, ben, i): return [x['aciklama'] for x in self.h.gecmis(ben, i)['items'] if x['olay'] == 'otomasyon']
+
+    def test_otomasyon_islemleri(self):
+        """Ekrandan yapılan durum değişikliği kuralı çalıştırır; sonuç yanıtta, geçmişte ve bildirimde görünür."""
+        a, b, iz = self.kisi(), self.kisi(ad='Ren'), self.kisi(self.b2, 'Mei')
+        for x in ('kritik', 'acil', 'bugun', 'bildir', 'izleyen', 'takip'): self.kural(a, x)
+        i = self.ver(a, b, izleyenler=[anahtar(iz)], gorunurluk='ozel', birim=self.b1); self.yap(b, i, 'durum', durum='doing'); self.assertEqual(self.otolar(a, i), [])
+        r = self.yap(a, i, 'durum', durum='blocked'); self.assertEqual((r['durum'], r['oncelik'], r['acil'], r['version']), ('blocked', 'critical', True, self.surum(i))); self.assertTrue(self.h.tek(b, i)['kisisel']['bugun'])
+        self.assertEqual(self.otolar(a, i)[::-1], ['Akış «Deneme akışı»: ' + x for x in ('öncelik Kritik yapıldı', "Acil İşler'e eklendi", 'sorumlunun Bugün listesine eklendi', 'Ren Sato bilgilendirildi', 'izleyenler bilgilendirildi (1 kişi)', 'takip görevi oluşturuldu')])
+        self.assertEqual({x['kim'] for x in self.h.gecmis(a, i)['items'] if x['olay'] == 'otomasyon'}, {'AIDEXA'}); self.assertIn('oto_blocked', self.olaylar(b)); self.assertIn('oto_blocked', self.olaylar(iz)); self.assertNotIn('oto_blocked', self.olaylar(a))
+        t = [g for g in self.h.liste(a)['items'] if g['baslik'].startswith('Takip: ')]; self.assertEqual([(g['sorumlu']['ad'], g['veren']['key'], g['son'], g['gorunurluk'], g['oncelik']) for g in t], [('Ren Sato', anahtar(a), today() + timedelta(days=1), 'ozel', 'normal')])
+
+    def test_otomasyon_kosul_ve_olusturma(self):
+        a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Yui'); self.kural(a, 'acil', tetik='olustur', durum=None, kosul='sorumlu', deger=anahtar(b), yanlis='kritik'); self.kural(a, 'acil', kosul='oncelik', deger='urgent')
+        g = self.h.tek(a, self.ver(a, b)); self.assertEqual((g['acil'], g['oncelik'], g['version']), (True, 'normal', 2)); i = str(uuid4()); self.assertEqual(self.h.olustur(a, i, {'baslik': 'x', 'kime': anahtar(d), 'son': self.son})['version'], 2)
+        g = self.h.tek(a, i); self.assertEqual((g['acil'], g['oncelik']), (False, 'critical')); self.assertFalse(self.yap(d, i, 'durum', durum='blocked')['acil'])
+        i = self.ver(a, d, oncelik='urgent'); self.sql("UPDATE aidexa_people.staff_task SET priority='high' WHERE id=%s", (i,)); self.assertTrue(self.yap(d, i, 'durum', durum='blocked')['acil'])
+        self.assertEqual({o['deger'] for o in self.h.tanimlar()['otomasyon'] if o['kosul'] == 'sorumlu'}, {anahtar(b)}); self.assertNotIn(b, json.dumps(self.h.tanimlar(), default=str))
+
+    def test_otomasyon_kuranin_yetkisini_asmaz(self):
+        """Kuran görevi göremiyorsa hiçbir işlem, yalnız görüyorsa değiştiren işlem yapılmaz; Kritik onayı kuralla da atlanamaz; ayrılanın kuralı çalışmaz."""
+        a, b, komsu, uzak = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Yui'), self.kisi(self.b2, 'Mei')
+        for k in (komsu, uzak):
+            for x in ('kritik', 'acil', 'bugun', 'takip', 'bildir'): self.kural(k, x)
+        i = self.ver(a, b); r = self.yap(a, i, 'durum', durum='blocked'); self.assertEqual((r['oncelik'], r['acil'], self.h.tek(b, i)['kisisel']['bugun']), ('normal', False, False)); self.assertEqual(self.otolar(a, i), ['Akış «Deneme akışı»: Ren Sato bilgilendirildi'])  # yalnız görebilen komşunun haberi
+        i = self.ver(a, b, gorunurluk='ozel'); self.yap(a, i, 'durum', durum='blocked'); self.assertEqual(self.otolar(a, i), []); self.assertFalse([g for g in self.h.liste(a)['items'] if g['baslik'].startswith('Takip: ')])
+        amir, dis = self.kisi(self.b2, 'Haruto'), self.kisi(self.b2, 'Sora'); self.ekip({amir: 'sahip', dis: 'icerik'}); self.kural(a, 'kritik'); i = self.ver(a, dis); self.yap(dis, i, 'kabul'); r = self.yap(dis, i, 'durum', durum='blocked')
+        self.assertEqual((r['oncelik'], r['amir_onay']), ('critical', 'bekliyor')); self.assertIn('amir_onayi_bekliyor', self.olaylar(amir))
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (a,)); i = self.ver(b); self.assertEqual(self.yap(b, i, 'durum', durum='blocked')['oncelik'], 'normal')
+        with self.assertRaises(Forbidden): self.kural('test-kaydi-yok', 'acil')
+
+    def test_otomasyon_dongusuz(self):
+        """Kuralın değişikliği başka kuralı çalıştırmaz; bir kural bir görevden bir takip açar; bir işlemde çalışan kural sayısı sınırlıdır."""
+        a = self.kisi(); self.kural(a, 'takip'); self.kural(a, 'takip', tetik='olustur', durum=None); say = lambda: len([g for g in self.h.liste(a)['items'] if g['baslik'].startswith('Takip: ')])
+        i = self.ver(a); self.assertEqual(say(), 1); self.yap(a, i, 'durum', durum='blocked'); self.assertEqual(say(), 2); self.yap(a, i, 'durum', durum='doing'); self.yap(a, i, 'durum', durum='blocked'); self.assertEqual(say(), 2)
+        t = next(g for g in self.h.liste(a)['items'] if g['baslik'].startswith('Takip: ')); self.yap(a, str(t['id']), 'durum', durum='blocked'); self.assertEqual(say(), 2)
+        b = self.kisi(ad='Ren'); [self.kural(a, 'bildir', durum='doing') for _ in range(23)]; i = self.ver(a, b); self.yap(a, i, 'durum', durum='doing'); self.assertEqual(self.olaylar(b).count('oto_doing'), 20)
+        self.ayar(kapali_bildirim=['otomasyon']); i = self.ver(a, b); self.yap(a, i, 'durum', durum='doing'); self.assertEqual((self.olaylar(b).count('oto_doing'), [x for x in self.otolar(a, i) if 'bilgilendirildi' in x]), (0, [])); self.ayar()
+
+    def test_otomasyon_ac_kapat_sil(self):
+        a, yon = self.kisi(), self.kisi(ad='Yui'); i = str(uuid4()); x = {'tur': 'kural', 'ad': '', 'tetik': 'durum', 'durum': 'blocked', 'kosul': None, 'deger': None, 'dogru': 'acil', 'yanlis': None}; self.h.otomasyon_ekle(a, i, x); self.addCleanup(self.kural_sil, i)
+        with self.assertRaises(Conflict): self.h.otomasyon_ekle(a, str(uuid4()), x)
+        for y in ({'dogru': 'takip'}, {'tetik': 'olustur'}, {'durum': 'cancelled'}, {'tur': 'akis'}, {'tur': 'akis', 'ad': 'Akış', 'kosul': 'oncelik'}, {'tur': 'akis', 'ad': 'Akış', 'dogru': 'eposta'}, {'tur': 'akis', 'ad': 'Akış', 'dogru': 'webhook'}):
+            with self.assertRaises(Invalid, msg=y): self.h.otomasyon_ekle(a, str(uuid4()), {**x, **y})
+        self.h.otomasyon_ac(yon, i, {'version': 1, 'aktif': False}); g = self.ver(a); self.assertFalse(self.yap(a, g, 'durum', durum='blocked')['acil'])
+        with self.assertRaises(Conflict): self.h.otomasyon_ac(yon, i, {'version': 1, 'aktif': True})
+        self.h.otomasyon_ac(yon, i, {'version': 2, 'aktif': True}); self.assertEqual(self.sql('SELECT kuran FROM aidexa_people.gorev_otomasyon WHERE id=%s', (i,)), [(a,)]); g = self.ver(yon); self.assertFalse(self.yap(yon, g, 'durum', durum='blocked')['acil'])  # açan değil, kuran sayılır
+        self.h.otomasyon_sil(yon, i, {'version': 3}); g = self.ver(a); self.assertFalse(self.yap(a, g, 'durum', durum='blocked')['acil']); self.assertNotIn(i, {str(o['id']) for o in self.h.tanimlar()['otomasyon']})
+        self.assertEqual(self.sql("SELECT count(*) FROM aidexa_people.gorev_tanim_gecmis WHERE konu='otomasyon' AND kayit=%s", (i,)), [(4,)])
+
+    def test_sablon_ve_renkler(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = str(uuid4()); d = {'version': None, 'ad': 'Eğitim', 'adimlar': [{'ad': 'Hazırla', 'kim': anahtar(b)}, {'ad': 'Yayınla', 'kim': None}]}; self.h.sablon_yaz('test-admin', i, d)
+        al = lambda: next((s for s in self.h.secenekler(a)['sablonlar'] if str(s['id']) == i), None); self.assertEqual((al()['ad'], al()['adimlar']), ('Eğitim', [{'ad': 'Hazırla', 'kim': anahtar(b)}, {'ad': 'Yayınla', 'kim': None}])); self.assertNotIn(b, json.dumps(self.h.secenekler(a), default=str))
+        for y, h in (({'ad': ' '}, Invalid), ({'adimlar': []}, Invalid), ({'version': 7}, Conflict)):
+            with self.assertRaises(h): self.h.sablon_yaz('test-admin', i, {**d, 'version': 1, **y})
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (b,)); self.assertIsNone(al()['adimlar'][0]['kim']); self.h.sablon_sil('test-admin', i, {'version': 1}); self.assertIsNone(al())
+        yuzde = ['#4caf50', '#26c6da', '#7e57c2', '#ef5b3a', '#f2b33d']; r = self.h.tanimlar()['ayar']; self.addCleanup(lambda: self.h.renk_yaz('test-admin', {'version': self.h.tanimlar()['ayar']['version'], 'moduller': {}, 'yuzde': yuzde}))
+        self.h.renk_yaz('test-admin', {'version': r['version'], 'moduller': {'arsiv-yonetimi': '#AABBCC'}, 'yuzde': ['#111111', *yuzde[1:]]}); self.assertEqual(self.h.secenekler(a)['renkler'], {'moduller': {'arsiv-yonetimi': '#aabbcc'}, 'yuzde': ['#111111', *yuzde[1:]]})
+        self.ayar(); self.assertEqual(self.h.tanimlar()['ayar']['modul_renk'], {'arsiv-yonetimi': '#aabbcc'})  # kural kaydı rengi silmez
+        v = self.h.tanimlar()['ayar']['version']
+        for y, h in (({'moduller': {'yok': '#aabbcc'}}, Invalid), ({'moduller': {'arsiv-yonetimi': 'kirmizi'}}, Invalid), ({'yuzde': yuzde[:4]}, Invalid), ({'version': 1}, Conflict)):
+            with self.assertRaises(h): self.h.renk_yaz('test-admin', {'version': v, 'moduller': {}, 'yuzde': yuzde, **y})
+
     def test_veritabani_hazir_degil(self):
-        """Ayar açık, 085 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
+        """Ayar açık, 086 uygulanmamış: yalnız Görevler "hazır değil" der; eski görev ucu ve portal çalışır."""
         a = self.kisi(); ad = 'takvim_rengi'; self.sql(f'ALTER TABLE aidexa_people.staff_task RENAME COLUMN {ad} TO {ad}_yok'); h = hizmet(self.s)
         try:
             for f in (lambda: h.secenekler(a), lambda: h.liste(a), lambda: h.ozet(a), lambda: h.bildirimler(a)):
@@ -465,8 +531,9 @@ class GorevlerPostgres(unittest.TestCase):
         o = str(uuid4()); self.assertEqual(c.put(f'{P}/gorevler/aliskanlik/{o}', json={'ad': 'Su iç'}).status_code, 403); self.assertEqual(c.put(f'{P}/gorevler/aliskanlik/{o}', json={'ad': 'Su iç'}, headers=b).status_code, 200); self.assertEqual(c.get(P + '/gorevler/odak').get_json()['aliskanlik'][0]['ad'], 'Su iç')
         self.assertEqual(c.patch(P + '/gorevler/bos-saat', json={'gun': self.son, 'kim': [], 'haric': None}, headers=b).status_code, 200)
         v = {'version': self.h.tanimlar()['ayar']['version'], **VARSAYILAN}
-        self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 403); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 403)
-        roller.append('portal-admin'); self.assertEqual([k for k in {r.rule for r in c.application.url_map.iter_rules()} if '/admin/' in k and any(x in k for x in ('odak', 'aliskanlik', 'geri-sayim'))], []); self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 200); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 200)
+        self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 403); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 403); self.assertIs(c.get(P + '/gorevler/secenekler').get_json()['yonetici'], False); o = str(uuid4())
+        for yontem, y in ((c.put, '/renkler'), (c.put, '/ekipler/' + o), (c.put, '/sablonlar/' + o), (c.delete, '/sablonlar/' + o), (c.put, '/otomasyon/' + o), (c.patch, '/otomasyon/' + o), (c.delete, '/otomasyon/' + o)): self.assertEqual(yontem(P + '/admin/gorevler' + y, json={}, headers=b).status_code, 403, y)
+        roller.append('portal-admin'); self.assertEqual([k for k in {r.rule for r in c.application.url_map.iter_rules()} if '/admin/' in k and any(x in k for x in ('odak', 'aliskanlik', 'geri-sayim'))], []); self.assertEqual(c.put(P + '/admin/gorevler/ayarlar', json=v, headers=b).status_code, 200); self.assertEqual(c.get(P + '/admin/gorevler/tanimlar').status_code, 200); self.assertIs(c.get(P + '/gorevler/secenekler').get_json()['yonetici'], True)
 
     def test_migration_eski_kayitlari_tasir(self):
         """080 önceki şemadaki kayıtlara uygulanır: hiçbiri kaybolmaz, yeni alanlar dolar, geçmişe aktarılır."""

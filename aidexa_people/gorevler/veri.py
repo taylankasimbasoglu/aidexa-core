@@ -7,7 +7,7 @@ from psycopg.types.json import Jsonb
 
 SUTUN = {'baslik': 'title', 'aciklama': 'description', 'birim': 'birim', 'modul': 'modul', 'ekip': 'ekip', 'oncelik': 'priority', 'baslangic': 'baslangic', 'son': 'due',
          'saat': 'saat', 'bitis': 'bitis_saati', 'etiketler': 'etiketler', 'kaynak': 'kaynak', 'kayit': 'bagli_kayit', 'once': 'once_bitmeli', 'gorunurluk': 'gorunurluk', 'panoda': 'panoda', 'notlar': 'not_bicim', 'yineleme': 'yineleme', 'renk': 'takvim_rengi', 'hedef': 'hedef'}
-YAZILAN = frozenset(SUTUN.values()) | {'assignee', 'atayan', 'status', 'note', 'acil_is', 'arsiv', 'kabul', 'amir_onay', 'disaridan', 'donus', 'donus_kim', 'donus_gerekce', 'yineleme_gun', 'tekrar_kaynagi'}
+YAZILAN = frozenset(SUTUN.values()) | {'assignee', 'atayan', 'status', 'note', 'acil_is', 'arsiv', 'kabul', 'amir_onay', 'disaridan', 'donus', 'donus_kim', 'donus_gerekce', 'yineleme_gun', 'tekrar_kaynagi', 'otomasyon', 'otomasyon_kaynagi'}
 PERSONEL = "p.active AND p.account_type='staff'"
 # Kişinin görevdeki yeri. GORUR tek görünürlük kuralıdır; liste ve tek kayıt aynı ifadeyi kullanır.
 AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_people.gorev_ekip e ON e.id=a.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye u ON u.ekip=a.ekip AND u.kisi=t.assignee "
@@ -23,8 +23,8 @@ HEDEF_GORUR = ("h.aktif AND (%(ben)s IN (h.sahip,h.ekleyen) OR EXISTS(SELECT 1 F
                "OR EXISTS(SELECT 1 FROM aidexa_people.staff_task t " + EKIBI + "WHERE t.hedef=h.id AND t.status<>'cancelled' AND " + GORUR + "))")
 GORUNUM = {'acik': "t.status IN ('new','doing','blocked','review') AND NOT t.arsiv", 'biten': "t.status='done' AND NOT t.arsiv", 'arsiv': "t.arsiv AND t.status<>'cancelled'", 'cop': "t.status='cancelled'"}
 
-# Her migration'dan (080–085) bir sütun: biri yoksa modül bu veritabanında çalışamaz.
-GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_tercih', 'veri'), ('staff_task', 'takvim_rengi'), ('gorev_davet', 'yanit'), ('gorev_odak', 'dk'))
+# Her migration'dan (080–086) bir sütun: biri yoksa modül bu veritabanında çalışamaz.
+GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_tercih', 'veri'), ('staff_task', 'takvim_rengi'), ('gorev_davet', 'yanit'), ('gorev_odak', 'dk'), ('staff_task', 'otomasyon_kaynagi'))
 
 
 # Tarihe ve duruma bağlı bildirim yalnız geçerliyken görünür: görev bitince, tarihi değişince ya da başkasına geçince listeden düşer.
@@ -51,7 +51,7 @@ class Veri:
     def _bir(self, q, p=()): return self.c.execute(q, p).fetchone()
 
     def hazir(self):
-        """Modülün tabloları kurulu mu (080–085 uygulanmış mı)."""
+        """Modülün tabloları kurulu mu (080–086 uygulanmış mı)."""
         return self._bir("SELECT count(*) AS n FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class s ON s.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=s.relnamespace JOIN unnest(%s::text[],%s::text[]) g(tablo,sutun) ON g.tablo=s.relname AND g.sutun=a.attname "
                          "WHERE n.nspname='aidexa_people' AND NOT a.attisdropped", tuple(map(list, zip(*GEREKEN))))['n'] == len(GEREKEN)
 
@@ -89,6 +89,22 @@ class Veri:
     def amirleri(self, sub):
         """Kişinin bulunduğu açık ekiplerin sahipleri; kişinin kendisi hariç."""
         return [r['kisi'] for r in self._hepsi(f"SELECT DISTINCT a.kisi FROM aidexa_people.gorev_ekip_uye u JOIN aidexa_people.gorev_ekip e ON e.id=u.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye a ON a.ekip=u.ekip AND a.rol='sahip' JOIN aidexa_people.person p ON p.subject=a.kisi AND {PERSONEL} WHERE u.kisi=%s AND a.kisi<>%s ORDER BY 1", (sub, sub))]
+    def renk_yaz(self, moduller, yuzde): self.c.execute('UPDATE aidexa_people.gorev_ayar SET modul_renk=%s,yuzde_renk=%s,version=version+1,updated_at=clock_timestamp()', (Jsonb(moduller), yuzde))
+    def sablonlar(self): return self._hepsi('SELECT id,ad,adimlar,version FROM aidexa_people.gorev_sablon WHERE aktif ORDER BY ad,id')
+    def sablon(self, i): return self._bir('SELECT id,ad,adimlar,aktif,version FROM aidexa_people.gorev_sablon WHERE id=%s FOR UPDATE', (i,))
+    def sablon_yaz(self, i, ad, adimlar): self.c.execute('INSERT INTO aidexa_people.gorev_sablon(id,ad,adimlar) VALUES(%s,%s,%s) ON CONFLICT(id) DO UPDATE SET ad=EXCLUDED.ad,adimlar=EXCLUDED.adimlar,version=gorev_sablon.version+1,updated_at=clock_timestamp()', (i, ad, Jsonb(adimlar)))
+    def sablon_kapat(self, i): self.c.execute('UPDATE aidexa_people.gorev_sablon SET aktif=false,version=version+1,updated_at=clock_timestamp() WHERE id=%s', (i,))
+    def otomasyonlar(self): return self._hepsi('SELECT id,tur,ad,tetik,durum,kosul,deger,dogru,yanlis,aktif,kuran,version FROM aidexa_people.gorev_otomasyon WHERE silindi_at IS NULL ORDER BY created_at,id')
+    def otomasyon(self, i): return self._bir('SELECT * FROM aidexa_people.gorev_otomasyon WHERE id=%s AND silindi_at IS NULL FOR UPDATE', (i,))
+    def otomasyon_ekle(self, i, kuran, x):
+        s = {'id': i, 'kuran': kuran, **x}; return bool(self._bir(f"INSERT INTO aidexa_people.gorev_otomasyon({','.join(s)}) VALUES({','.join(['%s'] * len(s))}) ON CONFLICT DO NOTHING RETURNING 1 AS x", tuple(s.values())))
+    def otomasyon_ac(self, i, aktif): self.c.execute('UPDATE aidexa_people.gorev_otomasyon SET aktif=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s', (aktif, i))
+    def otomasyon_kapat(self, i): self.c.execute('UPDATE aidexa_people.gorev_otomasyon SET aktif=false,silindi_at=clock_timestamp(),version=version+1,updated_at=clock_timestamp() WHERE id=%s', (i,))
+    def calisacaklar(self, tetik, durum, sinir):
+        """Açık kurallar; kuranı ayrılmış olan çalışmaz. Önce tek satırlık kurallar, sonra akışlar."""
+        return self._hepsi(f"SELECT o.*,p.unit_id AS kuran_birim FROM aidexa_people.gorev_otomasyon o JOIN aidexa_people.person p ON p.subject=o.kuran AND {PERSONEL} WHERE o.aktif AND o.silindi_at IS NULL AND o.tetik=%s AND o.durum IS NOT DISTINCT FROM %s ORDER BY o.tur DESC,o.created_at,o.id LIMIT %s", (tetik, durum, sinir))
+    def takibi_var(self, kural, gorev): return bool(self._bir('SELECT 1 AS x FROM aidexa_people.staff_task WHERE otomasyon=%s AND otomasyon_kaynagi=%s', (kural, gorev)))
+    def bugun_mu(self, gorev, kisi, bugun): return bool(self._bir('SELECT 1 AS x FROM aidexa_people.gorev_kisisel WHERE gorev=%s AND kisi=%s AND bugun=%s', (gorev, kisi, bugun)))
     def tanim_gecmisi(self, konu, kayit, kim, once, sonra):
         j = lambda v: None if v is None else json.dumps(v, ensure_ascii=False, default=str)
         self.c.execute('INSERT INTO aidexa_people.gorev_tanim_gecmis(konu,kayit,kim,once,sonra) VALUES(%s,%s,%s,%s,%s)', (konu, kayit, kim, j(once), j(sonra)))

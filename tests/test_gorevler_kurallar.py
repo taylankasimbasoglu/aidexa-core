@@ -7,7 +7,7 @@ from aidexa_people.gorevler import aidexa, kurallar as K
 
 A = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi')
 BUGUN = date(2026, 12, 28); K64 = 'a' * 64
-G = dict(assignee='b', atayan='a', creator='a', status='new', kabul='', amir_onay='', arsiv=False, bagli=False, amirim=False, rol=None, duzenle=False, onaylayan=False)
+G = dict(assignee='b', atayan='a', creator='a', status='new', kabul='', amir_onay='', arsiv=False, bagli=False, amirim=False, onayim=False, rol=None, duzenle=False, onaylayan=False)
 
 
 def yap(ben, ayar=A, **g): return K.yapabilir(ben, {**G, **g}, ayar)
@@ -20,7 +20,7 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(s(b2='x')[0]['kabul'], ''); self.assertEqual(s(v='b')[0]['disaridan'], False)
         self.assertEqual(s(b1=None, b2=None)[0]['kabul'], 'bekliyor')
         self.assertEqual(s(onc='critical')[0]['amir_onay'], 'bekliyor')
-        r, notu = s(onc='critical', amir=False); self.assertEqual(r['amir_onay'], ''); self.assertIn('ekip amiri tanımlı değil', notu)
+        r, notu = s(onc='critical', amir=False); self.assertEqual(r['amir_onay'], ''); self.assertIn('ekip amiri ve birim yöneticisi tanımlı değil', notu)
         r = s({**A, 'kabul': False}, 'critical')[0]; self.assertEqual((r['kabul'], r['amir_onay']), ('', 'bekliyor'))
         self.assertEqual(s({**A, 'kritik_onay': False}, 'critical')[0]['amir_onay'], '')
 
@@ -153,7 +153,7 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(yap('z'), set()); self.assertNotIn('durum', yap('z', rol='salt'))
         self.assertLessEqual({'duzenle', 'ata', 'durum', 'cop'}, yap('a')); self.assertNotIn('cop', yap('b')); self.assertIn('duzenle', yap('b'))
         w = yap('b', kabul='bekliyor'); self.assertLessEqual({'kabul', 'kabul_ret'}, w); self.assertFalse({'durum', 'asama'} & w); self.assertNotIn('kabul', yap('a', kabul='bekliyor'))
-        self.assertIn('amir_onay', yap('m', amirim=True, amir_onay='bekliyor')); self.assertNotIn('amir_onay', yap('b', amir_onay='bekliyor'))
+        self.assertIn('amir_onay', yap('m', amirim=True, onayim=True, amir_onay='bekliyor')); self.assertEqual(yap('m', onayim=True, amir_onay='bekliyor'), {'amir_onay', 'amir_ret'}); self.assertNotIn('amir_onay', yap('b', amir_onay='bekliyor'))
         self.assertIn('onayla', yap('a', status='review', onaylayan=True)); self.assertNotIn('onayla', yap('b', status='review'))
         self.assertIn('duzenle', yap('u', rol='icerik')); self.assertNotIn('duzenle', yap('u', rol='ozel')); self.assertIn('duzenle', yap('u', rol='ozel', duzenle=True))
         self.assertEqual(yap('b', rol='salt'), {'durum', 'asama'})  # salt okunur üye kendisine verilen görevi yalnız ilerletir

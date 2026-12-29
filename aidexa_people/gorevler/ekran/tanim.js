@@ -81,7 +81,7 @@ function atamaPanel() {
   const a = S.tanim.ayar, kutu = (k, ad) => onayKutu(k, ad, a[k], v => ayarYaz(() => ({ [k]: v }), 'Kural kaydedildi'));
   return [giris('Ekibe görevi yalnız ekip amiri (ekip rolü “Sahip (ekip amiri)”) atar. Ekip dışında her personel her personele görev verebilir. Aynı birim içinde atama serbesttir.'),
     kutu('ekip_amir', 'Ekibe atamayı yalnız ekip amiri yapabilsin'), kutu('kabul', 'Başka birimden gelen görev “Kabul bekliyor” olarak gitsin; sorumlu kabul etsin ya da gerekçeyle geri çevirsin'),
-    kutu('kritik_onay', 'Başka birimden gelen Kritik görev için alıcının ekip amiri de onay versin'), kutu('tam_onay', 'Tamamlanan görev, görevi verenin onayından sonra kapansın (“Onay bekliyor”). Kişinin kendine yazdığı görevde onay adımı yoktur.'),
+    kutu('kritik_onay', 'Başka birimden gelen Kritik görev için alıcının ekip amiri, ekibi yoksa birim yöneticisi de onay versin'), kutu('tam_onay', 'Tamamlanan görev, görevi verenin onayından sonra kapansın (“Onay bekliyor”). Kişinin kendine yazdığı görevde onay adımı yoktur.'),
     h('label', { class: 'alan ta-dar' }, h('span', {}, 'Son tarih'), h('select', { id: 'ta-son', value: a.son_tarih, onchange: e => { const v = e.target.value; ayarYaz(() => ({ son_tarih: v }), 'Son tarih kuralı: ' + ST.find(x => x[0] === v)[1]); } }, ST.map(([k, ad]) => h('option', { value: k }, ad)))),
     giris('“Her görevde zorunlu” seçiliyken hızlı eklemede tarih yazılmazsa son tarih bugün olur.')];
 }

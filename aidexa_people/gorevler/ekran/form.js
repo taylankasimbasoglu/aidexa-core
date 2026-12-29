@@ -25,7 +25,7 @@ export function formAc({ birim = S.birim, modul = S.modul, son = null, oncelik =
   const notCiz = () => {
     const k = S.sec.kisiler.find(x => x.key === f.kime), a = S.sec.ayar, r = [], ekip = S.sec.ekipler.find(e => e.id === f.ekip);
     if (ekip && a.ekip_amir && !ekip.uyeler.some(u => u.key === S.sec.ben && u.rol === 'sahip')) r.push('Ekibe görevi yalnız ekip amiri atayabilir. Ekip seçimini kaldırıp görevi doğrudan bir kişiye verebilirsiniz.');
-    if (k && k.key !== S.sec.ben && (!k.birim || !ben?.birim || k.birim !== ben.birim) && (a.kabul || (a.kritik_onay && f.oncelik === 'critical'))) r.push(`${k.ad} başka birimden.${a.kabul ? ' Görev “Kabul bekliyor” olarak gider' : ''}${a.kritik_onay && f.oncelik === 'critical' ? `${a.kabul ? ';' : ''} Kritik olduğu için ekip amirinin onayı da istenir` : ''}.`);
+    if (k && k.key !== S.sec.ben && (!k.birim || !ben?.birim || k.birim !== ben.birim) && (a.kabul || (a.kritik_onay && f.oncelik === 'critical'))) r.push(`${k.ad} başka birimden.${a.kabul ? ' Görev “Kabul bekliyor” olarak gider' : ''}${a.kritik_onay && f.oncelik === 'critical' ? `${a.kabul ? ';' : ''} Kritik olduğu için ekip amirinin, ekibi yoksa birim yöneticisinin onayı da istenir` : ''}.`);
     notYer.replaceChildren(...r.map(m => h('p', { class: 'not-serit' }, simge('bilgi'), m)));
   };
   const asamaKim = (x, i) => { const s = kisiSec(S.sec.kisiler.find(k => k.key === x.kim) || null, v => { x.kim = v || null; }, { bos: 'Görev sorumlusu', ad: 'Aşama sorumlusu' }); s.id = 'f-ak-' + i; return s; };

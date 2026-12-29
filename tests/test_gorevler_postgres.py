@@ -683,6 +683,28 @@ class GorevlerPostgres(unittest.TestCase):
         i = self.ver(a, ren); self.yap(ren, i, 'kabul'); self.yap(ren, i, 'durum', durum='done'); self.yap(a, i, 'onayla'); self.assertEqual(self.olaylar(a).count('verdigin_kapandi'), 1)  # kendi onayladığında ayrıca haber gitmez
         self.ayar(tam_onay=False); i = devret(); self.assertEqual(self.yap(can, i, 'durum', durum='done')['durum'], 'done'); self.assertEqual(self.olaylar(a).count('verdigin_kapandi'), 2); self.assertIn('tamamlandi', self.olaylar(ren))
 
+    def yonetici(self, birim, kim): self.sql('UPDATE aidexa_people.units SET manager_subject=%s WHERE id=%s', (kim, birim))
+
+    def test_ekip_amiri_yoksa_birim_yoneticisi_onaylar(self):
+        """GRV-K23: ekip kurulmamış birimde Kritik görevi birim yöneticisi onaylar; yalnız bu onayı verir."""
+        a, ren, y, komsu = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.birim('Üst Birim'), 'Yui'), self.kisi(self.b2, 'Can'); self.yonetici(self.b2, y)
+        for gor in ('calisma', 'ozel'):
+            i = self.ver(a, ren, oncelik='critical', gorunurluk=gor); self.assertEqual(self.durum(i)[2:4], ('bekliyor', 'bekliyor')); self.yap(ren, i, 'kabul')
+            with self.assertRaises(Conflict): self.yap(ren, i, 'durum', durum='doing')
+            self.assertEqual(self.olaylar(y)[0], 'amir_onayi_bekliyor'); g = self.h.tek(y, i); self.assertEqual((set(g['yapabilir']), g['amirim']), ({'amir_onay', 'amir_ret'}, False))
+            with self.assertRaises(Forbidden): self.yap(y, i, 'ata', kime=anahtar(komsu))
+            with self.assertRaises((Forbidden, Missing)): self.yap(komsu, i, 'amir_onay')
+            self.yap(y, i, 'amir_onay'); self.assertFalse(self.gorur(y, i)); self.assertEqual(self.yap(ren, i, 'durum', durum='doing')['durum'], 'doing')
+        i = self.ver(a, ren, oncelik='critical'); self.yap(y, i, 'amir_ret', gerekce='Uygun değil'); self.assertEqual(self.durum(i)[1:4], (a, '', ''))
+        i = self.ver(a, ren); self.yap(ren, i, 'kabul'); self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.assertEqual(self.durum(i)[3], 'bekliyor'); self.assertIn('amir_onay', self.h.tek(y, i)['yapabilir'])  # sonradan yükseltilen
+        m = self.kisi(self.b2, 'Mei'); self.ekip({m: 'sahip', ren: 'icerik'}); self.assertFalse(self.gorur(y, i)); self.assertIn('amir_onay', self.h.tek(m, i)['yapabilir'])  # ekip amiri varsa onay onundur
+
+    def test_birim_yoneticisi_yoksa_kabul_yeter(self):
+        a, ren = self.kisi(), self.kisi(self.b2, 'Ren'); bak = lambda: self.durum(self.ver(a, ren, oncelik='critical'))[2:4]
+        self.assertEqual(bak(), ('bekliyor', '')); self.yonetici(self.b2, ren); self.assertEqual(bak(), ('bekliyor', ''))  # yöneticinin kendisi alırsa
+        y = self.kisi(ad='Yui'); self.yonetici(self.b2, y); i = self.ver(a, ren, oncelik='critical'); self.yap(ren, i, 'kabul')
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (y,)); self.assertEqual(bak(), ('bekliyor', '')); self.assertEqual(self.yap(ren, i, 'durum', durum='doing')['durum'], 'doing')  # yönetici ayrılırsa görev kilitli kalmaz
+
     def plan_gorevi(self, a, b, durum='new'):
         i, yeni = str(uuid4()), self.kisi(); self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,'[{\"id\":\"s1\"}]')", (yeni, a))
         self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority,status) VALUES(%s,%s,%s,'Zimmet hazırla','high',%s)", (i, b, a, durum)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b)); return i, yeni

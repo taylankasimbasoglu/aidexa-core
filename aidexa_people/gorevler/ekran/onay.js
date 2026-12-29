@@ -32,7 +32,7 @@ export function onayCiz(kok) {
     ['Verdiğim, yanıt bekleyenler', g => V.verenBen(g) && !g.benim && V.bekliyor(g), 'Yanıt bekleyen göreviniz yok.', []],
     ['Geri çevrilenler', g => g.benim && g.donus && g.donus.tur !== 'tamamlama' && V.acikMi(g), 'Geri çevrilen görev yok.', []],
   ];
-  kok.replaceChildren(h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Kabul ve onay'), h('p', { class: 'alt-yazi' }, 'Başka birimden gelen görevler kabul adımından geçer. Kritik olanlar alanın ekip amirinin onayını da bekler.'))),
+  kok.replaceChildren(h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Kabul ve onay'), h('p', { class: 'alt-yazi' }, 'Başka birimden gelen görevler kabul adımından geçer. Kritik olanlar alanın ekip amirinin, ekibi yoksa birim yöneticisinin onayını da bekler.'))),
     ...bolumler.map(([ad, f, bos, d]) => {
       const a = l.filter(f);
       return h('section', { class: 'kart', 'aria-label': ad }, h('h2', {}, ad, ' ', h('span', { class: 'soluk' }, String(a.length))), a.length ? a.map(g => h('div', { class: 'onay-satir' }, h('div', { class: 'esne' },
@@ -51,7 +51,7 @@ function metin(b) {
   if (b.tur === 'davet') return davetMetin(b);
   const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”` : 'Görme yetkiniz olmayan bir görev', k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
   return ({
-    kabul_bekliyor: `${k} size ${x} görevini verdi · kabulünüz bekleniyor`, atandi: `${k} size ${x} görevini verdi`, amir_onayi_bekliyor: `${x} Kritik görevi ${g ? V.ad(g.sorumlu) + ' kişisine' : 'ekibinize'} geldi · amir onayınız bekleniyor`,
+    kabul_bekliyor: `${k} size ${x} görevini verdi · kabulünüz bekleniyor`, atandi: `${k} size ${x} görevini verdi`, amir_onayi_bekliyor: `${x} Kritik görevi ${g ? V.ad(g.sorumlu) + ' kişisine' : 'size bağlı birine'} geldi · amir onayınız bekleniyor`,
     tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, verdigin_kapandi: `Verdiğiniz ${x} görevi tamamlandı${sorumlu}`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,
     kabul_edildi: `${k} ${x} görevini kabul etti`, amir_onayladi: `${x} için amir onayı verildi`, geri_cevrildi: `${x} geri çevrildi (${k})${neden}`, amir_onaylamadi: `${x} için amir onayı verilmedi (${k})${neden}`,
     tekrar_acilamadi: `${x} yinelenen görevinin sıradaki kopyası açılamadı: sorumlusu artık çalışmıyor. Sürmesi gerekiyorsa başka birine yeni görev verin`,

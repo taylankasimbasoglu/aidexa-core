@@ -13,10 +13,15 @@ PERSONEL = "p.active AND p.account_type='staff'"
 # Kişinin görevdeki yeri. GORUR tek görünürlük kuralıdır; liste ve tek kayıt aynı ifadeyi kullanır.
 AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_people.gorev_ekip e ON e.id=a.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye u ON u.ekip=a.ekip AND u.kisi=t.assignee "
           "WHERE a.kisi=%(ben)s AND a.rol='sahip' AND t.assignee<>%(ben)s)")
+# GRV-K23: Kritik görevin amir onayı ekip amirinindir; sorumlunun hiç ekip amiri yoksa birim yöneticisinindir. Birim yöneticisi yalnız bu onayı verir, başka yetki kazanmaz.
+# Veri.kritik_onaylayan ile aynı kuraldır.
+ONAYIM = ("(t.amir_onay='bekliyor' AND (" + AMIRIM + " OR (t.assignee<>%(ben)s AND EXISTS(SELECT 1 FROM aidexa_people.person sp JOIN aidexa_people.units su ON su.id=sp.unit_id AND su.active WHERE sp.subject=t.assignee AND su.manager_subject=%(ben)s) "
+          "AND NOT EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye u JOIN aidexa_people.gorev_ekip e ON e.id=u.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye a ON a.ekip=u.ekip AND a.rol='sahip' "
+          "JOIN aidexa_people.person p ON p.subject=a.kisi AND " + PERSONEL + " WHERE u.kisi=t.assignee AND a.kisi<>t.assignee))))")
 ILGILI = ("(%(ben)s IN (t.assignee,t.creator,t.atayan) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_izleyen i WHERE i.gorev=t.id AND i.kisi=%(ben)s) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_asama s WHERE s.gorev=t.id AND s.sorumlu=%(ben)s) "
-          "OR (t.amir_onay='bekliyor' AND " + AMIRIM + "))")  # özel görevi görenler
+          "OR " + ONAYIM + ")")  # özel görevi görenler
 GORUR = ("(" + ILGILI + " OR (t.gorunurluk='calisma' AND (%(kurum)s OR t.birim=%(birim)s OR r.rol IS NOT NULL OR " + AMIRIM + ")))")
-OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS amirim,EXISTS(SELECT 1 FROM aidexa_people.onboarding_task o WHERE o.task_id=t.id) AS bagli,EXISTS(SELECT 1 FROM aidexa_people.gorev_plani_silinen s WHERE s.gorev=t.id) AS plani_silindi,"
+OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS amirim," + ONAYIM + " AS onayim,EXISTS(SELECT 1 FROM aidexa_people.onboarding_task o WHERE o.task_id=t.id) AS bagli,EXISTS(SELECT 1 FROM aidexa_people.gorev_plani_silinen s WHERE s.gorev=t.id) AS plani_silindi,"
        "(SELECT h.ad FROM aidexa_people.gorev_hedef h WHERE h.id=t.hedef AND h.aktif) AS hedef_ad,k.sabit,k.bugun AS bugun_gunu,k.plan,k.grup,k.hatirlatici FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif "
        "LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s LEFT JOIN aidexa_people.gorev_kisisel k ON k.gorev=t.id AND k.kisi=%(ben)s WHERE ")
 EKIBI = "LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s "
@@ -94,6 +99,9 @@ class Veri:
     def amirleri(self, sub):
         """Kişinin bulunduğu açık ekiplerin sahipleri; kişinin kendisi hariç."""
         return [r['kisi'] for r in self._hepsi(f"SELECT DISTINCT a.kisi FROM aidexa_people.gorev_ekip_uye u JOIN aidexa_people.gorev_ekip e ON e.id=u.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye a ON a.ekip=u.ekip AND a.rol='sahip' JOIN aidexa_people.person p ON p.subject=a.kisi AND {PERSONEL} WHERE u.kisi=%s AND a.kisi<>%s ORDER BY 1", (sub, sub))]
+    def kritik_onaylayan(self, sub):
+        """Kişiye başka birimden gelen Kritik görevi onaylayacaklar: ekip amirleri, yoksa birim yöneticisi (GRV-K23). Yöneticisi de yoksa ya da kişinin kendisiyse boş döner."""
+        return self.amirleri(sub) or [r['subject'] for r in self._hepsi(f"SELECT p.subject FROM aidexa_people.person s JOIN aidexa_people.units u ON u.id=s.unit_id AND u.active JOIN aidexa_people.person p ON p.subject=u.manager_subject AND {PERSONEL} WHERE s.subject=%s AND p.subject<>%s", (sub, sub))]
     def renk_yaz(self, moduller, yuzde): self.c.execute('UPDATE aidexa_people.gorev_ayar SET modul_renk=%s,yuzde_renk=%s,version=version+1,updated_at=clock_timestamp()', (Jsonb(moduller), yuzde))
     def sablonlar(self): return self._hepsi('SELECT id,ad,adimlar,version FROM aidexa_people.gorev_sablon WHERE aktif ORDER BY ad,id')
     def sablon(self, i): return self._bir('SELECT id,ad,adimlar,aktif,version FROM aidexa_people.gorev_sablon WHERE id=%s FOR UPDATE', (i,))

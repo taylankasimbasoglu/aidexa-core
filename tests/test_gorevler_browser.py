@@ -25,7 +25,7 @@ def g(baslik, kim=BEN, veren=BEN, **k):
     x.update(kim=kim, ver=veren, onceki='', **k); x['not'] = ''; db[x['id']] = x; return x['id']
 def asama(ad, bitti=False): return {'id': str(uuid4()), 'ad': ad, 'sorumlu': None, 'bitti': bitti, 'bitti_at': '2026-12-02T08:00:00Z' if bitti else None, 'bitiren': kisi(BEN) if bitti else None}
 def disa(x):
-    yap = K.yapabilir(BEN, dict(assignee=x['kim'], atayan=x['ver'], creator=x['ver'], status=x['durum'], kabul=x['kabul'], amir_onay=x['amir_onay'], arsiv=x['arsivde'], bagli=False, amirim=False, rol=None, duzenle=False, donus=x['donus'], onaylayan=x['durum'] == 'review' and x['ver'] == BEN), AYAR)
+    yap = K.yapabilir(BEN, dict(assignee=x['kim'], atayan=x['ver'], creator=x['ver'], status=x['durum'], kabul=x['kabul'], amir_onay=x['amir_onay'], arsiv=x['arsivde'], bagli=False, amirim=False, onayim=False, rol=None, duzenle=False, donus=x['donus'], onaylayan=x['durum'] == 'review' and x['ver'] == BEN), AYAR)
     return {**{k: v for k, v in x.items() if k not in ('kim', 'ver', 'onceki')}, 'sorumlu': kisi(x['kim']), 'veren': kisi(x['ver']), 'benim': x['kim'] == BEN, 'amirim': False, 'kalan': None, 'sira_bende': False, 'yapabilir': sorted(yap)}
 
 
@@ -227,7 +227,7 @@ def main():
         dugme(p.locator('#ana'), 'Oluştur').click(); p.get_by_role('menuitem', name='Görev', exact=True).click(); f = p.locator('dialog.form'); assert p.evaluate('document.activeElement.id') == 'f-baslik'
         f.get_by_role('button', name='Kaydet').click(); assert f.locator('[role=alert]').inner_text() == 'Görev başlığı zorunlu.'
         p.fill('#f-baslik', 'Yeni liste hazırla'); f.get_by_role('button', name='Kaydet').click(); assert f.locator('[role=alert]').inner_text() == 'Kategori seçin.'
-        p.select_option('#f-modul', IK); p.locator('#f-kime').select_option(MEI, force=True); p.select_option('#f-oncelik', 'critical'); assert 'Mei Nakamura başka birimden. Görev “Kabul bekliyor” olarak gider; Kritik olduğu için ekip amirinin onayı da istenir.' in f.inner_text()
+        p.select_option('#f-modul', IK); p.locator('#f-kime').select_option(MEI, force=True); p.select_option('#f-oncelik', 'critical'); assert 'Mei Nakamura başka birimden. Görev “Kabul bekliyor” olarak gider; Kritik olduğu için ekip amirinin, ekibi yoksa birim yöneticisinin onayı da istenir.' in f.inner_text()
         p.locator('#f-kime').select_option(BEN, force=True); assert 'başka birimden' not in f.inner_text(); f.get_by_role('button', name='Kaydet').click(); assert 'Son tarih zorunlu.' == f.locator('[role=alert]').inner_text()
         p.fill('#f-son-0', '.'.join(reversed(gun(5).split('-')))); p.fill('#f-yeni', 'İlk adım'); p.keyboard.press('Enter'); ariza['PUT .*kayit'] = (503, {}); f.get_by_role('button', name='Kaydet').click(); bekle(p, "document.querySelector('dialog.form [role=alert]').textContent.startsWith('İşlem tamamlanamadı')"); assert p.input_value('#f-baslik') == 'Yeni liste hazırla'
         ariza.clear(); f.get_by_role('button', name='Kaydet').click(); haber(p, 'Görev eklendi'); d = gonderilen[-1][2]; assert (d['baslik'], d['kime'], d['son'], d['oncelik'], d['asamalar']) == ('Yeni liste hazırla', None, gun(5), 'critical', [{'ad': 'İlk adım'}]), d

@@ -76,7 +76,7 @@ function notlar(g) {
   else if (d) serit('uyari', 'red', [h('b', {}, d.tur === 'amir' ? 'Amir onayı verilmedi' : 'Geri çevrildi'), ` · ${V.ad(d.kim)}: ${d.gerekce}.${g.benim ? ' Görev size döndü; başka birine atayabilir ya da kendiniz yapabilirsiniz.' : ''}`], kapat);
   if (g.durum === 'review') serit('saat', '', [h('b', {}, 'Onay bekliyor'), ` · ${V.ad(g.sorumlu)} görevi tamamladı. ${g.veren ? V.ad(g.veren) : 'Ekip amiri'} onaylayınca görev kapanır.${V.yapar(g, 'onayla') ? '' : ' Yalnız görevi veren onaylayabilir.'}`], yanitDugme(g, ['onayla']));
   if (g.kabul === 'bekliyor') serit('kisi', '', [h('b', {}, 'Kabul bekliyor'), ` · Başka birimden geldi: ${V.ad(g.veren)} → ${V.ad(g.sorumlu)}. Kabul edilmeden başlatılamaz.${g.benim ? '' : ' Yalnız sorumlu kabul edebilir.'}`], yanitDugme(g, ['kabul']));
-  if (g.amir_onay === 'bekliyor') serit('uyari', '', [h('b', {}, 'Amir onayı bekliyor'), ' · Kritik öncelikli ve başka birimden geldiği için ekip amirinin onayı gerekli.'], yanitDugme(g, ['amir_onay']));
+  if (g.amir_onay === 'bekliyor') serit('uyari', '', [h('b', {}, 'Amir onayı bekliyor'), ' · Kritik öncelikli ve başka birimden geldiği için sorumlunun ekip amirinin, ekibi yoksa birim yöneticisinin onayı gerekli.'], yanitDugme(g, ['amir_onay']));
   if (g.disaridan && !V.bekliyor(g) && !d) r.push(h('p', { class: 'soluk' }, `Başka birimden geldi (${V.ad(g.veren)})${g.kabul === 'kabul' ? ', kabul edildi' : ''}${g.amir_onay === 'onay' ? ' ve amir onayladı' : ''}.`));
   return r;
 }

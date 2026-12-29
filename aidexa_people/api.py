@@ -297,6 +297,15 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     if gorevler.acik():
         tasks_yaz=gorevler.EskiUclar(gorevler.hizmet(store,catalog,hassas))  # eski görev uçları da yeni kurallardan geçer
         routes+=gorevler.uclar(store,catalog,actor,body,request,hassas,app.response_class)
+    # GRV-K25–K28: ana sayfadaki gruplu bildirimler ve "Görevlere ekle"
+    from .bildirim_merkezi import Merkez
+    from .calendar_reminders import reminders as hatirlatmalar
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None)
+    def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
+    def bildirim_liste(): return merkez.liste(*bildirim_kim())
+    def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
+    def bildirim_goreve(): return merkez.goreve_ekle(*bildirim_kim(),body())
+    routes+=[('GET','/me/bildirimler',bildirim_liste),('PUT','/me/bildirimler',bildirim_okundu),('POST','/me/bildirimler/gorev',bildirim_goreve)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 Izin Takvimi (leave_admin.py): IK adina giris, vekil degistirme, tur ve kural tanimlari.
     def leave_enter(sub,ident): return leave_admin.enter(actor(True),subject(sub),ident,body())

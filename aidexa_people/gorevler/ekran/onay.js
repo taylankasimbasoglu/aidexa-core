@@ -47,9 +47,15 @@ function davetMetin(b) {
   const x = `“${b.baslik}”`, k = b.kim || 'Kayıt yok', z = V.tr(b.gun) + (b.saat ? ' ' + b.saat : '');
   return ({ davet: `${k} sizi ${x} etkinliğine davet etti · ${z}`, davet_zaman: `${x} etkinliğinin zamanı değişti: ${z} · yanıtınız yeniden bekleniyor`, davet_yer: `${x} etkinliğinin yeri değişti · ${z}`, davet_iptal: `${x} etkinliği iptal edildi (${k})`, davet_cikarildi: `${x} etkinliğinin katılımcı listesinden çıkarıldınız (${k})` })[b.olay] || `${x} etkinliğinde değişiklik var`;
 }
+// Adı görülemeyen görevde "görev görevini" yerine "bir görevi" yazılır.
+const GIZLI = 'Görme yetkiniz olmayan bir görev', GIZLI_EK = { ni: 'i', nde: 'de', nin: 'in', ne: 'e', '': '' };
 function metin(b) {
+  const m = tamMetin(b).replace(new RegExp(GIZLI + ' görevi(nin|nde|ni|ne|)'), (_, e) => GIZLI + GIZLI_EK[e]);
+  return m.slice(0, 1) + m.slice(1).replace('Görme yetkiniz', 'görme yetkiniz');
+}
+function tamMetin(b) {
   if (b.tur === 'davet') return davetMetin(b);
-  const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”` : 'Görme yetkiniz olmayan bir görev', k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
+  const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”`  : GIZLI, k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
   return ({
     kabul_bekliyor: `${k} size ${x} görevini verdi · kabulünüz bekleniyor`, atandi: `${k} size ${x} görevini verdi`, amir_onayi_bekliyor: `${x} Kritik görevi ${g ? V.ad(g.sorumlu) + ' kişisine' : 'size bağlı birine'} geldi · amir onayınız bekleniyor`,
     tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, verdigin_kapandi: `Verdiğiniz ${x} görevi tamamlandı${sorumlu}`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,

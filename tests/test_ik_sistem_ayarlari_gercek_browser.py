@@ -69,6 +69,7 @@ def tanim_ve_atama(t):
     d.get_by_role('button', name='Kaydet').click()
     p.wait_for_selector('text=Bu adla başka bir yetki tanımı var.')
     p.keyboard.press('Escape')
+    p.get_by_role('button', name='Kaydetmeden kapat').click()
     assert not p.get_by_role('dialog').count() and len(a.yazmalar) == 1
     # Birim kapsamlı yetki birim ve gerekçe ister.
     d = ata(p, 'kisi-3', 'egitim_sorumlusu')

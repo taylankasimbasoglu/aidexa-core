@@ -257,7 +257,7 @@ class Component extends DCLogic {
   gecmis(tur, k, ad) {
     this.setState({ mod: { t: 'h', tur, k, ad, l: null, a: 1, b: 0 }, mErr: '' });
     G.oku('/admin/hr/definitions/' + tur + '/log').then((j) => {
-      const l = j.items.filter((x) => kod(x.new || x.old) === k); if (this.state.mod && this.state.mod.t === 'h') this.setState({ mod: { ...this.state.mod, l, a: l.length > 1 ? 1 : 0 } });
+      const l = j.items.filter((x) => kod(x.new || x.old) === k); if (this.state.mod && this.state.mod.t === 'h' && this.state.mod.tur === tur && this.state.mod.k === k) this.setState({ mod: { ...this.state.mod, l, a: l.length > 1 ? 1 : 0 } });
     }, (e) => this.setState({ mErr: e.message }));
   }
   modul(ek) {

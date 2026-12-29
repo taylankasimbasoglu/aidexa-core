@@ -15,15 +15,16 @@ let pencere = null, son = '', gecmis = null, geri = null, emin = false, dosyalar
 
 export async function detayAc(id) {
   if (not_ && not_.id !== id && !await not_.yaz()) return; // kısaltılması gereken not kaybolmasın
+  if (S.detay && S.detay !== id && pencere?.querySelector('[data-odak="as-yeni"]')?.value.trim() && !await window.AidexaUI.confirm({ title: 'Yazdığınız öğe silinsin mi?', message: 'Listeye eklenmedi.', confirmText: 'Kaydetmeden geç', danger: true })) return;
   if (!S.gorevler.has(id)) {
     try { V.ayarla(await V.api('GET', '/gorevler/kayit/' + id)); } catch (e) { bildir(e.message, true); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; }
   }
   if (!pencere) geri = document.activeElement?.dataset?.odak || '';
   S.detay = id; son = ''; gecmis = null; dosyalar = null; not_ = null; emin = false; V.tercih({ son: [id, ...T.son.filter(x => x !== id)].slice(0, 20) }); history.replaceState(null, '', location.pathname + location.search + '#gorev-' + id);
   if (!pencere) {
-    pencere = h('dialog', { class: 'detay', 'aria-label': 'Görev detayı', oncancel: e => { e.preventDefault(); if (e.target === pencere) detayKapat(); }, onclick: e => { if (e.target === pencere) detayKapat(); } });
+    pencere = h('dialog', { class: 'detay', 'data-pd': 'sorar', 'data-pd-oto': '', 'aria-label': 'Görev detayı', oncancel: e => { e.preventDefault(); if (e.target === pencere) detayKapat(); }, onclick: e => { if (e.target === pencere && pencere.matches(':modal')) detayKapat(); } });
     pencere.addEventListener('input', e => { if (e.target.matches('input[data-odak],textarea[data-odak]')) e.target.dataset.kirli = '1'; });
-    pencere.addEventListener('change', e => { delete e.target.dataset.kirli; }, true);
+    pencere.addEventListener('change', e => { if (e.target.dataset.odak !== 'as-yeni' || !e.target.value.trim()) delete e.target.dataset.kirli; }, true);
     document.body.append(pencere); pencere.showModal();
   }
   ekran.ciz();
@@ -141,7 +142,7 @@ function govde(g) {
   const hatirlatici = h('input', { type: 'datetime-local', value: g.kisisel.hatirlatici || '', disabled: !V.acikMi(g), 'data-odak': 'd-hatirlatici', onblur: e => { const v = e.target.value || null; if (e.target.validity.badInput || v === g.kisisel.hatirlatici || e.target.dataset.gitti === String(v)) return; e.target.dataset.gitti = String(v); I.kisisel(id, { hatirlatici: v }, v ? 'Hatırlatıcı kuruldu' : 'Hatırlatıcı kaldırıldı'); } });
   const baslik = h('textarea', { class: 'det-t', rows: '1', maxlength: '160', 'aria-label': 'Görev başlığı', 'data-odak': 'd-baslik', disabled: !dz, value: g.baslik, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } }, onchange: e => { const v = e.target.value.replace(/\s+/g, ' ').trim(); if (v) yaz('baslik', v); else { bildir('Görev başlığı zorunlu.', true); detayCiz(true); } } });
   return [
-    h('div', { class: 'det-h' }, h('span', { class: 'etiket' }, V.kutuAd(g)), h('span', { class: 'dugmeler' }, h('button', { type: 'button', class: 'arac' + (g.kisisel.sabit ? ' on' : ''), 'aria-pressed': String(g.kisisel.sabit), title: g.kisisel.sabit ? 'Sol menüdeki Sabitlenenler bölümünden kaldır' : 'Sol menüdeki Sabitlenenler bölümüne ekle', 'data-odak': 'd-sabit', onclick: () => I.sabitTikle(g) }, simge('igne'), g.kisisel.sabit ? 'Sabitlendi' : 'Sabitle'), simgeDugme('Görev bağlantısını kopyala', 'baglanti', () => I.baglantiKopyala(g), 'cerceve', { 'data-odak': 'd-bag' }), simgeDugme('Kapat', 'kapat', detayKapat, 'cerceve', { 'data-odak': 'd-kapat' }))),
+    h('div', { class: 'det-h' }, h('span', { class: 'etiket' }, V.kutuAd(g)), h('span', { class: 'dugmeler' }, h('button', { type: 'button', class: 'arac' + (g.kisisel.sabit ? ' on' : ''), 'aria-pressed': String(g.kisisel.sabit), title: g.kisisel.sabit ? 'Sol menüdeki Sabitlenenler bölümünden kaldır' : 'Sol menüdeki Sabitlenenler bölümüne ekle', 'data-odak': 'd-sabit', onclick: () => I.sabitTikle(g) }, simge('igne'), g.kisisel.sabit ? 'Sabitlendi' : 'Sabitle'), simgeDugme('Görev bağlantısını kopyala', 'baglanti', () => I.baglantiKopyala(g), 'cerceve', { 'data-odak': 'd-bag' }), simgeDugme('Kapat', 'kapat', detayKapat, 'cerceve', { 'data-odak': 'd-kapat', 'data-pd-kapat': '' }))),
     notlar(g), g.ise_baslatma && h('p', { class: 'not-serit' }, simge('bilgi'), 'Bu görev İşe Başlatma planına bağlı; değişiklik plan ekranından yapılır.'), baslik, serit(g),
     h('div', { class: 'fg' },
       al('Durum', sec('d-durum', [...V.DURUM.filter(x => x[0] !== 'review' || g.durum === 'review'), ...(V.cop(g) ? [['cancelled', V.durumAd('cancelled')]] : [])], g.durum, v => I.durumYap(g, v), !V.yapar(g, 'durum') && !V.yapar(g, 'onayla'))), al('Öncelik', sec('d-oncelik', V.ONCELIK, V.oncelik(g), v => yaz('oncelik', v))),

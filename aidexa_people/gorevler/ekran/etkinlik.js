@@ -1,6 +1,6 @@
 // Etkinlik ve davetler: "Oluştur" menüsü, etkinlik penceresi, ayrıntı ve Davetler ekranı. Etkinlik Benim Sayfam takviminde de görünür; davet yalnız AIDEXA bildirimiyle gider.
 import * as V from './veri.js';
-import { bildir, bosDurum, dsDugme, h, menuAc, pencereKapat, simgeDugme } from './dom.js';
+import { bildir, bosDurum, dsDugme, h, menuAc, pencereKapat, simgeDugme, pencereGoster } from './dom.js';
 import { basHarf, kisiSec, tarihAlan } from './liste.js';
 import { ekran } from './kopru.js';
 
@@ -23,13 +23,13 @@ const yanitlar = (o, sonra) => h('div', { class: 'dugmeler', role: 'group', 'ari
 const govdesi = (o, davetliler) => ({ version: o.version, baslik: o.baslik, gun: o.gun, saat: o.saat, bitis: o.bitis, yer: o.yer, aciklama: o.aciklama, davetliler });
 
 function pencere(baslik, icerik, kapat, odakla) {
-  const geri = document.activeElement, d = h('dialog', { class: 'form', 'aria-labelledby': 'e-ad', oncancel: e => { e.preventDefault(); if (e.target === d) kapat(); } }, h('div', { class: 'form-g' }, h('h2', { id: 'e-ad' }, baslik), icerik));
+  const geri = document.activeElement, d = h('dialog', { class: 'form', 'data-pd': 'sorar', 'aria-labelledby': 'e-ad', oncancel: e => { e.preventDefault(); if (e.target === d) kapat(); } }, h('div', { class: 'form-g' }, h('h2', { id: 'e-ad' }, baslik), icerik));
   d.bitir = () => { pencereKapat(d); if (geri?.isConnected) geri.focus(); }; document.body.append(d); d.showModal(); window.AidexaSelect?.sweep(); odakla?.(d); return d;
 }
 
 /* Ayrıntı */
 export function etkinlikAc(id) {
-  if (document.querySelector('dialog.form')) return; const o0 = bul(id); if (!o0) return bildir('Etkinlik bulunamadı; iptal edilmiş olabilir.', true);
+  if (pencereGoster()) return; const o0 = bul(id); if (!o0) return bildir('Etkinlik bulunamadı; iptal edilmiş olabilir.', true);
   const yer = h('div', {}), d = pencere('Etkinlik', yer, () => d.bitir()); d.classList.add('et-d');
   const ciz = () => {
     const o = bul(id), od = document.activeElement?.dataset?.odak; if (!o) return d.bitir(); const acik = gelecek(o), haric = [o.duzenleyen.key, ...o.davetliler.map(k => k.key)];
@@ -50,7 +50,7 @@ async function sil(o, d) {
 
 /* Oluşturma ve düzenleme */
 export function etkinlikForm({ gun = null, o = null } = {}) {
-  if (document.querySelector('dialog.form')) return;
+  if (pencereGoster()) return;
   const f = o ? { ...govdesi(o, o.davetliler.map(k => k.key)), saat: o.saat || '', bitis: o.bitis || '' } : { version: null, baslik: '', gun, saat: '', bitis: '', yer: '', aciklama: '', davetliler: [] }, ilk = JSON.stringify(f), id = o?.id || crypto.randomUUID();
   const kapat = async () => { if (JSON.stringify(f) !== ilk && !await window.AidexaUI.confirm({ title: 'Yazdıklarınız silinsin mi?', message: 'Etkinlik kaydedilmedi.', confirmText: 'Kaydetmeden kapat', danger: true })) return; d.bitir(); };
   const al = (ad, ic, tam) => h('label', { class: 'alan' + (tam ? ' tam' : '') }, h('span', {}, ad), ic), gir = (alan, oz) => h('input', { id: 'e-' + alan, value: f[alan], oninput: e => { f[alan] = e.target.value; }, ...oz });

@@ -131,7 +131,7 @@ def bos_ve_ilk_kisi(t):
     p.get_by_role('button', name='Kıdem tazminatı hesapla').click()
     p.wait_for_selector('[role=dialog][aria-label="Kıdem tazminatı hesapla"] [role=alert]')
     assert '₺' not in p.inner_text('[role=dialog][aria-label="Kıdem tazminatı hesapla"]').replace('₺ 0', '')
-    p.locator('[role=dialog][aria-label="Kıdem tazminatı hesapla"]').get_by_role('button', name='Kapat').click()
+    p.locator('[role=dialog][aria-label="Kıdem tazminatı hesapla"] .pd-cubuk').get_by_role('button', name='Kapat').click()
     assert p.get_by_role('link', name='Çalışan Karnesi').last.get_attribute('href') == 'CalisanKarnesi.dc.html#kisi=yeni-1'
     depo_bos(p)
 

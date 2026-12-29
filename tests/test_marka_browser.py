@@ -55,7 +55,7 @@ def main():
             assert p.evaluate("document.querySelector('.mrk-alt').getBoundingClientRect().right <= innerWidth"), ad
             if not ana:
                 assert p.locator('.mrk-don').inner_text().strip() == 'Ana Sayfaya dön' and p.locator('.mrk-don').get_attribute('href') == '/panel'
-            assert not any('/marka/pencere' in u for u in p.istek), (ad, 'pencere dosyaları ilk basışa kadar istenmez')
+            assert not any('/marka/pencere.' in u for u in p.istek), (ad, 'pencere dosyaları ilk basışa kadar istenmez')
             p.locator('.mrk-anlam').click()
             d = p.locator('#logo-pencere')
             d.wait_for(state='visible')

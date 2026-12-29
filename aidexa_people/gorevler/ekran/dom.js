@@ -63,7 +63,9 @@ export function koru(kok, ciz) {
 }
 
 // Açık pencere varsa bildirim ve menü onun içinde durur (üst katman).
-export const ust = () => [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
+export const ust = () => [...document.querySelectorAll('dialog:modal')].at(-1) || document.body; // yana yaslı ya da küçük pencere (KAR-055) sayfayı kilitlemez
+// Açık bir form varken ikincisi açılmaz; küçültülmüşse öne gelir.
+export const pencereGoster = () => { const d = document.querySelector('dialog.form'); if (d) window.AidexaPencere?.goster(d); return !!d; };
 /** Pencere kapanınca içindeki bildirim ve efekt sayfada kalır. */
 export function pencereKapat(d) { const k = [...d.querySelectorAll('#bildirim-serit,.efekt')]; d.close(); d.remove(); ust().append(...k); }
 let sayac;

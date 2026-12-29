@@ -211,6 +211,7 @@ def zimmet(t):
     kaydet(p)
     d.locator('[role=alert]').wait_for()
     p.get_by_role('dialog').get_by_role('button', name='Kapat').first.click()
+    p.get_by_role('button', name='Kaydetmeden kapat').click()
     bolum('Kalem tanımları')
     p.get_by_role('button', name='Kalem tanımı ekle').click()
     for k, v in (('Kalem adı', 'Dizüstü bilgisayar'), ('Marka', 'Lenovo'), ('Model', 'T14')):

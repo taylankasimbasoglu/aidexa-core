@@ -203,8 +203,20 @@ def disiplin_zimmet_kidem(t):
     p.set_input_files('#dm-ek', {'name': 'tutanak.pdf', 'mimeType': 'application/pdf', 'buffer': ho.pdf()})
     p.wait_for_selector('text=Seçilen dosya: tutanak.pdf')
     cek(p, '07-disiplin-form')
+    # KAR-055: pencere yana yaslıyken listeden başka kişi seçilirse önce sorulur; kayıt yine pencerenin açıldığı kişiye yazılır.
+    kutu.get_by_role('button', name='Sola yasla').click()
+    satir = lambda ad: p.locator('[aria-label="Personel"][role=list] .row', has_text=ad)
+    satir('Ren Kobayashi').click()
+    kutu.get_by_text('Arkadaki sayfada işlem yaparsanız silinebilir.').wait_for()
+    assert not p.locator('[data-kwin]').count()
+    kutu.get_by_role('button', name='Yine de işlemi yap').click()
+    p.locator('[data-kwin]', has_text='Ren Kobayashi').get_by_role('button', name='Kapat', exact=True).click()
+    assert 'Yui Nakamura' in kutu.inner_text() and p.input_value('#dm-konu') == 'Örnek konu'
     kutu.get_by_role('button', name='Kaydı ekle').click()
     p.wait_for_selector('text=Disiplin kaydı eklendi: Yui Nakamura')
+    assert not a.kisi('kisi-1').get('disiplin') and len(a.kisi('kisi-3')['disiplin']) == 1
+    satir('Yui Nakamura').click()
+    p.locator('[data-kwin]').get_by_role('button', name='Kapat', exact=True).click()
     p.wait_for_selector('text=1 kayıt')
     assert 'Örnek karar metni' not in p.inner_text('[role=tabpanel]') and len(a.kisi('kisi-3')['disiplin']) == 1
     p.get_by_role('button', name='Ayrıntıyı göster').click()

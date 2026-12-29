@@ -374,10 +374,10 @@ class Component extends DCLogic {
   /* Pencere ancak sunucu yazınca kapanır; hata pencerede kalır. */
   isle(z, m, pencere) {
     if (this.state.bekle) return; this.setState({ bekle: true, err: '' });
-    G.yaz(z[0], z[1], z[2]).then((j) => { this.setState({ bekle: false, fm: null, cf: null }); this.yukle(this.state.s, true); this.de(m + (j._eski ? '. Ekran yenilenemedi; sayfayı yenileyin.' : '')); },
+    G.yaz(z[0], z[1], z[2]).then((j) => { this.setState({ bekle: false, [pencere === 'fm' ? 'fm' : 'cf']: null }); this.yukle(this.state.s, true); this.de(m + (j._eski ? '. Ekran yenilenemedi; sayfayı yenileyin.' : '')); },
       (e) => { this.yukle(this.state.s, true); this.setState((s) => (pencere && s[pencere] ? { bekle: false, [pencere]: { ...s[pencere], err: e.message } } : { bekle: false, err: e.message })); });
   }
-  form(tur, r) { const T = LST[tur]; this.setState({ fm: { tur, r, v: r ? T.oku(r) : T.yeni(), err: '' }, err: '' }); }
+  form(tur, r) { if (this.state.bekle) return; const T = LST[tur]; this.setState({ fm: { tur, r, sh: this.sh(), v: r ? T.oku(r) : T.yeni(), err: '' }, err: '' }); }
   koy(k, x) { this.setState((s) => (s.fm ? { fm: { ...s.fm, err: '', v: { ...s.fm.v, [k]: x } } } : {})); }
   foto(k, e) {
     const f = e.target.files && e.target.files[0]; if (!f) return; const hata = (m) => this.setState((s) => ({ fm: s.fm && { ...s.fm, err: m } }));
@@ -394,7 +394,7 @@ class Component extends DCLogic {
     }
     if (F.met) { const values = {}; T.al.forEach((f) => { values[f[0]] = v[f[0]]; }); this.isle(['PUT', '/admin/hr/page/texts/' + F.met, { version: G.veri().sayfa.texts[F.met].version, values }], T.bas + ' güncellendi', 'fm'); return; }
     const h = T.kont ? T.kont(v, F.r, L) : ''; if (h) { hata(h); return; }
-    this.isle(T.yaz(F.r, v, F.r ? F.r.active !== false : true, L, this.sh()), T.tek + (F.r ? ' güncellendi' : ' eklendi'), 'fm');
+    this.isle(T.yaz(F.r, v, F.r ? F.r.active !== false : true, L, F.sh), T.tek + (F.r ? ' güncellendi' : ' eklendi'), 'fm');
   }
   sh() { const l = this.liste('sehir').length ? this.liste('sehir') : this.liste('foto'), k = l.map((x) => x.city_code || x.code); return k.indexOf(this.state.sh) >= 0 ? this.state.sh : k[0] || ''; }
   ay(k) { const r = G.tanimlar('component').find((x) => x.data.name === k); return r ? { ...r.data, r } : { name: k, on: true, hideable: true, ownerUnitId: null, all: true, unitIds: [], r: null }; }

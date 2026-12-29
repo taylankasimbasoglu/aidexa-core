@@ -214,6 +214,11 @@ def main():
         kutu.click(); bekle(p, "document.querySelectorAll('.tk[aria-checked=true]').length===1"); assert db[i['dosya']]['durum'] == 'new'
         p.get_by_role('checkbox', name='Arşiv kutularını say:').click(); haber(p, 'Görev kabul ve onaydan geçmeden tamamlanamaz')
 
+        # KAR-055: detay yana yaslıyken listeden başka göreve geçilir; eklenmemiş öğe habersiz silinmez, pencerede tek Kapat görünür
+        gorevAc = lambda ad: p.locator('.tablo .gorev-ad', has_text=ad).click(); gorevAc('Saha turunu'); detay = p.locator('dialog.detay'); dugme(detay, 'Sağa yasla').click(); assert detay.locator('[aria-label=Kapat]:visible').count() == 1
+        p.fill('[data-odak=as-yeni]', 'Taslak öğe'); gorevAc('Arşiv kutularını'); p.get_by_text('Yazdığınız öğe silinsin mi?').wait_for(); dugme(p, 'Vazgeç').last.click(); assert p.input_value('[data-odak=d-baslik]').startswith('Saha') and p.input_value('[data-odak=as-yeni]') == 'Taslak öğe'
+        p.fill('[data-odak=as-yeni]', ''); gorevAc('Arşiv kutularını'); bekle(p, "document.querySelector('[data-odak=d-baslik]').value.startsWith('Arşiv')"); assert dugme(detay, 'Eski yerine al').count() == 1; dugme(detay, 'Kapat').click(); detay.wait_for(state='detached')
+
         # Pano: tutamakla sürükleme, klavyeyle taşıma; kartın kendisinden sürüklenmez
         p.get_by_role('tab', name='Pano').click(); assert p.locator('.kol').count() == 5
         kart = lambda ad: p.locator('.pk', has_text=ad); kart('Saha turunu').hover(); hedef = p.locator('[data-birak=blocked]').bounding_box()
@@ -226,6 +231,10 @@ def main():
         # Oluşturma penceresi (K16)
         dugme(p.locator('#ana'), 'Oluştur').click(); p.get_by_role('menuitem', name='Görev', exact=True).click(); f = p.locator('dialog.form'); assert p.evaluate('document.activeElement.id') == 'f-baslik'
         f.get_by_role('button', name='Kaydet').click(); assert f.locator('[role=alert]').inner_text() == 'Görev başlığı zorunlu.'
+        # KAR-055: yana yaslanınca ya da küçülünce arkadaki liste kullanılır, yazılan durur; ikinci form açılmaz, ilki öne gelir
+        p.fill('#f-baslik', 'Yeni liste'); dugme(f, 'Sağa yasla').click(); assert p.evaluate("!document.querySelector('dialog.form').matches(':modal')"); dugme(f, 'Küçült').click(); assert f.bounding_box()['height'] < 60
+        dugme(p.locator('#ana'), 'Oluştur').click(); p.get_by_role('menuitem', name='Görev', exact=True).click(); assert p.locator('dialog.form').count() == 1 and p.input_value('#f-baslik') == 'Yeni liste' and f.bounding_box()['height'] > 400
+        dugme(f, 'Kapat').click(); p.get_by_text('Yazdıklarınız silinsin mi?').wait_for(); dugme(p, 'Vazgeç').last.click(); p.once('dialog', lambda x: (olay.append(x.type), x.dismiss())); olay = []; p.locator('.mk-ana, a[href="/panel"]').first.dispatch_event('click'); p.wait_for_timeout(200); assert olay == ['beforeunload'], olay; dugme(f, 'Eski yerine al').click(); assert p.evaluate("document.querySelector('dialog.form').matches(':modal')")
         p.fill('#f-baslik', 'Yeni liste hazırla'); f.get_by_role('button', name='Kaydet').click(); assert f.locator('[role=alert]').inner_text() == 'Kategori seçin.'
         p.select_option('#f-modul', IK); p.locator('#f-kime').select_option(MEI, force=True); p.select_option('#f-oncelik', 'critical'); assert 'Mei Nakamura başka birimden. Görev “Kabul bekliyor” olarak gider; Kritik olduğu için ekip amirinin, ekibi yoksa birim yöneticisinin onayı da istenir.' in f.inner_text()
         p.locator('#f-kime').select_option(BEN, force=True); assert 'başka birimden' not in f.inner_text(); f.get_by_role('button', name='Kaydet').click(); assert 'Son tarih zorunlu.' == f.locator('[role=alert]').inner_text()

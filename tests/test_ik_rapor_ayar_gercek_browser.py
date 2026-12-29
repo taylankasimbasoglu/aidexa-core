@@ -343,6 +343,9 @@ def ayarlar(t):
         d.get_by_role('button', name='Kaydet').click()
         assert 'gerekçesini yazın' in d.inner_text()
         d.get_by_role('button', name='Adımı sil').nth(1).click()
+        p.wait_for_timeout(120)
+        d.locator('.pd-cubuk').get_by_role('button', name='Kapat').click()  # KAR-055: düğmeyle yapılan değişiklik de sorulur
+        d.get_by_role('button', name='Yazmaya devam et').click()
         d.get_by_label('Koşul: tutar farkı', exact=False).fill('15')
         d.get_by_label('Değişiklik gerekçesi', exact=False).fill('İki onay yeterli')
         d.get_by_role('button', name='Kaydet').click()

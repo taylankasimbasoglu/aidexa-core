@@ -2,7 +2,7 @@
 import ast, unittest
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from aidexa_people.domain import TZ, Invalid
+from aidexa_people.domain import TZ, Conflict, Invalid
 from aidexa_people.gorevler import aidexa, kurallar as K
 
 A = dict(ekip_amir=True, kabul=True, kritik_onay=True, tam_onay=True, son_tarih='hepsi')
@@ -23,6 +23,44 @@ class Kurallar(unittest.TestCase):
         r, notu = s(onc='critical', amir=False); self.assertEqual(r['amir_onay'], ''); self.assertIn('ekip amiri tanımlı değil', notu)
         r = s({**A, 'kabul': False}, 'critical')[0]; self.assertEqual((r['kabul'], r['amir_onay']), ('', 'bekliyor'))
         self.assertEqual(s({**A, 'kritik_onay': False}, 'critical')[0]['amir_onay'], '')
+
+    def test_devir_tablosu(self):
+        """Devir kuralları tek tabloda. a1, a2: 1. birim; b1, b2, b3: 2. birim; c1: 3. birim. M amiri b1 ve b2'nin, N amiri c1'in; b3'ün ve 1. birimin amiri yok."""
+        birim = {'a1': 1, 'a2': 1, 'b1': 2, 'b2': 2, 'b3': 2, 'b4': 2, 'c1': 3, 'M': 2}; amir = {'b1': ['M'], 'b2': ['M'], 'b4': ['P'], 'c1': ['N']}
+        x = lambda veren, sorumlu, kabul='', onay='', dis=None: dict(veren=veren, sorumlu=sorumlu, kabul=kabul, amir_onay=onay, disaridan=(veren is None or birim[veren] != birim[sorumlu]) if dis is None else dis)
+        def dene(zincir, ben, yeni, onc='critical', ayar=A): return K.devir(ayar, onc, zincir, ben, yeni, birim, {k: amir.get(k, []) for k in (zincir[-1]['sorumlu'], yeni)})
+        AB, AC = x('a1', 'b1', 'kabul', 'onay'), x('a1', 'c1', 'kabul', 'onay'); bek = x('a1', 'b1', 'bekliyor', 'bekliyor'); oz = x('a1', 'a1')
+        # (zincir, devreden, yeni sorumlu, öncelik) → (veren, kabul, amir onayı, dışarıdan, kalan zincir)
+        for ad, (z, ben, yeni, onc), beklenen in (
+                ('birim içinde serbest', ([x('a1', 'a1')], 'a1', 'a2', 'critical'), ('a1', '', '', False, 1)),
+                ('başka birime', ([oz], 'a1', 'b1', 'critical'), ('a1', 'bekliyor', 'bekliyor', True, 1)), ('başka birime, amir yok', ([oz], 'a1', 'b3', 'critical'), ('a1', 'bekliyor', '', True, 1)), ('başka birime, Normal', ([oz], 'a1', 'b1', 'normal'), ('a1', 'bekliyor', '', True, 1)),
+                ('sorumlu birimi içinde devreder, bekliyor', ([bek], 'b1', 'b2', 'critical'), ('a1', 'bekliyor', 'bekliyor', True, 1)), ('… onaylı, amir ortak', ([AB], 'b1', 'b2', 'critical'), ('a1', '', 'onay', True, 1)), ('… onaylı, amir başka', ([AB], 'b1', 'b4', 'critical'), ('a1', '', 'bekliyor', True, 1)),
+                ('… Normal, onay yok', ([x('a1', 'b1', 'kabul')], 'b1', 'b2', 'normal'), ('a1', '', '', True, 1)), ('amir üstlenir', ([bek], 'M', 'M', 'critical'), ('a1', 'kabul', '', True, 1)),
+                ('veren kendi birimine çevirir', ([bek], 'a1', 'a2', 'critical'), ('a1', '', '', False, 1)), ('… onaylıyken', ([AB], 'a1', 'a2', 'critical'), ('a1', '', '', False, 1)), ('veren kendine alır', ([bek], 'a1', 'a1', 'critical'), ('a1', '', '', False, 0)), ('veren başka birime çevirir', ([AB], 'a1', 'c1', 'critical'), ('a1', 'bekliyor', 'bekliyor', True, 1)),
+                ('sorumlu başka birime verir', ([AB], 'b1', 'c1', 'critical'), ('b1', 'bekliyor', 'bekliyor', True, 1)), ('… hemen geri alır', ([AB, x('b1', 'c1', 'bekliyor')], 'b1', 'b1', 'critical'), ('a1', 'kabul', 'onay', True, 0)), ('… onay beklerken geri alır', ([bek, x('b1', 'c1', 'bekliyor')], 'b1', 'b1', 'critical'), ('a1', 'bekliyor', 'bekliyor', True, 0)),
+                ('başka birimin onayı taşınmaz', ([x('a1', 'b1', 'kabul', 'bekliyor'), AC], 'a1', 'b1', 'critical'), ('a1', 'kabul', 'bekliyor', True, 0)), ('ortak amirin onayı taşınır', ([x('a1', 'b1', 'kabul', 'bekliyor'), x('a1', 'b2', 'kabul', 'onay')], 'b2', 'b1', 'critical'), ('a1', 'kabul', 'onay', True, 0)), ('başka verenin onayı taşınmaz', ([x('a1', 'b1', 'kabul', 'bekliyor'), x('c1', 'b2', 'kabul', 'onay')], 'b2', 'b1', 'critical'), ('a1', 'kabul', 'bekliyor', True, 0)),
+                ('A→B→C→B', ([AB, x('b1', 'c1', 'kabul')], 'c1', 'b1', 'normal'), ('a1', 'kabul', 'onay', True, 0)), ('A→B→C→D→B', ([x('a1', 'b1', 'kabul'), x('b1', 'c1', 'kabul'), x('c1', 'a2', 'kabul')], 'a2', 'b1', 'normal'), ('a1', 'kabul', '', True, 0)), ('A→B→C→D→C', ([AB, x('b1', 'c1', 'kabul'), x('c1', 'a2')], 'a2', 'c1', 'normal'), ('b1', 'kabul', '', True, 1)),
+                ('Kritik yapılmış görev geri döner', ([x('a1', 'b1', 'kabul'), x('b1', 'c1', 'bekliyor')], 'c1', 'b1', 'critical'), ('a1', 'kabul', 'bekliyor', True, 0)), ('ilk verene döner', ([AB, x('b1', 'c1', 'kabul')], 'c1', 'a1', 'critical'), ('a1', '', '', False, 0)), ('amir vermişti, ona döner', ([AB, x('M', 'c1', 'bekliyor')], 'c1', 'M', 'critical'), ('a1', '', '', True, 1)),
+                ('veren kaydı yok, birim içi', ([x(None, 'b1', 'kabul', '', True)], 'b1', 'b2', 'normal'), ('b1', '', '', False, 1)), ('veren kaydı yok, amir üstlenir', ([x(None, 'b1', 'kabul', '', True)], 'M', 'M', 'normal'), (None, '', '', True, 1)), ('birim içi görevi üçüncü kişi başka birime çevirir', ([x('a1', 'a2')], 'c1', 'b1', 'normal'), ('c1', 'bekliyor', '', True, 1))):
+            with self.subTest(ad): d, kalan, _ = dene(z, ben, yeni, onc); self.assertEqual((d['atayan'], d['kabul'], d['amir_onay'], d['disaridan'], len(kalan)), beklenen)
+        with self.assertRaises(Conflict): dene([bek], 'b1', 'b3')
+        self.assertIn('tanımlı değil', dene([oz], 'a1', 'b3')[2]); self.assertEqual(dene([AB], 'b1', 'b4', ayar={**A, 'kritik_onay': False})[0]['amir_onay'], '')
+
+    def test_devir_degismezleri(self):
+        """Dört adıma kadar bütün devir sıraları: kimse başkasının verdiği işte kendi vereni olmaz; dışarıdan gelen Kritik iş amiri olan kişide onaysız kalmaz; aynı birim içi iş onay beklemez."""
+        birim = {'a': 1, 'a2': 1, 'b': 2, 'b2': 2, 'c': 3}; amir = {'a2': ['a'], 'b': ['b2'], 'c': ['a'], 'a': [], 'b2': []}; n = 0
+        def gez(z, derin):
+            nonlocal n
+            for yeni in birim:
+                for ben in {z[-1]['sorumlu'], z[-1]['veren'], 'b2'}:
+                    if yeni == z[-1]['sorumlu']: continue
+                    try: d, kalan, _ = K.devir(A, 'critical', z, ben, yeni, birim, {k: amir[k] for k in (yeni, z[-1]['sorumlu'])})
+                    except Conflict: continue
+                    n += 1; y = {'veren': d['atayan'], 'sorumlu': yeni, **{k: d[k] for k in ('kabul', 'amir_onay', 'disaridan')}}; self.assertTrue(d['atayan'] != yeni or yeni == 'a', (z, ben, yeni, d))
+                    self.assertEqual(d['disaridan'], birim[d['atayan']] != birim[yeni], (z, ben, yeni, d)); self.assertTrue(d['amir_onay'] == 'bekliyor' if d['disaridan'] and amir[yeni] else d['amir_onay'] == '', (z, ben, yeni, d))
+                    self.assertTrue(d['disaridan'] or d['kabul'] == ''); self.assertEqual(len({x['sorumlu'] for x in kalan} | {yeni}), len(kalan) + 1)
+                    if derin: gez([*kalan, y], derin - 1)
+        gez([{'veren': 'a', 'sorumlu': 'a', 'kabul': '', 'amir_onay': '', 'disaridan': False}], 3); self.assertGreater(n, 1000)
 
     def test_tamamlama_onayi(self):
         self.assertTrue(K.onay_gerekir(A, 'b', 'a', 'b', ['a'])); self.assertFalse(K.onay_gerekir(A, 'a', 'a', 'b', ['a'])); self.assertFalse(K.onay_gerekir(A, 'a', 'a', 'a', ['a']))

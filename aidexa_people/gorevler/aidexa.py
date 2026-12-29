@@ -38,7 +38,7 @@ def dosya(ad):
 
 
 class HazirDegil(Kapali):
-    """Ayar açık ama veritabanı değişiklikleri (080–087) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
+    """Ayar açık ama veritabanı değişiklikleri (080–088) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
     code = 'hazir_degil'
 
 

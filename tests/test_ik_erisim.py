@@ -275,14 +275,27 @@ GET /admin/vehicle-notice
 PUT /admin/vehicle-notice
 '''.strip().splitlines())
 
+# EXA-109: yeni Görevler'in yönetim uçları; yalnız AIDEXA_GOREVLER_YENI açıkken vardır ve yalnız portal yöneticisinindir.
+GOREVLER = set('''
+GET /admin/gorevler/tanimlar
+PUT /admin/gorevler/ayarlar
+PUT /admin/gorevler/ekipler/<ident>
+PUT /admin/gorevler/renkler
+PUT /admin/gorevler/sablonlar/<ident>
+DELETE /admin/gorevler/sablonlar/<ident>
+PUT /admin/gorevler/otomasyon/<ident>
+PATCH /admin/gorevler/otomasyon/<ident>
+DELETE /admin/gorevler/otomasyon/<ident>
+'''.strip().splitlines())
+
 # Kaldırılmış uç: veri okumaz, herkese sabit 410 döner.
 KALDIRILDI = {'POST /admin/theme/revisions/<ident>/approve'}
 
 
-def make(roles, acik=True, auth_age=10, store=None, **claim):
+def make(roles, acik=True, auth_age=10, store=None, gorevler=False, **claim):
     from flask import Flask
     from aidexa_people.api import register
-    env = {'AIDEXA_THEME_ENABLED': '1', 'AIDEXA_IK_ACIK': '1' if acik else ''}
+    env = {'AIDEXA_THEME_ENABLED': '1', 'AIDEXA_IK_ACIK': '1' if acik else '', 'AIDEXA_GOREVLER_YENI': '1' if gorevler else ''}
     app = Flask('t'); app.secret_key = 'test'; app.logger.disabled = True
     claims = {'active': True, 'sub': SUB, 'acr': ACR, 'auth_time': time.time() - auth_age, **claim}
     with mock.patch.dict(os.environ, env):
@@ -321,6 +334,13 @@ class IkErisim(unittest.TestCase):
         self.assertFalse(IK & YALNIZ_PORTAL)
         self.assertEqual(admin_rules(make([ERISIM]).application), IK | YALNIZ_PORTAL | KALDIRILDI)
         for row in KALDIRILDI: self.assertEqual(call(make([ERISIM, ROL]), row).status_code, 410)
+        self.assertEqual(admin_rules(make([ERISIM], gorevler=True).application), IK | YALNIZ_PORTAL | KALDIRILDI | GOREVLER)  # yeni Görevler açıkken
+
+    def test_gorevler_admin_is_portal_only(self):
+        from aidexa_people import ik_erisim
+        self.assertFalse(GOREVLER & {m + ' ' + r for m, r in ik_erisim.IZINLI})
+        for roles in ([], [ERISIM], [ROL], [YONETICI], [ERISIM, ROL]): self.denied(make(roles, gorevler=True), GOREVLER)
+        self.passed(make([ERISIM, YONETICI], gorevler=True), GOREVLER); self.passed(make([ERISIM, ROL], gorevler=True), IK)
 
     def test_code_list_equals_decision(self):
         from aidexa_people import ik_erisim

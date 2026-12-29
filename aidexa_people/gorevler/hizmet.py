@@ -201,6 +201,7 @@ class Gorevler:
         except self.kapi.Kapali: return v.olay(yeni, ben, 'dosya_kopyalanamadi')
         v.dosya_ekle(alan)
     def _neden(self, ad, g):
+        if ad == 'geri_al' and g['plani_silindi']: return Conflict('Bu görevin İşe Başlatma planı silindi; görev geri alınamaz.')
         if g['status'] == 'cancelled' or g['arsiv']: return Conflict('Görev çöp kutusunda ya da arşivde; önce geri alın.')
         if ad in ('durum', 'asama') and K.bekliyor(g): return Conflict(BEKLIYOR)
         if (ad in ('kabul', 'kabul_ret') and g['kabul'] != 'bekliyor') or (ad in ('amir_onay', 'amir_ret') and g['amir_onay'] != 'bekliyor') or (ad in ('onayla', 'geri_gonder') and g['status'] != 'review'): return Conflict('Bu görevde bekleyen onay yok.')
@@ -239,7 +240,9 @@ class Gorevler:
         r = self._gerekce(d)
         if not g['atayan'] or not v.kisi(g['atayan']): raise Conflict('Görevi veren kişinin kaydı etkin değil; görev geri dönemez. Ekip amirinizden görevi yeniden vermesini isteyin.')
         self.kapi.kimlik(c, ben, 'kabul_ret' if tur == 'kabul' else 'amir_ret', r); self._bildir(v, ayar, [g['atayan'], g['assignee']], g['id'], 'onay', 'geri_cevrildi' if tur == 'kabul' else 'amir_onaylamadi', ben)
-        return {**self._devir(v, ayar, g, ben, g['atayan'], True)[0], 'assignee': g['atayan'], 'status': 'new' if g['status'] == 'review' else g['status'], 'donus': tur, 'donus_kim': ben, 'donus_gerekce': r}
+        durum, _ = self._devir(v, ayar, g, ben, g['atayan'])
+        if durum['amir_onay'] == 'bekliyor': self._bildir(v, ayar, v.amirleri(g['atayan']), g['id'], 'onay', 'amir_onayi_bekliyor', ben)
+        return {**durum, 'assignee': g['atayan'], 'status': 'new' if g['status'] == 'review' else g['status'], 'donus': tur, 'donus_kim': ben, 'donus_gerekce': r}
     def _kabul_ret(self, c, v, ben, p, ayar, g, d): return self._geri_don(c, v, ben, ayar, g, d, 'kabul')
     def _amir_ret(self, c, v, ben, p, ayar, g, d): return self._geri_don(c, v, ben, ayar, g, d, 'amir')
     def _ata(self, c, v, ben, p, ayar, g, d):
@@ -250,30 +253,15 @@ class Gorevler:
         if g['ekip']: K.ekip_denetle(ayar, ben, yeni, v.ekip_rolleri(g['ekip']))
         durum, notu = self._devir(v, ayar, g, ben, yeni); self.kapi.kimlik(c, ben, 'ata', notu); v.ilk_gruba(g['id'], yeni); self._atama_bildir(v, ayar, g['id'], yeni, durum, ben)
         return {'assignee': yeni, **durum, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
-    def _devir(self, v, ayar, g, ben, yeni, geri=False):
-        """Görev el değiştirirken veren, kabul ve amir onayı; önceki verenler kaydını da yazar. Dönüş: (alanlar, geçmiş notu).
-
-        Başka birime verilen görevin vereni, veren kişidir. Görev daha önce geçtiği birine dönünce o günkü veren geri gelir: kimse başkasının verdiği işi dolaştırıp kendi onaylayamaz."""
+    def _devir(self, v, ayar, g, ben, yeni):
+        """Görev el değiştirirken veren, kabul ve amir onayı (kural: K.devir); önceki verenler kaydını da yazar. Dönüş: (alanlar, geçmiş notu)."""
         l = [*v.onceki_verenler(g['id']), {'veren': g['atayan'], 'sorumlu': g['assignee'], 'kabul': g['kabul'], 'amir_onay': g['amir_onay'], 'disaridan': g['disaridan']}]
-        birim = lambda k: (p := v.kisi(k)) and p['unit_id']; notu = ''; donen = True
-        if (n := next((i for i, x in enumerate(l) if x['sorumlu'] == yeni), None)) is not None: x = l[n]; l = l[:n]; d = {'atayan': x['veren'], **{k: x[k] for k in ('kabul', 'amir_onay', 'disaridan')}}; d['amir_onay'] = g['amir_onay'] if g['amir_onay'] and x['veren'] == g['atayan'] else d['amir_onay']  # aynı verenin işi: bu arada verilen onay geçerli
-        elif (n := next((i for i, x in enumerate(l) if x['veren'] == yeni), None)) is not None:  # görevi vermiş ama hiç üstlenmemiş kişi: ona da veren biri varsa o, yoksa görev kendisinindir
-            l = l[:n]; veren = l[-1]['veren'] if l else yeni; d = {'atayan': veren, 'kabul': '', 'amir_onay': '', 'disaridan': veren != yeni and K.disaridan(birim(veren), birim(yeni))}
-        else:
-            donen = False; d, notu = self._atama(v, ayar, ben, yeni, g['priority'])
-            if d['disaridan']: d['atayan'] = ben
-            else:  # birim içinde devir: dışarıdan gelmiş görevin amir onayı korunur, bekleyen kabul yeni kişiden istenir; üstlenen kişi kabul etmiş sayılır
-                if not g['atayan'] and yeni != ben: d['atayan'] = ben
-                if g['disaridan']:
-                    if g['amir_onay'] == 'bekliyor' and not v.amirleri(yeni) and not (g['amirim'] and yeni == ben): raise Conflict('Bu görevde amir onayı bekleniyor. Ekip amiri olmayan birine vermeden önce onayın tamamlanmasını bekleyin.')
-                    d.update(disaridan=True, amir_onay=g['amir_onay'], kabul='' if g['kabul'] != 'bekliyor' else 'kabul' if yeni == ben else 'bekliyor')
-        if donen and not geri: d.update(self._kritik(v, ayar, {**g, **d, 'assignee': yeni}, ben, False))
-        v.onceki_verenler_yaz(g['id'], l); return d, notu
-    def _kritik(self, v, ayar, g, ben, haber=True):
-        """Başka birimden gelmiş Kritik görevde amir onayı hiç istenmemişse ister (öncelik görev bitmişken yükseltilmiş ya da görev geri dönmüş olabilir)."""
+        d, kalan, notu = K.devir(ayar, g['priority'], l, ben, yeni, v.kisi_birimleri({ben, yeni} | {x['veren'] for x in l if x['veren']}), {k: v.amirleri(k) for k in (g['assignee'], yeni)})
+        v.onceki_verenler_yaz(g['id'], kalan); return d, notu
+    def _kritik(self, v, ayar, g, ben):
+        """Başka birimden gelmiş Kritik görevde amir onayı hiç istenmemişse ister (öncelik görev bitmişken yükseltilmiş olabilir)."""
         if not (g['priority'] == 'critical' and g['disaridan'] and g['amir_onay'] == '' and ayar['kritik_onay'] and not g['bagli'] and (a := v.amirleri(g['assignee']))): return {}
-        if haber: self._bildir(v, ayar, a, g['id'], 'onay', 'amir_onayi_bekliyor', ben)
-        return {'amir_onay': 'bekliyor'}
+        self._bildir(v, ayar, a, g['id'], 'onay', 'amir_onayi_bekliyor', ben); return {'amir_onay': 'bekliyor'}
     def _duzenle(self, c, v, ben, p, ayar, g, d):
         shape(d['alanlar'], (), K.ALANLAR); x = K.alanlar(d['alanlar'], self.moduller)
         if not x: raise Invalid('Değişen alan yok')

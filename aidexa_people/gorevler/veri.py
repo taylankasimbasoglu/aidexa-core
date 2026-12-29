@@ -16,7 +16,7 @@ AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_peopl
 ILGILI = ("(%(ben)s IN (t.assignee,t.creator,t.atayan) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_izleyen i WHERE i.gorev=t.id AND i.kisi=%(ben)s) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_asama s WHERE s.gorev=t.id AND s.sorumlu=%(ben)s) "
           "OR (t.amir_onay='bekliyor' AND " + AMIRIM + "))")  # özel görevi görenler
 GORUR = ("(" + ILGILI + " OR (t.gorunurluk='calisma' AND (%(kurum)s OR t.birim=%(birim)s OR r.rol IS NOT NULL OR " + AMIRIM + ")))")
-OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS amirim,EXISTS(SELECT 1 FROM aidexa_people.onboarding_task o WHERE o.task_id=t.id) AS bagli,"
+OKU = ("SELECT t.*,r.rol,COALESCE(r.duzenle,false) AS duzenle," + AMIRIM + " AS amirim,EXISTS(SELECT 1 FROM aidexa_people.onboarding_task o WHERE o.task_id=t.id) AS bagli,EXISTS(SELECT 1 FROM aidexa_people.gorev_plani_silinen s WHERE s.gorev=t.id) AS plani_silindi,"
        "(SELECT h.ad FROM aidexa_people.gorev_hedef h WHERE h.id=t.hedef AND h.aktif) AS hedef_ad,k.sabit,k.bugun AS bugun_gunu,k.plan,k.grup,k.hatirlatici FROM aidexa_people.staff_task t LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif "
        "LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s LEFT JOIN aidexa_people.gorev_kisisel k ON k.gorev=t.id AND k.kisi=%(ben)s WHERE ")
 EKIBI = "LEFT JOIN aidexa_people.gorev_ekip re ON re.id=t.ekip AND re.aktif LEFT JOIN aidexa_people.gorev_ekip_uye r ON r.ekip=re.id AND r.kisi=%(ben)s "
@@ -26,8 +26,8 @@ HEDEF_YAKIN = ("(%(ben)s IN (h.sahip,h.ekleyen) OR EXISTS(SELECT 1 FROM aidexa_p
 HEDEF_GORUR = 'h.aktif AND ' + HEDEF_YAKIN
 GORUNUM = {'acik': "t.status IN ('new','doing','blocked','review') AND NOT t.arsiv", 'biten': "t.status='done' AND NOT t.arsiv", 'arsiv': "t.arsiv AND t.status<>'cancelled'", 'cop': "t.status='cancelled'"}
 
-# Her migration'dan (080–087) bir sütun: biri yoksa modül bu veritabanında çalışamaz.
-GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_tercih', 'veri'), ('staff_task', 'takvim_rengi'), ('gorev_davet', 'yanit'), ('gorev_odak', 'dk'), ('staff_task', 'otomasyon_kaynagi'), ('gorev_onceki_veren', 'sorumlu'), ('gorev_bildirim', 'etkinlik_ad'))
+# Her migration'dan (080–088) bir sütun: biri yoksa modül bu veritabanında çalışamaz.
+GEREKEN = (('gorev_gecmis', 'aciklama'), ('staff_task', 'panoda'), ('gorev_tercih', 'veri'), ('staff_task', 'takvim_rengi'), ('gorev_davet', 'yanit'), ('gorev_odak', 'dk'), ('staff_task', 'otomasyon_kaynagi'), ('gorev_onceki_veren', 'sorumlu'), ('gorev_bildirim', 'etkinlik_ad'), ('gorev_plani_silinen', 'gorev'))
 
 
 # Tarihe ve duruma bağlı bildirim yalnız geçerliyken görünür: görev bitince, tarihi değişince ya da başkasına geçince listeden düşer.
@@ -54,7 +54,7 @@ class Veri:
     def _bir(self, q, p=()): return self.c.execute(q, p).fetchone()
 
     def hazir(self):
-        """Modülün tabloları kurulu mu (080–087 uygulanmış mı)."""
+        """Modülün tabloları kurulu mu (080–088 uygulanmış mı)."""
         return self._bir("SELECT count(*) AS n FROM pg_catalog.pg_attribute a JOIN pg_catalog.pg_class s ON s.oid=a.attrelid JOIN pg_catalog.pg_namespace n ON n.oid=s.relnamespace JOIN unnest(%s::text[],%s::text[]) g(tablo,sutun) ON g.tablo=s.relname AND g.sutun=a.attname "
                          "WHERE n.nspname='aidexa_people' AND NOT a.attisdropped", tuple(map(list, zip(*GEREKEN))))['n'] == len(GEREKEN)
 
@@ -63,6 +63,7 @@ class Veri:
         return self._hepsi(f"SELECT p.subject,p.first_name||' '||p.last_name AS ad,p.title AS unvan,p.unit_id,u.name AS birim FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE {PERSONEL} ORDER BY p.first_name,p.last_name,p.subject")
     def kisi(self, sub): return self._bir(f"SELECT p.subject,p.unit_id FROM aidexa_people.person p WHERE p.subject=%s AND {PERSONEL}", (sub,))
     def kisi_kilitle(self, sub): return self._bir('SELECT active,account_type FROM aidexa_people.person WHERE subject=%s FOR NO KEY UPDATE', (sub,))
+    def kisi_birimleri(self, kisiler): return {r['subject']: r['unit_id'] for r in self._hepsi('SELECT subject,unit_id FROM aidexa_people.person WHERE subject=ANY(%s)', (list(kisiler),))}  # ayrılanlar da
     def cozumle(self, anahtarlar):
         """Özet anahtar -> kişi; kurumdan ayrılan ya da bilinmeyen anahtar dönmez."""
         if not anahtarlar: return {}

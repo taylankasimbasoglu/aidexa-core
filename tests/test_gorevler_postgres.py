@@ -649,6 +649,48 @@ class GorevlerPostgres(unittest.TestCase):
             self.assertEqual(V('PATCH', '/gorevler/kayit/' + i, {'version': self.surum(i), **ek})[0], 404); self.assertEqual(V('GET', f'/gorevler/kayit/{i}/gecmis')[0], 404)
         self.assertEqual(V('GET', '/gorevler/ekip')[1]['ekipler'], []); self.assertEqual(self.h.bildirimler(vekil)['items'], [])
 
+    # İkinci bağımsız inceleme bulguları (29.12.2026)
+    def test_baska_birimin_amir_onayi_tasinmaz(self):
+        """A→Ren (Kritik), sonra başka birimden Dan'a; Dan'ın amiri onaylar, görev Ren'e döner: Ren'in amiri yine onaylamalıdır."""
+        b3 = self.birim('Yayın Birimi'); a, ren, dan, m2, m3 = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(b3, 'Dan'), self.kisi(self.b2, 'Yui'), self.kisi(b3, 'Mei'); self.ekip({m2: 'sahip', ren: 'icerik'}); self.ekip({m3: 'sahip', dan: 'icerik'})
+        i = self.ver(a, ren, oncelik='critical'); self.yap(ren, i, 'kabul'); self.yap(a, i, 'ata', kime=anahtar(dan)); self.yap(dan, i, 'kabul'); self.yap(m3, i, 'amir_onay'); self.yap(a, i, 'ata', kime=anahtar(ren)); self.assertEqual(self.durum(i)[1:5], (ren, 'kabul', 'bekliyor', a))
+        with self.assertRaises(Conflict): self.bitir(ren, i)
+        self.yap(m2, i, 'amir_onay'); self.assertEqual(self.bitir(ren, i), 'review')
+
+    def test_veren_kendi_birimine_cevirince_onay_istenmez(self):
+        a, komsu, ren = self.kisi(), self.kisi(ad='Dan'), self.kisi(self.b2, 'Ren'); m1, m2 = self.kisi(ad='Yui'), self.kisi(self.b2, 'Mei'); self.ekip({m1: 'sahip', komsu: 'icerik'}); self.ekip({m2: 'sahip', ren: 'icerik'})
+        for onayli in (False, True):
+            i = self.ver(a, ren, oncelik='critical')
+            if onayli: self.yap(ren, i, 'kabul'); self.yap(m2, i, 'amir_onay')
+            self.yap(a, i, 'ata', kime=anahtar(komsu)); self.assertEqual(self.durum(i)[1:5], (komsu, '', '', a)); self.assertFalse(self.h.tek(komsu, i)['disaridan']); self.assertEqual(self.yap(komsu, i, 'durum', durum='doing')['durum'], 'doing')
+
+    def test_geri_cevrilen_kritik_gorev_amir_onayi_ister(self):
+        """Normal görev Can'dayken Kritik yapılıp geri çevrilirse Ren'in amiri onaylar; ilk verene dönerse onay istenmez."""
+        a, ren, can, m = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.birim('Yayın Birimi'), 'Can'), self.kisi(self.b2, 'Yui'); self.ekip({m: 'sahip', ren: 'icerik'}); i = self.ver(a, ren); self.yap(ren, i, 'kabul'); self.yap(ren, i, 'ata', kime=anahtar(can)); self.yap(ren, i, 'duzenle', alanlar={'oncelik': 'critical'})
+        self.yap(can, i, 'kabul_ret', gerekce='Bizim değil'); self.assertEqual(self.durum(i)[1:5], (ren, 'kabul', 'bekliyor', a)); self.assertIn('amir_onayi_bekliyor', self.olaylar(m))
+        self.yap(m, i, 'amir_ret', gerekce='Uygun değil'); self.assertEqual(self.durum(i)[1:5], (a, '', '', a))
+
+    def plan_gorevi(self, a, b, durum='new'):
+        i, yeni = str(uuid4()), self.kisi(); self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,'[{\"id\":\"s1\"}]')", (yeni, a))
+        self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority,status) VALUES(%s,%s,%s,'Zimmet hazırla','high',%s)", (i, b, a, durum)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b)); return i, yeni
+
+    def test_plandan_acilan_gorev_arsivde_kalmaz(self):
+        from aidexa_people.onboarding import _Out
+        a, b = self.kisi(), self.kisi(); i, yeni = self.plan_gorevi(a, b, 'done'); self.yap(b, i, 'arsiv'); self.assertFalse(self.gorur(b, i))
+        with self.s.tx() as c: _Out(c, self.s, yeni, a).state({'id': 's1'}, b, False, False)
+        self.assertEqual(self.durum(i)[0], 'doing'); self.assertTrue(self.gorur(b, i))
+        j = self.ver(b); self.yap(b, j, 'arsiv'); self.yap(b, j, 'arsivden'); self.yap(b, j, 'durum', durum='done'); self.yap(b, j, 'arsiv'); self.assertTrue(self.gorur(b, j, 'arsiv'))  # arşivlenen görev arşivde durur
+
+    def test_silinen_planin_gorevi_copten_donmez(self):
+        from aidexa_people.onboarding import Onboarding
+        a, b = self.kisi(), self.kisi(); i, yeni = self.plan_gorevi(a, b); biten, yeni2 = self.plan_gorevi(a, b, 'done')
+        for y in (yeni, yeni2): Onboarding(self.s).delete(a, y, {'version': 1})
+        self.assertEqual(self.durum(i)[0], 'cancelled')
+        for k in (a, b): self.assertNotIn('geri_al', self.h.tek(k, i)['yapabilir'])
+        with self.assertRaises(Conflict) as e: self.yap(b, i, 'geri_al')
+        self.assertIn('plan', str(e.exception)); self.assertEqual(self.durum(i)[0], 'cancelled'); self.assertEqual(self.durum(biten)[0], 'done')
+        j = self.ver(b); self.yap(b, j, 'cop'); self.assertEqual(self.yap(b, j, 'geri_al')['durum'], 'new')  # öteki görevler bugünkü gibi döner
+
     def test_kapali_bildirim_ve_okundu(self):
         a, b = self.kisi(), self.kisi(); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 1); self.assertEqual(self.h.okundu(b, {'idler': None}), {'okunmamis': 0})
         self.ayar(kapali_bildirim=['atama']); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 0)

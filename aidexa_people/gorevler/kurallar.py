@@ -4,7 +4,7 @@ import re
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 
-from .temel import TZ, Invalid, boolean, day, shape, text, uuid
+from .temel import TZ, Conflict, Invalid, boolean, day, shape, text, uuid
 
 DURUM = {'new': 'Başlatılmadı', 'doing': 'Devam ediyor', 'blocked': 'Takılı', 'review': 'Onay bekliyor', 'done': 'Tamamlandı', 'cancelled': 'Çöp kutusu'}
 SECILEN_DURUM = ('new', 'doing', 'blocked', 'done')  # review ve cancelled yalnız kendi işlemleriyle oluşur
@@ -166,6 +166,9 @@ def disaridan(birim_a, birim_b):
     return birim_a is None or birim_b is None or birim_a != birim_b
 
 
+AMIR_YOK = 'Alanın ekip amiri tanımlı değil, amir onayı adımı uygulanmadı'
+
+
 def atama(ayar, veren, veren_birim, sorumlu, sorumlu_birim, oncelik, amir_var):
     """K01: atama sonrası kabul ve amir onayı durumu. Dönüş: (alanlar, geçmiş notu)."""
     s = {'kabul': '', 'amir_onay': '', 'disaridan': False, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}; notu = ''
@@ -174,8 +177,41 @@ def atama(ayar, veren, veren_birim, sorumlu, sorumlu_birim, oncelik, amir_var):
     if ayar['kabul']: s['kabul'] = 'bekliyor'
     if ayar['kritik_onay'] and oncelik == 'critical':
         if amir_var: s['amir_onay'] = 'bekliyor'
-        else: notu = 'Alanın ekip amiri tanımlı değil, amir onayı adımı uygulanmadı'
+        else: notu = AMIR_YOK
     return s, notu
+
+
+def devir(ayar, oncelik, zincir, ben, yeni, birim, amir):
+    """Görev el değiştirince (atama, geri alma, geri çevirme) ne olur; bütün devir kuralları buradadır.
+
+    zincir: eskiden yeniye {veren, sorumlu, kabul, amir_onay, disaridan}; sonuncusu bugünkü durum. birim: {kişi: birimi}; amir: {bugünkü ve yeni sorumlu: ekip amirleri}.
+    Dönüş: (alanlar, kalan zincir, geçmiş notu).
+
+    1. Görev daha önce geçtiği sorumluya dönerse o günkü veren, kabul ve onay geri gelir: kimse başkasının verdiği işi dolaştırıp kendi onaylayamaz.
+       Aynı verenin işinde bu arada verilen amir onayı, yalnız iki sorumlunun amiri ortaksa geçer.
+    2. Görevi vermiş ama üstlenmemiş kişiye dönerse veren, ona görevi verendir; yoksa görev kendisinindir ve onay adımı yoktur.
+    3. Yeni kişiye, başka birimden verilirse veren değişir ve K01 baştan uygulanır.
+    4. Yeni kişiye, kendi biriminden verilirse veren değişmez. Kabul ve amir onayı asıl verenin birimine göredir: aynı birimdeyse gerekmez, değilse korunur; bekleyen kabul yeni kişiden istenir, üstlenen kabul etmiş sayılır.
+    """
+    son = zincir[-1]; amirler = set(amir[yeni]); ortak = bool(amirler & set(amir[son['sorumlu']])); kritik = oncelik == 'critical' and ayar['kritik_onay']
+    def sonuc(veren, kabul, disarida, onay, kalan):
+        """onay: bu kişi için geçerli sayılan amir onayı. Dışarıdan gelmiş Kritik görevde verilmiş onay yoksa istenir."""
+        if not disarida: onay = kabul = ''
+        elif onay != 'onay': onay = 'bekliyor' if amirler and (kritik or onay == 'bekliyor') else ''
+        return {'atayan': veren, 'kabul': kabul, 'amir_onay': onay, 'disaridan': disarida, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}, kalan, AMIR_YOK if disarida and kritik and not amirler and onay != 'onay' else ''
+    ilk = lambda alan: next((i for i, x in enumerate(zincir) if x[alan] == yeni), None)
+    if (n := ilk('sorumlu')) is not None:  # 1
+        x = zincir[n]; return sonuc(x['veren'], x['kabul'], x['disaridan'], 'onay' if ortak and son['amir_onay'] == 'onay' and x['veren'] == son['veren'] else x['amir_onay'], zincir[:n])
+    if (n := ilk('veren')) is not None:  # 2
+        veren = zincir[n - 1]['veren'] if n else yeni; return sonuc(veren, '', veren != yeni and disaridan(birim.get(veren), birim[yeni]), '', zincir[:n])
+    if ben != yeni and disaridan(birim[ben], birim[yeni]):  # 3
+        d, notu = atama(ayar, ben, birim[ben], yeni, birim[yeni], oncelik, bool(amirler)); return {**d, 'atayan': ben}, zincir, notu
+    veren = son['veren'] or (ben if ben != yeni else None)  # 4; veren kaydı kalmamışsa veren kişi yeni veren olur
+    disarida = disaridan(birim.get(veren), birim[yeni]) if veren else son['disaridan']
+    if disarida and son['amir_onay'] == 'bekliyor' and not amirler and not (ben == yeni and ben in amir[son['sorumlu']]):
+        raise Conflict('Bu görevde amir onayı bekleniyor. Ekip amiri olmayan birine vermeden önce onayın tamamlanmasını bekleyin.')
+    bekler = son['kabul'] == 'bekliyor' or (not son['disaridan'] and ayar['kabul'])
+    return sonuc(veren, '' if not bekler else 'kabul' if ben == yeni else 'bekliyor', disarida, son['amir_onay'] if son['amir_onay'] != 'onay' or ortak else '', zincir)
 
 
 def bekliyor(g): return g['kabul'] == 'bekliyor' or g['amir_onay'] == 'bekliyor'
@@ -212,7 +248,7 @@ def yapabilir(ben, g, ayar):
     salt = g['rol'] == 'salt'
     yonetir = veren or g['amirim'] or g['rol'] in ('sahip', 'icerik') or (g['rol'] == 'ozel' and g['duzenle'])
     duzenler = (sorumlu or yonetir) and not salt
-    if g['status'] == 'cancelled': return {'geri_al'} if (yonetir or sorumlu) and not salt and not g['bagli'] else s
+    if g['status'] == 'cancelled': return {'geri_al'} if (yonetir or sorumlu) and not salt and not g['bagli'] and not g.get('plani_silindi') else s
     if g['arsiv']: return {'arsivden'} if duzenler else s
     if g['kabul'] == 'bekliyor' and sorumlu: s |= {'kabul', 'kabul_ret'}
     if g['amir_onay'] == 'bekliyor' and g['amirim']: s |= {'amir_onay', 'amir_ret'}

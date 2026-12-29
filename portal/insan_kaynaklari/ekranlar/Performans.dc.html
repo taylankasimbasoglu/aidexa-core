@@ -356,7 +356,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 </sc-if>
 <sc-if value="{{showT}}" hint-placeholder-val="{{ false }}">
 <div class="card" style="padding:14px 16px;margin-bottom:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
-<div style="min-width:0;flex:1 1 360px"><div style="font-weight:600;font-size:15px">Performans tanımları</div><div style="font-size:12.5px;color:#39424e;margin-top:2px">Dönem, değerlendirme formu, puan skalası, hedef kategorisi ve şablonu, kalibrasyon, hatırlatma ve amir tanımları burada yapılır. Değerlendirmeler, Hedefler ve 360° sekmeleri bu tanımlardan beslenir.</div></div>
+<div style="min-width:0;flex:1 1 360px"><div style="font-weight:600;font-size:15px">Performans tanımları</div><div style="font-size:12.5px;color:#39424e;margin-top:2px">Dönem, değerlendirme formu, puan skalası, hedef kategorisi ve şablonu, kalibrasyon ve hatırlatma tanımları burada yapılır. 360° amirleri organizasyondan gelir. Değerlendirmeler, Hedefler ve 360° sekmeleri bu tanımlardan beslenir.</div></div>
 <div style="display:flex;gap:6px;flex-wrap:wrap" aria-label="Bu ekranı kullanan roller"><span class="chip cb">Kullanan: İK</span><span class="chip cb">Eğitim ve Yetkinlik Yöneticisi</span></div></div>
 <div role="tablist" aria-label="Tanım türü" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
 <sc-for list="{{tSubs}}" as="s" hint-placeholder-count="7"><button class="pill {{s.c}}" type="button" role="tab" aria-selected="{{s.on}}" onClick="{{s.go}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="{{s.ic}}"/></svg>{{s.ad}}</button></sc-for></div>
@@ -501,17 +501,17 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 <sc-if value="{{tIsAmir}}" hint-placeholder-val="{{ false }}">
 <div class="card" style="padding:16px;margin-bottom:12px">
-<div style="font-weight:600;font-size:15px">360° amir tanımı (birim başı)</div><div style="font-size:12.5px;color:#39424e;margin:2px 0 12px">Her birimin amiri, o birimdeki kişilerin 360° "Üst" grubunu belirler (A-102). Varsayılan amir, birimin en kıdemli unvanıdır; değişiklik hemen 360° sekmesine yansır.</div>
+<div style="font-weight:600;font-size:15px">360° amirleri</div><div style="font-size:12.5px;color:#39424e;margin:2px 0 12px">Kişinin 360° "Üst" değerlendiricisi, organizasyondaki amiridir; burada ayrıca seçilmez. Birim yöneticisi değişince kendiliğinden değişir. Değiştirmek için <a href="OrganizasyonTanimlari.dc.html">Organizasyon Tanımları</a> ekranını kullanın.</div>
 <div style="display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;margin-bottom:12px">
 <div><label class="lb" for="amy">Lokasyon</label><select id="amy" class="fld" value="{{amY}}" onChange="{{amSetY}}"><sc-for list="{{amYOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></div>
 <div><label class="lb" for="amq">Birim ara</label><input id="amq" class="fld" type="text" value="{{amQ}}" onChange="{{amSetQ}}" onInput="{{amSetQ}}" placeholder="Birim adı"></div>
 <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-left:auto">
 <div><label class="lb" for="a360a">360° Ast varsayılan kişi sayısı</label><select id="a360a" class="fld" value="{{a360.ast}}" onChange="{{a360SetAst}}"><sc-for list="{{sayiOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></div>
 <div><label class="lb" for="a360e">360° Eşdeğer varsayılan kişi sayısı</label><select id="a360e" class="fld" value="{{a360.es}}" onChange="{{a360SetEs}}"><sc-for list="{{sayiOpts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></div></div></div>
-<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:700px"><thead><tr><th>Lokasyon</th><th>Birim</th><th>Kişi</th><th>Amir</th><th></th></tr></thead><tbody>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:700px"><thead><tr><th>Lokasyon</th><th>Birim</th><th>Kişi</th><th>Amir</th><th style="text-align:right">Nereden geliyor</th></tr></thead><tbody>
 <sc-for list="{{amRows}}" as="r" hint-placeholder-count="8"><tr class="rh"><td style="font-size:12.5px">{{r.yer}}</td><td><b>{{r.birim}}</b></td><td style="font-size:12.5px">{{r.say}}</td>
-<td><select class="fld" style="min-width:260px" value="{{r.amir}}" onChange="{{r.set}}" aria-label="{{r.birim}} amiri"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></td>
-<td style="text-align:right"><sc-if value="{{r.degisik}}" hint-placeholder-val="{{ false }}"><button class="bo sm" type="button" onClick="{{r.reset}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg>Varsayılana dön</button></sc-if><sc-if value="{{r.varsayilan}}" hint-placeholder-val="{{ true }}"><span class="chip cn">Varsayılan</span></sc-if></td></tr></sc-for></tbody></table></div>
+<td>{{r.amir}}</td>
+<td style="text-align:right"><span class="chip {{r.kc}}">{{r.kaynak}}</span></td></tr></sc-for></tbody></table></div>
 <sc-if value="{{amBos}}" hint-placeholder-val="{{ false }}"><div style="padding:12px 4px;font-size:13px;color:#39424e">Süzgece uyan birim yok.</div></sc-if></div>
 </sc-if>
 
@@ -584,12 +584,12 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
 const G = window.BKY_GERCEK;
 /* Kadro satırı: [lokasyon, birim, unvan, ad, birim yöneticisi mi]. Hepsi sunucudaki personel ve birim kaydından kurulur. */
-let KADRO = [], KISI = {}, SUBN = {}, BIRID = {}, YERID = {}, IDAD = {}, AMIR = {}, YERL = [], BIRIML = [], SUBJ = [], BUGUN = '';
+let KADRO = [], KISI = {}, SUBN = {}, BIRID = {}, YERID = {}, IDAD = {}, AMIR = {}, YON = {}, YERL = [], BIRIML = [], SUBJ = [], BUGUN = '';
 const tazele = () => {
-  const K = G.kadro(), Y = G.yerler(); KISI = {}; SUBN = {}; BIRID = {}; YERID = {}; IDAD = {}; AMIR = {};
+  const K = G.kadro(), Y = G.yerler(); KISI = {}; SUBN = {}; BIRID = {}; YERID = {}; IDAD = {}; AMIR = {}; YON = {};
   BUGUN = G.veri().performans.today;
   K.forEach((k) => { KISI[k.ad] = [k.yer, k.birimAd, k.unvan, k.ad, k.bas ? 1 : 0, k.sub]; SUBN[k.sub] = k.ad; if (k.birim) { BIRID[k.birimAd] = k.birim; IDAD[k.birim] = k.birimAd; } });
-  K.forEach((k) => { if (k.aktif && SUBN[k.amir]) AMIR[k.ad] = SUBN[k.amir]; });
+  K.forEach((k) => { if (k.aktif && SUBN[k.amir]) AMIR[k.ad] = SUBN[k.amir]; if (k.birim && SUBN[k.yon]) YON[k.birimAd] = SUBN[k.yon]; });
   Y.liste.forEach((y) => { YERID[y.ad] = y.id; });
   KADRO = K.filter((k) => k.aktif).map((k) => KISI[k.ad]);
   YERL = Y.liste.filter((y) => y.aktif).map((y) => y.ad); SUBJ = KADRO.map((k) => k[3]);
@@ -651,7 +651,7 @@ class Component extends Kalici {
       g: emptyG(), gMesaj: '', gOk: true, dm: null, ym: null, hm: null, sm: null, kisiEk: ''
     };
     this.kyBasla({ ad: 'Performans',
-      yardim: ['Değerlendirmeler: Değerlendir düğmesiyle hedef gerçekleşmesi, öz ve yönetici puanı girilir; genel puan ağırlıklara göre hesaplanır. Listede olmayan kişi alttan eklenir.', 'Hedefler: şablondan ya da boş hedef oluşturulur; Gerçekleşme gir ile ilerleme güncellenir. Toplam ağırlık 100 olmalıdır.', '360° Geri Bildirim: kişi ve değerlendiriciler seçilip başlatılır; yanıtlar aynı sekmedeki listeden girilir.', 'Rapor: durum, puan dağılımı, hedef ve 360° özeti dosya olarak iner.', 'Tanımlar: dönem, form, puan skalası, kategori, kalibrasyon, hatırlatma ve amir tanımları.'] });
+      yardim: ['Değerlendirmeler: Değerlendir düğmesiyle hedef gerçekleşmesi, öz ve yönetici puanı girilir; genel puan ağırlıklara göre hesaplanır. Listede olmayan kişi alttan eklenir.', 'Hedefler: şablondan ya da boş hedef oluşturulur; Gerçekleşme gir ile ilerleme güncellenir. Toplam ağırlık 100 olmalıdır.', '360° Geri Bildirim: kişi ve değerlendiriciler seçilip başlatılır; yanıtlar aynı sekmedeki listeden girilir.', 'Rapor: durum, puan dağılımı, hedef ve 360° özeti dosya olarak iner.', 'Tanımlar: dönem, form, puan skalası, kategori, kalibrasyon ve hatırlatma tanımları. 360° amirleri organizasyondan gelir.'] });
   }
   tInit() { return { tsub: 'donem', tM: null, tConf: null, tMsg: null, tfs: '', tfd: null, tskd: null, tkd: null, tamq: '', tamy: 'Tümü' }; }
   /* Ekran durumu ile sunucu kaydı arasındaki eşleme (gercek.js: defter). Kayıt yoksa skala, kalibrasyon ve 360° sayıları ekranın varsayılanıdır. */
@@ -670,8 +670,6 @@ class Component extends Kalici {
         tsk: tek('skala', skalaBos, (d) => d.etiket, (v) => ({ etiket: v })),
         tkal: tek('kalibrasyon', () => ({ kalOn: true, hedefAg: 60, fark: 1, azami: 0.5, dagilim: false, kilit: true, roller: ['İK', 'Birim Yöneticisi', 'Eğitim ve Yetkinlik Yöneticisi'] }), (d) => d, (v) => v),
         t360: tek('sayi360', () => ({ ast: 3, es: 3 }), (d) => d, (v) => v),
-        tamir: { tur: 'amir360', al: (l) => { const o = {}; this._amirU = {}; l.forEach((r) => { const k = KADRO.find((x) => BIRID[x[1]] === r.data.birim); if (!k) return; const a = k[0] + '|' + k[1]; o[a] = SUBN[r.subject] || ''; this._amirU[a] = r.id; }); return o; }, sec: (r) => KADRO.some((x) => BIRID[x[1]] === r.data.birim),
-          ver: (v) => Object.keys(v).map((a) => ({ u: this._amirU[a] || G.kimlik(), sub: kisiOf(v[a])[5], data: { birim: BIRID[a.slice(a.indexOf('|') + 1)] } })) },
         /* Satır: [ad, hedef, yetkinlik puanı, durum, { oz, yon, not }, { u, donem }]. Açık dönemin, yoksa son kapanan dönemin kayıtları görünür. */
         deg: { tur: 'degerlendirme', sec: (r) => { const d = acikDonem(); return !!d && r.data.donem === d.id; },
           al: (l) => l.map((r) => { const d = r.data; return [SUBN[r.subject] || 'Kayıt bulunamadı', d.hedef, d.yon !== null ? d.yon : d.oz, d.durum, { oz: d.oz, yon: d.yon, not: d.not }, { u: r.id, donem: d.donem, sub: r.subject }]; }),
@@ -700,12 +698,6 @@ class Component extends Kalici {
   donemAktif() { return this.state.tdon.find((d) => d.durum === 'Açık') || null; }
   skalaAd(n) { const r = this.state.tsk.find((x) => x.n === n); return r ? r.ad : String(n); }
   katList() { return this.state.tkat.filter((k) => k.aktif); }
-  amirDef(yer, birim) {
-    const L = KADRO.filter((k) => k[0] === yer && k[1] === birim);
-    if (!L.length) return '';
-    return L.slice().sort((a, b) => b[4] - a[4] || rank(a[2]) - rank(b[2]))[0][3];
-  }
-  amirOf(yer, birim) { const o = this.state.tamir[yer + '|' + birim]; return o || this.amirDef(yer, birim); }
   tDate(d, k) { return k === 'son' ? d.son : (d[k] || ''); }
   tRule(h, d) {
     const AS = { 'Hedef belirleme': 'hS', 'Öz değerlendirme': 'oS', 'Yönetici değerlendirmesi': 'yS', '360° geri bildirim': 'tS', 'Kalibrasyon toplantısı': 'kal', 'Sonuçların paylaşılması': 'sonuc' };
@@ -723,7 +715,7 @@ class Component extends Kalici {
       { id: 'hedef', ad: 'Hedef kategorisi ve şablonu', ic: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01' },
       { id: 'kal', ad: 'Kalibrasyon', ic: 'M4 12h10M18 12h2M4 6h4M12 6h8M4 18h12M20 18h0M16 4v4M10 10v4' },
       { id: 'hat', ad: 'Hatırlatma takvimi', ic: 'M6 16v-5a6 6 0 0112 0v5l2 2H4zM10 21a2 2 0 004 0' },
-      { id: 'amir', ad: '360° amir tanımı', ic: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0114 0M17 11l2 2 3-4' }
+      { id: 'amir', ad: '360° amirleri', ic: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0114 0M17 11l2 2 3-4' }
     ];
     const cfm = (baslik, metin, btn, act) => set({ tConf: { baslik, metin, btn, act } });
     // ---- dönemler
@@ -846,13 +838,9 @@ class Component extends Kalici {
     const amYOpts = ['Tümü'].concat(Array.from(new Set(birimler.map((b) => b[0])))).map((v) => ({ v }));
     const aq = S.tamq.toLocaleLowerCase('tr');
     const amRows = birimler.filter((b) => (S.tamy === 'Tümü' || b[0] === S.tamy) && (!aq || b[1].toLocaleLowerCase('tr').indexOf(aq) >= 0)).map((b) => {
-      const key = b[0] + '|' + b[1], ppl = KADRO.filter((k) => k[0] === b[0] && k[1] === b[1]), cur = T.amirOf(b[0], b[1]), def = T.amirDef(b[0], b[1]);
-      const uniq = []; ppl.forEach((k) => { if (!uniq.some((u) => u[3] === k[3])) uniq.push(k); });
-      return {
-        yer: b[0], birim: b[1], say: uniq.length + ' kişi', amir: cur, opts: uniq.map((k) => ({ v: k[3], l: k[3] + ' · ' + k[2] })), degisik: cur !== def, varsayilan: cur === def,
-        set: (e) => { const v = e.target.value; const m = Object.assign({}, S.tamir); if (v === def) delete m[key]; else m[key] = v; T.tPut({ tamir: m }, '360° amir', 'Birim amiri değişti: ' + b[1] + ' (' + b[0] + ') → ' + v, b[1] + ' amiri: ' + v + '. 360° "Üst" grubu güncellendi.'); },
-        reset: () => { const m = Object.assign({}, S.tamir); delete m[key]; T.tPut({ tamir: m }, '360° amir', 'Birim amiri varsayılana döndü: ' + b[1] + ' (' + b[0] + ')', b[1] + ' amiri varsayılana döndü: ' + def + '.'); }
-      };
+      const ppl = KADRO.filter((k) => k[0] === b[0] && k[1] === b[1]), yon = YON[b[1]], ust = Array.from(new Set(ppl.map((k) => AMIR[k[3]]).filter(Boolean)));
+      const bas = yon && KADRO.some((k) => k[3] === yon) ? yon : '', ad = bas || ust.join(', ');
+      return { yer: b[0], birim: b[1], say: ppl.length + ' kişi', amir: ad ? (bas ? bas + ' · ' + kisiOf(bas)[2] : ad) : 'Amir tanımlı değil', kaynak: bas ? 'Birim yöneticisi' : ad ? 'Organizasyondan' : 'Eksik', kc: bas ? 'cg' : ad ? 'cb' : 'cr' };
     });
     // ---- modal
     const M = S.tM, md = Object.assign({ ad: '', bas: '', bit: '', son: '', hB: '', hS: '', oB: '', oS: '', yB: '', yS: '', tB: '', tS: '', kal: '', sonuc: '', form: '', formY: '', kitle: '', tur: 'all', acik: '', tip: 'Sayısal', ag: '', deger: '', olcu: '', kat: '', asama: '', grup: '', zaman: '0', kanal: [], yon: false }, M ? M.d : {});
@@ -1027,10 +1015,7 @@ class Component extends Kalici {
     const me = kisiOf(name); const r = rank(me[2]);
     const unit = KADRO.filter((k) => k[0] === me[0] && k[1] === me[1] && k[3] !== name);
     const sortBy = (arr, f) => arr.slice().sort(f);
-    const amirN = this.amirOf(me[0], me[1]);
-    let ust = amirN && amirN !== name ? KADRO.filter((k) => k[0] === me[0] && k[1] === me[1] && k[3] === amirN).slice(0, 1) : [];
-    if (!ust.length && amirN === name) ust = sortBy(KADRO.filter((k) => k[0] === me[0] && k[1] !== me[1] && k[3] !== name && rank(k[2]) < r), (a, b) => rank(a[2]) - rank(b[2])).slice(0, 1);
-    const ozel = this.state.tamir[me[0] + '|' + me[1]], am1 = AMIR[name]; if (am1 && !(ozel && ozel !== name) && KADRO.some((k) => k[3] === am1)) ust = [kisiOf(am1)]; else if (!am1 && !ozel && Object.values(AMIR).indexOf(name) >= 0) ust = [];
+    const am1 = AMIR[name], ust = am1 && KADRO.some((k) => k[3] === am1) ? [kisiOf(am1)] : [];
     const ekip1 = KADRO.filter((k, i) => AMIR[k[3]] === name && KADRO.findIndex((x) => x[3] === k[3]) === i);
     const ast = ekip1.length ? sortBy(ekip1, (a, b) => rank(a[2]) - rank(b[2])) : sortBy(unit.filter((k) => rank(k[2]) > r), (a, b) => rank(a[2]) - rank(b[2]));
     let es = unit.filter((k) => rank(k[2]) === r).map((k) => ({ k, fark: false }));
@@ -1087,7 +1072,7 @@ class Component extends Kalici {
       const n = S.n[k] === undefined ? dflt : Math.min(S.n[k], avail);
       const on = S.on[k] && avail > 0;
       return {
-        key: k, ad: GRP[k], on, c: on ? 'on' : '', n, avail, bulunan: k === 'ust' && avail ? 'Birim amiri tanımından gelir (Tanımlar › 360° amir tanımı)' : avail ? 'Organizasyonda ' + avail + ' kişi bulundu' + (k === 'es' && list.some((x) => / · /.test(x.unvan)) ? ' (diğer birimlerden de önerilir)' : '') : 'Organizasyonda kişi bulunamadı',
+        key: k, ad: GRP[k], on, c: on ? 'on' : '', n, avail, bulunan: k === 'ust' && avail ? 'Organizasyondaki amiri' : k === 'ust' ? 'Organizasyonda amiri tanımlı değil' : avail ? 'Organizasyonda ' + avail + ' kişi bulundu' + (k === 'es' && list.some((x) => / · /.test(x.unvan)) ? ' (diğer birimlerden de önerilir)' : '') : 'Organizasyonda kişi bulunamadı',
         toggle: () => set({ on: { ...S.on, [k]: !S.on[k] } }),
         dec: () => set({ n: { ...S.n, [k]: Math.max(1, n - 1) } }), inc: () => set({ n: { ...S.n, [k]: Math.min(avail, n + 1) } }),
         dc: !on || n <= 1 ? 'dis' : '', ic: !on || n >= avail ? 'dis' : '',

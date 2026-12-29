@@ -351,11 +351,45 @@ def dar(t):
         cek(p, 'zimmet-9-%d' % w)
 
 
+def amir(t):
+    """A-277: 360° "Üst" organizasyondaki amirdir; eski özel seçim kullanılmaz, birim yöneticisi değişince değişir."""
+    a = gf.Api(gf.KISILER)
+    k = {x['subject']: x for x in a.kisiler}
+    b = a.b(k['kisi-1']['birim'])
+    k['kisi-3']['birim'] = k['kisi-1']['birim']
+    adi = lambda s: k[s]['first_name'] + ' ' + k[s]['last_name']  # noqa: E731
+    ust = lambda p: p.locator('.card:has(> div [aria-label="Üst"])').last.inner_text()  # noqa: E731
+    a.defter['performans']['eski'] = dict(id='eski', kind='amir360', subject='kisi-3', sort=0, version=1, created_at='2026-12-01T08:00:00+00:00', updated_at='2026-12-01T08:00:00+00:00', data={'birim': b['id']})
+    for yon in ('kisi-0', 'kisi-3'):
+        b['yon'] = yon
+        p = t.ac(a, PERF)
+        sekme(p, '360° Geri Bildirim')
+        p.locator('#ks').select_option(adi('kisi-1'))
+        assert adi(yon) in ust(p) and 'Organizasyondaki amiri' in ust(p), (yon, ust(p))
+        sekme(p, 'Tanımlar')
+        p.get_by_text('360° amirleri', exact=True).first.click()
+        satir = p.locator('tbody tr', has_text=adi(yon)).first
+        assert 'Birim yöneticisi' in satir.inner_text() and p.locator('main tbody select').count() == 0, satir.inner_text()
+        temiz(p)
+        cek(p, 'performans-11-amir-' + yon)
+    # Hiç amir yoksa uydurulmaz; açıkça yazılır.
+    for x in a.birimler:
+        x['yon'] = None
+    p = t.ac(a, PERF)
+    sekme(p, '360° Geri Bildirim')
+    p.locator('#ks').select_option(adi('kisi-1'))
+    assert 'Organizasyonda amiri tanımlı değil' in ust(p), ust(p)
+    sekme(p, 'Tanımlar')
+    p.get_by_text('360° amirleri', exact=True).first.click()
+    assert 'Amir tanımlı değil' in p.inner_text('tbody') and 'Eksik' in p.inner_text('tbody')
+    assert not a.yazmalar and 'eski' in a.defter['performans']
+
+
 def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        secili = [f for f in (durumlar, performans, ayni_ad, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, ayni_ad, zimmet, istek, dar)
+        secili = [f for f in (durumlar, performans, ayni_ad, amir, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, ayni_ad, amir, zimmet, istek, dar)
         for f in secili:
             f(t)
         b.close()

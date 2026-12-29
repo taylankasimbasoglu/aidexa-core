@@ -13,6 +13,7 @@ from .development import bounded_day, integer
 ATTENDANCE=('attended','absent','partial')
 MAX_PARTICIPANTS=500
 LOCK=8216005
+SUBJECT_RE=re.compile(r'[A-Za-z0-9_-]{1,128}')
 
 def hours_value(v,label):
     if isinstance(v,bool) or not isinstance(v,(int,float,str)): raise Invalid(label+' geçersiz')
@@ -28,7 +29,7 @@ def add_months(d,n):
 def clean(d,now=None):
     """Oturum ve katilimci alanlarini dogrular; veritabanina dokunmaz."""
     now=now or today()
-    shape(d,('trainingId','started','ended','hours','trainer','venueType','venue','certificateGiven','validityMonths','description','participants','version'))
+    shape(d,('trainingId','started','ended','hours','trainer','venueType','venue','certificateGiven','validityMonths','description','participants','version'),('trainerSubject',))
     started=bounded_day(d['started']);ended=bounded_day(d['ended'])
     if ended<started: raise Invalid('Bitiş tarihi başlangıç tarihinden önce olamaz')
     if ended>now: raise Invalid('Bitiş tarihi gelecekte olamaz; kayıtlar “tamamlandı” olarak açılır')
@@ -40,6 +41,8 @@ def clean(d,now=None):
     if months is not None:
         months=integer(months,1,600)
         if not cert: raise Invalid('Sertifika verilmeyen eğitimde geçerlilik süresi girilemez')
+    ic=d.get('trainerSubject')  # A-280: kurum ici egitmen; adi kayitta personel kartindan yazilir
+    if ic is not None and (not isinstance(ic,str) or not SUBJECT_RE.fullmatch(ic)): raise Invalid('Eğitmen geçersiz; personel listesinden seçin')
     parts=d['participants']
     if not isinstance(parts,list) or not 1<=len(parts)<=MAX_PARTICIPANTS: raise Invalid('Katılımcı sayısı 1–%d arasında olmalı'%MAX_PARTICIPANTS)
     out=[];seen=set()
@@ -47,7 +50,7 @@ def clean(d,now=None):
         if not isinstance(p,dict): raise Invalid('Katılımcı geçersiz')
         shape(p,('subject','attendance'),('hours','certNo','score'))
         sub=p['subject']
-        if not isinstance(sub,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',sub): raise Invalid('Geçersiz kullanıcı kimliği')
+        if not isinstance(sub,str) or not SUBJECT_RE.fullmatch(sub): raise Invalid('Geçersiz kullanıcı kimliği')
         if sub in seen: raise Invalid('Aynı personel listede iki kez olamaz')
         seen.add(sub)
         att=p['attendance']
@@ -67,7 +70,7 @@ def clean(d,now=None):
         if cno and not cert: raise Invalid('Sertifika verilmeyen eğitimde sertifika numarası girilemez')
         if score is not None: score=integer(score,0,100)
         out.append(dict(subject=sub,attendance=att,hours=hrs,cert_no=cno,score=score))
-    return dict(training_id=uuid(d['trainingId']),started=started,ended=ended,hours=total,trainer=text(d['trainer'],180),venue_type=d['venueType'],venue=venue,certificate_given=cert,
+    return dict(training_id=uuid(d['trainingId']),started=started,ended=ended,hours=total,trainer=text(d['trainer'],180,ic is None),trainer_subject=ic,venue_type=d['venueType'],venue=venue,certificate_given=cert,
                 validity_months=months,description=text(d['description'],1000,False),participants=out)
 
 def record_values(s,p,ref,name):
@@ -92,6 +95,10 @@ class TrainingSessions:
             if not old and ver is not None: raise Conflict('Oturum bulunamadı; yeniden yükleyin')
             tr=c.execute('SELECT id,name,active,merged_into FROM aidexa_people.trainings WHERE id=%s FOR SHARE',(s['training_id'],)).fetchone()
             if not tr or tr['merged_into'] or (not tr['active'] and not (old and old['training_id']==tr['id'])): raise Invalid('Geçersiz veya pasif eğitim; listeden eğitim seçin')
+            if s['trainer_subject']:
+                e=c.execute('SELECT first_name,last_name,active,account_type FROM aidexa_people.person WHERE subject=%s FOR SHARE',(s['trainer_subject'],)).fetchone()
+                if not e or (not (old and old['trainer_subject']==s['trainer_subject']) and (not e['active'] or e['account_type']!='staff')): raise Invalid('Kurum içi eğitmen aktif personel olmalı; listeden seçin')
+                s['trainer']=(e['first_name']+' '+e['last_name']).strip()[:180]
             existing={r['subject']:r for r in c.execute('SELECT * FROM aidexa_people.training_participants WHERE session_id=%s',(ident,)).fetchall()} if old else {}
             incoming={p['subject']:p for p in s['participants']}
             removed=sorted(k for k,v in existing.items() if v['active'] and k not in incoming)
@@ -103,15 +110,15 @@ class TrainingSessions:
                 if not (existing.get(sub) and existing[sub]['active']) and (not p['active'] or p['account_type']!='staff'): raise Invalid('Yalnız aktif personel katılımcı olabilir')
             if old:
                 ref=old['ref']
-                c.execute('UPDATE aidexa_people.training_sessions SET training_id=%s,started=%s,ended=%s,hours=%s,trainer=%s,venue_type=%s,venue=%s,certificate_given=%s,validity_months=%s,description=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',
-                          (s['training_id'],s['started'],s['ended'],s['hours'],s['trainer'],s['venue_type'],s['venue'],s['certificate_given'],s['validity_months'],s['description'],ident))
+                c.execute('UPDATE aidexa_people.training_sessions SET training_id=%s,started=%s,ended=%s,hours=%s,trainer=%s,trainer_subject=%s,venue_type=%s,venue=%s,certificate_given=%s,validity_months=%s,description=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',
+                          (s['training_id'],s['started'],s['ended'],s['hours'],s['trainer'],s['trainer_subject'],s['venue_type'],s['venue'],s['certificate_given'],s['validity_months'],s['description'],ident))
                 new_version=old['version']+1
             else:
                 year=today().year
                 n=c.execute("SELECT COALESCE(max(substring(ref from 9)::int),0)+1 AS n FROM aidexa_people.training_sessions WHERE ref LIKE %s",('EG-%d-%%'%year,)).fetchone()['n']
                 ref='EG-%d-%04d'%(year,n);new_version=1
-                c.execute('INSERT INTO aidexa_people.training_sessions(id,ref,training_id,started,ended,hours,trainer,venue_type,venue,certificate_given,validity_months,description,created_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                          (ident,ref,s['training_id'],s['started'],s['ended'],s['hours'],s['trainer'],s['venue_type'],s['venue'],s['certificate_given'],s['validity_months'],s['description'],actor))
+                c.execute('INSERT INTO aidexa_people.training_sessions(id,ref,training_id,started,ended,hours,trainer,trainer_subject,venue_type,venue,certificate_given,validity_months,description,created_by) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                          (ident,ref,s['training_id'],s['started'],s['ended'],s['hours'],s['trainer'],s['trainer_subject'],s['venue_type'],s['venue'],s['certificate_given'],s['validity_months'],s['description'],actor))
             created=updated=absent=0
             for sub in sorted(incoming):
                 p=incoming[sub];ex=existing.get(sub);rid=ex['record_id'] if ex else None

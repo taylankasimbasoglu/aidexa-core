@@ -101,6 +101,16 @@ class SessionsPostgres(unittest.TestCase):
         # online: yer zorunlu degil; sertifikasiz; gecerlilik yok
         ok = self.ts.put(self.actor, str(uuid4()), self.payload([self.part(self.p_root)], venueType='online', venue='', certificateGiven=False, validityMonths=None)); self.assertEqual(ok['created'], 1)
 
+    # ---- A-280: kurum ici egitmen ----
+    def test_internal_trainer_linked_to_person(self):
+        sid = str(uuid4()); r = self.ts.put(self.actor, sid, self.payload([self.part(self.p_root)], trainer='', trainerSubject=self.p_child))
+        d = self.ts.get(sid); ad = d['trainer']; self.assertEqual(d['trainer_subject'], self.p_child); self.assertIn('Çelik', ad)  # ad karttan gelir
+        self.assertEqual(self.records(self.p_root)[0]['provider'], ad)
+        for kotu in (self.p_off, 'test-yok-' + uuid4().hex, 'a b', 5):  # pasif, olmayan, gecersiz
+            with self.subTest(kotu=kotu), self.assertRaises(Invalid): self.ts.put(self.actor, str(uuid4()), self.payload([self.part(self.p_root)], trainer='', trainerSubject=kotu))
+        self.ts.put(self.actor, sid, self.payload([self.part(self.p_root)], trainer='Dış Uzman', trainerSubject=None, version=r['version']))  # disaridan: ad elle, bag kalkar
+        d = self.ts.get(sid); self.assertEqual((d['trainer'], d['trainer_subject']), ('Dış Uzman', None))
+
     def test_atomic_all_or_nothing(self):
         n = self.count_sessions(); good = self.person('Iyi', 'Kisi', self.root)
         with self.assertRaises(Invalid): self.ts.put(self.actor, str(uuid4()), self.payload([self.part(good), self.part(self.p_off)]))  # biri gecersiz -> hicbiri yazilmaz

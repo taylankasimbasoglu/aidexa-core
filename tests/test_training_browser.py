@@ -3,6 +3,7 @@ Kapsam: katalog gruplu aranabilir seçim + listede yoksa ekle (grup zorunlu, Tü
 from pathlib import Path
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
+import os
 import sys as _s; _s.path.insert(0, __file__.rsplit('/', 1)[0] or '.')
 import marka_fixture
 root=Path(__file__).resolve().parents[1];s=root/'aidexa_people/static'
@@ -34,6 +35,7 @@ window.fetch=async(url,opt={})=>{const full=String(url),path=full.split('?')[0];
  else if(path.endsWith('/training-sessions'))j={items:[{id:'s1',ref:'EG-2026-0001',training_name:'Deprem Farkındalığı',group_name:'Afet ve Acil Durum Yönetimi',started:'2026-11-02',ended:'2026-11-03',hours:8,trainer:'AFAD',attended:2,partial:0,absent:1}],page:1,hasMore:false};
  else if(path.endsWith('/training-report'))j={truncated:false,items:[{name:'Ayşe Yılmaz',registry_no:'P3407001',unit:'Yardım Hizmetleri',training_name:'=Deprem',group_name:'g',started:'2026-11-02',ended:'2026-11-03',ref:'EG-2026-0001',attendance:'attended',hours:8,cert_no:'',score:null}],personTotals:[{subject:'k1',name:'Ayşe Yılmaz',registryNo:'P3407001',unit:'Yardım Hizmetleri',hours:8,sessions:1,absent:0}],unitTotals:[{unitId:'u2',unit:'Yardım Hizmetleri',hours:8,people:1,sessions:1}]};
  return {ok:true,status:200,json:async()=>structuredClone(j)}}}'''
+RESIM=os.environ.get('RESIM')
 def open_page(b,errors):
     ctx=b.new_context(viewport={'width':1440,'height':1000},accept_downloads=True);p=ctx.new_page();p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     def handler(route):
@@ -66,7 +68,15 @@ def main():
         t.locator('button.ss-trigger').click();pop.locator('input.ss-search').fill('deprem');pop.locator('li.ss-opt').first.click()
         assert p.locator('select[name=training]').input_value()=='t1'
         # --- oturum alanları ---
-        p.fill('input[name=started]','2026-11-02');p.fill('input[name=ended]','2026-11-03');p.fill('input[name=hours]','8');p.fill('input[name=trainer]','AFAD Antalya')
+        p.fill('input[name=started]','2026-11-02');p.fill('input[name=ended]','2026-11-03');p.fill('input[name=hours]','8')
+        # A-280: kurum içi eğitmen listeden; dışarıdan gelen elle
+        assert p.locator('select[name=trainerKind]').input_value()=='ic' and p.locator('input[name=trainer]').is_hidden()
+        es=ss(p,'trainerSubject');es.locator('button.ss-trigger').click();es.locator('input.ss-search').fill('P0034001');es.locator('li.ss-opt').first.click()
+        secilen=p.locator('select[name=trainerSubject]').input_value();assert secilen
+        if RESIM:p.screenshot(path=RESIM+'/egitmen-ic.png',full_page=True)
+        p.select_option('select[name=trainerKind]','dis');assert ss(p,'trainerSubject').is_hidden() and p.locator('input[name=trainer]').evaluate('e=>e.required');p.fill('input[name=trainer]','AFAD Antalya')
+        if RESIM:p.screenshot(path=RESIM+'/egitmen-dis.png',full_page=True)
+        p.select_option('select[name=trainerKind]','ic')
         assert p.locator('input[name=validityMonths]').is_disabled()
         p.check('input[name=certificateGiven]');assert p.locator('input[name=validityMonths]').is_enabled();p.fill('input[name=validityMonths]','24')
         p.select_option('select[name=venueType]','online');assert not p.locator('input[name=venue]').evaluate('e=>e.required')
@@ -94,7 +104,7 @@ def main():
         assert p.evaluate("writes.filter(w=>w[0].includes('training-sessions')).length")==0  # onay öncesi yazma yok
         p.get_by_role('button',name='Onayla ve dosyalara aktar').click();p.wait_for_function("writes.some(w=>w[0].includes('training-sessions'))")
         body=p.evaluate("writes.find(w=>w[0].includes('training-sessions'))[2]")
-        assert body['trainingId']=='t1' and body['hours']==8 and body['validityMonths']==24 and body['certificateGiven'] is True and body['version'] is None and body['venueType']=='online'
+        assert body['trainingId']=='t1' and body['hours']==8 and body['validityMonths']==24 and body['certificateGiven'] is True and body['version'] is None and body['venueType']=='online' and body['trainerSubject']==secilen and body['trainer']==''
         assert sorted(x['attendance'] for x in body['participants'])==['absent','attended','partial'] and sum(1 for x in body['participants'] if x.get('certNo')=='SRT-1' and x.get('score')==90)==1 and sum(1 for x in body['participants'] if x.get('hours')==3.5)==1
         assert all('certNo' not in x and 'score' not in x for x in body['participants'] if x['attendance']=='absent')
         assert 'EG-2026-0001' in p.locator('#notice').inner_text() and 'düzenle' in p.locator('h2').first.inner_text()  # kayıttan sonra oturum düzenleme modunda açılır

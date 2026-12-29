@@ -17,6 +17,7 @@ import aidx_icons
 import insan_kaynaklari
 import mfa_policy
 import page_paths
+from people_mount import gorunen_ad
 from flask_session import Session
 from cachelib.file import FileSystemCache
 from authlib.integrations.base_client import MismatchingStateError
@@ -233,7 +234,7 @@ def reverify_login():
     if not ({"portal-access", "portal-admin"} <= set(roles) or (module_target and insan_kaynaklari.yetkili(roles))):
         return page(
             "denied",
-            name=session.get("name"),
+            name=gorunen_ad(session),
             csrf=session.get("csrf")
         ), 403
 
@@ -412,7 +413,7 @@ def panel():
     if "portal-access" not in roles:
         return page(
             "denied",
-            name=session["name"],
+            name=gorunen_ad(session),
             csrf=session["csrf"]
         ), 403
 
@@ -439,7 +440,7 @@ def panel():
 
     return page(
         "panel",
-        name=session["name"],
+        name=gorunen_ad(session),
         groups=groups,
         count=len(allowed),
         csrf=session["csrf"]

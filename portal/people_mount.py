@@ -1,7 +1,38 @@
 """Optional personnel module mount (aidexa_people). Feature flag: AIDEXA_PEOPLE_DSN.
 Without the DSN nothing is imported or registered and the portal behaves as before.
 The DSN is never logged, printed or placed in an exception message."""
-import os
+import os, threading, time
+
+AD_SURESI=30  # saniye; İK adı düzeltince üst çubuk en geç bu sürede yenilenir
+AD_SINIRI=5000
+
+
+def make_kart_adi(store,clock=time.monotonic):
+    """A-278: kişinin personel kartındaki adı; kartı yoksa ya da okunamıyorsa None (çağıran giriş hesabındaki adı gösterir).
+    Yalnız gösterim içindir, yetki kararı değildir. Okuma hatası da kısa süre tutulur: veritabanı kapalıyken sayfalar beklemez."""
+    kayit,kilit={},threading.Lock()
+    def kart_adi(sub):
+        simdi=clock()
+        with kilit:
+            v=kayit.get(sub)
+            if v and v[0]>simdi:return v[1]
+        try:
+            with store.tx() as c:p=c.execute('SELECT first_name,last_name FROM aidexa_people.person WHERE subject=%s',(sub,)).fetchone()
+            ad=' '.join(' '.join((p['first_name'] or '',p['last_name'] or '')).split()) if p else ''
+        except Exception:ad=''
+        with kilit:
+            if len(kayit)>=AD_SINIRI:kayit.clear()
+            kayit[sub]=(clock()+AD_SURESI,ad or None)
+        return ad or None
+    return kart_adi
+
+
+def gorunen_ad(session,varsayilan=None):
+    """Oturumdaki kişinin ekranda görünen adı (A-278): önce personel kartı, yoksa giriş hesabı."""
+    from flask import current_app, has_app_context
+    oku=current_app.extensions.get('aidexa_kart_adi') if has_app_context() else None
+    sub=session.get('sub')
+    return (oku(sub) if oku and sub else None) or session.get('name') or varsayilan
 
 
 def make_subject_exists(directory):
@@ -39,6 +70,8 @@ def mount_people(app,environ,*,directory=None):
         from portal_backend import CATALOG
     except Exception:
         CATALOG=None
-    register(app,Store(dsn),identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory),catalog=CATALOG)
+    store=Store(dsn)
+    register(app,store,identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory),catalog=CATALOG)
+    app.extensions['aidexa_kart_adi']=make_kart_adi(store)
     # A-14 (25.12.2026): giris sonrasi ve kok adres herkes icin /panel (Calisma Sayfam); Benim Sayfam sol menuden acilir.
     return True

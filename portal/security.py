@@ -6,6 +6,7 @@ import requests
 
 import envconfig
 import insan_kaynaklari
+from people_mount import gorunen_ad
 import mfa_policy
 import page_paths
 ISSUER_EXPECTED=envconfig.oidc_issuer()
@@ -196,7 +197,7 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
         from flask import render_template, make_response, redirect
         from urllib.parse import quote
         if not mfa_policy.admin_page_path(path):return None
-        common={'name':session.get('name'),'csrf':session.get('csrf')}
+        common={'name':gorunen_ad(session),'csrf':session.get('csrf')}
         def shown(body,status):
             r=make_response(body,status);r.headers['Cache-Control']='no-store';return r
         if not roles or 'portal-access' not in roles or 'portal-admin' not in roles:

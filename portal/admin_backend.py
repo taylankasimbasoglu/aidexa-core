@@ -11,6 +11,7 @@ import envconfig
 import mfa_policy
 from insan_kaynaklari import ROL_IK
 from portal_backend import CATALOG
+from people_mount import gorunen_ad
 ROOT=Path(__file__).resolve().parent
 APPS={a['slug']:a for g in CATALOG for a in g['apps']}
 ROLES={'portal-access',*('access-'+s for s in APPS)}
@@ -393,7 +394,7 @@ def register_admin(app,verified_roles,verified_claims,service,expected_acr,stepu
         sub=actor()
         try:
             if request.method=='GET':
-                if action=='context':data={'name':session.get('name','Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'hr_role':ROL_IK if ROL_IK in assignable() else None,'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
+                if action=='context':data={'name':gorunen_ad(session,'Yönetici'),'csrf':session['csrf'],'links':links(),'users':service.gateway.users(),'roles':sorted(ROLES),'hr_role':ROL_IK if ROL_IK in assignable() else None,'mfa':{'stepup_enabled':bool(stepup_enabled),'roles':service.store.mfa_policy()},'session':service.store.session_settings(),'apps':[{'slug':a['slug'],'title':a['title'],'group':g['title'],'state':service.store.publication()[a['slug']]} for g in CATALOG for a in g['apps']]}
                 elif action=='session_view':data={'session':service.store.session_settings()}  # EXA-121: Sistem Ayarları; kullanıcı listesi çekilmez
                 elif action=='audit':data=service.store.audit()
                 elif action=='roles':data=service.gateway.roles(uid(request.args.get('id')),sub)

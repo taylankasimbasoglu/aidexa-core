@@ -1,5 +1,5 @@
 """Personnel module mount into the portal: feature flag, landing redirect, subject directory deny."""
-import importlib.util, json, os, subprocess, sys, tempfile, unittest
+import contextlib, importlib.util, json, os, subprocess, sys, tempfile, unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +43,48 @@ def probe(extra):
     if out.returncode != 0:
         raise AssertionError(out.stderr[-1500:])
     return json.loads(out.stdout.strip().splitlines()[-1]), out
+
+
+class KartAdi(unittest.TestCase):
+    """A-278: ekranda görünen ad personel kartından gelir; giriş hesabına dokunulmaz."""
+    def setUp(self):
+        sys.path.insert(0, str(PORTAL)); self.addCleanup(sys.path.remove, str(PORTAL))
+        import people_mount
+        self.m = people_mount; self.kart = {'k1': dict(first_name=' Ayşe ', last_name='Yeni  Soyad')}; self.sorgu = 0; self.bozuk = False; self.an = 0.0
+        t = self
+
+        class Store:
+            @contextlib.contextmanager
+            def tx(self):
+                t.sorgu += 1
+                if t.bozuk: raise OSError('kapalı')
+                yield self
+            def execute(self, q, p): self.p = t.kart.get(p[0]); return self
+            def fetchone(self): return self.p
+        self.oku = people_mount.make_kart_adi(Store(), lambda: self.an)
+
+    def test_card_wins_and_refreshes(self):
+        self.assertEqual(self.oku('k1'), 'Ayşe Yeni Soyad'); self.oku('k1'); self.assertEqual(self.sorgu, 1)
+        self.kart['k1'] = dict(first_name='Ayşe', last_name='Son'); self.an = self.m.AD_SURESI + 1
+        self.assertEqual(self.oku('k1'), 'Ayşe Son')
+        self.assertIsNone(self.oku('kartsiz'))
+
+    @unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))
+    def test_portal_uses_card_then_account(self):
+        from flask import Flask
+        app = Flask('ad')
+        with app.app_context():
+            o = {'sub': 'k1', 'name': 'Ayşe Eski'}
+            self.assertEqual(self.m.gorunen_ad(o), 'Ayşe Eski')  # personel modülü bağlı değil
+            app.extensions['aidexa_kart_adi'] = self.oku
+            self.assertEqual(self.m.gorunen_ad(o), 'Ayşe Yeni Soyad'); self.assertEqual(o['name'], 'Ayşe Eski')
+            self.assertEqual(self.m.gorunen_ad({'sub': 'kartsiz', 'name': 'Hesap Adı'}), 'Hesap Adı')
+            self.bozuk = True
+            self.assertEqual(self.m.gorunen_ad({'sub': 'k2', 'name': 'Hesap Adı'}), 'Hesap Adı')  # okunamadı: sayfa yine açılır
+            n = self.sorgu; self.oku('k2'); self.assertEqual(self.sorgu, n)
+            self.assertEqual(self.m.gorunen_ad({}, 'Yönetici'), 'Yönetici')
+            import portal_backend
+            self.assertEqual(portal_backend.portal_context(dict(o, csrf='c'), {'portal-access'})['name'], 'Ayşe Yeni Soyad')
 
 
 @unittest.skipIf(MISSING, 'bagimlilik eksik: ' + ','.join(MISSING))

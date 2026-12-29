@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, studio_identity, belge_kocan, insan_kaynaklari
+import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -22,7 +22,7 @@ assert all(len(g['apps'])==1 and g['path']==g['apps'][0]['id'] for g in CATALOG 
 
 def portal_context(session, roles, publication=None, bolumler=None):
     """bolumler: yetki duzeni etkinken modul -> acik alt menuler; None: modulun hepsi."""
-    name = session.get("name")
+    name = people_mount.gorunen_ad(session)
     name = " ".join(name.split())[:200] if isinstance(name, str) else ""
     roles = set(roles or ())
     states = publication or {}
@@ -131,7 +131,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         # Sayfa isteklerinde Werkzeug'un Ingilizce hata sayfasi yerine portalin Turkce sayfasi gosterilir.
         # Durum kodu ayni kalir (403/404/503); yalniz govde degisir. API yollari (context, weather) degismez.
         from flask import render_template
-        common={'name':session.get('name'),'csrf':session.get('csrf')}
+        common={'name':people_mount.gorunen_ad(session),'csrf':session.get('csrf')}
         if portal_denied:
             body=render_template('portal.html',view='denied',**common)
         else:
@@ -188,7 +188,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         if roles is None:abort(401)
         if route_status(roles,app_id=studio_identity.APP_ID)!=200:abort(403)
         response=protected(make_response('',204))
-        response.headers[studio_identity.HEADER]=studio_identity.sign(studio_secret,session['sub'],session.get('name'),'portal-admin' in roles)
+        response.headers[studio_identity.HEADER]=studio_identity.sign(studio_secret,session['sub'],people_mount.gorunen_ad(session),'portal-admin' in roles)
         return response
     def current_weather():
         if access() is None:abort(401)

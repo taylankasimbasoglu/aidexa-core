@@ -295,5 +295,86 @@
   "source": "https://commons.wikimedia.org/wiki/File:İzmit_saat_kulesi_(1)_01.jpg",
   "usage": "8",
   "sha256": "ec02b2940f1f4ecd2ecc0ba0ad3f251cf8793dfbe0e10ac14e43b3c621f68ae2"
+ },
+ {
+  "city": "agri",
+  "slot": 1,
+  "title": "İshak Paşa Sarayı, kış",
+  "attribution": "Fotoğraf: Volcanicaaa · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Ishakpaşa_sarayiii.jpg",
+  "usage": "10",
+  "sha256": "5d30e9a2d19d0c3dabd56d6ffe0a56cc996835a99ba9540f01d2a722be15c55c"
+ },
+ {
+  "city": "agri",
+  "slot": 2,
+  "title": "Ağrı Dağı, Doğubayazıt",
+  "attribution": "Fotoğraf: ender gürel · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Ağrı_Dağı_(Mt._Ararat).jpg",
+  "usage": "0",
+  "sha256": "07bf8cb5bce5c83508aae49579f5c7b479e81540b3b28636f57e27b331f08c0e"
+ },
+ {
+  "city": "agri",
+  "slot": 3,
+  "title": "İshak Paşa Sarayı, Doğubayazıt",
+  "attribution": "Fotoğraf: Francesco Bini · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Doğubayazıt,_palazzo_di_ishak_pasha,_1685-1784,_veduta_esterna_da_est_02.jpg",
+  "usage": "0",
+  "sha256": "9a257c5d61355e6f88377d96059732f479bcdb73464fceea638f4c6d7921904f"
+ },
+ {
+  "city": "giresun",
+  "slot": 1,
+  "title": "Giresun şehri ve Karadeniz kıyısı",
+  "attribution": "Fotoğraf: Dr. Zeynel Cebeci · Wikimedia Commons · CC BY-SA 3.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Giresun_Turkey.jpg",
+  "usage": "50",
+  "sha256": "e1aabe5ba0eafa4495d7d04a7f22252069b5d465bb2c0c49094c5274e14aab8a"
+ },
+ {
+  "city": "giresun",
+  "slot": 2,
+  "title": "Şebinkarahisar Kalesi",
+  "attribution": "Fotoğraf: Zeynel Cebeci · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Castle_of_Şebinkarahisar_2017-07-02_01-1.jpg",
+  "usage": "2",
+  "sha256": "4bb0fde74d53ec305f069dd85fd259a16f7bf40ec9a55f67bf2d952bd5bd95bb"
+ },
+ {
+  "city": "giresun",
+  "slot": 3,
+  "title": "Gedikkaya",
+  "attribution": "Fotoğraf: Zeynel Cebeci · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Gedikkaya_-_Giresun.JPG",
+  "usage": "1",
+  "sha256": "b90e1a4a7aed787c32c761752d4dd302fdcd5954ffdc1f1c2f95f603a4c5612f"
+ },
+ {
+  "city": "mersin",
+  "slot": 1,
+  "title": "Kızkalesi, Erdemli",
+  "attribution": "Fotoğraf: YG01 · Wikimedia Commons · CC BY 4.0 · küçültüldü ve kırpıldı",
+  "source": "https://commons.wikimedia.org/wiki/File:Kizkalesi,_Erdemli.IMG_3490.jpg",
+  "usage": "1",
+  "sha256": "4bd9eb6823ae0a2e137dca5b2fddfaf1f70775e4f74db75b7dfe31306a8a9c14"
+ },
+ {
+  "city": "mersin",
+  "slot": 2,
+  "title": "Anemurium Antik Kenti, Anamur",
+  "attribution": "Fotoğraf: Dosseman · Wikimedia Commons · CC BY-SA 4.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Anemurium_7276.jpg",
+  "usage": "0",
+  "sha256": "3dc4e83e5e3c5749fddd1a087c3c9571ce6c0009406a8110d67a15d84f384e84"
+ },
+ {
+  "city": "mersin",
+  "slot": 3,
+  "title": "Kanlıdivane Antik Kenti, Erdemli",
+  "attribution": "Fotoğraf: Carole Raddato · Wikimedia Commons · CC BY-SA 2.0 · küçültüldü",
+  "source": "https://commons.wikimedia.org/wiki/File:Kanytelis,_Cilicia,_Turkey_-_50822002508.jpg",
+  "usage": "0",
+  "sha256": "e74daaf28017fa072b87ca3f667801468a1846a66276274bbe66b1ba156745ca"
  }
 ]

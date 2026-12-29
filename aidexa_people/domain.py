@@ -127,3 +127,9 @@ def admin_allowed(roles, claims, expected_acr, sub, now=None, seen=None, max_age
     now=time.time() if now is None else now
     last=max(t,seen) if type(t) in (int,float) and type(seen) in (int,float) else t
     return bool(roles and {'portal-access',role}<=set(roles) and expected_acr and isinstance(claims,dict) and claims.get('active') is True and claims.get('sub')==sub and claims.get('acr')==expected_acr and type(t) in (int,float) and 0<=now-last<=max_age)
+
+def indirme_adi(r,ad):
+    """İndirilen dosyanın adı. Türkçe harf (ğ, ş, ı, İ) başlıkta düz yazılamaz, sunucu 500 verir; bu yüzden UTF-8 olarak kodlanır."""
+    from urllib.parse import quote
+    if ad.isascii(): r.headers.set('Content-Disposition','attachment',filename=ad)
+    else: r.headers['Content-Disposition']="attachment; filename*=UTF-8''"+quote(ad,safe='')

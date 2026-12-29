@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import timedelta
 from pathlib import Path
 from unittest import mock
+from urllib.parse import unquote
 from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hassas_ornek as O
@@ -193,6 +194,11 @@ class Uclar(unittest.TestCase):
         r = c.get(P + '/people/u1/hassas/belge/' + i); self.assertEqual(r.data, buyuk); self.assertEqual(r.headers['Content-Disposition'], 'attachment; filename=Belge.pdf'); self.assertEqual(r.headers['X-Content-Type-Options'], 'nosniff'); self.assertIn('no-store', r.headers['Cache-Control'])
         self.assertEqual([x[:3] for x in c.depo.t['log']], [(SUB, 'u1', 'belge:diploma')]); self.assertEqual(c.get(P + '/people/u2/hassas/belge/' + i).status_code, 404)
         self.assertEqual(self.yukle(c, b=b'<svg/>').status_code, 400); self.assertEqual(self.sil(c, i).status_code, 200); self.assertEqual(c.depo.t['belge'], {})
+    def test_turkce_adli_belge_iner(self):
+        c = self.istemci(self.ROLLER[1], self.TAM); i = str(uuid4()); ad = 'İşe giriş tutanağı.pdf'
+        self.assertEqual(c.put(P + '/people/u1/hassas/belge/' + i, json=dict(tur='diploma', ad=ad, icerik=O.b64(O.pdf())), headers=YAZ).status_code, 200)
+        r = c.get(P + '/people/u1/hassas/belge/' + i); self.assertEqual((r.status_code, r.data), (200, O.pdf()))
+        b = r.headers['Content-Disposition']; b.encode('latin-1'); self.assertEqual(unquote(b.split("filename*=UTF-8''")[1]), ad)
     def test_goruntuleme_kaydi_yalniz_portal_yoneticisine(self):
         s = Taklit({SUB: self.TAM}); ik = self.istemci(self.ROLLER[1], store=s); self.yaz(ik, 'iban', O.iban()); ik.get(P + '/people/u1/hassas/iban'); yol = '/panel/people-v1/admin/hassas/goruntulemeler'
         self.assertEqual(ik.get(yol).status_code, 403); r = self.istemci(self.ROLLER[0], store=s).get(yol + '?subject=u1').get_json()['items'][0]; self.assertEqual((r['actor'], r['subject'], r['alan_ad']), (SUB, 'u1', 'IBAN'))

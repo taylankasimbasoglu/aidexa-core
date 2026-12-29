@@ -3,7 +3,7 @@ import hmac, os, re, time
 from datetime import date, datetime
 from uuid import UUID
 from decimal import Decimal
-from .domain import Invalid, Conflict, Missing, Forbidden, subject, admin_allowed, ADMIN_MFA_MAX_AGE
+from .domain import Invalid, Conflict, Missing, Forbidden, subject, admin_allowed, indirme_adi, ADMIN_MFA_MAX_AGE
 
 def jsonable(v):
     if isinstance(v,(date,datetime)): return v.isoformat()
@@ -371,7 +371,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         a=actor(True); request.max_content_length=BELGE_GOVDE+65536
         return personel_ek.disiplin_ekle(a,subject(sub),ident,body(BELGE_GOVDE+65536))
     def pek_dosya(ad,bicim,veri):
-        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r=app.response_class(veri,mimetype=bicim); indirme_adi(r,ad)
         r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
     def pek_disiplin_eki(sub,ident): return pek_dosya(*personel_ek.disiplin_eki(actor(True),subject(sub),ident))
     def pek_cv(ident): return pek_dosya(*personel_ek.cv(actor(True),ident))
@@ -397,7 +397,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def dokuman_personel_degis(ident): a=actor(True);return dokumanlar.personel_degis(a,ident,body())
     def dokuman_dosya(ident):
         ad,bicim,veri=dokumanlar.dosya(actor(True),ident,request.args.get('islem'))
-        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r=app.response_class(veri,mimetype=bicim); indirme_adi(r,ad)
         r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
     for method,path,fn in [('GET','/admin/hr/records/dokuman',dokuman_liste),('PUT','/admin/hr/records/dokuman',dokuman_yapi),('PUT','/admin/hr/documents/folder/<ident>',dokuman_yukle),('PUT','/admin/hr/documents/instruction/<ident>',dokuman_talimat),
                            ('PUT','/admin/hr/documents/personal/<ident>',dokuman_personel),('PATCH','/admin/hr/documents/personal/<ident>',dokuman_personel_degis),('GET','/admin/hr/documents/<ident>',dokuman_dosya)]:
@@ -444,7 +444,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return hassas.belge_ekle(a,subject(sub),ident,body(limit=BELGE_GOVDE))
     def hassas_belge_indir(sub,ident):
         ad,bicim,veri=hassas.belge_indir(actor(True),subject(sub),ident)
-        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r=app.response_class(veri,mimetype=bicim); indirme_adi(r,ad)
         r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
     def hassas_belge_sil(sub,ident): a=actor(True);body();return hassas.belge_sil(a,subject(sub),ident)
     def hassas_goruntulemeler(): actor(True);return hassas.goruntulemeler(request.args.get('subject'),request.args.get('once'))
@@ -463,7 +463,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         if not taze_kod():
             r=jsonify(error='Tek kullanımlık şifrenizi yeniden girmeniz gerekiyor',code='yeniden_dogrula');r.status_code=403;return r
         ad,veri=anahtar_yedek.yedekle(a,d)
-        r=app.response_class(veri,mimetype='application/octet-stream');r.headers.set('Content-Disposition','attachment',filename=ad)
+        r=app.response_class(veri,mimetype='application/octet-stream');indirme_adi(r,ad)
         r.headers['Content-Security-Policy']="default-src 'none'; sandbox";return r
     def sifreli_denetle(): a=actor(True);request.max_content_length=YEDEK_GOVDE;return anahtar_yedek.denetle(a,body(limit=YEDEK_GOVDE))
     def sifreli_kisi(ident): return anahtar_yedek.kisi_ekle(actor(True),ident,body())
@@ -527,7 +527,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return harcama.yaz(a,body(limit=BELGE_GOVDE))
     def para_harcama_belge(ident,alan):
         ad,bicim,veri=harcama.belge(actor(True),ident,alan)
-        r=app.response_class(veri,mimetype=bicim); r.headers.set('Content-Disposition','attachment',filename=ad)
+        r=app.response_class(veri,mimetype=bicim); indirme_adi(r,ad)
         r.headers['Content-Security-Policy']="default-src 'none'; sandbox"; return r
     def para_bordro(): return bordro.liste(actor(True),request.args.get('donem'))
     def para_bordro_yaz(): a=actor(True);return bordro.yaz(a,body())

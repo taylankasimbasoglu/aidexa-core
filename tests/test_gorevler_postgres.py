@@ -670,6 +670,19 @@ class GorevlerPostgres(unittest.TestCase):
         self.yap(can, i, 'kabul_ret', gerekce='Bizim değil'); self.assertEqual(self.durum(i)[1:5], (ren, 'kabul', 'bekliyor', a)); self.assertIn('amir_onayi_bekliyor', self.olaylar(m))
         self.yap(m, i, 'amir_ret', gerekce='Uygun değil'); self.assertEqual(self.durum(i)[1:5], (a, '', '', a))
 
+    def test_devredilen_gorev_kapaninca_ilk_verene_haber_gider(self):
+        """GRV-K21, GRV-K22: Ren'in onayı yeter; ilk verene onay sorulmaz, yalnız kapandığı bildirilir."""
+        a, ren, can = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.birim('Yayın Birimi'), 'Can')
+        def devret():
+            i = self.ver(a, ren); self.yap(ren, i, 'kabul'); self.yap(ren, i, 'ata', kime=anahtar(can)); self.yap(can, i, 'kabul'); return i
+        i = devret(); self.assertEqual(self.yap(can, i, 'durum', durum='done')['durum'], 'review'); self.assertNotIn('verdigin_kapandi', self.olaylar(a))
+        with self.assertRaises(Forbidden): self.yap(a, i, 'onayla')
+        self.yap(ren, i, 'geri_gonder', gerekce='Eksik'); self.assertNotIn('verdigin_kapandi', self.olaylar(a)); self.yap(can, i, 'durum', durum='done')
+        self.assertEqual(self.yap(ren, i, 'onayla')['durum'], 'done'); x = [b for b in self.h.bildirimler(a)['items'] if b['olay'] == 'verdigin_kapandi']
+        self.assertEqual([(str(b['gorev']), b['baslik'], b['tur']) for b in x], [(i, 'Arşiv listesini hazırla', 'onay')]); self.assertNotIn('verdigin_kapandi', self.olaylar(ren) + self.olaylar(can))
+        i = self.ver(a, ren); self.yap(ren, i, 'kabul'); self.yap(ren, i, 'durum', durum='done'); self.yap(a, i, 'onayla'); self.assertEqual(self.olaylar(a).count('verdigin_kapandi'), 1)  # kendi onayladığında ayrıca haber gitmez
+        self.ayar(tam_onay=False); i = devret(); self.assertEqual(self.yap(can, i, 'durum', durum='done')['durum'], 'done'); self.assertEqual(self.olaylar(a).count('verdigin_kapandi'), 2); self.assertIn('tamamlandi', self.olaylar(ren))
+
     def plan_gorevi(self, a, b, durum='new'):
         i, yeni = str(uuid4()), self.kisi(); self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,'[{\"id\":\"s1\"}]')", (yeni, a))
         self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority,status) VALUES(%s,%s,%s,'Zimmet hazırla','high',%s)", (i, b, a, durum)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b)); return i, yeni

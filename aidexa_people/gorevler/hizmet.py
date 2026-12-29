@@ -226,9 +226,12 @@ class Gorevler:
         if not g['bagli'] and K.onay_gerekir(ayar, ben, g['atayan'], g['assignee'], onay):
             self.kapi.kimlik(c, ben, 'onaya_gonderildi'); self._bildir(v, ayar, onay, g['id'], 'onay', 'tamamlama_onayi_bekliyor', ben); return {**alan, 'status': 'review', 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
         if ayar['tam_onay'] and not onay and g['atayan'] != g['assignee'] and not g['bagli']: self.kapi.kimlik(c, ben, 'durum', 'Görevi veren ve ekip amiri olmadığı için tamamlama onayı uygulanmadı')
-        self._bildir(v, ayar, [g['atayan']], g['id'], 'onay', 'tamamlandi', ben); return {**alan, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
+        self._bildir(v, ayar, [g['atayan']], g['id'], 'onay', 'tamamlandi', ben); self._ilk_verene(v, ayar, g, ben); return {**alan, 'donus': '', 'donus_kim': None, 'donus_gerekce': ''}
     def _onayla(self, c, v, ben, p, ayar, g, d):
-        self._bildir(v, ayar, [g['assignee']], g['id'], 'onay', 'tamamlama_onaylandi', ben); return {'status': 'done'}
+        self._bildir(v, ayar, [g['assignee']], g['id'], 'onay', 'tamamlama_onaylandi', ben); self._ilk_verene(v, ayar, g, ben); return {'status': 'done'}
+    def _ilk_verene(self, v, ayar, g, ben):
+        """GRV-K22: verdiği görev başkasına devredilmişse ilk verenden onay istenmez, yalnız kapandığı haber verilir."""
+        if g['creator'] not in (g['atayan'], g['assignee']): self._bildir(v, ayar, [g['creator']], g['id'], 'onay', 'verdigin_kapandi', ben)
     def _geri_gonder(self, c, v, ben, p, ayar, g, d):
         r = self._gerekce(d); self.kapi.kimlik(c, ben, 'geri_gonder', r); self._bildir(v, ayar, [g['assignee']], g['id'], 'onay', 'geri_gonderildi', ben)
         return {**self._kritik(v, ayar, g, ben), 'status': 'doing', 'donus': 'tamamlama', 'donus_kim': ben, 'donus_gerekce': r}

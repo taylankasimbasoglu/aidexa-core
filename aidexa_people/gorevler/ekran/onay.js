@@ -52,7 +52,7 @@ function metin(b) {
   const g = S.gorevler.get(b.gorev), x = b.gorev ? `“${b.baslik}”` : 'Görme yetkiniz olmayan bir görev', k = b.kim || 'Kayıt yok', neden = g?.donus ? `: ${g.donus.gerekce}` : '', sorumlu = g && !g.benim ? ` · sorumlu ${V.ad(g.sorumlu)}` : '';
   return ({
     kabul_bekliyor: `${k} size ${x} görevini verdi · kabulünüz bekleniyor`, atandi: `${k} size ${x} görevini verdi`, amir_onayi_bekliyor: `${x} Kritik görevi ${g ? V.ad(g.sorumlu) + ' kişisine' : 'ekibinize'} geldi · amir onayınız bekleniyor`,
-    tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,
+    tamamlama_onayi_bekliyor: `${k} ${x} görevini tamamladı · onayınız bekleniyor`, tamamlandi: `${k} ${x} görevini tamamladı`, tamamlama_onaylandi: `${x} tamamlama onayı verildi, görev kapandı`, verdigin_kapandi: `Verdiğiniz ${x} görevi tamamlandı${sorumlu}`, geri_gonderildi: `${x} onaylanmadı, geri gönderildi${neden}`,
     kabul_edildi: `${k} ${x} görevini kabul etti`, amir_onayladi: `${x} için amir onayı verildi`, geri_cevrildi: `${x} geri çevrildi (${k})${neden}`, amir_onaylamadi: `${x} için amir onayı verilmedi (${k})${neden}`,
     tekrar_acilamadi: `${x} yinelenen görevinin sıradaki kopyası açılamadı: sorumlusu artık çalışmıyor. Sürmesi gerekiyorsa başka birine yeni görev verin`,
     sira_sizde: `${x} görevinde aşama sırası sizde`, asamalar_bitti: `${x} görevinin tüm aşamaları tamamlandı`, izleyen_eklendi: `${k} sizi ${x} görevine izleyen olarak ekledi`,

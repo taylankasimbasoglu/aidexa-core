@@ -15,7 +15,8 @@ AMIRIM = ("EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye a JOIN aidexa_peopl
           "WHERE a.kisi=%(ben)s AND a.rol='sahip' AND t.assignee<>%(ben)s)")
 # GRV-K23: Kritik görevin amir onayı ekip amirinindir; sorumlunun hiç ekip amiri yoksa birim yöneticisinindir. Birim yöneticisi yalnız bu onayı verir, başka yetki kazanmaz.
 # Veri.kritik_onaylayan ile aynı kuraldır.
-ONAYIM = ("(t.amir_onay='bekliyor' AND (" + AMIRIM + " OR (t.assignee<>%(ben)s AND EXISTS(SELECT 1 FROM aidexa_people.person sp JOIN aidexa_people.units su ON su.id=sp.unit_id AND su.active WHERE sp.subject=t.assignee AND su.manager_subject=%(ben)s) "
+# Bitmiş ve çöpteki görevde bekleyen onay yoktur.
+ONAYIM = ("(t.amir_onay='bekliyor' AND t.status NOT IN ('done','cancelled') AND (" + AMIRIM + " OR (t.assignee<>%(ben)s AND EXISTS(SELECT 1 FROM aidexa_people.person sp JOIN aidexa_people.units su ON su.id=sp.unit_id AND su.active WHERE sp.subject=t.assignee AND su.manager_subject=%(ben)s) "
           "AND NOT EXISTS(SELECT 1 FROM aidexa_people.gorev_ekip_uye u JOIN aidexa_people.gorev_ekip e ON e.id=u.ekip AND e.aktif JOIN aidexa_people.gorev_ekip_uye a ON a.ekip=u.ekip AND a.rol='sahip' "
           "JOIN aidexa_people.person p ON p.subject=a.kisi AND " + PERSONEL + " WHERE u.kisi=t.assignee AND a.kisi<>t.assignee))))")
 ILGILI = ("(%(ben)s IN (t.assignee,t.creator,t.atayan) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_izleyen i WHERE i.gorev=t.id AND i.kisi=%(ben)s) OR EXISTS(SELECT 1 FROM aidexa_people.gorev_asama s WHERE s.gorev=t.id AND s.sorumlu=%(ben)s) "
@@ -102,6 +103,7 @@ class Veri:
     def kritik_onaylayan(self, sub):
         """Kişiye başka birimden gelen Kritik görevi onaylayacaklar: ekip amirleri, yoksa birim yöneticisi (GRV-K23). Yöneticisi de yoksa ya da kişinin kendisiyse boş döner."""
         return self.amirleri(sub) or [r['subject'] for r in self._hepsi(f"SELECT p.subject FROM aidexa_people.person s JOIN aidexa_people.units u ON u.id=s.unit_id AND u.active JOIN aidexa_people.person p ON p.subject=u.manager_subject AND {PERSONEL} WHERE s.subject=%s AND p.subject<>%s", (sub, sub))]
+    def bekleyen_onaylar(self, kisiler): return self._hepsi("SELECT id,assignee FROM aidexa_people.staff_task WHERE amir_onay='bekliyor' AND status NOT IN ('done','cancelled') AND assignee=ANY(%s)", (list(kisiler),))
     def renk_yaz(self, moduller, yuzde): self.c.execute('UPDATE aidexa_people.gorev_ayar SET modul_renk=%s,yuzde_renk=%s,version=version+1,updated_at=clock_timestamp()', (Jsonb(moduller), yuzde))
     def sablonlar(self): return self._hepsi('SELECT id,ad,adimlar,version FROM aidexa_people.gorev_sablon WHERE aktif ORDER BY ad,id')
     def sablon(self, i): return self._bir('SELECT id,ad,adimlar,aktif,version FROM aidexa_people.gorev_sablon WHERE id=%s FOR UPDATE', (i,))

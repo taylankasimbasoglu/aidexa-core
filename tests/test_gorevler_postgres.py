@@ -705,6 +705,23 @@ class GorevlerPostgres(unittest.TestCase):
         y = self.kisi(ad='Yui'); self.yonetici(self.b2, y); i = self.ver(a, ren, oncelik='critical'); self.yap(ren, i, 'kabul')
         self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (y,)); self.assertEqual(bak(), ('bekliyor', '')); self.assertEqual(self.yap(ren, i, 'durum', durum='doing')['durum'], 'doing')  # yönetici ayrılırsa görev kilitli kalmaz
 
+    def test_onaysiz_ilerleyen_gorev_yeniden_onaya_dusmez(self):
+        """Onaylayacak kimse yokken başlayan ya da biten görev, sonradan atanan yöneticinin ve ekip amirinin onayına dönmez."""
+        a, ren, y = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(ad='Yui')
+        for son in ('doing', 'done'):
+            self.yonetici(self.b2, y); i = self.ver(a, ren, oncelik='critical', gorunurluk='ozel'); self.yap(ren, i, 'kabul'); self.yonetici(self.b2, None)
+            self.yap(ren, i, 'durum', durum=son); self.assertEqual(self.durum(i)[3], ''); self.yonetici(self.b2, y); self.assertFalse(self.gorur(y, i, 'biten' if son == 'done' else 'acik'))
+            with self.assertRaises(Missing): self.h.tek(y, i)
+            if son == 'doing': self.assertIn(self.yap(ren, i, 'durum', durum='done')['durum'], ('review', 'done'))
+        i = self.ver(a, ren, oncelik='critical', gorunurluk='ozel'); self.yap(ren, i, 'kabul'); self.assertTrue(self.gorur(y, i)); self.yap(a, i, 'cop')
+        with self.assertRaises(Missing): self.h.tek(y, i)
+
+    def test_onay_baskasina_gecince_haber_gider(self):
+        a, ren, y, m = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(ad='Yui'), self.kisi(self.b2, 'Mei'); self.yonetici(self.b2, y); e = self.ekip({m: 'sahip', ren: 'icerik'})
+        self.ver(a, ren, oncelik='critical'); self.assertEqual((self.olaylar(m), self.olaylar(y)), (['amir_onayi_bekliyor'], []))
+        self.ekip({m: 'sahip', ren: 'icerik'}, i=e, version=1); self.assertEqual(self.olaylar(m), ['amir_onayi_bekliyor'])  # değişmediyse yinelenmez
+        self.ekip({m: 'sahip', ren: 'icerik'}, i=e, version=2, aktif=False); self.assertEqual(self.olaylar(y), ['amir_onayi_bekliyor'])
+
     def plan_gorevi(self, a, b, durum='new'):
         i, yeni = str(uuid4()), self.kisi(); self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,'[{\"id\":\"s1\"}]')", (yeni, a))
         self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority,status) VALUES(%s,%s,%s,'Zimmet hazırla','high',%s)", (i, b, a, durum)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b)); return i, yeni

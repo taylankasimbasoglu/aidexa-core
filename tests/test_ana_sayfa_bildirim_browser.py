@@ -108,6 +108,21 @@ def main():
         # 6) Telefon ve daraltılmış menü
         p = ac(Sunucu(), '/bildirim', viewport={'width': 390, 'height': 844}); p.locator('.notice').first.wait_for(); assert p.evaluate('document.documentElement.scrollWidth') <= 390 and p.evaluate("(m=>m.scrollWidth<=m.clientWidth)(document.getElementById('modalBody'))") and p.locator('#noticeNav').is_hidden(); resim(p, '4-telefon'); p.close()
         p = ac(Sunucu()); p.evaluate("document.getElementById('toggle').click()"); assert p.locator('#noticeNav').is_hidden() and p.locator('[data-notice-toggle]').is_hidden(); p.close()
+
+        # 7) GRV-K29: Görevler satırı; alt menü ilk girişte kapalı, seçim hatırlanır, bölümler doğrudan açılır, simge yeni sekme açar
+        p = ac(Sunucu()); ok, alt, tab = p.locator('[data-task-toggle]'), p.locator('#taskNav'), p.locator('.grouptab[data-newtab-mod=gorevler]'); y = lambda e: (lambda k: k['y'] + k['height'] / 2)(e.bounding_box())
+        satiri = p.locator('.navbutton[title="Görevler"]'); assert ok.is_visible() and ok.get_attribute('aria-expanded') == 'false' and alt.is_hidden() and abs(y(ok) - y(satiri)) < 2 and abs(y(tab) - y(satiri)) < 2
+        diger = p.locator('.groupbutton').first; assert abs(tab.bounding_box()['x'] - p.locator('.grouprow:has(.groupbutton) .grouptab').first.bounding_box()['x']) < 2 and abs(ok.bounding_box()['x'] - diger.locator('.chev').bounding_box()['x']) < 4
+        ok.click(); assert alt.is_visible() and ok.get_attribute('aria-expanded') == 'true' and alt.locator('button').all_inner_texts() == ['Bugün', 'Tüm görevler', 'Görev takvimi', 'Gelen görevler', 'Ekip görevleri', 'Kabul ve onay', 'Raporlar']
+        tab.hover(); p.wait_for_timeout(200); assert p.locator('.grouptab:hover .grouptab-tip').inner_text() == 'Görevler – yeni sekmede aç'; resim(p, '10-gorevler-menu', clip={'x': 0, 'y': 0, 'width': 300, 'height': 900})
+        p.reload(); sayi(p, '5'); assert alt.is_visible()
+        p.context.route(fx.BASE + '/**', lambda r: r.fulfill(status=200, content_type='text/html', body='<title>Görevler</title>'))  # yeni sekme
+        with p.expect_popup() as acilan: tab.click()
+        assert acilan.value.evaluate('window.name') == 'aidexa-mod-gorevler' and p.url.endswith('/panel'); acilan.value.wait_for_url('**/benim-sayfam?ekran=gorevler'); acilan.value.close()
+        p.evaluate("document.getElementById('toggle').click()"); assert alt.is_hidden() and ok.is_hidden() and tab.is_hidden(); p.evaluate("document.getElementById('toggle').click()"); assert alt.is_visible()
+        alt.get_by_text('Kabul ve onay').click(); p.wait_for_url('**/benim-sayfam?ekran=gorevler#bolum-onay'); p.goto(fx.BASE + '/panel'); sayi(p, '5'); satiri.click(); p.wait_for_url('**/benim-sayfam?ekran=gorevler'); p.close()
+        # Yeni Görevler kapalıysa ok ve bölümler yok, yazı ve yeni sekme simgesi çalışır
+        p = ac(Sunucu(False)); assert p.locator('[data-task-toggle]').is_hidden() and p.locator('#taskNav').is_hidden() and p.locator('.grouptab[data-newtab-mod=gorevler]').is_visible(); p.close()
         assert hatalar == [], hatalar; b.close()
     print('PASS ana sayfa bildirimleri')
 

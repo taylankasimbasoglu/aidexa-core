@@ -111,10 +111,11 @@ a.navbutton{text-decoration:none}
 @media(prefers-reduced-motion:reduce){.groupbutton .chev,.fly-expand{transition:none}.sidebar .sideToggle:hover{transform:none}}
 /* GRV-K25–K28: gruplu bildirimler; sol menü, zil ve pencere. */
 .noticerow{position:relative}.noticerow .navtext{padding-right:26px}.noticerow .notice-expand{display:grid;position:absolute;top:50%;right:8px;margin-top:-12px;border:0;background:none}
+.noticerow .notice-expand[hidden]{display:none}.taskline .navtext{padding-right:52px}.taskline>.grouptab{position:absolute;top:50%;right:34px;transform:translateY(-50%);margin:0;color:#7b8794}.taskline>.grouptab:hover{background:#e7eef7;color:#315f97}
 .noticenav{margin:2px 0 6px 25px;padding-left:5px;border-left:1px solid #e0e0e0}.noticenav[hidden]{display:none}
 .noticeitem{display:flex;align-items:center;width:100%;min-height:34px;padding:6px 8px;border:0;border-radius:4px;background:none;color:#243348;text-align:left}.noticeitem>span{flex:1}.noticeitem:hover{background:#ebebeb}
 .noticecount{min-width:20px;padding:1px 6px;border-radius:10px;background:#e7effd;color:#1552d0;text-align:center}.noticecount[hidden]{display:none}
-.collapsed .noticenav,.collapsed .notice-expand{display:none}.mobileExpanded.collapsed .noticenav:not([hidden]){display:block}.mobileExpanded.collapsed .notice-expand{display:grid}
+.collapsed .noticenav,.collapsed .notice-expand{display:none}.mobileExpanded.collapsed .noticenav:not([hidden]){display:block}.mobileExpanded.collapsed .notice-expand:not([hidden]){display:grid}
 @media(max-width:760px){.shell:not(.mobileExpanded) .noticenav,.shell:not(.mobileExpanded) .notice-expand{display:none}}
 .notice-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.notice-group{margin-bottom:16px}.notice-head{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:8px}.notice-head h3{flex:1;margin:0;font-weight:600}.notice-head h3 span{color:#44546a;font-weight:400}
 .notice{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-right:12px;border:1px solid #e0e6ee;border-radius:8px;background:#fff}.notice.unread{border-color:#c9dbfb;background:#f3f7ff}.notice:hover{border-color:#8fb3f8}

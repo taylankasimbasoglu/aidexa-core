@@ -4,6 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
+import psycopg
 import test_gorevler_postgres as T
 from aidexa_people.bildirim_merkezi import DENEME, Merkez, gorev_metni
 from aidexa_people.calendar_notifications import CalendarNotifications
@@ -22,6 +23,8 @@ class Metinler(unittest.TestCase):
         olay = set(re.findall(r'(?<![\w.$])([a-z]+(?:_[a-z]+)*): `', js)); self.assertGreater(len(olay), 24)
         for o in olay | {'oto_new', 'oto_blocked', 'oto_done'}:
             s = gorev_metni({'olay': o, 'kim': 'Ren Sato', 'gorev': 'x', 'tur': 'davet' if o.startswith('davet') else 'onay', 'baslik': 'Arşiv', 'gun': today(), 'saat': '10:00'}); self.assertNotIn('değişiklik var', s, o); self.assertIn('Arşiv', s)
+        gizli = lambda o: gorev_metni({'olay': o, 'kim': 'Ren', 'gorev': None, 'tur': 'atama', 'baslik': '', 'gun': today()})
+        self.assertEqual((gizli('atandi'), gizli('sira_sizde')), ('Ren size görme yetkiniz olmayan bir görevi verdi', 'Görme yetkiniz olmayan bir görevde aşama sırası sizde')); self.assertTrue(gizli('yaklasan').startswith('Görme yetkiniz olmayan bir görevin son tarihi'))
         self.assertNotIn('Gizli', gorev_metni({'olay': 'atandi', 'kim': 'Ren', 'gorev': None, 'tur': 'atama', 'baslik': '', 'gun': None}))
 
 
@@ -68,6 +71,26 @@ class Bildirimler(unittest.TestCase):
         self.yap(a, r['id'], 'cop')
         with self.assertRaises(Conflict): self.ekle(a, 'takvim', s)
         self.yap(a, r['id'], 'geri_al'); self.assertEqual(bul()['gorev'], 'eklendi')
+
+    def test_ayni_anda_iki_kez_eklenemez(self):
+        """İlk istek, ikincinin denetimleri arasında bitse de tek görev açılır."""
+        a = self.kisi(); self.etkinlik(a, 'Yangın tatbikatı'); s = next(x for x in self.grup(a, 'takvim')['satirlar'] if x['baslik'] == 'Yangın tatbikatı'); asil, ilk = self.m._durumlar, []
+        def araya(sub, out):
+            asil(sub, out); self.m._durumlar = asil
+            if not ilk: ilk.append(self.ekle(a, 'takvim', s)['id'])
+        self.m._durumlar = araya
+        with self.assertRaises((Conflict, psycopg.errors.UniqueViolation)): self.ekle(a, 'takvim', s)
+        self.assertEqual((len(ilk), len(self.h.liste(a)['items'])), (1, 1))
+
+    def test_okundu_yazilamazsa_gorev_yine_acilir(self):
+        a = self.kisi(); self.etkinlik(a, 'Yangın tatbikatı'); s = next(x for x in self.grup(a, 'takvim')['satirlar'] if x['baslik'] == 'Yangın tatbikatı')
+        def olmaz(*_): raise Missing('yok')
+        self.m._okundu = olmaz; r = self.ekle(a, 'takvim', s); x = next(x for g in r['gruplar'] for x in g['satirlar'] if x['anahtar'] == s['anahtar']); self.assertEqual((x['gorev'], x['okundu']), ('eklendi', False))
+
+    def test_eski_okunmamis_listeden_dusmez(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b); self.sql("UPDATE aidexa_people.gorev_bildirim SET created_at=created_at-interval '1 day' WHERE kime=%s", (b,))
+        self.sql("INSERT INTO aidexa_people.gorev_bildirim(id,kime,gorev,tur,olay,kim,okundu_at) SELECT gen_random_uuid(),%s,%s,'atama','izleyen_eklendi',%s,clock_timestamp() FROM generate_series(1,120)", (b, i, a))
+        g = self.grup(b, 'gorevler'); self.assertEqual((g['okunmamis'], sum(not x['okundu'] for x in g['satirlar'])), (1, 1)); l = [x['at'] for x in self.h.bildirimler(b)['items']]; self.assertEqual(l, sorted(l, reverse=True))
 
     def test_verdigim_gorevden_takip(self):
         a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b); self.yap(b, i, 'durum', durum='done'); s = self.grup(a, 'gorevler')['satirlar'][0]; self.assertEqual(s['gorev'], 'yok'); self.ekle(a, 'gorevler', s); self.assertEqual(self.grup(a, 'gorevler')['satirlar'][0]['gorev'], 'eklendi')

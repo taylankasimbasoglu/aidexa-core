@@ -3,7 +3,10 @@
 Kendi kaydı yoktur; her bildirim kendi yerinde durur ve orada okundu sayılır. "Görevlere ekle" ile açılan görevin numarası
 kişiden ve bildirimden üretilir; böylece aynı bildirim iki kez göreve dönüşmez ve ayrıca kayıt tutmak gerekmez.
 """
+import logging
+import re
 from uuid import UUID, uuid5
+import psycopg
 from .domain import Conflict, Invalid, Missing, shape
 from .gorevler import aidexa as gorevler
 from .gorevler import kurallar as K
@@ -16,9 +19,18 @@ SINIR, DENEME, ACIKLAMA = 100, 5, 'Bildirimden eklendi: '
 tr = lambda g: g.strftime('%d.%m.%Y') if g else ''
 
 
+GIZLI = 'Görme yetkiniz olmayan bir görev'
+
+
 def gorev_metni(b):
+    """Adı görülemeyen görevde "görev görevini" yerine "bir görevi" yazılır."""
+    m = re.sub(GIZLI + ' görevi(nin|nde|ni|ne|)', lambda e: GIZLI + {'ni': 'i', 'nde': 'de', 'nin': 'in', 'ne': 'e', '': ''}[e[1]], _metin(b))
+    return m[:1] + m[1:].replace('Görme yetkiniz', 'görme yetkiniz')
+
+
+def _metin(b):
     """gorevler/ekran/onay.js içindeki metinlerin ana sayfadaki kısa karşılığı; olaylar aynıdır (test denetler)."""
-    k, x = b['kim'] or 'Kayıt yok', f"“{b['baslik']}”" if b['gorev'] or b['tur'] == 'davet' else 'Görme yetkiniz olmayan bir görev'
+    k, x = b['kim'] or 'Kayıt yok', f"“{b['baslik']}”" if b['gorev'] or b['tur'] == 'davet' else GIZLI
     z = ' '.join(filter(None, (tr(b['gun']), b.get('saat'))))
     if b['olay'].startswith('oto_') and b['olay'][4:] in K.DURUM: return f'{x} “{K.DURUM[b["olay"][4:]]}” durumuna geçti' 
     return {
@@ -108,11 +120,14 @@ class Merkez:
         """Kişi görevi kendine açar. Bildirim kişisel olabileceği için görev özeldir: yalnız kendisi görür, isterse Görevler'de açar."""
         shape(d, ('grup', 'anahtar', 'baslik', 'son', 'oncelik')); s, ekle = self._bul(sub, yonetici, d['grup'], d['anahtar'])
         if not ekle: raise Kapali('Görevler şu anda kapalı; bildirim göreve eklenemedi')
+        # Dolu numaralar durumdan önce okunur: arada başka bir istek eklediyse ya durum "eklendi" çıkar ya da numara çakışır; ikinci görev açılamaz.
+        with self.store.tx() as c: dolu = {r['id'] for r in c.execute('SELECT id FROM aidexa_people.staff_task WHERE id=ANY(%s)', (self.kimlikler(sub, d['grup'], d['anahtar']),)).fetchall()}
         out = {'gorevler': {'satirlar': []}, d['grup']: {'satirlar': [s]}}; self._durumlar(sub, out)
         if s['gorev'] != 'yok': raise Conflict('Bu bildirim zaten görevlerinizde')
-        with self.store.tx() as c: dolu = {r['id'] for r in c.execute('SELECT id FROM aidexa_people.staff_task WHERE id=ANY(%s)', (self.kimlikler(sub, d['grup'], d['anahtar']),)).fetchall()}
         bos = next((i for i in self.kimlikler(sub, d['grup'], d['anahtar']) if i not in dolu), None)
         if not bos: raise Conflict('Bu bildirimden açtığınız görevler çöp kutusunda; oradan geri alabilirsiniz')
         self.gorev.olustur(sub, str(bos), {'baslik': d['baslik'], 'kime': None, 'son': d['son'], 'oncelik': d['oncelik'], 'gorunurluk': 'ozel', 'aciklama': (ACIKLAMA + s['metin'])[:1000]})
-        if d['grup'] != 'yonetim' and not s['okundu']: self._okundu(sub, d['grup'], d['anahtar'], ekle)
+        if d['grup'] != 'yonetim' and not s['okundu']:
+            try: self._okundu(sub, d['grup'], d['anahtar'], ekle)
+            except (Missing, Conflict, psycopg.Error): logging.getLogger(__name__).warning('Görev açıldı; bildirim okundu işaretlenemedi')
         return {'id': str(bos), 'adres': ADRES + '#gorev-' + str(bos), **self.liste(sub, yonetici)}

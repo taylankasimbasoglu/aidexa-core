@@ -22,7 +22,7 @@ def veri(ekle=True):
 
 
 class Sunucu:
-    def __init__(self, ekle=True): self.v, self.yazma, self.hata = veri(ekle), [], None
+    def __init__(self, ekle=True): self.v, self.yazma, self.okuma, self.hata = veri(ekle), [], [], None
     def yanit(self):
         for g in self.v['gruplar']: g['okunmamis'] = sum(not s['okundu'] for s in g['satirlar'])
         return {**self.v, 'okunmamis': sum(g['okunmamis'] for g in self.v['gruplar'])}
@@ -33,6 +33,7 @@ class Sunucu:
             assert q.headers['x-csrf-token'] == fx.CSRF; d = json.loads(q.post_data); self.yazma.append((q.method, q.url[len(fx.BASE):], d))
             if self.hata: return r.fulfill(status=409, content_type='application/json', body=json.dumps({'error': self.hata}))
             for s in self.bul(d): s['okundu'] = True; s.update({'gorev': 'eklendi'} if q.method == 'POST' else {})
+        else: self.okuma.append(1)
         r.fulfill(status=200, content_type='application/json', body=json.dumps(self.yanit()))
 
 
@@ -49,8 +50,9 @@ def main():
     cek = os.getenv('RESIM')
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox']); hatalar = []
-        def ac(s, yol='/panel', **k):
+        def ac(s, yol='/panel', saat=False, **k):
             p = b.new_context(viewport=k.pop('viewport', {'width': 1280, 'height': 960}), device_scale_factor=2 if cek else 1, timezone_id='Europe/Istanbul', **k).new_page()
+            if saat: p.clock.install()
             p.on('pageerror', lambda e: hatalar.append(str(e))); p.on('console', lambda m: 'Content Security Policy' in m.text and hatalar.append(m.text))
             dosya = {'/panel/people-v1/gorevler/dosya/tarih-secici.' + u: (lambda r, u=u, t=t: r.fulfill(status=200, content_type=t, body=(fx.STATIC / f'tarih-secici.{u}').read_text(encoding='utf-8'))) for u, t in (('js', 'text/javascript'), ('css', 'text/css'))}
             ic = fx.make_handler(fx.make_context(fx.default_grants()), [], s.yanit(), {UC: s.uc, UC + '/gorev': s.uc, **dosya})
@@ -68,7 +70,7 @@ def main():
         zil = p.locator('.bellbutton'); assert zil.get_attribute('aria-label') == 'Bildirimler, 5 okunmamış'; ad = lambda q=p: q.evaluate("getComputedStyle(document.querySelector('.bellbutton svg')).animationName"); assert ad() == 'bell-new, bell-wait', ad()
         resim(p, '1-menu', clip={'x': 0, 'y': 0, 'width': 640, 'height': 560})
         ok = p.locator('[data-notice-toggle]'); ok.click(); assert menu.is_hidden() and ok.get_attribute('aria-expanded') == 'false'; p.reload(); sayi(p, '5'); assert menu.is_hidden() and ad() == 'bell-wait'; ok.click(); assert menu.is_visible()  # bilinen bildirim yeniden çalmaz
-        s.v['gruplar'][2]['satirlar'].append(satir('s2', 'Mei Nakamura yaşam haberinizi kutladı', 'Sosyal', 'sosyal')); p.evaluate("document.dispatchEvent(new Event('visibilitychange'))"); sayi(p, '6'); assert 'bell-new' in ad()
+        s.v['gruplar'][2]['satirlar'].append(satir('s2', 'Mei Nakamura yaşam haberinizi kutladı', 'Sosyal', 'sosyal')); p.reload(); sayi(p, '6'); assert 'bell-new' in ad()
 
         # 2) Zile basınca gruplu pencere; menüden grup açılır; metin HTML sayılmaz
         zil.click(); p.wait_for_selector('#detailModal.show'); assert p.locator('.notice-group h3').all_inner_texts() == ['Görevler · 3 okunmamış', 'Takvim · 1 okunmamış', 'Sosyal · 2 okunmamış'] and '<b>x</b>' in p.inner_text('#modalBody')
@@ -90,6 +92,13 @@ def main():
         for g in s.v['gruplar']:
             for x in g['satirlar']: x['okundu'] = True
         p.goto(fx.BASE + '/panel'); sayi(p, '0'); assert p.locator('#navUnread').is_hidden() and ad() == 'none'; p.close()
+
+        # 4b) Sayfa yenilenmeden hepsi okununca da zil durur; yeniden çizimde odak satırda kalır; boş duran sekme yoklamaz
+        s = Sunucu(); p = ac(s, saat=True); assert 'bell-new' in ad(p); n0 = len(s.okuma)
+        p.locator('.bellbutton').click(); p.wait_for_selector('#detailModal.show'); p.clock.run_for(1000); p.wait_for_timeout(400); p.locator('[data-notice-read="t1"]').focus(); p.mouse.move(300, 300); p.clock.run_for(181000); p.wait_for_timeout(200); assert (len(s.okuma) - n0, p.evaluate('document.activeElement.dataset.noticeRead')) == (1, 't1'), (len(s.okuma) - n0, p.evaluate('document.activeElement.outerHTML.slice(0,200)'))
+        p.clock.run_for(600000); p.wait_for_timeout(200); assert len(s.okuma) == n0 + 1, len(s.okuma)
+        for g, n in (('gorevler', '2'), ('takvim', '1'), ('sosyal', '0')): p.click(f'[data-notice-readall="{g}"]'); sayi(p, n)
+        assert ad(p) == 'none'; p.close()
 
         # 5) Yeni Görevler kapalıyken düğme yok; hareketi azalt seçiliyse zil sallanmaz
         p = ac(Sunucu(False), '/bildirim', reduced_motion='reduce'); p.locator('.notice').first.wait_for(); assert p.locator('[data-notice-add],.notice-state').count() == 0 and p.evaluate("getComputedStyle(document.querySelector('.bellbutton svg')).animationName") == 'none'; p.close()

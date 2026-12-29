@@ -500,6 +500,155 @@ class GorevlerPostgres(unittest.TestCase):
         with self.assertRaises(Invalid): self.yap(b, i, 'durum', durum='blocked')
         self.yap(b, i, 'arsiv'); self.sql("UPDATE aidexa_people.staff_task SET status='new' WHERE id=%s", (i,)); self.assertTrue(self.gorur(b, i))  # plan yeniden gönderirse görev arşivde kalmaz
 
+    # Bağımsız inceleme bulguları (28.12.2026)
+    def bitir(self, ben, i): return self.yap(ben, i, 'durum', durum='done')['durum']
+    def ortam(self, sub, deger='1', roller=('portal-access',)):
+        """Gerçek adresler: oturumdaki kişinin istekleri."""
+        import time
+        from flask import Flask
+        from aidexa_people.api import register
+        app = Flask('t'); app.secret_key = 'x' * 32
+        with mock.patch.dict(os.environ, {'AIDEXA_GOREVLER_YENI': deger}): register(app, self.s, lambda: list(roller), lambda: dict(active=True, sub=sub, acr='2', auth_time=time.time()), lambda s: True, '2', public_origin='https://portal.test', catalog=[])
+        c = app.test_client(); b = {'Origin': 'https://portal.test', 'X-CSRF-Token': 'c' * 32}
+        with c.session_transaction() as s: s.update(sub=sub, access_token='t', csrf='c' * 32)
+        def iste(yontem, yol, govde=None): r = c.open('/panel/people-v1' + yol, method=yontem, headers=b, **({} if govde is None else {'json': govde})); return r.status_code, r.get_json()
+        return iste
+
+    def test_eski_uclar_yeni_kurallardan_gecer(self):
+        """Bayrak açıkken eski yazma uçları da kabul, amir ve tamamlama onayını bekler; kapalıyken bugünkü gibidir."""
+        a, b, m = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.b2, 'Yui'); self.ekip({m: 'sahip', b: 'icerik'}); A, B = self.ortam(a), self.ortam(b); i = str(uuid4())
+        yeni = lambda **k: dict(dict(to=anahtar(b), title='Eski uçtan', description='bir\niki', due=self.son, priority='high'), **k); act = lambda s, i, ad, notu=None: s('PATCH', '/me/tasks/' + i, dict(version=self.surum(i), action=ad, note=notu))
+        d, r = A('PUT', '/me/tasks/' + i, yeni()); self.assertEqual((d, r['id'], r['version']), (200, i, self.surum(i))); self.assertEqual(self.durum(i)[2], 'bekliyor'); self.assertEqual(self.olaylar(b), ['kabul_bekliyor'])
+        self.assertEqual((self.h.tek(b, i)['gorunurluk'], self.h.tek(b, i)['aciklama']), ('ozel', 'bir\niki'))
+        for k in ('start', 'finish'): d, r = act(B, i, k); self.assertEqual((d, 'Kabul' in r['error']), (409, True))
+        self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.yap(b, i, 'kabul'); self.assertEqual(act(B, i, 'finish')[0], 409); self.yap(m, i, 'amir_onay')
+        self.assertEqual(act(B, i, 'start')[1]['status'], 'doing'); d, r = act(B, i, 'finish', 'Tamam'); self.assertEqual((d, r), (200, {'id': i, 'status': 'review', 'version': self.surum(i)})); self.assertEqual(self.durum(i)[0], 'review')
+        self.assertEqual({x['status'] for x in B('GET', '/me/tasks')[1]['mine']}, {'review'}); self.yap(a, i, 'onayla'); self.assertEqual(act(B, i, 'reopen')[1]['status'], 'doing'); self.assertEqual(act(B, i, 'cancel')[0], 403); self.assertEqual(act(A, i, 'cancel')[1]['status'], 'cancelled')
+        self.assertEqual(B('PATCH', '/me/tasks/' + i, dict(version=1, action='x', note=None))[0], 400); self.assertEqual(self.ortam(self.kisi())('PATCH', '/me/tasks/' + i, dict(version=1, action='start', note=None))[0], 404)
+        self.assertEqual(A('PUT', '/me/tasks/' + str(uuid4()), yeni(due=None))[0], 400)  # kurum kuralı: son tarih zorunlu
+        j = str(uuid4()); self.assertEqual(A('PUT', '/me/tasks/' + j, yeni(to=None))[0], 200); self.assertEqual(act(A, j, 'finish')[1]['status'], 'done')
+        k = str(uuid4()); E, F = self.ortam(a, ''), self.ortam(b, ''); self.assertEqual(E('PUT', '/me/tasks/' + k, yeni(due=None))[1], {'id': k, 'version': 1}); self.assertEqual(act(F, k, 'finish')[1]['status'], 'done'); self.assertEqual(self.durum(k)[2], '')
+
+    def test_eski_uctan_ise_baslatma(self):
+        a, b, yeni = self.kisi(), self.kisi(self.b2), self.kisi(); i = str(uuid4()); self.sql("INSERT INTO aidexa_people.onboarding_plan(subject,start_date,hazard,created_by,steps) VALUES(%s,'2026-12-01','low',%s,'[{\"id\":\"s1\"}]')", (yeni, a))
+        self.sql("INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,priority) VALUES(%s,%s,%s,'Zimmet hazırla','high')", (i, b, a)); self.sql("INSERT INTO aidexa_people.onboarding_task(task_id,plan,step_id,recipient,session) VALUES(%s,%s,'s1',%s,false)", (i, yeni, b))
+        with mock.patch('aidexa_people.gorevler.aidexa.task_changed') as degisti: d, r = self.ortam(b)('PATCH', '/me/tasks/' + i, dict(version=1, action='finish', note=None))
+        self.assertEqual((d, r['status'], degisti.call_args[0][4]), (200, 'done', 'done'))
+
+    def test_ayni_birimde_devir_onaylari_silmez(self):
+        a, b, d, m, e = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.b2, 'Yui'), self.kisi(self.b2, 'Mei'), self.kisi(self.b2, 'Sora'); self.ekip({m: 'sahip', b: 'icerik', d: 'icerik'})
+        i = self.ver(a, b, oncelik='critical'); self.yap(b, i, 'ata', kime=anahtar(d)); self.assertEqual(self.durum(i)[1:5], (d, 'bekliyor', 'bekliyor', a)); self.assertTrue(self.h.tek(d, i)['disaridan'])
+        self.assertIn('kabul_bekliyor', self.olaylar(d)); self.assertEqual(self.olaylar(m).count('amir_onayi_bekliyor'), 2)
+        with self.assertRaises(Conflict): self.bitir(d, i)
+        self.yap(d, i, 'kabul')
+        with self.assertRaises(Conflict): self.yap(d, i, 'ata', kime=anahtar(e))  # amiri olmayana verilerek amir onayı atlanamaz
+        self.yap(m, i, 'amir_onay'); self.yap(d, i, 'ata', kime=anahtar(b)); self.assertEqual(self.durum(i)[3:5], ('onay', a)); self.assertTrue(self.h.tek(b, i)['disaridan'])
+        # Kabul edilmiş Normal görev birim içinde el değiştirince de dışarıdan gelmiş sayılır: sonradan Kritik yapılırsa amir onayı istenir.
+        i = self.ver(a, b); self.yap(b, i, 'kabul'); self.yap(b, i, 'ata', kime=anahtar(d)); self.assertEqual(self.durum(i)[2], ''); self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.assertEqual(self.durum(i)[3], 'bekliyor')
+
+    def test_zincirde_kimse_kendi_isini_onaylamaz(self):
+        """A→B→C→B, A→B→C→D→B ve geri çevirme: görev önceki kişiye dönünce önceki veren geri gelir."""
+        b3 = self.birim('Yayın Birimi'); a, b, c, d = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(b3, 'Yui'), self.kisi(self.birim('Bilgi Birimi'), 'Mei'); kur = lambda: (i := self.ver(a, b), self.yap(b, i, 'kabul'))[0]; ata = lambda ben, i, k: self.yap(ben, i, 'ata', kime=anahtar(k))
+        def bitmez(i, onaylayan=a): self.assertEqual(self.durum(i)[1:5:3], (b, onaylayan)); self.assertEqual(self.bitir(b, i), 'review'); self.assertNotIn('onayla', self.h.tek(b, i)['yapabilir']); self.assertEqual(self.yap(onaylayan, i, 'onayla')['durum'], 'done')
+        i = kur(); ata(b, i, c); self.assertEqual(self.durum(i)[4], b); ata(b, i, b); bitmez(i)                      # verip hemen kendine alır
+        i = kur(); ata(b, i, c); self.yap(c, i, 'kabul_ret', gerekce='Bizim değil'); bitmez(i)                        # geri çevrilir
+        i = kur(); ata(b, i, c); self.yap(c, i, 'kabul'); ata(c, i, b); bitmez(i)                                      # A→B→C→B
+        i = kur(); ata(b, i, c); ata(c, i, d); self.assertEqual(self.durum(i)[4], c); ata(d, i, b); bitmez(i)          # A→B→C→D→B
+        i = kur(); ata(b, i, c); ata(c, i, d); self.yap(d, i, 'kabul_ret', gerekce='x'); self.assertEqual(self.durum(i)[1:5:3], (c, b)); self.yap(c, i, 'ata', kime=anahtar(b)); bitmez(i)
+        i = kur(); [(ata(b, i, c), ata(b, i, b)) for _ in range(3)]; bitmez(i); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.gorev_onceki_veren WHERE gorev=%s', (i,)), [(0,)])
+        i = kur(); ata(b, i, c); ata(c, i, a); self.assertEqual(self.durum(i)[1:5], (a, '', '', a)); self.assertEqual(self.bitir(a, i), 'done')  # kendi görevi kendine döndü
+        # Aracı veren, işi alan kişi bitirmeden görevi kendisi kapatamaz; alan bitirince onaylar.
+        i = kur(); ata(b, i, c); self.yap(c, i, 'kabul')
+        with self.assertRaises(Conflict): self.bitir(b, i)
+        self.assertEqual(self.bitir(c, i), 'review'); self.assertEqual(self.yap(b, i, 'onayla')['durum'], 'done')
+        # Ekip amiri başkasının görevini kendi adına verip geri alınca da asıl veren onaylar.
+        m = self.kisi(self.b2, 'Sora'); self.ekip({m: 'sahip', b: 'icerik'}); i = kur(); ata(m, i, c); self.assertEqual(self.durum(i)[4], m); self.yap(c, i, 'kabul_ret', gerekce='x'); self.assertEqual(self.durum(i)[1:5:3], (m, a)); self.assertEqual(self.bitir(m, i), 'review')
+        # Yinelenen görevin kopyası zinciri taşır.
+        i = self.ver(a, b, yineleme='gun'); self.yap(b, i, 'kabul'); ata(b, i, c); self.yap(c, i, 'kabul'); self.bitir(c, i); j = str(self.yap(b, i, 'onayla')['tekrar']['id']); ata(b, j, b); bitmez(j)
+
+    def test_zincirde_kritik_onay_kaybolmaz(self):
+        a, b, c, m = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.birim('Yayın Birimi'), 'Yui'), self.kisi(self.b2, 'Mei'); self.ekip({m: 'sahip', b: 'icerik'}); i = self.ver(a, b, oncelik='critical'); self.yap(b, i, 'kabul')
+        self.yap(b, i, 'ata', kime=anahtar(c)); self.yap(b, i, 'ata', kime=anahtar(b)); self.assertEqual(self.durum(i)[1:5], (b, 'kabul', 'bekliyor', a)); self.assertTrue(self.h.tek(b, i)['disaridan'])
+        with self.assertRaises(Conflict): self.bitir(b, i)
+
+    def test_karsilikli_islemde_kilitlenme_yok(self):
+        """İki kişi aynı anda birbirine iş yazar: biri ötekinin personel satırını beklemez."""
+        a, b = self.kisi(), self.kisi(ad='Ren'); k = self.h.kapi
+        with self.s.tx() as c1, self.s.tx() as c2:
+            for c in (c1, c2): c.execute("SET LOCAL lock_timeout='800ms'")
+            k.kisiyi_kilitle(c1, a); k.kisiyi_kilitle(c2, b); q = "INSERT INTO aidexa_people.staff_task(id,assignee,creator,title) VALUES(%s,%s,%s,'x')"; c1.execute(q, (uuid4(), b, a)); c2.execute(q, (uuid4(), a, b)); c1.rollback(); c2.rollback()
+        with self.s.tx() as c1, self.assertRaises(psycopg.errors.LockNotAvailable), self.s.tx() as c2: k.kisiyi_kilitle(c1, a); c2.execute("SET LOCAL lock_timeout='300ms'"); k.kisiyi_kilitle(c2, a)  # aynı kişinin iki isteği sırada kalır
+        for f, sub in ((Missing, 'test-yok'), (Forbidden, self.kisi())):
+            if f is Forbidden: self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (sub,))
+            with self.assertRaises(f), self.s.tx() as c: k.kisiyi_kilitle(c, sub)
+
+    def test_toplu_islemde_veritabani_hatasi_tek_gorevde_kalir(self):
+        a = self.kisi(); l = [self.ver(a) for _ in range(3)]; asil = self.h.islem
+        def islem(ben, i, d):
+            if str(i) == l[1]: raise psycopg.errors.DeadlockDetected('deadlock detected')
+            return asil(ben, i, d)
+        with mock.patch.object(self.h, 'islem', islem): r = self.h.toplu(a, {'islem': 'durum', 'durum': 'doing', 'kayitlar': [{'id': i, 'version': self.surum(i)} for i in l]})
+        self.assertEqual(([str(x['id']) for x in r['items']], [str(x['id']) for x in r['kalan']]), ([l[0], l[2]], [l[1]])); self.assertNotIn('deadlock', r['kalan'][0]['neden'])
+
+    def test_bayrak_kapatilinca_gorev_kilitlenmez(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); t = Tasks(self.s); act = lambda k, i, ad: t.act(k, i, dict(version=self.surum(i), action=ad, note=None))['status']; i, j, k, n = (self.ver(a, b, oncelik=x) for x in ('critical', 'low', 'normal', 'normal'))
+        for x in (i, k): self.bitir(b, x)
+        for x in (j, n): self.yap(b, x, 'durum', durum='blocked')
+        self.assertEqual({(x['status'], x['priority']) for x in t.listing(b)['mine']}, {('review', 'critical'), ('blocked', 'low'), ('review', 'normal'), ('blocked', 'normal')})
+        with self.s.tx() as c: from aidexa_people import tasks as T; self.assertEqual((T.open_count(c, b), len(T.notices(c, b))), (4, 4))
+        self.assertEqual((act(b, i, 'finish'), act(b, j, 'start'), act(b, j, 'finish'), act(b, k, 'start'), act(a, n, 'cancel')), ('done', 'doing', 'done', 'doing', 'cancelled'))
+
+    def test_cikarilan_davetli_sonraki_bilgiyi_gormez(self):
+        a, b, d = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Yui'); i = str(self.etkinlik(a, [b, d])['id']); self.etkinlik(a, [d], i, 1, baslik='Gizli yeni ad', saat='15:00', bitis='16:00'); bak = lambda k, olay: next((x['baslik'], x['gun'].isoformat(), x['saat']) for x in self.h.bildirimler(k)['items'] if x['olay'] == olay)
+        self.assertEqual(bak(b, 'davet_cikarildi'), ('Saha toplantısı', self.son, '09:00')); self.etkinlik(a, [d], i, 2, baslik='Üçüncü ad', saat='17:00', bitis='18:00', gun=(today() + timedelta(days=9)).isoformat()); self.assertEqual(bak(b, 'davet_cikarildi'), ('Saha toplantısı', self.son, '09:00'))
+        self.assertNotIn('ncü ad', json.dumps(self.h.bildirimler(b), default=str)); self.assertEqual(bak(d, 'davet')[0], 'Üçüncü ad'); self.h.etkinlik_sil(a, i, {'version': 3}); self.assertEqual(bak(d, 'davet_iptal')[0], 'Üçüncü ad')
+
+    def test_gecmiste_gorulemeyen_hedef_adi_yok(self):
+        a, b, m = self.kisi(), self.kisi(ad='Ren'), self.kisi(); self.ekip({m: 'sahip', a: 'icerik'}); h, h2 = str(uuid4()), str(uuid4()); [self.h.hedef_ekle(a, x, {'ad': ad, 'bitis': self.son, 'kim': None}) for x, ad in ((h, 'Gizli hedef'), (h2, 'Açık hedef'))]
+        i = self.ver(a, b); [self.yap(a, i, 'duzenle', alanlar={'hedef': x}) for x in (h, h2)]; al = lambda k: [x['degisen']['hedef'] for x in self.h.gecmis(k, i)['items'] if 'hedef' in x['degisen']]
+        self.assertEqual(al(a), [['Gizli hedef', 'Açık hedef'], [None, 'Gizli hedef']]); r = al(b); self.assertNotIn('Gizli hedef', json.dumps(r)); self.assertEqual((r[0][1], r[1]), ('Açık hedef', [None, 'Görme yetkiniz olmayan bir hedef']))
+        self.h.hedef_sil(a, h); self.assertEqual(al(m if self.gorur(m, i) else a)[1], [None, 'Gizli hedef'])
+
+    def test_bitmisken_kritik_yapilan_gorev(self):
+        a, b, m = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(self.b2, 'Yui'); self.ekip({m: 'sahip', b: 'icerik'}); i = self.ver(a, b); self.yap(b, i, 'kabul'); self.bitir(b, i); self.yap(a, i, 'onayla'); self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.assertEqual(self.durum(i)[3], '')
+        self.yap(b, i, 'durum', durum='doing'); self.assertEqual(self.durum(i)[3], 'bekliyor'); self.assertIn('amir_onayi_bekliyor', self.olaylar(m))
+        with self.assertRaises(Conflict): self.bitir(b, i)
+        self.yap(m, i, 'amir_onay'); self.bitir(b, i); self.yap(a, i, 'onayla'); self.yap(b, i, 'durum', durum='doing'); self.assertEqual(self.durum(i)[3], 'onay')  # verilmiş onay yeniden istenmez
+        i = self.ver(a, b); self.yap(b, i, 'kabul'); self.bitir(b, i); self.yap(a, i, 'duzenle', alanlar={'oncelik': 'critical'}); self.yap(a, i, 'geri_gonder', gerekce='Eksik'); self.assertEqual(self.durum(i)[3], 'bekliyor')
+
+    def test_bos_saat_takvimin_kitlesini_kullanir(self):
+        """Herkese ve üst birime (alt birimlerle) açılan etkinlik de dolu sayılır; ölçüt takvimin kendisiyle aynıdır."""
+        ust = self.birim('Üst Birim'); alt = str(uuid4()); self.sql('INSERT INTO aidexa_people.units(id,code,name,parent_id) VALUES(%s,%s,%s,%s)', (alt, 'T' + alt[:8].upper(), 'Alt Birim', ust)); a, b = self.kisi(), self.kisi(alt, 'Ren'); s = CalendarService(self.s); gun = (today() + timedelta(days=40)).isoformat()
+        def ekle(saat, **k):
+            i = str(uuid4()); self.addCleanup(self.sql, 'DELETE FROM aidexa_people.calendar_entry WHERE id=%s', (i,)); s.put('test-admin', i, dict(dict(kind='event', title='Gizli ad', starts=gun, ends=gun, half_day=False, source='x', active=True, version=None, start_time=saat + ':00', end_time=saat + ':30'), **k)); return i
+        l = {ekle('08'): 8, ekle('09', audience_units=[ust], include_descendants=True): 9, ekle('10', audience_units=[ust]): 10, ekle('11', audience_unit=alt): 11, ekle('12', audience_subject=b): 12, ekle('13', audience_subjects=[b]): 13}
+        sor = lambda ben, *k, haric=None: self.h.bos_saatler(ben, {'gun': gun, 'kim': [anahtar(x) for x in k], 'haric': haric})
+        for kim in (a, b): gorunen = self.takvim(kim); self.assertEqual(sor(kim), {'saatler': [f'{n:02d}:00' for n in range(8, 18) if n not in {l[i] for i in gorunen if i in l}]})
+        r = sor(a, b); self.assertEqual(r, {'saatler': ['10:00', '14:00', '15:00', '16:00', '17:00']}); e = self.etkinlik(b, [], gun=gun, saat='14:00', bitis='15:00')
+        self.assertNotIn('14:00', sor(a, b, haric=str(e['id']))['saatler']); self.assertIn('14:00', sor(b, haric=str(e['id']))['saatler'])  # başkasının etkinliği hariç tutularak yoklanamaz
+
+    def test_dosya_toplam_siniri(self):
+        from aidexa_people.gorevler import kurallar as K
+        a = self.kisi(); i = self.ver(a); toplam = getattr(K, 'DOSYA_TOPLAM', 60)
+        self.sql("INSERT INTO aidexa_people.gorev_dosya(id,gorev,baglanti,ekleyen,kaldirildi_at) SELECT gen_random_uuid(),%s,'https://ornek.test/'||n,%s,now() FROM generate_series(1,%s) n", (i, a, toplam - 1)); ekle = lambda: self.h.dosya_ekle(a, i, str(uuid4()), {'baglanti': 'https://ornek.test'}); ekle()
+        with self.assertRaises(Conflict) as e: ekle()
+        self.assertIn('kaldırılan', str(e.exception)); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.gorev_dosya WHERE gorev=%s', (i,)), [(toplam,)])
+
+    def test_ozel_donemin_gecmisi_calismaya_acilinca_gizli_kalir(self):
+        a, b, iz, komsu = self.kisi(), self.kisi(ad='Ren'), self.kisi(ad='Izuna'), self.kisi(ad='Mei'); i = self.ver(a, b, gorunurluk='ozel', baslik='Gizli ilk ad'); self.yap(a, i, 'izleyenler', izleyenler=[anahtar(iz)]); self.yap(a, i, 'duzenle', alanlar={'baslik': 'Gizli ikinci ad'}); self.yap(a, i, 'izleyenler', izleyenler=[])
+        self.yap(a, i, 'duzenle', alanlar={'gorunurluk': 'calisma', 'baslik': 'Açık ad'}); self.yap(a, i, 'duzenle', alanlar={'baslik': 'Açık yeni ad'}); r = self.h.gecmis(komsu, i)['items']; self.assertNotRegex(json.dumps(r, default=str, ensure_ascii=False), 'Gizli|Izuna'); self.assertEqual([x['degisen'] for x in r], [{'title': ['Açık ad', 'Açık yeni ad']}, {'gorunurluk': ['ozel', 'calisma']}])
+        for k in (a, b): self.assertEqual(len(self.h.gecmis(k, i)['items']), 6); self.assertIn('Gizli ilk ad', json.dumps(self.h.gecmis(k, i), default=str, ensure_ascii=False))
+        j = self.ver(a, b); self.assertEqual(len(self.h.gecmis(komsu, j)['items']), 1)
+
+    def test_vekil_gorevlerde_ek_yetki_almaz(self):
+        """Vekâlet Görevler'de hiçbir görünürlük ya da onay hakkı vermez; vekil yalnız kendi görevlerini görür."""
+        from aidexa_people.delegations import Delegations
+        a, asil, vekil, dis = self.kisi(self.b1), self.kisi(self.b2, 'Ren'), self.kisi(self.birim('Yayın Birimi'), 'Yui'), self.kisi(self.b2, 'Mei'); self.ekip({asil: 'sahip', dis: 'icerik'}); once = self.ver(a, asil); kritik = self.ver(a, dis, oncelik='critical'); biten = self.ver(asil, dis); self.bitir(dis, biten)
+        Delegations(self.s).create('test-admin', str(uuid4()), dict(principal=asil, deputy=vekil, reason='other', starts=today().isoformat(), ends=self.son)); V = self.ortam(vekil); self.assertEqual(V('GET', '/gorevler')[1]['items'], []); self.assertEqual(V('GET', '/me/tasks')[1], {'mine': [], 'given': []})
+        for i, ek in ((once, {'islem': 'kabul'}), (kritik, {'islem': 'amir_onay'}), (biten, {'islem': 'onayla'})):
+            self.assertEqual(V('PATCH', '/gorevler/kayit/' + i, {'version': self.surum(i), **ek})[0], 404); self.assertEqual(V('GET', f'/gorevler/kayit/{i}/gecmis')[0], 404)
+        self.assertEqual(V('GET', '/gorevler/ekip')[1]['ekipler'], []); self.assertEqual(self.h.bildirimler(vekil)['items'], [])
+
     def test_kapali_bildirim_ve_okundu(self):
         a, b = self.kisi(), self.kisi(); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 1); self.assertEqual(self.h.okundu(b, {'idler': None}), {'okunmamis': 0})
         self.ayar(kapali_bildirim=['atama']); self.ver(a, b); self.assertEqual(self.h.bildirimler(b)['okunmamis'], 0)

@@ -29,7 +29,7 @@ BAGLANTI = re.compile(r'(https?://|mailto:)[^\s<>"\\]{1,480}')
 YINELEME = re.compile(r'|gun|haftaici|hafta|ay|yil|ozel:[1-9]\d?:(gun|hafta|ay|yil)', re.ASCII)
 RENKLER = ('', '#c7d2fe', '#fbcfe8', '#bae6fd', '#fde68a', '#ddd6fe', '#bbf7d0', '#fed7aa', '#e2e8f0')  # takvim rengi; boş: modülün rengi
 NOT_ETIKET, NOT_DUGUM, NOT_DERINLIK = ('b', 'i', 'u', 's', 'mark', 'ul', 'ol', 'li', 'p', 'a', 'br'), 500, 12
-DOSYA_SINIR = 20  # bir görevde
+DOSYA_SINIR, DOSYA_TOPLAM = 20, 60  # bir görevde: listede duran, bugüne kadar eklenen (kaldırılan dosya silinmediği için sayılır)
 HEDEF_SINIR = 50  # bir kişinin eklediği açık hedef
 YANIT = ('kabul', 'belki', 'ret')  # etkinlik davetine verilebilen yanıtlar
 DAVET_SINIR, ETKINLIK_SINIR = 50, 200  # bir etkinliğin davetlisi, bir kişinin düzenlediği gelecek etkinlik
@@ -184,6 +184,15 @@ def bekliyor(g): return g['kabul'] == 'bekliyor' or g['amir_onay'] == 'bekliyor'
 def onay_gerekir(ayar, ben, atayan, sorumlu, onaylayanlar):
     """K02: sorumlu tamamladığında görevi verenin onayı beklenir; veren kendisi tamamlarsa görev kapanır."""
     return bool(ayar['tam_onay'] and atayan != sorumlu and onaylayanlar and ben not in onaylayanlar)
+
+
+def acik_gecmis(satirlar):
+    """Görevin son kez özelden çalışmaya açılmasından sonraki kayıtlar (satırlar yeniden eskiye); açılma kaydında yalnız görünürlük kalır."""
+    out = []
+    for s in satirlar:
+        if s['degisen'].get('gorunurluk') == ['ozel', 'calisma']: return [*out, {**s, 'degisen': {'gorunurluk': s['degisen']['gorunurluk']}, 'aciklama': ''}]
+        out.append(s)
+    return out
 
 
 def ekip_denetle(ayar, ben, sorumlu, uyeler):

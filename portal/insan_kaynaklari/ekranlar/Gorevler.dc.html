@@ -209,7 +209,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: #39424e"><span>Son tarih: <b style="color: {{r.sonRenk}}">{{r.son}}</b>{{r.kalan}}</span><span>{{r.kay}}</span></div>
 <sc-if value="{{r.notVar}}"><div style="font-size: 13px; margin-top: 6px; color: #0e6b2f">Not: {{r.not}}</div></sc-if></div>
 <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 0 1 auto; max-width: 500px">
-<sc-if value="{{r.basla}}"><button class="b bs bsm" type="button" onClick="{{r.doBasla}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevine başla"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Başla</button></sc-if>
+<sc-if value="{{r.basla}}"><button class="b bs bsm" type="button" onClick="{{r.doBasla}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevine {{r.baslaEk}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>{{r.baslaAd}}</button></sc-if>
 <sc-if value="{{r.acikMi}}"><button class="b bp bsm" type="button" onClick="{{r.doTamam}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini tamamla"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Tamamla</button></sc-if>
 <sc-if value="{{r.kapaliMi}}"><button class="b bs bsm" type="button" onClick="{{r.doAc}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini yeniden aç"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5"/></svg>Yeniden aç</button></sc-if>
 <sc-if value="{{r.cikarVar}}"><button class="b bs bsm" type="button" onClick="{{r.doCikar}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini listeden çıkar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>Listeden çıkar</button></sc-if></div></article></sc-for></div>
@@ -224,7 +224,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 12.5px; color: #39424e"><span>Son tarih: <b style="color: {{r.sonRenk}}">{{r.son}}</b>{{r.kalan}}</span><span>{{r.kay}}</span></div>
 <sc-if value="{{r.notVar}}"><div style="font-size: 13px; margin-top: 6px; color: #0e6b2f">Not: {{r.not}}</div></sc-if></div>
 <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: 0 1 auto; max-width: 500px">
-<sc-if value="{{r.basla}}"><button class="b bs bsm" type="button" onClick="{{r.doBasla}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevine başla"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>Başla</button></sc-if>
+<sc-if value="{{r.basla}}"><button class="b bs bsm" type="button" onClick="{{r.doBasla}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevine {{r.baslaEk}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>{{r.baslaAd}}</button></sc-if>
 <sc-if value="{{r.acikMi}}"><button class="b bp bsm" type="button" onClick="{{r.doTamam}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini tamamla"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Tamamla</button></sc-if>
 <sc-if value="{{r.kapaliMi}}"><button class="b bs bsm" type="button" onClick="{{r.doAc}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini yeniden aç"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5"/></svg>Yeniden aç</button></sc-if>
 <sc-if value="{{r.cikarVar}}"><button class="b bs bsm" type="button" onClick="{{r.doCikar}}" disabled="{{r.kilit}}" aria-label="{{r.baslik}} görevini listeden çıkar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/></svg>Listeden çıkar</button></sc-if></div></article></sc-for></div>
@@ -277,10 +277,11 @@ const tar = (v) => String(v || '').slice(0, 10).split('-').reverse().join('.');
 const pad = (n) => String(n).padStart(2, '0');
 const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const temiz = (v) => String(v || '').replace(/\s+/g, ' ').trim();
-const DAD = { gecikti: ['Gecikti', 'ch er'], doing: ['Devam ediyor', 'ch wn'], new: ['Yeni', 'ch in'], done: ['Tamamlandı', 'ch ok'] };
-const SINIF = { gecikti: 'gecikti', doing: 'devam', new: 'yeni', done: 'tamam' };
-const ONC = { normal: 'Normal', high: 'Yüksek öncelik', urgent: 'Acil' };
-const SIRA = { gecikti: 0, doing: 1, new: 2, done: 3 };
+const DAD = { gecikti: ['Gecikti', 'ch er'], doing: ['Devam ediyor', 'ch wn'], blocked: ['Takılı', 'ch er'], review: ['Onay bekliyor', 'ch wn'], new: ['Yeni', 'ch in'], done: ['Tamamlandı', 'ch ok'] };
+const SINIF = { gecikti: 'gecikti', doing: 'devam', blocked: 'devam', review: 'devam', new: 'yeni', done: 'tamam' };
+const ONC = { normal: 'Normal', high: 'Yüksek öncelik', urgent: 'Acil' }; // yeni görevde seçilenler
+const ONCAD = { ...ONC, low: 'Düşük', critical: 'Kritik' };
+const SIRA = { gecikti: 0, blocked: 1, doing: 1, review: 1, new: 2, done: 3 };
 const OLDU = { start: 'Göreve başlandı.', finish: 'Görev tamamlandı.', reopen: 'Görev yeniden açıldı.', cancel: 'Görev listeden çıkarıldı.' };
 const YENI = { to: '', title: '', description: '', due: '', priority: 'normal' };
 const hal = (t) => (t.status !== 'done' && t.daysLeft !== null && t.daysLeft < 0 ? 'gecikti' : t.status);
@@ -319,14 +320,14 @@ class Component extends DCLogic {
     this.setState(ilk ? { evre: 'hata', hata: e.message } : { uyari: 'Liste yenilenemedi, ekrandaki bilgi eski olabilir: ' + e.message });
   }
   async gonder(yontem, id, govde, oldu, hata) {
-    if (this.state.mesgul) return; this.setState({ mesgul: true, uyari: '' }); let h = null;
-    try { await G.gonder(yontem, '/me/tasks/' + encodeURIComponent(id), govde); } catch (e) { h = e; }
+    if (this.state.mesgul) return; this.setState({ mesgul: true, uyari: '' }); let h = null, r = null;
+    try { r = await G.gonder(yontem, '/me/tasks/' + encodeURIComponent(id), govde); } catch (e) { h = e; }
     if (h && (h.durum === 401 || h.durum === 403)) { this.setState({ mesgul: false }); this.dustu(h); return; }
     let j = null; try { j = await this.listeAl(); } catch (e) { this.dustu(e); }
     this.setState({ mesgul: false });
     /* Yanıt kaybolduysa görevin yazılıp yazılmadığı güncel listeden anlaşılır. */
     if (h && h.durum === 0 && yontem === 'PUT' && j && j.mine.concat(j.given).some((t) => t.id === id)) h = null;
-    if (h) hata(h.message); else { this.setState({ tm: null, ye: null, ck: null }); this.toast(oldu); }
+    if (h) hata(h.message); else { this.setState({ tm: null, ye: null, ck: null }); this.toast(r && r.status === 'review' ? 'Görev onaya gönderildi.' : oldu); }
   }
   yap(t, action, note, hata) { this.gonder('PATCH', t.id, { version: t.version, action, note: note || null }, OLDU[action], hata || ((m) => this.setState({ uyari: m }))); }
   ekle() {
@@ -337,10 +338,10 @@ class Component extends DCLogic {
   }
   satir(t, verdigim) {
     const k = hal(t), bitti = t.status === 'done', g = t.daysLeft, kim = verdigim ? t.person || 'Kayıt yok' : t.own ? '' : t.person || 'Kayıt yok', serbest = !this.state.mesgul;
-    return { id: t.id, k: SINIF[k], baslik: t.title, aciklama: t.description || '', acVar: !!t.description, durum: DAD[k][0], dc: DAD[k][1], oncelik: ONC[t.priority], oncVar: t.priority !== 'normal', oc: t.priority === 'urgent' ? 'ch er' : 'ch wn',
+    return { id: t.id, k: SINIF[k], baslik: t.title, aciklama: t.description || '', acVar: !!t.description, durum: DAD[k][0], dc: DAD[k][1], oncelik: ONCAD[t.priority], oncVar: t.priority !== 'normal', oc: t.priority === 'low' ? 'ch' : t.priority === 'urgent' || t.priority === 'critical' ? 'ch er' : 'ch wn',
       verenVar: !!kim, veren: kim, verenUn: verdigim ? 'Görevi yapacak kişi' : 'Görevi veren', ini: kim ? G.harf(kim) : '', son: t.due ? tar(t.due) : 'Yok', sonRenk: k === 'gecikti' ? '#b10e1c' : '#0b0f14', kalan: bitti || g === null ? '' : g < 0 ? ' · ' + -g + ' gün geçti' : g === 0 ? ' · bugün' : ' · ' + g + ' gün kaldı',
       kay: (verdigim ? 'Siz verdiniz' : t.own ? 'Kendi göreviniz' : 'Size verildi') + (t.created ? ' · ' + tar(t.created) : ''), notVar: !!t.note, not: t.note || '', kilit: !serbest,
-      basla: !verdigim && t.status === 'new', acikMi: !verdigim && !bitti, kapaliMi: !verdigim && bitti, cikarVar: (verdigim || t.own) && !bitti,
+      basla: !verdigim && ['new', 'blocked', 'review'].includes(t.status), baslaAd: t.status === 'new' ? 'Başla' : 'Devam et', baslaEk: t.status === 'new' ? 'başla' : 'devam et', acikMi: !verdigim && !bitti, kapaliMi: !verdigim && bitti, cikarVar: (verdigim || t.own) && !bitti,
       doBasla: () => this.yap(t, 'start'), doTamam: () => this.setState({ tm: { t, not: '', err: '' }, uyari: '' }), doAc: () => this.yap(t, 'reopen'), doCikar: () => this.setState({ ck: { t, err: '' }, uyari: '' }) };
   }
   renderVals() {

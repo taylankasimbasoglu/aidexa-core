@@ -8,7 +8,9 @@ from ..db import gecmis_kimligi
 from ..hassas import BELGE_GOVDE, Kapali, belge_adi, belge_coz
 from ..calendar_service import revoke
 from ..onboarding import task_changed, task_plan
+from ..tasks import ACTIONS, new_values
 from .hizmet import Gorevler
+from .temel import Forbidden, Invalid, Missing, shape
 from .veri import Veri
 
 IK = ('insan-kaynaklari', 'İnsan Kaynakları Yönetimi')
@@ -36,7 +38,7 @@ def dosya(ad):
 
 
 class HazirDegil(Kapali):
-    """Ayar açık ama veritabanı değişiklikleri (080–086) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
+    """Ayar açık ama veritabanı değişiklikleri (080–087) uygulanmamış: ekran bunu ayrı bir durum olarak gösterir."""
     code = 'hazir_degil'
 
 
@@ -50,10 +52,14 @@ class AidexaKapi:
                 if not Veri(c).hazir(): raise HazirDegil('Görevler bu sunucuda henüz hazır değil: veritabanı güncellemesi bekleniyor.')
                 self.hazir = True
             yield c
-    def kisiyi_kilitle(self, c, ben): self.store.lock(c, ben, staff=True)
+    def kisiyi_kilitle(self, c, ben):
+        """Store.lock ile aynı denetim, daha dar kilit: aynı kişinin istekleri sıraya girer ama başkasının ona görev ya da bildirim yazması beklemez; karşılıklı işlemler kilitlenmez."""
+        p = Veri(c).kisi_kilitle(ben)
+        if not p: raise Missing('Personel kaydı bulunamadı')
+        if not p['active'] or p['account_type'] != 'staff': raise Forbidden('Bu işlem için personel kaydı gerekli')
     def kimlik(self, c, kim, olay='', aciklama=''): gecmis_kimligi(c, kim, olay, aciklama)
     def iz(self, c, kim, hedef, islem): self.store.audit(c, kim, hedef, 'gorev.' + islem)
-    def bildir(self, v, kime, gorev, tur, olay, kim, etkinlik=None): v.bildirim_ekle(kime, gorev, tur, olay, kim, etkinlik)
+    def bildir(self, v, kime, gorev, tur, olay, kim, etkinlik=None, son=None): v.bildirim_ekle(kime, gorev, tur, olay, kim, etkinlik, son)
     # Etkinlik, Benim Sayfam takvimiyle aynı kayıttır: aynı kilit kullanılır, zamanı değişen ya da kalkan etkinliğin takvim bildirimi oradan da düşer.
     def takvim_kilitle(self, c): c.execute('SELECT pg_advisory_xact_lock(8216005)')
     def takvim_degisti(self, c, eski): revoke(c, [eski])
@@ -75,6 +81,24 @@ class AidexaKapi:
 
 
 def hizmet(store, katalog=None, hassas=None): return Gorevler(AidexaKapi(store, hassas), [IK, *((m['id'], m['title']) for m in katalog or ())])
+
+
+class EskiUclar:
+    """Bugünkü görev uçlarının (/me/tasks) yazma tarafı, yeni ekran açıkken: istek ve yanıt biçimi aynıdır, işlem yeni kurallardan (kabul, amir ve tamamlama onayı) geçer.
+
+    Benim Sayfam'ın eski Görevler sayfası ve İnsan Kaynakları › Görevler bu uçları kullanır."""
+    ISLEM = {'start': {'islem': 'durum', 'durum': 'doing'}, 'finish': {'islem': 'durum', 'durum': 'done'}, 'reopen': {'islem': 'durum', 'durum': 'doing'}, 'cancel': {'islem': 'cop'}}
+    def __init__(self, h): self.h = h
+    def create(self, ben, ident, d):
+        kime, baslik, aciklama, son, oncelik = new_values(d)
+        r = self.h.olustur(ben, ident, {'baslik': baslik, 'aciklama': aciklama, 'kime': kime, 'son': son and son.isoformat(), 'oncelik': 'urgent' if oncelik == 'high' else oncelik, 'gorunurluk': 'ozel'})  # eski ekranda görevi yalnız iki kişi görür
+        return {'id': str(r['id']), 'version': r['version']}
+    def act(self, ben, ident, d):
+        shape(d, ('version', 'action', 'note')); ad = d['action']
+        if not isinstance(ad, str) or ad not in ACTIONS: raise Invalid('Geçersiz işlem')
+        if d['note'] is not None and ad != 'finish': raise Invalid('Not yalnız görevi tamamlarken yazılır')
+        r = self.h.islem(ben, ident, {'version': d['version'], **self.ISLEM[ad], **({'not': d['note']} if d['note'] else {})})
+        return {'id': str(r['id']), 'status': r.get('durum', ACTIONS[ad][2]), 'version': r['version']}
 
 
 def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):

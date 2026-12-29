@@ -379,6 +379,28 @@ def gorev_akisi(t):
     assert not [k for k in p.evaluate('Object.keys(localStorage)') if not k.startswith('aidexa-prototip-')]
 
 
+def gorev_yeni_durumlar(t):
+    """Yeni Görevler'den kalan durum ve öncelikler adıyla görünür; görev burada kilitli kalmaz."""
+    a = gf.Api(gf.KISILER)
+    a.gorev('kisi-0', 'kisi-2', 'Takılan iş', durum='blocked', oncelik='critical')
+    a.gorev('kisi-0', 'kisi-2', 'Onaydaki iş', durum='review', oncelik='low')
+    a.gorev('kisi-3', 'kisi-0', 'Verdiğim iş', durum='review')
+    p = t.ac(a, GOREV)
+    g, v = bol(p, 'Görevlerim'), bol(p, 'Verdiğim görevler')
+    kart = lambda y, ad: y.locator(f'article[aria-label="{ad}"]')  # noqa: E731
+    kart(g, 'Takılan iş').wait_for()
+    for ad, l in (('Takılan iş', ('Takılı', 'Kritik')), ('Onaydaki iş', ('Onay bekliyor', 'Düşük'))):
+        assert all(x in kart(g, ad).inner_text() for x in l), ad
+    assert 'Onay bekliyor' in kart(v, 'Verdiğim iş').inner_text() and '2 açık görev' in p.inner_text('main')
+    g.get_by_role('button', name='Takılan iş görevine devam et').click()
+    p.wait_for_selector('.tt:has-text("Göreve başlandı.")')
+    assert a.gorevler[0]['status'] == 'doing' and 'Devam ediyor' in kart(g, 'Takılan iş').inner_text()
+    g.get_by_role('button', name='Onaydaki iş görevini tamamla').click()
+    p.get_by_role('dialog').get_by_role('button', name='Tamamla').click()
+    p.wait_for_selector('.tt:has-text("Görev tamamlandı.")')
+    assert a.gorevler[1]['status'] == 'done'
+
+
 def hedefler(t):
     """Hedeflerim: Performans kaydındaki hedefler; ilerleme kişinin kendi bildirimi olarak yazılır."""
     a = gf.Api(gf.KISILER)
@@ -475,7 +497,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, hedefler, gorev_durumlari):
+        for f in (karne_okuma, karne_yazma, karne_durumlari, gorev_akisi, gorev_yeni_durumlar, hedefler, gorev_durumlari):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

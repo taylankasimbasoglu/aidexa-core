@@ -616,7 +616,7 @@
     var K = veri.kisi.map(function (p) {
       var a = adi(p), u = U[p.unit_id], y = u ? Y.birimden(u.k) : null;
       return { sub: p.subject, tehlike: p.hazard_class || '', ad: kac[a] > 1 ? a + ' (' + (p.registry_no || p.title || 'sicil yok') + ')' : a, unvan: p.title || 'Unvan girilmemiş', aktif: !!p.active, birim: u ? u.id : '',
-        birimAd: u ? (say[u.ad] > 1 && y ? u.ad + ' (' + y.kisa + ')' : u.ad) : 'Birimi yok', yer: y ? y.ad : '—', yerId: y ? y.id : '', bas: !!u && u.yon === p.subject, amir: p.manager || '', loj: !!u && lojistik(u.k), arac: p.vehicle_use == null ? (p.titles || []).some(function (t) { return t.vehicle_use; }) : !!p.vehicle_use };
+        birimAd: u ? (say[u.ad] > 1 && y ? u.ad + ' (' + y.kisa + ')' : u.ad) : 'Birimi yok', yer: y ? y.ad : '—', yerId: y ? y.id : '', bas: !!u && u.yon === p.subject, yon: u ? u.yon || '' : '', amir: p.manager || '', loj: !!u && lojistik(u.k), arac: p.vehicle_use == null ? (p.titles || []).some(function (t) { return t.vehicle_use; }) : !!p.vehicle_use };
     });
     tekilAd(K, function (k) { return k.sub; }, function (k) { return k.ad; }, function (k, a) { k.ad = a; });
     tekilAd(K, function (k) { return k.birim; }, function (k) { return k.birimAd; }, function (k, a) { k.birimAd = a; });

@@ -124,6 +124,13 @@ class Performans(unittest.TestCase):
         p.yaz(p.degis('geri360', dict(g, yanit=[dict(i=1, p=4, n='')]), i, 'kisi-1'))
         with self.assertRaises(Invalid): p.yaz(p.degis('geri360', g, i, 'kisi-1'))  # verilmiş yanıt geri alınmaz
 
+    def test_separate_360_manager_closed(self):
+        """A-277: amir organizasyondan gelir; eski kayıt durur, yenisi yazılmaz ve öteki kayıtları engellemez."""
+        p = self.p; b = str(uuid4())
+        with self.assertRaises(Conflict): p.koy('amir360', dict(birim=b), 'kisi-1')
+        for i in ('e1', 'e2'): p.d[i] = dict(id=i, kind='amir360', subject='kisi-1', sort=0, version=1, data=dict(birim=b))
+        self.ac(); self.assertIn('e1', p.d)
+
 
 class Isg(unittest.TestCase):
     def setUp(self):

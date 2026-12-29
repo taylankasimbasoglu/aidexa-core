@@ -245,6 +245,7 @@ def performans(D, degisen):
             if y and y['tip'] == 'Sayısal' and not y['deger']: raise Invalid('Sayısal şablonda hedef değeri gerekir')
         elif tur == 'kalibrasyon':
             if len(set(y['roller'])) != len(y['roller']) or (y['kalOn'] and not y['roller']): raise Invalid('Kalibrasyon açıkken en az bir katılımcı rol seçin')
+        elif tur == 'amir360': raise Conflict('360° amiri artık organizasyondan gelir; ayrıca seçilmez. Sayfayı yenileyin')  # A-277: eski kayıtlar durur, kullanılmaz
         elif tur == 'hatirlatma':
             if y and len(set(y['kanal'])) != len(y['kanal']): raise Invalid('Bir kanal birden fazla yazılmış')
         elif tur == 'degerlendirme':
@@ -285,7 +286,6 @@ def performans(D, degisen):
         if r['data']['kat'] not in kat: raise Conflict('Hedef veya şablonda kullanılan kategori silinemez')
     if sum(r['data']['ag'] for r in D['hedef'].values()) > 100: raise Conflict('Hedeflerin toplam ağırlığı 100 değerini aşamaz')
     if len({(r['data']['asama'], r['data']['grup'], r['data']['zaman']) for r in D['hatirlatma'].values()}) != len(D['hatirlatma']): raise Conflict('Aynı aşama, kitle ve zamanlamayla başka bir kural var')
-    if len({r['data']['birim'] for r in D['amir360'].values()}) != len(D['amir360']): raise Conflict('Bu birimin amiri zaten tanımlı')
     if len({(r['subject'], r['data']['donem']) for r in D['degerlendirme'].values()}) != len(D['degerlendirme']): raise Conflict('Bu kişi değerlendirme listesinde zaten var')
     acik = [r['subject'] for r in D['geri360'].values() if len(r['data']['yanit']) < len(r['data']['kisiler'])]
     if len(set(acik)) != len(acik): raise Conflict('Bu kişi için süren bir 360° değerlendirme var')

@@ -38,6 +38,7 @@ function fillCatalog(s,cat,current){
   for(const it of (cat.items||[]).filter(i=>i.group_id===g.id&&(i.active||i.id===current))){const o=el('option',it.name+(it.active?'':' (pasif)'),{value:it.id});o.dataset.name=it.name;if(it.id===current)o.selected=true;og.append(o)}
   if(og.children.length||g.sort_order<90)s.append(og)}}
 const unitLabel=u=>{const p=[];for(let c=u,n=0;c&&n<20;c=c.parent_id?unitMap.get(c.parent_id):null,n++)p.unshift(c.name);return p.join(' › ')};
+const personLabel=p=>p.last_name+' '+p.first_name+' · '+(p.registry_no||'sicil yok')+' · '+(p.unit||'birim yok');
 const unitOptions=()=>[['','Birim / konum seçiniz'],...units.filter(u=>u.active).map(u=>[u.id,unitLabel(u)]).sort((a,b)=>trCmp(a[1],b[1]))];
 function colHead(tr,text,key){ // sütun başlığına "?" yardımı (gizli vekil kontrol ile ortak yardım bileşeni kullanılır)
  const th=el('th'),l=el('label',text,{class:'fh-col'}),p=el('input',null,{name:key,type:'text',disabled:'',tabindex:'-1','aria-hidden':'true'});l.append(p);th.append(l);tr.append(th)}
@@ -59,7 +60,7 @@ async function renderEntry(sessionId){
  const [cat]=await Promise.all([api('/admin/trainings'),sessionId?null:null]);
  if(my!==epoch)return;
  if(sessionId){const d=await api('/admin/training-sessions/'+encodeURIComponent(sessionId));if(my!==epoch)return;
-  S={id:d.id,version:d.version,ref:d.ref,values:{training:d.training_id,started:d.started,ended:d.ended,hours:d.hours,trainer:d.trainer,venueType:d.venue_type,venue:d.venue,certificateGiven:d.certificate_given,validityMonths:d.validity_months,description:d.description},
+  S={id:d.id,version:d.version,ref:d.ref,values:{training:d.training_id,started:d.started,ended:d.ended,hours:d.hours,trainer:d.trainer,trainerSubject:d.trainer_subject||'',trainerKind:d.trainer_subject?'ic':'dis',venueType:d.venue_type,venue:d.venue,certificateGiven:d.certificate_given,validityMonths:d.validity_months,description:d.description},
    participants:d.participants.map(p=>({subject:p.subject,name:(p.first_name+' '+p.last_name).trim(),registryNo:p.registry_no,unit:p.unit,attendance:p.attendance,hours:p.attendance==='partial'?String(p.hours):'',certNo:p.cert_no||'',score:p.score==null?'':String(p.score)}))}}
  else if(!S||S.id)S=blank();
  if(my!==epoch)return;
@@ -72,7 +73,13 @@ async function renderEntry(sessionId){
  const tr=catalogSelect(g,'training','Eğitim','trainings',cat,v.training||'');
  const started=field(g,'started','Başlangıç tarihi',{type:'date',value:v.started,required:true}),ended=field(g,'ended','Bitiş tarihi',{type:'date',value:v.ended,required:true});
  const hours=field(g,'hours','Süre (saat)',{type:'number',value:v.hours??'',required:true,attrs:{min:'0.25',max:'1000',step:'0.25'}});
- const trainer=field(g,'trainer','Eğitmen / kurum',{value:v.trainer,required:true,attrs:{maxlength:'180'}});
+ // A-280: kurum içi eğitmen personel listesinden seçilir; dışarıdan gelen elle yazılır.
+ const tk=field(g,'trainerKind','Eğitmen',{options:[['ic','Kurum içinden (personel listesi)'],['dis','Dışarıdan (kişi veya kurum)']],value:v.trainerKind||'ic'});
+ const tp=field(g,'trainerSubject','Kurum içi eğitmen',{options:[['','Personel seçiniz'],...people.map(p=>[p.subject,personLabel(p)])]});tp.dataset.searchable='1';tp.dataset.ssPlaceholder='Personel seçiniz';
+ if(v.trainerSubject&&![...tp.options].some(o=>o.value===v.trainerSubject))tp.append(el('option',v.trainer+' (listede yok)',{value:v.trainerSubject}));tp.value=v.trainerSubject||'';
+ const trainer=field(g,'trainer','Eğitmenin veya kurumun adı',{value:v.trainerKind==='ic'?'':v.trainer,attrs:{maxlength:'180'}});
+ const trainerSync=()=>{const ic=tk.value==='ic';tp.closest('label').hidden=!ic;trainer.closest('label').hidden=ic;trainer.required=!ic};
+ tk.onchange=trainerSync;trainerSync();
  const vt=field(g,'venueType','Yer türü',{options:[['place','Yer (fiziksel)'],['online','Çevrimiçi']],value:v.venueType||'place'});
  const venue=field(g,'venue','Yer / platform',{value:v.venue,attrs:{maxlength:'200'}});
  const cert=field(g,'certificateGiven','Sertifika verildi',{type:'checkbox',value:!!v.certificateGiven});
@@ -84,7 +91,7 @@ async function renderEntry(sessionId){
  f.append(el('h3','Katılımcılar'));
  const tools=el('div',null,{class:'tools'});f.append(tools);
  const t1=el('div',null,{class:'tool'});t1.append(el('h3','1) Kişi seç'));
- const pick=field(t1,'personPick','Personel ara ve ekle',{options:[['','Personel seçiniz'],...people.map(p=>[p.subject,p.last_name+' '+p.first_name+' · '+(p.registry_no||'sicil yok')+' · '+(p.unit||'birim yok')])]});pick.dataset.searchable='1';pick.dataset.ssPlaceholder='Personel seçiniz';
+ const pick=field(t1,'personPick','Personel ara ve ekle',{options:[['','Personel seçiniz'],...people.map(p=>[p.subject,personLabel(p)])]});pick.dataset.searchable='1';pick.dataset.ssPlaceholder='Personel seçiniz';
  pick.onchange=()=>{if(!pick.value)return;const p=people.find(x=>x.subject===pick.value);pick.value='';pick.dispatchEvent(new Event('change'));if(p){const r=addPeople([personRow(p)]);tell(r.added?personName(p)+' eklendi.':personName(p)+' zaten listede.')}};
  const t2=el('div',null,{class:'tool'});t2.append(el('h3','2) Birim / konumdakileri ekle'));
  const up=field(t2,'unitPick','Birim veya konum',{options:unitOptions()});up.dataset.searchable='1';up.dataset.ssPlaceholder='Birim / konum seçiniz';
@@ -139,6 +146,7 @@ async function renderEntry(sessionId){
  function count(){const n=S.participants.length,a=S.participants.filter(p=>p.attendance!=='absent').length;cnt.textContent=n?n+' katılımcı · '+a+' katıldı/kısmen · '+(n-a)+' katılmadı':''}
  function collect(){
   if(!tr.value)throw Error('Eğitim seçiniz.');
+  if(tk.value==='ic'&&!tp.value)throw Error('Kurum içi eğitmeni listeden seçin.');
   if(!S.participants.length)throw Error('En az bir katılımcı ekleyin.');
   const total=Number(hours.value);
   const parts=S.participants.map(p=>{
@@ -147,7 +155,7 @@ async function renderEntry(sessionId){
    else if(p.attendance==='attended'&&p.hours!==''){if(!(Number(p.hours)>0)||Number(p.hours)>total)throw Error(p.name+': katıldığı süre geçersiz.')}
    if(p.attendance!=='absent'){if(p.hours!=='')o.hours=Number(p.hours);if(p.certNo.trim())o.certNo=p.certNo.trim();if(p.score!==''){const s=Number(p.score);if(!Number.isInteger(s)||s<0||s>100)throw Error(p.name+': puan 0–100 arasında tam sayı olmalı.');o.score=s}}
    return o});
-  return {trainingId:tr.value,started:started.value,ended:ended.value,hours:total,trainer:trainer.value,venueType:vt.value,venue:venue.value,certificateGiven:cert.checked,validityMonths:cert.checked&&validity.value!==''?Number(validity.value):null,description:desc.value,participants:parts,version:S.version}}
+  return {trainingId:tr.value,started:started.value,ended:ended.value,hours:total,trainer:tk.value==='ic'?'':trainer.value,trainerSubject:tk.value==='ic'?tp.value:null,venueType:vt.value,venue:venue.value,certificateGiven:cert.checked,validityMonths:cert.checked&&validity.value!==''?Number(validity.value):null,description:desc.value,participants:parts,version:S.version}}
  f.onsubmit=async ev=>{
   ev.preventDefault();previewBox.replaceChildren();
   try{

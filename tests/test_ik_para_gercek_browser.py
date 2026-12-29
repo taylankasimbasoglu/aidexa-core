@@ -51,7 +51,7 @@ def dolu():
     a.donem()
     a.is_('borc', 'kayit-ekle', subject='kisi-3', tur='avans', tutar=1_200_000, taksit=4, gerekce='Kira desteği için avans', belge='Avans talep formu')
     a.is_('borc', 'kayit-ekle', subject='kisi-4', tur='harcama', tutar=75_050, taksit=1, gerekce='Yol gideri iadesi', belge='Harcama fişi/faturası')
-    h = dict(birim='Genel Müdürlük', tarih='2026-12-14', ack='Saha ziyareti ulaşım gideri', bk='', ek=FIS)
+    h = dict(birim=a.b('0034')['id'], tarih='2026-12-14', ack='Saha ziyareti ulaşım gideri', bk='', ek=FIS)
     kat = a.bak('harcama')['kategoriler'][0]['id']
     a.is_('harcama', 'harcama-ekle', subject='kisi-3', kat=kat, tutar=40_000, fis=FIS, **h)
     a.is_('harcama', 'harcama-ekle', subject='kisi-6', kat=kat, tutar=30_000, fis=FIS, **dict(h, ack='<img src=x onerror=window.__xss=1> taksi'))
@@ -161,6 +161,7 @@ def harcama(t):
     dugme(y, 'Harcamayı gönder').click()
     expect(satir('Sora Mori')).to_contain_text('Tapu müdürlüğü ulaşımı')
     g = son(a)[2]
+    assert g['birim'] == a.b('3435')['id'], g['birim']  # A-283: kişinin birimi kimliğiyle gider
     assert (g['subject'], g['tutar'], g['tarih'], g['fis']['ad'], g['ek']['ad']) == ('kisi-4', 12_500, '2026-12-15', 'makbuz.png', 'yol.png') and len(a.para['belge']) == 8
     # Avans: kural kontrolü sunucuyla aynı, onay taksit planını açar
     p.get_by_role('tab', name=re.compile('^Avanslar')).click()

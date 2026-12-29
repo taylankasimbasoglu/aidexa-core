@@ -5,7 +5,7 @@ Kaynak: portal/catalog.json (uygulamalar ve bölümler) ve yetki.ekran_listesi (
 eklendiğinde `python -m aidexa_people.yetki_katalog` ile yeniden derlenir ve CI bayat dosyayı reddeder.
 
 Her ekranda standart altı işlem bulunur. Bir ekranın desteklemediği işlem KISITLI ile işaretlenir; bu sözlük
-yalnız ürün kararıyla doldurulur ve şu an boştur, yani tüm ekranlarda altı işlem desteklenir kabul edilir.
+yalnız ürün kararıyla doldurulur. Burada olmayan ekranlarda altı işlem de desteklenir kabul edilir.
 """
 import json
 from pathlib import Path
@@ -19,7 +19,30 @@ KAYNAK = ROOT / 'portal' / 'catalog.json'
 ISLEMLER = (('gor', 'Gör'), ('ekle', 'Ekle'), ('duzenle', 'Düzenle'), ('sil', 'Sil'), ('onayla', 'Onayla'), ('disa_aktar', 'Dışa aktar'))
 IK_MODUL = 'İnsan Kaynakları Yönetimi'
 # ekran anahtarı -> desteklenmeyen işlem anahtarları. Ürün kararı olmadan eklenmez.
-KISITLI = {}
+KISITLI = {
+    'ik/ik-paneli': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/isg-ve-uyum': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/zimmet-paneli': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/raporlar': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/organizasyon-semasi': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/organizasyon-semasi-tam-sayfa': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'ik/organizasyon-tanimlari': ('onayla',),
+    'ik/takvim-ve-mesai-tanimlari': ('onayla',),
+    'ik/sistem-ayarlari': ('onayla',),
+    'app/e-social-review/degerlendirme': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/aid-decision-support/karar-surecleri': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/aid-decision-support/degerlendirme': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/cash-aid-tracking/takip': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/international-student-registration/takip': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/clothing-performance/gerceklesme': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/data-protection/uyum': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/digital-instruction-notice/takip': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/donation-box/takip': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/invoice-payment/takip': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/serial-document-control/genel-durum': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/serial-document-control/raporlar': ('ekle', 'duzenle', 'sil', 'onayla'),
+    'app/serial-document-control/ayarlar-ve-tanimlar': ('onayla',),
+}
 
 
 def katalog_uret(katalog):

@@ -23,22 +23,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -491,22 +491,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -527,22 +527,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -779,22 +779,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -815,22 +815,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -851,22 +851,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -902,7 +902,7 @@
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -938,7 +938,7 @@
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1010,7 +1010,7 @@
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1466,22 +1466,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1658,22 +1658,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1694,22 +1694,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1772,22 +1772,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -1922,22 +1922,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -2233,22 +2233,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -2466,22 +2466,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -2849,22 +2849,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -3895,22 +3895,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -4009,22 +4009,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -4211,22 +4211,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -4391,22 +4391,22 @@
                 {
                   "anahtar": "ekle",
                   "ad": "Ekle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "duzenle",
                   "ad": "Düzenle",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "sil",
                   "ad": "Sil",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",
@@ -4442,7 +4442,7 @@
                 {
                   "anahtar": "onayla",
                   "ad": "Onayla",
-                  "desteklenir": true
+                  "desteklenir": false
                 },
                 {
                   "anahtar": "disa_aktar",

@@ -1,5 +1,6 @@
 """EXA-121: okundu onayı, performans ve İSG bildirimi, İSG sağlık gözetimi ve birim vardiyası uçları (api.py kaydeder)."""
 from flask import request
+from .domain import indirme_adi
 from .ik_bildirim import IkBildirim
 from .isg_saglik import IsgSaglik
 from .okundu import Okundu
@@ -7,7 +8,7 @@ from .vardiya import BirimVardiya
 
 
 def dosya(app, ad, bicim, veri):
-    r = app.response_class(veri, mimetype=bicim); r.headers.set('Content-Disposition', 'attachment', filename=ad)
+    r = app.response_class(veri, mimetype=bicim); indirme_adi(r, ad)
     r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; return r
 
 

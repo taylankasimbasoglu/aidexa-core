@@ -14,7 +14,8 @@ from aidexa_people import city_photos
 
 ROOT = Path(__file__).resolve().parents[1]
 # Kaynak: derneğin resmî sitesi, "Şube ve Temsilcilikler" ve "Hakkımızda" sayfaları (23.12.2026).
-CITIES = {'istanbul', 'ankara', 'izmir', 'antalya', 'erzurum', 'kocaeli', 'kastamonu', 'afyonkarahisar', 'sanliurfa', 'bursa', 'gaziantep'}
+CITIES = {'istanbul', 'ankara', 'izmir', 'antalya', 'erzurum', 'kocaeli', 'kastamonu', 'afyonkarahisar', 'sanliurfa', 'bursa', 'gaziantep',
+          'agri', 'giresun', 'mersin'}  # son üçü: kullanıcı onayı 29.12.2026
 
 
 class FakeCursor:

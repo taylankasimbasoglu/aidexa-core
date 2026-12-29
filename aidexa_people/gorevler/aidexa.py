@@ -2,9 +2,9 @@
 import os
 from contextlib import contextmanager
 from pathlib import Path
-from urllib.parse import quote
 
 from ..db import gecmis_kimligi
+from ..domain import indirme_adi
 from ..hassas import BELGE_GOVDE, Kapali, belge_adi, belge_coz
 from ..calendar_service import revoke
 from ..onboarding import task_changed, task_plan
@@ -141,7 +141,7 @@ def uclar(store, katalog, actor, body, istek, hassas=None, yanit=None):
         return h.dosya_ekle(a, ident, dosya_id, body(BELGE_GOVDE))
     def gorev_dosya_kaldir(ident, dosya_id): a = actor(); body(); return h.dosya_kaldir(a, ident, dosya_id)
     def gorev_dosya_indir(ident, dosya_id):
-        ad, bicim, veri = h.dosya_indir(actor(), ident, dosya_id); r = yanit(veri, mimetype=bicim); r.headers['Content-Disposition'] = "attachment; filename*=UTF-8''" + quote(ad, safe='')  # Türkçe harfli ad
+        ad, bicim, veri = h.dosya_indir(actor(), ident, dosya_id); r = yanit(veri, mimetype=bicim); indirme_adi(r, ad)
         r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; return r
     def gorev_bildirim(): return h.bildirimler(actor())
     def gorev_okundu(): return h.okundu(actor(), body())

@@ -23,6 +23,13 @@ ZEHIR = ESKI + ("for (const k of ['benim-sayfam-v1','izin-talepleri-v1','belge-t
                 "{ localStorage.setItem('aidexa-prototip-'+k, JSON.stringify([{id:'x',ad:'Sahte Kayıt',title:'Sahte Kayıt'}])); localStorage.setItem(k, '{\"ad\":\"Sahte Kayıt\"}') }")
 
 
+def kapat(p):
+    """Bilgi girilen pencere şeritteki Kapat ile, yalnız okunan pencere kendi çarpısıyla kapanır; ikisi birlikte görünmez."""
+    d = p.locator('#drawer .pd-kapat:visible, #close:visible')
+    assert d.count() == 1
+    d.click()
+
+
 def cek(p, ad, tam=True):
     if GORSEL:
         p.wait_for_timeout(200)
@@ -139,12 +146,14 @@ def tercihler(t):
     p.wait_for_selector('text=Kayıt değişti. Güncel bilgiyi yeniden alın.')
     assert p.locator('#drawer [data-pref="leave"]').is_checked() and p.locator('[data-card="leave"]').first.is_visible()
     a.zorla.clear()
-    p.locator('#close').click()
+    kapat(p)
     p.locator('.v8 [data-open="city"]:visible').first.click()
     p.locator('#drawer select[name="city"]').select_option('Ankara')
     p.locator('#drawer form[data-form="cityPref"] button[type="submit"], #drawer form[data-form="cityPref"] button').last.click()
     p.wait_for_selector('#cityName:has-text("Ankara")')
     assert son(a)[2] == {'version': 8, 'settings': {'cityName': 'Ankara', 'cityMode': 'manual'}}
+    # KAR-055: şeritteki Kapat varken pencerenin eski çarpısı görünmez.
+    assert p.locator('#drawer .pd-cubuk .pd-kapat').is_visible() and p.locator('#close').is_hidden()
     cek(p, 'sehir', False)
     # KAR-053: herkes kendi slayt süresini seçer; yöneticinin süresi (9) başlangıç değeridir
     h = p.locator('#drawer select[name="speed"]')
@@ -161,10 +170,19 @@ def tercihler(t):
     assert g.is_checked() and g.evaluate('e => [e.offsetWidth, getComputedStyle(e, "::after").backgroundColor]') == [44, 'rgb(29, 99, 237)']
     g.focus(); p.keyboard.press('Space')
     p.locator('#drawer button[data-pref="clock"][aria-checked="false"]').wait_for()
+    p.wait_for_timeout(100)
     p.locator('#localClock').wait_for(state='hidden')  # düğme hemen döner; saat kayıt tamamlanınca gizlenir
     assert son(a)[2]['settings'] == {'clock': False} and p.locator('#localClock').is_hidden()
     assert p.locator('#drawer [data-pref="precise"]').is_disabled() and not p.locator('#drawer .switch, #drawer [data-pref][type=checkbox]').count()
-    p.locator('#close').click()
+    # Kaydedilen pencere sormadan kapanır; kaydedilmemiş seçim varken sorulur.
+    kapat(p)
+    p.locator('#drawer').wait_for(state='hidden')
+    p.locator('.v8 [data-open="city"]:visible').first.click()
+    h.select_option('10')
+    kapat(p)
+    p.locator('#drawer .pd-soru', has_text='kaydedilmedi').wait_for()
+    p.get_by_role('button', name='Kaydetmeden kapat').click()
+    p.locator('#drawer').wait_for(state='hidden')
     # Fotoğrafın altında yalnız sahibinin adı; lisans ve kaynak ada basınca açılır
     n = p.locator('#photoNote')
     assert n.inner_text() == 'Fotoğraf: Ren Mori' and p.locator('#weatherIcon.renkli svg').count() == 1
@@ -209,7 +227,7 @@ def aile(t):
     p.once('dialog', lambda x: x.accept())
     d.locator('[data-family-del="%s"]' % a.ailem[1]['id']).click()
     p.wait_for_selector('text=Silme talebi İK onayına gönderildi')
-    p.locator('#close').click()
+    kapat(p)
     # Ailem kartından değişiklik talebi
     sekme(p, 'profil')
     p.locator('[aria-label="Hana kaydı için değişiklik talebi gönder"]:visible').click()
@@ -240,14 +258,14 @@ def iletisim(t):
     p.wait_for_selector('text=Geri bildiriminiz İK’ya iletildi')
     assert son(a) == ('POST', '/me/feedback', {'category': 'other', 'topicId': bf.gf.kimlik('konu', 'Memnuniyet'), 'title': 'Yemekhane', 'message': 'Yeni düzen çok iyi', 'anonymous': False})
     assert 'Yemekhane' in d.inner_text() and 'Memnuniyet' in d.inner_text()
-    p.locator('#close').click()
+    kapat(p)
     f = form('support', 'support')
     f.locator('[name=title]').fill('<img src=x onerror=window.__xss=1>')
     f.locator('[name=body]').fill('Ekran açılmıyor')
     f.locator('button').last.click()
     p.wait_for_selector('text=Destek talebiniz gönderildi')
     assert son(a)[2]['category'] == 'it' and son(a)[2]['topicId'] == bf.gf.kimlik('konu', 'Teknik destek') and '<img src=x' in d.inner_text() and not p.evaluate('window.__xss')
-    p.locator('#close').click()
+    kapat(p)
     p.locator('.v8 [data-open="myNews"]:visible').click()
     f = d.locator('form[data-form="lifeSubmit"]')
     f.locator('[name=event]').fill('2026-06-20')
@@ -263,14 +281,14 @@ def iletisim(t):
     d.locator('[data-news-revoke]').click()
     p.wait_for_selector('text=Paylaşım geri çekildi')
     assert son(a)[0] == 'PATCH' and son(a)[2] == {'version': 1, 'action': 'withdraw'}
-    p.locator('#close').click()
+    kapat(p)
     p.locator('[data-life-view]').first.click()
     d.locator('[data-life-reply]').click()
     d.locator('form[data-form="lifeReply"] textarea').fill('Çabuk iyileşin')
     d.locator('form[data-form="lifeReply"] button').last.click()
     p.wait_for_selector('text=Mesajınız iletildi')
     assert son(a)[1].endswith('/react') and son(a)[2] == {'kind': 'support', 'message': 'Çabuk iyileşin'}
-    p.locator('#close').click()
+    kapat(p)
     sekme(p, 'kurum')
     for ad, uc in (('Bahar Dönemi Toplantısı', '/me/calendar-read'), ('Yeni takdir kaydınız var', '/me/social-read')):
         p.locator('[aria-label="%s okundu işaretle"]' % ad).click()

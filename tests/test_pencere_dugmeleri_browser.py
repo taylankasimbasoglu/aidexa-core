@@ -63,6 +63,7 @@ def ik(t):
     p.locator('.pd-soru', has_text='kaydedilmemiş bilgi').wait_for()
     assert ad.input_value() == 'Yıl sonu' and p.get_by_role('tab', name='Tanımlar', exact=True).get_attribute('aria-selected') == 'true'
     p.get_by_role('button', name='Yazmaya devam et').click()
+    assert len(tek_carpi(p)) == 1
     # Kapat ve Esc yazılmış bilgi varken sorar.
     for iste in (lambda: b(p, 'Kapat').click(), lambda: (ad.focus(), p.keyboard.press('Escape'))):
         iste()
@@ -149,6 +150,11 @@ def yeni_form(t):
     assert not p.locator('#kart').count()
 
 
+def tek_carpi(p):
+    """Açık pencerede şeritteki Kapat'tan başka çarpı görünmez."""
+    return p.locator('.pd-kutu').last.locator('button:visible').evaluate_all("l=>l.filter(x=>!x.textContent.trim()&&/kapat$/i.test(x.getAttribute('aria-label')||x.title||'')).map(x=>x.className)")
+
+
 def her_pencere_kapanir():
     """İçinde bilgi girilen her İK penceresinde şeridin Kapat düğmesinin çalıştıracağı bir düğme bulunur."""
     kok = Path(__file__).resolve().parents[1] / 'portal/insan_kaynaklari/ekranlar'
@@ -162,7 +168,7 @@ def her_pencere_kapanir():
                 if not n:
                     break
             g = s[i:i + t.end()]
-            if 'data-pd="yok"' not in m[0] and re.search(r'<(input|select|textarea)\b', g) and not re.search(r'data-pd-kapat|aria-label="(Kapat|Vazgeç)"|>\s*(Kapat|Vazgeç)\s*</button>', g):
+            if 'data-pd="yok"' not in m[0] and re.search(r'<(input|select|textarea)\b', g) and not re.search(r'data-pd-kapat|aria-label="(Kapat|Pencereyi kapat|Vazgeç)"|>\s*(Kapat|Vazgeç)\s*</button>', g):
                 eksik.append((f.name, s.count('\n', 0, i) + 1))
     assert not eksik, eksik
 

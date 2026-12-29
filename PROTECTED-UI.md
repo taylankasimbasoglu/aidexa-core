@@ -60,6 +60,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Ana sayfa bildirimleri (GRV-K25–K28, kullanıcı kararı, 29.12.2026; Linear EXA-109):** Sol menüde "Bildirimler" altında Görevler, Takvim, Sosyal (portal yöneticisinde ayrıca Yönetim) grupları ve okunmamış sayıları durur. Sağ üstteki zil aynı gruplu pencereyi açar; yeni bildirimde bir kez belirgin çalar, okunmamış varken yaklaşık 10 saniyede bir hafifçe sallanır, hepsi okununca durur; hareketi azaltmış kişide oynamaz. Her bildirimde "Görevlere ekle" vardır; bildirim kişinin kendi göreviyse "Zaten görevinizde", eklenmişse "Görevlere eklendi" yazar. Düğme yalnız yeni Görevler açıkken görünür (`portal/portal.js`, `portal/v10.css`, `aidexa_people/bildirim_merkezi.py`).
 
+**Ana menüde Görevler satırı (GRV-K29, kullanıcı kararı, 29.12.2026; Linear EXA-109):** Yazı Görevler'i aynı sekmede açar. Sağında modül satırlarındakiyle aynı "yeni sekmede aç" simgesi ve alt menü oku durur. Alt menü: Bugün, Tüm görevler, Görev takvimi, Gelen görevler, Ekip görevleri, Kabul ve onay, Raporlar. İlk girişte kapalıdır, son seçim hatırlanır; ok yalnız yeni Görevler açıkken görünür, daraltılmış menüde ikisi de gizlenir.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

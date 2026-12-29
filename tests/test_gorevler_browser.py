@@ -277,6 +277,11 @@ def main():
         ariza['secenekler'] = (403, {'error': 'Bu işlem için personel kaydı gerekli'}); p.goto(SAYFA); p.get_by_text('Bu işlem için personel kaydı gerekli. Gerekliyse sistem yöneticinize başvurun.').wait_for(); assert p.get_by_role('link', name='Benim Sayfam').count() == 2
         ariza.clear(); ariza['context'] = (401, {}); p.goto(SAYFA); p.get_by_role('link', name='Giriş yap').wait_for(); ariza.clear(); i = tohum(); p.goto('about:blank'); ac(p, '#gorev-' + i['tur']); p.locator('dialog.detay').wait_for(); p.goto('about:blank'); p.goto(SAYFA + '&yeni=1'); p.locator('dialog.form').wait_for(); assert 'yeni=1' not in p.url
 
+        # GRV-K29: ana menüdeki bölüm bağlantıları doğru ekranı açar, adresten silinir; bilinmeyen bölüm Panel'de kalır
+        for bl, odak in (('bugun', 'm-bugun'), ('hepsi', 'm-hepsi'), ('takvim', 'm-tak'), ('gelen', 'm-gelen'), ('ekip', 'm-ekip'), ('onay', 'm-onay'), ('rapor', 'm-rapor'), ('yok', 'm-panel'), ('constructor', 'm-panel')):
+            p.goto('about:blank'); p.goto(SAYFA + '#bolum-' + bl); p.locator(f'[data-odak={odak}][aria-current]').wait_for(state='attached'); assert '#' not in p.url, p.url
+        p.evaluate("location.hash='#bolum-ekip'"); p.locator('[data-odak=m-ekip][aria-current]').wait_for(state='attached')
+
         # Ortak kabuk: KAR-051 logo, KAR-052 üst şerit (zil en sağda), KAR-039 kalp düğmesi
         i = tohum(); p.goto('about:blank'); ac(p); p.locator('.mrk-alt').wait_for(); assert p.locator('#menu .brand').get_attribute('aria-label') == 'AIDEXA CORE: ana sayfaya git' and dugme(p, 'Logomuzun anlamı').is_visible() and p.get_by_role('link', name='Ana Sayfaya dön').is_visible() and p.get_by_role('link', name='Benim Sayfam').is_visible()
         dugme(p, 'Kullanım kılavuzu').wait_for(); x = [e.bounding_box()['x'] for e in (p.locator('[data-us=yenilik]'), p.locator('[data-us=kilavuz]'), p.locator('#zil'))]; assert x == sorted(x) and p.locator('#zil').bounding_box()['x'] > 1180, x; p.locator('[data-us=kilavuz]').hover(); assert p.inner_text('.us-ad') == 'Kullanım kılavuzu'

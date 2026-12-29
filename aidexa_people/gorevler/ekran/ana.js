@@ -54,16 +54,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.
 // Üst şeritteki ortak "Görev ekle" (ust.js) bu ekranda sayfayı yenilemeden pencereyi açar; ortak "Kullanım kılavuzu" açık ekranın bölümüne gider.
 $('ust').addEventListener('click', e => { if (hazir && e.target.closest('[data-us=gorev]')) { e.preventDefault(); formAc(); } else if (hazir && e.target.closest('[data-us=kilavuz]')) { e.preventDefault(); e.stopPropagation(); kilavuzAc(); } });
 
+// GRV-K29: ana menüdeki bölüm bağlantıları (#bolum-…); bölüm açılınca adresten silinir ki sayfa yenilenince geri dönülmesin.
+const BOLUM = { bugun: { fil: 'bugun' }, hepsi: { fil: 'hepsi' }, gelen: { fil: 'gelen' }, takvim: { ekran: 'takvim' }, ekip: { ekran: 'ekip' }, onay: { ekran: 'onay' }, rapor: { ekran: 'rapor' } };
+async function bolumAc() {
+  const b = /^#bolum-([a-z]+)$/.exec(location.hash); if (!b) return;
+  history.replaceState(null, '', location.pathname + location.search); if (Object.hasOwn(BOLUM, b[1])) await git(BOLUM[b[1]]);
+}
+
 async function basla() {
   yukleniyor();
   try { await V.baslat(); } catch (e) { return hataEkran(e, basla); }
-  hazir = true; ciz();
+  hazir = true; ciz(); await bolumAc();
   const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (g) await detayAc(g[1]);
   const q = new URLSearchParams(location.search); if (q.get('yeni') === '1') { q.delete('yeni'); history.replaceState(null, '', location.pathname + '?' + q + location.hash); formAc(); }
 }
 // Kurulan hatırlatıcının zamanı gelince ekran açıkken de haber verilir; pencere açıkken ve sürüklerken beklenir.
 setInterval(() => { if (hazir && !document.hidden && !document.querySelector('dialog:modal,.acilir,.golge')) hatirlat(); }, 15000);
-addEventListener('hashchange', () => { const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (hazir && g && g[1] !== S.detay) detayAc(g[1]); });
+addEventListener('hashchange', () => { if (hazir) bolumAc(); const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (hazir && g && g[1] !== S.detay) detayAc(g[1]); });
 // Sekmeye dönünce liste tazelenir; açık pencere varken yazılan bozulmasın diye beklenir.
 let en = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && hazir && Date.now() - en > 60000 && !document.querySelector('dialog[open],.acilir')) { en = Date.now(); tazele(false); } });

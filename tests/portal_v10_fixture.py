@@ -34,6 +34,15 @@ def default_grants():
     return [a['slug'] for a in g[0]['apps'][:2]] + [a['slug'] for a in g[2]['apps']] + [g[3]['apps'][0]['slug']]
 
 
+def bildirimler(me, ekle=False):
+    """Eski özet biçiminden (sayılar) ana sayfa bildirim yanıtı; 'gruplar' verilmişse olduğu gibi kullanılır."""
+    if 'gruplar' in me: return me
+    s, y = me.get('social') or {}, me.get('adminNotices')
+    g = [{'id': 'gorevler', 'ad': 'Görevler', 'okunmamis': 0, 'satirlar': []}, {'id': 'takvim', 'ad': 'Takvim', 'okunmamis': me.get('calendarUnread', 0), 'satirlar': []}, {'id': 'sosyal', 'ad': 'Sosyal', 'okunmamis': s.get('unread', 0), 'satirlar': []}]
+    if y is not None: g.append({'id': 'yonetim', 'ad': 'Yönetim', 'okunmamis': len(y), 'satirlar': [{'anahtar': str(n['id']), 'metin': n['message'], 'baslik': n['message'], 'tur': 'Şifreli bilgiler', 'simge': 'yonetim', 'zaman': n['created_at'], 'okundu': False, 'adres': '/admin#sifreli'} for n in y]})
+    return {'okunmamis': sum(x['okunmamis'] for x in g), 'acikGorev': s.get('openTasks'), 'gorevlereEkle': ekle, 'gruplar': g}
+
+
 def make_handler(ctx, posts, people_me=None, extra=None):
     def handle(route):
         req = route.request
@@ -43,6 +52,8 @@ def make_handler(ctx, posts, people_me=None, extra=None):
             return route.fulfill(status=200, content_type='text/html', body='<p>cikis</p>')
         if path == '/portal-v127/context':
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(ctx))
+        if path == '/panel/people-v1/me/bildirimler' and people_me is not None and not (extra and path in extra):
+            return route.fulfill(status=200, content_type='application/json', body=json.dumps(bildirimler(people_me)))
         if path == '/panel/people-v1/me':
             if people_me is None:
                 return route.fulfill(status=404, body='')

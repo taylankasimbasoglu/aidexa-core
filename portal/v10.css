@@ -109,3 +109,23 @@ a.navbutton{text-decoration:none}
 }
 @media(min-width:761px) and (hover:none){.sidebar .sideToggle{opacity:1;pointer-events:auto}}
 @media(prefers-reduced-motion:reduce){.groupbutton .chev,.fly-expand{transition:none}.sidebar .sideToggle:hover{transform:none}}
+/* GRV-K25–K28: gruplu bildirimler; sol menü, zil ve pencere. */
+.noticerow{position:relative}.noticerow .navtext{padding-right:26px}.noticerow .notice-expand{display:grid;position:absolute;top:50%;right:8px;margin-top:-12px;border:0;background:none}
+.noticenav{margin:2px 0 6px 25px;padding-left:5px;border-left:1px solid #e0e0e0}.noticenav[hidden]{display:none}
+.noticeitem{display:flex;align-items:center;width:100%;min-height:34px;padding:6px 8px;border:0;border-radius:4px;background:none;color:#243348;text-align:left}.noticeitem>span{flex:1}.noticeitem:hover{background:#ebebeb}
+.noticecount{min-width:20px;padding:1px 6px;border-radius:10px;background:#e7effd;color:#1552d0;text-align:center}.noticecount[hidden]{display:none}
+.collapsed .noticenav,.collapsed .notice-expand{display:none}.mobileExpanded.collapsed .noticenav:not([hidden]){display:block}.mobileExpanded.collapsed .notice-expand{display:grid}
+@media(max-width:760px){.shell:not(.mobileExpanded) .noticenav,.shell:not(.mobileExpanded) .notice-expand{display:none}}
+.notice-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.notice-group{margin-bottom:16px}.notice-head{display:flex;align-items:center;gap:10px;min-height:36px;margin-bottom:8px}.notice-head h3{flex:1;margin:0;font-weight:600}.notice-head h3 span{color:#44546a;font-weight:400}
+.notice{display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-right:12px;border:1px solid #e0e6ee;border-radius:8px;background:#fff}.notice.unread{border-color:#c9dbfb;background:#f3f7ff}.notice:hover{border-color:#8fb3f8}
+.notice-main{display:flex;flex:1;gap:12px;min-width:0;padding:11px 0 11px 12px;border:0;border-radius:8px;background:none;color:#243348;text-align:left}.notice-main:focus-visible{outline:2px solid #1552d0;outline-offset:-2px}
+.notice-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:8px;background:#e7effd;color:#1d63ed}.notice.late .notice-icon{background:#fdecec;color:#dc2626}
+.notice-text{flex:1;min-width:0;overflow-wrap:anywhere}.notice-text b{display:block;font-weight:500}.notice-text small{color:#56637a}.notice-more{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:pre-line}.notice-more.open{display:block}
+.notice-state{flex:none;color:#56637a}.notice-state.added{display:inline-flex;align-items:center;gap:4px;color:#15703a;font-weight:500}.notice-state svg{width:16px;height:16px}.notice-add{flex:none}.notice-dot{flex:none;width:8px;height:8px}.notice.unread .notice-dot{border-radius:50%;background:#1d63ed}
+.notice-form>label,.notice-pair label{display:block;margin-bottom:6px;font-weight:600}.notice-form>input{margin-bottom:14px}.notice-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice-pair .form-select{height:42px}.notice-source{margin-bottom:16px;padding:10px 12px;border:1px solid #c9dbfb;border-radius:8px;background:#f3f7ff;overflow-wrap:anywhere}.notice-source small{display:block;color:#56637a}.notice-error{color:#dc2626}.notice-error:empty{display:none}.modal-content:has(.notice-form) .modal-footer{display:none}.notice-buttons{display:flex;justify-content:flex-end;gap:10px}
+@media(max-width:600px){.notice{flex-wrap:wrap;padding:0 12px 10px 0}.notice-main{flex-basis:100%;padding-bottom:0}.notice-add,.notice-state{margin-left:58px}.notice-dot{margin-left:auto}.notice-pair{grid-template-columns:1fr}}
+.bellbutton svg{transform-origin:50% 12%}.bellbutton.ring-wait svg{animation:bell-wait 10s ease-in-out infinite}.bellbutton.ring-new svg{animation:bell-new 1.4s ease-in-out,bell-wait 10s ease-in-out 6s infinite}.bellbutton.ring-new .bellcount{animation:bell-count .5s ease-out}.bellbutton:hover svg{animation-play-state:paused}
+@keyframes bell-wait{0%,91%,100%{transform:rotate(0)}92.5%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}95.5%{transform:rotate(9deg)}97%{transform:rotate(-6deg)}98.5%{transform:rotate(3deg)}}
+@keyframes bell-new{0%,100%{transform:rotate(0)}8%{transform:rotate(20deg)}20%{transform:rotate(-20deg)}32%{transform:rotate(18deg)}44%{transform:rotate(-15deg)}56%{transform:rotate(11deg)}68%{transform:rotate(-7deg)}82%{transform:rotate(3deg)}}
+@keyframes bell-count{40%{transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){.bellbutton svg,.bellbutton .bellcount{animation:none!important}}

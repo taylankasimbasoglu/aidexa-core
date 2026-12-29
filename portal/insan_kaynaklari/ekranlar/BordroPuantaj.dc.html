@@ -471,7 +471,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 /* Kayıtlar sunucudadır (/admin/para/bordro); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz.
    Ücretler yalnız "Ücretleri göster" ile istenir ve sunucuda görüntüleme kaydına yazılır. Tutarlar tahmindir; vergi ve SGK hesabı yapılmaz. */
 const G = window.BKY_GERCEK;
-const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
+const kart = (sub, ad, W, gun) => { const k = G.kadro().find((x) => x.sub === sub), o = G.oGun(sub, gun) || k; const n = k ? k.ad : ad || '—'; return { name: n, unvan: o ? o.unvan : '', yer: o ? o.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
 const fmt = (n) => { const k = Math.round(Math.abs(n) * 100), y = k % 100; return (n < 0 && k ? '-' : '') + String(Math.floor(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (y ? ',' + (y < 10 ? '0' : '') + y : ''); };
@@ -645,7 +645,7 @@ class Component extends Gercek {
     const yetkiN = (k) => (Y[k] ? '' : neden || (k === 'kapat' || k === 'bordro' ? 'Bu işlem için kurum genelinde İK görev yetkisi gerekir.' : 'Bu işlem için İK görev yetkiniz yok.'));
     const isTanim = s.tab === 'tanim' && Y.bordro, T = s.reveal ? s.tut : null, acikDuz = open && st === 1;
     const KOD = {}; D.kod.forEach((k) => { KOD[k.id] = k; }); const kn = (id) => (D.kalem.find((k) => k.id === id) || { ad: id }).ad;
-    const all = D.satirlar.map((x) => Object.assign({}, x, { p: kart(x.subject, x.ad, 36) })), t = lcTr(s.q);
+    const donGun = dn && dn.bit < D.bugun ? dn.bit : '', all = D.satirlar.map((x) => Object.assign({}, x, { p: kart(x.subject, x.ad, 36, donGun) })), t = lcTr(s.q);
     const list = all.filter((x) => (s.loc === 'Tümü' || x.p.yer === s.loc) && (!t || lcTr(x.p.name).indexOf(t) >= 0)), pend = all.filter((x) => x.pend);
     const onayN = (x) => (!acikDuz ? 'Puantaj kapalı; onay değiştirilemez.' : x.onay ? '' : 'Bu personel için onay yetkiniz yok.');
     const rows = list.map((x) => ({ p: x.p, cal: x.cal, iz: x.iz, ra: x.ra, ms: sa(x.ms), ok: !x.pend, bekle: x.pend, bg: x.pend ? '#fffaf0' : 'transparent', sel: s.sel === x.subject, cls: s.sel === x.subject ? 'sel' : '',
@@ -704,14 +704,14 @@ class Component extends Gercek {
       hasGd: !!gx && acikDuz && sx.yaz, gd: g ? { ad: gunAd(g.t) + ' ' + g.t.slice(0, 4), k: g.k, h: g.h, err: g.err, saat: !!(kx && kx.kat), geri: !!(gx && gx.elle) } : { ad: '', k: '', h: '', err: '', saat: false, geri: false },
       gdKod: D.kod.filter((k) => k.aktif && k.id !== 'P').map((k) => ({ v: k.id, l: k.harf + ' · ' + k.ad, sel: !!g && g.k === k.id })), gdK: (e) => setG({ k: e.target.value }), gdH: (e) => setG({ h: e.target.value }), gdKapat: () => this.setState({ gd: null }), gdGeri: () => gunYaz(null, 0),
       gdOk: () => { let h = 0; if (kx && kx.kat) { h = dec(g.h); if (!(h > 0 && h <= 12)) return setTimeout(() => this.setState({ gd: Object.assign({}, g, { err: 'Saat 0 ile 12 arasında olmalı (örn. 2,5).' }) })); } gunYaz(g.k, Math.max(kx && kx.kat ? 1 : 0, Math.round(h * 60))); },
-      hasSel: !!sx, sel: sx ? { p: kart(sx.subject, sx.ad, 44), days: sx.gunler.map((x) => { const y = kisa(x), a = acikDuz && sx.yaz && !x.yok && x.t <= bugun; return Object.assign(y, { ac: a, sbt: !a, et: y.tip + ', düzenle', on: () => this.setState({ gd: { t: x.t, k: x.k === 'P' ? 'C' : x.k, h: x.dk ? sa(x.dk) : '', err: '' } }) }); }), cal: sx.cal, iz: sx.iz, ra: sx.ra, ms: sa(sx.ms) } : { p: kart('', '', 44), days: [], cal: 0, iz: 0, ra: 0, ms: 0 }, closeSel: () => this.setState({ sel: null, gd: null }),
+      hasSel: !!sx, sel: sx ? { p: kart(sx.subject, sx.ad, 44, donGun), days: sx.gunler.map((x) => { const y = kisa(x), a = acikDuz && sx.yaz && !x.yok && x.t <= bugun; return Object.assign(y, { ac: a, sbt: !a, et: y.tip + ', düzenle', on: () => this.setState({ gd: { t: x.t, k: x.k === 'P' ? 'C' : x.k, h: x.dk ? sa(x.dk) : '', err: '' } }) }); }), cal: sx.cal, iz: sx.iz, ra: sx.ra, ms: sa(sx.ms) } : { p: kart('', '', 44), days: [], cal: 0, iz: 0, ra: 0, ms: 0 }, closeSel: () => this.setState({ sel: null, gd: null }),
       reveal: s.reveal, hidden: !s.reveal, showErr: s.showErr,
       toggleReveal: () => { if (s.reveal) return this.setState({ reveal: false, tut: null, uh: null, showErr: '' }); if (neden) return this.setState({ showErr: neden }); this.setState({ reveal: true, showErr: '' }); setTimeout(() => this.tutarAl()); },
       bsum: [{ l: 'Toplam brüt', v: topla('brut'), cls: 'mk' }, { l: kn('k2'), v: topla('mesai'), cls: 'mk' }, { l: kn('k3'), v: topla('kes'), cls: 'mk' }, { l: 'Net ödenecek (tahmini)', v: topla('net'), cls: 'mk' }],
       hBrut: kn('k1'), hMesai: kn('k2'), hKes: kn('k3'),
       kesNote: 'Avans taksiti kesintileri net ücretin %' + D.par.kes + '\'ini aşamaz (Tanımlar › Katsayı ve sınırlar)' + (D.dusen ? '; sınır nedeniyle ' + D.dusen + ' kişide kesinti düşürüldü' : '') + '. Kesintiler ', yacVar: open && st >= 2 && Y.kapat, yac: s.yac, yacAc: () => this.setState({ yac: true }), yacKapat: () => this.setState({ yac: false }), yacOk: () => this.is('yeniden-ac', { donem: dn.id }, () => this.setState({ yac: false, actErr: '', notice: dn.ad + ' puantajı yeniden açıldı; günlük kayıtlar düzenlenebilir.' }), (m) => this.setState({ yac: false, actErr: m })),
       digNot: (D.ucretsiz ? D.ucretsiz + ' personelin brüt ücreti kayıtlı değil; kaydedilmeden bordro hazırlanamaz. ' : '') + (dig.length ? 'Tanımlardaki diğer kalemler kişi başı nete eklendi: ' + dig.map((k) => k.ad + (k.tur === 'ek' ? ' +' : ' −') + TL(lira(k.tutar))).join(', ') + '.' : ''),
-      brows: all.map((x) => { const o = T ? T.satirlar[x.subject] : null; return { p: kart(x.subject, x.ad, 34), brut: para(o, 'brut'), mesai: para(o, 'mesai'), kes: para(o, 'kes'), net: para(o, 'net') }; }),
+      brows: all.map((x) => { const o = T ? T.satirlar[x.subject] : null; return { p: kart(x.subject, x.ad, 34, donGun), brut: para(o, 'brut'), mesai: para(o, 'mesai'), kes: para(o, 'kes'), net: para(o, 'net') }; }),
       rol: { p: ben, ad: ROL[0][1] },
       canAct: canAct, noAct: !canAct || st === 4, noActText: open ? ODEME : !dn ? DONEMYOK : planli ? (dn.bas <= bugun ? 'Önceki dönem tamamlanınca açılır.' : 'Bu dönem henüz başlamadı. Dönem başlayınca puantaj kayıtları toplanır.') : 'Bu dönemin süreci tamamlandı. Kayıtlar salt okunur.', actLabel: ALAB[st] || '', actErr: s.actErr, actK: !!adimN, actN: adimN,
       act: () => {

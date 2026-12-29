@@ -395,7 +395,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 /* Kayıtlar sunucudadır (/admin/para/borc); bu ekran örnek kişi ve tarayıcı kaydı kullanmaz. */
 const G = window.BKY_GERCEK, KAYITSIZ = G.KAYITSIZ;
-const kart = (sub, ad, W) => { const k = G.kadro().find((x) => x.sub === sub); const n = k ? k.ad : ad || '—'; return { name: n, unvan: k ? k.unvan : '', yer: k ? k.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
+const kart = (sub, ad, W, gun) => { const k = G.kadro().find((x) => x.sub === sub), o = G.oGun(sub, gun) || k; const n = k ? k.ad : ad || '—'; return { name: n, unvan: o ? o.unvan : '', yer: o ? o.yer : '', avc: 'av', avs: 'width:' + W + 'px;height:' + W + 'px;font-size:' + Math.round(W * 0.36) + 'px' + G.resim(sub), ini: G.harf(n) }; };
 /* Sunucu tutarları kuruş tam sayıdır; ekran lira gösterir. */
 const lira = (k) => k / 100, kurus = (l) => Math.round(l * 100);
 const fmt = (n) => { const k = Math.round(Math.abs(n) * 100), y = k % 100; return (n < 0 && k ? '-' : '') + String(Math.floor(k / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (y ? ',' + (y < 10 ? '0' : '') + y : ''); };
@@ -628,7 +628,7 @@ class Component extends Gercek {
       modal: s.modal && !!sc,
       bf: bfs.map((d) => ({ label: d[1], n: d[2], sel: s.bf === d[0], cls: s.bf === d[0] ? 'on' : '', pick: () => this.setState({ bf: d[0] }) })),
       bal: fl.map((x) => { const net = x.borc - x.alacak; const both = x.borc > 0 && x.alacak > 0; const m = MS[x.rank]; return { p: kart(x.sub, x.ad, 34), borc: x.borc ? TL(x.borc) : '—', alacak: x.alacak ? TL(x.alacak) : '—', net: net > 0 ? TL(net) + ' borçlu' : net < 0 ? TL(-net) + ' alacaklı' : 'Denk', cls: net > 0 ? 'a' : net < 0 ? 'g' : 'n', src: x.src.join(' · '), both: both, mahV: both && x.rank < 2, mahL: x.rank === 1 ? 'Onayla ve mahsup et' : 'Mahsup et', mahY: () => this.is('mahsup', { subject: x.sub, toplam: kurus(mahT(x)) }, (r) => this.setState({ kk: null, notice: x.name + ' için ' + TL(lira(r.toplam)) + ' alacak borcundan düşüldü.' })), kay: () => this.setState({ kk: x.sub }), mah: both ? m[1] : '—', mcls: both ? m[0] : 'n' }; }),
-      closed: kapanan.map((r) => ({ geri: r.yaz && GERI.indexOf(r.kapali.sekil) >= 0, geriAl: () => this.is('geri-al', { id: r.id, version: r.v }, () => this.setState({ notice: r.name + ' kaydı yeniden açıldı.' })), p: kart(r.subject, r.ad, 34), borc: kapAd(r), sekil: r.kapali.sekil, cls: r.kapali.cls, tarih: dTR(r.kapali.tarih) })),
+      closed: kapanan.map((r) => ({ geri: r.yaz && GERI.indexOf(r.kapali.sekil) >= 0, geriAl: () => this.is('geri-al', { id: r.id, version: r.v }, () => this.setState({ notice: r.name + ' kaydı yeniden açıldı.' })), p: kart(r.subject, r.ad, 34, r.kapali.tarih), borc: kapAd(r), sekil: r.kapali.sekil, cls: r.kapali.cls, tarih: dTR(r.kapali.tarih) })),
       kapYok: !kapanan.length, balYok: !fl.length,
       kes: kesList.map((c) => ({ p: kart(c.p.subject, c.p.ad, 32), tutar: TL(c.nowT) })), kesTotal: TL(kesTotal), hasElle: elle.length > 0, elleText: elle.map((c) => c.p.name).join(', ') + ' için taksit bordrodan çıkarıldı; elle ödeme takibi gerekir.',
       kesRule: 'Kesinti, net ücretin %' + avans.azami + '\'ini aşamaz; aşan kısım sonraki aya kayar. Diğer türlerde Tanımlar\'daki oran geçerlidir.',

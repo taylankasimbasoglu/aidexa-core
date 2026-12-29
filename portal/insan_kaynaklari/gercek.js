@@ -623,6 +623,17 @@
     return sirala(K, function (k) { return k.ad; });
   }
 
+  /* A-281: eski kayıtta kişinin o günkü birimi ve unvanı. gun: "yyyy-aa-gg", zaman damgası ya da "gg.aa.yyyy …".
+     O günden bugüne değişmediyse null döner; ekran bugünkü bilgiyi gösterir. yer: o birimin yeri; bilinmiyorsa "—". */
+  function oGun(sub, gun) {
+    var p = veri.kisi.find(function (x) { return x.subject === sub; }); if (!p || !p.past || !gun) return null;
+    var g = String(gun); if (/^\d\d\.\d\d\.\d{4}/.test(g)) g = g.slice(6, 10) + '-' + g.slice(3, 5) + '-' + g.slice(0, 2);
+    else if (g.length > 10) { g = new Date(g); if (isNaN(g)) return null; g = g.toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }); }
+    var e = p.past.find(function (x) { return g < x.until; }); if (!e) return null;
+    var u = e.unitId && veri.birim ? veri.birim.find(function (x) { return x.id === e.unitId; }) : null, y = u ? yerler().birimden(u.code) : null;
+    return { unvan: e.title || 'Unvan girilmemiş', birim: u ? u.id : '', birimAd: e.unit || 'Birimi yok', yer: y ? y.ad : '—', sehir: u ? u.city_code || '' : '' };
+  }
+
   /* İSG hedef kitlesi (k: kadro satırı). Sunucuda "elle taşıma yapan" işareti yoktur; Lojistik ve Dağıtım birimleri sayılır. */
   function hedefKitle(kod, k) { return k.aktif && (kod === 'all' || (kod === 'arac' ? k.arac : (kod === 'loj' || kod === 'tasima') && k.loj)); }
 
@@ -703,7 +714,7 @@
 
   /* ---------- Ekranların kullandığı yüz ---------- */
   window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
-    neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
+    neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, tl: tl,

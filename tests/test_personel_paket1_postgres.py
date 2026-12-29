@@ -51,6 +51,15 @@ class PersonnelPostgres(unittest.TestCase):
 
     def move(self, sub, **kw):
         v = self.p.card(sub)['version']; return self.p.move(self.a, sub, str(uuid4()), {**dict(version=v, kind='terfi', effective=self.day, titleIds=[self.titles[1]], unitId=str(self.units[0]['id']), reason='Deneme', documentNo=''), **kw})
+    def test_o_gunku_birim_ve_unvan(self):  # A-281
+        from aidexa_people.o_gunku import o_gun
+        sub = self.person(); kisi = lambda: next(r for r in self.p.directory()['items'] if r['subject'] == sub)
+        self.assertNotIn('past', kisi()); eski = kisi(); self.move(sub, effective='2026-01-10')
+        dun = today() - timedelta(days=1); self.move(sub, kind='nakil', unitId=str(self.units[1]['id']), effective=dun.isoformat())
+        k = kisi(); p = k['past']; self.assertEqual([(x['title'], x['unit'], x['unitId']) for x in p], [(eski['title'], eski['unit'], str(eski['unit_id'])), (k['title'], eski['unit'], str(eski['unit_id']))])
+        self.assertEqual(o_gun(p, dun - timedelta(days=1))['unit'], eski['unit']); self.assertIsNone(o_gun(p, dun)); self.assertIsNone(o_gun(None, dun))
+        self.move(sub, kind='duzeltme', unitId=str(self.units[0]['id']), effective=dun.isoformat()); self.assertEqual(len(kisi()['past']), 2)  # duzeltme gecmis sayilmaz
+
     def test_movement_updates_card_and_history(self):
         sub = self.person(); self.move(sub); c = self.p.card(sub); self.assertEqual(len(c['movements']), 1); self.assertNotEqual(c['movements'][0]['old_title'], c['movements'][0]['new_title'])
         self.move(sub, kind='nakil', unitId=str(self.units[1]['id'])); self.assertEqual(self.p.card(sub)['movements'][0]['new_unit'], self.units[1]['name'])

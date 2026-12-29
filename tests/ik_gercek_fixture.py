@@ -453,7 +453,7 @@ class Api:
                 out.append(dict(subject=p['subject'], registry_no=p['registry_no'], first_name=p['first_name'], last_name=p['last_name'], title=', '.join(p['unvan']),
                                 unit_id=b['id'] if b else None, unit=b['name'] if b else None, start_date=p.get('basla', '2020-01-06'), account_type='staff', active=p['active'], version=1,
                                 **{k: p.get(k) for k in ('gender', 'probation_end', 'leave_date', 'hazard_class', 'vehicle_use')},
-                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=self.fotolar.get(p['subject'])))
+                                titles=[{'id': self.unvan(x)['id'], 'name': x} for x in p['unvan']], manager=self.amir(p), photo=self.fotolar.get(p['subject']), **({'past': p['past']} if p.get('past') else {})))
             return {'items': out}
         return None
 

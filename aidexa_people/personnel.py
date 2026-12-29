@@ -159,6 +159,7 @@ def manager_line(sub, links):
 
 
 def _isaret(k): return '%s::jsonb' if k in LISTS else '%s'
+from .o_gunku import onceki
 
 
 class Personnel:
@@ -183,7 +184,9 @@ class Personnel:
             _, _, _, links = self._graph(c)
             extra = {r['subject']: r for r in c.execute('SELECT d.subject,d.gender,d.contract_type,d.probation_end,d.leave_date FROM aidexa_people.person_detail d LIMIT 5000').fetchall()}
             photos = {r['subject']: r['version'] for r in c.execute('SELECT subject,version FROM aidexa_people.person_photo LIMIT 5000').fetchall()}
+            eski = onceki(c, rows)
         for r in rows:
+            if r['subject'] in eski: r['past'] = eski[r['subject']]
             d = extra.get(r['subject'], {})
             r.update(gender=d.get('gender'), contract_type=d.get('contract_type'), probation_end=d.get('probation_end'), leave_date=d.get('leave_date'), photo=photos.get(r['subject']), manager=links.get(r['subject'], {}).get('manager'))
         return {'items': rows}

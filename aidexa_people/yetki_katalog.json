@@ -1,0 +1,4578 @@
+{
+  "surum": 1,
+  "kaynak": "portal/catalog.json, aidexa_people/yetki.py (ekran_listesi)",
+  "ekran_sayisi": 120,
+  "uygulama_sayisi": 29,
+  "moduller": [
+    {
+      "ad": "İnsan Kaynakları Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "ik",
+          "ad": "İnsan Kaynakları Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "ik/ik-paneli",
+              "ad": "İK Paneli",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/personel-listesi",
+              "ad": "Personel Listesi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/yeni-personel",
+              "ad": "Yeni Personel",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/personel-karti",
+              "ad": "Personel Kartı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/calisan-karnesi",
+              "ad": "Çalışan Karnesi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/ise-alim",
+              "ad": "İşe Alım",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/ise-baslatma",
+              "ad": "İşe Başlatma",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/oryantasyon-takibi",
+              "ad": "Oryantasyon Takibi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/izin-takvimi",
+              "ad": "İzin Takvimi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/giris-cikis",
+              "ad": "Giriş-Çıkış",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/vekalet",
+              "ad": "Vekalet",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/performans",
+              "ad": "Performans",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/df-egitim-akademisi",
+              "ad": "DF Eğitim Akademisi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/isg-ve-uyum",
+              "ad": "İSG ve Uyum",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/zimmet-paneli",
+              "ad": "Zimmet Paneli",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/dokuman-yonetimi",
+              "ad": "Doküman Yönetimi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/harcama-ve-avans",
+              "ad": "Harcama ve Avans",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/personel-borclari",
+              "ad": "Personel Borçları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/bordro-ve-puantaj",
+              "ad": "Bordro ve Puantaj",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/ik-butcesi",
+              "ad": "İK Bütçesi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/dijital-talimatlar",
+              "ad": "Dijital Talimatlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/raporlar",
+              "ad": "Raporlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/organizasyon-semasi",
+              "ad": "Organizasyon Şeması",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/organizasyon-semasi-tam-sayfa",
+              "ad": "Organizasyon Şeması (tam sayfa)",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/organizasyon-tanimlari",
+              "ad": "Organizasyon Tanımları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/takvim-ve-mesai-tanimlari",
+              "ad": "Takvim ve Mesai Tanımları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/benim-sayfam-yonetimi",
+              "ad": "Benim Sayfam Yönetimi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "ik/sistem-ayarlari",
+              "ad": "Sistem Ayarları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Küresel Araştırma ve Kaynak Geliştirme",
+      "alt_moduller": [
+        {
+          "anahtar": "grant-research",
+          "ad": "Hibe Araştırma Merkezi",
+          "ekranlar": [
+            {
+              "anahtar": "app/grant-research/hibe-cagrilari",
+              "ad": "Hibe çağrıları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/grant-research/fon-firsatlari",
+              "ad": "Fon fırsatları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/grant-research/is-birligi",
+              "ad": "İş birliği",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "training-exercise-research",
+          "ad": "Eğitim ve Tatbikat Araştırma",
+          "ekranlar": [
+            {
+              "anahtar": "app/training-exercise-research/egitim-firsatlari",
+              "ad": "Eğitim fırsatları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/training-exercise-research/tatbikatlar",
+              "ad": "Tatbikatlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/training-exercise-research/kapasite-gelistirme",
+              "ad": "Kapasite geliştirme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Proje ve Kurumsal Gelişim",
+      "alt_moduller": [
+        {
+          "anahtar": "project-proposal-studio",
+          "ad": "Proje ve Öneri Yönetim Platformu",
+          "ekranlar": [
+            {
+              "anahtar": "app/project-proposal-studio/oneriler",
+              "ad": "Öneriler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/project-proposal-studio/projeler",
+              "ad": "Projeler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/project-proposal-studio/sablonlar",
+              "ad": "Şablonlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Sosyal Yardım Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "e-social-review",
+          "ad": "E-Sosyal İnceleme",
+          "ekranlar": [
+            {
+              "anahtar": "app/e-social-review/basvurular",
+              "ad": "Başvurular",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/e-social-review/sosyal-inceleme",
+              "ad": "Sosyal inceleme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/e-social-review/degerlendirme",
+              "ad": "Değerlendirme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "household-analysis",
+          "ad": "Hane Analizi",
+          "ekranlar": [
+            {
+              "anahtar": "app/household-analysis/hane-bilgileri",
+              "ad": "Hane bilgileri",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/household-analysis/sosyoekonomik-analiz",
+              "ad": "Sosyoekonomik analiz",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/household-analysis/ihtiyaclar",
+              "ad": "İhtiyaçlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "aid-decision-support",
+          "ad": "Yardım Karar Destek",
+          "ekranlar": [
+            {
+              "anahtar": "app/aid-decision-support/uygunluk",
+              "ad": "Uygunluk",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/aid-decision-support/karar-surecleri",
+              "ad": "Karar süreçleri",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/aid-decision-support/degerlendirme",
+              "ad": "Değerlendirme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "cash-aid-tracking",
+          "ad": "Nakdi Yardım Takip",
+          "ekranlar": [
+            {
+              "anahtar": "app/cash-aid-tracking/odeme-plani",
+              "ad": "Ödeme planı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/cash-aid-tracking/takip",
+              "ad": "Takip",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/cash-aid-tracking/raporlama",
+              "ad": "Raporlama",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "international-student-registration",
+          "ad": "Uluslararası Öğrenci",
+          "ekranlar": [
+            {
+              "anahtar": "app/international-student-registration/basvuru",
+              "ad": "Başvuru",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/international-student-registration/ogrenci-kayitlari",
+              "ad": "Öğrenci kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/international-student-registration/takip",
+              "ad": "Takip",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "periodic-aid",
+          "ad": "Periyodik Yardımlar",
+          "ekranlar": [
+            {
+              "anahtar": "app/periodic-aid/yardim-plani",
+              "ad": "Yardım planı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/periodic-aid/periyot",
+              "ad": "Periyot",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/periodic-aid/teslimat-takibi",
+              "ad": "Teslimat takibi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Lojistik ve Dağıtım Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "clothing-size-request",
+          "ad": "Beden Ölçü Talep",
+          "ekranlar": [
+            {
+              "anahtar": "app/clothing-size-request/beden-olculeri",
+              "ad": "Beden ölçüleri",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/clothing-size-request/talep-formlari",
+              "ad": "Talep formları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/clothing-size-request/teslimat-noktalari",
+              "ad": "Teslimat noktaları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "clothing-performance",
+          "ad": "Giyim Performans",
+          "ekranlar": [
+            {
+              "anahtar": "app/clothing-performance/hedefler",
+              "ad": "Hedefler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/clothing-performance/gerceklesme",
+              "ad": "Gerçekleşme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/clothing-performance/performans",
+              "ad": "Performans",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "store-appointment",
+          "ad": "Mağaza Randevu",
+          "ekranlar": [
+            {
+              "anahtar": "app/store-appointment/randevu-takvimi",
+              "ad": "Randevu takvimi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/store-appointment/saat-plani",
+              "ad": "Saat planı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/store-appointment/magaza",
+              "ad": "Mağaza",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Kalite ve Denetim Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "data-protection",
+          "ad": "KVKK Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/data-protection/veri-envanteri",
+              "ad": "Veri envanteri",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/data-protection/uyum",
+              "ad": "Uyum",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/data-protection/basvurular",
+              "ad": "Başvurular",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "quality-management",
+          "ad": "Kalite Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/quality-management/surecler",
+              "ad": "Süreçler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/quality-management/dokumanlar",
+              "ad": "Dokümanlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/quality-management/denetimler",
+              "ad": "Denetimler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "feedback-satisfaction",
+          "ad": "Geri Bildirim ve Memnuniyet",
+          "ekranlar": [
+            {
+              "anahtar": "app/feedback-satisfaction/geri-bildirim",
+              "ad": "Geri bildirim",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/feedback-satisfaction/memnuniyet",
+              "ad": "Memnuniyet",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/feedback-satisfaction/iyilestirme",
+              "ad": "İyileştirme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Kurumsal Bilgi, Belge ve Arşiv Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "digital-instruction-notice",
+          "ad": "Dijital Talimat ve Tebliğ",
+          "ekranlar": [
+            {
+              "anahtar": "app/digital-instruction-notice/talimat",
+              "ad": "Talimat",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/digital-instruction-notice/teblig",
+              "ad": "Tebliğ",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/digital-instruction-notice/takip",
+              "ad": "Takip",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "documentation",
+          "ad": "Dokümantasyon",
+          "ekranlar": [
+            {
+              "anahtar": "app/documentation/dokumanlar",
+              "ad": "Dokümanlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/documentation/surum",
+              "ad": "Sürüm",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/documentation/onay",
+              "ad": "Onay",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "İdari İşler Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "facility-management",
+          "ad": "Bina ve Tesis",
+          "ekranlar": [
+            {
+              "anahtar": "app/facility-management/tesis-kayitlari",
+              "ad": "Tesis kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/facility-management/bakim",
+              "ad": "Bakım",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/facility-management/alan-yonetimi",
+              "ad": "Alan yönetimi",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "fixed-assets",
+          "ad": "Demirbaş Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/fixed-assets/envanter",
+              "ad": "Envanter",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/fixed-assets/konum",
+              "ad": "Konum",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/fixed-assets/durum",
+              "ad": "Durum",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "asset-custody",
+          "ad": "Zimmet Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/asset-custody/zimmet",
+              "ad": "Zimmet",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/asset-custody/devir",
+              "ad": "Devir",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/asset-custody/iade",
+              "ad": "İade",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "fleet-management",
+          "ad": "Araç ve Filo",
+          "ekranlar": [
+            {
+              "anahtar": "app/fleet-management/arac-kayitlari",
+              "ad": "Araç kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/fleet-management/bakim",
+              "ad": "Bakım",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/fleet-management/gider",
+              "ad": "Gider",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Afet Acil Durum Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "disaster-emergency",
+          "ad": "Afet ve Acil Durum",
+          "ekranlar": [
+            {
+              "anahtar": "app/disaster-emergency/hazirlik",
+              "ad": "Hazırlık",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/disaster-emergency/koordinasyon",
+              "ad": "Koordinasyon",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/disaster-emergency/kaynak-plani",
+              "ad": "Kaynak planı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Eğitim Akademisi",
+      "alt_moduller": [
+        {
+          "anahtar": "training-competency",
+          "ad": "Eğitim Akademisi",
+          "ekranlar": [
+            {
+              "anahtar": "app/training-competency/egitimler",
+              "ad": "Eğitimler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/training-competency/yetkinlik",
+              "ad": "Yetkinlik",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/training-competency/katilim",
+              "ad": "Katılım",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Mali İşlem ve Kontrol Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "restricted-donation",
+          "ad": "Şartlı Bağış",
+          "ekranlar": [
+            {
+              "anahtar": "app/restricted-donation/bagis-amaci",
+              "ad": "Bağış amacı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/restricted-donation/tahsis",
+              "ad": "Tahsis",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/restricted-donation/kontrol",
+              "ad": "Kontrol",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "donation-box",
+          "ad": "Kumbara Takip",
+          "ekranlar": [
+            {
+              "anahtar": "app/donation-box/kumbara-kayitlari",
+              "ad": "Kumbara kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/donation-box/tahsilat",
+              "ad": "Tahsilat",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/donation-box/takip",
+              "ad": "Takip",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "anahtar": "invoice-payment",
+          "ad": "Fatura Ödeme Takip",
+          "ekranlar": [
+            {
+              "anahtar": "app/invoice-payment/faturalar",
+              "ad": "Faturalar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/invoice-payment/odeme-plani",
+              "ad": "Ödeme planı",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/invoice-payment/takip",
+              "ad": "Takip",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "İSG Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "occupational-safety",
+          "ad": "İSG Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/occupational-safety/risk-degerlendirme",
+              "ad": "Risk değerlendirme",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/occupational-safety/isg-kayitlari",
+              "ad": "İSG kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/occupational-safety/kontroller",
+              "ad": "Kontroller",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Belge Koçan Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "serial-document-control",
+          "ad": "Belge Koçan Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/serial-document-control/gorevlerim",
+              "ad": "Görevlerim",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/genel-durum",
+              "ad": "Genel Durum",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/talep",
+              "ad": "Talep",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/belge-stogu",
+              "ad": "Belge Stoğu",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/islemler",
+              "ad": "İşlemler",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/klasor-islemleri",
+              "ad": "Klasör İşlemleri",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/raporlar",
+              "ad": "Raporlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/serial-document-control/ayarlar-ve-tanimlar",
+              "ad": "Ayarlar ve Tanımlar",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ad": "Arşiv Yönetimi",
+      "alt_moduller": [
+        {
+          "anahtar": "corporate-archive",
+          "ad": "Arşiv Yönetimi",
+          "ekranlar": [
+            {
+              "anahtar": "app/corporate-archive/arsiv-kayitlari",
+              "ad": "Arşiv kayıtları",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/corporate-archive/siniflandirma",
+              "ad": "Sınıflandırma",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            },
+            {
+              "anahtar": "app/corporate-archive/arama",
+              "ad": "Arama",
+              "islemler": [
+                {
+                  "anahtar": "gor",
+                  "ad": "Gör",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "ekle",
+                  "ad": "Ekle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "duzenle",
+                  "ad": "Düzenle",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "sil",
+                  "ad": "Sil",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "onayla",
+                  "ad": "Onayla",
+                  "desteklenir": true
+                },
+                {
+                  "anahtar": "disa_aktar",
+                  "ad": "Dışa aktar",
+                  "desteklenir": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

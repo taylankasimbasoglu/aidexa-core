@@ -390,7 +390,7 @@ class Component extends DCLogic {
     const dt = this._d.oku();
     this.state = Object.assign(dt, { q: '', pf: '', cat: '', st: '', n: 12, giveOpen: false, give: { p: '', i: '', d: toIso(0), t: true, s: (this.defTpl('Zimmet teslim', dt.tpls) || { id: '' }).id, y: '' }, ret: null, toast: '',
       tab: 'list', sub: 'inv', kkf: '', form: null, err: '', conf: null, pv: null, eq: '', ecat: '', est: '', eloc: '', en: 15, yzm: null, dsy: null });
-    this._esc = (e) => { if (e.key === 'Escape') this.setState({ form: null, conf: null, pv: null, err: '' }); };
+    this._esc = (e) => { if (e.key === 'Escape') this.setState(this.state.conf || this.state.pv ? { conf: null, pv: null } : { form: null, err: '' }); };
   }
   componentDidMount() { if (typeof document !== 'undefined') document.addEventListener('keydown', this._esc); }
   componentWillUnmount() { if (typeof document !== 'undefined') document.removeEventListener('keydown', this._esc); }
@@ -557,7 +557,7 @@ class Component extends DCLogic {
       const ad = f.ad.trim(), metin = f.metin.trim(); if (!ad) return bad('Şablon adı zorunludur.');
       if (S.tpls.some((t) => t.id !== fm.id && t.tur === f.tur && tr(t.ad) === tr(ad))) return bad('Bu türde aynı adla bir şablon var.');
       if (metin.length < 30) return bad('Tutanak metni en az 30 karakter olmalı.'); if (metin.indexOf('[KİŞİ]') < 0 || metin.indexOf('[DEMİRBAŞ]') < 0) return bad('Metinde [KİŞİ] ve [DEMİRBAŞ] alanları bulunmalı.');
-      if (fm.id) { const old = S.tpls.find((t) => t.id === fm.id); if (old.tur !== f.tur && old.def) return bad('Varsayılan şablonun türü değiştirilemez; önce başka şablonu varsayılan yapın.'); this.commit({ tpls: S.tpls.map((t) => (t.id === fm.id ? Object.assign({}, t, { tur: f.tur, ad, metin, def: old.tur === f.tur ? t.def : t.on && !S.tpls.some((a) => a.tur === f.tur && a.on) }) : t)), form: null }, 'Tutanak şablonu güncellendi: ' + ad, ad + ' güncellendi'); return; }
+      if (fm.id) { const old = S.tpls.find((t) => t.id === fm.id); if (!old) return bad('Bu şablon silinmiş; değişiklik kaydedilemez.'); if (old.tur !== f.tur && old.def) return bad('Varsayılan şablonun türü değiştirilemez; önce başka şablonu varsayılan yapın.'); this.commit({ tpls: S.tpls.map((t) => (t.id === fm.id ? Object.assign({}, t, { tur: f.tur, ad, metin, def: old.tur === f.tur ? t.def : t.on && !S.tpls.some((a) => a.tur === f.tur && a.on) }) : t)), form: null }, 'Tutanak şablonu güncellendi: ' + ad, ad + ' güncellendi'); return; }
       const first = !S.tpls.some((t) => t.tur === f.tur && t.on);
       this.commit({ tpls: S.tpls.concat([{ id: G.kimlik(), tur: f.tur, ad, metin, on: true, def: first }]), form: null }, 'Tutanak şablonu eklendi: ' + ad, ad + ' eklendi'); return;
     }

@@ -429,7 +429,8 @@ def destek_ve_talep(t):
     w.locator('text=Aynı talep zaten onay bekliyor.').wait_for()
     assert len(a.yazmalar) == n
     cek(p, 'talep-menusu', False)
-    w.locator('button:has-text("Kapat")').click()
+    w.get_by_role('button', name='Kapat', exact=True).click()
+    w.get_by_role('button', name='Kaydetmeden kapat').click()
     liste.locator('button').first.click()
     liste.locator('text=İptal edildi').wait_for()
     assert son(a)[2] == {'action': 'cancel', 'version': 1, 'message': ''}

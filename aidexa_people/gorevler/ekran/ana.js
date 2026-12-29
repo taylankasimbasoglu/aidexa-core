@@ -49,7 +49,7 @@ Object.assign(ekran, { ciz, git, detayAc, detayKapat, formAc, etkinlikAc });
 const perde = h('div', { class: 'perde', hidden: true, onclick: () => menuKapat() }), acar = simgeDugme('Menüyü aç', 'menu', () => { document.body.classList.add('menu-acik'); perde.hidden = false; acar.setAttribute('aria-expanded', 'true'); menu.querySelector('button')?.focus(); }, 'menu-ac', { 'aria-controls': 'menu-ic', 'aria-expanded': 'false' });
 function menuKapat(odak = true) { if (!document.body.classList.contains('menu-acik')) return; document.body.classList.remove('menu-acik'); perde.hidden = true; acar.setAttribute('aria-expanded', 'false'); if (odak) acar.focus(); }
 document.body.append(perde); $('ust').prepend(acar);
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) menuKapat(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog:modal')) menuKapat(); });
 
 // Üst şeritteki ortak "Görev ekle" (ust.js) bu ekranda sayfayı yenilemeden pencereyi açar; ortak "Kullanım kılavuzu" açık ekranın bölümüne gider.
 $('ust').addEventListener('click', e => { if (hazir && e.target.closest('[data-us=gorev]')) { e.preventDefault(); formAc(); } else if (hazir && e.target.closest('[data-us=kilavuz]')) { e.preventDefault(); e.stopPropagation(); kilavuzAc(); } });
@@ -62,7 +62,7 @@ async function basla() {
   const q = new URLSearchParams(location.search); if (q.get('yeni') === '1') { q.delete('yeni'); history.replaceState(null, '', location.pathname + '?' + q + location.hash); formAc(); }
 }
 // Kurulan hatırlatıcının zamanı gelince ekran açıkken de haber verilir; pencere açıkken ve sürüklerken beklenir.
-setInterval(() => { if (hazir && !document.hidden && !document.querySelector('dialog[open],.acilir,.golge')) hatirlat(); }, 15000);
+setInterval(() => { if (hazir && !document.hidden && !document.querySelector('dialog:modal,.acilir,.golge')) hatirlat(); }, 15000);
 addEventListener('hashchange', () => { const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (hazir && g && g[1] !== S.detay) detayAc(g[1]); });
 // Sekmeye dönünce liste tazelenir; açık pencere varken yazılan bozulmasın diye beklenir.
 let en = Date.now();

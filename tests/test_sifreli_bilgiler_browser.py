@@ -60,7 +60,7 @@ def main():
         ctx = b.new_context(viewport={'width': 1440, 'height': 1000}, device_scale_factor=2 if cek else 1, accept_downloads=True, timezone_id='UTC'); p = ctx.new_page(); p.set_default_timeout(8000); p.on('pageerror', lambda e: hatalar.append(str(e))); p.route('https://portal.test/**', yanit)
         p.on('console', lambda m: hatalar.append(m.text) if 'Content Security Policy' in m.text else None)
         resim = lambda ad, **k: cek and p.screenshot(path='%s/%s.png' % (cek, ad), **k)
-        G, dlg = p.locator('#admPanel'), p.locator('#admDialog'); dug = lambda ad: G.get_by_role('button', name=ad, exact=True); pd = lambda ad: dlg.get_by_role('button', name=ad, exact=True)
+        G, dlg = p.locator('#admPanel'), p.locator('#admDialog'); dug = lambda ad: G.get_by_role('button', name=ad, exact=True); pd = lambda ad: dlg.locator('form').get_by_role('button', name=ad, exact=True)
         p.goto('https://portal.test/admin'); L = p.locator('.nav[data-tab]').all_inner_texts(); i = [x.strip() for x in L].index('Roller ve yetkiler'); assert L[i + 1].strip() == 'Şifreli bilgiler', L
         # 1) İlk durum: yedek yok uyarısı bir kez; anahtarı gösteren, silen, değiştiren düğme yok
         p.get_by_role('button', name='Şifreli bilgiler').click(); G.get_by_text('Kurulu ve çalışıyor').wait_for(); G.get_by_text('Haruto Sato').first.wait_for()

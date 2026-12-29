@@ -684,7 +684,7 @@ class Component extends Gercek {
       mesgul: s.mesgul, mesgulCls: s.mesgul ? 'mesgul' : '',
       ben: G.ben(), notice: s.notice, donemler: dn ? donSirali.map((k) => ({ k: k.id, ad: k.ad, sel: k.id === dn.id })) : [{ k: '', ad: 'Dönem yok', sel: true }], donemAd: dn ? dn.ad : '—', donemCls: planli || !dn ? 'n' : bitti ? 'g' : 'i', donemDurum: !dn ? 'Dönem yok' : planli ? 'Planlı · başlamadı' : bitti ? 'Kapalı · bordro hazırlandı' : 'Açık · ' + STEPS[st][0] + ' adımında',
       kapNote: dn ? 'Puantaj kapanışı: sonraki ayın ' + dn.kap + '. günü' : '',
-      setDonem: (e) => { const k = e.target.value, b = G.veri().bordro.donem; this.setState({ donem: k === b ? null : k, diger: null, sel: null, gd: null, notice: '', actErr: '', modal: false, reveal: false, tut: null, showErr: '' }); if (k !== b) this.donemAl(k); },
+      setDonem: (e) => { const k = e.target.value, b = G.veri().bordro.donem; this.setState({ donem: k === b ? null : k, diger: null, sel: null, gd: null, notice: '', actErr: '', modal: false, yac: false, reveal: false, tut: null, showErr: '' }); if (k !== b) this.donemAl(k); },
       roller: ROL.map((r) => ({ ad: r[1], sel: r[0] === 'ik', cls: r[0] === 'ik' ? 'on' : '', kapali: r[0] !== 'ik', neden: r[0] === 'ik' ? '' : ROLYOK + ' ' + YETKIYER, pick: () => {} })),
       tabs: tabs.map((x) => ({ label: x.label, isAna: x.isAna, isTan: x.isTan, sel: (x.k === 'tanim') === isTanim, cls: ((x.k === 'tanim') === isTanim) ? 'on' : '', pick: () => this.setState({ tab: x.k, tErr: '', fm: null, cf: null }) })),
       isAna: !isTanim, isTanim: isTanim,

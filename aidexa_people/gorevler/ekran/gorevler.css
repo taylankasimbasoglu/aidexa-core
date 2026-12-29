@@ -894,3 +894,7 @@ button.ui-btn.dg:disabled{opacity:.6}
 .form .kl-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,210px) auto}
 @media(max-width:600px){.form .kl-r{grid-template-columns:minmax(0,1fr) auto}.form .kl-r>:is(select,.ss){order:1;grid-column:1/-1;width:100%}.ta-uye>.sd{order:1}.ta-uye>:is(select,.ss){order:2}.ta-uye>label{order:3}}
 .tv-ust .klv-soru{margin:0 auto 0 0}
+/* KAR-055: görev detayında üst şerit sabit durur, içerik altında kayar; kapatma düğmesi şerittedir. */
+dialog.detay.pd-kutu:not(.pd-kucuk)[open]{display:flex;flex-direction:column;overflow:hidden!important}
+dialog.detay.pd-kutu>.pd-cubuk{flex:none}
+dialog.detay.pd-kutu>.det{flex:1;height:auto;min-height:0}

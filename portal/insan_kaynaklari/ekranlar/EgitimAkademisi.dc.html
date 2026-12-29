@@ -737,7 +737,8 @@ class Component extends DCLogic {
       const cells = (fn ? [fn] : FNL).map((x) => { const mm = mentorlar().filter((m) => m[2] === l && m[3] === x).slice(0, 3).map((m) => ab(m[0])); return { v: ogr(per, l, x).length, ust: mm.length ? mm.join(', ') : '—' }; });
       return { loc: l, norm: nOf(i, fn), cells, total: cells.reduce((a, c) => a + c.v, 0), mentors: chips, hay: (l + ' ' + ms.map((m) => m[0]).join(' ')).toLocaleLowerCase('tr') };
     }).filter((r) => !q || r.hay.indexOf(q) >= 0);
-    const normYaz = (norm, ek, islem) => this.setState(Object.assign({ newPers: PERL.map((p) => (p.k === per.k ? Object.assign({}, p, { norm }) : p)), tlog: this.kLogAdd('Norm', islem) }, ek));
+    const nper = PERL.find((p) => p.k === s.normK) || per; // norm, pencere açılırken seçili olan döneme yazılır (KAR-055)
+    const normYaz = (norm, ek, islem) => this.setState(Object.assign({ newPers: PERL.map((p) => (p.k === nper.k ? Object.assign({}, p, { norm }) : p)), tlog: this.kLogAdd('Norm', islem) }, ek));
     const donemKapali = (p) => (!p.k ? 'Önce “Dönem Oluştur” ile eğitim dönemi oluşturun' : p.state === 'Kapandı' ? 'Kapanmış dönem salt okunurdur; değişiklik için açık veya planlanan dönemi seçin' : '');
     // donemler
     const donemRows = PERL.map((p) => {
@@ -747,12 +748,12 @@ class Component extends DCLogic {
     });
     return {
       donBaslik: per.k ? 'DF Eğitim Akademisi Dönemi Başarıyla Oluşturuldu!' : 'Henüz eğitim dönemi oluşturulmadı', kapanis: per.bit ? fD(per.bit).replace(/\./g, '/') : '—', toggleOps: () => this.setState({ opsOpen: !this.state.opsOpen }), opsOpen: s.opsOpen,
-      opNorm: () => { const m = donemKapali(per); if (m) { this.setState({ opsOpen: false }); this.toast(m); return; } const d = {}; LOCS.forEach((l, i) => FNL.forEach((f) => { d[i + '|' + f] = nOf(i, f); })); this.setState({ opsOpen: false, normOpen: true, normDraft: d }); },
+      opNorm: () => { const m = donemKapali(per); if (m) { this.setState({ opsOpen: false }); this.toast(m); return; } const d = {}; LOCS.forEach((l, i) => FNL.forEach((f) => { d[i + '|' + f] = nOf(i, f); })); this.setState({ opsOpen: false, normOpen: true, normK: per.k, normDraft: d }); },
       opDonem: () => this.setState({ opsOpen: false, donemOpen: true }),
-      normOpen: s.normOpen, normDonem: per.name, closeNorm: () => this.setState({ normOpen: false }),
+      normOpen: s.normOpen, normDonem: nper.name, closeNorm: () => this.setState({ normOpen: false }),
       normRows: LOCS.map((l, i) => { const cells = FNL.map((f) => { const k = i + '|' + f; const v = s.normDraft[k] === undefined ? nOf(i, f) : s.normDraft[k]; return { v, aria: l + ' ' + f + ' norm', set: (e) => this.setState({ normDraft: Object.assign({}, this.state.normDraft, { [k]: Math.min(99, Math.max(0, parseInt(val(e), 10) || 0)) }) }) }; }); return { loc: l, cells, total: cells.reduce((a, c) => a + (parseInt(c.v, 10) || 0), 0) }; }),
-      saveNorm: () => { const n = Object.assign({}, per.norm), d = this.state.normDraft; LOCS.forEach((l, i) => FNL.forEach((f) => { const v = d[i + '|' + f]; if (v > 0) n[nKey(i, f)] = v; else if (v === 0) delete n[nKey(i, f)]; })); normYaz(n, { normOpen: false }, 'Normlar güncellendi: ' + per.name); this.toast('Normlar kaydedildi · tanımlama durumu güncellendi'); },
-      resetNorm: () => { normYaz({}, { normDraft: {} }, 'Normlar varsayılana döndü: ' + per.name); this.toast('Normlar varsayılana döndü'); },
+      saveNorm: () => { const n = Object.assign({}, nper.norm), d = this.state.normDraft; LOCS.forEach((l, i) => FNL.forEach((f) => { const v = d[i + '|' + f]; if (v > 0) n[nKey(i, f)] = v; else if (v === 0) delete n[nKey(i, f)]; })); normYaz(n, { normOpen: false }, 'Normlar güncellendi: ' + nper.name); this.toast('Normlar kaydedildi · tanımlama durumu güncellendi'); },
+      resetNorm: () => { normYaz({}, { normDraft: {} }, 'Normlar varsayılana döndü: ' + nper.name); this.toast('Normlar varsayılana döndü'); },
       donemOpen: s.donemOpen, closeDonem: () => this.setState({ donemOpen: false }),
       dn: Object.assign({}, s.dn, { kopCls: s.dn.kop ? 'on' : '' }),
       setDnAd: (e) => this.setState({ dn: Object.assign({}, this.state.dn, { ad: val(e), mesaj: '' }) }), setDnBas: (e) => this.setState({ dn: Object.assign({}, this.state.dn, { bas: val(e) }) }), setDnBit: (e) => this.setState({ dn: Object.assign({}, this.state.dn, { bit: val(e) }) }),

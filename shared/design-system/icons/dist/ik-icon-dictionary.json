@@ -1,5 +1,5 @@
 {
- "version": "ik-133b761b3329",
+ "version": "ik-4e03e89e6244",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 313,
+  "ik": 315,
   "ui_shared": 8
  },
  "entries": [
@@ -782,6 +782,7 @@
     "UstYardim",
     "Vekalet",
     "ZimmetPaneli",
+    "pencere-dugme.js",
     "pencere.js"
    ]
   },
@@ -870,14 +871,6 @@
    "source": "shared/design-system/icons/src/ik/copy-2.svg",
    "screens": [
     "Performans"
-   ]
-  },
-  {
-   "id": "ik/copy-3",
-   "symbol": "aidx-ik-copy-3",
-   "source": "shared/design-system/icons/src/ik/copy-3.svg",
-   "screens": [
-    "PersonelListesi"
    ]
   },
   {
@@ -1336,7 +1329,9 @@
    "symbol": "aidx-ik-fullscreen",
    "source": "shared/design-system/icons/src/ik/fullscreen.svg",
    "screens": [
-    "OrganizasyonSemasiTam"
+    "OrganizasyonSemasiTam",
+    "PersonelListesi",
+    "pencere-dugme.js"
    ]
   },
   {
@@ -2086,7 +2081,8 @@
     "OrganizasyonSemasiTam",
     "OrganizasyonTanimlari",
     "Performans",
-    "PersonelListesi"
+    "PersonelListesi",
+    "pencere-dugme.js"
    ]
   },
   {
@@ -3061,14 +3057,6 @@
    ]
   },
   {
-   "id": "ik/stop-square",
-   "symbol": "aidx-ik-stop-square",
-   "source": "shared/design-system/icons/src/ik/stop-square.svg",
-   "screens": [
-    "PersonelListesi"
-   ]
-  },
-  {
    "id": "ik/sun",
    "symbol": "aidx-ik-sun",
    "source": "shared/design-system/icons/src/ik/sun.svg",
@@ -3611,6 +3599,39 @@
    "source": "shared/design-system/icons/src/ik/warning-6.svg",
    "screens": [
     "PersonelListesi"
+   ]
+  },
+  {
+   "id": "ik/window-dock-left",
+   "symbol": "aidx-ik-window-dock-left",
+   "source": "shared/design-system/icons/src/ik/window-dock-left.svg",
+   "screens": [
+    "pencere-dugme.js"
+   ]
+  },
+  {
+   "id": "ik/window-dock-right",
+   "symbol": "aidx-ik-window-dock-right",
+   "source": "shared/design-system/icons/src/ik/window-dock-right.svg",
+   "screens": [
+    "pencere-dugme.js"
+   ]
+  },
+  {
+   "id": "ik/window-move",
+   "symbol": "aidx-ik-window-move",
+   "source": "shared/design-system/icons/src/ik/window-move.svg",
+   "screens": [
+    "pencere-dugme.js"
+   ]
+  },
+  {
+   "id": "ik/window-restore",
+   "symbol": "aidx-ik-window-restore",
+   "source": "shared/design-system/icons/src/ik/window-restore.svg",
+   "screens": [
+    "PersonelListesi",
+    "pencere-dugme.js"
    ]
   },
   {

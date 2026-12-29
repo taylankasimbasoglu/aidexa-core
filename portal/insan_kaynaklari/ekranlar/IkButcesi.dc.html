@@ -456,7 +456,7 @@ class Component extends Gercek {
         bag: x.baz === 'sabit' ? 'Yok' : ad + ' (' + KAD + ')', durum: x.aktif ? 'Aktif' : 'Pasif', dcls: x.aktif ? 'ch ok' : 'ch', pasifLbl: x.aktif ? 'Pasife al' : 'Etkinleştir',
         upDis: i === 0 || !!yazN, dnDis: i === PL.kalemler.length - 1 || !!yazN, nrev: revOf(x.id).length + ' revizyon', revK: !!yazN || !x.aktif, revN: yazN || (x.aktif ? '' : 'Pasif kalem için revizyon istenemez.'),
         up: () => this.is('kalem-sira', Object.assign({ id: x.id, yon: -1 }, K), () => {}), down: () => this.is('kalem-sira', Object.assign({ id: x.id, yon: 1 }, K), () => {}),
-        edit: () => this.setState({ pm: { id: x.id, version: PL.version, ad: x.ad, tur: x.tur, baz: x.baz, yillik: x.baz === 'sabit' ? String(x.yillik) : '', kisi: x.baz === 'sabit' ? '' : String(x.kisi), dagit: x.dagit, w: x.w.map((p) => String(Math.round(p * 100) / 100)), aktif: x.aktif, not: x.not || '', err: '' } }),
+        edit: () => this.setState({ pm: { id: x.id, yil: py, version: PL.version, ad: x.ad, tur: x.tur, baz: x.baz, yillik: x.baz === 'sabit' ? String(x.yillik) : '', kisi: x.baz === 'sabit' ? '' : String(x.kisi), dagit: x.dagit, w: x.w.map((p) => String(Math.round(p * 100) / 100)), aktif: x.aktif, not: x.not || '', err: '' } }),
         pasif: () => { if (x.aktif && aktifN <= 1) { this.toast('En az bir aktif kalem kalmalıdır.'); return; } this.setState({ pcf: { tip: x.aktif ? 'pasif' : 'aktif', id: x.id, ad: x.ad, K } }); },
         del: () => this.setState({ pcf: { tip: revOf(x.id).length ? 'engel' : 'sil', id: x.id, ad: x.ad, K } }),
         rev: () => this.openRev(x.id, py)
@@ -508,7 +508,7 @@ class Component extends Gercek {
       yazK: !D.yaz, yazN, onK: !D.onay, onN: D.onay ? '' : ONAYN, payK: !!payN, payN,
       pTotal: tl(plAnn), pCount: aktifN + ' aktif / ' + PL.kalemler.length + ' kalem',
       pItems: items, pBos: !items.length, matrix, colTot: ayTop.map((v) => ({ v: bn(v) })), grandTot: bn(plAnn), monLabels: AYK.map((l) => ({ l })),
-      pAdd: () => this.setState({ pm: Object.assign({}, PEMPTY, { version: PL.version }) }),
+      pAdd: () => this.setState({ pm: Object.assign({}, PEMPTY, { yil: py, version: PL.version }) }),
       pCopy: () => this.setState({ pcf: { tip: 'kopya', K } }), pApprove: () => this.setState({ pcf: { tip: 'planOnay', K } }), pRevReq: () => this.openRev(null, py),
       locSh, dirSh, locSum: f1(shSum(shv.loc)), dirSum: f1(shSum(shv.dir)), locOk: Math.abs(shSum(shv.loc) - 100) <= 0.05, dirOk: Math.abs(shSum(shv.dir) - 100) <= 0.05, shDirty: !!s.shd, sherr: s.sherr,
       shLocEq: () => this.setState({ shd: { loc: shares(LOCS.map((l) => l.cnt)).map(String), dir: shv.dir }, sherr: '' }),
@@ -535,7 +535,7 @@ class Component extends Gercek {
         if (sabit ? !(yillik > 0) : !(kisi > 0)) return e(sabit ? 'Yıllık tutarı girin (sıfırdan büyük).' : 'Kadro başına tutarı girin (sıfırdan büyük).');
         if (!Number.isInteger(sabit ? yillik : kisi)) return e('Tutarı kuruşsuz, tam lira olarak girin.');
         const w = m.dagit === 'esit' ? [] : m.w.map(Number); if (w.some((v) => !(v >= 0))) return e('Aylık yüzdeler sıfır ya da büyük olmalı.'); if (w.length && Math.abs(shSum(w) - 100) > 0.05) return e('Aylık yüzdelerin toplamı 100 olmalı (şu an ' + f1(shSum(w)) + ').');
-        this.is('kalem-yaz', { yil: py, version: m.version, id: m.id, veri: { ad, tur: m.tur, baz: m.baz, yillik, kisi, dagit: m.dagit, w, aktif: m.aktif, not: m.not.trim() } }, () => { this.setState({ pm: null }); this.toast('Bütçe kalemi kaydedildi · plan toplamı ve Genel Görünüm güncellendi'); }, e);
+        this.is('kalem-yaz', { yil: m.yil, version: m.version, id: m.id, veri: { ad, tur: m.tur, baz: m.baz, yillik, kisi, dagit: m.dagit, w, aktif: m.aktif, not: m.not.trim() } }, () => { this.setState({ pm: this.state.pm && this.state.pm.id !== m.id ? this.state.pm : null }); this.toast('Bütçe kalemi kaydedildi · plan toplamı ve Genel Görünüm güncellendi'); }, e);
       },
       /* onay penceresi */
       hasPcf: !!pcf, pcfEngel: !!pcf && pcf.tip === 'engel', pcfNorm: !!pcf && pcf.tip !== 'engel', pcfAd,

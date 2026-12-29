@@ -894,7 +894,7 @@ class Component extends Kalici {
       } else if (M.tip === 'fnew') {
         if (!d.ad.trim()) return mErr('Form adını yazın.');
         if (S.tform.some((f) => f.ad.trim().toLocaleLowerCase('tr') === d.ad.trim().toLocaleLowerCase('tr'))) return mErr('Bu adla başka bir form var.');
-        const src = M.src ? clone(S.tform.find((f) => f.id === M.src)) : { bolumler: [{ id: T.tNext('b'), ad: 'Yeni bölüm', ag: 100, yet: [{ id: T.tNext('y'), ad: 'Yeni yetkinlik', ag: 100, sorular: [{ id: T.tNext('q'), m: 'Yeni soru' }] }] }] };
+        const kay = M.src && S.tform.find((f) => f.id === M.src), src = kay ? clone(kay) : { bolumler: [{ id: T.tNext('b'), ad: 'Yeni bölüm', ag: 100, yet: [{ id: T.tNext('y'), ad: 'Yeni yetkinlik', ag: 100, sorular: [{ id: T.tNext('q'), m: 'Yeni soru' }] }] }] };
         const nf = { id: T.tNext('f'), ad: d.ad.trim(), kitle: d.kitle, aktif: false, bolumler: src.bolumler };
         T.tPut({ tform: S.tform.concat([nf]), tfs: nf.id, tfd: clone(nf), tM: null }, 'Form', (M.src ? 'Form kopyalandı: ' : 'Form eklendi: ') + nf.ad, '"' + nf.ad + '" oluşturuldu (pasif). İçeriği düzenleyip etkinleştirin.');
       } else if (M.tip === 'kat') {
@@ -1071,7 +1071,7 @@ class Component extends Kalici {
     const hedOrt = Math.round(ort(S.deg.map((x) => x[1])));
     const dag = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 }; TAM(S.deg).forEach((x) => { dag[yuvar(genel(x))]++; }); const dagMx = Math.max(1, dag[1], dag[2], dag[3], dag[4], dag[5]);
     const yanitN = S.f360.reduce((q, f) => q + Object.keys(f.yanit).length, 0);
-    const degAc = (n) => { const x = S.deg.find((q) => q[0] === n); const e = x[4] || {}; set({ dm: { n, hedef: String(x[1]), oz: e.oz ? String(e.oz) : (x[2] != null ? String(x[2]) : ''), yon: e.yon ? String(e.yon) : (x[3] === 'Tamamlandı' ? String(x[2]) : ''), not: e.not || '', err: '' } }); };
+    const degAc = (n) => { const x = S.deg.find((q) => q[0] === n); const e = x[4] || {}; set({ dm: { n, don: (this.donemAktif() || {}).id, hedef: String(x[1]), oz: e.oz ? String(e.oz) : (x[2] != null ? String(x[2]) : ''), yon: e.yon ? String(e.yon) : (x[3] === 'Tamamlandı' ? String(x[2]) : ''), not: e.not || '', err: '' } }); };
     // hedefler
     const top = S.hedefler.reduce((a, h) => a + h.ag, 0);
     const agTop = { n: top, w: Math.min(top, 100), bg: top === 100 ? '#2e9462' : (top > 100 ? '#b10e1c' : '#1d63ed'), fg: top === 100 ? '#0e6b2f' : (top > 100 ? '#b10e1c' : '#8a4500'), not: top === 100 ? 'Ağırlıklar tamam.' : (top > 100 ? (top - 100) + ' puan fazla.' : (100 - top) + ' puan boşta.') };
@@ -1103,7 +1103,7 @@ class Component extends Kalici {
     const tabloP = () => ['Performans_Puan_Dagilimi', [['Puan', 'Etiket', 'Kişi']].concat([5, 4, 3, 2, 1].map((q) => [q, this.skalaAd(q), dag[q]]))];
     const tabloH = () => ['Performans_Hedefler', [['Hedef', 'Açıklama', 'Tür', 'Kategori', 'Ağırlık (%)', 'Gerçekleşme (%)', 'Gerçekleşen']].concat(S.hedefler.map((h) => [h.ad, h.acik, h.tip, h.kat, h.ag, h.il, h.gercek]))];
     const tablo360 = () => ['Performans_360_Ozeti', [['Değerlendirilen', 'Kapsam', 'Değerlendirici', 'İlişki', 'Puan', 'Not', 'Durum']].concat(...S.f360.map((f) => f.kisiler.map((k, i) => [f.ad, f.deg + '°', k[0], k[1], f.yanit[i] ? f.yanit[i].p : '', f.yanit[i] ? f.yanit[i].n : '', f.yanit[i] ? 'Yanıtlandı' : 'Bekliyor'])))];
-    const dm = S.dm, dmX = dm ? S.deg.find((x) => x[0] === dm.n) : null, dmBit = !!dmX && dmX[3] === 'Tamamlandı';
+    const dmX = S.dm && S.dm.don === (this.donemAktif() || {}).id ? S.deg.find((x) => x[0] === S.dm.n) : null, dm = dmX ? S.dm : null, /* dönem arkada değiştiyse pencere kapanır */ dmBit = !!dmX && dmX[3] === 'Tamamlandı';
     const dmSet = (k) => (e) => set({ dm: Object.assign({}, S.dm, { [k]: e.target.value, err: '' }) });
     const dmYaz = (yeni) => S.deg.map((x) => (x[0] === dm.n ? yeni : x));
     const hm = S.hm, hmH = hm ? S.hedefler.find((h) => h.id === hm.id) : null;

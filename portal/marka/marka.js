@@ -51,6 +51,12 @@
     u.innerHTML = '<div class="brand"><span class="brandmark"><img alt=""></span><div><b>AIDEXA <span>CORE</span></b><small>Dijital İyilik Merkezi</small></div></div>';
     ust.prepend(u);
   }
+  // KAR-055: veri girilen her pencerenin üst şeridi (Taşı, yasla, Küçült, Büyüt, Kapat). marka.js yükleyen her ekran, sonradan yapılanlar da, kendiliğinden alır. DF Project Studio ayrı uygulamadır.
+  if (!document.querySelector('script[src*="studio-shell"]')) {
+    var pc = document.createElement('link'), pj = document.createElement('script');
+    pc.rel = 'stylesheet'; pc.href = T + 'pencere-dugme.css'; pj.src = T + 'pencere-dugme.js';
+    document.head.appendChild(pc); document.head.appendChild(pj);
+  }
   hazirla(); new MutationObserver(hazirla).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('click', function (e) {
     var h = e.target.closest; if (!h) return;

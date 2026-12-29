@@ -1,13 +1,13 @@
 // Görev oluşturma penceresi (GRV-K16).
 import * as V from './veri.js';
-import { bildir, dsDugme, h, pencereKapat, simgeDugme } from './dom.js';
+import { bildir, dsDugme, h, pencereKapat, simgeDugme, pencereGoster } from './dom.js';
 import { simge } from './simge.js';
 import * as I from './islem.js';
 import { kisiSec, tarihAlan } from './liste.js';
 
 const { S } = V;
 export function formAc({ birim = S.birim, modul = S.modul, son = null, oncelik = 'normal' } = {}) {
-  if (document.querySelector('dialog.form')) return;
+  if (pencereGoster()) return;
   const ben = S.sec.kisiler.find(k => k.key === S.sec.ben), f = { baslik: '', kime: '', birim: birim || ben?.birim || '', modul: modul || '', ekip: '', son, saat: '', bitis: '', aciklama: '', liste: [], panoda: false, oncelik, kaynak: '', kayit: '' }, geri = document.activeElement;
   const kapat = () => { pencereKapat(d); if (geri?.isConnected) geri.focus(); };
   const dolu = () => f.baslik.trim() || f.aciklama.trim() || f.liste.length || f.kime;
@@ -42,7 +42,7 @@ export function formAc({ birim = S.birim, modul = S.modul, son = null, oncelik =
     } catch (e) { hata.textContent = e.message; }
   };
   const sablon = S.sec.sablonlar.length > 0 && al('Aşama şablonu', h('select', { id: 'f-sablon', onchange: e => { const x = S.sec.sablonlar.find(y => y.id === e.target.value); f.liste = x ? x.adimlar.map(a => ({ ...a })) : []; listeCiz(); } }, h('option', { value: '' }, 'Yok'), S.sec.sablonlar.map(x => h('option', { value: x.id }, x.ad))), true);
-  d = h('dialog', { class: 'form', 'aria-labelledby': 'f-ad', oncancel: e => { e.preventDefault(); if (e.target === d) vazgec(); } }, h('div', { class: 'form-g' }, h('h2', { id: 'f-ad' }, 'Yeni görev'), h('div', { class: 'fg' },
+  d = h('dialog', { class: 'form', 'data-pd': 'sorar', 'aria-labelledby': 'f-ad', oncancel: e => { e.preventDefault(); if (e.target === d) vazgec(); } }, h('div', { class: 'form-g' }, h('h2', { id: 'f-ad' }, 'Yeni görev'), h('div', { class: 'fg' },
     al('Birim', sec('birim', [...(f.birim ? [] : [['', 'Seçin']]), ...birimler])), al('Kategori (modül)', sec('modul', [['', 'Seçin'], ...S.sec.moduller.map(m => [m.id, m.ad])])),
     al('Ekip (isteğe bağlı)', sec('ekip', [['', 'Tüm personel'], ...S.sec.ekipler.map(e => [e.id, e.ad])], () => { kisiCiz(); notCiz(); })), kisiYer, tarih, al('Başlangıç saati', gir('saat', { type: 'time' })), al('Bitiş saati', gir('bitis', { type: 'time' })),
     al('Görev başlığı', gir('baslik', { type: 'text', maxlength: '160' }), true), al('Açıklama', h('textarea', { rows: '3', maxlength: '1000', id: 'f-aciklama', oninput: e => { f.aciklama = e.target.value; } }), true),

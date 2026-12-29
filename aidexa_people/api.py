@@ -175,7 +175,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             except Conflict as e: return jsonify(error=str(e)),409
             except Missing as e: return jsonify(error=str(e)),404
             except Forbidden as e: return jsonify(error=str(e)),403
-            except Kapali as e: return jsonify(error=str(e)),503
+            except Kapali as e: return jsonify(error=str(e),**({'code':e.code} if hasattr(e,'code') else {})),503
             except psycopg.errors.UniqueViolation: return jsonify(error='Bu kayıt zaten mevcut'),409
             except psycopg.Error: return jsonify(error='Veri servisi işlemi tamamlanamadı'),503
             except ThemeRulesUnavailable: return jsonify(error='Tema kuralları yüklenemedi'),503
@@ -222,11 +222,11 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     documents=DocumentRequests(store)
     # EXA-109: Gorevler; her islem oturum sahibinin kendi gorevi veya verdigi gorev icindir.
     from .tasks import Tasks
-    tasks=Tasks(store)
+    tasks=tasks_yaz=Tasks(store)
     def task_list(): return tasks.listing(actor())
     def task_people(): return tasks.people(actor())
-    def task_create(ident): return tasks.create(actor(),ident,body())
-    def task_act(ident): return tasks.act(actor(),ident,body())
+    def task_create(ident): return tasks_yaz.create(actor(),ident,body())
+    def task_act(ident): return tasks_yaz.act(actor(),ident,body())
     def document_mine(): return documents.mine(actor())
     def document_create(ident): return documents.create(actor(),ident,body())
     def document_cancel(ident): return documents.cancel(actor(),ident,body())
@@ -293,6 +293,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def leave_overview(): actor(True);return leave_admin.overview()
     def request_decide(sub,ident): return leave.decide(actor(True),subject(sub),ident,body())
     routes=[('GET','/me/tasks',task_list),('GET','/me/task-people',task_people),('PUT','/me/tasks/<ident>',task_create),('PATCH','/me/tasks/<ident>',task_act),('GET','/me/document-requests',document_mine),('PUT','/me/document-requests/<ident>',document_create),('PATCH','/me/document-requests/<ident>',document_cancel),('GET','/admin/document-requests',document_queue),('PATCH','/admin/document-requests/<ident>',document_decide),('GET','/admin/registry-no/suggest',registry_suggest),('GET','/admin/leave/<sub>',admin_leave),('GET','/context',context),('GET','/admin/context',admin_context),('GET','/me/leave-requests',my_requests),('GET','/me/leave-types',leave_types),('GET','/me/leave-deputies',leave_deputies),('GET','/me/leave-approvals',leave_approvals),('PATCH','/me/leave-approvals/<ident>',leave_approval_decide),('PUT','/me/leave-requests/<ident>',request_create),('PATCH','/me/leave-requests/<ident>',request_cancel),('GET','/admin/leave-requests',admin_requests),('GET','/admin/leave-overview',leave_overview),('PATCH','/admin/leave-requests/<sub>/<ident>',request_decide),('GET','/me',me),('PUT','/me/family/<ident>',family_put),('DELETE','/me/family/<ident>',family_delete),('DELETE','/me/family-requests/<ident>',family_withdraw),('PUT','/me/contact-request',contact_put),('DELETE','/me/contact-request/<ident>',contact_withdraw),('GET','/admin/contact-requests',admin_contact_requests),('PATCH','/admin/contact-requests/<ident>',admin_contact_decide),('GET','/admin/family-requests',admin_family_requests),('PATCH','/admin/family-requests/<ident>',admin_family_decide),('PATCH','/me/settings',settings),('GET','/admin/people',people),('PUT','/admin/people/<sub>',person_put),('GET','/admin/people/<sub>/family',admin_family_list),('PUT','/admin/people/<sub>/family/<ident>',admin_family_put),('GET','/admin/vehicle-notice',vehicle_notice_get),('PUT','/admin/vehicle-notice',vehicle_notice_put),('GET','/admin/units',units),('PUT','/admin/units/<ident>',unit_put),('GET','/admin/unit-types',unit_types),('PUT','/admin/unit-types/<ident>',unit_type_put),('DELETE','/admin/unit-types/<ident>',unit_type_delete),('GET','/admin/titles',titles_list),('POST','/admin/titles',titles_add),('PUT','/admin/titles/<ident>',titles_put),('POST','/admin/titles/<ident>/merge',titles_merge),('DELETE','/admin/titles/<ident>',titles_delete),('PUT','/admin/leave/<sub>',leave_put)]
+    from .gorevler import aidexa as gorevler  # EXA-109: yeni Görevler; ekran hazır olana kadar kapalı
+    if gorevler.acik():
+        tasks_yaz=gorevler.EskiUclar(gorevler.hizmet(store,catalog,hassas))  # eski görev uçları da yeni kurallardan geçer
+        routes+=gorevler.uclar(store,catalog,actor,body,request,hassas,app.response_class)
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 Izin Takvimi (leave_admin.py): IK adina giris, vekil degistirme, tur ve kural tanimlari.
     def leave_enter(sub,ident): return leave_admin.enter(actor(True),subject(sub),ident,body())
@@ -802,6 +806,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         response.headers['Content-Security-Policy']="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'"
         return response
     app.add_url_rule(prefix+'/self-assets/<asset>','people_self_assets',self_ui)
+    def gorevler_ui():
+        # EXA-109: yeni ekran AIDEXA_GOREVLER_YENI=1 iken eskisinin yerine gecer; adres ve giris kurali ayni kalir.
+        if not gorevler.acik(): return self_ui('self-tasks.html')
+        actor();return gorevler.dosya('gorevler.html')
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
         from flask import redirect
@@ -850,7 +858,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
-            if old=='/me/home-ui': render=lambda asset:self_ui('self-tasks.html') if request.args.get('ekran')=='gorevler' else home_ui(asset)
+            if old=='/me/home-ui': render=lambda asset:gorevler_ui() if request.args.get('ekran')=='gorevler' else home_ui(asset)
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

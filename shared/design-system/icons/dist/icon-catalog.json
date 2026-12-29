@@ -1,9 +1,9 @@
 {
- "version": "ds04-4d046339a0b1",
+ "version": "ds04-54e72e508d54",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 53,
+  "ui": 70,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
@@ -139,11 +139,28 @@
   ]
  ],
  "ui_without_usage": [
+  "board",
+  "bold",
+  "bolt",
+  "clear-format",
   "edit",
+  "grip",
+  "highlight",
+  "inbox",
+  "italic",
+  "list-bullet",
+  "list-ordered",
   "org-chevron",
   "org-toggle",
+  "palette",
+  "percent",
+  "pin",
   "save",
-  "sort"
+  "sort",
+  "stopwatch",
+  "strike",
+  "task-add",
+  "underline"
  ],
  "dynamic_call_sites": [
   "portal/portal.js:126 x.i",
@@ -231,6 +248,33 @@
      "context": "data-icon"
     }
    ]
+  },
+  {
+   "id": "ui/board",
+   "set": "ui",
+   "key": "board",
+   "symbol": "aidx-ui-board",
+   "source": "shared/design-system/icons/src/ui/board.svg",
+   "sha256": "784af3bb70f89ba3748dbe9d3fec397dbf1d2d6d8a535c61a7ffee408c9924be",
+   "usages": []
+  },
+  {
+   "id": "ui/bold",
+   "set": "ui",
+   "key": "bold",
+   "symbol": "aidx-ui-bold",
+   "source": "shared/design-system/icons/src/ui/bold.svg",
+   "sha256": "7f0a24ea7429f7e4f14db13bb62ef01e9bb2a6034fbabf5649ecf08271d2e9ee",
+   "usages": []
+  },
+  {
+   "id": "ui/bolt",
+   "set": "ui",
+   "key": "bolt",
+   "symbol": "aidx-ui-bolt",
+   "source": "shared/design-system/icons/src/ui/bolt.svg",
+   "sha256": "69ea8b9e64178d4753622dc5db251c2f82fa8653f1f4eac65ed1dbbcc47d6cb0",
+   "usages": []
   },
   {
    "id": "ui/book",
@@ -437,6 +481,15 @@
    ]
   },
   {
+   "id": "ui/clear-format",
+   "set": "ui",
+   "key": "clear-format",
+   "symbol": "aidx-ui-clear-format",
+   "source": "shared/design-system/icons/src/ui/clear-format.svg",
+   "sha256": "a432b6d8cebbc1e13249944652f8bfdeb69ea633eb66043e9909761e16902105",
+   "usages": []
+  },
+  {
    "id": "ui/clock",
    "set": "ui",
    "key": "clock",
@@ -574,6 +627,15 @@
    ]
   },
   {
+   "id": "ui/grip",
+   "set": "ui",
+   "key": "grip",
+   "symbol": "aidx-ui-grip",
+   "source": "shared/design-system/icons/src/ui/grip.svg",
+   "sha256": "3681bdd5a5835f2f69dfaf3c8181138140c974bc79055238ce29ea17fb82ace0",
+   "usages": []
+  },
+  {
    "id": "ui/heart",
    "set": "ui",
    "key": "heart",
@@ -632,6 +694,15 @@
    ]
   },
   {
+   "id": "ui/highlight",
+   "set": "ui",
+   "key": "highlight",
+   "symbol": "aidx-ui-highlight",
+   "source": "shared/design-system/icons/src/ui/highlight.svg",
+   "sha256": "5e53669cd7541aa1a1c1012398b2b2462b97982af87b05ff0dc52f7a48ae5d46",
+   "usages": []
+  },
+  {
    "id": "ui/home",
    "set": "ui",
    "key": "home",
@@ -662,6 +733,24 @@
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
+  },
+  {
+   "id": "ui/inbox",
+   "set": "ui",
+   "key": "inbox",
+   "symbol": "aidx-ui-inbox",
+   "source": "shared/design-system/icons/src/ui/inbox.svg",
+   "sha256": "1336495eff69f6068c3ced71464a5542039f1b7584e3ab12b6c3b804d73acb60",
+   "usages": []
+  },
+  {
+   "id": "ui/italic",
+   "set": "ui",
+   "key": "italic",
+   "symbol": "aidx-ui-italic",
+   "source": "shared/design-system/icons/src/ui/italic.svg",
+   "sha256": "c37bd987767161b1dfa60fafd6a479f8f1071f2be24911a465de5b1c5d987f32",
+   "usages": []
   },
   {
    "id": "ui/layers",
@@ -704,6 +793,24 @@
      "context": "data-icon"
     }
    ]
+  },
+  {
+   "id": "ui/list-bullet",
+   "set": "ui",
+   "key": "list-bullet",
+   "symbol": "aidx-ui-list-bullet",
+   "source": "shared/design-system/icons/src/ui/list-bullet.svg",
+   "sha256": "5c43c644f8af51418c22c7b53e3d0468e8aee5b03795928e4331693a4521f8b5",
+   "usages": []
+  },
+  {
+   "id": "ui/list-ordered",
+   "set": "ui",
+   "key": "list-ordered",
+   "symbol": "aidx-ui-list-ordered",
+   "source": "shared/design-system/icons/src/ui/list-ordered.svg",
+   "sha256": "7ed35304254665752627a5f3b47ad8d9ff7936ff009de161fb64064e3a868064",
+   "usages": []
   },
   {
    "id": "ui/mail",
@@ -806,6 +913,24 @@
    "usages": []
   },
   {
+   "id": "ui/palette",
+   "set": "ui",
+   "key": "palette",
+   "symbol": "aidx-ui-palette",
+   "source": "shared/design-system/icons/src/ui/palette.svg",
+   "sha256": "0fe5241eb8c691cfdeeb06b10b8345c140ee329d5b91f4d904b94d6e3f06867c",
+   "usages": []
+  },
+  {
+   "id": "ui/percent",
+   "set": "ui",
+   "key": "percent",
+   "symbol": "aidx-ui-percent",
+   "source": "shared/design-system/icons/src/ui/percent.svg",
+   "sha256": "6c4d4042db64de2e7c72be92f3bfe2c0fde99e904065b91feaf986de6d4e0638",
+   "usages": []
+  },
+  {
    "id": "ui/pig",
    "set": "ui",
    "key": "pig",
@@ -818,6 +943,15 @@
      "context": "uygulama: flyout uygulama satırı, uygulama kartı (pano/modül sayfası), modül sekmesi menüsü, genel arama sonucu, bildirim listesi"
     }
    ]
+  },
+  {
+   "id": "ui/pin",
+   "set": "ui",
+   "key": "pin",
+   "symbol": "aidx-ui-pin",
+   "source": "shared/design-system/icons/src/ui/pin.svg",
+   "sha256": "9c8e06a1dd00aecde33e630a310b2379abf812e6b63f2d0f0bd4786e053cfb43",
+   "usages": []
   },
   {
    "id": "ui/plus",
@@ -1004,6 +1138,24 @@
    ]
   },
   {
+   "id": "ui/stopwatch",
+   "set": "ui",
+   "key": "stopwatch",
+   "symbol": "aidx-ui-stopwatch",
+   "source": "shared/design-system/icons/src/ui/stopwatch.svg",
+   "sha256": "5382ae9bfe9fe4f27e65c6848d08d0c3ac46bb3c0f2876ab73d82f8c9527f289",
+   "usages": []
+  },
+  {
+   "id": "ui/strike",
+   "set": "ui",
+   "key": "strike",
+   "symbol": "aidx-ui-strike",
+   "source": "shared/design-system/icons/src/ui/strike.svg",
+   "sha256": "6fff50990e76ba1e1b9ed10e68cca4c5e0cbbdd160a84f0b7c44f579347be70c",
+   "usages": []
+  },
+  {
    "id": "ui/table",
    "set": "ui",
    "key": "table",
@@ -1040,6 +1192,15 @@
      "context": "modül: sol menü modül düğmesi, flyout başlığı, genel arama sonucu"
     }
    ]
+  },
+  {
+   "id": "ui/task-add",
+   "set": "ui",
+   "key": "task-add",
+   "symbol": "aidx-ui-task-add",
+   "source": "shared/design-system/icons/src/ui/task-add.svg",
+   "sha256": "6065bccafa0b297c5c031faed6a03d6409218e4e8c11f9f56f4a23e1107bd00f",
+   "usages": []
   },
   {
    "id": "ui/tasks",
@@ -1110,6 +1271,15 @@
    "symbol": "aidx-ui-truck",
    "source": "shared/design-system/icons/src/ui/truck.svg",
    "sha256": "9de71082c9ae75abb62a515cb04dd525fdcbe2024b176cd9b04007dce649f187",
+   "usages": []
+  },
+  {
+   "id": "ui/underline",
+   "set": "ui",
+   "key": "underline",
+   "symbol": "aidx-ui-underline",
+   "source": "shared/design-system/icons/src/ui/underline.svg",
+   "sha256": "d1809fc0323c66cf34be8dd442750ef7169b3e20b0726edbb6db37371feac4ff",
    "usages": []
   },
   {

@@ -3,12 +3,14 @@
 Kişi kimliği tarayıcıya verilmez; kişi seçimi özet anahtarla yapılır. Bildirim genel metindir, görev içeriği taşımaz.
 """
 import hashlib
-from .db import uuid
+from .db import gecmis_kimligi,uuid
 from .domain import *
 
 PRIORITY=('normal','high','urgent')
 # işlem: (yapabilen, geçerli durumlar, yeni durum)
-ACTIONS={'start':('assignee',('new',),'doing'),'finish':('assignee',('new','doing'),'done'),'reopen':('assignee',('done',),'doing'),'cancel':('creator',('new','doing'),'cancelled')}
+# blocked (Takılı) ve review (Onay bekliyor) yeni Görevler'den kalabilir; yeni ekran kapatılınca görev burada kilitli kalmasın.
+OPEN=('new','doing','blocked','review')
+ACTIONS={'start':('assignee',('new','blocked','review'),'doing'),'finish':('assignee',OPEN,'done'),'reopen':('assignee',('done',),'doing'),'cancel':('creator',OPEN,'cancelled')}
 OPEN_LIMIT=200  # bir kişinin verdiği açık görev sayısı
 
 
@@ -35,13 +37,13 @@ def new_values(d,now=None):
 
 def notices(c,sub):
     """Bildirim listesine eklenecek genel metinler: bana verilen açık görevler ve verdiğim tamamlanan görevler."""
-    rows=c.execute("SELECT id,assignee,status,version,created_at,updated_at FROM aidexa_people.staff_task WHERE creator IS DISTINCT FROM assignee AND ((assignee=%s AND status IN ('new','doing')) OR (creator=%s AND status='done')) ORDER BY updated_at DESC LIMIT 100",(sub,sub)).fetchall()
+    rows=c.execute("SELECT id,assignee,status,version,created_at,updated_at FROM aidexa_people.staff_task WHERE creator IS DISTINCT FROM assignee AND ((assignee=%s AND status=ANY(%s)) OR (creator=%s AND status='done')) ORDER BY updated_at DESC LIMIT 100",(sub,list(OPEN),sub)).fetchall()
     return [{'key':f"task:{r['id']}:new",'text':'Size yeni bir görev verildi','date':r['created_at']} if r['assignee']==sub else
             {'key':f"task:{r['id']}:done:{r['version']}",'text':'Verdiğiniz bir görev tamamlandı','date':r['updated_at']} for r in rows]
 
 
 def open_count(c,sub):
-    return c.execute("SELECT count(*) AS n FROM aidexa_people.staff_task WHERE assignee=%s AND status IN ('new','doing')",(sub,)).fetchone()['n']
+    return c.execute("SELECT count(*) AS n FROM aidexa_people.staff_task WHERE assignee=%s AND status=ANY(%s)",(sub,list(OPEN))).fetchone()['n']
 
 
 class Tasks:
@@ -67,7 +69,7 @@ class Tasks:
             if to is not None:
                 target=next((r['subject'] for r in c.execute("SELECT subject FROM aidexa_people.person WHERE active AND account_type='staff'").fetchall() if key(r['subject'])==to),None)
                 if target is None: raise Missing('Seçilen personel bulunamadı')
-            if c.execute("SELECT count(*) AS n FROM aidexa_people.staff_task WHERE creator=%s AND status IN ('new','doing')",(sub,)).fetchone()['n']>=OPEN_LIMIT: raise Conflict('Çok sayıda açık göreviniz var; önce birkaçını tamamlayın')
+            if c.execute("SELECT count(*) AS n FROM aidexa_people.staff_task WHERE creator=%s AND status=ANY(%s)",(sub,list(OPEN))).fetchone()['n']>=OPEN_LIMIT: raise Conflict('Çok sayıda açık göreviniz var; önce birkaçını tamamlayın')
             c.execute('INSERT INTO aidexa_people.staff_task(id,assignee,creator,title,description,due,priority) VALUES(%s,%s,%s,%s,%s,%s,%s)',(ident,target,sub,title,description,due,priority))
             self.store.audit(c,sub,target,'task.create');return {'id':str(ident),'version':1}
     def act(self,sub,ident,d):
@@ -82,6 +84,7 @@ class Tasks:
             r=c.execute(f'SELECT assignee,status,version FROM aidexa_people.staff_task WHERE id=%s AND {who}=%s FOR UPDATE',(ident,sub)).fetchone()
             if not r: raise Missing('Görev bulunamadı')
             if r['version']!=v or r['status'] not in allowed: raise Conflict('Görev güncellendi. Liste yenilendi, tekrar deneyin.')
+            gecmis_kimligi(c,sub)
             c.execute('UPDATE aidexa_people.staff_task SET status=%s,note=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(status,note,ident))
             task_changed(c,self.store,sub,link,status)
             self.store.audit(c,sub,r['assignee'],'task.'+d['action']);return {'id':str(ident),'status':status,'version':v+1}

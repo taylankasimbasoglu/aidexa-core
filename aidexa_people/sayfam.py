@@ -4,7 +4,7 @@ Yalnız ekranda yazan alanlar döner. Başkasının izninde tür yazılmaz ve ya
 bu yoldan hiç okunmaz. Etkinlik mevcut takvim kaydıdır: amir yalnız kendi ekibinin birimleri için ekler, yalnız kendi eklediğini değiştirir.
 """
 from .benim import chain
-from .calendar_service import revoke
+from .calendar_service import DAVETLI, revoke
 from .db import uuid
 from .domain import *
 from .personnel import Personnel
@@ -79,7 +79,7 @@ class OwnPage:
                     rules.append({'id':str(r['id']),'kind':d['tur'],'name':d['ad'],'version':d['surum'],'published':d['yayin'],'all':h['tum']})
             notes=c.execute("SELECT n.request,n.note,n.version FROM aidexa_people.leave_note n JOIN aidexa_people.leave_request r ON r.id=n.request WHERE r.subject=%s OR (r.manager=%s AND r.manager_status='pending' AND r.status='pending')",(sub,sub)).fetchall()
             managed=self._managed(c,sub)
-            own=c.execute("SELECT id,version,audience_units FROM aidexa_people.calendar_entry WHERE created_by=%s AND active AND ends>=%s",(sub,now)).fetchall()
+            own=c.execute("SELECT id,version,audience_units FROM aidexa_people.calendar_entry WHERE created_by=%s AND active AND ends>=%s AND source<>%s",(sub,now,DAVETLI)).fetchall()
         name=lambda r:(r.pop('first_name')+' '+r.pop('last_name')).strip()
         return {'deputyOf':[{'name':name(r),**r} for r in deputy],'leaves':[{'name':name(r),**r} for r in leaves],'units':headcount(units,staff),'total':len(staff),
                 'contact':contact or {k:'' for k in ('work_email','extension','corporate_line','mobile')},'rules':rules,'leaveNotes':{str(r['request']):{'note':r['note'],'version':r['version']} for r in notes},

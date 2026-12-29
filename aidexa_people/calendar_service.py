@@ -6,6 +6,8 @@ from .calendar_special import upcoming
 from .calendar_verified import validate_bundle,merge_holidays,bundle_rows
 from .calendar_notifications import notification_key
 
+DAVETLI='Görevler etkinliği'  # EXA-109: kişinin Görevler'den davetle açtığı etkinliğin kaynağı; yalnız düzenleyen ve davetliler görür (gorevler/veri.py ile aynı)
+
 def revoke(c, rows):
     for key in {key for r in rows for key in (notification_key(r), notification_key({k:v for k,v in r.items() if k != "id"}))}:
         c.execute("DELETE FROM aidexa_people.calendar_notification WHERE notification_key=%s", (key,))
@@ -76,7 +78,8 @@ class CalendarService:
             row=c.execute("""WITH candidate AS (SELECT %s::text AS audience_subject, %s::uuid AS audience_unit, %s::text[] AS audience_subjects, %s::uuid[] AS audience_units, %s::boolean AS include_descendants) SELECT count(*) AS total FROM aidexa_people.person recipient CROSS JOIN candidate WHERE recipient.active AND recipient.account_type='staff' AND ( (audience_subject IS NULL AND audience_unit IS NULL AND cardinality(audience_subjects)=0 AND cardinality(audience_units)=0) OR EXISTS (SELECT 1 FROM aidexa_people.person p WHERE p.subject=recipient.subject AND p.active AND p.account_type='staff' AND (p.subject=audience_subject OR p.unit_id=audience_unit OR p.subject=ANY(audience_subjects) OR p.unit_id=ANY(audience_units) OR (include_descendants AND EXISTS (WITH RECURSIVE ancestors AS (SELECT id,parent_id FROM aidexa_people.units WHERE id=p.unit_id AND active UNION SELECT u.id,u.parent_id FROM aidexa_people.units u JOIN ancestors a ON u.id=a.parent_id WHERE u.active) SELECT 1 FROM ancestors WHERE id=ANY(audience_units))))))""",(p[-2],p[-1],*targets)).fetchone()
         return {'total':row['total']}
     def list(self):
-        with self.store.tx() as c:return c.execute('SELECT * FROM aidexa_people.calendar_entry ORDER BY starts,id LIMIT 5000').fetchall()
+        """Yönetim listesi. Kişilerin Görevler'den gönderdiği davetli etkinlikler (EXA-109) yalnız katılımcılarınındır, burada görünmez."""
+        with self.store.tx() as c:return c.execute('SELECT * FROM aidexa_people.calendar_entry WHERE created_by IS NULL OR source<>%s ORDER BY starts,id LIMIT 5000',(DAVETLI,)).fetchall()
     def put(self,actor,ident,d):
         p=validate(d); targets=multi_targets(d); saat=hours(d); ident=uuid(ident)
         with self.store.tx() as c:

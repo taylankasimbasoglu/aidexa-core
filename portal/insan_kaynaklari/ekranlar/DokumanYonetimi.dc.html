@@ -714,7 +714,7 @@ class Component extends DCLogic {
     let trk = { on: false, ad: '', surum: '', ozet: '', n: 0, okuyan: 0, okumayan: 0, yuzde: 0, sonTxt: '', noOnay: false, hasList: false, filters: [], rows: [], noRows: false, remind: () => {}, close: () => {} };
     if (selTal) {
       const names = audOf(selTal.hedef), rd = onayOf(selTal.id), dead = dayAdd(selTal.yayin, selTal.sure), late = selTal.onay && TODAY > dead;
-      const all = names.map((n) => { const p = PINFO[n], ok = !!rd[n]; return Object.assign(avi(n), { ad: p[0], unvan: p[1], birim: p[2], ok, durum: ok ? 'Onayladı' : late ? 'Süresi geçti' : 'Bekliyor', chip: ok ? 'ch g' : late ? 'ch r' : 'ch a', t: ok ? rd[n] : '—' }); });
+      const all = names.map((n) => { const p = PINFO[n], ok = !!rd[n], eski = ok && G.oGun(n, rd[n]); return Object.assign(avi(n), { ad: p[0], unvan: eski ? eski.unvan : p[1], birim: eski ? eski.birimAd : p[2], ok, durum: ok ? 'Onayladı' : late ? 'Süresi geçti' : 'Bekliyor', chip: ok ? 'ch g' : late ? 'ch r' : 'ch a', t: ok ? rd[n] : '—' }); });
       const okn = all.filter((r) => r.ok).length, un = all.length - okn;
       const pickF = (k) => () => this.setState({ rfilt: k });
       trk = { on: true, ad: selTal.ad, surum: 'v' + selTal.surum + ' · ' + dmy(selTal.yayin), ozet: TURL[selTal.tur] + ' · hedef: ' + this.hedefTxt(selTal.hedef), n: all.length, okuyan: okn, okumayan: un, yuzde: all.length ? Math.round(okn * 100 / all.length) : 0,
@@ -730,7 +730,7 @@ class Component extends DCLogic {
       trk.noRows = trk.rows.length === 0;
     }
     const pbQ = trl(s.pbq).trim();
-    const pbRows = this.pbs().map((r) => Object.assign(r, { sub: r.kisi, kisi: (PINFO[r.kisi] || ['Kayıt bulunamadı'])[0] })).filter((r) => (!s.pbT || r.tur === s.pbT) && (!pbQ || trl(r.kisi + ' ' + r.ad).indexOf(pbQ) >= 0)).map((r) => Object.assign(avi(r.sub), { kisi: r.kisi, unvan: (PINFO[r.sub] || [])[1] || '', ad: r.ad, dosya: r.dosya, tur: r.tur, surum: r.surum, imza: dmy(r.imza), imzaTur: r.imzaTur, st: r.on ? 'Geçerli' : 'Geçersiz', chip: r.on ? 'ch g' : 'ch n', hasNeden: !!r.neden, neden: r.neden, off: !r.on,
+    const pbRows = this.pbs().map((r) => Object.assign(r, { sub: r.kisi, kisi: (PINFO[r.kisi] || ['Kayıt bulunamadı'])[0] })).filter((r) => (!s.pbT || r.tur === s.pbT) && (!pbQ || trl(r.kisi + ' ' + r.ad).indexOf(pbQ) >= 0)).map((r) => Object.assign(avi(r.sub), { kisi: r.kisi, unvan: (G.oGun(r.sub, r.imza) || { unvan: (PINFO[r.sub] || [])[1] || '' }).unvan, ad: r.ad, dosya: r.dosya, tur: r.tur, surum: r.surum, imza: dmy(r.imza), imzaTur: r.imzaTur, st: r.on ? 'Geçerli' : 'Geçersiz', chip: r.on ? 'ch g' : 'ch n', hasNeden: !!r.neden, neden: r.neden, off: !r.on,
       pdf: () => this.dosyaAc(r.id, r.dosya, 'goruntule', { pbView: r.dosya }, (m) => this.setState({ ynotice: m, pbView: '' })),
       edit: () => { if (r.on) this.openForm('pbel', r.id); }, void: () => { if (r.on) this.openForm('pvoid', r.id); } }));
     const tabs = [['docs', 'Belgeler'], ['yapi', 'Yapı'], ['tal', 'Talimat ve kurallar'], ['pbel', 'Personel belgeleri']].map((t) => ({ l: t[1], on: s.tab === t[0], cls: 'tab' + (s.tab === t[0] ? ' on' : ''), pick: () => this.setState({ tab: t[0] }) }));

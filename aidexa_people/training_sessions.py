@@ -4,11 +4,12 @@ guncellenir; katilimci cikarilinca kaydi pasiflenir (silinmez). Yalniz yonetici 
 import calendar,re
 from datetime import date
 from decimal import Decimal, InvalidOperation
-from uuid import uuid4
+from uuid import uuid4, UUID
 from .domain import Invalid, Conflict, Missing, shape, text, day, today, boolean, version, REGISTRY_RE
 from .db import uuid
 from .titles import tr_sort_key
 from .development import bounded_day, integer
+from .o_gunku import onceki, o_gun
 
 ATTENDANCE=('attended','absent','partial')
 MAX_PARTICIPANTS=500
@@ -147,6 +148,14 @@ class TrainingSessions:
             return {'id':ident,'ref':ref,'version':new_version,'created':created,'updated':updated,'absent':absent,'removed':len(removed)}
 
     # ---- okuma ----
+    @staticmethod
+    def _o_gunku(c,rows,gun):
+        """A-281: katilimcinin oturum gunundeki birimi yazilir; satirdan unvan cikarilir (yalniz eslestirme icin okunur)."""
+        past=onceki(c,rows)
+        for r in rows:
+            e=o_gun(past.get(r['subject']),gun(r));r.pop('title',None)
+            if e: r['unit']=e['unit'] or None;r['unit_id']=UUID(e['unitId']) if e['unitId'] else None
+
     def _unit_tree(self,c,unit_id):
         return [r['id'] for r in c.execute('WITH RECURSIVE t AS (SELECT id FROM aidexa_people.units WHERE id=%s UNION ALL SELECT u.id FROM aidexa_people.units u JOIN t ON u.parent_id=t.id) SELECT id FROM t',(unit_id,)).fetchall()]
 
@@ -155,7 +164,8 @@ class TrainingSessions:
         with self.store.tx() as c:
             s=c.execute('SELECT s.*,t.name AS training_name,g.name AS group_name FROM aidexa_people.training_sessions s JOIN aidexa_people.trainings t ON t.id=s.training_id JOIN aidexa_people.training_groups g ON g.id=t.group_id WHERE s.id=%s',(ident,)).fetchone()
             if not s: raise Missing('Oturum bulunamadı')
-            rows=c.execute('SELECT tp.subject,tp.attendance,tp.hours,tp.cert_no,tp.score,tp.record_id,p.first_name,p.last_name,p.registry_no,p.unit_id,p.active AS person_active,u.name AS unit FROM aidexa_people.training_participants tp JOIN aidexa_people.person p ON p.subject=tp.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE tp.session_id=%s AND tp.active',(ident,)).fetchall()
+            rows=c.execute('SELECT tp.subject,tp.attendance,tp.hours,tp.cert_no,tp.score,tp.record_id,p.first_name,p.last_name,p.registry_no,p.unit_id,p.title,p.active AS person_active,u.name AS unit FROM aidexa_people.training_participants tp JOIN aidexa_people.person p ON p.subject=tp.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE tp.session_id=%s AND tp.active',(ident,)).fetchall()
+            self._o_gunku(c,rows,lambda r:s['ended'])
         rows.sort(key=lambda r:(tr_sort_key(r['last_name']),tr_sort_key(r['first_name']),r['subject']))
         s['hours']=flt(s['hours']);s['participants']=[{**r,'hours':flt(r['hours'])} for r in rows]
         return s
@@ -186,11 +196,14 @@ class TrainingSessions:
         with self.store.tx() as c:
             w,a=self._where(c,args)
             w.append('tp.active')
-            if args.get('unit_id'): w.append('p.unit_id=ANY(%s)');a.append(self._unit_tree(c,uuid(args['unit_id'])))
-            rows=c.execute('SELECT s.id AS session_id,s.ref,s.started,s.ended,t.name AS training_name,g.name AS group_name,tp.subject,tp.attendance,tp.hours,tp.cert_no,tp.score,p.first_name,p.last_name,p.registry_no,p.unit_id,u.name AS unit '
+            agac=set(self._unit_tree(c,uuid(args['unit_id']))) if args.get('unit_id') else None
+            rows=c.execute('SELECT s.id AS session_id,s.ref,s.started,s.ended,t.name AS training_name,g.name AS group_name,tp.subject,tp.attendance,tp.hours,tp.cert_no,tp.score,p.first_name,p.last_name,p.registry_no,p.unit_id,p.title,u.name AS unit '
                            'FROM aidexa_people.training_participants tp JOIN aidexa_people.training_sessions s ON s.id=tp.session_id JOIN aidexa_people.trainings t ON t.id=s.training_id JOIN aidexa_people.training_groups g ON g.id=t.group_id '
-                           'JOIN aidexa_people.person p ON p.subject=tp.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE '+' AND '.join(w)+' ORDER BY s.started DESC,s.ref DESC LIMIT 5001',a).fetchall()
-        truncated=len(rows)>5000;rows=rows[:5000]
+                           'JOIN aidexa_people.person p ON p.subject=tp.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE '+' AND '.join(w)+' ORDER BY s.started DESC,s.ref DESC LIMIT 20001',a).fetchall()
+            self._o_gunku(c,rows,lambda r:r['ended'])
+        kesik=len(rows)>20000
+        if agac is not None: rows=[r for r in rows if r['unit_id'] in agac]  # birim suzgeci de o gunku birime gore
+        truncated=kesik or len(rows)>5000;rows=rows[:5000]
         people={};units={}
         for r in rows:
             name=(r['first_name']+' '+r['last_name']).strip();h=r['hours'] if r['attendance']!='absent' else Decimal(0)

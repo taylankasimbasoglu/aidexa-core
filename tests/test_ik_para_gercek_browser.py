@@ -122,6 +122,7 @@ def borc(t):
 
 def harcama(t):
     a = dolu()
+    a.kisiler[3]['past'] = [dict(until='2026-12-15', title='Eski Unvan', unit='Genel Müdürlük', unitId=None)]  # A-281: 14 Aralık harcaması
     p = t.ac(a, HARCAMA, once=ZEHIR)
     l = bol(p, 'Harcamalar')
     expect(l).to_contain_text('Yui Nakamura')
@@ -129,6 +130,7 @@ def harcama(t):
     saglam(p, 1440)
     cek(p, 'harcama-1440')
     satir = lambda ad: l.locator('tbody tr').filter(has_text=ad)  # noqa: E731
+    assert a.kisiler[3]['subject'] == 'kisi-3' and 'Eski Unvan' in satir('Yui Nakamura').inner_text() and 'Eski Unvan' not in satir('Hina Abe').inner_text()
     # Kendi harcamasına karar veremez; düğme görünür ama kapalıdır
     ben = satir('Ren Kobayashi').get_by_role('button', name='Onayla')
     assert ben.is_disabled() and ben.get_attribute('title')

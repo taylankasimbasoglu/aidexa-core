@@ -56,6 +56,24 @@ def sunucu():
     return a
 
 
+def o_gunku(t):
+    """A-281: eski talepte o günkü unvan ve birim, yeni talepte ve takvimde bugünkü."""
+    a = sunucu()
+    k = next(x for x in a.kisiler if x['subject'] == 'kisi-6')
+    k['past'] = [dict(until=(today() - timedelta(days=1)).isoformat(), title='Eski Unvan', unit='İnsan Kaynakları Müdürlüğü', unitId=a.b('IKM')['id'])]
+    a.talep('kisi-6', 'annual', 15, 2)
+    p = t.ac(a, YOL)
+    sekme(p, 'İzin Talepleri')
+    l = [x for x in p.locator('main tbody tr').all_inner_texts() if k['last_name'] in x and 'İncele' in x]
+    assert len(l) == 2 and sum('Eski Unvan' in x and 'İnsan Kaynakları Müdürlüğü' in x for x in l) == 1 and sum(k['unvan'][0] in x for x in l) == 1, l
+    # Tarih biçimleri: gün, zaman damgası (İstanbul günü), "gg.aa.yyyy saat"; geçerlilik gününde yeni bilgi
+    dun = today() - timedelta(days=1)
+    once = dun - timedelta(days=1)
+    s = p.evaluate("(l) => l.map((g) => (window.BKY_GERCEK.oGun('kisi-6', g) || {}).unvan || null)", [once.isoformat(), dun.isoformat(), once.isoformat() + 'T20:30:00Z', once.isoformat() + 'T21:30:00Z', once.strftime('%d.%m.%Y') + ' 10:00', '', None])
+    assert s == ['Eski Unvan', None, 'Eski Unvan', None, 'Eski Unvan', None, None], s
+    temiz(p)
+
+
 def durumlar(t):
     a = sunucu()
     for zorla, metin, href in (({'/admin/leave-requests': 503}, 'Kayıtlar alınamadı', None), ({'/admin/leave-overview': 'kes'}, 'Sunucuya ulaşılamadı', None),
@@ -410,6 +428,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         durumlar(t)
+        o_gunku(t)
         kararlar(t)
         bakiyeler(t)
         giris(t)

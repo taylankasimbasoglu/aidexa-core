@@ -174,7 +174,7 @@ class BorcPostgres(ParaTaban):
 class HarcamaPostgres(ParaTaban):
     FIS = property(lambda s: dict(ad='fiş.pdf', icerik=O.b64(O.pdf())))
 
-    def ekle(self, **k): return self.hr('harcama-ekle', k.pop('kim', None), **{**dict(subject=self.u, kat='2', birim='Yardım Hizmetleri', tarih=today().isoformat(), tutar=40_000, ack='Öğle yemeği', bk='', fis=None, ek=None), **k})
+    def ekle(self, **k): return self.hr('harcama-ekle', k.pop('kim', None), **{**dict(subject=self.u, kat='2', birim=str(self.units[0]['id']), tarih=today().isoformat(), tutar=40_000, ack='Öğle yemeği', bk='', fis=None, ek=None), **k})
     def kayit(self, i): return next(x for x in self.H.liste(self.ik)['items'] if x['id'] == i)
 
     def test_gonderme_kurallari(self):
@@ -182,6 +182,12 @@ class HarcamaPostgres(ParaTaban):
                         ('Ek belge gerekir: Yol', dict(kat='1')), ('en az 20 karakterle', dict(tutar=46_000)), ('PDF, JPEG', dict(fis=dict(ad='a.exe', icerik=O.b64(b'MZxx'))))):
             with self.subTest(hata), self.assertRaisesRegex(Invalid, hata): self.ekle(**k)
         self.assertEqual(self.H.liste(self.ik)['items'], []); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.hassas_belge')[0][0], 0)
+
+    def test_birim_ik_kaydindan(self):  # A-283
+        v = self.kayit(self.ekle()['id']); self.assertEqual((v['birim'], v['birimId']), (self.units[0]['name'], str(self.units[0]['id'])))
+        for kotu in (self.units[0]['name'], str(uuid4()), 5, ['x']):
+            with self.subTest(kotu), self.assertRaisesRegex(Invalid, 'Birimi listeden'): self.ekle(birim=kotu)
+        self.assertEqual(self.kayit(self.ekle(birim='')['id'])['birim'], '')
 
     def test_fis_onay_alacak_odeme(self):
         i = self.ekle(tutar=60_000, ack='Saha ekibi için toplu öğle yemeği alındı', fis=self.FIS)['id']; ad, bicim, veri = self.H.belge(self.ik, i, 'fis'); self.assertEqual((ad, bicim, veri), ('fiş.pdf', 'application/pdf', O.pdf()))

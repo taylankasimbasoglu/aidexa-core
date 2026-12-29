@@ -80,6 +80,8 @@ class Harcama:
         if not k or not k['aktif']: raise Invalid('Kategori seçin.')
         t = tutar(b['tutar'], 'Tutarı girin (sıfırdan büyük).'); tarih = day(b['tarih'])
         if tarih > d.bugun: raise Invalid('Harcama tarihi bugün ya da daha önce olmalı.')
+        u = next((x for x in d.birimler() if str(x['id']) == b['birim']), None)  # A-283: birim elle yazılmaz, İnsan Kaynakları'ndaki kayıttan gelir
+        if b['birim'] and not u: raise Invalid('Birimi listeden seçin. Liste değiştiyse sayfayı yenileyin.')
         ack, bk, asim = metin(b['ack'], 0, '', 300), metin(b['bk'], 0, '', 40), bool(k['limit'] and t > k['limit'])
         deg = dict(limit=tl(k['limit'] or 0), min=c['minAsim'], kategori=k['ad'], esik=tl(k['fis']) if k['fis'] else 'Her tutarda')
         if k['kural'] == 'her' and not ack: raise Invalid('Açıklama yazın.')
@@ -89,7 +91,7 @@ class Harcama:
         if k['ek'] and not b['ek']: raise Invalid('Ek belge gerekir: ' + k['ek'] + '.')
         if asim and k['kural'] != 'ops' and len(ack) < c['minAsim']: raise Invalid(doldur(c['asimUyari'], **deg))
         F = {a: d.belge_ekle(sub, ALAN[a], b[a]) if b[a] else None for a in ALAN}
-        i = d.ekle('harcama', sub, {'kat': b['kat'], 'katAd': k['ad'], 'birim': metin(b['birim'], 0, '', 120), 'tarih': tarih.isoformat(), 'tutar': t, 'ack': ack or '—', 'bk': bk, **F, 'durum': 'bekliyor', 'not': '', 'od': None, 'mahsup': 0})
+        i = d.ekle('harcama', sub, {'kat': b['kat'], 'katAd': k['ad'], 'birim': u['ad'] if u else '', 'birimId': str(u['id']) if u else None, 'tarih': tarih.isoformat(), 'tutar': t, 'ack': ack or '—', 'bk': bk, **F, 'durum': 'bekliyor', 'not': '', 'od': None, 'mahsup': 0})
         d.log('harcama', 'Harcama gönderildi: ' + k['ad'], sub, 'ekle'); return {'id': i}
 
     def _belge_ekle(self, d, b):

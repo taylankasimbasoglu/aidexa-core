@@ -2,7 +2,8 @@
    Sayfaya pencere-dugme.css ve pencere-dugme.js eklenir; başka kod gerekmez. İçinde yazılacak ya da seçilecek alan olan her pencere
    (<dialog>, role="dialog", Bootstrap .modal) açılınca üst şeridini kendiliğinden alır.
    data-pd="yok": bu pencereye ekleme.  data-pd="sorar": kapatırken "kaydedilmedi" sorusunu pencere kendi soruyor.
-   data-pd-kapat: pencereyi kapatan düğme (yoksa adı Kapat ya da Vazgeç olan düğme kullanılır). */
+   data-pd-oto: pencere (ya da tek düğme) değişikliği kendisi kaydeder; düğmeye basmak kaydedilmemiş bilgi sayılmaz.
+   data-pd-kapat: pencereyi kapatan düğme (yoksa adı Kapat, Pencereyi kapat ya da Vazgeç olan düğme kullanılır). */
 (function () {
   'use strict';
   if (window.AidexaPencere) return;
@@ -10,7 +11,7 @@
     tasi: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3', sola: 'M4 5h16v14H4zM10 5v14M7 9v6', saga: 'M4 5h16v14H4zM14 5v14M17 9v6',
     kucult: 'M5 12h14', buyut: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', onceki: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', kapat: 'M6 6l12 12M18 6L6 18'
   }, NS = 'http://www.w3.org/2000/svg', ALAN = 'input:not([type=hidden]):not([type=search]):not([readonly]):not([type=button]):not([type=submit]),select,textarea:not([readonly]),[contenteditable=true]',
-    DIS = '.tarih-pencere,.ss-pop,.pd-kutu .pd-kutu,[data-pd=yok]', KAPAT = /^\s*(kapat|vazgeç)\s*$/i, kayit = new WeakMap(), acik = [], sira = 0, bizim = false;
+    DIS = '.tarih-pencere,.ss-pop,.pd-kutu .pd-kutu,[data-pd=yok]', KAPAT = /^\s*((pencereyi )?kapat|vazgeç)\s*$/i, kayit = new WeakMap(), acik = [], sira = 0, bizim = false;
   // aria-modal taşımayan role="dialog" kutuları (süzgeç, takvim, menü) pencere değildir.
   var PENCERE = 'dialog[open],[role=dialog][aria-modal],.modal.show';
   function telefon() { return window.innerWidth <= 700; }
@@ -66,10 +67,10 @@
   function iz(w) { return { a: alanlar(w).filter(function (x) { return !x.closest('.pd-cubuk,.pd-soru'); }).map(deger), s: [].slice.call(w.k.querySelectorAll('[aria-pressed=true],[aria-checked=true]')).filter(function (x) { return !x.closest('.pd-cubuk'); }).map(function (x) { return x.getAttribute('aria-label') || duzYazi(x); }).join('|') }; }
   function dugmeSay(e) {
     var b = e.target.closest && e.target.closest('button,[role=switch],[role=radio]'), w = b && acik.find(function (x) { return x.k.contains(b); }), ad, once;
-    if (!w || w.yazildi && w.kopan || b.matches('[role=tab]') || b.closest('.pd-cubuk,.pd-soru,.tarih-pencere,.ss')) return;
+    if (!w || w.yazildi && w.kopan || b.matches('[role=tab]') || b.closest('.pd-cubuk,.pd-soru,.tarih-pencere,.ss,button[data-pd-oto]')) return;
     ad = b.getAttribute('aria-label') || duzYazi(b); if (/kaydet|gönder|onayla|düzenle|kapat|vazgeç/i.test(ad)) return;
-    once = iz(w); setTimeout(function () {
-      if (acik.indexOf(w) < 0 || !w.k.isConnected) return; var s = iz(w), artti = s.a.length > once.a.length;
+    once = iz(w); var kez = w.kez; setTimeout(function () {
+      if (w.kez !== kez || acik.indexOf(w) < 0 || !w.k.isConnected) return; var s = iz(w), artti = s.a.length > once.a.length;
       if (s.s === once.s && s.a.join('\u0001') === once.a.join('\u0001') || artti && (b.hasAttribute('aria-pressed') || b.hasAttribute('aria-expanded'))) return;
       w.yazildi = w.kopan = true;
     }, 60);
@@ -182,7 +183,7 @@
   /* ---- kurma ve bırakma ---- */
   function kur(e) {
     var k = kutusu(e); if (!k || k.matches('.nwin')) return;
-    var w = { e: e, k: k, etiket: etiket(e), perde: perdesi(e, k), hal: 'orta', once: 'orta', x: 0, y: 0, modal: true, ilk: new WeakMap(), son: new WeakMap(), alan: [], yazildi: false, kopan: false, soru: null, no: ++sira, geri: document.activeElement, sorar: function () { return e.dataset.pd === 'sorar'; } };
+    var w = { e: e, k: k, etiket: etiket(e), perde: perdesi(e, k), hal: 'orta', once: 'orta', x: 0, y: 0, modal: true, ilk: new WeakMap(), son: new WeakMap(), alan: [], yazildi: false, kopan: false, kez: 0, soru: null, no: ++sira, geri: document.activeElement, sorar: function () { return e.dataset.pd === 'sorar'; } };
     w.b = { tasi: dugme('tasi', 'Taşı: tutup sürükleyin'), sola: dugme('sola', 'Sola yasla', function () { degis(w, 'sol'); }), saga: dugme('saga', 'Sağa yasla', function () { degis(w, 'sag'); }),
       kucult: dugme('kucult', 'Küçült', function () { gec(w, w.hal === 'kucuk' ? w.once : 'kucuk'); }), buyut: dugme('buyut', 'Büyüt', function () { degis(w, 'buyuk'); }), kapat: dugme('kapat', 'Kapat', function () { kapat(w); }) };
     w.cubuk = document.createElement('div'); w.cubuk.className = 'pd-cubuk'; w.ad = document.createElement('div'); w.ad.className = 'pd-ad'; w.ad.setAttribute('aria-hidden', 'true');
@@ -202,6 +203,9 @@
       (hepsi ? s : b).classList.add('pd-gizli');
       if (!hepsi) t.forEach(function (x) { if (x.tagName === 'BUTTON' && x !== b && KAPAT.test(x.getAttribute('aria-label') || duzYazi(x))) x.classList.add('pd-gizli'); });
     }
+    // Başlığı daha derinde duran pencerede de eski çarpı kalmaz: ilk alandan önceki, yalnız simgeden oluşan Kapat düğmesi şerittekinin eşidir.
+    var ilkAlan = w.k.querySelector(ALAN);
+    w.k.querySelectorAll('button').forEach(function (x) { if (!x.closest('.pd-cubuk,.pd-soru') && KAPAT.test(x.getAttribute('aria-label') || x.title || '') && /^[×✕✖]?$/.test(duzYazi(x)) && (!ilkAlan || x.compareDocumentPosition(ilkAlan) & 4)) x.classList.add('pd-gizli'); });
     w.k.querySelectorAll('[data-pd-kapat]').forEach(function (x) { x.classList.add('pd-gizli'); }); w.b.kapat.hidden = kapanmaz(w);
     w.alan = w.alan.filter(function (a) { if (a.isConnected && w.k.contains(a)) return true; if (w.son.has(a) && w.son.get(a) !== w.ilk.get(a)) w.kopan = true; return false; });
     ilkle(w);
@@ -280,8 +284,12 @@
   }, true);
   window.addEventListener('beforeunload', function (e) { if (acik.some(function (w) { return !w.modal && kirli(w); }) || [].slice.call(document.querySelectorAll('.nwov')).some(nwKirli)) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('resize', function () { acik.forEach(function (w) { kipDegis(w); olc(w); sinirla(w); }); document.querySelectorAll('.nwov').forEach(yaslaCiz); });
-  // Pencere açık kalırken tek alanı kaydeden ekran, o alanın kaydedildiğini söyler.
-  function kaydedildi(id) { var a = document.getElementById(id), w = a && acik.find(function (x) { return x.k.contains(a); }); if (w) { w.ilk.set(a, deger(a)); w.son.delete(a); } }
+  // Pencere açık kalırken kaydeden ekran bunu söyler: alanın kimliği yalnız o alanı, pencerenin kimliği bütün pencereyi kaydedilmiş sayar.
+  function kaydedildi(id) {
+    var a = document.getElementById(id), p = a && kayit.get(a), w;
+    if (p) { p.kez++; p.yazildi = p.kopan = false; p.ilk = new WeakMap(); p.son = new WeakMap(); p.alan = []; p.sonYazan = null; ilkle(p); soruKaldir(p); return; }
+    w = a && acik.find(function (x) { return x.k.contains(a); }); if (w) { w.ilk.set(a, deger(a)); w.son.delete(a); }
+  }
   window.AidexaPencere = { tara: tara, kaydedildi: kaydedildi, goster: function (e) { var w = kayit.get(e); if (w && w.hal === 'kucuk') gec(w, w.once); if (w) w.b.kucult.focus(); } };
   if (document.body) basla(); else document.addEventListener('DOMContentLoaded', basla);
 }());

@@ -415,7 +415,8 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <label class="fld" style="flex: 1 1 180px"><span>İşe başlama tarihi <span style="color: #b10e1c">*</span></span><input class="inp" type="date" value="{{iform.don}}" min="{{iform.donMin}}" onChange="{{iform.setDon}}"></label></div>
 <sc-if value="{{iform.bitKilit}}" hint-placeholder-val="{{ false }}"><div class="sub" style="font-size: 12px; margin-top: 4px">{{iform.kilitNot}}</div></sc-if>
 <div style="margin-top: 10px; border: 1px solid #dfe5ec; background: #f7f9fb; border-radius: 8px; padding: 8px 12px; font-size: 13px">İzin gün sayısı: <b>{{iform.gunTxt}}</b> · işe başlama dönüşten sonraki ilk iş günü olarak önerilir (hafta sonu ve resmî tatil atlanır); değiştirebilirsiniz.</div>
-<label class="fld" style="margin-top: 12px; max-width: 420px">Vekil<select class="inp" value="{{iform.vekil}}" onChange="{{iform.setVekil}}"><optgroup label="Doğrudan adaylar (kurala uygun)"><sc-for list="{{iform.vkA}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></optgroup><optgroup label="Diğer personel · İK onayı gerekir"><sc-for list="{{iform.vkB}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></optgroup></select></label>
+<label class="fld" style="margin-top: 12px; max-width: 420px">Vekil<select class="inp" value="{{iform.vekil}}" onChange="{{iform.setVekil}}"><optgroup label="Doğrudan adaylar (kurala uygun)"><sc-for list="{{iform.vkA}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}" disabled="{{o.yok}}">{{o.l}}</option></sc-for></optgroup><optgroup label="Diğer personel · İK onayı gerekir"><sc-for list="{{iform.vkB}}" as="o" hint-placeholder-count="2"><option value="{{o.v}}">{{o.l}}</option></sc-for></optgroup></select></label>
+<sc-if value="{{iform.vkUy}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; flex: 1 1 100%; border: 1px solid #f0b35a; background: #fff7e8; color: #8a4500; border-radius: 8px; padding: 9px 12px; font-size: 13.5px; margin-top: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span style="flex: 1 1 220px">{{iform.vkUy}}</span></div></sc-if>
 <label class="fld" style="margin-top: 12px">Açıklama<textarea class="inp" rows="2" style="resize: vertical" maxlength="500" value="{{iform.ac}}" onInput="{{iform.setAc}}"></textarea></label>
 <div class="sub" style="margin-top: 10px">Kural kontrolü: {{iform.kontrol}}</div></div></sc-if>
 <sc-if value="{{iform.err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin-top: 10px; color: #dc2626; font-size: 13px">{{iform.err}}</div></sc-if>
@@ -805,13 +806,19 @@ class Component extends DCLogic {
   isGunu(a, b) { let n = 0; for (let s = a, i = 0; s <= b && i < 366; s = addDays(s, 1), i += 1) n += 1 - this.tatilMi(s); return n; }
   sonraki(s) { let x = addDays(s, 1); for (let i = 0; i < 30 && this.tatilMi(x) === 1; i += 1) x = addDays(x, 1); return x; }
   izTur(k) { const j = this.state.v.turler; return ((j && j.items) || []).find((t) => t.code === k) || null; }
+  /* A-287: seçilen tarihlerde onaylı izni olan vekil seçilemez. Yanıt yalnız o tarihler için geçerlidir; gelmezse kuralı sunucu gönderirken yine uygular. */
+  vekilBak(bas, bit) {
+    const no = (this._vkNo = (this._vkNo || 0) + 1); if (!bas || !bit || bit < bas) return;
+    G.oku('/me/leave-deputies?start=' + bas + '&end=' + bit).then((j) => { if (no === this._vkNo && this.state.evre === 'var') this.setState({ vkIz: { k: bas + bit, l: j.items.filter((x) => x.izinli).map((x) => x.ref) } }); }, () => {});
+  }
+  vekilUyar(c) { const z = this.state.vkIz, v = c.vekil && z && z.k === c.bas + c.bit && z.l.indexOf(c.vekil) >= 0 ? (((this.state.v.vekil || {}).items || []).find((x) => x.ref === c.vekil) || null) : null; return v ? v.name + ' seçtiğiniz tarihlerde izinli. Başka bir vekil seçin veya vekilsiz gönderin.' : ''; }
   izKoy(p) {
     const n = { ...this.state.iz, ...p, err: '' }, t = this.izTur(n.tur); if (this.state.mesgul) return; this._iid = '';
     if (t && n.bas) { if (t.fixed_days) n.bit = addDays(n.bas, t.fixed_days - 1); else if (!n.bit || n.bit < n.bas) n.bit = n.bas; }
     if (!n.bit) n.don = '';
     else if (p.don !== undefined) { if (p.don && p.don > n.bit) n.manuel = true; else { n.don = this.sonraki(n.bit); n.manuel = false; n.err = 'İşe başlama tarihi izin dönüş tarihinden önce olamaz; dönüşü izleyen ilk iş günü önerildi.'; } }
     else if (!n.manuel || !n.don || n.don <= n.bit) { n.don = this.sonraki(n.bit); n.manuel = false; }
-    this.setState({ iz: n });
+    this.setState({ iz: n }); this.vekilBak(n.bas, n.bit);
   }
   izHata(c, t, n) {
     const b = this.bakiye(), bug = bugunIso();
@@ -821,7 +828,7 @@ class Component extends DCLogic {
     if (gunFark(c.bit, c.don) > 14) return 'İşe başlama tarihi izin dönüşünden en çok 14 gün sonra olabilir.'; if (gunFark(c.bas, c.bit) > 364) return 'İzin en çok 365 gün olabilir.';
     if (n <= 0) return 'Seçilen tarih aralığında iş günü yok.'; if (t.yearly_days && n > t.yearly_days) return t.name + ' için yılda en çok ' + t.yearly_days + ' gün kullanılabilir; seçilen ' + sayiT(n) + ' gün.';
     if (t.uses_balance && !b) return 'İzin bakiyeniz henüz girilmemiş; İK bakiyenizi girince talep gönderebilirsiniz.'; if (t.uses_balance && n > b.kal) return 'Yıllık izin bakiyeniz yetersiz: kalan ' + sayiT(b.kal) + ' gün, talep edilen ' + sayiT(n) + ' gün.';
-    const ck = ((this.state.v.izin || {}).items || []).find((x) => ['pending', 'approved', 'completed'].indexOf(x.status) >= 0 && x.starts <= c.bit && x.ends >= c.bas && x.id !== this._iid); return ck ? 'Bu tarihlerde zaten bir talebiniz var: ' + ck.kind_name + ' · ' + rng(ck.starts, ck.ends) + '.' : '';
+    const ck = ((this.state.v.izin || {}).items || []).find((x) => ['pending', 'approved', 'completed'].indexOf(x.status) >= 0 && x.starts <= c.bit && x.ends >= c.bas && x.id !== this._iid); return ck ? 'Bu tarihlerde zaten bir talebiniz var: ' + ck.kind_name + ' · ' + rng(ck.starts, ck.ends) + '.' : this.vekilUyar(c);
   }
   async izGonder() {
     const c = this.state.iz, t = this.izTur(c.tur), n = t && c.bas && c.bit && c.bit >= c.bas ? (t.fixed_days || this.isGunu(c.bas, c.bit)) : 0; if (this.state.mesgul) return;
@@ -957,7 +964,7 @@ class Component extends DCLogic {
     const cx = izinler.find((r) => r.id === st.cfm), iz = st.iz, it = this.izTur(iz.tur), izT = it && iz.bas && iz.bit && iz.bit >= iz.bas, izN = izT ? it.fixed_days || this.isGunu(iz.bas, iz.bit) : 0;
     const izOzet = (t) => [t.paid ? 'Ücretli' : 'Ücretsiz', t.fixed_days ? t.fixed_days + ' takvim günü, süre sabit' : t.uses_balance ? 'kalan yıllık izinden düşer' : '', t.yearly_days ? 'yılda en çok ' + t.yearly_days + ' gün' : '', t.backdate_days ? 'en çok ' + t.backdate_days + ' gün geriye' : ''].filter(Boolean).join(' · ');
     const T = st.v.takim || {}, amir = T.manager || null, vkSec = L('vekil').find((x) => x.ref === iz.vekil);
-    const iform = { open: iz.open, hasTur: !!it, turAd: it ? it.name : '', acik: it ? [it.hint, it.legal_ref].filter(Boolean).join(' · ') : '', ozet: it ? izOzet(it) : '', hasBelge: false, belgeAd: '', vekil: iz.vekil, vkA: [{ v: '', l: st.h.vekil ? 'Vekil adayları alınamadı' : 'Vekil seçilmedi' }].concat(L('vekil').map((x) => ({ v: x.ref, l: x.name + (x.title ? ' · ' + x.title : '') }))), vkB: [],
+    const iform = { open: iz.open, hasTur: !!it, turAd: it ? it.name : '', acik: it ? [it.hint, it.legal_ref].filter(Boolean).join(' · ') : '', ozet: it ? izOzet(it) : '', hasBelge: false, belgeAd: '', vekil: iz.vekil, vkA: [{ v: '', l: st.h.vekil ? 'Vekil adayları alınamadı' : 'Vekil seçilmedi' }].concat(L('vekil').map((x) => { const yok = !!(st.vkIz && st.vkIz.k === iz.bas + iz.bit && st.vkIz.l.indexOf(x.ref) >= 0); return { v: x.ref, yok, l: x.name + (yok ? ' · bu tarihlerde izinli' : x.title ? ' · ' + x.title : '') }; })), vkUy: this.vekilUyar(iz), vkB: [],
       turler: L('turler').map((t) => ({ ad: t.name, ozet: izOzet(t), sel: iz.tur === t.code, cls: iz.tur === t.code ? 'on' : '', pick: () => { const o = this.izTur(this.state.iz.tur); this.izKoy({ tur: t.code, manuel: false, bas: this.state.iz.bas || this.sonraki(bug), ...(o && o.fixed_days ? { bit: '' } : {}) }); } })),
       bas: iz.bas, bit: iz.bit, don: iz.don, donMin: iz.bit ? addDays(iz.bit, 1) : '', bitKilit: !!(it && it.fixed_days), kilitNot: it && it.fixed_days ? 'Bu türde süre sabittir (' + it.fixed_days + ' takvim günü); dönüş tarihi gidişe göre otomatik dolar ve kilitlidir.' : '', gunTxt: izN > 0 ? sayiT(izN) + (it.fixed_days ? ' takvim günü' : ' iş günü (' + (gunFark(iz.bas, iz.bit) + 1) + ' takvim günü)') : '—',
       setBas: (e) => this.izKoy({ bas: e.target.value }), setBit: (e) => this.izKoy({ bit: e.target.value }), setDon: (e) => this.izKoy({ don: e.target.value }), setVekil: (e) => SB({ iz: { ...this.state.iz, vekil: e.target.value, err: '' } }), ac: iz.ac, setAc: (e) => SB({ iz: { ...this.state.iz, ac: e.target.value, err: '' } }),

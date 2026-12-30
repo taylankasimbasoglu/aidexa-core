@@ -8,6 +8,7 @@ from datetime import timedelta
 from .domain import *
 from .db import uuid
 from .bildirim_metni import metin
+from .izinli import izinler
 
 ACTIVE=('pending','approved')
 RETURN_WINDOW=14
@@ -143,11 +144,17 @@ class LeaveWorkflow:
         if not me or me['unit_id'] is None: return []
         rows=c.execute("SELECT p.subject,p.first_name,p.last_name,p.title FROM aidexa_people.person p WHERE p.unit_id=%s AND p.subject<>%s AND p.account_type='staff' AND "+WORKING+" ORDER BY p.first_name,p.last_name LIMIT 200",(me['unit_id'],sub,today())).fetchall()
         return rows
-    def deputies(self,sub):
-        """Ayni birimdeki aktif personel (kullanici karari: istege bagli, ayni birim). Kimlik yerine tek yonlu referans doner."""
+    def deputies(self,sub,bas=None,bit=None):
+        """Ayni birimdeki aktif personel (kullanici karari: istege bagli, ayni birim). Kimlik yerine tek yonlu referans doner.
+
+        bas ve bit verilirse o tarihlerde onayli izni olan isaretlenir (A-287); iznin tarihi, turu ve nedeni donmez."""
+        if bas or bit:
+            bas,bit=day(bas),day(bit)
+            if bit<bas or (bit-bas).days>366: raise Invalid('Geçersiz tarih')
         with self.store.tx() as c:
             self.store.lock(c,sub,staff=True)
-            return {'items':[{'ref':deputy_ref(r['subject']),'name':(r['first_name']+' '+r['last_name']).strip(),'title':r['title'] or ''} for r in self._deputies(c,sub)]}
+            yok={r['subject'] for r in izinler(c,bas,bit)} if bas else set()
+            return {'items':[{'izinli':r['subject'] in yok,'ref':deputy_ref(r['subject']),'name':(r['first_name']+' '+r['last_name']).strip(),'title':r['title'] or ''} for r in self._deputies(c,sub)]}
     def _manager(self,c,sub):
         from .personnel import Personnel
         _,_,_,links=Personnel(self.store)._graph(c)
@@ -180,6 +187,7 @@ class LeaveWorkflow:
             if dep is not None:
                 deputy=next((r for r in self._deputies(c,sub) if deputy_ref(r['subject'])==dep),None)
                 if not deputy: raise Invalid('Vekil aynı birimdeki aktif personelden seçilmeli')
+                if any(r['subject']==deputy['subject'] for r in izinler(c,a,b)): raise Conflict('Seçilen vekil bu tarihlerde izinli')  # A-287
             manager=self._manager(c,sub) if t['approval']!='hr' else None  # akisi yalniz IK olan turde amir adimi yoktur
             r=c.execute("INSERT INTO aidexa_people.leave_request(id,subject,starts,ends,requested,status,kind,return_date,deputy,manager,manager_status,approval,entered_by,document_ref) VALUES(%s,%s,%s,%s,%s,'pending',%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,version,manager_status",
                         (ident,sub,a,b,n,kind,ret,deputy['subject'] if deputy else None,manager,'pending' if manager else 'none',t['approval'],entered_by,document)).fetchone()

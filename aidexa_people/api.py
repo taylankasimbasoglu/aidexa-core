@@ -285,7 +285,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def request_cancel(ident):
         a=actor();return leave.decide(a,a,ident,body(),owner=True)
     def leave_types(): actor();return leave.types()
-    def leave_deputies(): return leave.deputies(actor())
+    def leave_deputies(): return leave.deputies(actor(),request.args.get('start'),request.args.get('end'))
     def leave_approvals(): return leave.approvals(actor())
     def leave_approval_decide(ident): return leave.manager_decide(actor(),ident,body())
     def admin_leave(sub): actor(True);return store.read_leave(subject(sub))

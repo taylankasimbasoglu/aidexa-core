@@ -174,6 +174,7 @@ class BedenOlcuPostgres(Ortak):
             self.sql('UPDATE aidexa_people.beden_aile SET acik_gun=3 WHERE id=%s', (a['id'],)); self.assertEqual(self.aile_form('ac', t=a['tk'])['durum'], 'gonderilmis'); self.aile_form('gonder', 409, t=a['tk'], **form(nokta=n)); self.assertEqual(self.tek(d, a['id'])['durum'], son)
         a = self.aile(d); yeni = {'il': 'Isparta', 'ilce': 'Merkez', 'mah': 'Yeni Mah.'}; self.gonder(a, nokta=n, adres=yeni); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek'); self.assertEqual(self.aile_form('ac', t=a['tk'])['aile']['mah'], 'Yeni Mah.')
         self.aile_form('gonder', t=a['tk'], **form(nokta=n)); x = self.tek(d, a['id']); self.assertEqual((x['yeniAdres'], x['durum']), ('Isparta / Merkez / Yeni Mah.', 'Kontrol Gerekli'))  # personel henüz bakmamıştı
+        self.yap('form', dag=d, id=a['id'], duzelt=True, neden='ayak', form=form(fert(ayak='SHOE_39'))); self.assertEqual(self.tek(d, a['id'])['durum'], 'Kontrol Gerekli')  # yalnız ölçü düzeltmek adresi kontrolden düşürmez
         self.yap('kontrol_tamam', dag=d, id=a['id']); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek'); self.aile_form('gonder', t=a['tk'], **form(nokta=n)); x = self.tek(d, a['id']); self.assertEqual((x['yeniAdres'], x['durum']), ('Isparta / Merkez / Yeni Mah.', 'Form Alındı'))
 
     def test_denetim_excel_sonrasi_pdf_ve_ad(self):
@@ -192,7 +193,11 @@ class BedenOlcuPostgres(Ortak):
 
     def test_denetim_sure_pasif_beden_ve_pasif_temsilcilik(self):
         n = self.nokta(); d = self.dagitim(); a = self.aile(d); self.yap('mesaj_hazirla', dag=d, ids=[a['id']]); self.assertEqual(self.tek(d, a['id'])['bitis'], 0); self.aile_form('ac', t=a['tk']); b = self.tek(d, a['id'])['bitis']; self.assertAlmostEqual(b / 1000, time.time() + 7 * 86400, delta=60)
-        self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='', tip=''); self.assertEqual(self.tek(d, a['id'])['bitis'], b); self.gonder(a, nokta=n); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek')
+        for gun in (6, 8):  # form açıldıktan sonra işaretlenen ilk mesaj süreyi baştan başlatır, süre dolmuş olsa da
+            self.sql("UPDATE aidexa_people.beden_aile SET mesaj=false,bitis=now()+make_interval(days=>7-%s) WHERE id=%s", (gun, a['id'])); self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='', tip=''); self.assertAlmostEqual(self.tek(d, a['id'])['bitis'] / 1000, time.time() + 7 * 86400, delta=60)
+        b = self.tek(d, a['id'])['bitis']; self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='SMS', tip=''); self.assertEqual(self.tek(d, a['id'])['bitis'], b)  # ikinci mesaj süreyi uzatmaz
+        self.sql("UPDATE aidexa_people.beden_aile SET bitis=now()-interval '1 day' WHERE id=%s", (a['id'],)); self.yap('mesaj_gonderildi', beklenen=409, dag=d, id=a['id'], kanal='', tip=''); self.sql("UPDATE aidexa_people.beden_aile SET mesaj=false,bag_kapali=true WHERE id=%s", (a['id'],)); self.yap('mesaj_gonderildi', beklenen=409, dag=d, id=a['id'], kanal='', tip='')
+        self.sql("UPDATE aidexa_people.beden_aile SET mesaj=true,bag_kapali=false,bitis=now()+interval '1 day' WHERE id=%s", (a['id'],)); self.gonder(a, nokta=n); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek')
         self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim'); B = self.oku()['B']['shoe']; self.yap('beden_yaz', liste='shoe', l=[{**x, 'aktif': x['k'] not in ('SHOE_38', 'SHOE_39')} for x in B]); self.aile_form('gonder', 400, t=a['tk'], **form(fert(ayak='SHOE_39'), nokta=n)); self.aile_form('gonder', t=a['tk'], **form(nokta=n))
         u = self.birim('Kapanan Temsilcilik', 'TEMSILCILIK'); bos = self.birim('Boş Temsilcilik', 'TEMSILCILIK'); p = self.kisi(u); self.roller[p] = {'portal-access', aidexa.ROL}; k = self.dagitim(birim=u, kim=p); self.sql('UPDATE aidexa_people.units SET active=false WHERE id=ANY(%s::uuid[])', ([u, bos],))
         o = self.oku(kim=self.yon); self.assertIn(k, [x['id'] for x in o['D']]); self.assertNotIn(bos, [x['id'] for x in o['birimler']])

@@ -127,7 +127,7 @@ class Panel extends BO.Taban {
     const bagYazi = a => !bagVar(a) ? '' : d.durum === 'Kapalı' ? 'Dağıtım kapalı' : a.bagKapali ? 'Bağlantı iptal edildi' : bagBitti(a) ? 'Bağlantının süresi doldu' : a.bitis ? 'Bağlantı ' + tarihS(a.bitis).slice(0, 10) + ' tarihine kadar açık' : 'Bağlantı süresi gönderince başlar';
     const smsMetin = a => d.sms.split('{AD}').join(a.ad).split('{BAĞLANTI}').join(bag(a)), sms = l => this.ac({ t: 'wa', kanal: 'SMS', id: l[0].id, sira: l.map(a => a.id), acildi: false });
     const dagKapali = d.durum === 'Kapalı', kapaliD = dagKapali || salt;
-    const waOlur = a => !kapaliD && !a.bagKapali && !bagBitti(a) && (!formlu(a) && a.durum !== 'İptal' || !!a.acik);
+    const waOlur = a => !kapaliD && !a.bagKapali && (!bagBitti(a) || !a.mesaj && !a.acik) && (!formlu(a) && a.durum !== 'İptal' || !!a.acik);
     const KILIT = ['Dağıtımda', 'Teslim Edildi', 'İptal'], ISLER = { iptal: ['İptal et', 'Dosyaları iptal et', a => a.durum !== 'İptal'], geri: ['İptali geri al', 'İptali geri al', a => a.durum === 'İptal'], kapa: ['Bağlantıyı iptal et', 'Bağlantıyı iptal et', a => bagVar(a) && !a.bagKapali], ac: ['Bağlantıyı aç / süre ver', 'Bağlantıyı aç', a => bagVar(a)] };
     const topluAc = (is, l) => { const u = l.filter(ISLER[is][2]); if (!u.length) return this.bildir({ iptal: 'Seçilen dosyalar zaten iptal edilmiş.', geri: 'Seçilenler arasında iptal edilmiş dosya yok.', kapa: 'Seçilenler arasında iptal edilecek açık bağlantı yok.', ac: 'Seçilenler arasında bağlantısı hazır, formu bekleyen aile yok.' }[is]); this.ac({ t: 'toplu', gun: String(d.sure || 7), is, ids: u.map(a => a.id), atla: l.length - u.length }); };
     const P = s.p, PA = P && P.id ? s.A.find(a => a.id === P.id) : null;

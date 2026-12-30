@@ -219,7 +219,7 @@ class Istek:
         if x['tip'] == 'hat':
             if a['kisi'] or not a['mesaj']: raise Conflict('Bu aileye hatırlatma gönderilemez.')
             return self._yaz(a, dict(hatirlatma=a['hatirlatma'] + 1), 'Hatırlatma ' + kanal + ' ile gönderildi')
-        self._yaz(a, dict(hazir=True, mesaj=True, metin=a['metin'] or d['mesaj'], bitis=a['bitis'] or t + timedelta(days=a['gun'] or d['sure']), durum='Mesaj Gönderildi' if a['durum'] in ('Beklemede', 'Mesaj Hazırlandı') else a['durum']), 'Mesaj ' + kanal + ' ile gönderildi')
+        self._yaz(a, dict(hazir=True, mesaj=True, metin=a['metin'] or d['mesaj'], bitis=a['bitis'] if a['bitis'] and not K.ilk_mesaj(a) else t + timedelta(days=a['gun'] or d['sure']), durum='Mesaj Gönderildi' if a['durum'] in ('Beklemede', 'Mesaj Hazırlandı') else a['durum']), 'Mesaj ' + kanal + ' ile gönderildi')
 
     # ---------- iptal, geri alma, bağlantı ----------
     def toplu(self, x):

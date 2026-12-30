@@ -49,7 +49,7 @@ def form_kaydet(kapi, c, v, d, a, x, kim=None, duzelt=False):
         if x['nokta'] not in {n['id'] for n in secilen_noktalar(v, d)}: raise Invalid('Teslimat noktasını seçiniz.')
         nokta = x['nokta']
     adres = adres_yaz(x['adres']) or a['yeni_adres']  # adresini yeniden yazmayan ailenin önce bildirdiği adres kalır
-    bekleyen = not duzelt and bool(a['yeni_adres']) and a['yeni_adres'] in a['kontrol']  # önceki adres bildirimine personel henüz bakmadı
+    bekleyen = bool(a['yeni_adres']) and a['yeni_adres'] in a['kontrol']  # önceki adres bildirimine personel henüz bakmadı
     if x['uyruk'] not in ('', *K.UYRUK): raise Invalid('Geçersiz uyruk')
     form = {'uyeler': uyeler, 'uyruk': x['uyruk'], 'diger': text(x['diger'], 60, False) if x['uyruk'] == 'OTHER' else '', 'altTel': text(x['altTel'], 30, False)}
     no, ham = kapi.sifrele(c, 'beden_aile', 'form', str(a['id']), paketle(form)); neden = K.kontrol_nedeni(uyeler, adres if x['adres'] or bekleyen else '')

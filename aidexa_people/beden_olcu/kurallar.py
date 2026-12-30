@@ -208,9 +208,12 @@ def bag_var(a): return a['durum'] != 'İptal' and a['hazir'] and (not a['kisi'] 
 def bag_bitti(a, t): return bool(a['bitis']) and a['bitis'] <= t
 
 
+def ilk_mesaj(a): return not a['mesaj'] and not a['acik_gun']  # süre bu mesajla başlar; aile formu önceden açmış olsa da
+
+
 def gonderilir(a, t):
     """Bu aileye form bağlantısı şimdi gönderilebilir mi?"""
-    return a['durum'] != 'İptal' and not a['bag_kapali'] and not bag_bitti(a, t) and (not a['kisi'] or bool(a['acik_gun']))
+    return a['durum'] != 'İptal' and not a['bag_kapali'] and (ilk_mesaj(a) or not bag_bitti(a, t)) and (not a['kisi'] or bool(a['acik_gun']))
 
 
 def form_durumu(a, dagitim_acik, t):

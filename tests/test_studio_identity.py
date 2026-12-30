@@ -36,7 +36,7 @@ class Signature(unittest.TestCase):
 
 @unittest.skipIf(importlib.util.find_spec('flask') is None, 'bagimlilik eksik: flask')
 class Endpoint(unittest.TestCase):
-    def make(self, roles, secret=SECRET, login=True):
+    def make(self, roles, secret=SECRET, login=True, liste=None):
         from flask import Flask
         sys.path.insert(0, str(PORTAL))
         try:
@@ -48,6 +48,7 @@ class Endpoint(unittest.TestCase):
         app.add_url_rule('/panel', 'panel', lambda: 'eski')
         with mock.patch.dict(os.environ, {'AIDEXA_STUDYO_SECRET': secret}):
             portal_backend.register(app, lambda: roles)
+        if liste: app.extensions['aidexa_kisi_listesi'] = liste
         c = app.test_client()
         if login:
             with c.session_transaction() as s:
@@ -73,6 +74,20 @@ class Endpoint(unittest.TestCase):
         self.assertEqual(self.make({'portal-access', 'access-project-proposal-studio'}, secret='').get(URL).status_code, 404)
         with self.assertRaises(RuntimeError):
             self.make({'portal-access'}, secret='kisa')
+
+    def test_people_list_uses_the_same_permission(self):
+        """A-285: kişi listesi yalnız stüdyoyu açabilen kişiye verilir; personel modülü yoksa ya da okunamıyorsa 503."""
+        adres = '/portal-v127/studyo-kisiler'; acik = {'portal-access', 'access-project-proposal-studio'}; soran = []
+        def liste(sub): soran.append(sub); return {'ben': None, 'kisiler': []}
+        r = self.make(acik, liste=liste).get(adres)
+        self.assertEqual((r.status_code, r.headers['Cache-Control'], r.get_json(), soran), (200, 'no-store', {'ben': None, 'kisiler': []}, ['kisi-1']))
+        for roles, login, want in (({'portal-access'}, True, 403), ({'portal-access', 'portal-admin'}, True, 403), (None, True, 401), (acik, False, 401)):
+            self.assertEqual(self.make(roles, login=login, liste=liste).get(adres).status_code, want, (roles, login))
+        self.assertEqual(len(soran), 1)
+        self.assertEqual(self.make(acik).get(adres).status_code, 503)
+        def bozuk(sub): raise RuntimeError('gizli ayrıntı')
+        r = self.make(acik, liste=bozuk).get(adres); self.assertEqual(r.status_code, 503); self.assertNotIn('gizli', r.get_data(as_text=True))
+        self.assertEqual(self.make(acik, secret='', liste=liste).get(adres).status_code, 404)
 
 
 if __name__ == '__main__':

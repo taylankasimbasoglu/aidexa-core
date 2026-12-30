@@ -190,6 +190,16 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         response=protected(make_response('',204))
         response.headers[studio_identity.HEADER]=studio_identity.sign(studio_secret,session['sub'],people_mount.gorunen_ad(session),'portal-admin' in roles)
         return response
+    def studio_people():
+        # A-285: studyo sayfasi kisi secimi icin tarayicidan sorar; oturum ve modul yetkisi kimlik ucuyla aynidir.
+        roles=access()
+        if roles is None:abort(401)
+        if route_status(roles,app_id=studio_identity.APP_ID)!=200:abort(403)
+        liste=app.extensions.get('aidexa_kisi_listesi')
+        if not liste:abort(503)
+        try:data=liste(session['sub'])
+        except Exception:abort(503)
+        return protected(jsonify(data))
     def current_weather():
         if access() is None:abort(401)
         return protected(jsonify(weather.get()))
@@ -215,7 +225,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     if 'panel' not in app.view_functions:raise RuntimeError('Existing panel endpoint not found')
     # Exact unpublished application routes only. Do not replace existing endpoints.
     existing={rule.rule for rule in app.url_map.iter_rules()}
-    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/studio-shell.js', '/portal-v127/aidx-icons.js', '/portal-v127/vendor/<path:filename>', '/portal-v127/marka/<path:filename>', page_paths.ANASAYFA, page_paths.ANASAYFA.lower()} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
+    planned={'/panel/<group>', '/portal-v127/context', '/portal-v127/studyo-kisiler', '/portal-v127/weather', '/portal-v127/assets/<path:filename>', '/portal-v127/ui.css', '/portal-v127/portal.js', '/portal-v127/v10.css', '/portal-v127/studio-shell.js', '/portal-v127/aidx-icons.js', '/portal-v127/vendor/<path:filename>', '/portal-v127/marka/<path:filename>', page_paths.ANASAYFA, page_paths.ANASAYFA.lower()} | page_paths.catalog_paths(CATALOG) | {page_paths.NOTICES}
     conflicts=existing.intersection(planned)
     if conflicts:raise RuntimeError('Application routes already exist: '+', '.join(sorted(conflicts)))
     # KAR-051: ana sayfanin adresi /Anasayfa. Adres Nginx'te acilinca AIDEXA_ANASAYFA_ACIK=1 ile /panel oraya yonlenir; anahtar yokken /panel eskisi gibi acilir.
@@ -271,7 +281,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/panel/<group>','portal_v127_group',old_group)
     app.add_url_rule(page_paths.NOTICES,'portal_v127_notices',page)
     app.add_url_rule('/portal-v127/context','portal_v127_context',context)
-    if studio_secret:app.add_url_rule('/portal-v127/studyo-kimlik','portal_v127_studio_identity',studio_identity_check)
+    if studio_secret:app.add_url_rule('/portal-v127/studyo-kimlik','portal_v127_studio_identity',studio_identity_check);app.add_url_rule('/portal-v127/studyo-kisiler','portal_v127_studio_people',studio_people)
     app.add_url_rule('/portal-v127/weather','portal_v127_weather',current_weather)
     app.add_url_rule('/portal-v127/assets/<path:filename>','portal_v127_asset',asset)
     app.add_url_rule('/portal-v127/ui.css','portal_v127_css',css)

@@ -509,6 +509,17 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def attend_belge_put(tur,talep,ident): a=actor(True);return attend_belge.ekle(a,tur,talep,ident,dokuman_govde())
     def attend_belge_ac(ident): return ik_uclar.dosya(app,*attend_belge.ac(actor(True),ident))
     for method,path,fn in (('PUT','/<tur>/<talep>/file/<ident>',attend_belge_put),('GET','/files/<ident>',attend_belge_ac)): app.add_url_rule(prefix+'/admin/attendance'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-117 (İSG-K11): İSG Yönetimi modülünün kayıtları. Yetki, /isg sayfasını açan kuralla aynıdır (isg_yonetim.yetki); yönetici ucu değildir.
+    from .isg_saglik import IsgSaglik
+    from .isg_yonetim import IsgYonetim
+    isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
+    def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
+    def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
+    def isg_modul_yaz():
+        kim=isg_kim();request.max_content_length=262144  # portal genel siniri 16 KB
+        return isg_yonetim.yaz(*kim,body(262144))
+    def isg_modul_saglik(): return isg_yonetim.saglik_oku(*isg_kim())
+    for method,path,fn in (('GET','kayitlar',isg_modul_oku),('PUT','kayitlar',isg_modul_yaz),('GET','saglik',isg_modul_saglik)): app.add_url_rule(prefix+'/isg/'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def attend_list(): actor(True);return dict(attendance.snapshot(),**attend_belge.ozet(actor()))
     def attend_week(sub,first): actor(True);return attendance.week(sub,first)
     def attend_entry_put(ident): a=actor(True);return attendance.put_entry(a,ident,body(),own=not g.aidexa_ik_rolu)

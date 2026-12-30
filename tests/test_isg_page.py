@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'
 MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests') if importlib.util.find_spec(m) is None]
 URL = '/idari-isler/isg'
-SHA = 'f8d06ee62f6cce2a2ad8ec1ccea407b90aa192d79dea2e6d6f07b80240c5b15b'  # onayli dosya, ornek veri kapali (kullanici karari 23.12.2026)
+SHA = 'd5f396ed123fef43a00eed6cac10ea7214a895d1b1b138beef9038c808555bb8'  # onayli dosya (23.12.2026); İSG-K11: kisi ve birim İK'dan, kayitlar saklanir (kullanici onayi 30.12.2026)
 sys.path.insert(0, str(PORTAL))
 import isg_modulu  # noqa: E402
 
@@ -31,7 +31,7 @@ def get(roles, path):
 P = '/idari-isler/isg'
 ok = ['portal-access', 'access-occupational-safety']
 print(json.dumps({'anon': get(None, P), 'noportal': get(['access-occupational-safety'], P), 'other': get(['portal-access', 'access-serial-document-control'], P),
-                  'ok': get(ok, P), 'panel': get(ok, '/panel'), 'sub': get(ok, P + '/yok')}))
+                  'kayit': get(ok, '/portal-v127/marka/isg-kayit.js'), 'ok': get(ok, P), 'panel': get(ok, '/panel'), 'sub': get(ok, P + '/yok')}))
 '''
 
 
@@ -53,10 +53,12 @@ class IsgPageTests(unittest.TestCase):
         self.assertEqual(self.out['sub']['code'], 404)
 
     def test_approved_file_is_served_with_only_the_fixed_logo_added(self):
-        # KAR-051: onayli dosya depoda degismez; sunulurken basliga yalniz ortak logo dosyalari eklenir.
+        # KAR-051: onayli dosya depoda degismez; sunulurken basliga yalniz ortak logo dosyalari ve kayit bagi (İSG-K11) eklenir.
         self.assertEqual(hashlib.sha256(isg_modulu.HTML).hexdigest(), SHA)
         self.assertEqual(isg_modulu.SAYFA.replace(isg_modulu.MARKA, b''), isg_modulu.HTML)
         self.assertEqual((self.out['ok']['code'], self.out['ok']['sha']), (200, hashlib.sha256(isg_modulu.SAYFA).hexdigest()))
+        self.assertIn(b'<script src="/portal-v127/marka/isg-kayit.js"></script>', isg_modulu.MARKA)
+        self.assertEqual((self.out['kayit']['code'], self.out['kayit']['sha']), (200, hashlib.sha256((PORTAL / 'marka/isg-kayit.js').read_bytes()).hexdigest()))
         self.assertTrue(self.out['ok']['type'].startswith('text/html'))
 
     def test_only_this_page_gets_its_own_policy(self):

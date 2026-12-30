@@ -197,7 +197,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #39424e">Bu süzgece uyan kayıt yok.</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px"><span style="font-size: 12.5px; color: #39424e">{{shownTxt}}</span>
 <sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{more}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 9l6 6 6-6"/></svg>Daha fazla göster</button></sc-if></div>
-<p style="margin: 10px 0 0; font-size: 12px; color: #39424e; line-height: 1.5">Temel İSG: az tehlikeli 5 yılda bir, tehlikeli 3 yılda bir (A-56); tehlike sınıfı birime veya personele elle atanır, kişi ataması birimi geçersiz kılar. Diğer eğitimlerin periyotları Ayarlar ve Tanımlar › Eğitim türleri’nden gelir.</p></section>
+<p style="margin: 10px 0 0; font-size: 12px; color: #39424e; line-height: 1.5">Temel İSG: az tehlikeli 3 yılda bir, tehlikeli 2 yılda bir (İSG-K05); tehlike sınıfı birime veya personele elle atanır, kişi ataması birimi geçersiz kılar. Diğer eğitimlerin periyotları Ayarlar ve Tanımlar › Eğitim türleri’nden gelir.</p></section>
 
 <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <section class="card" style="padding: 16px 18px" aria-label="Bu ay"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Bu ay · {{buAy}}</h2><div style="display: flex; flex-direction: column; gap: 8px">
@@ -256,12 +256,13 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <p style="margin: 0 0 12px; font-size: 13px; color: #39424e; line-height: 1.5">{{kazaInfo}}</p>
 <sc-if value="{{edKz}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="Olay kaydı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{edTitle}}</h3>
 <sc-if value="{{edKzOlay}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
-<label class="fl" style="flex: 0 1 180px">Olay türü<select class="f" value="{{ed.f.tur}}" onChange="{{fh.tur}}"><option value="Ramak kala">Ramak kala</option><option value="İş kazası">İş kazası</option></select></label>
+<label class="fl" style="flex: 0 1 180px">Olay türü<select class="f" value="{{ed.f.tur}}" onChange="{{fh.tur}}"><option value="Ramak kala">Ramak kala</option><option value="İş kazası">İş kazası</option><option value="Meslek hastalığı şüphesi">Meslek hastalığı şüphesi</option></select></label>
 <label class="fl" style="flex: 0 1 170px">Olay tarihi<input class="f" type="date" value="{{ed.f.d}}" onChange="{{fh.d}}"></label>
 <label class="fl" style="flex: 1 1 200px">Yer (lokasyon)<select class="f" value="{{ed.f.loc}}" onChange="{{fh.loc}}"><sc-for list="{{lokOnly}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
 <label class="fl" style="flex: 1 1 220px">Yer ayrıntısı<input class="f" type="text" maxlength="60" value="{{ed.f.yer}}" onInput="{{fh.yer}}" placeholder="Örnek: yükleme rampası"></label>
 <label class="fl" style="flex: 1 1 100%">Kısa olay tanımı<input class="f" type="text" maxlength="140" value="{{ed.f.t}}" onInput="{{fh.t}}" placeholder="Ne oldu, nerede; sağlık bilgisi yazmayın"></label>
-<sc-if value="{{edKzKaza}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex: 0 1 220px">SGK bildirim tarihi<input class="f" type="date" value="{{ed.f.sgk}}" onChange="{{fh.sgk}}"></label></sc-if></div>
+<sc-if value="{{edKzKaza}}" hint-placeholder-val="{{ false }}"><label class="fl" style="flex: 0 1 220px">SGK bildirim tarihi<input class="f" type="date" value="{{ed.f.sgk}}" onChange="{{fh.sgk}}"></label>
+<label class="fl" style="flex: 0 1 220px">Kolluğa bildirim<select class="f" value="{{ed.f.kolluk}}" onChange="{{fh.kolluk}}"><option value="" disabled="{{ed.kolVar}}">Yazılmadı</option><option value="evet">Bildirildi</option><option value="hayir">Bildirilmedi</option></select></label></sc-if></div>
 <p style="margin: 8px 0 0; font-size: 12px; color: #39424e">{{kzHint}}</p></sc-if>
 <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #bcd1fb"><b style="font-size: 13.5px">DÖF (düzeltici ve önleyici faaliyet)</b>
 <div style="display: flex; flex-wrap: wrap; gap: 12px 16px; margin-top: 8px">
@@ -277,10 +278,17 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 
 <sc-if value="{{isKkd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <section class="card" style="flex: 999 1 600px; min-width: 0; padding: 16px 18px" aria-label="KKD teslim listesi"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">KKD teslim listesi</h2>
-<p style="margin: 0 0 12px; font-size: 13px; color: #39424e; line-height: 1.5">Görev ve risk değerlendirmesine göre gereken koruyucu donanım (Ayarlar ve Tanımlar › KKD ve görev-risk). Teslim edilince kayıt işlenir; Zimmet Paneli'ne de yansır.</p>
+<p style="margin: 0 0 12px; font-size: 13px; color: #39424e; line-height: 1.5">Görev ve risk değerlendirmesine göre gereken koruyucu donanım (Ayarlar ve Tanımlar › KKD ve görev-risk). Teslim edilince kayıt işlenir; Zimmet Paneli'ne de yansır. Adet, beden veya model ve kullanım eğitimi “Ayrıntı” ile eklenir.</p>
+<sc-if value="{{edKt}}" hint-placeholder-val="{{ false }}"><form class="fm" onSubmit="{{saveEd}}" aria-label="KKD teslim ayrıntısı formu"><h3 style="margin: 0 0 10px; font-size: 16px; font-weight: 600">{{ed.kim}}</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<label class="fl" style="flex: 0 1 120px">Adet<input class="f" type="number" min="1" max="999" value="{{ed.f.adet}}" onInput="{{fh.adet}}"></label>
+<label class="fl" style="flex: 1 1 220px">Beden veya model<input class="f" type="text" maxlength="60" value="{{ed.f.model}}" onInput="{{fh.model}}" placeholder="Örnek: 42 numara"></label>
+<label class="fl" style="flex: 0 1 220px">Kullanım eğitimi<select class="f" value="{{ed.f.egitim}}" onChange="{{fh.egitim}}"><option value="" disabled="{{ed.egtVar}}">Yazılmadı</option><option value="evet">Verildi</option><option value="hayir">Verilmedi</option></select></label></div>
+<sc-if value="{{ed.err}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 8px 0 0; font-size: 13px; color: #dc2626; font-weight: 600">{{ed.err}}</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px"><button class="b bp" type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Kaydet</button><button class="b bs" type="button" onClick="{{closeEd}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>Vazgeç</button></div></form></sc-if>
 <div style="overflow-x: auto"><table class="tbl" style="min-width: 640px"><thead><tr><th>Personel</th><sc-for list="{{kkdCols}}" as="c" hint-placeholder-count="3"><th>{{c.ad}}</th></sc-for></tr></thead><tbody>
 <sc-for list="{{kkdRows}}" as="r" hint-placeholder-count="8"><tr><td><span style="display: flex; align-items: center; gap: 8px"><span class="av {{r.avc}}" aria-hidden="true" style="width: 28px; height: 28px; --w: 28px; {{r.avs}}">{{r.ini}}</span><span style="min-width: 0"><b style="display: block; font-weight: 600">{{r.name}}</b><span class="sm2">{{r.title}} · {{r.loc}}</span></span></span></td>
-<sc-for list="{{r.items}}" as="i" hint-placeholder-count="3"><td><sc-if value="{{i.ok}}" hint-placeholder-val="{{ true }}"><span class="ch ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Teslim edildi</span></sc-if><sc-if value="{{i.eksik}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{i.ver}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Teslim et</button></sc-if><sc-if value="{{i.bekl}}" hint-placeholder-val="{{ false }}"><span class="ch wn">Teslim bekliyor</span></sc-if><sc-if value="{{i.yok}}" hint-placeholder-val="{{ false }}"><span class="sm2">Gerekmiyor</span></sc-if></td></sc-for></tr></sc-for></tbody></table></div>
+<sc-for list="{{r.items}}" as="i" hint-placeholder-count="3"><td><sc-if value="{{i.ok}}" hint-placeholder-val="{{ true }}"><span class="ch ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5L20 7"/></svg>Teslim edildi</span><sc-if value="{{i.not}}" hint-placeholder-val="{{ false }}"><span class="sm2" style="display: block; margin-top: 4px">{{i.not}}</span></sc-if></sc-if><sc-if value="{{i.ayr}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" aria-label="{{i.ayrAd}}" onClick="{{i.ayrinti}}" style="margin-top: 4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ayrıntı</button></sc-if><sc-if value="{{i.eksik}}" hint-placeholder-val="{{ false }}"><button class="b bs bsm" type="button" onClick="{{i.ver}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 5v14M5 12h14"/></svg>Teslim et</button></sc-if><sc-if value="{{i.bekl}}" hint-placeholder-val="{{ false }}"><span class="ch wn">Teslim bekliyor</span></sc-if><sc-if value="{{i.yok}}" hint-placeholder-val="{{ false }}"><span class="sm2">Gerekmiyor</span></sc-if></td></sc-for></tr></sc-for></tbody></table></div>
 <sc-if value="{{kkdEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #39424e">Görev-risk eşleşmesinde KKD kalemi tanımlı kişi yok.</div></sc-if></section>
 <section class="card" style="flex: 1 1 300px; max-width: 420px; padding: 16px 18px" aria-label="KKD özeti"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">KKD teslimleri</h2><div style="display: flex; flex-direction: column; gap: 12px">
 <sc-for list="{{kkd}}" as="k" hint-placeholder-count="3"><div><div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px"><span>{{k.name}}</span><b>{{k.done}} / {{k.total}} · %{{k.pct}}</b></div><div style="height: 10px; border-radius: 5px; background: #e6ebf1; overflow: hidden" role="img" aria-label="{{k.aria}}"><div style="{{k.bar}}"></div></div></div></sc-for></div></section></div></sc-if>
@@ -491,8 +499,9 @@ const KKAT = ['Baş koruma', 'Ayak koruma', 'El koruma', 'Görünürlük', 'Kula
 const UA_ROLES = [['isg', 'İSG Sorumlusu'], ['ik', 'İK'], ['by', 'Birim Yöneticisi'], ['kisi', 'Personelin kendisi'], ['sorumlu', 'DÖF sorumlusu']];
 const UA_CHANS = [['portal', 'Portal'], ['mobil', 'Mobil']];
 const avi = (n) => ({ ini: G.harf(n), avc: '', avs: G.resimAd(n) });
-const KEYS = ['kat', 'std', 'tsid', 'son', 'not', 'testler', 'ad', 'ay', 'hedef', 'pi', 'sinif', 'gerekce', 'nace', 'resmi', 'kay', 'tip', 'ozel', 'taken', 'renew', 'sonuc', 'tur', 'd', 'loc', 'yer', 't', 'sgk', 'ddur', 'dsor', 'dter', 'dakt', 'risk', 'yasal', 'gun', 'egt', 'kisi', 'dur'];
-const TITLES = { tt: 'Eğitim türü', kp: 'Kişi ataması', iy: 'İşyeri', mt: 'Muayene türü', kk: 'KKD kalemi', gr: 'Görev-risk eşleşmesi', rt: 'Rapor / test talebi', ts: 'Rapor ve test seti', ua: 'Uyarı kuralı', pr: 'Program satırı', sg: 'Muayene kaydı', kz: 'Olay kaydı' };
+const KEYS = ['kat', 'std', 'tsid', 'son', 'not', 'testler', 'ad', 'ay', 'hedef', 'pi', 'sinif', 'gerekce', 'nace', 'resmi', 'kay', 'tip', 'ozel', 'taken', 'renew', 'sonuc', 'tur', 'd', 'loc', 'yer', 't', 'sgk', 'kolluk', 'adet', 'model', 'egitim', 'ddur', 'dsor', 'dter', 'dakt', 'risk', 'yasal', 'gun', 'egt', 'kisi', 'dur'];
+const SGKT = (t) => t !== 'Ramak kala'; // SGK bildirimi gereken olaylar: iş kazası ve meslek hastalığı şüphesi
+const TITLES = { kt: 'KKD teslim ayrıntısı', tt: 'Eğitim türü', kp: 'Kişi ataması', iy: 'İşyeri', mt: 'Muayene türü', kk: 'KKD kalemi', gr: 'Görev-risk eşleşmesi', rt: 'Rapor / test talebi', ts: 'Rapor ve test seti', ua: 'Uyarı kuralı', pr: 'Program satırı', sg: 'Muayene kaydı', kz: 'Olay kaydı' };
 const val = (e) => (e && e.target ? e.target.value : '');
 class Component extends DCLogic {
   constructor(props) {
@@ -524,8 +533,8 @@ class Component extends DCLogic {
         iy: { tur: 'isyeri', al: (l) => D.LOCS.map((a) => { const r = l.find((q) => q.data.birim === LOKID[a]); return { u: r ? r.id : '', loc: a, nace: r ? r.data.nace : '', resmi: r ? r.data.resmi : '' }; }),
           ver: (v) => sRow('isyeri').filter((r) => !LOKAD[r.data.birim]).map((r) => ({ u: r.id, data: r.data })).concat(v.filter((x) => x.nace).map((x) => { const r = sRow('isyeri').find((q) => q.data.birim === LOKID[x.loc]); return { u: r ? r.id : G.kimlik(), data: { birim: LOKID[x.loc], nace: x.nace, resmi: x.resmi } }; })) },
         pr: { tur: 'program', sec: (r) => r.data.yil === YIL, al: (l) => l.map((r) => Object.assign({ id: r.id }, r.data, { egt: r.data.egt || '' })), ver: (v) => v.map((x) => ({ u: x.id, data: { yil: YIL, ay: x.ay, egt: x.egt || null, ad: x.ad, hedef: x.hedef, kisi: x.kisi, dur: x.dur } })) },
-        oz: { tur: 'olay', al: (l) => l.map((r) => { const d = r.data; return { id: r.id, d: gun(d.d), loc: LOKAD[d.loc] || 'Kapanmış lokasyon', locId: d.loc, yer: d.yer, type: d.tur, t: d.t, sgk: gun(d.sgk), dof: { dur: d.dof, sor: r.subject ? D.PE[kisiNo(r.subject)][0] : '', sub: r.subject || '', ter: gun(d.ter), akt: d.akt } }; }),
-          ver: (v) => v.map((x) => ({ u: x.id, sub: x.dof.sub || null, data: { tur: x.type, d: iso(x.d), loc: LOKID[x.loc] || x.locId, yer: x.yer, t: x.t, sgk: iso(x.sgk), dof: x.dof.dur, ter: iso(x.dof.ter), akt: x.dof.akt } })) },
+        oz: { tur: 'olay', al: (l) => l.map((r) => { const d = r.data; return { id: r.id, d: gun(d.d), loc: LOKAD[d.loc] || 'Kapanmış lokasyon', locId: d.loc, yer: d.yer, type: d.tur, t: d.t, sgk: gun(d.sgk), kolluk: d.kolluk, dof: { dur: d.dof, sor: r.subject ? D.PE[kisiNo(r.subject)][0] : '', sub: r.subject || '', ter: gun(d.ter), akt: d.akt } }; }),
+          ver: (v) => v.map((x) => ({ u: x.id, sub: x.dof.sub || null, data: Object.assign({ tur: x.type, d: iso(x.d), loc: LOKID[x.loc] || x.locId, yer: x.yer, t: x.t, sgk: iso(x.sgk), dof: x.dof.dur, ter: iso(x.dof.ter), akt: x.dof.akt }, typeof x.kolluk === 'boolean' ? { kolluk: x.kolluk } : {}) })) },
         kkt: { tur: 'kkt', al: (l) => l.map((r) => ({ id: r.id, pi: kisiNo(r.subject), d: r.data })), ver: (v) => v.map((x) => ({ u: x.id, sub: D.PE[x.pi][8], data: x.d })) }
       }
     };
@@ -556,7 +565,8 @@ class Component extends DCLogic {
     if (k === 'ua') { const x = id ? s.ua.find((q) => q.id === id) : null; f = x ? { ad: x.ad, yasal: x.yasal, gun: x.gun.join(', '), roller: x.roller.slice(), kanal: x.kanal.slice() } : { ad: '', yasal: '', gun: '30, 7, 0', roller: ['isg'], kanal: ['portal'] }; ex = { lockAd: !!(x && x.core) }; }
     if (k === 'pr') { const x = id ? s.pr.find((q) => q.id === id) : null; f = x ? { ay: String(x.ay), egt: x.egt, ad: x.ad, hedef: x.hedef, kisi: String(x.kisi), dur: x.dur } : { ay: '11', egt: '', ad: '', hedef: '', kisi: '', dur: 'Planlandı' }; }
     if (k === 'sg') { const x = id ? s.sg.find((q) => q.id === id) : null; f = x ? { pi: String(x.pi), tip: x.tip, ozel: x.ozel, taken: toIso(x.taken), renew: x.renew == null ? '' : toIso(x.renew), sonuc: x.sonuc } : { pi: '', tip: (s.mt.find((q) => q.aktif) || { id: '' }).id, ozel: 'yok', taken: toIso(0), renew: '', sonuc: 'Uygun' }; }
-    if (k === 'kz') { const x = id ? s.oz.find((q) => q.id === id) : null; f = x ? { tur: x.type, d: toIso(x.d), loc: x.loc, yer: x.yer, t: x.t, sgk: x.sgk == null ? '' : toIso(x.sgk), ddur: x.dof.dur, dsor: x.dof.sub ? String(kisiNo(x.dof.sub)) : '', dter: x.dof.ter == null ? '' : toIso(x.dof.ter), dakt: x.dof.akt } : { tur: 'Ramak kala', d: toIso(0), loc: D.LOCS[0] || '', yer: '', t: '', sgk: '', ddur: 'Açık', dsor: '', dter: '', dakt: '' }; if (f.dsor === '-1') f.dsor = ''; ex = { dofOnly: !!(extra && extra.dofOnly) }; }
+    if (k === 'kz') { const x = id ? s.oz.find((q) => q.id === id) : null; f = x ? { tur: x.type, d: toIso(x.d), loc: x.loc, yer: x.yer, t: x.t, sgk: x.sgk == null ? '' : toIso(x.sgk), kolluk: x.kolluk === true ? 'evet' : x.kolluk === false ? 'hayir' : '', ddur: x.dof.dur, dsor: x.dof.sub ? String(kisiNo(x.dof.sub)) : '', dter: x.dof.ter == null ? '' : toIso(x.dof.ter), dakt: x.dof.akt } : { tur: 'Ramak kala', d: toIso(0), loc: D.LOCS[0] || '', yer: '', t: '', sgk: '', kolluk: '', ddur: 'Açık', dsor: '', dter: '', dakt: '' }; if (f.dsor === '-1') f.dsor = ''; ex = { dofOnly: !!(extra && extra.dofOnly), kolVar: !!(x && typeof x.kolluk === 'boolean') }; }
+    if (k === 'kt') { const x = s.kkt.find((q) => q.id === id), d = x.d; f = { adet: d.adet == null ? '1' : String(d.adet), model: d.model || '', egitim: d.egitim === true ? 'evet' : d.egitim === false ? 'hayir' : '' }; ex = { kim: D.PE[x.pi][0] + ' · ' + (s.kk.find((q) => q.id === d.k) || { ad: 'KKD' }).ad, egtVar: typeof d.egitim === 'boolean' }; }
     if (k === 'sg' && !id) { f.renew = this.sugRenew(f); }
     this.setState({ ed: Object.assign({ k, id: id || '', f, err: '' }, ex) });
   }
@@ -715,16 +725,22 @@ class Component extends DCLogic {
       if (old && old.pi !== pi) return fail('Kaydın personeli değiştirilemez; yanlış kişiye girilen kaydı silip yenisini ekleyin');
       return this.sagYaz('muayene', G.kimlik(), old, { sub: D.PE[pi][8], data: { tip: t.id, taken: toIso(tk), renew: rn == null ? null : toIso(rn), sonuc: f.sonuc, ozel: f.ozel } }, () => { this.setState({ ed: null, lok: 'Tümü' }); this.toast('Muayene kaydı ' + (ed.id ? 'güncellendi' : 'eklendi') + ': ' + D.PE[pi][0] + ' · ' + t.ad); }, fail);
     }
+    if (k === 'kt') {
+      const old = s.kkt.find((x) => x.id === ed.id), adet = Number(f.adet);
+      if (!Number.isInteger(adet) || adet < 1 || adet > 999) return fail('Adet 1 ile 999 arasında tam sayı olmalı');
+      const d = Object.assign({}, old.d, { adet, model: trim(f.model) }, f.egitim ? { egitim: f.egitim === 'evet' } : {});
+      return closeAnd({ kkt: s.kkt.map((x) => (x.id === old.id ? Object.assign({}, x, { d }) : x)) }, 'KKD teslim ayrıntısı güncellendi: ' + ed.kim, 'kkd');
+    }
     if (k === 'kz') {
       const old = ed.id ? s.oz.find((x) => x.id === ed.id) : null;
-      let d = old ? old.d : 0, sgk = old ? old.sgk : null, loc = old ? old.loc : f.loc, yer = old ? old.yer : '', t = old ? old.t : '', type = old ? old.type : f.tur;
+      let d = old ? old.d : 0, sgk = old ? old.sgk : null, kolluk = old ? old.kolluk : undefined, loc = old ? old.loc : f.loc, yer = old ? old.yer : '', t = old ? old.t : '', type = old ? old.type : f.tur;
       if (!ed.dofOnly) {
         if (!f.d) return fail('Olay tarihi gerekli');
         d = fromIso(f.d); if (d > 0) return fail('Olay tarihi bugünden sonra olamaz');
         if (!f.loc) return fail('Yer (lokasyon) seçin');
         if (trim(f.t).length < 5) return fail('Kısa olay tanımı en az 5 karakter olmalı');
-        type = f.tur; loc = f.loc; yer = trim(f.yer); t = trim(f.t); sgk = null;
-        if (type === 'İş kazası' && f.sgk) { sgk = fromIso(f.sgk); if (sgk < d) return fail('SGK bildirim tarihi olay tarihinden önce olamaz'); if (sgk > 0) return fail('SGK bildirim tarihi bugünden sonra olamaz'); }
+        type = f.tur; loc = f.loc; yer = trim(f.yer); t = trim(f.t); sgk = null; kolluk = !SGKT(type) ? (kolluk === undefined ? undefined : false) : f.kolluk === '' ? undefined : f.kolluk === 'evet';
+        if (SGKT(type) && f.sgk) { sgk = fromIso(f.sgk); if (sgk < d) return fail('SGK bildirim tarihi olay tarihinden önce olamaz'); if (sgk > 0) return fail('SGK bildirim tarihi bugünden sonra olamaz'); }
       }
       let dof = { dur: 'Yok', sor: '', sub: '', ter: null, akt: '' };
       if (type === 'İş kazası' && f.ddur === 'Yok') return fail('İş kazası için DÖF açılmalı');
@@ -735,13 +751,13 @@ class Component extends DCLogic {
         if (trim(f.dakt).length < 3) return fail('DÖF için yapılacak işi yazın');
         dof = { dur: f.ddur, sor: D.PE[parseInt(f.dsor, 10)][0], sub: D.PE[parseInt(f.dsor, 10)][8], ter, akt: trim(f.dakt) };
       }
-      const rec = { id: old ? old.id : G.kimlik(), d, loc, locId: old && old.loc === loc ? old.locId : LOKID[loc], yer, type, t, sgk: type === 'İş kazası' ? sgk : null, dof };
+      const rec = { id: old ? old.id : G.kimlik(), d, loc, locId: old && old.loc === loc ? old.locId : LOKID[loc], yer, type, t, sgk: SGKT(type) ? sgk : null, kolluk, dof };
       const list = old ? s.oz.map((x) => (x.id === old.id ? rec : x)) : s.oz.concat([rec]);
       return closeAnd({ oz: list, lok: 'Tümü' }, (ed.dofOnly ? 'DÖF güncellendi: ' : (old ? 'Olay kaydı güncellendi: ' : 'Olay kaydı eklendi: ')) + type + ' · ' + fmt(d) + ' · ' + loc, 'kaza');
     }
   }
   /* Eğitimin geçerlilik bitişi: kayıtta yazılıysa o, yazılı değilse eğitim tarihi + eğitim türünün periyodu. */
-  bitis(pi, t) { const k = EGT[D.PE[pi][8] + '|' + t.kid]; return !k ? undefined : k.expires ? fromIso(k.expires) : addM(fromIso(k.completed), t.per === 'sinif' ? (this.clsOf(pi) === 'tehlikeli' ? 36 : 60) : t.ay); }
+  bitis(pi, t) { const k = EGT[D.PE[pi][8] + '|' + t.kid]; return !k ? undefined : k.expires ? fromIso(k.expires) : addM(fromIso(k.completed), t.per === 'sinif' ? (this.clsOf(pi) === 'tehlikeli' ? 24 : 36) : t.ay); }
   renderVals() {
     const s = this.state, sagK = SAG(), role = s.role, canEdit = role === 'isg', E = s.ed && s.ed.k;
     const inLok = (loc) => s.lok === 'Tümü' || loc === s.lok;
@@ -788,7 +804,7 @@ class Component extends DCLogic {
     const kkCols = s.kk.filter((x) => x.aktif && needs.some((n) => n[x.id]));
     const kkPis = D.PE.map((p, pi) => pi).filter((pi) => kkCols.some((c) => needs[pi][c.id]));
     const kkd = kkCols.map((c) => { const tot = kkPis.filter((pi) => needs[pi][c.id]); const done = tot.filter((pi) => has(pi, c.id)).length, total = tot.length, pc = total ? Math.round((done / total) * 100) : 0; return { name: c.ad, done, total, pct: pc, bar: 'height: 100%; border-radius: 5px; width: ' + pc + '%; background: ' + (pc >= 80 ? '#0e6b2f' : '#c46a00'), aria: c.ad + ' teslim yüzde ' + pc }; });
-    const kkdRows = kkPis.map((pi) => { const p = D.PE[pi]; return { ...avi(p[0]), name: p[0], title: p[1], loc: p[2], items: kkCols.map((c) => { const need = !!needs[pi][c.id], ok = need && has(pi, c.id); return { ok, eksik: need && !ok && canEdit, bekl: need && !ok && !canEdit, yok: !need, ver: () => { if (!canEdit) return; const L = this.state.kkt; this.setState({ kkt: L.concat([{ id: G.kimlik(), pi, d: { no: L.reduce((a, x) => Math.max(a, x.d.no), 0) + 1, k: c.id, teslim: toIso(0), yen: toIso(addM(0, yenAy(pi, c))), tut: 'İmza bekliyor', tpl: null, durum: 'Aktif' } }]), log: this.lg('KKD teslim edildi: ' + p[0] + ' · ' + c.ad, 'kkd') }); this.toast(p[0] + ' · ' + c.ad + ' teslim edildi, zimmete yansıdı'); } }; }) }; });
+    const kkdRows = kkPis.map((pi) => { const p = D.PE[pi]; return { ...avi(p[0]), name: p[0], title: p[1], loc: p[2], items: kkCols.map((c) => { const need = !!needs[pi][c.id], ok = need && has(pi, c.id); return { ok, eksik: need && !ok && canEdit, bekl: need && !ok && !canEdit, yok: !need, ayr: ok && canEdit, not: !ok ? '' : ((x) => [x.adet ? x.adet + ' adet' : '', x.model || '', x.egitim === true ? 'eğitim verildi' : x.egitim === false ? 'eğitim verilmedi' : ''].filter(Boolean).join(' · '))(kktOf[pi + '|' + c.id].d), ayrAd: p[0] + ' · ' + c.ad + ' teslim ayrıntısı', ayrinti: () => this.openEd('kt', kktOf[pi + '|' + c.id].id), ver: () => { if (!canEdit) return; const L = this.state.kkt; this.setState({ kkt: L.concat([{ id: G.kimlik(), pi, d: { no: L.reduce((a, x) => Math.max(a, x.d.no), 0) + 1, k: c.id, teslim: toIso(0), yen: toIso(addM(0, yenAy(pi, c))), tut: 'İmza bekliyor', tpl: null, durum: 'Aktif' } }]), log: this.lg('KKD teslim edildi: ' + p[0] + ' · ' + c.ad, 'kkd') }); this.toast(p[0] + ' · ' + c.ad + ' teslim edildi, zimmete yansıdı'); } }; }) }; });
     // program
     const prSorted = s.pr.slice().sort((a, b) => a.ay - b.ay);
     const progRows = prSorted.map((q) => { const done = q.dur === 'Tamamlandı' || q.dur === 'İptal'; return { ay: AYLAR[q.ay], ad: q.ad, hedef: q.hedef, kisi: q.kisi + ' kişi', durum: q.dur, chip: q.dur === 'Tamamlandı' ? 'ch ok' : q.dur === 'Sürüyor' ? 'ch wn' : q.dur === 'İptal' ? 'ch er' : 'ch in', can: !done, added: false, takvim: () => {} }; });
@@ -803,11 +819,11 @@ class Component extends DCLogic {
     const saglik = sag.map((r) => { const x = r.x, q = r.k === null ? { c: 'ch ok', s: 'Tek seferlik' } : stf(r.k, thrS); return { ...avi(r.p[0]), name: r.p[0], loc: r.p[2] + ' · ' + r.p[1], type: r.t.ad + (x.ozel !== 'yok' ? ' · ' + (x.ozel === 'gebe' ? 'gebe' : '18 yaş altı') : ''), taken: fmt(x.taken), valid: r.k === null ? '—' : perTxt(x.perM), renew: r.k === null ? '—' : fmt(r.k), days: r.k === null ? '—' : (r.k < 0 ? Math.abs(r.k) + ' gün geçti' : r.k + ' gün'), sonuc: x.sonuc, chip: q.c, state: q.s, can: canEdit && sagK.yaz, edit: () => this.openEd('sg', x.id), del: () => this.ask('Muayene kaydını sil', r.p[0] + ' · ' + r.t.ad + ' kaydı silinecek.', () => this.gonder('/admin/hr/safety/health/' + x.id, { version: x.v }, () => this.toast('Muayene kaydı silindi'), (m) => this.toast(m), 'DELETE')) }; });
     // olaylar
     const dofOpen = s.oz.filter((o) => o.dof.dur === 'Açık' || o.dof.dur === 'Devam ediyor'), dofLate = dofOpen.filter((o) => o.dof.ter < 0);
-    const yilBas = fromIso(YIL + '-01-01'), kazaYil = s.oz.filter((o) => o.type === 'İş kazası' && o.d >= yilBas).length, rkYil = s.oz.filter((o) => o.type === 'Ramak kala' && o.d >= yilBas).length;
-    const sgkBekleyen = s.oz.filter((o) => o.type === 'İş kazası' && o.sgk === null);
+    const yilBas = fromIso(YIL + '-01-01'), kazaYil = s.oz.filter((o) => o.type === 'İş kazası' && o.d >= yilBas).length, rkYil = s.oz.filter((o) => o.type === 'Ramak kala' && o.d >= yilBas).length, mhYil = s.oz.filter((o) => SGKT(o.type) && o.type !== 'İş kazası' && o.d >= yilBas).length;
+    const sgkBekleyen = s.oz.filter((o) => SGKT(o.type) && o.sgk === null);
     const olaylar = olay.map((o) => {
-      const dl = o.type === 'İş kazası' ? bizAdd(o.d, 3) : null;
-      const sgkTxt = o.type !== 'İş kazası' ? '' : (o.sgk !== null ? 'SGK bildirimi yapıldı · ' + fmt(o.sgk) + (o.sgk > dl ? ' · 3 iş günü süresi aşıldı' : '') : 'SGK bildirimi bekliyor · son gün ' + fmt(dl) + (dl < 0 ? ' (süresi geçti)' : ''));
+      const dl = SGKT(o.type) ? bizAdd(o.d, 3) : null;
+      const sgkTxt = !SGKT(o.type) ? '' : (o.sgk !== null ? 'SGK bildirimi yapıldı · ' + fmt(o.sgk) + (o.sgk > dl ? ' · 3 iş günü süresi aşıldı' : '') : 'SGK bildirimi bekliyor · son gün ' + fmt(dl) + (dl < 0 ? ' (süresi geçti)' : '')) + (typeof o.kolluk === 'boolean' ? ' · Kolluğa ' + (o.kolluk ? 'bildirildi' : 'bildirilmedi') : '');
       const dofTxt = o.dof.dur === 'Yok' ? 'açılmadı' : o.dof.dur + ' · ' + o.dof.sor + ' · termin ' + fmt(o.dof.ter) + ((o.dof.dur === 'Açık' || o.dof.dur === 'Devam ediyor') && o.dof.ter < 0 ? ' (termin geçti)' : '');
       return { chip: o.type === 'Ramak kala' ? 'ch wn' : 'ch er', type: o.type, title: o.t, date: fmt(o.d), where: o.loc + (o.yer ? ' · ' + o.yer : ''), dof: dofTxt, sgk: sgkTxt, can: canEdit, edit: () => this.openEd('kz', o.id), dofEdit: () => this.openEd('kz', o.id, { dofOnly: true }), del: () => this.ask('Olay kaydını sil', o.type + ' · ' + fmt(o.d) + ' · ' + o.loc + ' kaydı ve DÖF bilgisi silinecek.', () => { this.setState({ oz: this.state.oz.filter((y) => y.id !== o.id), log: this.lg('Olay kaydı silindi: ' + o.type + ' · ' + fmt(o.d) + ' · ' + o.loc, 'kaza') }); this.toast('Olay kaydı silindi'); }) };
     });
@@ -819,7 +835,7 @@ class Component extends DCLogic {
     ];
     const kanalTxt = (key) => { const r = ruleOf(key); return r && r.aktif && r.kanal.includes('portal') ? 'portal bildirimi kurala göre kendiliğinden gider' : 'portal bildirimi kapalı (Tanımlar)'; };
     const uyarilar = [
-      sgkBekleyen.length ? { chip: 'ch er', tag: 'SGK', title: sgkBekleyen.length + ' iş kazasının SGK bildirimi bekliyor', sub: '3 iş günü içinde bildirilmeli' } : { chip: 'ch ok', tag: 'Güncel', title: 'Açık iş kazası bildirimi yok', sub: 'SGK bildirimi 3 iş günü sayıcısı işlemiyor' },
+      sgkBekleyen.length ? { chip: 'ch er', tag: 'SGK', title: sgkBekleyen.length + (sgkBekleyen.every((o) => o.type === 'İş kazası') ? ' iş kazasının' : ' olayın') + ' SGK bildirimi bekliyor', sub: '3 iş günü içinde bildirilmeli' } : { chip: 'ch ok', tag: 'Güncel', title: 'Açık iş kazası bildirimi yok', sub: 'SGK bildirimi 3 iş günü sayıcısı işlemiyor' },
       { chip: 'ch wn', tag: thrE + ' gün', title: wn.length + ' eğitim kaydının süresi ' + thrE + ' gün içinde doluyor', sub: 'Hatırlatma günleri: ' + egitGunTxt + ' · ' + kanalTxt('egit') }
     ];
     if (showSag) uyarilar.push(sagK.kapali ? { chip: 'ch in', tag: 'Kapalı', title: 'Periyodik muayene yenilemeleri', sub: sagK.kapali } : { chip: 'ch wn', tag: thrS + ' gün', title: sag.filter((r) => r.k !== null && r.k >= 0 && r.k <= thrS).length + ' muayenenin süresi ' + thrS + ' gün içinde doluyor', sub: 'Süresi geçen ' + sag.filter((r) => r.k !== null && r.k < 0).length + ' · ' + kanalTxt('saglik') });
@@ -827,7 +843,7 @@ class Component extends DCLogic {
     // kayıt formu
     const regPeople = [{ v: '', l: 'Personel seçin' }].concat(D.PE.map((p, i) => ({ v: String(i), l: p[0] + ' — ' + p[1] + ' (' + p[2] + ')', a: p[6] })).filter((o) => !o.a));
     const regTrains = s.tt.filter((t) => t.aktif).map((t) => ({ v: t.id, l: t.ad }));
-    const regSug = (r) => { const t = s.tt.find((x) => x.id === r.t); if (!t || !r.d) return r.e; let m = t.per === 'sinif' ? (r.p === '' ? 0 : (this.clsOf(parseInt(r.p, 10)) === 'tehlikeli' ? 36 : 60)) : t.ay; return m ? toIso(addM(fromIso(r.d), m)) : r.e; };
+    const regSug = (r) => { const t = s.tt.find((x) => x.id === r.t); if (!t || !r.d) return r.e; let m = t.per === 'sinif' ? (r.p === '' ? 0 : (this.clsOf(parseInt(r.p, 10)) === 'tehlikeli' ? 24 : 36)) : t.ay; return m ? toIso(addM(fromIso(r.d), m)) : r.e; };
     const upReg = (patch) => { const r = Object.assign({}, this.state.reg, patch); if (!('e' in patch)) r.e = regSug(r); this.setState({ reg: r, regErr: '' }); };
     const saveReg = (e) => {
       if (e && e.preventDefault) e.preventDefault();
@@ -842,7 +858,7 @@ class Component extends DCLogic {
     };
     // ayarlar: eğitim türleri
     const ttInUse = (t) => t.kilit || D.PE.some((p) => EGT[p[8] + '|' + t.kid]) || s.pr.some((x) => x.egt === t.id);
-    const ttRows = s.tt.map((t) => ({ ad: t.ad, per: t.per === 'sinif' ? 'Az tehlikeli 5 yıl · tehlikeli 3 yıl' : perTxt(t.ay), kilit: t.per === 'sinif', zor: t.zor ? 'Zorunlu' : 'Zorunlu değil', hedef: hkLabel(t.hedef), kisi: D.PE.filter((p) => hkOk(t.hedef, p)).length + ' kişi', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', can: canEdit, togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('tt', t.id),
+    const ttRows = s.tt.map((t) => ({ ad: t.ad, per: t.per === 'sinif' ? 'Az tehlikeli 3 yıl · tehlikeli 2 yıl' : perTxt(t.ay), kilit: t.per === 'sinif', zor: t.zor ? 'Zorunlu' : 'Zorunlu değil', hedef: hkLabel(t.hedef), kisi: D.PE.filter((p) => hkOk(t.hedef, p)).length + ' kişi', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', can: canEdit, togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('tt', t.id),
       tog: () => { if (t.kilit && t.aktif) { this.toast('Temel İSG yasal zorunludur, pasife alınamaz'); return; } this.setState({ tt: this.state.tt.map((x) => (x.id === t.id ? Object.assign({}, x, { aktif: !t.aktif }) : x)), log: this.lg('Eğitim türü ' + (t.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + t.ad, 'ayar') }); this.toast(t.ad + (t.aktif ? ' pasife alındı; listelerde görünmez' : ' yeniden etkin')); },
       del: () => { if (ttInUse(t)) { this.toast(t.ad + ' kullanımda (kayıt veya program satırı var); silinemez, pasife alın'); return; } this.ask('Eğitim türünü sil', t.ad + ' eğitim türü silinecek. Kayıt ve program satırı yok.', () => { this.setState({ tt: this.state.tt.filter((x) => x.id !== t.id), log: this.lg('Eğitim türü silindi: ' + t.ad, 'ayar') }); this.toast('Eğitim türü silindi'); }); } }));
     // tehlike sınıfı
@@ -922,15 +938,15 @@ class Component extends DCLogic {
       // sağlık
       sagNo: role === 'sy', sagOn: role !== 'sy', sagFull: showSag, sagColor: role === 'by', sagEmpty: saglik.length === 0, saglik, sagInfo, mtOpts, newSg: () => this.openEd('sg', ''), edSg: E === 'sg',
       // kaza
-      olaylar, kazaEmpty: olaylar.length === 0, newKz: () => this.openEd('kz', ''), edKz: E === 'kz', edKzOlay: !(s.ed && s.ed.dofOnly), edKzKaza: kzTur === 'İş kazası',
-      kazaInfo: 'İş kazasında SGK bildirimi 3 iş günü içinde yapılır; ramak kala yalnız iç kayıttır (A-39). Bu yıl: ' + kazaYil + ' iş kazası, ' + rkYil + ' ramak kala. Olay kaydına sağlık bilgisi yazılmaz.',
-      kzHint: kzTur === 'İş kazası' ? 'İş kazasında SGK bildirim tarihi girilir; olaydan sonraki 3 iş günü içinde olmalıdır. DÖF zorunludur.' : 'Ramak kala yalnız iç kayıttır; SGK bildirimi yoktur. DÖF isteğe bağlıdır.',
+      olaylar, kazaEmpty: olaylar.length === 0, newKz: () => this.openEd('kz', ''), edKz: E === 'kz', edKzOlay: !(s.ed && s.ed.dofOnly), edKzKaza: !!kzTur && SGKT(kzTur),
+      kazaInfo: 'İş kazasında SGK bildirimi 3 iş günü içinde yapılır; ramak kala yalnız iç kayıttır (A-39). Bu yıl: ' + kazaYil + ' iş kazası, ' + rkYil + ' ramak kala' + (mhYil ? ', ' + mhYil + ' meslek hastalığı şüphesi' : '') + '. Olay kaydına sağlık bilgisi yazılmaz.',
+      kzHint: kzTur === 'İş kazası' ? 'İş kazasında SGK bildirim tarihi girilir; olaydan sonraki 3 iş günü içinde olmalıdır. DÖF zorunludur.' : kzTur === 'Meslek hastalığı şüphesi' ? 'Meslek hastalığı şüphesinde de SGK bildirimi 3 iş günü içinde yapılır. Kişinin adını ve sağlık bilgisini yazmayın. DÖF isteğe bağlıdır.' : 'Ramak kala yalnız iç kayıttır; SGK bildirimi yoktur. DÖF isteğe bağlıdır.',
       // KKD
-      kkdCols: kkCols.map((c) => ({ ad: c.ad })), kkdEmpty: kkdRows.length === 0,
+      kkdCols: kkCols.map((c) => ({ ad: c.ad })), kkdEmpty: kkdRows.length === 0, edKt: E === 'kt',
       // ayarlar
       subs, subTt: s.sub === 'tt', subTk: s.sub === 'tk', subMt: s.sub === 'mt', subKk: s.sub === 'kk', subTs: s.sub === 'ts', subUa: s.sub === 'ua', subPr: s.sub === 'pr',
       ttRows, newTt: () => this.openEd('tt', ''), edTt: E === 'tt', hkOpts: HK.map((x) => ({ v: x[0], l: x[1] })), ttHint: edv.lockPer ? 'Temel İSG periyodu tehlike sınıfına göre otomatik gelir (A-56); ad ve periyot değiştirilemez.' : 'Periyot ay olarak girilir.',
-      tkPer: [{ tag: 'Az tehlikeli', ad: '5 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Tehlikeli', ad: '3 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Özel durum', ad: 'Gebe ve 18 yaş altı: 6 ay', sub: 'Periyodik muayene için kısaltılmış periyot (A-56)' }],
+      tkPer: [{ tag: 'Az tehlikeli', ad: 'Eğitim 3 yıl · muayene 5 yıl', sub: 'Temel İSG eğitimi (İSG-K05) ve periyodik muayene (A-56)' }, { tag: 'Tehlikeli', ad: 'Eğitim 2 yıl · muayene 3 yıl', sub: 'Temel İSG eğitimi (İSG-K05) ve periyodik muayene (A-56)' }, { tag: 'Özel durum', ad: 'Gebe ve 18 yaş altı: 6 ay', sub: 'Periyodik muayene için kısaltılmış periyot (A-56)' }],
       tkSum: 'Etkili dağılım: ' + effCnt.az + ' kişi az tehlikeli, ' + effCnt.tehlikeli + ' kişi tehlikeli · ' + s.kp.length + ' kişi ataması birimi geçersiz kılıyor.',
       buRows, kpRows, kpEmpty: kpRows.length === 0, newKp: () => this.openEd('kp', ''), edKp: E === 'kp', iyRows, edIy: E === 'iy',
       mtRows, newMt: () => this.openEd('mt', ''), edMt: E === 'mt',

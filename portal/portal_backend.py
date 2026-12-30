@@ -165,12 +165,19 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         match=next((g for g in CATALOG if g['id']==group),None)
         if match:return page_paths.moved(page_paths.group_path(match))
         return route_page(group=group)
-    def app_page(app_id,bolum=None):return route_page(app_id=app_id,bolum=bolum)
+    def app_page(app_id,bolum=None):
+        # EXA-118: Beden Ölçü açıkken eski boş sayfanın adresi gerçek ekrana gider; yetkiyi o ekran denetler.
+        if app_id=='giyim-yardimi' and app.extensions.get('aidexa_beden_olcu'):return page_paths.moved('/giyim-yardimi/beden-olcu')
+        return route_page(app_id=app_id,bolum=bolum)
     def context():
         roles=access()
         if roles is None:abort(401)
         k=karar()
         data=portal_context(session,roles,publication() if publication else None,k.uygulamalar() if k else None)
+        if app.extensions.get('aidexa_beden_olcu'):  # EXA-118: menü adı ve adresi yalnız modül açıkken değişir
+            for a in (a for g in data['catalog'] for a in g['apps'] if a['slug']=='clothing-size-request'):
+                a.update(title='Beden Ölçü Talep Yönetimi',short='Beden Ölçü Talep Yönetimi')
+                if a['access_granted']:a.update(path='giyim-yardimi/beden-olcu',workspace={**a['workspace'],'sections':[]})
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
         # A-17: YONETIM menu bolumu gorunurlugu icin; yetki degildir (ekranlar kendi MFA/rol korumasini uygular).
         data['is_admin']='portal-admin' in roles

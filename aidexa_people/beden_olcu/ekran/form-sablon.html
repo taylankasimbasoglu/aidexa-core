@@ -1,0 +1,110 @@
+<div class="af" dir="{{yon}}" lang="{{dil}}">
+<div style="{{govde}}">
+<sc-if value="{{aileMi}}"><div class="af-bas"><img src="{{logo}}" alt="Deniz Feneri"><div><h1>{{t.formTitle}}</h1><p>{{t.kurum}}</p></div></div>
+
+<div class="af-dl">
+<sc-for list="{{diller}}" as="d"><button type="button" class="af-d" lang="{{d.k}}" aria-pressed="{{d.secili}}" onClick="{{d.sec}}"><img src="{{d.bayrak}}" alt=""><span>{{d.ad}}</span></button></sc-for>
+</div></sc-if>
+
+<sc-if value="{{personel}}"><div style="background:#DCF5E3;color:#0E6B2F;border-radius:8px;padding:12px;font-size:15px;font-weight:600">Personel tarafından dolduruluyor. Kayıtta sizin adınız görünür.</div></sc-if>
+<sc-if value="{{yenidenAcik}}"><div class="af-i">{{t.correctionNotice}}</div></sc-if>
+
+<sc-if value="{{a.kapali}}"><div class="af-k"><h2>{{kapaliMetin}}</h2><sc-if value="{{iletisim}}"><p><bdi dir="ltr"><strong>{{iletisim}}</strong></bdi></p></sc-if><sc-if value="{{yenidenDene}}"><button type="button" class="af-b" onClick="{{dene_}}">{{t.yeniden}}</button></sc-if></div></sc-if>
+
+<sc-if value="{{a.giris}}">
+<div class="af-k">
+<h2>{{t.onemli}}</h2>
+<p>{{t.s1}}</p><p>{{t.s2}}</p><p>{{t.s3}}</p><p class="af-y">{{t.s4}}</p>
+<button type="button" class="af-b" onClick="{{ileri}}">{{t.basla}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{a.adimli}}">
+<div>
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#39424E;margin-bottom:6px"><strong>{{adimYazi}}</strong><span aria-live="polite">{{kayitYazi}}</span></div>
+<div style="height:6px;background:#DDE2E9;border-radius:6px;overflow:hidden"><div style="height:100%;background:#1D63ED;width:{{oran}}"></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{hataVar}}"><div role="alert" style="background:#FDE0E1;color:#B10E1C;border-radius:8px;padding:12px;font-size:15px;font-weight:600">{{t.missingTitle}}: {{hataSayi}}</div></sc-if>
+
+<sc-if value="{{a.aile}}">
+<div class="af-k">
+<h2>{{t.householdTitle}}</h2>
+<dl style="margin:0;display:grid;grid-template-columns:minmax(0,max-content) minmax(45%,1fr);gap:6px 14px;font-size:15px">
+<sc-for list="{{kayit}}" as="k"><dt style="color:#39424E">{{k.a}}</dt><dd style="margin:0;font-weight:600"><bdi>{{k.d}}</bdi></dd></sc-for>
+</dl>
+<div><span class="af-e">{{t.addressCurrent}}</span>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+<label class="af-s"><input type="radio" name="{{ad.adres}}" checked="{{adresEvet}}" onChange="{{adresE}}"><span>{{t.yes}}</span></label>
+<label class="af-s"><input type="radio" name="{{ad.adres}}" checked="{{adresHayir}}" onChange="{{adresH}}"><span>{{t.no}}</span></label>
+</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{a.fert}}">
+<div style="padding:4px 4px 0"><h2>{{fertBaslik}}</h2><sc-if value="{{ilkFert}}"><p class="af-y">{{t.ownerHint}}</p></sc-if></div>
+</sc-if>
+
+<sc-if value="{{a.alanli}}">
+<div class="af-k" style="{{alanStil}}">
+<sc-for list="{{alanlar}}" as="f">
+<div>
+<sc-if value="{{f.isaret}}"><label class="af-s"><input type="checkbox" checked="{{f.v}}" onChange="{{f.ck}}"><span>{{f.e}}</span></label></sc-if>
+<sc-if value="{{f.etiketli}}"><label for="{{f.id}}">{{f.e}}<sc-if value="{{f.z}}"><span style="color:#B10E1C"> *</span></sc-if></label></sc-if>
+<sc-if value="{{f.secim}}"><select id="{{f.id}}" value="{{f.v}}" onChange="{{f.s}}" aria-invalid="{{f.h}}"><option value="">{{t.select}}</option><sc-for list="{{f.o}}" as="o"><option value="{{o.k}}">{{o.t}}</option></sc-for></select></sc-if>
+<sc-if value="{{f.yazi}}"><input id="{{f.id}}" type="text" inputmode="{{f.mod}}" maxlength="{{f.uz}}" value="{{f.v}}" readonly="{{f.sabit}}" onChange="{{f.s}}" aria-invalid="{{f.h}}"></sc-if>
+<sc-if value="{{f.cok}}"><details><summary style="min-height:48px;border:1px solid #8A94A3;border-radius:8px;padding:11px 12px;cursor:pointer;font-size:15px">{{f.ozet}}</summary><div style="display:grid;gap:6px;margin-top:8px"><sc-for list="{{f.o}}" as="o"><label class="af-s"><input type="checkbox" checked="{{o.v}}" onChange="{{o.s}}"><span>{{o.t}}</span></label></sc-for></div></details></sc-if>
+<sc-if value="{{f.y}}"><p class="af-y" style="margin-top:5px;font-size:14px">{{f.y}}</p></sc-if>
+<sc-if value="{{f.h}}"><p class="af-h">{{f.hm}}</p></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{a.nokta}}">
+<div class="af-k">
+<div><h2>{{t.noktaBaslik}}</h2><p class="af-y" style="margin-top:4px">{{t.noktaYardim}}</p></div>
+<div style="display:grid;gap:8px"><sc-for list="{{noktalar}}" as="n"><label class="af-s"><input type="radio" name="{{ad.nokta}}" checked="{{n.v}}" onChange="{{n.s}}"><span><strong style="font-weight:600">{{n.ad}}</strong><br><bdi class="af-y" style="font-size:14px">{{n.adres}}</bdi></span></label></sc-for></div>
+<p class="af-y" style="font-size:14px">{{t.noktaTarih}}</p>
+<sc-if value="{{noktaHata}}"><p class="af-h">{{t.noktaEksik}}</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{a.ozet}}">
+<div class="af-k">
+<h2>{{t.reviewTitle}}</h2>
+<sc-if value="{{noktaOzet}}"><p><span class="af-y">{{t.noktaBaslik}}:</span> <strong>{{noktaOzet}}</strong></p></sc-if>
+<sc-for list="{{ozet}}" as="m">
+<div style="border-top:1px solid #DDE2E9;padding-top:12px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><strong><bdi>{{m.ad}}</bdi></strong><button type="button" class="af-d" style="color:#1D63ED;border-color:#1D63ED;padding:6px 14px" onClick="{{m.git}}">{{t.duzelt}}</button></div>
+<dl style="margin:6px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;font-size:15px"><sc-for list="{{m.o}}" as="x"><dt style="color:#39424E">{{x.a}}</dt><dd style="margin:0;font-weight:600">{{x.d}}</dd></sc-for></dl>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{duzelt}}"><div class="af-k"><div><label for="{{ad.neden}}">Düzeltme nedeni<span style="color:#B10E1C"> *</span></label><textarea id="{{ad.neden}}" rows="3" value="{{neden}}" onChange="{{nedenYaz}}" placeholder="Örneğin: ayakkabı numarası telefonla teyit edildi"></textarea><sc-if value="{{nedenHata}}"><p class="af-h">Düzeltme nedenini yazınız.</p></sc-if></div></div></sc-if>
+<sc-if value="{{aileOnayi}}"><div class="af-k">
+<h2>{{t.approvalTitle}}</h2><p class="af-y">{{t.approvalBody}}</p>
+<label class="af-s"><input type="checkbox" checked="{{onay}}" onChange="{{onayla}}"><span>{{t.approvalCheck}}</span></label>
+<sc-if value="{{onayHata}}"><p class="af-h">{{t.onayEksik}}</p></sc-if>
+</div></sc-if>
+</sc-if>
+
+<sc-if value="{{a.adimli}}">
+<sc-if value="{{gonderHata}}"><div role="alert" style="background:#FDE0E1;color:#B10E1C;border-radius:8px;padding:12px;font-size:15px;font-weight:600">{{gonderHata}}</div></sc-if>
+<div class="af-alt" style="{{altStil}}">
+<button type="button" class="af-b iki" onClick="{{geri}}">{{t.geri}}</button>
+<button type="button" class="af-b" disabled="{{gidiyor}}" onClick="{{ileri}}">{{ileriYazi}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{a.bitti}}">
+<div class="af-k" style="align-items:center;text-align:center;padding:32px 18px">
+<svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#2E9E5B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M7.5 12.5l3 3 6-6.5"></path></svg>
+<h2>{{t.sent}}</h2><p class="af-y">{{t.basari}}</p>
+<p>{{t.receipt}} <strong><bdi>{{fisNo}}</bdi></strong></p>
+<sc-if value="{{donus}}"><button type="button" class="af-b" onClick="{{kapat}}">Panele dön ve kaydı gör</button></sc-if>
+</div>
+</sc-if>
+</div>
+</div>

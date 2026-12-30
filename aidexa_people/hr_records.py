@@ -12,6 +12,7 @@ from . import ik_erisim, onboarding
 from .catalog import Catalog
 from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, day, shape, subject, text, today, version
+from .izinli import gunluk, izinler
 
 KILIT = 8216053
 EN_COK_DEGISIKLIK = 200
@@ -615,6 +616,7 @@ class HrRecords:
             rows = self._oku(c, turler)
             log = c.execute('SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area=%s ORDER BY id DESC LIMIT 40', (area,)).fetchall()
             ek = zimmet_ek(rows, onboarding.asset_wanted(c)) if area == 'zimmet' else {}
+            if area == 'isg': ek = {'izin': [{'subject': s, 'vekil': v} for s, v in gunluk(izinler(c, today(), today()), today()).items()]}  # A-287: bugün izinli olan ve vekili; tür ve neden gitmez
         return {'items': rows, 'log': log, 'today': today(), **ek}
 
     def save(self, actor, area, d, ik=False, sonra=None, sinir=None):

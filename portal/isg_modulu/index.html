@@ -88,6 +88,7 @@ td.num{font-variant-numeric:tabular-nums}
 .ob:last-child{border-bottom:0}
 .hidden{display:none!important}
 .pasif{opacity:.55}
+.iz-serit{display:flex;flex-wrap:wrap;align-items:center;gap:10px;flex:1 1 100%;border:1px solid #f0b35a;background:#fff7e8;color:#7a4a00;border-radius:8px;padding:9px 12px;font-size:13.5px}.iz-serit span{flex:1 1 220px}.iz-serit svg{width:18px;height:18px;flex:none}
 .kayit-uyari{display:flex;gap:10px;align-items:flex-start;background:#fff4d6;border:1px solid #efcf95;color:#6b3f00;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:14px}.kayit-uyari svg{width:20px;height:20px;flex:none;margin-top:1px}
 .pasif-etiket{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 7px}
 .empty{color:var(--muted);font-style:italic;padding:8px 0}
@@ -446,7 +447,17 @@ const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const kisiBul=id=>(S.personel||[]).find(x=>x.id===id)||((S.eskiKisi||{})[id]?{id,ad:S.eskiKisi[id],birim:'Ayrıldı',gorev:'',giris:''}:undefined);
 const pAd=id=>{const p=kisiBul(id);return p?p.ad:'—';};
 const mrk=b=>!b||!!birimOf(b)?.merkez;
-const kisiSec=(ad,deger='id',ek='')=>`<select name="${ad}"${ek}><option value="">Seçin</option>${(S.personel||[]).map(p=>`<option value="${esc(p[deger])}">${esc(p.ad)}</option>`).join('')}</select>`;
+/* A-286: bugün izinli sorumlu ve vekili (İnsan Kaynakları). İzin türü ve nedeni gelmez; seçim engellenmez. */
+const izKisi=v=>v?(S.personel||[]).find(p=>p.izinli&&(p.id===v||p.ad===v)):undefined;
+const izVekil=p=>p.izinli.ad?'Vekili: '+p.izinli.ad:'Vekil seçilmemiş';
+const izEk=p=>p.izinli?' · bugün izinli':'';
+const izAlt=id=>{const p=izKisi(id);return p?`<div style="font-size:12.5px;font-weight:500;color:#8a4500;margin-top:2px">Bugün izinli · ${esc(izVekil(p))}</div>`:'';};
+function izSerit(s){const f=s.form;if(!f)return;f.querySelector('.iz-serit')?.remove();const p=izKisi(s.value);if(!p)return;const v=p.izinli.vekil&&(S.personel||[]).find(x=>x.id===p.izinli.vekil),h=v&&[...s.options].map(o=>o.value).find(x=>x===v.id||x===v.ad);
+ const d=document.createElement('div');d.className='iz-serit';d.setAttribute('role','status');d.innerHTML=`${svg('cal')}<span>${esc(p.ad)} bugün izinli. ${esc(izVekil(p))}.</span>${h?'<button class="btn small" type="button" data-izver>Vekiline ver</button>':''}`;
+ if(h)d.querySelector('[data-izver]').onclick=()=>{s.value=h;izSerit(s);s.focus();};
+ if(f.dataset.form==='ekip')s.closest('label').after(d);else f.querySelector('[type=submit]').before(d);}
+document.addEventListener('change',e=>{if(e.target.matches?.('form[data-form] select[name=sorumlu]'))izSerit(e.target);});
+const kisiSec=(ad,deger='id',ek='')=>`<select name="${ad}"${ek}><option value="">Seçin</option>${(S.personel||[]).map(p=>`<option value="${esc(p[deger])}">${esc(p.ad)}${ad==='sorumlu'?izEk(p):''}</option>`).join('')}</select>`;
 const eNext=e=>{const s=sinif();return e.bitis?parse(e.bitis):e.tur==='temel'||e.tur==='tekrar'?(s?addM(e.tarih,12*S.ayar.tekrarYil[s]):null):e.ay?addM(e.tarih,e.ay):null;};
 const mNext=(m,ay)=>m.yenileme?parse(m.yenileme):addM(m.tarih,ay);
 const kazaSon=k=>k.son?parse(k.son):addBiz(k.tarih,3);
@@ -1496,7 +1507,7 @@ function tanimBlok(){
  const kart=(t,f)=>`<div class="card"><h3 style="margin-top:0">${t}</h3>${f}</div>`;
  return [
  kart('Çalışan temsilcisi tanımı',`<form data-form="temsilci" class="row"><label style="flex:1 1 320px">Personel<select name="personelId" required><option value="">Seçin</option>${pOpt}</select></label><label>Göreve atanma<input name="baslangic" type="date"></label>${btn('Temsilci ekle','plus','primary','type="submit"')}</form>`),
- kart('Acil durum ekibi tanımı',`<form data-form="ekip" class="row"><label>Ekip adı<input name="ad" required></label><label>Ekip türü<select name="tur">${TURL.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Birim<select name="birim">${birimSec()}</select></label><label>Sorumlu<select name="sorumlu"><option value="">Seçin</option>${pOpt}</select></label><fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1 1 100%;max-height:260px;overflow:auto"><legend class="fl">Üyeler</legend>${pKutu}</fieldset>${btn('Ekip ekle','plus','primary','type="submit"')}</form>`),
+ kart('Acil durum ekibi tanımı',`<form data-form="ekip" class="row"><label>Ekip adı<input name="ad" required></label><label>Ekip türü<select name="tur">${TURL.map(x=>`<option>${x}</option>`).join('')}</select></label><label>Birim<select name="birim">${birimSec()}</select></label><label>Sorumlu<select name="sorumlu"><option value="">Seçin</option>${P.map(p=>`<option value="${esc(p.id)}">${esc(p.ad)}${izEk(p)}</option>`).join('')}</select></label><fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1 1 100%;max-height:260px;overflow:auto"><legend class="fl">Üyeler</legend>${pKutu}</fieldset>${btn('Ekip ekle','plus','primary','type="submit"')}</form>`),
  kart('İSG hizmet firması tanımı',`<form data-form="firma"><div class="row"><label style="flex:1 1 240px">Firma adı<input name="ad" required></label><label>Firma telefonu<input name="tel" type="tel"></label><label>Kapsadığı birim<select name="birim"><option value="">Tüm kurum</option>${(S.birimler||[]).map(b=>`<option value="${esc(b.ad)}">${esc(b.ad)}</option>`).join('')}</select></label><label>Sözleşme onay tarihi<input name="onay" type="date" required></label><label>Sözleşme bitiş tarihi<input name="bitis" type="date" required></label></div><h3>İSG uzmanı</h3><div class="row"><label style="flex:1 1 200px">Ad soyad<input name="uzman" required></label><label>Belge sınıfı<select name="uzmanSinif"><option value="">Seçin</option><option>A</option><option>B</option><option>C</option></select></label><label>Telefon<input name="uzmanTel" type="tel"></label><label style="flex:1 1 200px">E-posta<input name="uzmanEp" type="email"></label></div><h3>İşyeri hekimi</h3><div class="row"><label style="flex:1 1 200px">Ad soyad<input name="hekim" required></label><label>Telefon<input name="hekimTel" type="tel"></label><label style="flex:1 1 200px">E-posta<input name="hekimEp" type="email"></label></div><div style="margin-top:12px">${btn('Firma ekle','plus','primary','type="submit"')}</div></form>`),
  kart('Risk tanımı',`<form data-form="risk" class="row"><label>Tehlike ve tanım<input name="tehlike" required></label><label>Faaliyet<select name="fa">${(S.faaliyet||[]).map((f,i)=>`<option value="${i}">${esc(f.kod)} · ${esc(f.tanim)}</option>`).join('')||'<option value="">Önce faaliyet ekleyin</option>'}</select></label><label>Olasılık (1–5)<input name="o" type="number" min="1" max="5" value="3"></label><label>Şiddet (1–5)<input name="s" type="number" min="1" max="5" value="3"></label><label>Önlem<input name="onlem"></label><label>Sorumlu${kisiSec('sorumlu','ad')}</label>${btn('Risk ekle','plus','primary','type="submit"')}</form>`),
  kart('Ekipman tanımı',`<form data-form="ekipman" class="row"><label>Ekipman<input name="ad" required></label><label>Grup<select name="grup">${EKP_GRUP.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><label>Seri / kod<input name="kod"></label><label>Son kontrol<input name="son" type="date"></label><label>Periyot (ay)<input name="periyot" type="number" min="1" max="120"></label><label>Yetkili kontrolör<input name="kontrolor"></label>${btn('Ekipman ekle','plus','primary','type="submit"')}</form>`),
@@ -1548,7 +1559,7 @@ function renderEkip(){
     <label>Ekip adı<input name="ad" required></label>
     <fieldset class="etur"><legend class="fl">Ekip türü</legend>${TUR.map((x,i)=>`<label class="etile"><input type="radio" name="tur" value="${x}" ${i?'':'checked'}><span class="eic ${TI[x][0]}">${eIc(x)}</span><span>${x}</span></label>`).join('')}</fieldset>
     <label>Birim<select name="birim">${birimSec()}</select></label>
-    <label style="flex:1 1 280px">Sorumlu<select name="sorumlu"><option value="">Seçin</option>${pOpt}</select></label>
+    <label style="flex:1 1 280px">Sorumlu<select name="sorumlu"><option value="">Seçin</option>${P.map(p=>`<option value="${esc(p.id)}">${esc(p.ad)}${p.birim?' · '+esc(p.birim):''}${izEk(p)}</option>`).join('')}</select></label>
     <fieldset style="border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex:1 1 100%;max-height:260px;overflow:auto"><legend class="fl">Üyeler</legend>${P.length?P.map(p=>`<label class="check" style="display:inline-flex;margin-right:12px"><input type="checkbox" name="uyeler" value="${esc(p.id)}"> ${esc(p.ad)}</label>`).join(''):'<span class="empty">Personel yok.</span>'}</fieldset>
     ${btn('Ekip ekle','plus','primary','type="submit"')}
    </form>
@@ -1689,8 +1700,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset.klf)return
 function renderDof(){
  const now=new Date();const P=S.personel||[];const D=(S.dof||[]).map((d,i)=>({...d,i})).sort((a,b)=>(a.kapanis?1:0)-(b.kapanis?1:0)||(a.tespit||'').localeCompare(b.tespit||''));
  const KAY={kaza:'İş kazası',ramak:'Ramak kala',denetim:'Denetim / tetkik',tatbikat:'Tatbikat',diger:'Diğer'};
- const satir=d=>{const g=!d.kapanis&&d.termin&&parse(d.termin)<now;const durum=d.kapanis?'<span class="pill ok">Kapandı</span>':g?'<span class="pill crit">Gecikmiş</span>':'<span class="pill warn">Açık</span>';return `<tr><td class="num">${fmt(parse(d.tespit))}</td><td>${esc(KAY[d.kaynak]||d.kaynak)}</td><td>${esc(d.aciklama)}</td><td>${esc(d.kok||'—')}</td><td>${esc(d.faaliyet)}</td><td>${pHtml(d.sorumlu)}</td><td class="num">${d.termin?fmt(parse(d.termin)):'—'}</td><td class="num">${d.kapanis?fmt(parse(d.kapanis)):'—'}</td><td>${durum}</td><td style="text-align:right">${d.kapanis?'':btn('Kapat','check','small',`data-dofkapat="${d.i}"`)}</td></tr>`;};
- const pOpt=P.map(p=>`<option value="${esc(p.id)}">${esc(p.ad)}</option>`).join('');
+ const satir=d=>{const g=!d.kapanis&&d.termin&&parse(d.termin)<now;const durum=d.kapanis?'<span class="pill ok">Kapandı</span>':g?'<span class="pill crit">Gecikmiş</span>':'<span class="pill warn">Açık</span>';return `<tr><td class="num">${fmt(parse(d.tespit))}</td><td>${esc(KAY[d.kaynak]||d.kaynak)}</td><td>${esc(d.aciklama)}</td><td>${esc(d.kok||'—')}</td><td>${esc(d.faaliyet)}</td><td>${pHtml(d.sorumlu)}${d.kapanis?'':izAlt(d.sorumlu)}</td><td class="num">${d.termin?fmt(parse(d.termin)):'—'}</td><td class="num">${d.kapanis?fmt(parse(d.kapanis)):'—'}</td><td>${durum}</td><td style="text-align:right">${d.kapanis?'':btn('Kapat','check','small',`data-dofkapat="${d.i}"`)}</td></tr>`;};
  const kOpt=Object.entries(KAY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
  document.getElementById('v-dof').innerHTML=`
   <h2>Düzeltici faaliyet (DÖF)</h2>
@@ -1702,11 +1712,12 @@ function renderDof(){
     <label style="flex:1 1 260px">Uygunsuzluk<input name="aciklama" required></label>
     <label style="flex:1 1 220px">Kök neden<input name="kok"></label>
     <label style="flex:1 1 260px">Düzeltici faaliyet<input name="faaliyet" required></label>
-    <label>Sorumlu<select name="sorumlu" required>${pOpt}</select></label>
+    <label>Sorumlu<select name="sorumlu" required>${P.map(p=>`<option value="${esc(p.id)}">${esc(p.ad)}${izEk(p)}</option>`).join('')}</select></label>
     <label>Termin tarihi<input type="date" name="termin"></label>
     <button class="btn primary" type="submit">${svg('plus')}<span>DÖF ekle</span></button>
    </form></div>
   <div class="card"><h3 style="margin-top:0">DÖF kayıtları</h3><div style="overflow-x:auto"><table><thead><tr><th>Tespit</th><th>Kaynak</th><th>Uygunsuzluk</th><th>Kök neden</th><th>Düzeltici faaliyet</th><th>Sorumlu</th><th>Termin</th><th>Kapanış</th><th>Durum</th><th></th></tr></thead><tbody>${D.length?D.map(satir).join(''):'<tr><td colspan="10" class="empty">Henüz DÖF kaydı yok.</td></tr>'}</tbody></table></div></div>`;
+ document.querySelectorAll('#v-dof select[name=sorumlu]').forEach(izSerit);
 }
 const RENDER={dof:renderDof,klasor:renderKlasor,ekip:renderEkip,bilgi:renderBilgi,belgeler:renderBelgeler,ekipman:renderEkipman,issagligi:renderIsSagligi,personel:renderPersonel,takip:renderTakip,kkd:renderKkd,dash:renderDash,profil:renderProfil,pano:renderPano,firma:renderFirma,risk:renderRisk,egitim:renderEgitim,saglik:renderSaglik,acil:renderAcil,kaza:renderKaza,havuz:renderHavuz,yonetim:renderYonetim};
 function render(){RENDER[current]();}

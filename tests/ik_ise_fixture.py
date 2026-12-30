@@ -43,6 +43,7 @@ class IseApi(pf.PersonelApi):
         super().__init__(kisiler, kendi)
         self.alim_tanim, self.pozisyon, self.adaylar, self.kayit = tanimlar(), [], [], []
         self.cv = {}
+        self.izin = []  # izinli.izinler satırları (A-286)
         self.planlar, self.silinen, self.gorevli = {}, [], []  # gorevli: açılan görevler (adım, kişi, oturum mu, durum)
 
     # ---- hazır veri
@@ -86,7 +87,7 @@ class IseApi(pf.PersonelApi):
             return {'today': today(), 'definitions': self.alim_tanim, 'positions': P, 'candidates': self.adaylar,
                     'log': [dict(action=a, detail=d, at=AN, by=self.ad(self.kendi), candidate=A.get(o), position=Q.get(o)) for a, o, d in reversed(self.kayit)][:40]}
         if yol == '/admin/onboarding':
-            return {'today': today(), 'removed': self.silinen, 'items': [dict(p['kayit'], notices=list(reversed(p['bildirim']))) for p in self.planlar.values()]}
+            return {'today': today(), 'izin': self.izin, 'removed': self.silinen, 'items': [dict(p['kayit'], notices=list(reversed(p['bildirim']))) for p in self.planlar.values()]}
         return super().oku(yol)
 
     # ---- yazma

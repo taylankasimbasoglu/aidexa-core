@@ -6,6 +6,7 @@ import psycopg
 from aidexa_people.db import Store
 from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
 from aidexa_people.hr_records import HrRecords
+from aidexa_people.izinli import gunluk, izinler
 from aidexa_people.onboarding import Onboarding
 from aidexa_people.recruitment import Recruitment
 from aidexa_people.tasks import Tasks
@@ -83,6 +84,20 @@ class IsePostgres(unittest.TestCase):
 
     def mine(self, sub): return {x['title']: x for x in self.t.listing(sub)['mine']}
     def plan(self, sub): return next(x for x in self.o.listing()['items'] if x['subject'] == sub)
+
+    def test_izin_gunleri(self):
+        """A-286: süren ve gelecek onaylı izinler günleri ve vekiliyle döner; tür, neden ve açıklama dönmez."""
+        a, b, c_, d, v = (self.person() for _ in range(5)); g = lambda n: today() + timedelta(days=n)  # noqa: E731
+        def izin(s, i, j, vekil=None, durum='approved'):
+            with self.s.tx() as c: c.execute("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,charged,status,deputy) VALUES(%s,%s,'annual',%s,%s,1,1,%s,%s)", (str(uuid4()), s, g(i), g(j), durum, vekil))
+        izin(a, -1, 2, v); izin(a, 10, 12); izin(b, -9, -1, v); izin(c_, 3, 9); izin(d, 0, 5, v, 'pending')
+        with self.s.tx() as c: c.execute("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends,status,created_by) VALUES(%s,%s,%s,'other',%s,%s,'active',%s)", (str(uuid4()), c_, v, g(5), g(20), a))
+        L = lambda: [r for r in self.o.listing()['izin'] if r['subject'] in (a, b, c_, d)]  # noqa: E731
+        self.assertEqual({tuple(r.values()) for r in L()}, {(a, g(-1), g(2), v), (a, g(10), g(12), None), (c_, g(3), g(9), None), (c_, g(5), g(9), v)}); self.assertEqual(set(L()[0]), {'subject', 'starts', 'ends', 'vekil'})
+        self.assertEqual([gunluk(L(), g(n)) for n in (0, 4, 6)], [{a: v}, {c_: None}, {c_: v}])
+        with self.s.tx() as c: self.assertEqual({r['subject'] for r in izinler(c, g(3), g(4)) if r['subject'] in (a, c_)}, {c_})
+        with self.s.tx() as c: c.execute('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (v,))
+        self.assertFalse([r for r in L() if r['vekil']])  # ayrılan kişi vekil gösterilmez
 
     def test_onboarding_tasks(self):
         p, a, b, hr = self.person('Mori'), self.person(), self.person(), self.person(); d = today().isoformat()

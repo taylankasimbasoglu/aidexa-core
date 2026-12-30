@@ -100,7 +100,7 @@ def genel_varsayilan(birim=''):
 def genel(d):
     shape(d, tuple(genel_varsayilan())); out = {}
     for k, (a, b) in SAYILAR.items(): out[k] = tam(d[k], a, b)
-    out['iletisim'] = text(d['iletisim'], 40)
+    out['iletisim'] = text(d['iletisim'], 40, False)
     for k in ZORUNLU: out[k] = mesaj_metni(k, d[k])
     return out
 
@@ -135,7 +135,7 @@ def aile(d):
     return dict(no=text(d['no'], 40), ad=text(' '.join(d['ad'].split()), 120), tel=telefon(d['tel']), il=text(d.get('il') or '', 60, False), ilce=text(d.get('ilce') or '', 60, False), mah=text(d.get('mah') or '', 120, False))
 
 
-HARITA = re.compile(r'https://(maps\.app\.goo\.gl/|goo\.gl/maps/|maps\.google\.[a-z.]+/|(www\.)?google\.[a-z.]+/maps)\S*', re.A)
+HARITA = re.compile(r'https://(maps\.app\.goo\.gl/|goo\.gl/maps/|maps\.google\.(com|[a-z]{2}|com?\.[a-z]{2})/|(www\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})/maps)\S*', re.A)
 
 
 def nokta(d):
@@ -216,7 +216,7 @@ def gonderilir(a, t):
 def form_durumu(a, dagitim_acik, t):
     """Aileye gösterilecek ekran: acik, kapali, baglanti (elle iptal), sure (süresi doldu), gonderilmis."""
     if a['durum'] == 'İptal' or not dagitim_acik and not a['kisi']: return 'kapali'
-    if a['kisi'] and not a['acik_gun'] or not dagitim_acik: return 'gonderilmis'
+    if a['kisi'] and (not a['acik_gun'] or a['durum'] in KILIT) or not dagitim_acik: return 'gonderilmis'
     if a['bag_kapali']: return 'baglanti'
     return 'sure' if bag_bitti(a, t) else 'acik'
 

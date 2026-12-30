@@ -40,10 +40,7 @@ class Kuyruk:
     def kontrol(self):
         """Dakikalık kontrol. Çok denenmiş iş, personel yeniden başlatana kadar bekler."""
         with self.kapi.islem() as c:
-            v = Veri(c); v.dosya_temizle(); g = {}; l = []
-            for j in v.bekleyenler():
-                if j['birim'] not in g: g[j['birim']] = {**K.genel_varsayilan(), **(v.tanim('genel', j['birim']) or {})}['deneme']
-                if j['deneme'] < g[j['birim']]: l.append(j['id'])
+            v = Veri(c); v.dosya_temizle(); l = [j['id'] for j in v.bekleyenler(K.genel_varsayilan()['deneme']) if not j['tukendi']]
         for i in l: self.calis(i)
 
     def calis(self, i):

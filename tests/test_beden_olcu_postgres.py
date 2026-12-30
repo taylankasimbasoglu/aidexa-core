@@ -1,5 +1,5 @@
 """EXA-118: Beden Ölçü Talep Yönetimi; gerçek PostgreSQL (CI, tek kullanımlık veritabanı). Bütün aileler uydurmadır."""
-import io, os, shutil, tempfile, time, unittest, zipfile
+import io, json, os, shutil, tempfile, time, unittest, zipfile
 from datetime import timedelta
 from unittest import mock
 from uuid import uuid4
@@ -8,6 +8,7 @@ import hassas_ornek as O
 from flask import Flask
 from aidexa_people.api import register
 from aidexa_people.beden_olcu import aidexa, kuyruk as Q
+from aidexa_people.beden_olcu.rapor import aciklama
 from aidexa_people.db import Store
 from aidexa_people.domain import today
 
@@ -141,7 +142,7 @@ class BedenOlcuPostgres(Ortak):
     def test_tanimlar_ve_yalniz_degisenler(self):
         d = self.dagitim(); a, b = self.aile(d), self.aile(d); o = self.oku(d); time.sleep(.01); self.sql("UPDATE aidexa_people.beden_aile SET updated_at=now()-interval '1 hour' WHERE dagitim=%s", (d,))
         self.yap('mesaj_hazirla', dag=d, ids=[b['id']]); y = self.oku(d, sonra=o['an']); self.assertEqual(([x['id'] for x in y['A']], y['tam']), ([b['id']], False)); self.oku(d, sonra='dün', beklenen=400)
-        g = {k: str(v) if isinstance(v, int) else v for k, v in o['G'][self.t1].items()}; g.update(iletisim='0242 000 00 00', pdf='1'); self.yap('genel_yaz', birim=self.t1, veri=g); self.assertEqual(self.oku()['G'][self.t1]['pdf'], 1); self.assertEqual(self.oku(kim=self.per2)['G'][self.t2]['pdf'], 25)
+        g = {k: str(v) if isinstance(v, int) else v for k, v in o['G'][self.t1].items()}; g.update(iletisim='', pdf='1'); self.yap('genel_yaz', birim=self.t1, veri=g); self.assertEqual(self.oku()['G'][self.t1]['pdf'], 1); self.assertEqual(self.oku(kim=self.per2)['G'][self.t2]['pdf'], 25)
         self.yap('genel_yaz', beklenen=400, birim=self.t1, veri={**g, 'sms': 'bağlantısız'}); self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim')
         B = self.oku()['B']['shoe']; self.yap('beden_yaz', liste='shoe', l=[{**x, 'aktif': x['k'] != 'SHOE_38'} for x in B]); self.yap('beden_yaz', beklenen=400, liste='shoe', l=B[1:]); self.aile_form('gonder', 400, t=a['tk'], **form(nokta=self.nokta()))
         self.yap('sozluk_yaz', anahtar='T:submit', tr='Gönder', ar='إرسال', fa='ارسال', so='Dir'); self.assertEqual(self.aile_form('ac', t=a['tk'])['sozlukEk']['T:submit']['so'], 'Dir'); self.yap('kilavuz_yaz', id=None, b='Yeni', m='Metin'); self.assertEqual(self.oku()['K'][-1]['b'], 'Yeni')
@@ -165,6 +166,41 @@ class BedenOlcuPostgres(Ortak):
         with mock.patch.object(self.kuyruk.kapi.hassas.kasa, 'yol', ''):
             self.oku(d, beklenen=503); self.assertEqual(self.aile_form('ac', 503, t=a['tk']), {'kod': 'hata'})
         self.assertEqual(self.tek(d, a['id'])['durum'], 'Beklemede')
+
+    def test_denetim_kilitli_dosya_ve_adres(self):
+        n = self.nokta(); d = self.dagitim()
+        for son in ('Dağıtımda', 'Teslim Edildi'):  # yeniden açılmış form, dosya dağıtıma çıkınca kapanır
+            a = self.aile(d); self.gonder(a, nokta=n); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek'); self.yap('durum', dag=d, ids=[a['id']], yeni=son); self.assertEqual(self.tek(d, a['id'])['acik'], '')
+            self.sql('UPDATE aidexa_people.beden_aile SET acik_gun=3 WHERE id=%s', (a['id'],)); self.assertEqual(self.aile_form('ac', t=a['tk'])['durum'], 'gonderilmis'); self.aile_form('gonder', 409, t=a['tk'], **form(nokta=n)); self.assertEqual(self.tek(d, a['id'])['durum'], son)
+        a = self.aile(d); yeni = {'il': 'Isparta', 'ilce': 'Merkez', 'mah': 'Yeni Mah.'}; self.gonder(a, nokta=n, adres=yeni); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek'); self.assertEqual(self.aile_form('ac', t=a['tk'])['aile']['mah'], 'Yeni Mah.')
+        self.aile_form('gonder', t=a['tk'], **form(nokta=n)); x = self.tek(d, a['id']); self.assertEqual((x['yeniAdres'], x['durum']), ('Isparta / Merkez / Yeni Mah.', 'Kontrol Gerekli'))  # personel henüz bakmamıştı
+        self.yap('kontrol_tamam', dag=d, id=a['id']); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek'); self.aile_form('gonder', t=a['tk'], **form(nokta=n)); x = self.tek(d, a['id']); self.assertEqual((x['yeniAdres'], x['durum']), ('Isparta / Merkez / Yeni Mah.', 'Form Alındı'))
+
+    def test_denetim_excel_sonrasi_pdf_ve_ad(self):
+        n, n2 = self.nokta(), self.nokta('İkinci Nokta'); d = self.dagitim('personel'); a = self.aile(d); self.yap('nokta_ata', dag=d, ids=[a['id']], nokta=n); self.gonder(a); g = lambda **k: self.yap('aile_yukle', dag=d, yeni=[], guncelle=[{'id': a['id'], 'no': a['no'], 'ad': 'Mei Sato', 'tel': a['tel'], **k}])
+        self.yap('pdf_yap', dag=d, nokta=n); g(nokta=n2); o = self.oku(d); x = o['A'][0]; self.assertEqual((x['nokta'], x['pdf'], o['R'][0]['bozuk'], x['uyeler'][0]['ad'], x['uyeler'][0]['ust']), (n2, False, [a['id']], 'Mei Sato', 'M'))
+        self.assertEqual(self.yap('pdf_yap', dag=d, nokta=n2)['sonuc']['n'], 1); g(tel='0555 000 00 49', mah='Başka Mah.'); self.assertTrue(self.tek(d, a['id'])['pdf']); self.yap('durum', dag=d, ids=[a['id']], yeni='Teslim Edildi'); g(il='Burdur'); o = self.oku(d); self.assertEqual((o['A'][0]['pdf'], o['R'][0]['bozuk']), (True, [a['id']]))
+
+    def test_denetim_duzeltme_ailenin_dilini_degistirmez(self):
+        d = self.dagitim('personel'); a = self.aile(d); ar = {'not': 'لون غامق'}; self.gonder(a, fert(**ar), dil='ar'); self.yap('form', dag=d, id=a['id'], duzelt=True, neden='ayak', form=form(fert(ayak='SHOE_39', **ar), fert('Ren Sato', **{'not': 'Geniş kalıp'})))
+        x = self.tek(d, a['id']); self.assertEqual((x['dil'], x['uyeler'][0]['cev'], aciklama(x['uyeler'][0], x['dil'], True), aciklama(x['uyeler'][1], x['dil'], True)), ('ar', '', 'Çeviri bekleniyor', 'Geniş kalıp'))
+
+    def test_denetim_salt_okunur_baglanti_almaz(self):
+        d = self.dagitim(); a = self.aile(d)
+        with mock.patch.dict(self.app.extensions, {'aidexa_yetki_v1': lambda s: mock.Mock(uygulamalar=lambda: {aidexa.SLUG: {'beden-olculeri': 1}})}): r = self.istemci(self.per).get(P, query_string={'dag': d}).get_data(as_text=True)
+        self.assertEqual([x['no'] for x in json.loads(r)['A']], [a['no']]); self.assertNotIn(a['tk'], r)
+
+    def test_denetim_sure_pasif_beden_ve_pasif_temsilcilik(self):
+        n = self.nokta(); d = self.dagitim(); a = self.aile(d); self.yap('mesaj_hazirla', dag=d, ids=[a['id']]); self.assertEqual(self.tek(d, a['id'])['bitis'], 0); self.aile_form('ac', t=a['tk']); b = self.tek(d, a['id'])['bitis']; self.assertAlmostEqual(b / 1000, time.time() + 7 * 86400, delta=60)
+        self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='', tip=''); self.assertEqual(self.tek(d, a['id'])['bitis'], b); self.gonder(a, nokta=n); self.yap('yeniden_ac', dag=d, id=a['id'], gun='3', neden='ek')
+        self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim'); B = self.oku()['B']['shoe']; self.yap('beden_yaz', liste='shoe', l=[{**x, 'aktif': x['k'] not in ('SHOE_38', 'SHOE_39')} for x in B]); self.aile_form('gonder', 400, t=a['tk'], **form(fert(ayak='SHOE_39'), nokta=n)); self.aile_form('gonder', t=a['tk'], **form(nokta=n))
+        u = self.birim('Kapanan Temsilcilik', 'TEMSILCILIK'); bos = self.birim('Boş Temsilcilik', 'TEMSILCILIK'); p = self.kisi(u); self.roller[p] = {'portal-access', aidexa.ROL}; k = self.dagitim(birim=u, kim=p); self.sql('UPDATE aidexa_people.units SET active=false WHERE id=ANY(%s::uuid[])', ([u, bos],))
+        o = self.oku(kim=self.yon); self.assertIn(k, [x['id'] for x in o['D']]); self.assertNotIn(bos, [x['id'] for x in o['birimler']])
+
+    def test_denetim_tukenen_isler_yenileri_kapatmaz(self):
+        d = self.dagitim(); self.addCleanup(self.sql, "DELETE FROM aidexa_people.beden_is WHERE ilgili='tükendi'")
+        self.sql("INSERT INTO aidexa_people.beden_is(birim,dagitim,tur,ilgili,durum,deneme,updated_at) SELECT %s,%s,'excel','tükendi','Hata',5,now()-interval '1 day' FROM generate_series(1,201)", (self.t1, d)); self.yap('excel', dag=d); self.kuyruk.sira.get(); self.kuyruk.kontrol()
+        self.assertEqual(self.oku()['J'][0]['durum'], 'Tamamlandı'); self.assertEqual(self.sql("SELECT count(*) FROM aidexa_people.beden_is WHERE ilgili='tükendi' AND deneme=5")[0][0], 201)
 
 
 if __name__ == '__main__': unittest.main()

@@ -53,7 +53,7 @@ class Hizmet:
         if s and not s.tzinfo: raise Invalid('Geçersiz zaman')
         A = v.aileler(dag, s and s - timedelta(seconds=15)) if d else []; G = v.gecmis([a['id'] for a in A])  # açık kalmış işlemlerin payı: 15 saniye
         return {'ben': {'ad': k.ad, 'yonetici': k.yonetici, 'salt': k.salt}, 'birimler': [{'id': str(b['id']), 'ad': b['name']} for b in k.birimler], 'an': su_an.isoformat(), 'tam': not s, 'dag': dag,
-                'D': [self._dagitim(x) for x in D], 'A': [self._aile(a, G.get(a['id'], [])) for a in A], 'R': [self._rapor(r, not s or r['at'] >= s - timedelta(seconds=15)) for r in v.raporlar(dag)] if d else [],  # değişmeyen raporun listesi yeniden gönderilmez
+                'D': [self._dagitim(x) for x in D], 'A': [self._aile(a, G.get(a['id'], []), k.salt) for a in A], 'R': [self._rapor(r, not s or r['at'] >= s - timedelta(seconds=15)) for r in v.raporlar(dag)] if d else [],  # değişmeyen raporun listesi yeniden gönderilmez
                 'N': [{**{x: n[x] for x in ('id', 'no', 'tr', 'ar', 'fa', 'so', 'il', 'ilce', 'adres', 'harita', 'aktif', 'sira')}, 'birim': str(n['birim'])} for n in v.noktalar(k.ids)],
                 'J': [{'id': j['id'], 'tur': IS_AD[j['tur']], 'ilgili': j['ilgili'], 'durum': j['durum'], 'deneme': j['deneme'], 'zaman': z(j['updated_at']), 'sonuc': j['sonuc'], 'dosya': j['dosya_var']} for j in v.isler(k.ids)],
                 'G': {str(b['id']): {**K.genel_varsayilan(b['name']), **(v.tanim('genel', b['id']) or {})} for b in k.birimler}, 'S': v.tanim('sozluk') or {}, 'B': v.tanim('beden') or K.beden_varsayilan(), 'K': (v.tanim('kilavuz') or {}).get('l') or KILAVUZ}
@@ -63,11 +63,11 @@ class Hizmet:
         return {'id': d['id'], 'ad': d['ad'], 'birim': d['birim_ad'], 'birimId': str(d['birim']), 'tarih': z(d['created_at'])[:10], 'nokta': d['nokta_secen'], 'nk': d['noktalar'], 'ic': d['ic'], 'sure': str(d['sure']), 'durum': 'Açık' if d['acik'] else 'Kapalı',
                 'kapanis': z(d['kapanis_at']), 'kapatan': d['kapatan_ad'] or '', 'mesaj': d['mesaj'], 'sms': d['sms'], 'hat': d['hatirlatma'], 'tesM': d['teslim_metni'], 'tes': d['teslim'], 'top': d['aktif'], 'gelen': d['gelen'], 'bek': d['bekleyen'], 'kon': d['kontrol']}
 
-    def _aile(self, a, gecmis):
+    def _aile(self, a, gecmis, salt=False):
         f = form_oku(self.kapi, a) or {'uyeler': []}
         return {'id': a['id'], 'dag': a['dagitim'], 'no': a['no'], 'ad': a['ad'], 'tel': a['tel'], 'il': a['il'], 'ilce': a['ilce'], 'mah': a['mah'], 'nokta': a['nokta'] or '', 'durum': a['durum'], 'uyeler': f['uyeler'], 'ek': {k: f.get(k, '') for k in ('uyruk', 'diger', 'altTel')},
                 'kontrol': a['kontrol'], 'dil': a['dil'], 'elle': a['elle'], 'hazir': a['hazir'], 'mesaj': a['mesaj'], 'pdf': a['pdf'], 'acik': '%d gün' % a['acik_gun'] if a['acik_gun'] else '', 'yeniAdres': a['yeni_adres'], 'sab': a['metin'] or '',
-                'bitis': ms(a['bitis']), 'gun': a['gun'] or 0, 'bagKapali': a['bag_kapali'], 'tk': a['anahtar'], 'hatN': a['hatirlatma'], 'tesH': a['teslim_hazir'], 'tesG': a['teslim_giden'],
+                'bitis': ms(a['bitis']), 'gun': a['gun'] or 0, 'bagKapali': a['bag_kapali'], 'tk': '' if salt else a['anahtar'], 'hatN': a['hatirlatma'], 'tesH': a['teslim_hazir'], 'tesG': a['teslim_giden'],
                 'gecmis': [{'z': z(g['at']), 'm': g['metin'], 'e': g['eski'], 'y': g['yeni'], 'kim': {'aile': 'Aile', 'sistem': 'Sistem'}.get(g['kaynak']) or g['ad'] or 'Personel'} for g in gecmis]}
 
     def _rapor(self, r, veri=True):
@@ -132,6 +132,9 @@ class Istek:
     def _aile(self, x, *alan, **k): shape(x, ('dag', 'id', *alan)); d = self._dag(x, **k); return d, self._aileler(d, [x['id']])[0]
     def _yaz(self, a, alanlar, metin): degistir(self.v, a, alanlar, metin, 'personel', self.k.sub)
     def _is(self, d, tur, ilgili, veri): self.isler.append(self.v.is_ekle(d['birim'], d['id'], tur, ilgili, veri, self.k.sub))
+    def _pdf_eskidi(self, a, nokta_degisti=False):
+        """Hazır PDF'teki bilgi değişti: o PDF bu aile için geçersiz olur, aile sonraki PDF'e girer. Dağıtımdaki dosya yalnız noktası değişirse yeniden girer."""
+        self.v.pdf_boz([a['id']]); return {'pdf': False} if nokta_degisti or a['durum'] not in K.KILIT else {}
     def _nk(self, nk, birim):
         N = [n for n in self.v.noktalar([birim]) if n['aktif']]
         if nk is None: return None
@@ -189,8 +192,10 @@ class Istek:
                 f = {k: y[k] for k in ETIKET if y.get(k) and y[k] != a[k]}
                 if not f: s['atlanan'] += 1; continue
                 ad = lambda k, b: nokta_adi(N.get(b)) or 'yok' if k == 'nokta' else b or 'boş'
-                if a['pdf'] and f.keys() - {'tel'}: self.v.pdf_boz([a['id']])
-                self._yaz(a, f, 'Bilgiler Excel ile güncellendi: ' + ', '.join('%s: %s → %s' % (ETIKET[k], ad(k, a[k]), ad(k, b)) for k, b in f.items())); s['guncellenen'] += 1
+                if a['pdf'] and f.keys() & {'ad', 'il', 'ilce', 'nokta'}: f.update(self._pdf_eskidi(a, 'nokta' in f))
+                if 'ad' in f and a['kisi']:  # formdaki ilk kişi dosya sahibidir
+                    u = form_oku(self.kapi, a); u['uyeler'][0]['ad'] = f['ad']; f['form_anahtar'], f['form'] = self.kapi.sifrele(self.c, 'beden_aile', 'form', str(a['id']), paketle(u))
+                self._yaz(a, f, 'Bilgiler Excel ile güncellendi: ' + ', '.join('%s: %s → %s' % (ETIKET[k], ad(k, a[k]), ad(k, b)) for k, b in f.items() if k in ETIKET)); s['guncellenen'] += 1
         return s
 
     # ---------- mesajlar ----------
@@ -251,7 +256,7 @@ class Istek:
         d = self._dag(x)
         if x['yeni'] not in izinli: raise Invalid('Geçersiz durum')
         l = [a for a in self._aileler(d, x['ids']) if K.durum_uygun(a, x['yeni'])]
-        for a in l: self._yaz(a, dict(durum=x['yeni'], kontrol=''), 'Durum: ' + x['yeni'])
+        for a in l: self._yaz(a, dict(durum=x['yeni'], kontrol='', **({'acik_gun': None} if x['yeni'] in K.KILIT else {})), 'Durum: ' + x['yeni'])
         if not l: raise Conflict('Seçilen aileler bu duruma uygun değil.')
         return {'n': len(l)}
     def durum(self, x): shape(x, ('dag', 'ids', 'yeni')); return self._durum_ver(x, K.TOPLU_DURUM)
@@ -286,8 +291,7 @@ class Istek:
         d, a = self._aile(x, 'sira', 'metin'); f = form_oku(self.kapi, a)
         if not f or type(x['sira']) is not int or not 0 <= x['sira'] < len(f['uyeler']) or not f['uyeler'][x['sira']]['not']: raise Missing('Açıklama bulunamadı')
         f['uyeler'][x['sira']]['cev'] = text(x['metin'], 1000); no, ham = self.kapi.sifrele(self.c, 'beden_aile', 'form', str(a['id']), paketle(f))
-        self._yaz(a, dict(form_anahtar=no, form=ham), 'Açıklama Türkçeye çevrildi')
-        if a['pdf']: self.v.pdf_boz([a['id']])
+        self._yaz(a, dict(form_anahtar=no, form=ham, **(self._pdf_eskidi(a) if a['pdf'] else {})), 'Açıklama Türkçeye çevrildi')
     def elle_kaldir(self, x):
         d, a = self._aile(x)
         if not a['elle']: raise Conflict('Bu dosya manuel giriş değil.')
@@ -323,7 +327,7 @@ class Istek:
         if not j or j['birim'] not in self.k.ids: raise Missing('İş bulunamadı')
         if j['durum'] != 'Hata': raise Conflict('Bu iş yeniden başlatılamaz.')
         self.v.is_bitti(j['id'], 'Bekliyor', 'Yeniden deneniyor'); self.isler.append(j['id'])
-    def kuyruk_kontrol(self, x): shape(x, ()); self.isler += [j['id'] for j in self.v.bekleyenler() if j['birim'] in self.k.ids]
+    def kuyruk_kontrol(self, x): shape(x, ()); self.isler += [j['id'] for j in self.v.bekleyenler(K.genel_varsayilan()['deneme'], self.k.ids)]
 
     # ---------- tanımlar ----------
     def nokta_yaz(self, x):

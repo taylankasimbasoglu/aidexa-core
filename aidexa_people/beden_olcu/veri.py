@@ -23,7 +23,7 @@ class Veri:
 
     # ---------- kişi ve birim ----------
     def kisi(self, sub): return self._tek(f"SELECT subject,first_name||' '||last_name AS ad,unit_id,active,account_type FROM {S}person WHERE subject=%s", (sub,))
-    def yerler(self): return self._hepsi(f"SELECT u.id,u.name FROM {S}units u JOIN {S}unit_types t ON t.id=u.unit_type_id WHERE u.active AND t.code=ANY(%s) ORDER BY u.name", (list(YER),))
+    def yerler(self): return self._hepsi(f"SELECT u.id,u.name FROM {S}units u JOIN {S}unit_types t ON t.id=u.unit_type_id WHERE t.code=ANY(%s) AND (u.active OR EXISTS(SELECT 1 FROM {S}beden_dagitim d WHERE d.birim=u.id)) ORDER BY u.name", (list(YER),))
     def yeri(self, birim):
         """Birimin bağlı olduğu en yakın temsilcilik, şube ya da genel müdürlük."""
         return self._tek(f"""WITH RECURSIVE z(id,parent_id,name,tip,n) AS (SELECT id,parent_id,name,unit_type_id,0 FROM {S}units WHERE id=%s
@@ -93,7 +93,10 @@ class Veri:
         k, p = ('id=%s', [i]) if i is not None else ("true", [])
         return self._tek(f"""UPDATE {S}beden_is SET durum='Çalışıyor',deneme=deneme+1,sonuc='Çalışıyor',updated_at=clock_timestamp() WHERE id=(SELECT id FROM {S}beden_is
             WHERE {k} AND (durum IN ('Bekliyor','Hata') OR durum='Çalışıyor' AND updated_at<clock_timestamp()-interval '5 minutes') AND (%s::int IS NULL OR deneme<%s) ORDER BY updated_at LIMIT 1 FOR UPDATE SKIP LOCKED) RETURNING *""", p + [azami, azami])
-    def bekleyenler(self): return self._hepsi(f"SELECT i.id,i.birim,i.deneme FROM {S}beden_is i WHERE durum IN ('Bekliyor','Hata') OR durum='Çalışıyor' AND updated_at<clock_timestamp()-interval '5 minutes' ORDER BY updated_at LIMIT 200")
+    def bekleyenler(self, deneme, birimler=None):
+        """Sıradaki işler; deneme hakkı bitenler (tukendi) en sonda gelir, yeni işlerin önünü kapatmaz. deneme: temsilciliğin ayarı yoksa geçerli sınır."""
+        return self._hepsi(f"""SELECT i.id,i.deneme>=coalesce((t.veri->>'deneme')::int,%s) AS tukendi FROM {S}beden_is i LEFT JOIN {S}beden_tanim t ON t.ad='genel' AND t.birim=i.birim
+            WHERE (i.durum IN ('Bekliyor','Hata') OR i.durum='Çalışıyor' AND i.updated_at<clock_timestamp()-interval '5 minutes') AND (%s::uuid[] IS NULL OR i.birim=ANY(%s)) ORDER BY tukendi,i.updated_at LIMIT 200""", (deneme, birimler, birimler))
     def is_bitti(self, i, durum, sonuc, ad=None, no=None, dosya=None):
         self.c.execute(f'UPDATE {S}beden_is SET durum=%s,sonuc=%s,dosya_adi=coalesce(%s,dosya_adi),dosya_anahtar=%s,dosya=%s,updated_at=clock_timestamp() WHERE id=%s', (durum, sonuc[:300], ad, no, dosya, i))
     def dosya_temizle(self): self.c.execute(f"UPDATE {S}beden_is SET dosya=NULL,dosya_anahtar=NULL WHERE dosya IS NOT NULL AND updated_at<clock_timestamp()-make_interval(days=>{IS_SAKLA})")

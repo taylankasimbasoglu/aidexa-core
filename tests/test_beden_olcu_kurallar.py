@@ -31,6 +31,11 @@ class Kurallar(unittest.TestCase):
         self.assertEqual(K.teslim(g, '10:00', '16:00')['bas'], '10:00')
         for x in ((g, '16:00', '10:00'), ((today() - timedelta(days=1)).isoformat(), '10:00', '16:00'), (g, '', '16:00')): self.assertRaises(Invalid, K.teslim, *x)
 
+    def test_harita_baglantisi(self):
+        n = lambda h: K.nokta({'tr': 'Lale', 'ar': '', 'fa': '', 'so': '', 'il': '', 'ilce': '', 'adres': '', 'harita': h, 'sira': '1'})
+        for h in ('', 'https://maps.app.goo.gl/x', 'https://www.google.com/maps/place/x', 'https://google.com.tr/maps?q=1', 'https://maps.google.de/?q=1'): self.assertEqual(n(h)['harita'], h)
+        for h in ('https://google.ornek.com/maps', 'https://maps.google.ornek.com/', 'http://www.google.com/maps', 'https://ornek.com/https://www.google.com/maps'): self.assertRaises(Invalid, n, h)
+
     def test_excel_formulu_metin_kalir(self):
         with zipfile.ZipFile(io.BytesIO(excel.xlsx([('Sayfa', ['Ad', 'Adet'], [['=1+1', 3], ['<b>&\x01', 4]])]))) as z: x = z.read('xl/worksheets/sheet1.xml').decode()
         self.assertNotIn('<f>', x); self.assertEqual([c.findtext('.//{*}t') or c.findtext('{*}v') for c in ElementTree.fromstring(x).iterfind('.//{*}c')], ['Ad', 'Adet', '=1+1', '3', '<b>&', '4'])

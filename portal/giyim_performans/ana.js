@@ -72,14 +72,15 @@ icerik.addEventListener('change', e => {
   const t = e.target, d = t.dataset; if (ciziliyor) return;
   if (d.renk) is.renk({ [d.renk]: t.value }, t.id);
   else if (d.ya) ayar(t, d.ya, { arefe: t.value === '1' });
-  else if (d.yh) { if (tamSayi(t.value.trim(), 1)) ayar(t, d.yh, { hedef: Number(t.value) }); else { t.setAttribute('aria-invalid', 'true'); bildir('Günlük hedefi tam sayı yazın.', true); } }
 });
-/* Haftalık sayı kutudan çıkınca yazılır. Yeniden çizimde kutunun kalkması çıkış sayılmaz: yarım yazılmış sayı kaydedilmez. */
-icerik.addEventListener('focusout', e => { if (!ciziliyor && e.target.dataset.hafta && degisti(e.target)) haftaKaydet(e.target); });
+function hedefKaydet(t) { if (tamSayi(t.value.trim(), 1)) ayar(t, t.dataset.yh, { hedef: Number(t.value) }); else { t.setAttribute('aria-invalid', 'true'); bildir('Günlük hedefi tam sayı yazın.', true); } }
+/* Haftalık sayı ve günlük hedef kutudan çıkınca yazılır. Yeniden çizimde kutunun kalkması çıkış sayılmaz: yarım yazılmış sayı kaydedilmez. */
+icerik.addEventListener('focusout', e => { const t = e.target, d = t.dataset; if (ciziliyor || !(d.hafta || d.yh) || t.disabled || !degisti(t)) return; d.yh ? hedefKaydet(t) : haftaKaydet(t); });
 async function ayar(t, yil, yeni) { t.disabled = true; try { await ayarYaz(K.yillar[yil], yeni); ciz(t.id, true); bildir(`${yil} ayarı kaydedildi, hedef yeniden hesaplandı.`); } catch (e) { ciz(t.id, true); await hataGoster(e); } }
 icerik.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'da' || e.target.id === 'dt') { e.preventDefault(); $('#dk').click(); }
+  else if (e.target.dataset.yh) e.target.blur();
   else if (e.target.dataset.hafta) { const l = [...icerik.querySelectorAll('[data-hafta]')], s = l[l.indexOf(e.target) + 1]; s ? s.focus() : e.target.blur(); }
 });
 $('#yil').addEventListener('change', e => yilSec(Number(e.target.value), 'yil'));

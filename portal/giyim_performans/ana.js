@@ -58,13 +58,13 @@ const is = {
   }
 };
 
-/* Haftalık girişler sırayla yazılır: aynı hafta hızlıca iki kez değişirse ikinci yazma birincinin sonucunu görür. */
+/* Haftalık girişler sırayla yazılır: aynı hafta hızlıca iki kez değişirse ikinci yazma birincinin sonucunu görür. Kayıt sürerken geçilen ekran da yeni toplamı gösterir. */
 let kuyruk = Promise.resolve();
 function haftaKaydet(e) {
   const kod = e.dataset.hafta, n = e.value.trim();
   if (n && !tamSayi(n, 0)) { G.hatali.add(kod); e.setAttribute('aria-invalid', 'true'); bildir('Yalnız tam sayı yazın.', true); return; }
   kuyruk = kuyruk.then(async () => {
-    try { await haftaYaz(kod, n === '' ? null : Number(n)); G.hatali.delete(kod); if (G.sayfa === 'giris') { ciz(document.activeElement && document.activeElement.id); } }
+    try { await haftaYaz(kod, n === '' ? null : Number(n)); G.hatali.delete(kod); if (['giris', 'panel', 'hafta', 'yillar'].includes(G.sayfa)) ciz(document.activeElement && document.activeElement.id); }
     catch (x) { if (x.kod !== 409) { G.hatali.add(kod); const k = document.getElementById('g-' + kod); if (k) k.setAttribute('aria-invalid', 'true'); } await hataGoster(x); }
   });
 }

@@ -1,4 +1,4 @@
-// EXA-130: beş ekranın çizimi. Her işlev düğüm döndürür; davranış (kaydetme, geçiş) `is` nesnesinden gelir (ana.js).
+// EXA-130: altı ekranın çizimi. Her işlev düğüm döndürür; davranış (kaydetme, geçiş) `is` nesnesinden gelir (ana.js).
 import { AY, GUN, BAYRAM, haftaGunu, tatilListesi } from './motor.js';
 import { h, s as svg, ik, dugme, say, isaret, tam, aralik, K, G, Y, H, yilNo } from './temel.js';
 import { tablo } from './tablo.js';

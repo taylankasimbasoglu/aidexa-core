@@ -130,6 +130,11 @@ with sync_playwright() as pw:
     p.click('#resmisifir'); p.click('#pencere .sil'); ileti(p, 'İlk tatil'); assert s.y[2027]['resmi'] is None
     p.click('tr[data-t="2027-03-08"] .islem button >> nth=0'); s.y[2027]['version'] += 1; p.click('#dk'); ileti(p, 'başka biri'); assert s.y[2027]['resmi'] is None
 
+    # Kayıt sürerken panele geçilirse toplam kayıt bitince yenilenir; ay kutuları tablette de karedir
+    git(p, 'giris'); p.click('#a-1'); k2 = p.locator('[data-hafta]').first.get_attribute('data-hafta'); p.evaluate("()=>{const f=window.fetch;window.fetch=async(...a)=>{if(a[1]&&a[1].method&&a[1].method!=='GET')await new Promise(r=>setTimeout(r,500));return f(...a)}}")
+    p.fill('#g-' + k2, '7'); git(p, 'panel'); assert kpi(p, 1) == '90'; bekle(p, '()=>document.querySelectorAll(".kpi b")[1].textContent==="97"'); assert s.y[2027]['giris'].pop(k2) == 7
+    p.set_viewport_size({'width': 900, 'height': 900}); git(p, 'giris'); assert p.evaluate('[...document.querySelectorAll(".aysecim button")].every(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<1&&e.scrollWidth<=e.clientWidth})'); p.set_viewport_size({'width': 1280, 'height': 900}); p.reload(); p.wait_for_selector('#icerik[aria-busy=false]')
+
     # Yönetim paneli ve arama
     git(p, 'panel'); assert (kpi(p, 0), kpi(p, 1)) == ('2.700', '90') and p.locator('.halka').count() == 2 and p.locator('.ay').count() == 12; cek(p, 'panel')
     assert p.evaluate('[...document.querySelectorAll(".sutun i.h")].every(e=>e.getBoundingClientRect().height>50)')  # sütun boyu güvenlik kuralına takılmaz

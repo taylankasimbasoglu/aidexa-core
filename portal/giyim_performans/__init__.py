@@ -1,7 +1,7 @@
-"""EXA-130 (GYP-K01…K07): Giyim Yardımı Hedef ve Performans Takip Sistemi sayfası, /giyim-performans.
+"""EXA-130 (GYP-K01…K12): Giyim Yardımı Hedef ve Performans Takip Sistemi sayfası, /giyim-performans.
 
 Onaylanan taslağın (30.12.2026) ekranları; örnek veri yoktur. Kayıtlar /panel/people-v1/giyim-performans uçlarındadır (aidexa_people/giyim_performans.py).
-AIDEXA_GIYIM_PERFORMANS_ACIK=1 olmadıkça adresler eski portal sayfasını gösterir: canlıya alma kullanıcının ayrı onayındadır.
+AIDEXA_GIYIM_PERFORMANS_ACIK=1 olmadıkça adresler eski portal sayfasını gösterir (canlıya alma onayı: GYP-K12).
 Portalın genel güvenlik kuralı (CSP) aynen geçerlidir; satır içi betik ve stil yoktur. Tatil ve Takip Yılları ekranlarının ayrı adresi yoktur (yeni Nginx adresi gerekmez).
 """
 from pathlib import Path

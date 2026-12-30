@@ -91,21 +91,22 @@ def mesaj_metni(tur, v):
     return v
 
 
-KVKK = ('kapali', 'yayinda')  # aydınlatma metni aile formunda görünür mü; metin onaylanana kadar kapalı başlar
+YAYIN = ('kapali', 'yayinda')  # kvkk: aydınlatma metni, riza: açık rıza kutusu aile formunda görünür mü; metinler onaylanana kadar kapalı başlar
 
 
 def genel_varsayilan(birim=''):
     """Temsilciliğin ilk metinleri. Akdeniz metni onaylı taslaktaki gibidir; diğerlerinde merkez adı yazılmaz."""
     m = MESAJ.replace('{TEMSİLCİLİK}', birim.replace('i', 'İ').upper()).replace('{UZAK}', 'Antalya Merkeze' if 'akdeniz' in kck(birim) else 'Merkeze')
-    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', kvkk='kapali', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
+    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', kvkk='kapali', riza='kapali', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
 
 
 def genel(d):
     shape(d, tuple(genel_varsayilan())); out = {}
     for k, (a, b) in SAYILAR.items(): out[k] = tam(d[k], a, b)
     out['iletisim'] = text(d['iletisim'], 40, False)
-    if d['kvkk'] not in KVKK: raise Invalid('KVKK metni için Yayınlansın veya Yayınlanmasın seçiniz.')
-    out['kvkk'] = d['kvkk']
+    for k in ('kvkk', 'riza'):
+        if d[k] not in YAYIN: raise Invalid('Yayınlansın veya Yayınlanmasın seçiniz.')
+        out[k] = d[k]
     for k in ZORUNLU: out[k] = mesaj_metni(k, d[k])
     return out
 
@@ -198,6 +199,11 @@ def uye(d, ic, bedenler, ilk_ad=None, eski=()):
     return dict(ad=ad, cins=d['cins'], yil=y, ust=sec('ust', 'upper' + tur), alt=sec('alt', 'lower' + tur), ayak=sec('ayak', 'shoe'), ic=sec('ic', 'underwear') if ic else '',
                 montFarkli=fark, mont=sec('mont', 'coat' + tur) if fark else '', bakim=d['bakim'], bezKul=d['bezKul'] if bakim else '', hBez=sec('hBez', 'patientDiaper') if hasta else '',
                 bBez=sec('bBez', 'babyDiaper') if n <= 2 else '', ozel=sorted(set(d['ozel']), key=OZEL.index), **{'not': ' '.join(cok_satir(d['not'], 1000, False).split())}, cev='')
+
+
+def saglik(u):
+    """Kişi için engellilik, özel bakım ya da hasta bezi bilgisi yazılmış mı; açık rıza bunun için istenir."""
+    return u['bakim'] != 'SPECIAL_CARE_NONE' or 'DISABILITY_CLOTHING_NEED' in u['ozel']
 
 
 def bilinmeyen(u): return 'UNKNOWN' in (u['ust'], u['alt'], u['ayak'], u['ic'], u['mont'], u['bBez'], u['hBez'])

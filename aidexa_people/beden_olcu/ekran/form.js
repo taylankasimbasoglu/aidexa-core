@@ -25,7 +25,7 @@ class AileFormu extends BO.Taban {
   ilk(p) {
     const a = p.aile || {}, ek = p.ek || {};
     const f = p.baslangic && p.baslangic.length ? p.baslangic.map(m => ({ ...bosFert(), ...m })) : [{ ...bosFert(), ad: a.ad }];
-    return { dil: null, adim: p.duzelt ? 1 : 0, sayi: p.baslangic ? String(f.length) : '', f, adresFarkli: false, il: '', ilce: '', mah: '', uyruk: ek.uyruk || '', diger: ek.diger || '', altTel: ek.altTel || '', nokta: a.nokta || '', onay: false, neden: '', dene: false, bitti: false, fis: '', gidiyor: false, hata: '', kayitli: false, ...(p.kayitli || {}) };
+    return { dil: null, adim: p.duzelt ? 1 : 0, sayi: p.baslangic ? String(f.length) : '', f, adresFarkli: false, il: '', ilce: '', mah: '', uyruk: ek.uyruk || '', diger: ek.diger || '', altTel: ek.altTel || '', nokta: a.nokta || '', onay: false, riza: false, rizaIste: false, rizaSilindi: false, neden: '', dene: false, bitti: false, fis: '', gidiyor: false, hata: '', kayitli: false, ...(p.kayitli || {}) };
   }
   // Yarım kalan form ailenin kendi telefonunda saklanır; gönderilince silinir (form-ac.js).
   componentDidMount() {
@@ -106,21 +106,21 @@ class AileFormu extends BO.Taban {
     }
     alanlar.forEach(f => { f.h = !!(s.dene && f.eksik); });
     const noktaGoster = noktaAile && !p.duzelt, noktaEksik = s.adim === 1 && noktaGoster && !s.nokta;
-    const aileOnayi = !p.duzelt;
-    const eksikler = alanlar.filter(f => f.eksik).length + (noktaEksik ? 1 : 0) + (s.adim === son ? (aileOnayi ? (s.onay ? 0 : 1) : (s.neden.trim() ? 0 : 1)) : 0);
+    const aileOnayi = !p.duzelt, rizaVar = !(p.duzelt && p.rizaVar) && (!!p.rizaYayin || s.rizaIste) && s.f.some(m => m.bakim && m.bakim !== 'SPECIAL_CARE_NONE' || m.ozel.includes('DISABILITY_CLOTHING_NEED')), rizaYok = s.adim === son && rizaVar && !s.riza;
+    const eksikler = alanlar.filter(f => f.eksik).length + (noktaEksik ? 1 : 0) + (s.adim === son ? (aileOnayi ? (s.onay ? 0 : 1) : (s.neden.trim() ? 0 : 1)) : 0) + (rizaYok ? 1 : 0);
     const yukari = () => { const k = document.querySelector('.af'); if (k && k.scrollIntoView) k.scrollIntoView({ block: 'start' }); };
     const ileri = () => {
       if (eksikler) return kur({ dene: true });
       if (s.gidiyor) return;
       if (s.adim < son) { kur({ adim: s.adim + 1, dene: false }); return yukari(); }
       kur({ gidiyor: true, hata: '' });
-      p.onGonder({ f: s.f.map(({ cev, ...u }) => u), nokta: s.nokta, adres: s.adresFarkli ? { il: s.il, ilce: s.ilce, mah: s.mah } : null, dil, uyruk: s.uyruk, diger: s.diger, altTel: s.altTel }, s.neden)
-        .then(() => { kur({ bitti: true, gidiyor: false, fis: 'BDN-' + String(aile.no).replace(/\D/g, '') }); yukari(); }, e => kur({ gidiyor: false, hata: p.personel && e.message || (e.kod === 'hata' && e.message ? t.missingTitle : t.gonderilemedi) }));
+      p.onGonder({ f: s.f.map(({ cev, ...u }) => u), nokta: s.nokta, adres: s.adresFarkli ? { il: s.il, ilce: s.ilce, mah: s.mah } : null, dil, uyruk: s.uyruk, diger: s.diger, altTel: s.altTel, riza: rizaVar && s.riza }, s.neden)
+        .then(() => { kur({ bitti: true, gidiyor: false, fis: 'BDN-' + String(aile.no).replace(/\D/g, '') }); yukari(); }, e => kur({ gidiyor: false, ...(e.kod === 'riza' ? { rizaIste: true, riza: false, dene: true } : {}), hata: e.kod === 'riza' ? t.rizaEksik : p.personel && e.message || (e.kod === 'hata' && e.message ? t.missingTitle : t.gonderilemedi) }));
     };
     const nAd = n => n[dil] || n.tr, maske = v => String(v || '').replace(/^(\d{4}) \d{3} \d{2} (\d{2})$/, '$1 ••• •• $2');
     const adimli = !kapali && !s.bitti && s.adim > 0;
     return {
-      t, dil, kvkkVar: !!p.kvkkYayin, kvkk: [1, 2, 3, 4, 5, 6, 7].map(i => t['kv' + i]).filter(Boolean), yon: dil === 'ar' || dil === 'fa' ? 'rtl' : 'ltr',
+      t, dil, kvkkVar: !!p.kvkkYayin, kvkk: [1, 2, 3, 4, 5, 6, 7].flatMap(i => i === 4 && p.rizaYayin ? [t.kv4, t.kvRiza] : [t['kv' + i]]).filter(Boolean), yon: dil === 'ar' || dil === 'fa' ? 'rtl' : 'ltr',
       logo: BO.FORM_DOSYA + 'logo.png', diller: DILLER.map(([k, ad]) => ({ k, ad, bayrak: BAYRAK[k], secili: k === dil, sec: () => kur({ dil: k }) })),
       personel: !!p.personel, aileMi: !p.personel, govde: { maxWidth: p.personel ? '1080px' : '560px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 12px 8px' }, altStil: { bottom: p.onKapat ? '-18px' : 0 }, alanStil: p.personel ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', alignItems: 'start' } : {}, yenidenAcik: !!p.yenidenAcik && !s.bitti, duzelt: !!p.duzelt, aileOnayi,
       kapaliMetin: durum === 'kapali' ? (p.dagitimKapali ? t.bagIptal : t.closedForm) : durum === 'baglanti' ? t.bagIptal : durum === 'sure' ? t.bagSure : durum === 'gecersiz' ? t.gecersiz : durum === 'yuklenemedi' ? t.yuklenemedi : t.alreadySent, iletisim: p.iletisim || '', yenidenDene: durum === 'yuklenemedi', dene_: () => location.reload(),
@@ -136,6 +136,8 @@ class AileFormu extends BO.Taban {
       ozet: s.f.map((m, i) => ({ ad: m.ad || t.member + ' ' + (i + 1), git: () => { kur({ adim: i + 2, dene: false }); yukari(); },
         o: [[t.birthYear, m.yil], [t.upper, this.sec(m.ust)], [t.lower, this.sec(m.alt)], ic && [t.underwear, this.sec(m.ic)], [t.shoe, this.sec(m.ayak)], m.montFarkli && [t.coat, this.sec(m.mont)], m.bBez && [t.babyDiaper, this.sec(m.bBez)], m.bezKul === 'YES' && [t.patientDiaper, this.sec(m.hBez)], m.bakim !== 'SPECIAL_CARE_NONE' && [t.specialCare, this.sec(m.bakim)], m.not && [t.explanation, m.not]].filter(Boolean).map(([a, d]) => ({ a, d })) })),
       onay: s.onay, onayla: e => kur({ onay: e.target.checked }), onayHata: s.dene && s.adim === son && !s.onay,
+      rizaVar, riza: s.riza, rizaSec: e => kur({ riza: e.target.checked, hata: '' }), rizaHata: s.dene && rizaYok,
+      rizaSilindi: s.rizaSilindi && !rizaVar, rizaSil: () => kur({ riza: false, rizaSilindi: true, hata: '', f: s.f.map(m => ({ ...m, bakim: 'SPECIAL_CARE_NONE', bezKul: '', hBez: '', ozel: m.ozel.filter(q => q !== 'DISABILITY_CLOTHING_NEED') })) }),
       neden: s.neden, nedenYaz: e => kur({ neden: e.target.value }), nedenHata: s.dene && s.adim === son && !s.neden.trim(),
       ileri, geri: () => { kur({ adim: Math.max(0, s.adim - 1), dene: false }); yukari(); }, ileriYazi: s.gidiyor ? t.gonderiliyor : s.adim === son ? (p.duzelt ? 'Düzeltmeyi kaydet' : t.submit) : t.ileri, gidiyor: s.gidiyor, gonderHata: s.hata, kayitYazi: s.kayitli ? t.kaydedildi : '',
       fisNo: s.fis, donus: !!p.onKapat, kapat: () => p.onKapat && p.onKapat()

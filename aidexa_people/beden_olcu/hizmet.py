@@ -66,7 +66,7 @@ class Hizmet:
 
     def _aile(self, a, gecmis, salt=False):
         f = form_oku(self.kapi, a) or {'uyeler': []}
-        return {'id': a['id'], 'dag': a['dagitim'], 'no': a['no'], 'ad': a['ad'], 'tel': a['tel'], 'il': a['il'], 'ilce': a['ilce'], 'mah': a['mah'], 'nokta': a['nokta'] or '', 'durum': a['durum'], 'uyeler': f['uyeler'], 'ek': {k: f.get(k, '') for k in ('uyruk', 'diger', 'altTel')},
+        return {'id': a['id'], 'dag': a['dagitim'], 'no': a['no'], 'ad': a['ad'], 'tel': a['tel'], 'il': a['il'], 'ilce': a['ilce'], 'mah': a['mah'], 'nokta': a['nokta'] or '', 'durum': a['durum'], 'uyeler': f['uyeler'], 'ek': {k: f.get(k, '') for k in ('uyruk', 'diger', 'altTel')}, 'riza': {'z': z(datetime.fromisoformat(f['riza']['at'])), 'metin': f['riza']['metin'], 'kim': f['riza']['kim']} if f.get('riza') else None,
                 'kontrol': K.kontrol_adli(a['kontrol'], f['uyeler']), 'dil': a['dil'], 'elle': a['elle'], 'hazir': a['hazir'], 'mesaj': a['mesaj'], 'pdf': a['pdf'], 'acik': '%d gün' % a['acik_gun'] if a['acik_gun'] else '', 'yeniAdres': a['yeni_adres'], 'sab': a['metin'] or '',
                 'bitis': ms(a['bitis']), 'gun': a['gun'] or 0, 'bagKapali': a['bag_kapali'], 'tk': '' if salt else a['anahtar'], 'hatN': a['hatirlatma'], 'tesH': a['teslim_hazir'], 'tesG': a['teslim_giden'],
                 'gecmis': [{'z': z(g['at']), 'm': g['metin'], 'e': g['eski'], 'y': g['yeni'], 'kim': {'aile': 'Aile', 'sistem': 'Sistem'}.get(g['kaynak']) or g['ad'] or 'Personel'} for g in gecmis]}

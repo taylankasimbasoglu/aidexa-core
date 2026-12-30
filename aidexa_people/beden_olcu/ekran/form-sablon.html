@@ -83,6 +83,15 @@
 </div>
 </sc-for>
 </div>
+<sc-if value="{{rizaVar}}"><div class="af-k af-rz">
+<h2>{{t.rizaBaslik}}</h2>
+<sc-if value="{{personel}}"><p class="af-i">Bu metni aileye okuyun. Kutuyu yalnız aile kabul ederse işaretleyin.</p></sc-if>
+<label class="af-s"><input type="checkbox" checked="{{riza}}" onChange="{{rizaSec}}"><span>{{t.rizaMetin}}</span></label>
+<p class="af-y">{{t.rizaYardim}}</p>
+<button type="button" class="af-b iki" onClick="{{rizaSil}}">{{t.rizaSil}}</button>
+<sc-if value="{{rizaHata}}"><p class="af-h">{{t.rizaEksik}}</p></sc-if>
+</div></sc-if>
+<sc-if value="{{rizaSilindi}}"><div class="af-i" role="status">{{t.rizaSilindi}}</div></sc-if>
 <sc-if value="{{duzelt}}"><div class="af-k"><div><label for="{{ad.neden}}">Düzeltme nedeni<span style="color:#B10E1C"> *</span></label><textarea id="{{ad.neden}}" rows="3" value="{{neden}}" onChange="{{nedenYaz}}" placeholder="Örneğin: ayakkabı numarası telefonla teyit edildi"></textarea><sc-if value="{{nedenHata}}"><p class="af-h">Düzeltme nedenini yazınız.</p></sc-if></div></div></sc-if>
 <sc-if value="{{aileOnayi}}"><div class="af-k">
 <h2>{{t.approvalTitle}}</h2><p class="af-y">{{t.approvalBody}}</p>

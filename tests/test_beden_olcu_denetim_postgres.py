@@ -51,6 +51,18 @@ class Denetim(Ortak):
         self.yap('genel_yaz', birim=self.t1, veri={**g, 'kvkk': 'yayinda'}); self.assertTrue(self.aile_form('ac', t=a['tk'])['kvkkYayin']); self.assertFalse(self.aile_form('ac', t=b['tk'])['kvkkYayin'])  # yalnız o temsilcilikte
         self.yap('genel_yaz', birim=self.t1, veri=g); self.assertFalse(self.aile_form('ac', t=a['tk'])['kvkkYayin'])
 
+    def test_acik_riza(self):
+        self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim'); n = self.nokta(); d = self.dagitim(); hasta = fert(bakim='DISABLED', bezKul='YES', hBez='M'); g = self.oku()['G'][self.t1]; self.assertEqual(g['riza'], 'kapali')
+        a = self.aile(d); self.gonder(a, hasta, nokta=n); self.assertIsNone(self.tek(d, a['id'])['riza'])  # ayar kapalıyken istenmez, alınmış gibi yazılmaz
+        self.yap('genel_yaz', beklenen=400, birim=self.t1, veri={**g, 'riza': 'evet'}); self.yap('genel_yaz', birim=self.t1, veri={**g, 'riza': 'yayinda'}); a, b, c = (self.aile(d) for _ in range(3)); self.assertTrue(self.aile_form('ac', t=a['tk'])['rizaYayin'])
+        for f in (hasta, fert(ozel=['DISABILITY_CLOTHING_NEED'])):
+            for r in ({}, {'riza': False}, {'riza': 'x'}): self.assertEqual(self.aile_form('gonder', 400, t=a['tk'], **form(f, nokta=n, **r))['kod'], 'riza')
+        self.aile_form('gonder', t=a['tk'], **form(hasta, nokta=n, dil='so', riza=True)); x = self.tek(d, a['id'])['riza']; self.assertIn('Waxaan si cad u oggolaanayaa', x['metin']); self.assertEqual(x['kim'], 'aile')
+        self.yap('form', dag=d, id=a['id'], duzelt=True, neden='telefonla teyit', form=form(hasta)); self.assertEqual(self.tek(d, a['id'])['riza'], x)  # düzeltme ailenin rızasını değiştirmez
+        self.yap('form', dag=d, id=a['id'], duzelt=True, neden='telefonla teyit', form=form()); self.assertIsNone(self.tek(d, a['id'])['riza'])
+        self.gonder(b, nokta=n); self.assertIsNone(self.tek(d, b['id'])['riza'])  # sağlık bilgisi yoksa istenmez
+        self.yap('form', beklenen=400, dag=d, id=c['id'], duzelt=False, neden='', form=form(hasta, nokta=n)); self.yap('form', dag=d, id=c['id'], duzelt=False, neden='', form=form(hasta, nokta=n, riza=True)); self.assertEqual(self.tek(d, c['id'])['riza']['kim'], 'personel')
+
     def test_uygulama_rolu_aileyi_kendisi_silemez(self):
         with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.s.tx() as c: c.execute('DELETE FROM aidexa_people.beden_aile')
 

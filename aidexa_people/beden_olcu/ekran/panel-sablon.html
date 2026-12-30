@@ -257,6 +257,7 @@
 <section class="k1" style="max-width:820px;display:grid;gap:16px"><div><h2>Genel Ayarlar</h2><p class="y">Form adresi: {{gn.adres}}</p></div>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px"><sc-for list="{{gn.alan}}" as="x"><div><label class="l" for="{{x.id}}">{{x.e}}</label><input id="{{x.id}}" class="g" type="text" inputmode="{{x.mod}}" value="{{x.v}}" onChange="{{x.s}}"><p class="y" style="margin-top:4px">{{x.y}}</p><sc-if value="{{x.h}}"><p style="color:#B10E1C;margin-top:2px">{{x.h}}</p></sc-if></div></sc-for></div>
 <div><label class="l" for="gnKvkk">Aile formunda KVKK aydınlatma metni</label><select id="gnKvkk" class="g" value="{{gn.kvkk}}" onChange="{{gn.kvkkYaz}}"><option value="kapali">Yayınlanmasın</option><option value="yayinda">Yayınlansın</option></select><p class="y" style="margin-top:4px">Yayınlansın seçilirse metin bu temsilciliğin bütün aile formlarında ilk ekranda görünür. Metni Dil Sözlüğü bölümünden değiştirebilirsiniz.</p></div>
+<div><label class="l" for="gnRiza">Aile formunda açık rıza metni</label><select id="gnRiza" class="g" value="{{gn.riza}}" onChange="{{gn.rizaYaz}}"><option value="kapali">Yayınlanmasın</option><option value="yayinda">Yayınlansın</option></select><p class="y" style="margin-top:4px">Yayınlansın seçilirse engellilik, özel bakım veya hasta bezi bilgisi yazan aileye göndermeden önce açık rıza kutusu gösterilir. Bu bilgileri yazmayan aile kutuyu görmez. Metni Dil Sözlüğü bölümünden değiştirebilirsiniz.</p></div>
 <div><label class="l" for="gnMesaj">Yeni dağıtımların WhatsApp mesajı</label><textarea id="gnMesaj" class="g" rows="9" value="{{gn.mesaj}}" onChange="{{gn.mesajYaz}}"></textarea><p class="y" style="margin-top:4px">{AD} yerine ailenin adı, {BAĞLANTI} yerine kişiye özel form bağlantısı gelir. Açılmış dağıtımların mesajı değişmez.</p></div>
 <div><label class="l" for="gnSms">Yeni dağıtımların SMS metni</label><textarea id="gnSms" class="g" rows="4" value="{{gn.sms}}" onChange="{{gn.smsYaz}}"></textarea></div>
 <div><label class="l" for="gnHat">Yeni dağıtımların hatırlatma metni</label><textarea id="gnHat" class="g" rows="4" value="{{gn.hat}}" onChange="{{gn.hatYaz}}"></textarea></div>
@@ -324,7 +325,7 @@
 
 <sc-if value="{{w.detay}}">
 <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span class="r" style="{{A.cip}}">{{A.durum}}</span><span class="y">{{A.no}} · {{A.tel}} · {{A.yer}}</span></div>
-<sc-if value="{{A.ek}}"><p class="y">{{A.ek}}</p></sc-if>
+<sc-if value="{{A.ek}}"><p class="y">{{A.ek}}</p></sc-if><sc-if value="{{A.riza}}"><p class="y"><bdi>{{A.riza}}</bdi></p></sc-if>
 <sc-if value="{{A.bagVar}}"><div style="background:#F7F8F9;border-radius:6px;padding:10px 12px"><strong>Aileye özel form bağlantısı</strong><p style="overflow-wrap:anywhere">{{A.bag}}</p><p class="y">{{A.bagYazi}}. Bu bağlantı yalnız bu ailenin formunu açar.</p></div></sc-if>
 <sc-if value="{{A.kontrol}}"><div style="background:#FFEDCC;color:#7A3D00;border-radius:6px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="flex:1 1 240px"><strong>Kontrol gerekli:</strong> {{A.kontrol}}</span><button type="button" class="b m" onClick="{{A.kontrolTamam}}">[[tik]]Kontrol ettim</button></div></sc-if>
 <sc-if value="{{A.acik}}"><p style="background:#DBE6FC;color:#0F3C9C;border-radius:6px;padding:10px 12px">Form aileye yeniden açık: {{A.acik}}. Aile yeniden gönderene kadar eski ölçüler korunur.</p></sc-if>
@@ -347,7 +348,7 @@
 <sc-if value="{{pHata}}"><p role="alert" style="color:#DC2626;font-weight:600">{{pHata}}</p></sc-if>
 
 <sc-if value="{{w.form}}">
-<div style="{{F.kutu}}"><dc-import name="AileFormu" aile="{{F.aile}}" nokta-aile="{{F.noktaAile}}" ic-giyim="{{F.ic}}" noktalar="{{F.noktalar}}" durum="{{F.durum}}" dil-secimi="{{F.dil}}" personel="{{F.personel}}" duzelt="{{F.duzelt}}" yeniden-acik="{{F.acik}}" baslangic="{{F.uyeler}}" bedenler="{{F.bedenler}}" sozluk-ek="{{F.sozlukEk}}" azami="{{F.azami}}" kvkk-yayin="{{F.kvkk}}" iletisim="{{F.iletisim}}" kurum="{{F.kurum}}" ek="{{F.ek}}" on-gonder="{{F.gonder}}" on-kapat="{{F.kapat}}"></dc-import></div>
+<div style="{{F.kutu}}"><dc-import name="AileFormu" aile="{{F.aile}}" nokta-aile="{{F.noktaAile}}" ic-giyim="{{F.ic}}" noktalar="{{F.noktalar}}" durum="{{F.durum}}" dil-secimi="{{F.dil}}" personel="{{F.personel}}" duzelt="{{F.duzelt}}" yeniden-acik="{{F.acik}}" baslangic="{{F.uyeler}}" bedenler="{{F.bedenler}}" sozluk-ek="{{F.sozlukEk}}" azami="{{F.azami}}" kvkk-yayin="{{F.kvkk}}" riza-yayin="{{F.riza}}" riza-var="{{F.rizaVar}}" iletisim="{{F.iletisim}}" kurum="{{F.kurum}}" ek="{{F.ek}}" on-gonder="{{F.gonder}}" on-kapat="{{F.kapat}}"></dc-import></div>
 </sc-if>
 </div>
 <sc-if value="{{pAlt}}"><div style="padding:12px 18px;border-top:1px solid #DDE2E9;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end"><sc-for list="{{pDugme}}" as="d"><button type="button" class="{{d.c}}" onClick="{{d.s}}">{{d.ad}}</button></sc-for></div></sc-if>

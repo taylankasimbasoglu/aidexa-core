@@ -46,7 +46,7 @@ class BedenOlcuEkran(Ortak):
     def test_aile_formu(self):
         n = self.nokta('Çınar Sosyal Tesisi', so='Xarunta Çınar'); d = self.dagitim(); a = self.aile(d); self.yap('mesaj_hazirla', dag=d, ids=[a['id']]); self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='', tip='')
         p = self.sayfa(en=390, boy=844); p.goto(SAYFA + '/form#' + a['tk']); k = p.locator('.af'); k.get_by_role('button').first.wait_for(); self.cek(p, 'form-0')
-        kv = k.locator('details').first; expect(kv.locator('p').first).to_be_hidden(); kv.locator('summary').click(); expect(kv).to_contain_text('fener@denizfeneri.org.tr'); expect(kv.locator('p').last).to_be_visible(); self.assertEqual(kv.locator('p').count(), 7); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 391); self.cek(p, 'form-kvkk')
+        expect(k.locator('details')).to_have_count(0); self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim'); self.yap('genel_yaz', birim=self.t1, veri={**self.oku()['G'][self.t1], 'kvkk': 'yayinda'}); p.reload(); kv = k.locator('details').first; kv.wait_for(); expect(kv.locator('p').first).to_be_hidden(); kv.locator('summary').click(); expect(kv).to_contain_text('fener@denizfeneri.org.tr'); expect(kv.locator('p').last).to_be_visible(); self.assertEqual(kv.locator('p').count(), 7); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 391); self.cek(p, 'form-kvkk')
         for dil, yon in (('العربية', 'rtl'), ('فارسی', 'rtl'), ('Soomaali', 'ltr'), ('Türkçe', 'ltr')): k.get_by_role('button', name=dil).click(); expect(p.locator(f'.af[dir={yon}], .af [dir={yon}]').first).to_be_visible(); self.cek(p, 'form-dil-' + yon + dil[:2])
         ileri = lambda: k.locator('button').last.click()
         ileri(); p.locator('select[id*=sayi]').wait_for(); self.assertIn('0555 ••• •• 42', k.inner_text()); self.assertNotIn(a['tel'], p.content()); ileri(); self.cek(p, 'form-1-eksik')
@@ -73,7 +73,7 @@ class BedenOlcuEkran(Ortak):
             pen.get_by_label('Google Haritalar bağlantısı').fill('https://maps.app.goo.gl/ornek'); pen.get_by_label('Formdaki sırası *').fill(sira); dg('Noktayı kaydet').click(); expect(pen).to_have_count(0)
         expect(p.locator('tbody tr')).to_have_count(self.sql('SELECT count(*) FROM aidexa_people.beden_nokta WHERE birim=%s', (self.t1,))[0][0]); self.cek(p, 'p-noktalar')
         for ad in ('Beden Tablosu', 'Dil Sözlüğü', 'Genel Ayarlar', 'Kullanım Kılavuzu'): sekme(ad); self.cek(p, 'p-tanim-' + ad[:5])
-        sekme('Genel Ayarlar'); p.get_by_label('İletişim telefonu').fill('0555 000 00 99'); dg('Genel ayarları kaydet').click(); haber('Genel ayarlar kaydedildi')
+        sekme('Genel Ayarlar'); p.get_by_label('İletişim telefonu').fill('0555 000 00 99'); expect(p.locator('#gnKvkk')).to_have_value('kapali'); p.select_option('#gnKvkk', label='Yayınlansın'); dg('Genel ayarları kaydet').click(); haber('Genel ayarlar kaydedildi'); self.assertEqual(self.oku()['G'][self.t1]['kvkk'], 'yayinda')
         sekme('Beden Tablosu'); p.get_by_role('switch').first.click(); expect(p.get_by_role('switch').first).to_have_attribute('aria-checked', 'false'); p.get_by_role('switch').first.click(); expect(p.get_by_role('switch').first).to_have_attribute('aria-checked', 'true')
         # Dağıtım ve Excel
         menu('Dağıtımlar'); dg('Yeni dağıtım').click(); pen.get_by_label('Dağıtımın adı *').fill('Burdur kış dağıtımı'); pen.get_by_text('Personel belirlesin').click(); self.cek(p, 'p-yeni'); dg('Dağıtımı oluştur').click(); dg('Excel yükle').wait_for()

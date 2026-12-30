@@ -91,16 +91,21 @@ def mesaj_metni(tur, v):
     return v
 
 
+KVKK = ('kapali', 'yayinda')  # aydınlatma metni aile formunda görünür mü; metin onaylanana kadar kapalı başlar
+
+
 def genel_varsayilan(birim=''):
     """Temsilciliğin ilk metinleri. Akdeniz metni onaylı taslaktaki gibidir; diğerlerinde merkez adı yazılmaz."""
     m = MESAJ.replace('{TEMSİLCİLİK}', birim.replace('i', 'İ').upper()).replace('{UZAK}', 'Antalya Merkeze' if 'akdeniz' in kck(birim) else 'Merkeze')
-    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
+    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', kvkk='kapali', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
 
 
 def genel(d):
     shape(d, tuple(genel_varsayilan())); out = {}
     for k, (a, b) in SAYILAR.items(): out[k] = tam(d[k], a, b)
     out['iletisim'] = text(d['iletisim'], 40, False)
+    if d['kvkk'] not in KVKK: raise Invalid('KVKK metni için Yayınlansın veya Yayınlanmasın seçiniz.')
+    out['kvkk'] = d['kvkk']
     for k in ZORUNLU: out[k] = mesaj_metni(k, d[k])
     return out
 

@@ -44,6 +44,13 @@ class Denetim(Ortak):
         self.yap('dagitim_geri', beklenen=409, dag=eski); self.aile_form('ac', 404, t=A[eski]['tk']); self.yap('dagitim_geri', dag=yeni); self.assertEqual(self.tek(yeni, A[yeni]['id'])['uyeler'][0]['ad'], 'Aoi Sato')
         self.assertEqual(self.sql("SELECT actor FROM aidexa_people.audit WHERE target=%s AND action='beden.sure_doldu_sil'", ('beden:%d' % eski,)), [('sistem',)]); self.kuyruk.temizle()
 
+    def test_kvkk_metni_ayari(self):
+        self.addCleanup(self.sql, 'DELETE FROM aidexa_people.beden_tanim'); a = self.aile(self.dagitim()); b = self.aile(self.dagitim(birim=self.t2, kim=self.per2), kim=self.per2); g = self.oku()['G'][self.t1]
+        self.assertEqual(g['kvkk'], 'kapali'); self.assertFalse(self.aile_form('ac', t=a['tk'])['kvkkYayin'])
+        for x in ('', True, 'evet'): self.yap('genel_yaz', beklenen=400, birim=self.t1, veri={**g, 'kvkk': x})
+        self.yap('genel_yaz', birim=self.t1, veri={**g, 'kvkk': 'yayinda'}); self.assertTrue(self.aile_form('ac', t=a['tk'])['kvkkYayin']); self.assertFalse(self.aile_form('ac', t=b['tk'])['kvkkYayin'])  # yalnız o temsilcilikte
+        self.yap('genel_yaz', birim=self.t1, veri=g); self.assertFalse(self.aile_form('ac', t=a['tk'])['kvkkYayin'])
+
     def test_uygulama_rolu_aileyi_kendisi_silemez(self):
         with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.s.tx() as c: c.execute('DELETE FROM aidexa_people.beden_aile')
 

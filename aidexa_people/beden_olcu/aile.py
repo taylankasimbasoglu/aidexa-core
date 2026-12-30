@@ -82,7 +82,7 @@ class AileFormu:
             f = form_oku(self.kapi, a); y = a['yeni_adres'].split(' / ', 2); il, ilce, mah = y if len(y) == 3 else (a['il'], a['ilce'], a['mah'])
             return {**o, 'aile': {'no': a['no'], 'ad': a['ad'], 'tel': re.sub(r'^(\d{4}) \d{3} \d{2} (\d{2})$', r'\1 ••• •• \2', a['tel']), 'il': il, 'ilce': ilce, 'mah': mah, 'nokta': a['nokta'] or ''},
                     'noktaAile': d['nokta_secen'] == 'aile', 'icGiyim': d['ic'], 'noktalar': [{k: n[k] for k in ('id', 'tr', 'ar', 'fa', 'so', 'adres')} for n in secilen_noktalar(v, d)],
-                    'bedenler': bedenler(v), 'azami': g['azami'], 'taslak': g['taslak'], 'yenidenAcik': bool(f), 'baslangic': [{k: u[k] for k in K.UYE} for u in f['uyeler']] if f else None,
+                    'bedenler': bedenler(v), 'azami': g['azami'], 'kvkkYayin': g['kvkk'] == 'yayinda', 'taslak': g['taslak'], 'yenidenAcik': bool(f), 'baslangic': [{k: u[k] for k in K.UYE} for u in f['uyeler']] if f else None,
                     'ek': {k: f[k] for k in ('uyruk', 'diger', 'altTel')} if f else {}}
 
     def gonder(self, x):

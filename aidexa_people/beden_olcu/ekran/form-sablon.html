@@ -15,7 +15,7 @@
 <div class="af-k">
 <h2>{{t.onemli}}</h2>
 <p>{{t.s1}}</p><p>{{t.s2}}</p><p>{{t.s3}}</p><p class="af-y">{{t.s4}}</p>
-<details class="af-kv"><summary><strong>{{t.kvBaslik}}</strong><span class="af-y">{{t.kvOzet}}</span></summary><sc-for list="{{kvkk}}" as="k"><p>{{k}}</p></sc-for></details>
+<sc-if value="{{kvkkVar}}"><details class="af-kv"><summary><strong>{{t.kvBaslik}}</strong><span class="af-y">{{t.kvOzet}}</span></summary><sc-for list="{{kvkk}}" as="k"><p>{{k}}</p></sc-for></details></sc-if>
 <button type="button" class="af-b" onClick="{{ileri}}">{{t.basla}}</button>
 </div>
 </sc-if>

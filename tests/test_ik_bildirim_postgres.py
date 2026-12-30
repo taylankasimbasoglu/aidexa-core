@@ -110,6 +110,12 @@ class IkBildirimPostgres(D.DokumanPostgres):
         with self.assertRaisesRegex(Conflict, 'eğitim yok'): self.g.program(self.ik, dict(year=y))
         self.kayit('program', dict(yil=y, ay=1, egt=None, ad='p', hedef='h', kisi=1, dur='Planlandı')); self.assertGreaterEqual(self.g.program(self.ik, dict(year=y))['sent'], 3); self.assertEqual(self.g.program(self.ik, dict(year=y))['sent'], 0)
 
+    def test_sgk_meslek_hastaligi(self):  # İSG-K11: aynı 3 iş günü; bildirimde olay türü yazar
+        isg = self.kisi(); self.yetki(isg, 'isg', saglik=True); b = ik_bildirim.is_gunu(today(), 3, set())
+        for tur in ('Meslek hastalığı şüphesi', 'Ramak kala'): self.kayit('olay', dict(tur=tur, d=gun(0), loc=str(uuid4()), yer='', t='t', sgk=None, dof='Yok', ter=None, akt=''))
+        with self.s.tx() as c: ik_bildirim.isg_uyarilari(self.s, c, b, {})
+        K = [x for x in self.kutu(isg) if 'SGK' in x]; self.assertEqual(len(K), 1); self.assertIn('Meslek hastalığı şüphesi', K[0])
+
     def test_egitim_bitisi_uyarisi(self):
         from aidexa_people.hr_records import IsgEgitim
         from aidexa_people.development import Development
@@ -121,6 +127,18 @@ class IkBildirimPostgres(D.DokumanPostgres):
         self.assertEqual(len(self.kutu(self.u)), 1)  # aynı eşik (30 gün) ikinci kez bildirilmez
         with self.s.tx() as c: ik_bildirim.isg_uyarilari(self.s, c, today() + timedelta(days=13), {})
         self.assertEqual(len(self.kutu(self.u)), 2)
+
+    def test_temel_isg_tekrari_uc_ve_iki_yil(self):  # İSG-K05: az tehlikeli 3, tehlikeli 2 yıl; muayene süresi (A-56) ayrıdır
+        from aidexa_people.hr_records import IsgEgitim
+        from aidexa_people.development import Development
+        t = self.tablo("SELECT data->>'kid' FROM aidexa_people.hr_record WHERE kind='egturu' AND data->>'per'='sinif' LIMIT 1")[0][0]
+        IsgEgitim(self.s, Development(self.s)).put(self.ik, self.u, str(uuid4()), dict(trainingId=t, completed=gun(-20), expires=gun(20)))
+        with self.s.tx() as c: c.execute('UPDATE aidexa_people.learning_record SET expires=NULL WHERE subject=%s', (self.u,))  # bitişi yazılmamış eski kayıt
+        for sinif, ay in (('az_tehlikeli', 36), ('tehlikeli', 24)):
+            with self.s.tx() as c:
+                c.execute('UPDATE aidexa_people.person SET hazard_class=%s WHERE subject=%s', (sinif, self.u))
+                self.assertEqual([x[3] for x in ik_bildirim.egitim_bitisleri(c) if x[1] == self.u], [ik_bildirim.ay_ekle(today() - timedelta(days=20), ay)])
+        self.assertIn('az tehlikeli 3 yıl, tehlikeli 2 yıl', self.tablo("SELECT data->>'yasal' FROM aidexa_people.hr_record WHERE kind='uyari' AND data->>'key'='egit'")[0][0])
 
     def test_saglik_gozetimi(self):
         self.yetki(self.ik, 'isg', saglik=True); mt, ts = [self.tablo('SELECT id FROM aidexa_people.hr_record WHERE kind=%s AND ' + q + ' LIMIT 1', k) for k, q in (('mturu', "data->>'kay'<>'tek'"), ('testset', 'true'))]

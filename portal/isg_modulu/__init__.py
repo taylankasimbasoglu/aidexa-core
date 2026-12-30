@@ -1,6 +1,7 @@
 """EXA-117 Asama A: ISG modulu sayfasi, /idari-isler/isg (kullanici karari 23.12.2026, yontem C).
 
-index.html kullanicinin onayladigi dosyadir; tek fark ornek verinin kapatilmasidir (DEMO=false, karar 23.12.2026). Dosya oldugu gibi durur, sunulurken yalniz sabit logo eklenir (KAR-051); kayit saklamaz, dis kaynak yuklemez.
+index.html kullanicinin onayladigi dosyadir (ornek veri kapali, DEMO=false, karar 23.12.2026). İSG-K11 (30.12.2026): kisi, birim ve lokasyon İnsan Kaynaklari'ndan gelir; kaza, KKD, egitim ve saglik kaydi İSG ve Uyum'da girilir, burada gorunur.
+Sunulurken sabit logo (KAR-051) ve kayit bagi (marka/isg-kayit.js) eklenir; kayitlar /panel/people-v1/isg uclarinda saklanir (aidexa_people/isg_yonetim.py). Dis kaynak yuklemez.
 Portalin genel guvenlik kurali (CSP) satir ici betik ve stili engeller. Bu yuzden yalniz bu sayfa kendi kuralini alir:
 - betik: yalniz dosyadaki betigin ozeti (sha256) ve portalin kendi dosyalari ('self', sabit logo) calisir; 'unsafe-inline' ve dis betik yok.
 - stil: sayfa cok sayida satir ici stil ozniteligi urettigi icin 'unsafe-inline' gerekir (yalniz stil).
@@ -20,7 +21,7 @@ def script_hashes(html):
 
 
 # KAR-051: sabit logo butun modullerde aynidir. Onayli dosya degismez; sunulurken basliga yalniz ortak logo dosyalari eklenir ('self').
-MARKA = (b'<link rel="stylesheet" href="/portal-v127/marka/marka.css"><script defer src="/portal-v127/marka/marka.js"></script>')
+MARKA = (b'<link rel="stylesheet" href="/portal-v127/marka/marka.css"><script defer src="/portal-v127/marka/marka.js"></script><script src="/portal-v127/marka/isg-kayit.js"></script>')
 assert HTML.count(b'</head>') == 1
 SAYFA = HTML.replace(b'</head>', MARKA + b'</head>')
 

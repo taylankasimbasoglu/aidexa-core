@@ -6,6 +6,7 @@ Kanal yalnız portaldır: e-posta ve mobil kanal seçilse de gönderim yapılmaz
 from datetime import date, timedelta
 from .bildirim_metni import metin
 from .domain import Conflict, Invalid, Missing, shape, today
+from .hr_records import SGK_TUR
 from .ik_rapor import IK_LISTE, bildir
 from .personnel import WORKING, Personnel
 
@@ -106,25 +107,25 @@ def isg_uyarilari(store, c, t, amir, saglik=None, tatil=()):
             try: L = [(i, s, kisi[s], 'Periyodik muayene', b, (b - t).days) for s, i, b in saglik.yenilemeler(c) if s in kisi]
             except Kapali: L = []
         elif k['key'] == 'sgk':
-            for x in c.execute("SELECT id,subject,data FROM aidexa_people.hr_record WHERE kind='olay' AND data->>'tur'='İş kazası' AND data->>'sgk' IS NULL AND (data->>'d')::date>=%s", (t - timedelta(days=30),)).fetchall():
+            for x in c.execute("SELECT id,subject,data FROM aidexa_people.hr_record WHERE kind='olay' AND data->>'tur'=ANY(%s) AND data->>'sgk' IS NULL AND (data->>'d')::date>=%s", (list(SGK_TUR), t - timedelta(days=30))).fetchall():
                 a = date.fromisoformat(x['data']['d']); b = is_gunu(a, 3, tatil); m = 0
                 while m < 9 and is_gunu(t, m, tatil) < b: m += 1
-                L.append((x['id'], x['subject'], '', 'olay ' + tr(a), b, m if t <= b else -1))
+                L.append((x['id'], x['subject'], x['data']['tur'], 'olay ' + tr(a), b, m if t <= b else -1))
         for anahtar, s, ad, kayit, b, kalan in L:
             esik = min((g for g in k['gun'] if g >= kalan), default=None)
             if kalan < 0 or esik is None: continue
             kisiler = {'by': amir.get(s, {}).get('manager'), 'sorumlu' if k['key'] == 'sgk' else 'kisi': s}  # olayda kişi, DÖF sorumlusudur
             kime = set().union(*(rol[q] if q in rol else {kisiler.get(q)} for q in k['roller'])) - {None}
-            n += bildir(c, kime, f"isg:{r['id']}:{anahtar}:{b}:{esik}", metin(c, 'isg', uyari=k['ad'], kisi=ad or 'İş kazası', kayit=kayit, tarih=tr(b)), b)
+            n += bildir(c, kime, f"isg:{r['id']}:{anahtar}:{b}:{esik}", metin(c, 'isg', uyari=k['ad'], kisi=ad, kayit=kayit, tarih=tr(b)), b)
     return n
 
 
 def egitim_bitisleri(c):
-    """İSG ekranındaki hesap: kayıtta bitiş yazılıysa o, değilse eğitim tarihi + türün periyodu (sınıfa göre 3 ya da 5 yıl). [(kayıt, kişi, ad, bitiş)]"""
+    """İSG ekranındaki hesap: kayıtta bitiş yazılıysa o, değilse eğitim tarihi + türün periyodu (sınıfa göre 2 ya da 3 yıl, İSG-K05). [(kayıt, kişi, ad, bitiş)]"""
     R = c.execute("""SELECT DISTINCT ON (r.subject,r.training_id) r.id,r.subject,t.name AS ad,r.completed,r.expires,h.data AS d,COALESCE(p.hazard_class,u.hazard_class) AS sinif FROM aidexa_people.learning_record r JOIN aidexa_people.trainings t ON t.id=r.training_id
           JOIN aidexa_people.hr_record h ON h.kind='egturu' AND (h.data->>'aktif')::boolean AND (SELECT COALESCE(k.merged_into,k.id) FROM aidexa_people.trainings k WHERE k.id=(h.data->>'kid')::uuid)=r.training_id
           JOIN aidexa_people.person p ON p.subject=r.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE r.active AND r.status='completed' AND r.completed IS NOT NULL ORDER BY r.subject,r.training_id,r.completed DESC,r.updated_at DESC,r.id""").fetchall()
-    return [(r['id'], r['subject'], r['ad'], r['expires'] or ay_ekle(r['completed'], (36 if r['sinif'] == 'tehlikeli' else 60) if r['d']['per'] == 'sinif' else r['d']['ay'])) for r in R]
+    return [(r['id'], r['subject'], r['ad'], r['expires'] or ay_ekle(r['completed'], (24 if r['sinif'] == 'tehlikeli' else 36) if r['d']['per'] == 'sinif' else r['d']['ay'])) for r in R]
 
 
 def ay_ekle(d, n):

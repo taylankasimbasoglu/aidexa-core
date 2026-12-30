@@ -114,7 +114,7 @@ def tam(v, a, b, ileti=None):
 
 def neden(v, enaz=5):
     v = ' '.join(v.split()) if isinstance(v, str) else ''
-    if len(v) < enaz: raise Invalid('Nedeni en az %d karakterle yazınız.' % enaz)
+    if len(v) < enaz: raise Invalid('Nedenini yazınız.' if enaz == 1 else 'Nedeni en az %d karakterle yazınız.' % enaz)
     return text(v, 500)
 
 

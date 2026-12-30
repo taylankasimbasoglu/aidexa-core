@@ -1,14 +1,13 @@
 """EXA-118: Beden Ölçü Talep Yönetimi; gerçek PostgreSQL (CI, tek kullanımlık veritabanı). Bütün aileler uydurmadır."""
-import io, json, os, shutil, tempfile, time, unittest, zipfile
+import io, os, shutil, tempfile, time, unittest, zipfile
 from datetime import timedelta
-from pathlib import Path
 from unittest import mock
 from uuid import uuid4
 import psycopg
 import hassas_ornek as O
 from flask import Flask
 from aidexa_people.api import register
-from aidexa_people.beden_olcu import aidexa, kurallar as K, kuyruk as Q
+from aidexa_people.beden_olcu import aidexa, kuyruk as Q
 from aidexa_people.db import Store
 from aidexa_people.domain import today
 

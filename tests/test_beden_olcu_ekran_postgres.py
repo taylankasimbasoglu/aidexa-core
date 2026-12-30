@@ -1,14 +1,14 @@
 """EXA-118: Beden Ölçü ekranları; gerçek PostgreSQL, gerçek sunucu kodu ve gerçek tarayıcı. Bütün aileler uydurmadır."""
-import io, os, unittest
+import os
 from datetime import timedelta
 from unittest import mock
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from openpyxl import Workbook
 from playwright.sync_api import sync_playwright, expect
+from aidexa_people.beden_olcu.excel import xlsx
 from aidexa_people.domain import today
 from marka_fixture import sun
-from test_beden_olcu_postgres import ORIGIN, P, Ortak, fert, form
+from test_beden_olcu_postgres import ORIGIN, Ortak, fert
 
 SAYFA = ORIGIN + '/giyim-yardimi/beden-olcu'; RESIM = os.getenv('BEDEN_RESIM')  # yalnız elle bakmak için: ekran görüntülerinin klasörü
 
@@ -17,7 +17,7 @@ class BedenOlcuEkran(Ortak):
     @classmethod
     def setUpClass(cls):
         super().setUpClass(); cls.w = sync_playwright().start(); cls.addClassCleanup(cls.w.stop)
-        cls.b = cls.w.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox', '--no-proxy-server']); cls.addClassCleanup(cls.b.close)
+        cls.b = cls.w.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox', '--no-proxy-server', '--disable-dev-shm-usage']); cls.addClassCleanup(cls.b.close)
 
     def sayfa(self, kim=None, en=1366, boy=900, dil='tr-TR'):
         c = self.b.new_context(viewport={'width': en, 'height': boy}, locale=dil, timezone_id='Europe/Istanbul', accept_downloads=True); self.addCleanup(c.close)
@@ -58,9 +58,8 @@ class BedenOlcuEkran(Ortak):
         self.assertEqual(p.disari, [])
 
     def excel(self, *satirlar):
-        w = Workbook(); w.active.append(['Dosya No', 'Ad Soyad', 'Telefon', 'İl', 'İlçe', 'Mahalle', 'Teslim Noktası'])
-        for s in satirlar: w.active.append(s)
-        b = io.BytesIO(); w.save(b); return {'name': 'liste.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': b.getvalue()}
+        b = xlsx([('Liste', ['Dosya No', 'Ad Soyad', 'Telefon', 'İl', 'İlçe', 'Mahalle', 'Teslim Noktası'], satirlar)])
+        return {'name': 'liste.xlsx', 'mimeType': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'buffer': b}
 
     def test_personel_paneli(self):
         p = self.sayfa(self.per); p.goto(SAYFA); dg = lambda ad, k=p, **x: k.get_by_role('button', name=ad, **({'exact': True} | x)); pen = p.get_by_role('dialog'); sekme = lambda ad: p.get_by_role('tab', name=ad).click(); haber = lambda m: expect(p.locator('.bp > [role=status]')).to_contain_text(m)
@@ -117,7 +116,7 @@ class BedenOlcuEkran(Ortak):
         menu('Dağıtımlar'); self.cek(p, 'p-liste'); dg('Dağıtımı aç').first.click(); dg('Dağıtımı kapat').click(); dg('Dağıtımı kapat', pen).click(); dg('Yeniden aç').wait_for(); expect(p.get_by_role('tab', name='Ayarlar')).to_have_count(0); self.cek(p, 'p-kapali'); dg('Yeniden aç').click(); expect(p.get_by_role('tab', name='Ayarlar')).to_be_visible()
 
     def test_yonetici_ve_salt_okunur(self):
-        d1, d2 = self.dagitim(), self.dagitim(birim=self.t2, kim=self.per2); p = self.sayfa(self.yon); p.goto(SAYFA); p.get_by_role('button', name='Yeni dağıtım').wait_for(); self.assertIn('Ege Bölge Temsilciliği', p.inner_text('#kok')); self.assertIn('Yönetici', p.inner_text('#kisi'))
+        d1 = self.dagitim(); self.dagitim(birim=self.t2, kim=self.per2); p = self.sayfa(self.yon); p.goto(SAYFA); p.get_by_role('button', name='Yeni dağıtım').wait_for(); self.assertIn('Ege Bölge Temsilciliği', p.inner_text('#kok')); self.assertIn('Yönetici', p.inner_text('#kisi'))
         p.locator('#menu-ic').get_by_role('link', name='Tanımlar').click(); p.select_option('#tnBirim', self.t2); expect(p.get_by_role('button', name='Yeni teslimat noktası')).to_be_visible(); self.cek(p, 'y-tanim')
         self.aile(d1)
         class Yetki:

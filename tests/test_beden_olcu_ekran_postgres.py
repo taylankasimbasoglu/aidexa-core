@@ -46,6 +46,7 @@ class BedenOlcuEkran(Ortak):
     def test_aile_formu(self):
         n = self.nokta('Çınar Sosyal Tesisi', so='Xarunta Çınar'); d = self.dagitim(); a = self.aile(d); self.yap('mesaj_hazirla', dag=d, ids=[a['id']]); self.yap('mesaj_gonderildi', dag=d, id=a['id'], kanal='', tip='')
         p = self.sayfa(en=390, boy=844); p.goto(SAYFA + '/form#' + a['tk']); k = p.locator('.af'); k.get_by_role('button').first.wait_for(); self.cek(p, 'form-0')
+        kv = k.locator('details').first; expect(kv.locator('p').first).to_be_hidden(); kv.locator('summary').click(); expect(kv).to_contain_text('fener@denizfeneri.org.tr'); expect(kv.locator('p').last).to_be_visible(); self.assertEqual(kv.locator('p').count(), 7); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 391); self.cek(p, 'form-kvkk')
         for dil, yon in (('العربية', 'rtl'), ('فارسی', 'rtl'), ('Soomaali', 'ltr'), ('Türkçe', 'ltr')): k.get_by_role('button', name=dil).click(); expect(p.locator(f'.af[dir={yon}], .af [dir={yon}]').first).to_be_visible(); self.cek(p, 'form-dil-' + yon + dil[:2])
         ileri = lambda: k.locator('button').last.click()
         ileri(); p.locator('select[id*=sayi]').wait_for(); self.assertIn('0555 ••• •• 42', k.inner_text()); self.assertNotIn(a['tel'], p.content()); ileri(); self.cek(p, 'form-1-eksik')

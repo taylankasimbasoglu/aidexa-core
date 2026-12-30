@@ -120,7 +120,7 @@ class AileFormu extends BO.Taban {
     const nAd = n => n[dil] || n.tr, maske = v => String(v || '').replace(/^(\d{4}) \d{3} \d{2} (\d{2})$/, '$1 ••• •• $2');
     const adimli = !kapali && !s.bitti && s.adim > 0;
     return {
-      t, dil, yon: dil === 'ar' || dil === 'fa' ? 'rtl' : 'ltr',
+      t, dil, kvkk: [1, 2, 3, 4, 5, 6, 7].map(i => t['kv' + i]).filter(Boolean), yon: dil === 'ar' || dil === 'fa' ? 'rtl' : 'ltr',
       logo: BO.FORM_DOSYA + 'logo.png', diller: DILLER.map(([k, ad]) => ({ k, ad, bayrak: BAYRAK[k], secili: k === dil, sec: () => kur({ dil: k }) })),
       personel: !!p.personel, aileMi: !p.personel, govde: { maxWidth: p.personel ? '1080px' : '560px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 12px 8px' }, altStil: { bottom: p.onKapat ? '-18px' : 0 }, alanStil: p.personel ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', alignItems: 'start' } : {}, yenidenAcik: !!p.yenidenAcik && !s.bitti, duzelt: !!p.duzelt, aileOnayi,
       kapaliMetin: durum === 'kapali' ? (p.dagitimKapali ? t.bagIptal : t.closedForm) : durum === 'baglanti' ? t.bagIptal : durum === 'sure' ? t.bagSure : durum === 'gecersiz' ? t.gecersiz : durum === 'yuklenemedi' ? t.yuklenemedi : t.alreadySent, iletisim: p.iletisim || '', yenidenDene: durum === 'yuklenemedi', dene_: () => location.reload(),

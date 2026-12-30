@@ -1,5 +1,6 @@
 """EXA-118: Beden Ölçü bağımsız denetiminde bulunan hatalar; gerçek PostgreSQL (CI). Bütün aileler uydurmadır."""
 import unittest
+import psycopg
 from aidexa_people.beden_olcu import kurallar as K
 from test_beden_olcu_postgres import Ortak, fert, form
 
@@ -29,6 +30,22 @@ class Denetim(Ortak):
         self.yap('mesaj_hazirla', self.yon, 409, **m); self.yap('mesaj_gonderildi', self.yon, 409, dag=d, id=a['id'], kanal='', tip='')
         n = self.nokta(birim=t, kim=self.yon); self.yap('mesaj_hazirla', self.yon, **m); self.yap('nokta_aktif', self.yon, 409, id=n, aktif=False); self.assertTrue(next(x for x in self.oku(kim=self.yon)['N'] if x['id'] == n)['aktif'])
         self.nokta('İkinci Nokta', birim=t, kim=self.yon); self.yap('nokta_aktif', self.yon, id=n, aktif=False)
+
+
+    def test_kapanistan_alti_ay_sonra_silinir(self):
+        n = self.nokta(); eski, yeni, acik = (self.dagitim() for _ in range(3)); A = {d: self.aile(d) for d in (eski, yeni, acik)}
+        for a in A.values(): self.gonder(a, fert(), nokta=n)
+        self.isle(); self.yap('pdf_yap', dag=eski, nokta=n); self.isle()
+        for d in (eski, yeni): self.yap('dagitim_kapat', dag=d)
+        for d, gun in ((eski, 186), (yeni, 170), (acik, 400)): self.sql("UPDATE aidexa_people.beden_dagitim SET kapanis_at=clock_timestamp()-make_interval(days=>%s) WHERE id=%s", (gun, d))  # acik: önce kapatılıp yeniden açılmış
+        self.kuyruk.temizle(); say = lambda d: [self.sql(f'SELECT count(*) FROM aidexa_people.{t} WHERE dagitim=%s', (d,))[0][0] for t in ('beden_aile', 'beden_rapor', 'beden_is')]
+        self.assertEqual(say(eski), [0, 0, 0]); self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.beden_gecmis WHERE aile=%s', (A[eski]['id'],))[0][0], 0); self.assertEqual((say(yeni)[0], say(acik)[0]), (1, 1))
+        D = {x['id']: x for x in self.oku()['D']}; self.assertTrue(D[eski]['silindi']); self.assertFalse(D[yeni]['silindi']); self.assertTrue(D[yeni]['silinecek']); self.assertEqual(self.oku(eski)['A'], [])
+        self.yap('dagitim_geri', beklenen=409, dag=eski); self.aile_form('ac', 404, t=A[eski]['tk']); self.yap('dagitim_geri', dag=yeni); self.assertEqual(self.tek(yeni, A[yeni]['id'])['uyeler'][0]['ad'], 'Aoi Sato')
+        self.assertEqual(self.sql("SELECT actor FROM aidexa_people.audit WHERE target=%s AND action='beden.sure_doldu_sil'", ('beden:%d' % eski,)), [('sistem',)]); self.kuyruk.temizle()
+
+    def test_uygulama_rolu_aileyi_kendisi_silemez(self):
+        with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.s.tx() as c: c.execute('DELETE FROM aidexa_people.beden_aile')
 
 
 if __name__ == '__main__': unittest.main()

@@ -45,7 +45,7 @@ class Veri:
 
     # ---------- dağıtım ----------
     def dagitimlar(self, birimler):
-        return self._hepsi(f"""SELECT d.*,u.name AS birim_ad,p.first_name||' '||p.last_name AS kapatan_ad,coalesce(s.aktif,0) aktif,coalesce(s.gelen,0) gelen,coalesce(s.bekleyen,0) bekleyen,coalesce(s.kontrol,0) kontrol
+        return self._hepsi(f"""SELECT d.*,d.kapanis_at+interval '6 months' AS silinecek_at,u.name AS birim_ad,p.first_name||' '||p.last_name AS kapatan_ad,coalesce(s.aktif,0) aktif,coalesce(s.gelen,0) gelen,coalesce(s.bekleyen,0) bekleyen,coalesce(s.kontrol,0) kontrol
             FROM {S}beden_dagitim d JOIN {S}units u ON u.id=d.birim LEFT JOIN {S}person p ON p.subject=d.kapatan
             LEFT JOIN (SELECT dagitim,count(*) aktif,count(*) FILTER(WHERE kisi>0) gelen,count(*) FILTER(WHERE NOT mesaj AND kisi=0) bekleyen,count(*) FILTER(WHERE durum='Kontrol Gerekli') kontrol FROM {S}beden_aile WHERE durum<>'İptal' GROUP BY dagitim) s ON s.dagitim=d.id
             WHERE d.birim=ANY(%s) ORDER BY d.id DESC""", (list(birimler),))
@@ -55,6 +55,8 @@ class Veri:
     def dagitim_ekle(self, d): return self._tek(f'INSERT INTO {S}beden_dagitim(birim,ad,nokta_secen,noktalar,ic,sure,mesaj,sms,hatirlatma,teslim_metni,acan) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id',
                                                 [d[k] for k in ('birim', 'ad', 'nokta_secen', 'noktalar', 'ic', 'sure', 'mesaj', 'sms', 'hatirlatma', 'teslim_metni', 'acan')])['id']
     def dagitim_yaz(self, i, d): self._guncelle('beden_dagitim', DAG_ALAN, 'id=%s', (i,), d)
+
+    def suresi_dolani_sil(self): return self._tek(f'SELECT {S}beden_sil() i')['i']  # kapanıştan 6 ay sonra; süre 091'deki işlevde
 
     # ---------- aile ----------
     def aileler(self, dag, sonra=None): return self._hepsi(f'SELECT {AILE} FROM {S}beden_aile WHERE dagitim=%s AND (%s::timestamptz IS NULL OR updated_at>=%s) ORDER BY id DESC', (dag, sonra, sonra))

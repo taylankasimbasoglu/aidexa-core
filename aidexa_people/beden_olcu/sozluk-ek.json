@@ -24,7 +24,16 @@
   "gecersiz": "Bu bağlantı geçerli değil. Mesajdaki bağlantıyı eksiksiz açtığınızdan emin olunuz.",
   "gonderiliyor": "Gönderiliyor…",
   "yuklenemedi": "Form açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyiniz.",
-  "yeniden": "Yeniden dene"
+  "yeniden": "Yeniden dene",
+  "kvBaslik": "Kişisel verilerin korunması (KVKK) aydınlatma metni",
+  "kvOzet": "Bilgileriniz giyim yardımı için kullanılır ve dağıtım kapandıktan 6 ay sonra silinir. Ayrıntıları okumak için dokununuz.",
+  "kv1": "Veri sorumlusu: Deniz Feneri Yardımlaşma ve Dayanışma Derneği. Adres: Kazlıçeşme Mah. 10. Yıl Cad. 245. Sokak No: 4 Zeytinburnu / İstanbul. Telefon: 0212 414 60 60. E-posta: fener@denizfeneri.org.tr",
+  "kv2": "Hangi bilgiler: Dosya numaranız, adınız, telefonunuz, adresiniz ve uyruğunuz; ailenizdeki kişilerin adı, cinsiyeti, doğum yılı, beden ölçüleri, bez ihtiyacı, özel bakım durumu ve yazdığınız açıklamalar.",
+  "kv3": "Neden: Giyim ve bez yardımını hazırlamak, teslim etmek ve bu konuda size ulaşmak için. Bilgileriniz başka bir amaçla kullanılmaz.",
+  "kv4": "Nasıl ve hangi hukuki sebeple: Dosya bilgileriniz dernek kaydınızdan, diğer bilgiler bu formdan alınır. Formu sizin yerinize personelimiz de doldurabilir. Bilgiler, 6698 sayılı Kanunun 5. maddesine göre derneğin yardım faaliyetini yürütmesi için işlenir. Engellilik, yatağa bağımlılık ve hasta bezi bilgisi sağlık bilgisidir; Kanunun 6. maddesindeki şartlara göre işlenir. Bu bilgiyi yalnız yardımın buna göre hazırlanmasını istiyorsanız yazınız.",
+  "kv5": "Kimler görür: Yardımı hazırlayan ve teslim eden yetkili dernek görevlileri. Kanunun zorunlu kıldığı durumlarda yetkili kamu kurumlarına bilgi verilebilir. Size mesaj WhatsApp veya SMS ile gönderilir; mesajda ölçü ve sağlık bilgisi yer almaz.",
+  "kv6": "Ne kadar saklanır: Bilgileriniz yalnız yetkili görevlilerin girebildiği sistemde tutulur, beden ve sağlık bilgileri şifrelenir. Hepsi dağıtım kapandıktan 6 ay sonra silinir. Yarım bıraktığınız form yalnız kendi telefonunuzda durur, gönderdiğinizde oradan silinir.",
+  "kv7": "Haklarınız: Kanunun 11. maddesine göre bilgilerinizin işlenip işlenmediğini ve kimlere aktarıldığını öğrenebilir, düzeltilmesini veya silinmesini isteyebilir, işlenmesine itiraz edebilir ve zarara uğrarsanız giderilmesini isteyebilirsiniz. Bunun için yukarıdaki adrese veya e-postaya yazabilirsiniz."
  },
  "ar": {
   "bagIptal": "تم إغلاق رابط الاستمارة الخاص بكم. يرجى التواصل مع الجمعية.",
@@ -51,7 +60,16 @@
   "gecersiz": "هذا الرابط غير صالح. يرجى التأكد من فتح الرابط الموجود في الرسالة كاملًا.",
   "gonderiliyor": "جارٍ الإرسال…",
   "yuklenemedi": "تعذّر فتح الاستمارة. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.",
-  "yeniden": "إعادة المحاولة"
+  "yeniden": "إعادة المحاولة",
+  "kvBaslik": "نص التوضيح بشأن حماية البيانات الشخصية (KVKK)",
+  "kvOzet": "تُستخدم معلوماتكم لمساعدات الملابس وتُحذف بعد 6 أشهر من إغلاق التوزيع. اضغطوا لقراءة التفاصيل.",
+  "kv1": "المسؤول عن البيانات: جمعية دنيز فنري للتعاون والتضامن (Deniz Feneri Yardımlaşma ve Dayanışma Derneği). العنوان: Kazlıçeşme Mah. 10. Yıl Cad. 245. Sokak No: 4 Zeytinburnu / İstanbul. الهاتف: ⁦0212 414 60 60⁩. البريد الإلكتروني: fener@denizfeneri.org.tr",
+  "kv2": "ما هي المعلومات: رقم ملفكم واسمكم وهاتفكم وعنوانكم وجنسيتكم، وأسماء أفراد أسرتكم وجنسهم وسنة ميلادهم ومقاسات ملابسهم وحاجتهم إلى الحفاضات وحالة الرعاية الخاصة والملاحظات التي تكتبونها.",
+  "kv3": "لماذا: لتجهيز مساعدات الملابس والحفاضات وتسليمها والتواصل معكم بشأنها. لا تُستخدم معلوماتكم لأي غرض آخر.",
+  "kv4": "كيف وعلى أي أساس قانوني: تُؤخذ معلومات الملف من سجلكم لدى الجمعية، وتُؤخذ المعلومات الأخرى من هذه الاستمارة. ويمكن لموظفينا أيضًا تعبئة الاستمارة نيابة عنكم. تُعالج المعلومات وفق المادة 5 من القانون رقم 6698 لتنفيذ نشاط الجمعية في المساعدة. معلومات الإعاقة وملازمة الفراش وحفاضات المرضى هي معلومات صحية، وتُعالج وفق الشروط الواردة في المادة 6 من القانون. اكتبوا هذه المعلومات فقط إذا كنتم تريدون تجهيز المساعدة وفقًا لها.",
+  "kv5": "من يطّلع عليها: العاملون المخوّلون في الجمعية الذين يجهّزون المساعدة ويسلّمونها. ويمكن إعطاء المعلومات للجهات الرسمية المختصة عندما يُلزم القانون بذلك. تُرسل إليكم الرسائل عبر واتساب أو رسالة نصية، ولا تتضمن الرسالة معلومات المقاسات أو الصحة.",
+  "kv6": "مدة الحفظ: تُحفظ معلوماتكم في نظام لا يدخله إلا العاملون المخوّلون، وتُشفَّر معلومات المقاسات والصحة. وتُحذف كلها بعد 6 أشهر من إغلاق التوزيع. الاستمارة التي لم تكملوها تبقى في هاتفكم فقط، وتُحذف منه عند إرسالها.",
+  "kv7": "حقوقكم: وفق المادة 11 من القانون يمكنكم معرفة ما إذا كانت معلوماتكم تُعالج ولمن نُقلت، وطلب تصحيحها أو حذفها، والاعتراض على معالجتها، وطلب التعويض إذا لحق بكم ضرر. ويمكنكم الكتابة إلى العنوان أو البريد الإلكتروني المذكورين أعلاه."
  },
  "fa": {
   "bagIptal": "لینک فرم شما بسته شده است. لطفاً با انجمن تماس بگیرید.",
@@ -78,7 +96,16 @@
   "gecersiz": "این لینک معتبر نیست. لطفاً مطمئن شوید که لینک موجود در پیام را به‌طور کامل باز کرده‌اید.",
   "gonderiliyor": "در حال ارسال…",
   "yuklenemedi": "فرم باز نشد. لطفاً اتصال اینترنت خود را بررسی کنید و دوباره تلاش کنید.",
-  "yeniden": "تلاش دوباره"
+  "yeniden": "تلاش دوباره",
+  "kvBaslik": "متن اطلاع‌رسانی دربارهٔ حفاظت از داده‌های شخصی (KVKK)",
+  "kvOzet": "اطلاعات شما برای کمک پوشاک استفاده می‌شود و ۶ ماه پس از بسته شدن توزیع حذف می‌شود. برای خواندن جزئیات لمس کنید.",
+  "kv1": "مسئول داده‌ها: انجمن همیاری و همبستگی دنیز فنری (Deniz Feneri Yardımlaşma ve Dayanışma Derneği). نشانی: Kazlıçeşme Mah. 10. Yıl Cad. 245. Sokak No: 4 Zeytinburnu / İstanbul. تلفن: ⁦0212 414 60 60⁩. ایمیل: fener@denizfeneri.org.tr",
+  "kv2": "چه اطلاعاتی: شماره پرونده، نام، تلفن، نشانی و تابعیت شما؛ نام، جنسیت، سال تولد، اندازهٔ لباس، نیاز به پوشک و وضعیت مراقبت ویژهٔ اعضای خانواده و توضیحاتی که می‌نویسید.",
+  "kv3": "برای چه: برای آماده‌سازی و تحویل کمک پوشاک و پوشک و تماس با شما در این باره. اطلاعات شما برای هدف دیگری استفاده نمی‌شود.",
+  "kv4": "چگونه و بر چه اساس قانونی: اطلاعات پرونده از سابقهٔ شما در انجمن و اطلاعات دیگر از این فرم گرفته می‌شود. کارکنان ما نیز می‌توانند فرم را به جای شما پر کنند. اطلاعات طبق مادهٔ ۵ قانون شمارهٔ ۶۶۹۸ برای انجام فعالیت امدادی انجمن پردازش می‌شود. اطلاعات معلولیت، بستری بودن و پوشک بیمار اطلاعات سلامت است و طبق شرایط مادهٔ ۶ قانون پردازش می‌شود. این اطلاعات را فقط در صورتی بنویسید که می‌خواهید کمک بر اساس آن آماده شود.",
+  "kv5": "چه کسانی می‌بینند: کارکنان مجاز انجمن که کمک را آماده و تحویل می‌کنند. در مواردی که قانون الزام کند، اطلاعات ممکن است به نهادهای دولتی صلاحیت‌دار داده شود. پیام از طریق واتساپ یا پیامک برای شما فرستاده می‌شود و اطلاعات اندازه و سلامت در آن نیست.",
+  "kv6": "مدت نگهداری: اطلاعات شما در سامانه‌ای نگهداری می‌شود که فقط کارکنان مجاز به آن دسترسی دارند و اطلاعات اندازه و سلامت رمزگذاری می‌شود. همهٔ آن‌ها ۶ ماه پس از بسته شدن توزیع حذف می‌شود. فرم نیمه‌تمام فقط در تلفن خود شما می‌ماند و پس از ارسال از آن حذف می‌شود.",
+  "kv7": "حقوق شما: طبق مادهٔ ۱۱ قانون می‌توانید بدانید که اطلاعات شما پردازش می‌شود یا نه و به چه کسانی منتقل شده است، اصلاح یا حذف آن را بخواهید، به پردازش آن اعتراض کنید و در صورت زیان، جبران آن را درخواست کنید. برای این کار به نشانی یا ایمیل بالا بنویسید."
  },
  "so": {
   "bagIptal": "Linkiga foomkaaga waa la xiray. Fadlan la xiriir ururka.",
@@ -105,6 +132,15 @@
   "gecersiz": "Linkigani ma shaqaynayo. Fadlan hubi inaad si dhammaystiran u furtay linkiga fariinta ku jira.",
   "gonderiliyor": "Waa la dirayaa…",
   "yuklenemedi": "Foomka lama furin. Fadlan hubi internetkaaga oo mar kale isku day.",
-  "yeniden": "Mar kale isku day"
+  "yeniden": "Mar kale isku day",
+  "kvBaslik": "Ogeysiiska ilaalinta xogta shakhsiga ah (KVKK)",
+  "kvOzet": "Macluumaadkaaga waxaa loo isticmaalaa gargaarka dharka, waxaana la tirtiraa 6 bilood ka dib marka qaybintu xiranto. Taabo si aad u akhrido faahfaahinta.",
+  "kv1": "Masuulka xogta: Ururka Deniz Feneri (Deniz Feneri Yardımlaşma ve Dayanışma Derneği). Cinwaanka: Kazlıçeşme Mah. 10. Yıl Cad. 245. Sokak No: 4 Zeytinburnu / İstanbul. Telefoon: 0212 414 60 60. Iimayl: fener@denizfeneri.org.tr",
+  "kv2": "Macluumaadka: Lambarka faylkaaga, magacaaga, telefoonkaaga, cinwaankaaga iyo jinsiyaddaada; magacyada xubnaha qoyska, jinsigooda, sannadka dhalashada, cabbirka dharka, baahida xafaayadda, xaaladda daryeelka gaarka ah iyo faahfaahinta aad qorto.",
+  "kv3": "Sababta: Si loo diyaariyo loona gaarsiiyo gargaarka dharka iyo xafaayadda, iyo si laguula soo xiriiro. Macluumaadkaaga looma isticmaalo ujeeddo kale.",
+  "kv4": "Sida iyo sababta sharciga ah: Macluumaadka faylka waxaa laga qaataa diiwaankaaga ururka, inta kalena foomkan. Shaqaalahayagu sidoo kale way kuu buuxin karaan foomka. Macluumaadka waxaa loo maareeyaa si waafaqsan qodobka 5aad ee Sharciga lambarkiisu yahay 6698, si ururku u fuliyo hawsha gargaarka. Macluumaadka naafonimada, sariir-ku-jirka iyo xafaayadda bukaanka waa macluumaad caafimaad; waxaa loo maareeyaa shuruudaha qodobka 6aad ee Sharciga. Qor macluumaadkan kaliya haddii aad rabto in gargaarka loo diyaariyo si waafaqsan.",
+  "kv5": "Yaa arka: Shaqaalaha ururka ee loo oggol yahay ee diyaariya oo gaarsiiya gargaarka. Marka sharcigu waajibiyo, macluumaadka waxaa la siin karaa hay'adaha dowladda ee awoodda u leh. Fariinta waxaa laguugu soo diraa WhatsApp ama SMS; kuma jiraan cabbirro iyo macluumaad caafimaad.",
+  "kv6": "Muddada kaydinta: Macluumaadkaaga waxaa lagu hayaa nidaam ay geli karaan oo keliya shaqaalaha loo oggol yahay, cabbirrada iyo macluumaadka caafimaadkana waa la sireeyaa. Dhammaantood waxaa la tirtiraa 6 bilood ka dib marka qaybintu xiranto. Foomka aan dhammaystirnayn wuxuu ku jiraa telefoonkaaga oo keliya, waana laga tirtiraa markaad dirto.",
+  "kv7": "Xuquuqdaada: Sida ku cad qodobka 11aad ee Sharciga, waxaad ogaan kartaa in macluumaadkaaga la maareeyo iyo cidda la siiyey, waxaad codsan kartaa in la saxo ama la tirtiro, waad diidi kartaa maarayntiisa, waxaadna codsan kartaa magdhow haddii ay dhibaato ku soo gaarto. U qor cinwaanka ama iimaylka kor ku yaal."
  }
 }

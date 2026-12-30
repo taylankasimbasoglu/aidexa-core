@@ -48,5 +48,10 @@
   "id": 10,
   "b": "Teslim günü mesajı",
   "m": "Teslim Günü bölümünde her nokta için gün ve saat yazıp o noktanın mesajlarını hazırlayın. Google Haritalar bağlantısını Teslimat Noktaları bölümünde ekleyin."
+ },
+ {
+  "id": 11,
+  "b": "Kayıtların silinmesi",
+  "m": "Dağıtım kapandıktan 6 ay sonra aile bilgileri, formlar ve raporlar kalıcı olarak silinir. Saklamanız gereken raporu bu tarihten önce indirin. Biten dağıtımı kapatın; açık kalan dağıtımda süre başlamaz."
  }
 ]

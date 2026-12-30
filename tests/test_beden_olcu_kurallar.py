@@ -56,6 +56,7 @@ class Ekran(unittest.TestCase):
     def test_dort_dil_eksiksiz(self):
         for k in (json.loads((sayfa.YER / 'sozluk.json').read_text('utf-8'))['T'], json.loads((sayfa.YER / 'sozluk-ek.json').read_text('utf-8'))):
             for d in K.DILLER: self.assertEqual({a for a, v in k[d].items() if v.strip()}, set(k['tr']), d)
+        for d in K.DILLER: self.assertTrue(all(len(v) <= 1500 for v in k[d].values()), d); self.assertRegex(k[d]['kv6'], '6|۶')  # panelde düzenlenebilir uzunluk; saklama süresi yazılı
 
     def test_beden_ve_durum_listeleri_ekranla_ayni(self):
         j = (sayfa.EKRAN / 'panel.js').read_text('utf-8'); self.assertEqual(tuple(re.findall(r"'([^']+)'", re.search(r'const DUR = \[(.*?)\]', j)[1])), K.DUR)

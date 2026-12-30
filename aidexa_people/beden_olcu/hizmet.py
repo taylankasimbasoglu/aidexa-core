@@ -15,6 +15,7 @@ KILAVUZ = json.loads((Path(__file__).parent / 'kilavuz.json').read_text(encoding
 ETIKET = {'ad': 'Ad Soyad', 'tel': 'Telefon', 'il': 'İl', 'ilce': 'İlçe', 'mah': 'Mahalle', 'nokta': 'Teslim Noktası'}
 KANAL = {'': 'WhatsApp', 'SMS': 'SMS'}
 KAPALI = 'Bu dağıtım kapalı. Değişiklik için önce yeniden açın.'
+SILINDI = 'Bu dağıtımın aile bilgileri saklama süresi dolduğu için silindi. Yeni bir dağıtım açın.'
 
 
 def yeni_anahtar(): return secrets.token_urlsafe(24)
@@ -61,7 +62,7 @@ class Hizmet:
     @staticmethod
     def _dagitim(d):
         return {'id': d['id'], 'ad': d['ad'], 'birim': d['birim_ad'], 'birimId': str(d['birim']), 'tarih': z(d['created_at'])[:10], 'nokta': d['nokta_secen'], 'nk': d['noktalar'], 'ic': d['ic'], 'sure': str(d['sure']), 'durum': 'Açık' if d['acik'] else 'Kapalı',
-                'kapanis': z(d['kapanis_at']), 'kapatan': d['kapatan_ad'] or '', 'mesaj': d['mesaj'], 'sms': d['sms'], 'hat': d['hatirlatma'], 'tesM': d['teslim_metni'], 'tes': d['teslim'], 'top': d['aktif'], 'gelen': d['gelen'], 'bek': d['bekleyen'], 'kon': d['kontrol']}
+                'kapanis': z(d['kapanis_at']), 'silinecek': z(d['silinecek_at'])[:10], 'silindi': z(d['silindi_at'])[:10], 'kapatan': d['kapatan_ad'] or '', 'mesaj': d['mesaj'], 'sms': d['sms'], 'hat': d['hatirlatma'], 'tesM': d['teslim_metni'], 'tes': d['teslim'], 'top': d['aktif'], 'gelen': d['gelen'], 'bek': d['bekleyen'], 'kon': d['kontrol']}
 
     def _aile(self, a, gecmis, salt=False):
         f = form_oku(self.kapi, a) or {'uyeler': []}
@@ -122,6 +123,7 @@ class Istek:
     def _dag(self, x, kilit='SHARE', kapali=False):
         d = self.v.dagitim(x['dag'], kilit) if type(x.get('dag')) is int else None
         if not d or d['birim'] not in self.k.ids: raise Missing('Dağıtım bulunamadı')
+        if d['silindi_at']: raise Conflict(SILINDI)
         if not d['acik'] and not kapali: raise Conflict(KAPALI)
         return d
     def _aileler(self, d, ids):

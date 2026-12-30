@@ -199,8 +199,14 @@ def bilinmeyen(u): return 'UNKNOWN' in (u['ust'], u['alt'], u['ayak'], u['ic'], 
 
 
 def kontrol_nedeni(uyeler, yeni_adres):
-    b = [u['ad'] for u in uyeler if bilinmeyen(u)]
-    return ' '.join(x for x in (', '.join(b) + ' için bilinmeyen beden var.' if b else '', 'Aile yeni adres bildirdi: ' + yeni_adres if yeni_adres else '') if x)
+    """Kişi adı yazılmaz: bu metin veritabanında şifresiz durur. Adı ekrana kontrol_adli ekler."""
+    b = ['%d.' % i for i, u in enumerate(uyeler, 1) if bilinmeyen(u)]
+    return ' '.join(x for x in (', '.join(b) + ' kişi için bilinmeyen beden var.' if b else '', 'Aile yeni adres bildirdi: ' + yeni_adres if yeni_adres else '') if x)
+
+
+def kontrol_adli(metin, uyeler):
+    m = re.match(r'(\d+\.(?:, \d+\.)*) kişi için', metin)
+    return ', '.join(uyeler[int(i) - 1]['ad'] for i in re.findall(r'\d+', m[1]) if int(i) <= len(uyeler)) + ' için' + metin[m.end():] if m else metin
 
 
 # ---------- Bağlantı ----------

@@ -115,7 +115,7 @@ class AileFormu extends BO.Taban {
       if (s.adim < son) { kur({ adim: s.adim + 1, dene: false }); return yukari(); }
       kur({ gidiyor: true, hata: '' });
       p.onGonder({ f: s.f.map(({ cev, ...u }) => u), nokta: s.nokta, adres: s.adresFarkli ? { il: s.il, ilce: s.ilce, mah: s.mah } : null, dil, uyruk: s.uyruk, diger: s.diger, altTel: s.altTel }, s.neden)
-        .then(() => { kur({ bitti: true, gidiyor: false, fis: 'BDN-' + String(aile.no).replace(/\D/g, '') }); yukari(); }, e => kur({ gidiyor: false, hata: p.personel && e.message || t.gonderilemedi }));
+        .then(() => { kur({ bitti: true, gidiyor: false, fis: 'BDN-' + String(aile.no).replace(/\D/g, '') }); yukari(); }, e => kur({ gidiyor: false, hata: p.personel && e.message || (e.kod === 'hata' && e.message ? t.missingTitle : t.gonderilemedi) }));
     };
     const nAd = n => n[dil] || n.tr, maske = v => String(v || '').replace(/^(\d{4}) \d{3} \d{2} (\d{2})$/, '$1 ••• •• $2');
     const adimli = !kapali && !s.bitti && s.adim > 0;
@@ -123,7 +123,7 @@ class AileFormu extends BO.Taban {
       t, dil, yon: dil === 'ar' || dil === 'fa' ? 'rtl' : 'ltr',
       logo: BO.FORM_DOSYA + 'logo.png', diller: DILLER.map(([k, ad]) => ({ k, ad, bayrak: BAYRAK[k], secili: k === dil, sec: () => kur({ dil: k }) })),
       personel: !!p.personel, aileMi: !p.personel, govde: { maxWidth: p.personel ? '1080px' : '560px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '12px', padding: '12px 12px 8px' }, altStil: { bottom: p.onKapat ? '-18px' : 0 }, alanStil: p.personel ? { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,250px),1fr))', alignItems: 'start' } : {}, yenidenAcik: !!p.yenidenAcik && !s.bitti, duzelt: !!p.duzelt, aileOnayi,
-      kapaliMetin: durum === 'kapali' ? t.closedForm : durum === 'baglanti' ? t.bagIptal : durum === 'sure' ? t.bagSure : durum === 'gecersiz' ? t.gecersiz : durum === 'yuklenemedi' ? t.yuklenemedi : t.alreadySent, iletisim: p.iletisim || '', yenidenDene: durum === 'yuklenemedi', dene_: () => location.reload(),
+      kapaliMetin: durum === 'kapali' ? (p.dagitimKapali ? t.bagIptal : t.closedForm) : durum === 'baglanti' ? t.bagIptal : durum === 'sure' ? t.bagSure : durum === 'gecersiz' ? t.gecersiz : durum === 'yuklenemedi' ? t.yuklenemedi : t.alreadySent, iletisim: p.iletisim || '', yenidenDene: durum === 'yuklenemedi', dene_: () => location.reload(),
       a: { kapali, giris: !kapali && !s.bitti && s.adim === 0, adimli, aile: adimli && s.adim === 1, fert: adimli && fertte, alanli: adimli && s.adim < son, nokta: adimli && s.adim === 1 && noktaGoster, ozet: adimli && s.adim === son, bitti: s.bitti },
       adimYazi: t.adim + ' ' + s.adim + ' / ' + son, oran: Math.round(s.adim / son * 100) + '%',
       hataVar: s.dene && eksikler > 0, hataSayi: eksikler,

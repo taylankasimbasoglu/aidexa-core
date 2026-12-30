@@ -46,7 +46,7 @@ def form_kaydet(kapi, c, v, d, a, x, kim=None, duzelt=False):
         for u in uyeler: u['cev'] = cev.get(u['not'], u['not'] if duzelt and a['dil'] != 'tr' else '')  # düzeltmede yeni açıklamayı personel Türkçe yazar
     nokta = a['nokta']
     if d['nokta_secen'] == 'aile' and not duzelt:
-        if x['nokta'] not in {n['id'] for n in secilen_noktalar(v, d)}: raise Invalid('Teslimat noktasını seçiniz.')
+        if type(x['nokta']) is not int or x['nokta'] not in {n['id'] for n in secilen_noktalar(v, d)}: raise Invalid('Teslimat noktasını seçiniz.')
         nokta = x['nokta']
     adres = adres_yaz(x['adres']) or a['yeni_adres']  # adresini yeniden yazmayan ailenin önce bildirdiği adres kalır
     bekleyen = bool(a['yeni_adres']) and a['yeni_adres'] in a['kontrol']  # önceki adres bildirimine personel henüz bakmadı
@@ -74,7 +74,7 @@ class AileFormu:
         shape(x, ('t',))
         with self.kapi.islem() as c:
             v = Veri(c); a, d = self._bul(v, x['t']); g = genel(v, d); durum = K.form_durumu(a, d['acik'], simdi())
-            o = {'durum': durum, 'iletisim': g['iletisim'], 'kurum': d['birim_ad'], 'dil': a['dil'], 'sozlukEk': v.tanim('sozluk') or {}, 'aile': {'no': '', 'ad': ''}}
+            o = {'durum': durum, 'iletisim': g['iletisim'], 'kurum': d['birim_ad'], 'dil': a['dil'], 'sozlukEk': v.tanim('sozluk') or {}, 'dagitimKapali': not d['acik'] and a['durum'] != 'İptal', 'aile': {'no': '', 'ad': ''}}
             if durum != 'acik': return o  # kapalı bağlantı aile bilgisi vermez
             self.kapi.hazirla()
             if a['durum'] in ('Beklemede', 'Mesaj Hazırlandı', 'Mesaj Gönderildi'): degistir(v, a, {'durum': 'Form Açıldı'}, 'Aile formu açtı', 'aile')

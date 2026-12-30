@@ -41,7 +41,7 @@ class BenimApi(gf.Api):
         self.sehir = dict(selected=None, cities=[dict(code='istanbul', name='İstanbul'), dict(code='ankara', name='Ankara')], images=[], weather=None, weatherStatus='none', interval=9)
         self.kutlama, self.gorseller, self.onay = [], [], []
         self.kartlar, self.hiz, self.notlar = dict(hidden=[], locked=[]), None, {}
-        self.zimmetler, self.kkdler = [], []
+        self.zimmetler, self.kkdler, self.vekil_izin = [], [], {}
         self.kurallar, self.isg_istek, self.belge_kapali, self.acilan = [], [], '', []
         self.sayfam = dict(deputyOf=[], leaves=[], units=[], total=0, contact=dict(work_email='', extension='', corporate_line='', mobile=''), rules=[], events=dict(units=[], own=[]))
         self.konular += [dict(id=gf.kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Memnuniyet'), ('support', 'Teknik destek'))]
@@ -137,8 +137,10 @@ class BenimApi(gf.Api):
         if yol == '/me/leave-types':
             alan = ('code', 'name', 'paid', 'uses_balance', 'fixed_days', 'backdate_days', 'yearly_days', 'legal_ref', 'hint')
             return {'items': [dict(zip(alan, t)) for t in gf.IZIN_TURLERI]}
-        if yol == '/me/leave-deputies':
-            return {'items': [dict(ref=kunye(p['subject']), name=ad(p), title=', '.join(p['unvan'])) for p in k]}
+        if yol.split('?')[0] == '/me/leave-deputies':  # A-287: vekil_izin = {kişi: (ilk, son)}
+            q = dict(x.split('=') for x in yol.split('?')[1].split('&')) if '?' in yol else None
+            yok = lambda s: bool(q and s in self.vekil_izin and self.vekil_izin[s][0] <= q['end'] and self.vekil_izin[s][1] >= q['start'])  # noqa: E731
+            return {'items': [dict(izinli=yok(p['subject']), ref=kunye(p['subject']), name=ad(p), title=', '.join(p['unvan'])) for p in k]}
         if yol == '/me/document-requests':
             return {'items': [{a: v for a, v in r.items() if a not in ('subject', 'first_name', 'last_name', 'unit')} for r in self.belge_talep if r['subject'] == self.ben]}
         if yol == '/me/team':

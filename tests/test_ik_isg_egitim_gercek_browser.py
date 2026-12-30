@@ -167,6 +167,59 @@ def isg(t):
     cek(p, 'isg-4-kaza')
 
 
+def izinli(t):
+    """A-287: DÖF sorumlusu bugün izinliyse şerit ve "Vekiline ver"; kısa satır yalnız açık DÖF'te. Seçim engellenmez."""
+    a = gf.Api(gf.KISILER)
+    a.isg_izin = [dict(subject='kisi-1', vekil='kisi-0'), dict(subject='kisi-3', vekil=None)]
+    p = t.ac(a, ISG)
+    sekme(p, next(b for b in p.locator('main [role=tab]').all_inner_texts() if 'Kaza' in b).strip())
+
+    def ac(ad):
+        p.get_by_role('button', name='Olay kaydı ekle').click()
+        d = p.get_by_label('Olay kaydı formu')
+        d.get_by_label('Kısa olay tanımı').fill(ad)
+        d.get_by_label('DÖF durumu').select_option(label='Açık')
+        d.get_by_label('Termin').fill(gun(10))
+        d.get_by_label('Yapılacak iş').fill('Kaydırmaz bant')
+        return d
+
+    def kaydet(d, ad):
+        d.locator('[type=submit]').click()
+        r = p.locator('.rp', has_text=ad)
+        r.wait_for()
+        return r
+    d = ac('Rampada kayma')
+    serit = d.locator('[role=status]')
+    assert not serit.count()
+    sec(d.get_by_label('Sorumlu'), 'Ren Kobayashi')
+    serit.wait_for()
+    assert 'Ren Kobayashi bugün izinli. Vekili: Aiko Tanaka.' in serit.inner_text() and '· bugün izinli' in d.get_by_label('Sorumlu').locator('option:checked').inner_text()
+    cek(p, 'isg-izinli')
+    r = kaydet(d, 'Rampada kayma')
+    assert son(a)[0]['subject'] == 'kisi-1' and 'DÖF sorumlusu bugün izinli · Vekili: Aiko Tanaka' in r.inner_text()
+    cek(p, 'isg-izinli-liste')
+    r.get_by_role('button', name='DÖF güncelle').click()
+    d = p.get_by_label('Olay kaydı formu')
+    d.get_by_label('DÖF durumu').select_option(label='Kapandı')
+    assert not d.locator('[role=status]').count()
+    r = kaydet(d, 'Rampada kayma')
+    p.wait_for_timeout(300)
+    assert 'bugün izinli' not in r.inner_text()
+    d = ac('Merdivende kayma')
+    sec(d.get_by_label('Sorumlu'), 'Ren Kobayashi')
+    d.get_by_role('button', name='Vekiline ver').click()
+    assert not d.locator('[role=status]').count() and d.get_by_label('Sorumlu').locator('option:checked').inner_text().startswith('Aiko Tanaka')
+    k = next(k for k in a.kisiler if k['subject'] == 'kisi-3')
+    x = k['first_name'] + ' ' + k['last_name']
+    sec(d.get_by_label('Sorumlu'), x)
+    assert x + ' bugün izinli. Vekil seçilmemiş.' in d.locator('[role=status]').inner_text() and not d.get_by_role('button', name='Vekiline ver').count()
+    sec(d.get_by_label('Sorumlu'), 'Aiko Tanaka')
+    r = kaydet(d, 'Merdivende kayma')
+    assert son(a)[0]['subject'] == 'kisi-0' and 'bugün izinli' not in r.inner_text()
+    temiz(p)
+    p.close()
+
+
 def ayar(t):
     a = gf.Api(gf.KISILER)
     a.kayit('isg', 'kk', dict(ad='Baret', kat='Baş koruma', ay=60, std='EN 397', aktif=True))
@@ -386,7 +439,7 @@ def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        hepsi = (durumlar, isg, ayar, egitim, katalog, dar)
+        hepsi = (durumlar, isg, izinli, ayar, egitim, katalog, dar)
         for f in [f for f in hepsi if f.__name__ in sys.argv] or hepsi:
             f(t)
         b.close()

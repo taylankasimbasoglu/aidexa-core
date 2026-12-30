@@ -91,6 +91,7 @@ class Api:
     """Sentetik sunucu. bos=True: hiç birim yok. zorla[yol] = durum kodu, 'kes' ya da (kod, metin): o istek öyle yanıtlanır."""
 
     def __init__(self, kisiler=(), bos=False):
+        self.isg_izin = []
         self.yazmalar, self.zorla, self.sayac = [], {}, 0
         self.fotolar = {}  # subject -> fotoğraf sürümü
         self.talepler, self.bakiye, self.talep_toplam = [], {}, None
@@ -358,6 +359,7 @@ class Api:
             l = sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort']))
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
             if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': [], 'onaylar': {}}  # dosyalı hâl ik_dokuman_fixture ile denenir
+            if a == 'isg': ek = {'izin': self.isg_izin}  # A-287: bugün izinli olan ve vekili
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people', '/me/goals'):
             return self.me(yol)

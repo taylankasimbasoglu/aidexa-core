@@ -110,11 +110,11 @@ def kisiler(tur, d): return set(d['uyeler']) if tur == 'iyekip' else set()
 MODUL[ALAN] = (TURLER, kural, birimler, kisiler)
 
 
-def yetki(roller, k):
+def yetki(roller, k, uygulama=UYGULAMA):
     """(yazabilir mi, neden, okuma kapsamı, yazma izni). roller: portal rolleri; k: yetki düzeni etkinse kişinin kararı. Kural sayfayı açan yetkiyle aynıdır."""
-    if 'access-' + UYGULAMA not in roller: raise Forbidden('Bu modüle erişim yetkiniz yok')
+    if 'access-' + uygulama not in roller: raise Forbidden('Bu modüle erişim yetkiniz yok')
     if k is None or 'portal-admin' in roller: return True, '', None, Izin()
-    L = [(max(n for e, n in d.items() if e.startswith('app/' + UYGULAMA + '/')), kisi, tur, v) for (d, kisi, tur), v in zip(k.satir, k.vekil) if any(n and e.startswith('app/' + UYGULAMA + '/') for e, n in d.items())]
+    L = [(max(n for e, n in d.items() if e.startswith('app/' + uygulama + '/')), kisi, tur, v) for (d, kisi, tur), v in zip(k.satir, k.vekil) if any(n and e.startswith('app/' + uygulama + '/') for e, n in d.items())]
     if not L: raise Forbidden(YOK)
     def kapsam(S): return None if any(x is None for x in S) else frozenset().union(*S)
     W = [(kisi, v) for n, kisi, tur, v in L if n >= 2 and tur == 'tam']

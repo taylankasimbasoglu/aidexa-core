@@ -167,6 +167,26 @@ def ortak(t):
     a.saglik_kapali = 'Sağlık bilgisi için ayrıca sağlık yetkisi gerekli'; p = t.ac(a, s); g = bolum(p, 'saglik'); g.get_by_text(a.saglik_kapali).first.wait_for(); assert 'Ren Kobayashi' not in g.inner_text()
 
 
+def izinli(t):
+    """A-286: bugün izinli sorumlu ve vekili; düğme vekili seçer, seçim engellenmez."""
+    a, s = kur(); iz = lambda k, v=None: dict(subject=k, starts=today(), ends=today(), vekil=v)  # noqa: E731
+    a.izinli = [iz('kisi-0', 'kisi-1'), iz('kisi-2'), dict(iz('kisi-4', 'kisi-1'), starts=today() + timedelta(days=1), ends=today() + timedelta(days=3))]
+    p = t.ac(a, s); ad = p.evaluate("Object.fromEntries(S.personel.map(x=>[x.id,x.ad]))")
+    p.evaluate("()=>{S.faaliyet.push({kod:'88.99.08',tanim:'Sosyal hizmet',sinif:'az',asil:true});const d=k=>({tespit:'%s',kaynak:'denetim',aciklama:'Çıkış kapalı',kok:'',faaliyet:'Açılacak',sorumlu:k,termin:'',kapanis:''});S.dof=[d('kisi-0'),{...d('kisi-0'),kapanis:'%s'},d('kisi-4')];save();render()}" % (gun(-1), gun(0))); bekle(p, s, 1)
+    for v, form, deger in (('dof', 'dof', 'id'), ('risk', 'risk', 'ad'), ('ekip', 'ekip', 'id')):
+        g = bolum(p, v); f = g.locator('form[data-form=%s]' % form); q = f.locator('[name=sorumlu]'); z = f.locator('.iz-serit'); k = lambda i: i if deger == 'id' else ad[i]  # noqa: E731
+        assert sorted(q.locator('option', has_text='bugün izinli').evaluate_all('L=>L.map(o=>o.value)')) == sorted([k('kisi-0'), k('kisi-2')]), v
+        q.select_option(k('kisi-4')); assert not z.count()
+        q.select_option(k('kisi-2')); assert 'Vekil seçilmemiş.' in z.inner_text() and not z.locator('button').count()
+        q.select_option(k('kisi-0')); assert z.count() == 1 and z.inner_text().startswith(ad['kisi-0'] + ' bugün izinli. Vekili: ' + ad['kisi-1'] + '.'); cek(p, 'yeni_izinli_' + v)
+        z.get_by_role('button', name='Vekiline ver').click(); assert q.input_value() == k('kisi-1') and not z.count()
+        q.select_option(k('kisi-0'))
+    g = bolum(p, 'dof'); L = g.locator('tbody tr'); assert L.count() == 3 and L.filter(has_text='Bugün izinli · Vekili: ' + ad['kisi-1']).count() == 1 and 'izinli' not in L.filter(has_text='Kapandı').inner_text()
+    f = g.locator('form'); f.locator('[name=tespit]').fill(gun(0)); f.locator('[name=aciklama]').fill('X uygunsuzluk'); f.locator('[name=faaliyet]').fill('X giderilecek'); f.locator('[name=sorumlu]').select_option('kisi-0'); f.locator('[type=submit]').click(); bekle(p, s, 2)
+    assert [x['subject'] for x in a.defter['isgyon'].values() if x['kind'] == 'iydof' and x['data']['aciklama'] == 'X uygunsuzluk'] == ['kisi-0'] and 'izinli' not in str(a.defter['isgyon'])  # izin bilgisi kayda yazılmaz
+    p = t.ac(a, s, w=390, h=844); g = bolum(p, 'risk'); g.locator('[name=sorumlu]').select_option(ad['kisi-0']); assert g.locator('.iz-serit').is_visible() and p.evaluate('document.documentElement.scrollWidth') <= 390
+
+
 def ret(t):
     """Yazılamayan değişiklik sessiz kalmaz."""
     a, s = kur(); p = t.ac(a, s); ekle = "ad=>{S.ekipman.push({ad,grup:Object.values(EKP_GRUP)[0][0],kod:'',son:'',periyot:12,kontrolor:''});save();render()}"
@@ -187,7 +207,7 @@ def dar(t):
 
 if __name__ == '__main__':
     with sync_playwright() as w:
-        b = w.chromium.launch(); t = Dizi(b); hepsi = (kayitlar, ortak, ret, dar)
+        b = w.chromium.launch(); t = Dizi(b); hepsi = (kayitlar, ortak, izinli, ret, dar)
         for f in [f for f in hepsi if f.__name__ in sys.argv] or hepsi: f(t); assert not t.hata, (f.__name__, t.hata); print(f.__name__, 'tamam')
         b.close()
     print('PASS')

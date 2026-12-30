@@ -9,6 +9,7 @@ import re
 from datetime import date, timedelta
 from .domain import Conflict, Forbidden, Invalid, today
 from .hr_records import MODUL, SGK_TUR, TEKIL, Bool, Bos, Gun, IsgEgitim, Kimlik, Kisi, Liste, Nesne, Sec, T, Tam, kucuk, tekil_ad
+from .izinli import gunluk, izinler
 from .personnel import WORKING
 from .titles import tr_sort_key
 from .yetki_kapi import SALT, TANITIM, YOK, Izin
@@ -151,6 +152,8 @@ class IsgYonetim:
     def kisi_satir(self, c):
         return c.execute("SELECT p.subject,p.registry_no,concat_ws(' ',p.first_name,p.last_name) AS ad,p.title,p.unit_id,p.start_date,p.hazard_class," + WORKING + " AS calisan FROM aidexa_people.person p WHERE p.account_type='staff' LIMIT 10000", (today(),)).fetchall()
 
+    def izin_satir(self, c): return izinler(c, today(), today())
+
     def test_seti(self, c): return {str(x['id']): x['data']['ad'] for x in c.execute("SELECT id,data FROM aidexa_people.hr_record WHERE kind='testset'").fetchall()}
 
     @staticmethod
@@ -169,11 +172,12 @@ class IsgYonetim:
         return out, {'lokasyon': lokasyon(m), 'adres': (m or {}).get('address') or ''}
 
     @staticmethod
-    def _kisi(R, birim, kapsam):
+    def _kisi(R, birim, kapsam, izin):
         B = lambda r: birim.get(str(r['unit_id']))  # noqa: E731
         ad = ayri([r for r in R if r['calisan']], lambda r: r['subject'], lambda r: r['ad'], lambda r: r['registry_no'] or (B(r) or {}).get('ad') or '', lambda r: (B(r) or {}).get('ad') or '')
         var = {kucuk(a) for a in ad.values()}
         L = [{'id': r['subject'], 'ad': ad[r['subject']], 'gorev': r['title'] or '', 'birim': str(r['unit_id']) if B(r) else None, 'giris': r['start_date'], 'sinif': HESAP.get(r['hazard_class'], '') or (B(r) or {}).get('sinif', '')}
+             | ({'izinli': {'vekil': izin[r['subject']], 'ad': ad.get(izin[r['subject']], '')}} if r['subject'] in izin else {})  # A-286: yalnız bugün izinli olduğu ve vekili
              for r in R if r['calisan'] and (kapsam is None or r['subject'] in kapsam)]
         eski = ayri([r for r in R if not r['calisan']], lambda r: r['subject'], lambda r: r['ad'] + ' (ayrıldı)', lambda r: r['registry_no'] or '')
         return sorted(L, key=lambda r: tr_sort_key(r['ad'])), {s: a if kucuk(a) not in var else a + ' · eski kayıt' for s, a in eski.items()}
@@ -182,7 +186,7 @@ class IsgYonetim:
         from .ik_bildirim import is_gunu
         yaz, neden, kapsam, _ = yetki(roller, k); ic = lambda s: s is None or kapsam is None or s in kapsam  # noqa: E731
         with self.store.tx() as c:
-            birim, merkez = self._birim(self.birim_satir(c)); kisi, eski = self._kisi(self.kisi_satir(c), birim, kapsam)
+            birim, merkez = self._birim(self.birim_satir(c)); kisi, eski = self._kisi(self.kisi_satir(c), birim, kapsam, gunluk(self.izin_satir(c), today()))
             kendi = [r for r in self.kayit._oku(c, TURLER, en_cok=EN_COK) if ic(r['subject'])]
             ortak = {}
             for r in self.kayit._oku(c, ('olay', 'kkt', 'kk', 'egturu', 'mturu', 'isyeri'), en_cok=EN_COK): ortak.setdefault(r['kind'], []).append(r)

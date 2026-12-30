@@ -58,6 +58,17 @@ class GorevlerPostgres(unittest.TestCase):
         self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (m,)); k = al()
         self.assertEqual((k[anahtar(b)]['izinli'], anahtar(m) in k), ({'vekil': None}, False))  # ayrılan kişi vekil gösterilmez
 
+    def test_studyo_kisi_listesi(self):
+        """A-285: stüdyoya yalnız ad, unvan, birim ve bugün izinli gider; giriş kimliği ve izin ayrıntısı gitmez."""
+        import importlib.util
+        yol = Path(__file__).resolve().parents[1] / 'portal' / 'people_mount.py'; spec = importlib.util.spec_from_file_location('people_mount_a285', yol); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+        liste = m.make_kisi_listesi(self.s); a, b, v = self.kisi(), self.kisi(self.b2, 'Ren'), self.kisi(ad='Yui'); self.izin(b, vekil=v)
+        r = liste(a); k = {x['key']: x for x in r['kisiler']}; self.assertEqual(r['ben'], anahtar(a))
+        self.assertEqual(k[anahtar(b)], {'key': anahtar(b), 'ad': 'Ren Sato', 'unvan': '', 'birim': 'Arşiv Birimi', 'izinli': {'vekil': anahtar(v)}}); self.assertNotIn('izinli', k[anahtar(a)])
+        self.assertFalse([s for s in (a, b, v) if s in json.dumps(r)])
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=ANY(%s)', ([a, v],)); r = liste(a); k = {x['key']: x for x in r['kisiler']}
+        self.assertEqual((r['ben'], anahtar(a) in k, k[anahtar(b)]['izinli']), (None, False, {'vekil': None})); self.assertIsNone(liste('kartsiz')['ben'])
+
     def test_ayni_birim_ve_tamamlama_onayi(self):
         a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b, oncelik='critical'); self.assertEqual(self.durum(i)[2:4], ('', ''))
         self.assertEqual(self.yap(b, i, 'durum', durum='doing')['durum'], 'doing'); self.assertEqual(self.yap(b, i, 'durum', durum='done', **{'not': 'Bitti'})['durum'], 'review')

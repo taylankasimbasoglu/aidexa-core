@@ -27,6 +27,22 @@ def make_kart_adi(store,clock=time.monotonic):
     return kart_adi
 
 
+def make_kisi_listesi(store):
+    """A-285: personel tutmayan uygulamalar (DF Project Studio) için kısa kişi listesi. Yalnız ad, unvan, birim ve "bugün izinli" (vekiliyle) verilir;
+    izin nedeni, ücret, kimlik ve sağlık bilgisi hiç okunmaz. Giriş kimliği yerine Görevler'deki özet anahtar verilir."""
+    from aidexa_people.domain import today
+    from aidexa_people.gorevler.veri import Veri, anahtar
+    def liste(sub):
+        with store.tx() as c:v=Veri(c);personel=v.personel();izin=v.izinliler(today())
+        calisan={r['subject'] for r in personel}
+        def biri(r):
+            k={'key':anahtar(r['subject']),'ad':' '.join(r['ad'].split()),'unvan':r['unvan'] or '','birim':r['birim'] or ''}
+            if r['subject'] in izin:k['izinli']={'vekil':anahtar(izin[r['subject']]) if izin[r['subject']] in calisan else None}
+            return k
+        return {'ben':anahtar(sub) if sub in calisan else None,'kisiler':[biri(r) for r in personel]}
+    return liste
+
+
 def gorunen_ad(session,varsayilan=None):
     """Oturumdaki kişinin ekranda görünen adı (A-278): önce personel kartı, yoksa giriş hesabı."""
     from flask import current_app, has_app_context
@@ -73,5 +89,6 @@ def mount_people(app,environ,*,directory=None):
     store=Store(dsn)
     register(app,store,identity['roles'],identity['claims'],make_subject_exists(directory),acr,public_origin=envconfig.public_origin(environ),verified_directory_users=make_directory_users(directory),catalog=CATALOG)
     app.extensions['aidexa_kart_adi']=make_kart_adi(store)
+    app.extensions['aidexa_kisi_listesi']=make_kisi_listesi(store)
     # A-14 (25.12.2026): giris sonrasi ve kok adres herkes icin /panel (Calisma Sayfam); Benim Sayfam sol menuden acilir.
     return True

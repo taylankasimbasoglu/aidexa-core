@@ -43,6 +43,21 @@ class GorevlerPostgres(unittest.TestCase):
     def gorur(self, ben, i, gorunum='acik'): return i in {str(x['id']) for x in self.h.liste(ben, gorunum)['items']}
     def olaylar(self, ben): return [x['olay'] for x in self.h.bildirimler(ben)['items']]
 
+    def izin(self, sub, bas=0, son=0, vekil=None, durum='approved'):
+        self.sql("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,charged,status,deputy) VALUES(%s,%s,'annual',%s,%s,1,%s,%s,%s)", (str(uuid4()), sub, today() + timedelta(days=bas), today() + timedelta(days=son), 1 if durum in ('approved', 'completed') else None, durum, vekil))
+
+    def test_bugun_izinli_ve_vekil(self):
+        """A-284: yalnız bugün izinli olduğu ve vekili görünür; izin türü, nedeni ve tarihleri dönmez."""
+        a, b, c, d, e, f, m = (self.kisi() for _ in range(7)); al = lambda: {k['key']: k for k in self.h.secenekler(a)['kisiler']}
+        self.izin(b, -1, 2, m); self.izin(c); self.izin(d, 1, 3, m); self.izin(e, durum='pending'); self.izin(f, -5, -1, m); k = al()
+        self.assertEqual(k[anahtar(b)]['izinli'], {'vekil': anahtar(m)}); self.assertEqual(k[anahtar(c)]['izinli'], {'vekil': None})
+        for x in (a, d, e, f, m): self.assertNotIn('izinli', k[anahtar(x)])
+        self.assertEqual(set(k[anahtar(b)]), {'key', 'ad', 'unvan', 'birim', 'birim_ad', 'izinli'})
+        vekalet = lambda durum: self.sql("INSERT INTO aidexa_people.staff_delegation(id,principal,deputy,reason,starts,ends,status,created_by) VALUES(%s,%s,%s,'other',%s,%s,%s,%s)", (str(uuid4()), c, m, today(), today(), durum, a))
+        vekalet('active'); self.assertEqual(al()[anahtar(c)]['izinli'], {'vekil': anahtar(m)})  # izinde seçilmemişse yürürlükteki vekâlet
+        self.sql('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (m,)); k = al()
+        self.assertEqual((k[anahtar(b)]['izinli'], anahtar(m) in k), ({'vekil': None}, False))  # ayrılan kişi vekil gösterilmez
+
     def test_ayni_birim_ve_tamamlama_onayi(self):
         a, b = self.kisi(), self.kisi(ad='Ren'); i = self.ver(a, b, oncelik='critical'); self.assertEqual(self.durum(i)[2:4], ('', ''))
         self.assertEqual(self.yap(b, i, 'durum', durum='doing')['durum'], 'doing'); self.assertEqual(self.yap(b, i, 'durum', durum='done', **{'not': 'Bitti'})['durum'], 'review')

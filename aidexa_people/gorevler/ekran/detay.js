@@ -127,6 +127,10 @@ function gecmisBol() {
 }
 
 export const gorunurlukSec = () => [['calisma', S.sec.ayar.gorunurluk_kapsam === 'kurum' ? 'Çalışma alanı (herkes)' : 'Çalışma alanı (birimdekiler)'], ['ozel', 'Yalnız ben, sorumlu ve izleyenler']];
+function izinYazi(kim) {
+  const k = kim && V.S.sec.kisiler.find(x => x.key === kim.key), v = k?.izinli?.vekil && V.S.sec.kisiler.find(x => x.key === k.izinli.vekil);
+  return k?.izinli && h('small', { class: 'turuncu-yazi' }, v ? 'Vekili: ' + v.ad : 'Vekil seçilmemiş');
+}
 function govde(g) {
   const id = g.id, dz = V.yapar(g, 'duzenle'), al = (ad, icerik, tam) => h('label', { class: 'alan' + (tam ? ' tam' : '') }, h('span', {}, ad), icerik), yaz = (alan, v, haber) => I.duzenle(id, { [alan]: v }, haber);
   const sec = (odak, liste, v, degisti, kapali = !dz) => h('select', { 'data-odak': odak, disabled: kapali, value: v ?? '', onchange: e => degisti(e.target.value) }, liste.map(([k, ad]) => h('option', { value: k }, ad)));
@@ -150,7 +154,7 @@ function govde(g) {
       h('div', { class: 'alan tam', role: 'group', 'aria-label': 'Takvim rengi' }, h('span', {}, 'Takvim rengi'), h('div', { class: 'renkler' }, V.RENKLER.map(([c, ad]) => h('button', { type: 'button', class: 'renk', '--c': c, title: ad, 'aria-label': 'Takvim rengi: ' + ad, 'aria-pressed': String(c === renk), disabled: !dz, 'data-odak': 'd-renk-' + c.slice(1), onclick: () => c !== g.renk && yaz('renk', c) })))),
       yineleme, al('Hatırlatıcı', hatirlatici),
       al('Etiketler (virgülle ayırın)', h('input', { type: 'text', value: g.etiketler.join(', '), disabled: !dz, 'data-odak': 'd-etiket', onchange: e => yaz('etiketler', etiketOku(e.target.value)) }), true),
-      al('Sorumlu', sorumlu), al('Grup', sec('d-grup', grupListe().map(o => [o.id, o.ad]), g.kisisel.grup || '', v => grupTasi(g, v), false)), al('Planım', sec('d-plan', V.PLAN, g.kisisel.plan, v => I.planYap(g, v), false)), al('Görünürlük', sec('d-gorunurluk', gorunurlukSec(), g.gorunurluk, v => yaz('gorunurluk', v))),
+      al('Sorumlu', [sorumlu, izinYazi(g.sorumlu)]), al('Grup', sec('d-grup', grupListe().map(o => [o.id, o.ad]), g.kisisel.grup || '', v => grupTasi(g, v), false)), al('Planım', sec('d-plan', V.PLAN, g.kisisel.plan, v => I.planYap(g, v), false)), al('Görünürlük', sec('d-gorunurluk', gorunurlukSec(), g.gorunurluk, v => yaz('gorunurluk', v))),
       al('Önce bitmesi gereken görev', [sec('d-once', [['', 'Yok'], ...onceki], g.once ? g.once.id || 'gizli' : '', v => v !== 'gizli' && yaz('once', v || null)), g.once && g.once.bitti === false && h('small', { class: 'turuncu-yazi' }, 'Bağlı görev henüz tamamlanmadı.')]),
       al('Hedef', sec('d-hedef', [['', 'Hedef yok'], ...S.sec.hedefler.map(x => [x.id, x.ad]), ...(g.hedef && !S.sec.hedefler.some(x => x.id === g.hedef.id) ? [[g.hedef.id, g.hedef.ad]] : [])], g.hedef?.id || '', v => yaz('hedef', v || null, v ? 'Görev hedefe bağlandı' : 'Görevin hedefi kaldırıldı'))),
       h('div', { class: 'alan tam', role: 'group', 'aria-label': 'İzleyenler (işbirlikçiler)' }, h('span', {}, 'İzleyenler (işbirlikçiler)'), g.izleyenler.length ? h('div', { class: 'cipler dar' }, g.izleyenler.map(k => h('span', { class: 'cip etiketli' }, V.ad(k), iz && simgeDugme(V.ad(k) + ' izleyeni kaldır', 'kapat', () => izYaz(izAd.filter(x => x !== k.key)), 'mini')))) : h('p', { class: 'soluk' }, 'İzleyen yok. İzleyenler görevi görür ve değişikliklerden haberdar olur.'), iz)),

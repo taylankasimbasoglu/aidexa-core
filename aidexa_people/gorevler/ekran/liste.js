@@ -100,7 +100,7 @@ export function kisiSec(secili, degisti, { bos = '', ad = 'Sorumlu', haric = [],
   const s = h('select', { 'aria-label': ad, 'data-searchable': '', onchange: e => degisti(e.target.value) }, bos && h('option', { value: '' }, bos)), m = new Map();
   for (const k of S.sec.kisiler) if (!haric.includes(k.key) && (!uyeler || uyeler.includes(k.key))) { const b = k.birim_ad || 'Birimi yok'; if (!m.has(b)) m.set(b, []); m.get(b).push(k); }
   if (secili && ![...m.values()].flat().some(k => k.key === secili.key)) s.append(h('option', { value: secili.key }, V.ad(secili)));
-  for (const [b, l] of m) s.append(h('optgroup', { label: b }, l.map(k => h('option', { value: k.key }, k.ad)))); s.value = secili?.key || ''; return s;
+  for (const [b, l] of m) s.append(h('optgroup', { label: b }, l.map(k => h('option', { value: k.key }, k.izinli ? k.ad + ' · bugün izinli' : k.ad)))); s.value = secili?.key || ''; return s;
 }
 let tarihNo = 0;
 export function tarihAlan(ad, deger, degisti, oz = {}) {

@@ -389,6 +389,46 @@ def izin(t):
     assert len(a.yazmalar) == n
 
 
+def vekil_izinli(t):
+    """A-287: seçilen tarihlerde izinli kişi vekil seçilemez; önceden seçildiyse uyarı çıkar ve talep gitmez. Tür ve neden yazmaz."""
+    a = bf.BenimApi()
+    b = pazartesi(200)
+    a.vekil_izin = {'kisi-0': ((b + timedelta(days=7)).isoformat(), (b + timedelta(days=8)).isoformat())}
+    p = ac(t, a)
+    p.locator('.v8 [data-open="leave"]:visible').last.click()
+    p.locator('#drawer [data-izintalep]').click()
+    w = p.locator('[role=dialog]:visible:has-text("İzin")').last
+    w.locator('button:has-text("Yıllık izin")').first.click()
+    gir = lambda i, g: w.locator('input.tarih-g').nth(i).fill((b + timedelta(days=g)).isoformat())  # noqa: E731
+    gir(0, 0), gir(1, 1)
+    v = w.locator('select').first
+    v.select_option(label='Aiko Tanaka · İnsan Kaynakları ve İdari İşler Müdürü')
+    assert not w.locator('[role=status]:has-text("izinli")').count()
+    gir(0, 7), gir(1, 8)
+    u = 'Aiko Tanaka seçtiğiniz tarihlerde izinli. Başka bir vekil seçin veya vekilsiz gönderin.'
+    w.locator('[role=status]', has_text=u).wait_for()
+    o = v.locator('option', has_text='Aiko Tanaka')
+    assert o.inner_text() == 'Aiko Tanaka · bu tarihlerde izinli' and o.evaluate('o => o.disabled')
+    cek(p, 'izin-vekil-izinli', False)
+    n = len(a.yazmalar)
+    w.locator('button.bp').last.click()
+    w.locator('[role=alert]', has_text=u).wait_for()
+    assert len(a.yazmalar) == n
+    v.select_option('')
+    assert not w.locator('[role=status]:has-text("izinli")').count() and o.evaluate('o => o.disabled')
+    cek(p, 'izin-vekil-soluk', False)
+    # İzni olmayan günlere dönünce yeniden seçilebilir.
+    gir(0, 0), gir(1, 1)
+    w.locator('option:text-is("Aiko Tanaka · İnsan Kaynakları ve İdari İşler Müdürü")').wait_for(state='attached')
+    assert not o.evaluate('o => o.disabled')
+    gir(0, 7), gir(1, 8)
+    w.locator('option:text-is("Aiko Tanaka · bu tarihlerde izinli")').wait_for(state='attached')
+    w.locator('button.bp').last.click()
+    p.wait_for_selector('text=İzin talebiniz gönderildi')
+    assert 'deputy' not in son(a)[2], son(a)
+    p.close()
+
+
 def belge(t):
     a = bf.BenimApi()
     p = ac(t, a)
@@ -652,7 +692,7 @@ def talimat_onayi(t):
     p.locator('text=Bilgi güvenliği politikası açılamadı').wait_for()
 
 
-SIRA = (okuma, talimat_onayi, yonetim_ayari, zimmet_ve_iletisim, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
+SIRA = (okuma, talimat_onayi, yonetim_ayari, zimmet_ve_iletisim, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, vekil_izinli, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
 
 
 def main():

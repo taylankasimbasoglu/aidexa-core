@@ -249,6 +249,7 @@ class Istek:
             else: continue
             n += 1
         if not n: raise Conflict('Seçilen dosyalar bu işleme uygun değil.')
+        if tur == 'geri': self._nokta_kalir(d)
         return {'n': n}
     def yeniden_ac(self, x):
         d, a = self._aile(x, 'gun', 'neden'); gun = K.tam(x['gun'], 1, 60); nd = K.neden(x['neden'], 1)

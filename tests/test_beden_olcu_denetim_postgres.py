@@ -42,6 +42,11 @@ class Denetim(Ortak):
         t = self.birim('Geri Temsilcilik', 'TEMSILCILIK'); n = self.nokta(birim=t, kim=self.yon); d = self.dagitim(birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); self.yap('dagitim_kapat', self.yon, dag=d)
         self.yap('nokta_aktif', self.yon, id=n, aktif=False); self.yap('dagitim_geri', self.yon, 409, dag=d); self.yap('nokta_aktif', self.yon, id=n, aktif=True); self.yap('dagitim_geri', self.yon, dag=d); self.gonder(a, fert(), nokta=n)
 
+    def test_iptali_geri_alinan_aile_noktasiz_kalmaz(self):
+        t = self.birim('İptal Temsilcilik', 'TEMSILCILIK'); n = self.nokta(birim=t, kim=self.yon); d = self.dagitim(birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); x = lambda ne: {'dag': d, 'is': ne, 'ids': [a['id']], 'neden': 'yanlışlıkla iptal'}
+        self.yap('toplu', self.yon, **x('iptal')); self.yap('nokta_aktif', self.yon, id=n, aktif=False); self.yap('toplu', self.yon, 409, **x('geri')); self.assertEqual(self.tek(d, a['id'], self.yon)['durum'], 'İptal')
+        self.yap('nokta_aktif', self.yon, id=n, aktif=True); self.yap('toplu', self.yon, **x('geri')); self.gonder(a, fert(), nokta=n)
+
     def test_yeniden_acilan_form_noktasiz_kalmaz(self):
         t = self.birim('Form Temsilcilik', 'TEMSILCILIK'); n = self.nokta(birim=t, kim=self.yon); d = self.dagitim(birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); self.gonder(a, fert(), nokta=n); ac = dict(dag=d, id=a['id'], gun='3', neden='ölçü düzeltilecek')
         self.yap('nokta_aktif', self.yon, id=n, aktif=False); self.yap('yeniden_ac', self.yon, 409, **ac); self.yap('nokta_aktif', self.yon, id=n, aktif=True)

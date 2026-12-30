@@ -68,7 +68,7 @@ CREATE TABLE aidexa_people.beden_tanim (
  updated_by varchar(128) REFERENCES aidexa_people.person(subject) ON DELETE SET NULL, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK((ad='genel')=(birim IS NOT NULL)), UNIQUE NULLS NOT DISTINCT(ad,birim)
 );
--- KVKK (kullanıcı kararı 30.12.2026): kapalı dağıtımın aile bilgileri kapanıştan 6 ay sonra silinir. Uygulama rolünün bu tablolarda silme yetkisi yoktur;
+-- KVKK (kullanıcı kararı BDN-K33, 31.12.2026): kapalı dağıtımın aile bilgileri kapanıştan 6 ay sonra silinir. Uygulama rolünün bu tablolarda silme yetkisi yoktur;
 -- yalnız süresi dolmuş tek bir dağıtımı silen bu işlevi çağırır. Dönen: silinen dağıtım, yoksa boş.
 CREATE FUNCTION aidexa_people.beden_sil() RETURNS bigint
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$

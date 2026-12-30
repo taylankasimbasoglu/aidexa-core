@@ -18,6 +18,25 @@ def aciklama(u, dil='tr', turkce=False):
     return _bitisik(', '.join(sz(x) for x in u['ozel']), n)
 
 
+BEZ = (('bBez', 'Bebek bezi', 'babyDiaper'), ('hBez', 'Hasta bezi', 'patientDiaper'))
+
+
+def bez(u):
+    """Kişinin bez talepleri: [(alan, 'Bebek bezi: 4 numara')]."""
+    return [(k, ad + ': ' + K.etiket(u[k])) for k, ad, _ in BEZ if u[k]]
+
+
+def bez_talepleri(aileler):
+    """PDF'in sonundaki bez listesi: önce bebek, sonra hasta bezi. Formda adet sorulmadığı için toplam kişi sayısıdır."""
+    satir, toplam = [], []
+    for k, ad, liste in BEZ:
+        l = [(a, u, k) for a in aileler for u in a['uyeler'] if u[k]]; satir += l
+        if not l: continue
+        sira = K._BEDEN[liste]; v = [u[k] for _, u, _ in l]; b = sorted(set(v), key=lambda x: (x == 'UNKNOWN', sira.index(x) if x in sira else 999, x))
+        toplam.append('%s toplamı: %d kişi (%s)' % (ad, len(v), ', '.join('%s: %d kişi' % (K.etiket(x), v.count(x)) for x in b)))
+    return satir, toplam
+
+
 def gelen_formlar(aileler, noktalar, ic, yil):
     """aileler: [(kayıt, form)]; noktalar: id -> 'no · ad'."""
     bas = ['Durum', 'Dosya no', 'Dosya sahibi', 'Yakınlık durumu', 'Kişi', 'Cinsiyet', 'Yaş', 'Kişi grubu', 'Üst', 'Alt', *(['İç giyim'] if ic else []), 'Ayakkabı', 'Mont', 'Bez', 'Teslimat noktası', 'Form zamanı', 'Dolduran', 'Açıklama', 'Türkçe çevirisi',

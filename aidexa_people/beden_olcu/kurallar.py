@@ -91,16 +91,22 @@ def mesaj_metni(tur, v):
     return v
 
 
+YAYIN = ('kapali', 'yayinda')  # kvkk: aydınlatma metni, riza: açık rıza kutusu aile formunda görünür mü; metinler onaylanana kadar kapalı başlar
+
+
 def genel_varsayilan(birim=''):
     """Temsilciliğin ilk metinleri. Akdeniz metni onaylı taslaktaki gibidir; diğerlerinde merkez adı yazılmaz."""
     m = MESAJ.replace('{TEMSİLCİLİK}', birim.replace('i', 'İ').upper()).replace('{UZAK}', 'Antalya Merkeze' if 'akdeniz' in kck(birim) else 'Merkeze')
-    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
+    return dict(sure=7, azami=15, taslak=25, pdf=25, deneme=5, iletisim='', kvkk='kapali', riza='kapali', mesaj=m, sms=SMS, hat=HATIRLATMA, tes=TESLIM)
 
 
 def genel(d):
     shape(d, tuple(genel_varsayilan())); out = {}
     for k, (a, b) in SAYILAR.items(): out[k] = tam(d[k], a, b)
     out['iletisim'] = text(d['iletisim'], 40, False)
+    for k in ('kvkk', 'riza'):
+        if d[k] not in YAYIN: raise Invalid('Yayınlansın veya Yayınlanmasın seçiniz.')
+        out[k] = d[k]
     for k in ZORUNLU: out[k] = mesaj_metni(k, d[k])
     return out
 
@@ -195,12 +201,23 @@ def uye(d, ic, bedenler, ilk_ad=None, eski=()):
                 bBez=sec('bBez', 'babyDiaper') if n <= 2 else '', ozel=sorted(set(d['ozel']), key=OZEL.index), **{'not': ' '.join(cok_satir(d['not'], 1000, False).split())}, cev='')
 
 
+def saglik(u):
+    """Kişi için engellilik, özel bakım ya da hasta bezi bilgisi yazılmış mı; açık rıza bunun için istenir."""
+    return u['bakim'] != 'SPECIAL_CARE_NONE' or 'DISABILITY_CLOTHING_NEED' in u['ozel']
+
+
 def bilinmeyen(u): return 'UNKNOWN' in (u['ust'], u['alt'], u['ayak'], u['ic'], u['mont'], u['bBez'], u['hBez'])
 
 
 def kontrol_nedeni(uyeler, yeni_adres):
-    b = [u['ad'] for u in uyeler if bilinmeyen(u)]
-    return ' '.join(x for x in (', '.join(b) + ' için bilinmeyen beden var.' if b else '', 'Aile yeni adres bildirdi: ' + yeni_adres if yeni_adres else '') if x)
+    """Kişi adı yazılmaz: bu metin veritabanında şifresiz durur. Adı ekrana kontrol_adli ekler."""
+    b = ['%d.' % i for i, u in enumerate(uyeler, 1) if bilinmeyen(u)]
+    return ' '.join(x for x in (', '.join(b) + ' kişi için bilinmeyen beden var.' if b else '', 'Aile yeni adres bildirdi: ' + yeni_adres if yeni_adres else '') if x)
+
+
+def kontrol_adli(metin, uyeler):
+    m = re.match(r'(\d+\.(?:, \d+\.)*) kişi için', metin)
+    return ', '.join(uyeler[int(i) - 1]['ad'] for i in re.findall(r'\d+', m[1]) if int(i) <= len(uyeler)) + ' için' + metin[m.end():] if m else metin
 
 
 # ---------- Bağlantı ----------

@@ -3,7 +3,7 @@ import io, json, re, unittest, zipfile
 from datetime import timedelta
 from pathlib import Path
 from xml.etree import ElementTree
-from aidexa_people.beden_olcu import aidexa, excel, kurallar as K, sayfa
+from aidexa_people.beden_olcu import aidexa, excel, kurallar as K, pdf, rapor, sayfa
 from aidexa_people.domain import Invalid, today
 from test_short_paths import probe
 
@@ -40,6 +40,14 @@ class Kurallar(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(excel.xlsx([('Sayfa', ['Ad', 'Adet'], [['=1+1', 3], ['<b>&\x01', 4]])]))) as z: x = z.read('xl/worksheets/sheet1.xml').decode()
         self.assertNotIn('<f>', x); self.assertEqual([c.findtext('.//{*}t') or c.findtext('{*}v') for c in ElementTree.fromstring(x).iterfind('.//{*}c')], ['Ad', 'Adet', '=1+1', '3', '<b>&', '4'])
 
+    def test_pdf_bez_talebi(self):
+        u = lambda **x: {**UYE, 'cev': '', **x}; a = {'no': '1', 'ad': 'Aoi Sato', 'il': 'Isparta', 'ilce': 'Merkez'}; sayfa_say = lambda l: len(re.findall(rb'/Type /Page\b', pdf.rapor_pdf(l, 'Lale (1)', '01.01.2026 10:00', False, 2026)))
+        l = [{**a, 'uyeler': [u(), u(hBez='L'), u(yil='2025', bBez='BABY_DIAPER_5')]}, {**a, 'no': '2', 'uyeler': [u(hBez='S'), u(yil='2025', bBez='BABY_DIAPER_4'), u(yil='2025', bBez='UNKNOWN')]}]
+        s, t = rapor.bez_talepleri(l); self.assertEqual([(x['no'], k) for x, _, k in s], [('1', 'bBez'), ('2', 'bBez'), ('2', 'bBez'), ('1', 'hBez'), ('2', 'hBez')])
+        self.assertEqual(t, ['Bebek bezi toplamı: 3 kişi (4 numara: 1 kişi, 5 numara: 1 kişi, Bilinmiyor: 1 kişi)', 'Hasta bezi toplamı: 2 kişi (S: 1 kişi, L: 1 kişi)'])
+        self.assertEqual(rapor.bez(l[0]['uyeler'][1]), [('hBez', 'Hasta bezi: L')]); self.assertNotIn('bezi', pdf._notu(l[0]['uyeler'][1])); self.assertEqual(rapor.bez_talepleri([{**a, 'uyeler': [u()]}]), ([], []))
+        tek, uzun = [{**a, 'uyeler': [u()]}], [{**a, 'uyeler': [u(hBez='M')] * 15}] * 6; self.assertEqual(sayfa_say(tek), 1); self.assertGreater(sayfa_say(uzun), sayfa_say([{**a, 'uyeler': [u()] * 15}] * 6) + 2)
+
 
 class Ekran(unittest.TestCase):
     def test_dosyalar(self):
@@ -56,6 +64,7 @@ class Ekran(unittest.TestCase):
     def test_dort_dil_eksiksiz(self):
         for k in (json.loads((sayfa.YER / 'sozluk.json').read_text('utf-8'))['T'], json.loads((sayfa.YER / 'sozluk-ek.json').read_text('utf-8'))):
             for d in K.DILLER: self.assertEqual({a for a, v in k[d].items() if v.strip()}, set(k['tr']), d)
+        for d in K.DILLER: self.assertTrue(all(len(v) <= 1500 for v in k[d].values()), d); self.assertRegex(k[d]['kv6'], '6|۶')  # panelde düzenlenebilir uzunluk; saklama süresi yazılı
 
     def test_beden_ve_durum_listeleri_ekranla_ayni(self):
         j = (sayfa.EKRAN / 'panel.js').read_text('utf-8'); self.assertEqual(tuple(re.findall(r"'([^']+)'", re.search(r'const DUR = \[(.*?)\]', j)[1])), K.DUR)

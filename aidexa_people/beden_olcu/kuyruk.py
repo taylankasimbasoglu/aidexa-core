@@ -42,6 +42,15 @@ class Kuyruk:
         with self.kapi.islem() as c:
             v = Veri(c); v.dosya_temizle(); l = [j['id'] for j in v.bekleyenler(K.genel_varsayilan()['deneme']) if not j['tukendi']]
         for i in l: self.calis(i)
+        self.temizle()
+
+    def temizle(self):
+        """Kapanıştan 6 ay sonra aile bilgilerini siler (KVKK). Her dağıtım ayrı işlemde silinir ve işlem kaydına yazılır."""
+        while True:
+            with self.kapi.islem() as c:
+                i = Veri(c).suresi_dolani_sil()
+                if i is None: return
+                self.kapi.iz(c, 'sistem', 'beden:%d' % i, 'sure_doldu_sil')
 
     def calis(self, i):
         with self.kapi.islem() as c: j = Veri(c).is_al(i)

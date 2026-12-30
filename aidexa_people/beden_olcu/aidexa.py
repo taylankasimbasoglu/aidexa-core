@@ -9,7 +9,7 @@ from . import sayfa
 from .aile import AileFormu
 from .hizmet import Hizmet
 from .kuyruk import Kuyruk
-from .temel import Conflict, Forbidden, Invalid, Missing
+from .temel import Conflict, Forbidden, Invalid, Missing, RizaGerek
 from .veri import Veri
 
 SLUG = 'clothing-size-request'
@@ -115,6 +115,7 @@ def bagla(app, prefix, store, hassas, actor, body, wrap, public_origin):
             try: r, durum = (f(d) if isinstance(d, dict) else {'kod': 'hata'}), 200
             except Missing: r, durum = {'kod': 'gecersiz'}, 404
             except Conflict: r, durum = {'kod': 'kapali'}, 409
+            except RizaGerek as e: r, durum = {'kod': 'riza', 'error': str(e)}, 400
             except Invalid as e: r, durum = {'kod': 'hata', 'error': str(e)}, 400
             except Exception as e:
                 app.logger.warning('Beden Ölçü formu tamamlanamadı: %s', type(e).__name__); r, durum = {'kod': 'hata'}, 503

@@ -8,16 +8,20 @@ import isg_modulu, marka_fixture
 from urllib.parse import urlparse
 
 URL = 'https://portal.test/idari-isler/isg'
+BOS = {'bugun': '2026-12-30', 'yaz': True, 'neden': '', 'items': [], 'merkez': {'lokasyon': '', 'adres': ''}, 'kisi': [], 'eski': {}, 'birim': [], 'kapali': {}, 'isyeri': [], 'kaza': [], 'kkd': [], 'egitim': [], 'muayeneTuru': []}
 with sync_playwright() as pw:
     b = pw.chromium.launch(); p = b.new_page(viewport={'width': 1440, 'height': 900}); errors = []; outside = []
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None); p.on('pageerror', lambda e: errors.append(str(e)))
     def serve(route):
         if route.request.url == URL: route.fulfill(body=isg_modulu.SAYFA, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': isg_modulu.CSP})
+        elif route.request.url == 'https://portal.test/panel/people-v1/isg/kayitlar': route.fulfill(json=BOS)
+        elif route.request.url == 'https://portal.test/panel/people-v1/isg/saglik': route.fulfill(json={'muayene': [], 'test': [], 'kapali': ''})
         elif marka_fixture.sun(route, urlparse(route.request.url).path): pass
         else: outside.append(route.request.url); route.fulfill(status=404)
     p.route('**/*', serve)
     p.goto(URL)
-    assert 'henüz saklanmıyor' in p.inner_text('body')
+    p.wait_for_function("!document.getElementById('isg-uyari')")  # İSG-K11: kayitlar saklanir; 'saklanmiyor' uyarisi kalkti
+    assert 'saklanmıyor' not in p.inner_text('body') and not p.locator('.kayit-uyari').count()
     assert p.locator('#v-dash').is_visible() and p.inner_text('#v-dash').strip(), 'pano bos: betik calismadi'
     views = p.evaluate("[...document.querySelectorAll('section[id^=v-]')].map(s=>s.id.slice(2))")
     assert len(views) > 3, views

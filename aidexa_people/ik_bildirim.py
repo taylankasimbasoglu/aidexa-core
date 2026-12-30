@@ -6,6 +6,7 @@ Kanal yalnız portaldır: e-posta ve mobil kanal seçilse de gönderim yapılmaz
 from datetime import date, timedelta
 from .bildirim_metni import metin
 from .domain import Conflict, Invalid, Missing, shape, today
+from .hr_records import SGK_TUR
 from .ik_rapor import IK_LISTE, bildir
 from .personnel import WORKING, Personnel
 
@@ -106,16 +107,16 @@ def isg_uyarilari(store, c, t, amir, saglik=None, tatil=()):
             try: L = [(i, s, kisi[s], 'Periyodik muayene', b, (b - t).days) for s, i, b in saglik.yenilemeler(c) if s in kisi]
             except Kapali: L = []
         elif k['key'] == 'sgk':
-            for x in c.execute("SELECT id,subject,data FROM aidexa_people.hr_record WHERE kind='olay' AND data->>'tur'='İş kazası' AND data->>'sgk' IS NULL AND (data->>'d')::date>=%s", (t - timedelta(days=30),)).fetchall():
+            for x in c.execute("SELECT id,subject,data FROM aidexa_people.hr_record WHERE kind='olay' AND data->>'tur'=ANY(%s) AND data->>'sgk' IS NULL AND (data->>'d')::date>=%s", (list(SGK_TUR), t - timedelta(days=30))).fetchall():
                 a = date.fromisoformat(x['data']['d']); b = is_gunu(a, 3, tatil); m = 0
                 while m < 9 and is_gunu(t, m, tatil) < b: m += 1
-                L.append((x['id'], x['subject'], '', 'olay ' + tr(a), b, m if t <= b else -1))
+                L.append((x['id'], x['subject'], x['data']['tur'], 'olay ' + tr(a), b, m if t <= b else -1))
         for anahtar, s, ad, kayit, b, kalan in L:
             esik = min((g for g in k['gun'] if g >= kalan), default=None)
             if kalan < 0 or esik is None: continue
             kisiler = {'by': amir.get(s, {}).get('manager'), 'sorumlu' if k['key'] == 'sgk' else 'kisi': s}  # olayda kişi, DÖF sorumlusudur
             kime = set().union(*(rol[q] if q in rol else {kisiler.get(q)} for q in k['roller'])) - {None}
-            n += bildir(c, kime, f"isg:{r['id']}:{anahtar}:{b}:{esik}", metin(c, 'isg', uyari=k['ad'], kisi=ad or 'İş kazası', kayit=kayit, tarih=tr(b)), b)
+            n += bildir(c, kime, f"isg:{r['id']}:{anahtar}:{b}:{esik}", metin(c, 'isg', uyari=k['ad'], kisi=ad, kayit=kayit, tarih=tr(b)), b)
     return n
 
 

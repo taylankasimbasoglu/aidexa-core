@@ -110,6 +110,12 @@ class IkBildirimPostgres(D.DokumanPostgres):
         with self.assertRaisesRegex(Conflict, 'eğitim yok'): self.g.program(self.ik, dict(year=y))
         self.kayit('program', dict(yil=y, ay=1, egt=None, ad='p', hedef='h', kisi=1, dur='Planlandı')); self.assertGreaterEqual(self.g.program(self.ik, dict(year=y))['sent'], 3); self.assertEqual(self.g.program(self.ik, dict(year=y))['sent'], 0)
 
+    def test_sgk_meslek_hastaligi(self):  # İSG-K11: aynı 3 iş günü; bildirimde olay türü yazar
+        isg = self.kisi(); self.yetki(isg, 'isg', saglik=True); b = ik_bildirim.is_gunu(today(), 3, set())
+        for tur in ('Meslek hastalığı şüphesi', 'Ramak kala'): self.kayit('olay', dict(tur=tur, d=gun(0), loc=str(uuid4()), yer='', t='t', sgk=None, dof='Yok', ter=None, akt=''))
+        with self.s.tx() as c: ik_bildirim.isg_uyarilari(self.s, c, b, {})
+        K = [x for x in self.kutu(isg) if 'SGK' in x]; self.assertEqual(len(K), 1); self.assertIn('Meslek hastalığı şüphesi', K[0])
+
     def test_egitim_bitisi_uyarisi(self):
         from aidexa_people.hr_records import IsgEgitim
         from aidexa_people.development import Development

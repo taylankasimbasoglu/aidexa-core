@@ -82,6 +82,15 @@ def Nesne(**alan):
     return f
 
 
+def Ekli(nesne, **ek):
+    """Sonradan eklenen isteğe bağlı alanlar: yazılmamışsa kayıt eskisi gibi geçerlidir; değişiklikte yazılmayan alanın eski değeri kalır (uygula)."""
+    def f(v):
+        if not isinstance(v, dict): raise Invalid('Geçersiz alanlar')
+        return {**nesne({k: x for k, x in v.items() if k not in ek}), **{k: d(v[k]) for k, d in ek.items() if k in v}}
+    f.ek = tuple(ek)
+    return f
+
+
 ROL360 = ('Kendisi', 'Üst', 'Ast', 'Eşdeğer')
 KIMLIK = r'[A-Za-z0-9_-]{1,40}'
 
@@ -122,10 +131,12 @@ ZIMMET = {
                         used=Bool, yen=Bos(Gun), tpl=Bos(Kimlik), rtpl=Bos(Kimlik), hg=T(300, False)), False),
     'zservis': (Nesne(no=Tam(1, 9999999), item=Kimlik, giris=Gun, neden=T(300), firma=T(120, False), bedel=Sayi(0, 1e9), durum=Sec('Açık', 'Kapalı', 'İptal'), cikis=Bos(Gun), sonuc=T(60, False)), None),
     'ztutanak': (Nesne(tur=Sec('Zimmet teslim', 'İade'), ad=T(120), metin=Cok(4000, 30), on=Bool, def_=Bool), None),
-    'kkt': (Nesne(no=Tam(1, 9999999), k=Kimlik, teslim=Gun, yen=Gun, tut=Sec('İmza bekliyor', 'İmzalı', 'Eksik'), tpl=Bos(Kimlik), durum=Sec('Aktif', 'Yenilendi', 'İptal')), True),
+    'kkt': (Ekli(Nesne(no=Tam(1, 9999999), k=Kimlik, teslim=Gun, yen=Gun, tut=Sec('İmza bekliyor', 'İmzalı', 'Eksik'), tpl=Bos(Kimlik), durum=Sec('Aktif', 'Yenilendi', 'İptal')),
+                 adet=Tam(1, 999), model=T(60, False), egitim=Bool), True),
     **KKDLER,
 }
 SINIF = ('az_tehlikeli', 'tehlikeli')
+SGK_TUR = ('İş kazası', 'Meslek hastalığı şüphesi')  # SGK'ya 3 iş günü içinde bildirilen olaylar
 KKD_TESLIM = {'kkt': ZIMMET['kkt']}
 ISG = {
     # ad ve kid eğitim kataloğundandır; kid yeni kayıtta null gelir, sunucu katalogdan bulur veya ekler.
@@ -138,7 +149,7 @@ ISG = {
                     kanal=Liste(Sec('portal', 'mobil'), 2, 1), aktif=Bool), None),
     'program': (Nesne(yil=Tam(2020, 2100), ay=Tam(0, 11), egt=Bos(Kimlik), ad=T(60), hedef=T(80), kisi=Tam(0, 9999), dur=Sec('Planlandı', 'Sürüyor', 'Tamamlandı', 'İptal')), None),
     # Kişi: DÖF sorumlusu. Olay kaydında yaralanan kişi ve sağlık bilgisi için alan yoktur.
-    'olay': (Nesne(tur=Sec('Ramak kala', 'İş kazası'), d=Gun, loc=Kimlik, yer=T(60, False), t=T(140), sgk=Bos(Gun), dof=Sec('Yok', 'Açık', 'Devam ediyor', 'Kapandı'), ter=Bos(Gun), akt=T(140, False)), False),
+    'olay': (Ekli(Nesne(tur=Sec('Ramak kala', *SGK_TUR), d=Gun, loc=Kimlik, yer=T(60, False), t=T(140), sgk=Bos(Gun), dof=Sec('Yok', 'Açık', 'Devam ediyor', 'Kapandı'), ter=Bos(Gun), akt=T(140, False)), kolluk=Bool), False),
     **KKDLER, **KKD_TESLIM,
 }
 SINAV = Nesne(tarih=Gun, gecme=Tam(0, 100))
@@ -189,6 +200,8 @@ ALANLAR = {'kart': KART, 'performans': PERFORMANS, 'zimmet': ZIMMET, 'isg': ISG,
 KATALOG = {'egturu': ('training', 'İş Sağlığı, Güvenlik ve İlk Yardım'), 'egticerik': ('training', 'Kurumsal Uyum ve Oryantasyon'), 'egtyetkinlik': ('competency', 'Kurumsal (Temel) Yetkinlikler')}
 # KKD kalemi ve görev tanımı İSG ve Uyum ekranında yapılır; Zimmet Paneli yalnız okur.
 OKUNAN = {'zimmet': set(KKDLER)}
+# Kendi modülünün ucundan yazılan alanlar (isg_yonetim.py): alan -> (türler, kural, birimler(tur, d), kisiler(tur, d)). /admin/hr/records buradan uç açmaz.
+MODUL = {}
 TEKIL = {'kdeneme', 'skala', 'kalibrasyon', 'sayi360', 'egtayar'}
 
 
@@ -411,7 +424,8 @@ def isg(D, degisen):
         elif tur == 'olay' and y:
             if y['d'] > bugun: raise Invalid('Olay tarihi bugünden sonra olamaz')
             if len(y['t']) < 5: raise Invalid('Kısa olay tanımı en az 5 karakter olmalı')
-            if y['sgk'] and (y['tur'] != 'İş kazası' or not y['d'] <= y['sgk'] <= bugun): raise Invalid('SGK bildirim tarihi geçersiz')
+            if y['sgk'] and (y['tur'] not in SGK_TUR or not y['d'] <= y['sgk'] <= bugun): raise Invalid('SGK bildirim tarihi geçersiz')
+            if y.get('kolluk') and y['tur'] not in SGK_TUR: raise Invalid('Ramak kala kaydında kolluğa bildirim yazılmaz')
             if y['dof'] == 'Yok':
                 if y['tur'] == 'İş kazası': raise Invalid('İş kazası için DÖF açılmalı')
                 if yeni['subject'] or y['ter'] or y['akt']: raise Invalid('DÖF açılmadıysa sorumlu ve termin bulunmaz')
@@ -511,6 +525,8 @@ KURAL = {'kart': _kart, 'performans': performans, 'zimmet': zimmet, 'isg': isg, 
 
 def birimler(tur, d):
     """Kayıttaki birim kimlikleri: gerçek birim kaydı olmalı."""
+    for m in MODUL.values():
+        if tur in m[0]: return m[2](tur, d)
     alan = {'amir360': ('birim',), 'hedef': ('birim',), 'zdemirbas': ('loc',), 'isyeri': ('birim',), 'olay': ('loc',)}.get(tur, ())
     if tur == 'dtalimat': return set(d['hedef']['birimler'] + d['hedef']['loks'])
     if tur == 'dgrup': return set(d['uye']) if d['tur'] in GRUP_TUR[:2] else set()
@@ -518,6 +534,8 @@ def birimler(tur, d):
 
 
 def kisiler(tur, d):
+    for m in MODUL.values():
+        if tur in m[0]: return m[3](tur, d)
     if tur == 'geri360': return {k['s'] for k in d['kisiler']}
     if tur == 'dtalimat': return set(d['hedef']['kisiler'])
     if tur == 'dgrup': return set(d['uye']) if d['tur'] == GRUP_TUR[3] else set()
@@ -525,6 +543,7 @@ def kisiler(tur, d):
 
 
 def alan(area):
+    if area in MODUL: return MODUL[area][0]
     if area not in ALANLAR: raise Invalid('Geçersiz kayıt alanı')
     return ALANLAR[area]
 
@@ -560,12 +579,15 @@ def uygula(area, hepsi, istek, actor, ik=False):
         eski = hepsi.get(ident)
         if (eski is None) != (surum is None) or (eski and (eski['version'] != surum or eski['kind'] != tur)): raise Conflict('Kayıt başka bir oturumda değişti; ekran yenilendi')
         if ik and actor.casefold() in {str(r['subject']).casefold() for r in (eski, yeni) if r}: raise Forbidden(ik_erisim.KENDI_KAYDI)
+        if yeni and eski:
+            for k in getattr(turler[tur][0], 'ek', ()):
+                if k in eski['data'] and k not in yeni['data']: yeni['data'][k] = eski['data'][k]
         if yeni: D[tur][ident] = yeni
         else: del D[tur][ident]
         degisen.append((tur, ident, eski, yeni))
     for t in TEKIL & set(turler):
         if len(D[t]) > 1: raise Conflict('Bu tanım zaten kayıtlı')
-    KURAL[area](D, degisen)
+    (MODUL[area][1] if area in MODUL else KURAL[area])(D, degisen)
     return degisen
 
 
@@ -577,9 +599,9 @@ def zimmet_ek(rows, istekler):
 class HrRecords:
     def __init__(self, store): self.store = store
 
-    def _oku(self, c, turler, kilit=False):
-        rows = c.execute('SELECT id,kind,subject,sort,data,version,created_at,updated_at FROM aidexa_people.hr_record WHERE kind=ANY(%s) ORDER BY kind,sort,created_at,id LIMIT %s' + (' FOR UPDATE' if kilit else ''), (list(turler), EN_COK_KAYIT + 1)).fetchall()
-        if len(rows) > EN_COK_KAYIT: raise Conflict('Kayıt sayısı sınırı aşıldı')
+    def _oku(self, c, turler, kilit=False, en_cok=EN_COK_KAYIT):
+        rows = c.execute('SELECT id,kind,subject,sort,data,version,created_at,updated_at FROM aidexa_people.hr_record WHERE kind=ANY(%s) ORDER BY kind,sort,created_at,id LIMIT %s' + (' FOR UPDATE' if kilit else ''), (list(turler), en_cok + 1)).fetchall()
+        if len(rows) > en_cok: raise Conflict('Kayıt sayısı sınırı aşıldı')
         for r in rows: r['id'] = str(r['id'])
         for tur in KATALOG.keys() & set(turler):  # ad katalogdan gelir; birleştirilmiş öğede hedefin adı ve kimliği görünür
             l = [r for r in rows if r['kind'] == tur]
@@ -600,7 +622,7 @@ class HrRecords:
         konu, ozet, istek = coz(area, d)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
-            hepsi = {r['id']: r for r in self._oku(c, alan(area), True)}
+            hepsi = {r['id']: r for r in self._oku(c, alan(area), True, 20000 if area in MODUL else EN_COK_KAYIT)}
             degisen = uygula(area, hepsi, istek, actor, ik)
             if sinir is not None and any(r and r['subject'] not in sinir for _, _, e, y in degisen for r in (e, y)): raise Forbidden('Bu kayıt, rolünüzün kapsamı dışındadır.')  # tanımlar kişiye bağlı değildir; kapsamı bütün kurum olan rol ister
             self._baglar(c, degisen)

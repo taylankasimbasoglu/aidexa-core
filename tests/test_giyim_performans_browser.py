@@ -102,7 +102,7 @@ with sync_playwright() as pw:
     assert p.locator('.sh-side .mrk-don').is_visible() and p.locator('.sh-top [data-us=kilavuz]').is_visible() and 'örnek' not in p.inner_text('main').replace('Örneğin', '').lower()
 
     # Bilgi girişi: hızlı yazım kaybolmaz, kayıt kalıcıdır, boşaltınca silinir
-    git(p, 'giris'); p.click('#a-0'); kod = p.locator('[data-hafta]').evaluate_all('l=>l.map(e=>e.dataset.hafta)'); assert kod[0] == '2027-01-01'
+    git(p, 'giris'); p.click('#a-0'); assert p.evaluate('[...document.querySelectorAll(".aysecim button")].every(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<1&&e.scrollWidth<=e.clientWidth})'); kod = p.locator('[data-hafta]').evaluate_all('l=>l.map(e=>e.dataset.hafta)'); assert kod[0] == '2027-01-01'
     p.focus('#g-' + kod[0]); p.keyboard.type('9'); p.keyboard.press('Enter'); p.keyboard.type('50'); p.keyboard.press('Enter'); p.keyboard.type('5')
     toplam(p, '59'); assert p.input_value('#g-' + kod[2]) == '5' and p.evaluate('document.activeElement.id') == 'g-' + kod[2]
     p.keyboard.type('0'); p.keyboard.press('Enter'); toplam(p, '109')

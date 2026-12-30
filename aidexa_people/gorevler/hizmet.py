@@ -46,7 +46,9 @@ class Gorevler:
             v = Veri(c); p = self._ben(v, ben); tercih = v.tercih(ben)
             if tercih is None: v.ilk_gruplar(ben, K.ILK_GRUPLAR)
             ayar = v.ayar(); ekipler = [e for e in v.ekipler() if e['aktif']]; uyeler = v.ekip_uyeleri([e['id'] for e in ekipler]); benim = {u['ekip'] for u in uyeler if u['kisi'] == ben}
-            return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or ''} for r in v.personel()],
+            personel = v.personel(); izin = v.izinliler(today()); calisan = {r['subject'] for r in personel}
+            izinli = lambda s: {'izinli': {'vekil': anahtar(izin[s]) if izin[s] in calisan else None}} if s in izin else {}
+            return {'ben': anahtar(ben), 'kisiler': [{'key': anahtar(r['subject']), 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['unit_id'], 'birim_ad': r['birim'] or '', **izinli(r['subject'])} for r in personel],
                     'birimler': v.birimler(), 'moduller': [{'id': k, 'ad': a} for k, a in self.moduller.items()],
                     'ekipler': [{'id': e['id'], 'ad': e['ad'], 'birim': e['birim'], 'uyeler': [{'key': anahtar(u['kisi']), 'rol': u['rol']} for u in uyeler if u['ekip'] == e['id'] and e['id'] in benim]} for e in ekipler],
                     'hedefler': [{'id': x['id'], 'ad': x['ad']} for x in v.hedefler(ben, p['unit_id'], ayar)], 'gruplar': v.gruplar(ben), 'tercih': tercih or {}, 'sablonlar': self._sablonlar(v), 'renkler': {'moduller': ayar['modul_renk'], 'yuzde': ayar['yuzde_renk']}, 'ayar': {k: ayar[k] for k in ('ekip_amir', 'kabul', 'kritik_onay', 'tam_onay', 'son_tarih', 'bitti_oto', 'gorunurluk_kapsam')}}

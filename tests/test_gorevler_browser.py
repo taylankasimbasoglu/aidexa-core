@@ -59,6 +59,7 @@ def islem(x, d):
     return 200, v
 
 
+izinli = {}  # A-284: bugün izinli olan -> vekili
 def tanim_sifirla(): tanim.clear(); tanim.update(yonetici=False, sablonlar=[], otomasyon=[], ekipler=[], ayar={**AYAR, 'kapali_bildirim': [], 'modul_renk': {}, 'yuzde_renk': YUZDE, 'version': 1})
 def tanim_yaz(m, yol, d):
     tur, _, k = yol.partition('/')
@@ -88,7 +89,7 @@ def sunucu(r):
         if re.search(k, f'{m} {p}'): return js(*v)
     if p == P + '/context': return js(200, {'csrf': 'c' * 32})
     okunmamis = sum(not b['okundu'] for b in bildirim)
-    if p == P + '/gorevler/secenekler': return js(200, dict(ben=BEN, kisiler=[dict(key=k, ad=a, unvan='', birim=B if k == MEI else A, birim_ad='Arşiv Birimi' if k == MEI else 'Deneme Temsilciliği') for k, a in AD.items()], birimler=[dict(id=A, ad='Deneme Temsilciliği', ust=None, tur='Temsilcilik'), dict(id=B, ad='Arşiv Birimi', ust=None, tur='Genel Merkez')],
+    if p == P + '/gorevler/secenekler': return js(200, dict(ben=BEN, kisiler=[dict(key=k, ad=a, unvan='', birim=B if k == MEI else A, birim_ad='Arşiv Birimi' if k == MEI else 'Deneme Temsilciliği', **({'izinli': {'vekil': izinli[k]}} if k in izinli else {})) for k, a in AD.items()], birimler=[dict(id=A, ad='Deneme Temsilciliği', ust=None, tur='Temsilcilik'), dict(id=B, ad='Arşiv Birimi', ust=None, tur='Genel Merkez')],
                                                           moduller=[dict(id=IK, ad='İnsan Kaynakları Yönetimi'), dict(id='isg-yonetimi', ad='İSG Yönetimi')], ekipler=[dict(id=x['id'], ad=x['ad'], birim=None, uyeler=[dict(key=y['key'], rol=y['rol']) for y in x['uyeler']]) for x in ekipler] or [dict(id=str(uuid4()), ad='Arşiv Ekibi', birim=None, uyeler=[])], hedefler=[dict(id=x['id'], ad=x['ad']) for x in hedefler], gruplar=gruplar, tercih=hesap, ayar=AYAR, yonetici=tanim['yonetici'], sablonlar=tanim['sablonlar'], renkler=dict(moduller=tanim['ayar']['modul_renk'], yuzde=tanim['ayar']['yuzde_renk'])))
     if p.startswith(P + '/admin/gorevler/'):
         assert tanim['yonetici'], 'yetkisiz kişi yönetici adresini çağırmamalı'; yol = p.split('/admin/gorevler/')[1]; return js(200, {k: tanim[k] for k in ('ayar', 'sablonlar', 'otomasyon', 'ekipler')} if yol == 'tanimlar' else tanim_yaz(m, yol, d))
@@ -390,6 +391,15 @@ def main():
         p.fill('#ara-ust', 'saha'); assert 'Başlatılmadı: 1' in kart('Durum'); p.fill('#ara-ust', ''); p.get_by_role('tab', name='Zaman çizelgesi').click(); assert p.locator('.zc-k').count() == 5 and '1 tarihsiz görev çizelgede gösterilmez.' in ana.inner_text() and p.locator('.zc-o').count() == 2
         en = lambda k: float(p.locator(f'[data-odak="zc-{k}"] rect').get_attribute('width')); assert (en(i['tur']), en(i['dosya'])) == (4 * 26 + 22, 22); p.locator(f'[data-odak="zc-{i["tur"]}"]').focus(); p.keyboard.press('Enter'); p.locator('dialog.detay').wait_for(); p.keyboard.press('Escape'); p.wait_for_timeout(700); assert hesap['gorunum'] == 'cizelge'
         db[i['onay']]['son'] = gun(900); dugme(p, 'Yenile').click(); ana.get_by_text('bir yıl öncesi ve sonrasıyla sınırlıdır').wait_for(); p.fill('#ara-ust', 'yok böyle'); p.get_by_text('Zaman çizelgesinde gösterilecek görev yok').wait_for(); p.fill('#ara-ust', ''); p.get_by_role('tab', name='Liste', exact=True).click(); p.wait_for_timeout(700); hesap.clear()
+
+        # Arama kutusunda tek çerçeve: vurgu dış kutudadır, içteki alan ikinci çerçeve çizmez
+        i = tohum(); p.goto('about:blank'); ac(p); p.locator('#ara-ust').click(); assert p.locator('#ara-ust').evaluate("e=>[getComputedStyle(e).outlineStyle,getComputedStyle(e.closest('.arama')).boxShadow!=='none']") == ['none', True]
+
+        # A-284: bugün izinli olan kişi ve vekili; "Vekiline ver" sorumluyu vekile çevirir, vekil yoksa düğme çıkmaz
+        i = tohum(); izin_g = g('Depo sayımını hazırla', kim=REN); izinli[REN] = MEI; p.goto('about:blank'); ac(p); dugme(p, 'Görev oluştur').click(); serit = p.locator('dialog.form .not-serit.izinli'); assert serit.count() == 0 and p.locator('#f-kime option', has_text='Ren Tanaka · bugün izinli').count() == 1
+        p.fill('#f-baslik', 'İzinli kişi denemesi'); p.locator('#f-kime').select_option(REN, force=True); serit.wait_for(); assert 'Ren Tanaka bugün izinli. Vekili: Mei Nakamura.' in serit.inner_text(); dugme(p, 'Vekiline ver').click(); assert p.input_value('#f-kime') == MEI and serit.count() == 0
+        p.keyboard.press('Escape'); dugme(p, 'Kaydetmeden kapat').click(); p.locator('.tablo .gorev-ad', has_text='Depo sayımını').click(); p.locator('dialog.detay').get_by_text('Vekili: Mei Nakamura', exact=True).wait_for(); p.keyboard.press('Escape')
+        izinli[REN] = None; p.goto('about:blank'); ac(p); dugme(p, 'Görev oluştur').click(); p.fill('#f-baslik', 'x'); p.locator('#f-kime').select_option(REN, force=True); serit.wait_for(); assert 'Vekil seçilmemiş' in serit.inner_text() and serit.locator('button').count() == 0; p.keyboard.press('Escape'); dugme(p, 'Kaydetmeden kapat').click(); izinli.clear()
 
         # Ekip görevleri: ekip yokken boş durum; üye kartları, sıralama, durum değişince sayı; iş yükünde yalnız gelen satırlar
         i = tohum(); p.goto('about:blank'); ac(p); menu(p, 'Ekip görevleri').click(); p.get_by_role('heading', name='Henüz ekip yok').wait_for(); assert 'Bana verilenler' in ana.inner_text() and 'Açık 4' in ana.locator('.ek-say').first.inner_text()

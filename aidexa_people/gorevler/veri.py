@@ -67,6 +67,11 @@ class Veri:
     # AIDEXA'nın gerçek kayıtları
     def personel(self):
         return self._hepsi(f"SELECT p.subject,p.first_name||' '||p.last_name AS ad,p.title AS unvan,p.unit_id,u.name AS birim FROM aidexa_people.person p LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE {PERSONEL} ORDER BY p.first_name,p.last_name,p.subject")
+    def izinliler(self, bugun):
+        """A-284: bugün izinli olan -> vekili (yoksa None). İznin türü, nedeni ve tarihleri bilerek okunmaz. İzinde vekil seçilmemişse yürürlükteki vekâlet geçerlidir."""
+        return {r['subject']: r['vekil'] for r in self._hepsi("""SELECT r.subject,max(COALESCE(r.deputy,d.deputy)) AS vekil FROM aidexa_people.leave_request r
+          LEFT JOIN aidexa_people.staff_delegation d ON d.principal=r.subject AND d.status='active' AND %(b)s BETWEEN d.starts AND d.ends
+          WHERE r.status IN ('approved','completed') AND %(b)s BETWEEN r.starts AND r.ends GROUP BY r.subject""", {'b': bugun})}
     def kisi(self, sub): return self._bir(f"SELECT p.subject,p.unit_id FROM aidexa_people.person p WHERE p.subject=%s AND {PERSONEL}", (sub,))
     def kisi_kilitle(self, sub): return self._bir('SELECT active,account_type FROM aidexa_people.person WHERE subject=%s FOR NO KEY UPDATE', (sub,))
     def kisi_birimleri(self, kisiler): return {r['subject']: r['unit_id'] for r in self._hepsi('SELECT subject,unit_id FROM aidexa_people.person WHERE subject=ANY(%s)', (list(kisiler),))}  # ayrılanlar da

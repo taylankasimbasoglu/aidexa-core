@@ -32,6 +32,8 @@ class Yonetim(iy.IsgYonetim):
     def kisi_satir(self, c):
         return [{'subject': p['subject'], 'registry_no': p['registry_no'], 'ad': p['first_name'] + ' ' + p['last_name'], 'title': (p['unvan'] or [''])[0], 'unit_id': (self.a.b(p['birim']) or {}).get('id'), 'start_date': None, 'hazard_class': p.get('hazard_class'), 'calisan': p['active']} for p in self.a.kisiler]
 
+    def izin_satir(self, c): return getattr(self.a, 'izinli', [])
+
     def test_seti(self, c): return {r['id']: r['data']['ad'] for r in self.a.defter['isg'].values() if r['kind'] == 'testset'}
 
 

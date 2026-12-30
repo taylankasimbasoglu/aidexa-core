@@ -63,7 +63,7 @@ const isgSayfaDurumu = () => typeof S === 'undefined' ? null : S; // sayfanın k
     LISTE.forEach((k) => { s[k] = []; });
     const isyeri = Object.fromEntries(v.isyeri.map((x) => [x.birim, x]));
     s.birimler = v.birim.map((b) => { const y = isyeri[b.id] || {}; return { id: b.id, ad: b.ad, lokasyon: b.lokasyon, adres: b.adres, merkez: b.merkez, sinif: b.sinif, kod: y.nace || '', resmi: SINIF[y.resmi] || '' }; });
-    s.personel = v.kisi.map((p) => ({ id: p.id, ad: p.ad, birim: birimAd(p.birim), gorev: p.gorev, giris: p.giris || '', sinif: p.sinif }));
+    s.personel = v.kisi.map((p) => ({ id: p.id, ad: p.ad, birim: birimAd(p.birim), gorev: p.gorev, giris: p.giris || '', sinif: p.sinif, izinli: p.izinli }));
     s.eskiKisi = v.eski; const T = {};
     v.items.forEach((r) => {
       sira[r.kind] = Math.max(sira[r.kind] || 0, r.sort); T[r.kind] = r;

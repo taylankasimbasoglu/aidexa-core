@@ -477,12 +477,98 @@ def oryantasyon_akisi(t):
     assert 'Uydurma' not in p.inner_text('body')
 
 
+def izinli_ve_vekil(t):
+    """A-286: sorumluda bugüne, oryantasyonda oturum gününe bakılır; "Vekiline ver" vekili seçer; izinli kişi de seçilebilir."""
+    a = baslatma_api()
+    iz = lambda k, b, s, v=None: dict(subject=k, starts=gun(b), ends=gun(s), vekil=v)  # noqa: E731
+    p = t.ac(a, BASLATMA)
+    doldur(p, a)
+    p.get_by_role('button', name='Kaydet ve bildirimleri gönder').click()
+    p.wait_for_selector('text=bildirim gönderildi')
+    prog = lambda: next(x for x in a.planlar['kisi-3']['kayit']['steps'] if x['tip'] == 'ory')['prog']  # noqa: E731
+    adim = lambda tip: next(x for x in a.planlar['kisi-3']['kayit']['steps'] if x['tip'] == tip)  # noqa: E731
+    g = next(o['tarih'] for o in prog() if o['anlatan'] == 'kisi-4')
+    assert g > gun(0) and prog()[0]['anlatan'] == 'kisi-4'
+    gd = '.'.join(reversed(g.split('-')))
+    # kisi-2 bugün izinli (vekil kisi-5); kisi-6 bugün izinli, vekilsiz; kisi-4 yalnız ilk oturum günü; kisi-1 geçmişte
+    a.izin = [iz('kisi-2', -1, 1), iz('kisi-2', 0, 0, 'kisi-5'), iz('kisi-6', 0, 0), dict(iz('kisi-4', 0, 0, 'kisi-0'), starts=g, ends=g), iz('kisi-1', -9, -2, 'kisi-5')]
+    ad = {k['subject']: k['first_name'] + ' ' + k['last_name'] for k in a.kisiler}
+    p = t.ac(a, BASLATMA)
+    z = p.locator('article[aria-label="Zimmet teslimi"]')
+    z.wait_for()
+    assert 'Bugün izinli · Vekili: ' + ad['kisi-5'] in z.inner_text()
+    bt = p.locator('article[aria-label="Bilgi Teknolojileri hesabı"]')
+    assert 'Bugün izinli · Vekil seçilmemiş' in bt.inner_text()
+    assert 'izinli' not in p.locator('article[aria-label="Oryantasyon programı"]').get_by_role('button', name='Oryantasyon programı').first.inner_text()  # kisi-1'in izni bitmiş
+    ac = lambda k: k.get_by_role('button', name='Aç' if k.get_by_role('button', name='Aç', exact=True).count() else 'Düzenle', exact=True).click()  # noqa: E731
+    if not al(bt, 'Sorumlu').count():
+        ac(bt)
+    assert 'bugün izinli. Vekil seçilmemiş.' in bt.locator('[role=status]').inner_text() and not bt.get_by_role('button', name='Vekiline ver').count()
+    ac(z)
+    serit = z.locator('[role=status]')
+    assert serit.inner_text().startswith(ad['kisi-2'] + ' bugün izinli. Vekili: ' + ad['kisi-5'] + '.')
+    assert {o.get_attribute('value') for o in al(z, 'Sorumlu').locator('option').all() if 'bugün izinli' in o.inner_text()} == {'kisi-2', 'kisi-6'}
+    cek(p, '17-izinli-baslatma')
+    serit.get_by_role('button', name='Vekiline ver').click()
+    assert al(z, 'Sorumlu').input_value() == 'kisi-5' and not serit.count() and 'izinli' not in z.locator('button.cl').inner_text()
+    p.wait_for_timeout(1300)
+    assert adim('zimmet')['sor'] == 'kisi-5'
+    al(z, 'Sorumlu').select_option('kisi-2')  # engellenmez
+    p.wait_for_timeout(1300)
+    assert adim('zimmet')['sor'] == 'kisi-2' and serit.count() == 1
+    # İşe Başlatma'daki oturumlar: oturum günü
+    o = p.locator('article[aria-label="Oryantasyon programı"]')
+    ac(o)
+    n = [x['anlatan'] == 'kisi-4' and x['tarih'] == g for x in prog()].count(True)
+    assert o.locator('[role=status]').count() == n and ad['kisi-4'] + ' ' + gd + ' günü izinli. Vekili: ' + ad['kisi-0'] in o.locator('[role=status]').first.inner_text()
+    o.get_by_role('button', name='Vekiline ver').first.click()
+    p.wait_for_timeout(1300)
+    assert prog()[0]['anlatan'] == 'kisi-0' and o.locator('[role=status]').count() == n - 1
+    al(o, 'Anlatan').first.select_option('kisi-4')
+    p.wait_for_timeout(1300)
+    # Oryantasyon Takibi
+    p = t.ac(a, ORYANTASYON, bekle='text=Kişi bazlı ilerleme')
+    satir = p.locator('tbody tr')
+    assert 'O gün izinli · Vekili: ' + ad['kisi-0'] in satir.first.locator('td').nth(3).inner_text()
+    assert satir.filter(has_text='O gün izinli').count() == n and satir.count() > n
+    cek(p, '18-izinli-oryantasyon')
+    f = p.get_by_role('dialog')
+    p.get_by_role('button', name='Bölüm ekle').first.click()
+    al(f, 'Anlatan').select_option('kisi-4')
+    al(f, 'Tarih').fill(isgunu(25))
+    assert not f.locator('[role=status]').count()
+    al(f, 'Tarih').fill(g)
+    assert gd + ' günü izinli' in f.locator('[role=status]').inner_text() and al(f, 'Anlatan').locator('option', has_text='o gün izinli').count() == 1
+    cek(p, '19-izinli-bolum-ekle', False)
+    f.get_by_role('button', name='Vekiline ver').click()
+    assert al(f, 'Anlatan').input_value() == 'kisi-0' and not f.locator('[role=status]').count()
+    f.get_by_role('button', name='Kapat').click()
+    # Erteleme: yeni gün izinliyse vekile verilebilir
+    yeni = isgunu(20)
+    a.izin.append(dict(iz('kisi-4', 0, 0, 'kisi-5'), starts=yeni, ends=yeni))
+    p = t.ac(a, ORYANTASYON, bekle='text=Kişi bazlı ilerleme')
+    ilk = prog()[0]['id']
+    p.locator('tbody tr').first.locator('button').first.click()
+    f = p.get_by_role('dialog')
+    f.get_by_role('button', name='Ertelendi', exact=True).click()
+    al(f, 'Yeni tarih').fill(yeni)
+    f.get_by_role('button', name='Vekiline ver').click()
+    assert 'anlatan ' + ad['kisi-5'] in f.inner_text()
+    f.get_by_role('button', name='Kaydet').click()
+    tost(p, 'Oturum kaydedildi')
+    assert [(x['d'], x['tarih'], x['anlatan']) for x in prog() if x['id'] == ilk] == [('ertelendi', yeni, 'kisi-5')]
+    for yol, b in ((BASLATMA, 'article[aria-label="Zimmet teslimi"]'), (ORYANTASYON, 'text=Kişi bazlı ilerleme')):
+        p = t.ac(a, yol, w=390, h=844, bekle=b)
+        tasma_yok(p)
+    assert not [x for x in a.yazmalar if len(x) > 3]
+
+
 def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_gec_liste, baslatma_akisi, oryantasyon_akisi):
+        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_gec_liste, baslatma_akisi, oryantasyon_akisi, izinli_ve_vekil):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

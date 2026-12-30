@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     # Haftalık hareketler: yalnız seçilen ay; sıralama ve süzme
     git(p, 'hafta'); p.select_option('#ay', '0'); assert 'Ocak 2027' in p.inner_text('#icerik h3') and p.locator('#icerik tbody tr').count() == len(kod)
     p.click('#s-hafta-4'); p.click('#s-hafta-4'); assert p.locator('th[aria-sort=descending]').count() == 1 and '50' in p.locator('#icerik tbody tr').first.inner_text()
-    p.click('#f-hafta-4'); p.check('#pencere details[open] label:has-text("Girilmedi") input'); p.click('#pencere .ana'); assert p.locator('#icerik tbody tr').count() == len(kod) - 2; p.click('.suzbilgi button'); assert p.locator('#icerik tbody tr').count() == len(kod); cek(p, 'hafta')
+    p.click('#f-hafta-4'); p.check('#pencere details[open] label:has-text("Girilmedi") input'); p.click('#pencere .ana'); bekle(p, 'n=>document.querySelectorAll("#icerik tbody tr").length===n', len(kod) - 2); p.click('.suzbilgi button'); assert p.locator('#icerik tbody tr').count() == len(kod); cek(p, 'hafta')
 
     # Tatiller: ekle, değiştir, sil, ilk listeye dön; metin HTML olarak yorumlanmaz; takvim açılan yılda başlar
     git(p, 'tatil'); k = p.locator('#resmi-t').bounding_box(); p.mouse.click(k['x'] + k['width'] - 18, k['y'] + k['height'] / 2); p.click('.tarih-gun:text-is("14")'); assert p.input_value('#resmi-t') and '2027' in p.input_value('#resmi-t')
@@ -136,7 +136,7 @@ with sync_playwright() as pw:
     p.click('#d-suruyor'); assert p.locator('.ay').count() == 1; p.click('#d-')
     p.keyboard.press('Control+k'); p.keyboard.type('MAYIS 2'); p.keyboard.press('ArrowDown'); p.keyboard.press('Enter'); assert p.inner_text('#baslik') == 'Bilgi Girişi' and 'Mayıs 2027' in p.inner_text('#icerik h3')
     p.keyboard.press('Control+k'); assert 'MAYIS 2' in p.inner_text('#arapanel'); p.keyboard.press('Escape'); assert p.evaluate('document.activeElement.id') == 'aradugme'
-    p.go_back(); assert p.inner_text('#baslik') == 'Yönetim Paneli'
+    p.go_back(); bekle(p, '()=>document.getElementById("baslik").textContent==="Yönetim Paneli"')
 
     # Yeni takip yılı: önceki yıl değişmez, açığı yeni yıla devretmez (GYP-K08)
     git(p, 'yillar'); once = json.dumps(s.y[2027]); assert p.input_value('#yr') == '26.02.2028'; cek(p, 'yillar'); p.click('#yilform button.ana'); ileti(p, '2028 takip yılı'); assert p.input_value('#yil') == '2028' and json.dumps(s.y[2027]) == once

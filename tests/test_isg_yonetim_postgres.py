@@ -1,5 +1,6 @@
 """EXA-117 (İSG-K11): İSG Yönetimi uçları; gerçek uç ve gerçek PostgreSQL (tek kullanımlık veritabanı)."""
 import json, os, unittest
+from datetime import timedelta
 from uuid import uuid4
 from unittest import mock
 import psycopg
@@ -49,6 +50,20 @@ class IsgYonetimPostgres(unittest.TestCase):
         with self.kok() as c: c.execute('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (self.k['yan'],))
         r = self.oku(); self.assertNotIn(self.k['yan'], {p['id'] for p in r['kisi']}); self.assertIn('ayrıldı', r['eski'][self.k['yan']]); self.assertNotIn(self.k['vekil'], r['eski'])
         self.assertIn('personel', self.yaz(satir('iytemsilci', dict(baslangic=None), self.k['yan']), kod=400))  # ayrılan kişi yeni kayda bağlanmaz
+
+    def test_bugun_izinli_ve_vekil(self):
+        """A-286: yalnız bugün izinli olduğu ve vekili döner; tür, neden ve tarih dönmez."""
+        def izin(k, b, s, v=None, durum='approved'):
+            with self.kok() as c: c.execute("INSERT INTO aidexa_people.leave_request(id,subject,kind,starts,ends,requested,charged,status,deputy) VALUES(%s,%s,'annual',%s,%s,1,1,%s,%s)", (str(uuid4()), self.k[k], today() + timedelta(days=b), today() + timedelta(days=s), durum, v and self.k[v]))
+        P = lambda: {p['id']: p for p in self.oku()['kisi']}  # noqa: E731
+        try:
+            izin('ast', -1, 1, 'vekil'); izin('yan', 0, 0); izin('ben', 1, 3, 'vekil'); izin('vekil', 0, 0, durum='pending'); p = P()
+            self.assertEqual(p[self.k['ast']]['izinli'], {'vekil': self.k['vekil'], 'ad': p[self.k['vekil']]['ad']}); self.assertEqual(p[self.k['yan']]['izinli'], {'vekil': None, 'ad': ''})
+            for k in ('ben', 'vekil'): self.assertNotIn('izinli', p[self.k[k]])
+            with self.kok() as c: c.execute('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (self.k['vekil'],))
+            self.assertEqual(P()[self.k['ast']]['izinli'], {'vekil': None, 'ad': ''})  # ayrılan kişi vekil gösterilmez
+        finally:
+            with self.kok() as c: c.execute('DELETE FROM aidexa_people.leave_request WHERE subject=ANY(%s)', (list(self.k.values()),))
 
     def test_ad_birim_ik_kaydindan(self):
         with self.kok() as c:

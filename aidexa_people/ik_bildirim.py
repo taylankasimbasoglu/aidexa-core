@@ -121,11 +121,11 @@ def isg_uyarilari(store, c, t, amir, saglik=None, tatil=()):
 
 
 def egitim_bitisleri(c):
-    """İSG ekranındaki hesap: kayıtta bitiş yazılıysa o, değilse eğitim tarihi + türün periyodu (sınıfa göre 3 ya da 5 yıl). [(kayıt, kişi, ad, bitiş)]"""
+    """İSG ekranındaki hesap: kayıtta bitiş yazılıysa o, değilse eğitim tarihi + türün periyodu (sınıfa göre 2 ya da 3 yıl, İSG-K05). [(kayıt, kişi, ad, bitiş)]"""
     R = c.execute("""SELECT DISTINCT ON (r.subject,r.training_id) r.id,r.subject,t.name AS ad,r.completed,r.expires,h.data AS d,COALESCE(p.hazard_class,u.hazard_class) AS sinif FROM aidexa_people.learning_record r JOIN aidexa_people.trainings t ON t.id=r.training_id
           JOIN aidexa_people.hr_record h ON h.kind='egturu' AND (h.data->>'aktif')::boolean AND (SELECT COALESCE(k.merged_into,k.id) FROM aidexa_people.trainings k WHERE k.id=(h.data->>'kid')::uuid)=r.training_id
           JOIN aidexa_people.person p ON p.subject=r.subject LEFT JOIN aidexa_people.units u ON u.id=p.unit_id WHERE r.active AND r.status='completed' AND r.completed IS NOT NULL ORDER BY r.subject,r.training_id,r.completed DESC,r.updated_at DESC,r.id""").fetchall()
-    return [(r['id'], r['subject'], r['ad'], r['expires'] or ay_ekle(r['completed'], (36 if r['sinif'] == 'tehlikeli' else 60) if r['d']['per'] == 'sinif' else r['d']['ay'])) for r in R]
+    return [(r['id'], r['subject'], r['ad'], r['expires'] or ay_ekle(r['completed'], (24 if r['sinif'] == 'tehlikeli' else 36) if r['d']['per'] == 'sinif' else r['d']['ay'])) for r in R]
 
 
 def ay_ekle(d, n):

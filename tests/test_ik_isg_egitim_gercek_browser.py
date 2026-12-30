@@ -86,6 +86,8 @@ def isg(t):
     f = p.get_by_label('Eğitim kaydı formu')
     sec(f.get_by_label('Personel'), 'Yui Nakamura')
     f.get_by_label('Eğitim tarihi').fill(gun(-10))
+    # İSG-K05: bitiş önerisi az tehlikelide 3, tehlikelide 2 yıldır
+    assert f.get_by_label('Geçerlilik bitişi').input_value() == (lambda t: f'{t.day:02}.{t.month:02}.{t.year + 3}')(today() - timedelta(days=10))
     f.get_by_label('Geçerlilik bitişi').fill(gun(900))
     f.locator('button[type=submit]').click()
     p.wait_for_selector('.tt:has-text("kaydı eklendi")')
@@ -200,6 +202,7 @@ def ayar(t):
     p.wait_for_selector('tr:has-text("Depoda çalışıyor")')
     assert son(a) == [dict(son(a)[0], kind='tehlike', subject='kisi-4', data=dict(sinif='tehlikeli', gerekce='Depoda çalışıyor'))]
     assert next(x for x in a.kisiler if x['subject'] == 'kisi-4')['hazard_class'] == 'tehlikeli'
+    m = p.inner_text('main'); assert 'Eğitim 3 yıl · muayene 5 yıl' in m and 'Eğitim 2 yıl · muayene 3 yıl' in m
     b = p.locator('[aria-label="Birim ataması"] tr:has-text("Bilgi Teknolojileri")').first.get_by_label('Tehlike sınıfı')
     assert b.input_value() == '' and 'Girilmedi' in b.inner_text()
     b.select_option(label='Tehlikeli')

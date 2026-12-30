@@ -128,6 +128,18 @@ class IkBildirimPostgres(D.DokumanPostgres):
         with self.s.tx() as c: ik_bildirim.isg_uyarilari(self.s, c, today() + timedelta(days=13), {})
         self.assertEqual(len(self.kutu(self.u)), 2)
 
+    def test_temel_isg_tekrari_uc_ve_iki_yil(self):  # İSG-K05: az tehlikeli 3, tehlikeli 2 yıl; muayene süresi (A-56) ayrıdır
+        from aidexa_people.hr_records import IsgEgitim
+        from aidexa_people.development import Development
+        t = self.tablo("SELECT data->>'kid' FROM aidexa_people.hr_record WHERE kind='egturu' AND data->>'per'='sinif' LIMIT 1")[0][0]
+        IsgEgitim(self.s, Development(self.s)).put(self.ik, self.u, str(uuid4()), dict(trainingId=t, completed=gun(-20), expires=gun(20)))
+        with self.s.tx() as c: c.execute('UPDATE aidexa_people.learning_record SET expires=NULL WHERE subject=%s', (self.u,))  # bitişi yazılmamış eski kayıt
+        for sinif, ay in (('az_tehlikeli', 36), ('tehlikeli', 24)):
+            with self.s.tx() as c:
+                c.execute('UPDATE aidexa_people.person SET hazard_class=%s WHERE subject=%s', (sinif, self.u))
+                self.assertEqual([x[3] for x in ik_bildirim.egitim_bitisleri(c) if x[1] == self.u], [ik_bildirim.ay_ekle(today() - timedelta(days=20), ay)])
+        self.assertIn('az tehlikeli 3 yıl, tehlikeli 2 yıl', self.tablo("SELECT data->>'yasal' FROM aidexa_people.hr_record WHERE kind='uyari' AND data->>'key'='egit'")[0][0])
+
     def test_saglik_gozetimi(self):
         self.yetki(self.ik, 'isg', saglik=True); mt, ts = [self.tablo('SELECT id FROM aidexa_people.hr_record WHERE kind=%s AND ' + q + ' LIMIT 1', k) for k, q in (('mturu', "data->>'kay'<>'tek'"), ('testset', 'true'))]
         ts = str(ts[0][0]) if ts else self.kayit('testset', dict(ad='S', testler=['Test'], aktif=True)); mt = str(mt[0][0])

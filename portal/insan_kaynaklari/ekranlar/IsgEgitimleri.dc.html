@@ -197,7 +197,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px 4px; font-size: 13px; color: #39424e">Bu süzgece uyan kayıt yok.</div></sc-if>
 <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px"><span style="font-size: 12.5px; color: #39424e">{{shownTxt}}</span>
 <sc-if value="{{hasMore}}" hint-placeholder-val="{{ true }}"><button class="b bs bsm" type="button" onClick="{{more}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ><path d="M6 9l6 6 6-6"/></svg>Daha fazla göster</button></sc-if></div>
-<p style="margin: 10px 0 0; font-size: 12px; color: #39424e; line-height: 1.5">Temel İSG: az tehlikeli 5 yılda bir, tehlikeli 3 yılda bir (A-56); tehlike sınıfı birime veya personele elle atanır, kişi ataması birimi geçersiz kılar. Diğer eğitimlerin periyotları Ayarlar ve Tanımlar › Eğitim türleri’nden gelir.</p></section>
+<p style="margin: 10px 0 0; font-size: 12px; color: #39424e; line-height: 1.5">Temel İSG: az tehlikeli 3 yılda bir, tehlikeli 2 yılda bir (İSG-K05); tehlike sınıfı birime veya personele elle atanır, kişi ataması birimi geçersiz kılar. Diğer eğitimlerin periyotları Ayarlar ve Tanımlar › Eğitim türleri’nden gelir.</p></section>
 
 <div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
 <section class="card" style="padding: 16px 18px" aria-label="Bu ay"><h2 style="margin: 0 0 10px; font-size: 17px; font-weight: 600">Bu ay · {{buAy}}</h2><div style="display: flex; flex-direction: column; gap: 8px">
@@ -757,7 +757,7 @@ class Component extends DCLogic {
     }
   }
   /* Eğitimin geçerlilik bitişi: kayıtta yazılıysa o, yazılı değilse eğitim tarihi + eğitim türünün periyodu. */
-  bitis(pi, t) { const k = EGT[D.PE[pi][8] + '|' + t.kid]; return !k ? undefined : k.expires ? fromIso(k.expires) : addM(fromIso(k.completed), t.per === 'sinif' ? (this.clsOf(pi) === 'tehlikeli' ? 36 : 60) : t.ay); }
+  bitis(pi, t) { const k = EGT[D.PE[pi][8] + '|' + t.kid]; return !k ? undefined : k.expires ? fromIso(k.expires) : addM(fromIso(k.completed), t.per === 'sinif' ? (this.clsOf(pi) === 'tehlikeli' ? 24 : 36) : t.ay); }
   renderVals() {
     const s = this.state, sagK = SAG(), role = s.role, canEdit = role === 'isg', E = s.ed && s.ed.k;
     const inLok = (loc) => s.lok === 'Tümü' || loc === s.lok;
@@ -843,7 +843,7 @@ class Component extends DCLogic {
     // kayıt formu
     const regPeople = [{ v: '', l: 'Personel seçin' }].concat(D.PE.map((p, i) => ({ v: String(i), l: p[0] + ' — ' + p[1] + ' (' + p[2] + ')', a: p[6] })).filter((o) => !o.a));
     const regTrains = s.tt.filter((t) => t.aktif).map((t) => ({ v: t.id, l: t.ad }));
-    const regSug = (r) => { const t = s.tt.find((x) => x.id === r.t); if (!t || !r.d) return r.e; let m = t.per === 'sinif' ? (r.p === '' ? 0 : (this.clsOf(parseInt(r.p, 10)) === 'tehlikeli' ? 36 : 60)) : t.ay; return m ? toIso(addM(fromIso(r.d), m)) : r.e; };
+    const regSug = (r) => { const t = s.tt.find((x) => x.id === r.t); if (!t || !r.d) return r.e; let m = t.per === 'sinif' ? (r.p === '' ? 0 : (this.clsOf(parseInt(r.p, 10)) === 'tehlikeli' ? 24 : 36)) : t.ay; return m ? toIso(addM(fromIso(r.d), m)) : r.e; };
     const upReg = (patch) => { const r = Object.assign({}, this.state.reg, patch); if (!('e' in patch)) r.e = regSug(r); this.setState({ reg: r, regErr: '' }); };
     const saveReg = (e) => {
       if (e && e.preventDefault) e.preventDefault();
@@ -858,7 +858,7 @@ class Component extends DCLogic {
     };
     // ayarlar: eğitim türleri
     const ttInUse = (t) => t.kilit || D.PE.some((p) => EGT[p[8] + '|' + t.kid]) || s.pr.some((x) => x.egt === t.id);
-    const ttRows = s.tt.map((t) => ({ ad: t.ad, per: t.per === 'sinif' ? 'Az tehlikeli 5 yıl · tehlikeli 3 yıl' : perTxt(t.ay), kilit: t.per === 'sinif', zor: t.zor ? 'Zorunlu' : 'Zorunlu değil', hedef: hkLabel(t.hedef), kisi: D.PE.filter((p) => hkOk(t.hedef, p)).length + ' kişi', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', can: canEdit, togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('tt', t.id),
+    const ttRows = s.tt.map((t) => ({ ad: t.ad, per: t.per === 'sinif' ? 'Az tehlikeli 3 yıl · tehlikeli 2 yıl' : perTxt(t.ay), kilit: t.per === 'sinif', zor: t.zor ? 'Zorunlu' : 'Zorunlu değil', hedef: hkLabel(t.hedef), kisi: D.PE.filter((p) => hkOk(t.hedef, p)).length + ' kişi', chip: t.aktif ? 'ch ok' : 'ch er', durum: t.aktif ? 'Aktif' : 'Pasif', can: canEdit, togTxt: t.aktif ? 'Pasife al' : 'Etkinleştir', edit: () => this.openEd('tt', t.id),
       tog: () => { if (t.kilit && t.aktif) { this.toast('Temel İSG yasal zorunludur, pasife alınamaz'); return; } this.setState({ tt: this.state.tt.map((x) => (x.id === t.id ? Object.assign({}, x, { aktif: !t.aktif }) : x)), log: this.lg('Eğitim türü ' + (t.aktif ? 'pasife alındı' : 'etkinleştirildi') + ': ' + t.ad, 'ayar') }); this.toast(t.ad + (t.aktif ? ' pasife alındı; listelerde görünmez' : ' yeniden etkin')); },
       del: () => { if (ttInUse(t)) { this.toast(t.ad + ' kullanımda (kayıt veya program satırı var); silinemez, pasife alın'); return; } this.ask('Eğitim türünü sil', t.ad + ' eğitim türü silinecek. Kayıt ve program satırı yok.', () => { this.setState({ tt: this.state.tt.filter((x) => x.id !== t.id), log: this.lg('Eğitim türü silindi: ' + t.ad, 'ayar') }); this.toast('Eğitim türü silindi'); }); } }));
     // tehlike sınıfı
@@ -946,7 +946,7 @@ class Component extends DCLogic {
       // ayarlar
       subs, subTt: s.sub === 'tt', subTk: s.sub === 'tk', subMt: s.sub === 'mt', subKk: s.sub === 'kk', subTs: s.sub === 'ts', subUa: s.sub === 'ua', subPr: s.sub === 'pr',
       ttRows, newTt: () => this.openEd('tt', ''), edTt: E === 'tt', hkOpts: HK.map((x) => ({ v: x[0], l: x[1] })), ttHint: edv.lockPer ? 'Temel İSG periyodu tehlike sınıfına göre otomatik gelir (A-56); ad ve periyot değiştirilemez.' : 'Periyot ay olarak girilir.',
-      tkPer: [{ tag: 'Az tehlikeli', ad: '5 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Tehlikeli', ad: '3 yıl', sub: 'Temel İSG eğitimi ve periyodik muayene periyodu (A-56)' }, { tag: 'Özel durum', ad: 'Gebe ve 18 yaş altı: 6 ay', sub: 'Periyodik muayene için kısaltılmış periyot (A-56)' }],
+      tkPer: [{ tag: 'Az tehlikeli', ad: 'Eğitim 3 yıl · muayene 5 yıl', sub: 'Temel İSG eğitimi (İSG-K05) ve periyodik muayene (A-56)' }, { tag: 'Tehlikeli', ad: 'Eğitim 2 yıl · muayene 3 yıl', sub: 'Temel İSG eğitimi (İSG-K05) ve periyodik muayene (A-56)' }, { tag: 'Özel durum', ad: 'Gebe ve 18 yaş altı: 6 ay', sub: 'Periyodik muayene için kısaltılmış periyot (A-56)' }],
       tkSum: 'Etkili dağılım: ' + effCnt.az + ' kişi az tehlikeli, ' + effCnt.tehlikeli + ' kişi tehlikeli · ' + s.kp.length + ' kişi ataması birimi geçersiz kılıyor.',
       buRows, kpRows, kpEmpty: kpRows.length === 0, newKp: () => this.openEd('kp', ''), edKp: E === 'kp', iyRows, edIy: E === 'iy',
       mtRows, newMt: () => this.openEd('mt', ''), edMt: E === 'mt',

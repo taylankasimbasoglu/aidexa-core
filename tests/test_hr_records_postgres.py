@@ -1,5 +1,6 @@
 """EXA-121: Performans ve Zimmet Paneli kayıtları; gerçek PostgreSQL (CI, tek kullanımlık veritabanı)."""
 import os, unittest
+from datetime import timedelta
 from uuid import uuid4
 import psycopg
 from aidexa_people.db import Store
@@ -41,6 +42,15 @@ class HrRecordsPostgres(unittest.TestCase):
             with self.assertRaises(Invalid): self.yaz(('zdemirbas', i, 1, s, ver))
         with self.assertRaises(Invalid): self.yaz(('zdemirbas', i, 1, None, dict(self.d, loc=str(uuid4()))))
         self.yaz(('zdemirbas', i, 1, None, None)); self.assertIsNone(self.kayit(i))
+
+    def test_isg_izin(self):
+        """A-287: İSG listesi yalnız bugün izinli olanı ve vekilini verir; öteki alanlarda bu bilgi yoktur."""
+        a, v, b = self.person(), self.person(), self.person(); g = lambda n: today() + timedelta(days=n)  # noqa: E731
+        with self.s.tx() as c:
+            for s, i, j, d, st in ((a, -1, 1, v, 'approved'), (b, 1, 2, v, 'approved'), (v, 0, 0, None, 'pending')):
+                c.execute("INSERT INTO aidexa_people.leave_request(id,subject,starts,ends,requested,charged,status,kind,return_date,deputy,manager_status) VALUES(%s,%s,%s,%s,1,%s,%s,'unpaid',%s,%s,'none')", (uuid4(), s, g(i), g(j), 1 if st == 'approved' else None, st, g(j + 1), d))
+        L = [r for r in self.h.listing('isg')['izin'] if r['subject'] in (a, v, b)]
+        self.assertEqual(L, [{'subject': a, 'vekil': v}]); self.assertNotIn('izin', self.h.listing('performans'))
 
     def test_seed_and_areas(self):
         p = self.h.listing('performans'); self.assertLessEqual({'all', 'yer', 'birim'}, {r['data']['tur'] for r in p['items'] if r['kind'] == 'hkategori'})

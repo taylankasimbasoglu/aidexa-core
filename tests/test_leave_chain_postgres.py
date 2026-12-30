@@ -51,6 +51,20 @@ class LeaveChainPostgres(unittest.TestCase):
         with self.assertRaises(Conflict): self.l.manager_decide(boss, r['id'], dict(version=2, action='approve'))
         self.assertEqual(self.l.decide(self.a, emp, r['id'], dict(version=2, action='approve', charged=3))['status'], 'approved')  # bakiye gerekmez
 
+    def test_deputy_on_leave(self):
+        """A-287: seçilen tarihlerde onaylı izni olan vekil olamaz; bekleyen ve reddedilen izin engel değildir. Yanıtta tarih ve tür yoktur."""
+        emp, dep = self.person(), self.person(); g = lambda n: (today() + timedelta(days=n)).isoformat()  # noqa: E731
+        bak = lambda a, b: next(x for x in self.l.deputies(emp, g(a), g(b))['items'] if x['ref'] == deputy_ref(dep))  # noqa: E731
+        r = self.ask(dep, 'marriage', 20, 3); self.assertFalse(bak(20, 22)['izinli'])
+        self.l.decide(self.a, dep, r['id'], dict(version=1, action='approve', charged=3))
+        self.assertEqual(set(bak(20, 22)), {'izinli', 'ref', 'name', 'title'})
+        self.assertEqual([bak(*x)['izinli'] for x in ((20, 22), (22, 25), (10, 20), (15, 30), (17, 19), (23, 25))], [True] * 4 + [False] * 2)
+        with self.assertRaises(Conflict): self.ask(emp, 'marriage', 22, 3, deputy=deputy_ref(dep))
+        self.assertEqual(self.l.list(emp), [])  # reddedilen talep kaydedilmez
+        self.ask(emp, 'marriage', 23, 3, deputy=deputy_ref(dep)); self.ask(emp, 'marriage', 20, 3)  # öteki günler ve vekilsiz talep açık
+        for a, b in ((g(5), g(4)), (g(5), None), ('x', g(5)), (g(0), g(400))):
+            with self.assertRaises(Invalid): self.l.deputies(emp, a, b)
+
     def test_overview(self):
         """EXA-121 İzin Takvimi: bakiye yalnız yıllık izin rezerviyle, sürüm ve üç yılın resmî tatilleriyle gelir."""
         emp, other = self.person(), self.person()

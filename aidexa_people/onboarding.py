@@ -9,6 +9,7 @@ import re
 from uuid import uuid4
 from .db import gecmis_kimligi
 from .domain import *
+from .izinli import izinler
 
 HAZARD=('low','medium','high')
 TYPES=('sgk','bt','zimmet','isg','ory','gorusme','ozel')
@@ -278,8 +279,9 @@ class Onboarding:
         with self.store.tx() as c:
             rows=c.execute('SELECT o.*,p.first_name,p.last_name,p.title FROM aidexa_people.onboarding_plan o LEFT JOIN aidexa_people.person p ON p.subject=o.created_by ORDER BY o.created_at DESC LIMIT 500').fetchall()
             logs=c.execute('SELECT n.id,n.plan,n.step_id,n.kind,n.title,n.body,n.created_at,p.first_name,p.last_name FROM (SELECT *,row_number() OVER(PARTITION BY plan ORDER BY created_at DESC,id) AS k FROM aidexa_people.onboarding_notice) n LEFT JOIN aidexa_people.person p ON p.subject=n.recipient WHERE n.k<=100 ORDER BY n.created_at DESC').fetchall()
+            izin=izinler(c,today())  # A-286: sorumlu bugün, anlatan oturum günü izinli mi; izin türü ve nedeni gitmez
         who=lambda r:' '.join(filter(None,(r['first_name'],r['last_name'])))
-        return {'today':today(),'removed':[r['subject'] for r in rows if r['removed']],
+        return {'today':today(),'izin':izin,'removed':[r['subject'] for r in rows if r['removed']],
                 'items':[{'subject':r['subject'],'start':r['start_date'],'hazard':r['hazard'],'vehicle':r['vehicle'],'steps':r['steps'],'sent':r['sent_on'],'by':who(r),'byTitle':r['title'] or '','version':r['version'],
                           'notices':[{'id':n['id'],'kind':n['kind'],'to':who(n),'title':n['title'],'body':n['body'],'at':n['created_at']} for n in logs if n['plan']==r['subject']]} for r in rows if not r['removed']]}
     def put(self,actor,sub,d,now=None):

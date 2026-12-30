@@ -159,10 +159,11 @@ class Istek:
     def dagitim_ayar(self, x):
         shape(x, ('dag', 'nokta', 'nk', 'ic', 'sure', 'mesaj', 'sms', 'hat', 'tesM')); d = self._dag(x, 'UPDATE')
         if x['nokta'] not in ('aile', 'personel'): raise Invalid('Teslimat noktasını kimin belirleyeceğini seçiniz.')
-        self.v.dagitim_yaz(d['id'], dict(nokta_secen=x['nokta'], noktalar=self._nk(x['nk'], d['birim']), ic=boolean(x['ic']), sure=K.tam(x['sure'], 1, 60), mesaj=K.mesaj_metni('mesaj', x['mesaj']), sms=K.mesaj_metni('sms', x['sms']),
+        y = dict(nokta_secen=x['nokta'], noktalar=self._nk(x['nk'], d['birim'])); self._nokta_kalir({**d, **y})
+        self.v.dagitim_yaz(d['id'], dict(**y, ic=boolean(x['ic']), sure=K.tam(x['sure'], 1, 60), mesaj=K.mesaj_metni('mesaj', x['mesaj']), sms=K.mesaj_metni('sms', x['sms']),
                                          hatirlatma=K.mesaj_metni('hat', x['hat']), teslim_metni=K.mesaj_metni('tes', x['tesM'])))
     def dagitim_kapat(self, x): shape(x, ('dag',)); d = self._dag(x, 'UPDATE'); self.v.dagitim_yaz(d['id'], dict(acik=False, kapanis_at=simdi(), kapatan=self.k.sub))
-    def dagitim_geri(self, x): shape(x, ('dag',)); d = self._dag(x, 'UPDATE', True); self.v.dagitim_yaz(d['id'], dict(acik=True))
+    def dagitim_geri(self, x): shape(x, ('dag',)); d = self._dag(x, 'UPDATE', True); self._nokta_kalir(d); self.v.dagitim_yaz(d['id'], dict(acik=True))
 
     # ---------- aile listesi ----------
     def _ekle(self, d, y, metin):
@@ -204,6 +205,9 @@ class Istek:
     def _nokta_var(self, d):
         """Noktayı ailenin seçtiği dağıtımda seçilecek nokta yoksa aile formu bitiremez; mesaj bu yüzden önceden durdurulur."""
         if d['nokta_secen'] == 'aile' and not secilen_noktalar(self.v, d): raise Conflict('Bu dağıtımda ailenin seçebileceği etkin teslimat noktası yok. Önce nokta ekleyin veya işaretleyin.')
+    def _nokta_kalir(self, d):
+        """Dağıtım değişirken formu bekleyen aile varsa seçilecek nokta da kalmalıdır."""
+        if d['nokta_secen'] == 'aile' and self.v.form_bekleyen(d['id'], K.KILIT): self._nokta_var(d)
     def mesaj_hazirla(self, x):
         shape(x, ('dag', 'ids')); d = self._dag(x); l = [a for a in self._aileler(d, x['ids']) if not a['hazir'] and not a['mesaj'] and not a['kisi'] and a['durum'] != 'İptal']; self._nokta_var(d)
         for a in l: self._yaz(a, dict(hazir=True, metin=d['mesaj'], durum='Mesaj Hazırlandı' if a['durum'] == 'Beklemede' else a['durum']), 'Mesaj hazırlandı')
@@ -249,6 +253,7 @@ class Istek:
     def yeniden_ac(self, x):
         d, a = self._aile(x, 'gun', 'neden'); gun = K.tam(x['gun'], 1, 60); nd = K.neden(x['neden'], 1)
         if not a['kisi'] or a['durum'] in K.KILIT: raise Conflict('Bu dosya "%s" durumunda olduğu için form yeniden açılamaz.' % a['durum'])
+        self._nokta_var(d)
         y = dict(acik_gun=gun, hazir=True, bag_kapali=False, bitis=simdi() + timedelta(days=gun))
         if a['bag_kapali']: y['anahtar'] = yeni_anahtar()
         self._yaz(a, y, 'Form aileye %d gün yeniden açıldı: %s' % (gun, nd))
@@ -348,7 +353,7 @@ class Istek:
         shape(x, ('id', 'aktif')); n = self._nokta_al(x['id']); self.v.nokta_yaz(n['id'], dict(aktif=boolean(x['aktif'])))
         if n['aktif'] and not x['aktif']:  # açık dağıtımın son noktası kapatılırsa bağlantısı elinde olan aile formu gönderemez
             for d in self.v.dagitimlar([n['birim']]):
-                if d['acik'] and d['aktif'] > d['gelen'] and d['nokta_secen'] == 'aile' and (d['noktalar'] is None or n['id'] in d['noktalar']) and not secilen_noktalar(self.v, d): raise Conflict('"%s" dağıtımında ailelerin seçebileceği başka nokta yok. Önce başka bir nokta ekleyin veya dağıtımı kapatın.' % d['ad'])
+                if d['acik'] and d['nokta_secen'] == 'aile' and (d['noktalar'] is None or n['id'] in d['noktalar']) and not secilen_noktalar(self.v, d) and self.v.form_bekleyen(d['id'], K.KILIT): raise Conflict('"%s" dağıtımında ailelerin seçebileceği başka nokta yok. Önce başka bir nokta ekleyin veya dağıtımı kapatın.' % d['ad'])
     def genel_yaz(self, x): shape(x, ('birim', 'veri')); self.v.tanim_yaz('genel', self._birim(x['birim'])['id'], K.genel(x['veri']), self.k.sub)
     def beden_yaz(self, x):
         shape(x, ('liste', 'l')); self.v.tanim_kilitle(); b = self.v.tanim('beden') or K.beden_varsayilan(); y = K.beden_liste(x['liste'], x['l'])

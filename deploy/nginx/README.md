@@ -98,7 +98,9 @@ Geri dönüş: `aidexa-canli.conf` yedekten geri konur, `aidexa-portal-isg.conf`
 
 Modülün açılması için ayrıca 091 numaralı veritabanı değişikliği, hassas veri anahtarı (`AIDEXA_HASSAS_ANAHTAR_DOSYASI`) ve `AIDEXA_BEDEN_OLCU_ACIK=1` ayarı gerekir. Ayar yoksa modülün hiçbir adresi, menüsü ve işi çalışmaz.
 
-Geri dönüş: ayar kaldırılıp portal yeniden başlatılır; `aidexa-canli.conf` yedekten geri konur, dosya silinir, `nginx -t`, reload. Tablolar ve kayıtlar yerinde kalır.
+Adım adım kurulum: `deploy/canli/BEDEN-OLCU.md`.
+
+Geri dönüş: ayar kaldırılıp portal konteyneri yeniden oluşturulur (`docker restart` ortam değişkenini yenilemez); `aidexa-canli.conf` yedekten geri konur, dosya silinir, `nginx -t`, reload. Tablolar ve kayıtlar yerinde kalır.
 
 ---
 

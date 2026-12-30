@@ -60,6 +60,9 @@ class Veri:
 
     # ---------- aile ----------
     def aileler(self, dag, sonra=None): return self._hepsi(f'SELECT {AILE} FROM {S}beden_aile WHERE dagitim=%s AND (%s::timestamptz IS NULL OR updated_at>=%s) ORDER BY id DESC', (dag, sonra, sonra))
+    def form_bekleyen(self, dag, kilit):
+        """Formu ailede olan var mı: hiç gelmemiş ya da düzeltmesi için yeniden açılmış."""
+        return self._tek(f"SELECT EXISTS(SELECT 1 FROM {S}beden_aile WHERE dagitim=%s AND durum<>'İptal' AND (kisi=0 OR acik_gun IS NOT NULL AND durum<>ALL(%s))) v", (dag, list(kilit)))['v']
     def aile_kilitle(self, dag, ids): return self._hepsi(f'SELECT {AILE} FROM {S}beden_aile WHERE dagitim=%s AND id=ANY(%s) ORDER BY id FOR UPDATE', (dag, list(ids)))
     def aile_anahtar(self, anahtar, kilit=False): return self._tek(f'SELECT {AILE} FROM {S}beden_aile WHERE anahtar=%s' + (' FOR UPDATE' if kilit else ''), (anahtar,))
     def aile_ekle(self, dag, d, no_duz, anahtar):

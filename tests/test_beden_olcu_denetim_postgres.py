@@ -31,6 +31,22 @@ class Denetim(Ortak):
         n = self.nokta(birim=t, kim=self.yon); self.yap('mesaj_hazirla', self.yon, **m); self.yap('nokta_aktif', self.yon, 409, id=n, aktif=False); self.assertTrue(next(x for x in self.oku(kim=self.yon)['N'] if x['id'] == n)['aktif'])
         self.nokta('İkinci Nokta', birim=t, kim=self.yon); self.yap('nokta_aktif', self.yon, id=n, aktif=False)
 
+    def ayar(self, d, nokta): return dict(dag=d, nokta=nokta, nk=None, ic=False, sure='7', **{k: v for k, v in next(x for x in self.oku(d, self.yon)['D'] if x['id'] == d).items() if k in ('mesaj', 'sms', 'hat', 'tesM')})
+
+    def test_ayar_degisince_noktasiz_kalmaz(self):
+        t = self.birim('Ayar Temsilcilik', 'TEMSILCILIK'); d = self.dagitim('personel', birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); self.yap('mesaj_hazirla', self.yon, dag=d, ids=[a['id']])
+        self.yap('dagitim_ayar', self.yon, 409, **self.ayar(d, 'aile')); self.yap('dagitim_ayar', self.yon, **self.ayar(d, 'personel'))
+        n = self.nokta(birim=t, kim=self.yon); self.yap('dagitim_ayar', self.yon, **self.ayar(d, 'aile')); self.gonder(a, fert(), nokta=n)
+
+    def test_yeniden_acilan_dagitim_noktasiz_kalmaz(self):
+        t = self.birim('Geri Temsilcilik', 'TEMSILCILIK'); n = self.nokta(birim=t, kim=self.yon); d = self.dagitim(birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); self.yap('dagitim_kapat', self.yon, dag=d)
+        self.yap('nokta_aktif', self.yon, id=n, aktif=False); self.yap('dagitim_geri', self.yon, 409, dag=d); self.yap('nokta_aktif', self.yon, id=n, aktif=True); self.yap('dagitim_geri', self.yon, dag=d); self.gonder(a, fert(), nokta=n)
+
+    def test_yeniden_acilan_form_noktasiz_kalmaz(self):
+        t = self.birim('Form Temsilcilik', 'TEMSILCILIK'); n = self.nokta(birim=t, kim=self.yon); d = self.dagitim(birim=t, kim=self.yon); a = self.aile(d, kim=self.yon); self.gonder(a, fert(), nokta=n); ac = dict(dag=d, id=a['id'], gun='3', neden='ölçü düzeltilecek')
+        self.yap('nokta_aktif', self.yon, id=n, aktif=False); self.yap('yeniden_ac', self.yon, 409, **ac); self.yap('nokta_aktif', self.yon, id=n, aktif=True)
+        self.yap('yeniden_ac', self.yon, **ac); self.yap('nokta_aktif', self.yon, 409, id=n, aktif=False); self.yap('izin_kapat', self.yon, dag=d, id=a['id']); self.yap('nokta_aktif', self.yon, id=n, aktif=False)
+
 
     def test_kapanistan_alti_ay_sonra_silinir(self):
         n = self.nokta(); eski, yeni, acik = (self.dagitim() for _ in range(3)); A = {d: self.aile(d) for d in (eski, yeni, acik)}

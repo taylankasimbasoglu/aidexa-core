@@ -9,7 +9,7 @@
     kilavuz: '<path d="M4 4h7l1 2 1-2h7v16h-7l-1 1-1-1H4zM12 6v15"/>',
     gorev: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 9 2 2 3-4m2 3h3m-10 5 2 2 3-4m2 3h3"/>'
   };
-  var MODUL = [['/insan-kaynaklari', 'İnsan Kaynakları'], ['/benim-sayfam', 'Benim Sayfam'], ['/idari-isler/isg', 'İş Sağlığı ve Güvenliği']];
+  var MODUL = [['/insan-kaynaklari', 'İnsan Kaynakları'], ['/benim-sayfam', 'Benim Sayfam'], ['/idari-isler/isg', 'İş Sağlığı ve Güvenliği'], ['/giyim-yardimi/beden-olcu', 'Beden Ölçü Talep Yönetimi']];
   var okunmamis = 0, pen = null, penKim = null, ip = null, sira = 0;
   function el(t, c, m) { var e = document.createElement(t); if (c) e.className = c; if (m !== undefined) e.textContent = m; return e; }
   function yol() { return location.pathname.replace(/\/+$/, '').toLowerCase(); }

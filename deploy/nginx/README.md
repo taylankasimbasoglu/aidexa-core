@@ -92,6 +92,18 @@ Geri dönüş: `aidexa-canli.conf` yedekten geri konur, `aidexa-portal-isg.conf`
 
 ---
 
+# EXA-118 eki: Beden Ölçü paneli ve aile formu
+
+`aidexa-portal-beden-olcu.conf` şu adresleri ekler: `/giyim-yardimi/beden-olcu` (personel paneli), `/giyim-yardimi/beden-olcu/form` (ailenin girişsiz açtığı form), `/form/ac`, `/form/gonder` ve formun `/form/dosya/…` dosyaları. Mevcut hiçbir blok değişmez; eski `/giyim-yardimi/beden-olculeri` adresi kalır ve modül açıkken yeni adrese yönlenir. Kurulum sırası İSG ekiyle aynıdır: yedek, dosya, ayrı `include` satırı, `nginx -t`, reload. Kurulum için kullanıcının işleme özel onayı gerekir; bu ek olmadan adres canlıda 404 verir.
+
+Modülün açılması için ayrıca 091 numaralı veritabanı değişikliği, hassas veri anahtarı (`AIDEXA_HASSAS_ANAHTAR_DOSYASI`) ve `AIDEXA_BEDEN_OLCU_ACIK=1` ayarı gerekir. Ayar yoksa modülün hiçbir adresi, menüsü ve işi çalışmaz.
+
+Adım adım kurulum: `deploy/canli/BEDEN-OLCU.md`.
+
+Geri dönüş: ayar kaldırılıp portal konteyneri yeniden oluşturulur (`docker restart` ortam değişkenini yenilemez); `aidexa-canli.conf` yedekten geri konur, dosya silinir, `nginx -t`, reload. Tablolar ve kayıtlar yerinde kalır.
+
+---
+
 # EXA-64 eki: logo yükleme sınırı
 
 `aidexa-portal-logo-siniri.conf` yalnız `/panel/people-v1/admin/theme/logo/revisions` adresinde istek sınırını 4 MB yapar; diğer adresler 1 MB'ta kalır. Ayrı bir `include` satırı ister; mevcut blok değişmez.

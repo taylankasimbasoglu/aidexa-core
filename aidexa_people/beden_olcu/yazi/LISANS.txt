@@ -1,0 +1,5 @@
+rapor.ttf, rapor-kalin.ttf: Liberation Sans (Red Hat, Inc.; Google Corporation) yazı tipinden seçilmiş karakterler; SIL Open Font License 1.1 gereği adı değiştirildi.
+Lisans metni: https://openfontlicense.org
+rapor-arap.ttf: DejaVu Sans yazı tipinden seçilmiş karakterler (Bitstream Vera / Arev lisansı, DejaVu değişiklikleri kamu malıdır).
+Lisans metni: https://dejavu-fonts.github.io/License.html
+Bu dosyalar yalnız PDF raporunda kullanılır.

@@ -1,0 +1,57 @@
+[
+ {
+  "id": 1,
+  "b": "Dağıtım açma",
+  "m": "Dağıtımlar sayfasında Yeni dağıtım düğmesine basın. Teslimat noktasını kimin belirleyeceğini ve iç giyimin sorulup sorulmayacağını seçin."
+ },
+ {
+  "id": 2,
+  "b": "Aile ekleme",
+  "m": "Aileler bölümünde Excel listesi yükleyin veya aileyi tek tek ekleyin. Sistem tekrar eden dosyaları gösterir."
+ },
+ {
+  "id": 3,
+  "b": "Mesaj hazırlama",
+  "m": "Mesaj Hazırlama bölümünde bütün noktaları veya tek noktayı seçip mesajları hazırlayın. Mesajı WhatsApp veya SMS ile gönderirsiniz."
+ },
+ {
+  "id": 4,
+  "b": "Gelen formu kontrol etme",
+  "m": "Kontrol Gerekli durumundaki dosyaları açıp bilinmeyen bedeni veya yeni adresi inceleyin."
+ },
+ {
+  "id": 5,
+  "b": "Manuel giriş",
+  "m": "Formu dolduramayan ailenin bilgilerini Manuel Giriş bölümünden siz girin."
+ },
+ {
+  "id": 6,
+  "b": "Durum işlemi",
+  "m": "Aileleri tek tek veya topluca seçip Personelde, Hazırlandı, Dağıtımda veya Teslim Edildi durumuna alın."
+ },
+ {
+  "id": 7,
+  "b": "PDF ve Excel",
+  "m": "Raporlar bölümünde teslimat noktasını seçip dağıtım PDF'ini hazırlayın. Excel raporunu Gelen Formlar bölümünden alın."
+ },
+ {
+  "id": 8,
+  "b": "Beden toplam listesi",
+  "m": "Hangi bedenden kaç adet gerektiğini teslimat noktalarına göre gösterir. Depoda hazırlık yaparken kullanın."
+ },
+ {
+  "id": 9,
+  "b": "Hatırlatma",
+  "m": "Mesaj gönderildiği halde formu gelmeyen aileler Hatırlatma bölümünde listelenir. Mesajı WhatsApp veya SMS ile siz gönderirsiniz."
+ },
+ {
+  "id": 10,
+  "b": "Teslim günü mesajı",
+  "m": "Teslim Günü bölümünde her nokta için gün ve saat yazıp o noktanın mesajlarını hazırlayın. Google Haritalar bağlantısını Teslimat Noktaları bölümünde ekleyin."
+ },
+ {
+  "id": 11,
+  "b": "Kayıtların silinmesi",
+  "m": "Dağıtım kapandıktan 6 ay sonra aile bilgileri, formlar ve raporlar kalıcı olarak silinir. Saklamanız gereken raporu bu tarihten önce indirin. Biten dağıtımı kapatın; açık kalan dağıtımda süre başlamaz."
+ }
+]

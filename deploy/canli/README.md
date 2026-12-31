@@ -4,6 +4,8 @@ Eski `deploy/aidexa-weather.*` ve `deploy/aidexa-calendar.*` dosyaları Docker �
 
 Hassas veri anahtarı: [HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)
 
+Beden Ölçü kurulumu ve geri dönüşü: [BEDEN-OLCU.md](BEDEN-OLCU.md)
+
 ## Şehir fotoğrafları (bir kez)
 
 Yeni imaj ve `043_temsilcilik_sehirleri.sql` canlıya alındıktan sonra:

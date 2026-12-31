@@ -27,7 +27,7 @@ TREE = {  # kod: (ad, ust kod, yonetici unvani)
     'GIYIM': ('Esenler Giyim Mağazası', 'YAD', 'Mağaza Sorumlusu'),
     'UID': ('Uluslararası İlişkiler Direktörlüğü', '0034', 'Uluslararası İlişkiler Direktörü'),
     'UFM': ('Uluslararası Faaliyetler / İlişkiler Müdürlüğü', 'UID', 'Uluslararası Faaliyetler / İlişkiler Müdürü'),
-    'STB': ('Temsilcilikler', '0034', None),
+    'STB': ('Temsilcilikler', '0034', 'Şube Sorumlusu'),
     '3407': ('Akdeniz Temsilciliği', 'STB', 'Temsilci'),
     '3441': ('Kocaeli Temsilciliği', 'STB', 'Temsilci'),
 }

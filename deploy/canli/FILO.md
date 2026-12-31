@@ -1,0 +1,51 @@
+# Araç ve Filo: kurulum ve geri dönüş (EXA-144)
+
+Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak (3. adım) ve e-posta gönderimini açmak (4. adım) için kullanıcının ayrı onayı gerekir.**
+
+## Neyi etkiler
+
+- Veritabanına `filo_` ile başlayan yeni tablolar eklenir (`094_filo.sql`). Var olan tablo ve veri değişmez.
+- `AIDEXA_FILO_ACIK=1` verilmedikçe `/filo` eski boş sayfayı gösterir, uçlar 404 döner.
+- Nginx ve Keycloak değişmez. `/filo` canlıda zaten tanımlıdır; bütün menüler bu sayfanın içindedir. Panel, var olan `access-fleet-management` rolünü kullanır. Sürüş yetkisi pasif olmayan kaydı ya da açık filo işi olan personel rolsüz de yalnız sürücü ekranını açar.
+- Zimmet Paneli'nde araca verilen demirbaş plakasıyla görünür. Araca yeni zimmet yalnız `/filo` ekranından yapılır.
+
+## 1. Ön kontrol ve yedek
+
+1. Zorunlu kontroller yeşil. `schema_migrations` içinde `094` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
+2. Fotoğraf ve belge için `AIDEXA_HASSAS_ANAHTAR_DOSYASI` kurulu ([HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)). Yoksa modül çalışır, yalnız dosya eklenemez. **Var olan anahtar değiştirilmez.**
+3. Portal veritabanının tam yedeği, çalışan imajın etiketi, ortam dosyası ve konteyner tanımı alınır.
+
+## 2. Portal ve veritabanı (modül kapalı)
+
+Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 094_filo.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
+
+## 3. Modülü açma
+
+Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden oluşturulur** (`docker restart` yetmez).
+
+| Kontrol | Beklenen |
+| -- | -- |
+| `/filo`, giriş yapmadan | `/giris/baslat?next=/filo` adresine yönlenir, girişten sonra `/filo` açılır |
+| `access-fleet-management` rolü olan kişiyle `/filo` | Araç ve Filo ekranı, araç listesi boş |
+| Rolü ve sürüş yetkisi olmayan kişiyle `/filo` | 403 |
+
+Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatma` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
+
+## 4. E-posta
+
+Gönderici adresini kullanıcı belirler. Parola yalnız sunucudaki dosyaya yazılır (izin `400` veya `600`), sohbete, depoya ya da Linear'a yazılmaz.
+
+| Değişken | Anlamı |
+| -- | -- |
+| `AIDEXA_FILO_EPOSTA_ACIK` | `1` olunca e-posta gider |
+| `AIDEXA_EPOSTA_SUNUCU`, `AIDEXA_EPOSTA_PORT` | SMTP sunucusu; 587 (STARTTLS) veya 465 (TLS) |
+| `AIDEXA_EPOSTA_KULLANICI`, `AIDEXA_EPOSTA_GONDEREN` | Oturum adı ve gönderici adresi |
+| `AIDEXA_EPOSTA_PAROLA_DOSYASI` | Parola dosyasının konteyner içindeki yolu |
+
+Portal konteynerinin bu sunucuya dışarı çıkışı olmalıdır. Hatırlatmayı portal kendisi üretir (her gün 08.00'den sonra); ayrı zamanlayıcı gerekmez. E-posta kapalıyken panel bildirimleri çalışır. Alıcılar İnsan Kaynakları'ndaki iş e-postalarıdır.
+
+## Geri dönüş
+
+1. **Modülü kapat:** `AIDEXA_FILO_ACIK` kaldırılır, konteyner aynı imajla yeniden oluşturulur. Kayıtlar durur. Çoğu sorunda bu yeter.
+2. **Portal:** önceki imaj etiketiyle başlatılır. Araca demirbaş verildiyse eski Zimmet Paneli o kaydı kişisiz gösterir ve değiştiremeyebilir; bu nedenle önce 1. adım denenir.
+3. **Veritabanı:** yeni tablolar yerinde bırakılır. Tabloları silmek ya da yedekten dönmek yalnız kullanıcının ayrı onayıyla yapılır.

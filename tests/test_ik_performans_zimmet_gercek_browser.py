@@ -396,7 +396,7 @@ def arac(t):
     m = p.inner_text('main')
     assert '99 TST 007 (araç)' in m and 'Araç zimmetleri' in m and 'Deneme Araç' in m, m[:900]
     cek(p, 'zimmet-9-arac')
-    p.locator('tbody tr', has_text='SN-ARAC').get_by_role('button', name='İmzalandı').click()
+    p.locator('tbody tr', has_text='SN-ARAC').get_by_role('button', name='imzalandı olarak işaretle').click()
     p.wait_for_timeout(400)
     x = a.defter['zimmet'][dem]
     assert x['subject'] is None and (x['data']['tut'], x['data']['arac'], x['data']['aracDurum']) == ('İmzalı', 7, 'Hasarlı'), x

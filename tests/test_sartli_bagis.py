@@ -117,7 +117,7 @@ class Kurallar(unittest.TestCase):
         s, o = ornek(); self.assertIsNone(s.bagis(o['nakit'], version=1, sart=o['kis'])[1])
 
     def test_siralama_ekrandaki_gibi(self):
-        self.assertEqual(sorted(['MK-10', 'Zeki', 'MK-2', 'Çelik', 'Işık', 'İnci', 'Demir', 'Cem'], key=sb.sirali), ['Cem', 'Çelik', 'Demir', 'Işık', 'İnci', 'MK-2', 'MK-10', 'Zeki'])
+        self.assertEqual(sorted(['MK-10', 'Zeki', 'MK-2', 'Çelik', 'Işık', 'İnci', 'Kâmil', 'Kaan', 'Kamil', 'Kamile', 'Demir', 'Cem'], key=sb.sirali), ['Cem', 'Çelik', 'Demir', 'Işık', 'İnci', 'Kaan', 'Kamil', 'Kâmil', 'Kamile', 'MK-2', 'MK-10', 'Zeki'])
 
     def test_ayni_istek_iki_kez_yazilmaz(self):
         s, o = ornek(); i, x = kimlik(), kimlik(); d = dict(islem=x, version=None, tur='nakit', tarih='2026-12-01', no='ÖRN-020', bId='B', bAd='B', sart=o['gida'], adet=None, tutar=5)

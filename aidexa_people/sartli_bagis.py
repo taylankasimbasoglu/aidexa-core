@@ -35,6 +35,7 @@ SUTUN = {'bagis': (('tarih', 'Tarih', 'tarih', 'Bağışın alındığı gün', 
          'cikis': (('tarih', 'Tarih', 'tarih', 'Aileye verildiği gün', '20.12.2026', 14), ('no', 'Bağış belge no', 'yazi', 'Hangi bağıştan verildiyse onun belge numarası', 'ÖRN-001', 18),
                    ('aId', 'Aile ID', 'yazi', 'Ailenin numarası', 'A-0007', 14), ('aAd', 'Aile adı soyadı', 'yazi', 'Ailenin adı soyadı', 'Örnek Aile 7', 28), ('amac', 'Yardımın amacı', 'liste', 'Listeden seç. Bağışın şartıyla aynı olmalı.', 'Kış yardımı', 20),
                    ('miktar', 'Verilen', 'sayi', 'Nakitte tutar (TL). Kartta kart adedi.', '5.000', 14), ('makbuz', 'Gider makbuzu', 'yazi', 'Teslim belgesinin numarası', 'GM-ÖRN-20', 20))}
+SAPKA = str.maketrans('âîû', 'aiu')  # Kâmil, Kamil'in hemen ardından gelir
 ALFABE = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz'
 UZUNLUK = {'no': 40, 'bId': 40, 'bAd': 120, 'aId': 40, 'aAd': 120, 'makbuz': 40}
 
@@ -56,7 +57,8 @@ def gun(t): return t.strftime('%d.%m.%Y') if t else ''
 def anahtar(s): return buyuk(s.strip())
 def sirali(s):
     """Ekrandaki sıralama (temel.js sirala): Türk alfabesi, sayılar değerine göre."""
-    return [(1, int(p)) if p.isdecimal() else (2, ALFABE.index(p)) if p in ALFABE else (0, ord(p)) for p in re.findall(r'\d+|\D', s.replace('I', 'ı').replace('İ', 'i').lower())]
+    k = s.replace('I', 'ı').replace('İ', 'i').lower()
+    return [(1, int(p)) if p.isdecimal() else (2, ALFABE.index(p)) if p in ALFABE else (0, ord(p)) for p in re.findall(r'\d+|\D', k.translate(SAPKA))] + [(-1, k)]
 def bozuk(s): return any(ord(c) < 32 or 127 <= ord(c) < 160 or 0xD800 <= ord(c) < 0xE000 for c in s)
 
 

@@ -205,7 +205,7 @@ def _satir(anahtar): return lambda L, S: [r for r in L if r.get(anahtar) in S]
 def _defter(j, S):
     from .hr_records import kisiler
     def ic(r): k = {r['subject']} if r['subject'] else kisiler(r['kind'], r['data']); return not k or bool(k & S)
-    return {**j, 'items': [r for r in j['items'] if ic(r)], 'log': [], **({'istekler': [r for r in j['istekler'] if r.get('subject') in S]} if 'istekler' in j else {})}
+    return {**j, 'items': [r for r in j['items'] if ic(r)], 'log': [], **{k: [r for r in j[k] if r.get('subject') in S] for k in ('istekler', 'aracZimmetleri') if k in j}}
 
 
 def _alanlar(*ad, kisi='subject', **sabit):

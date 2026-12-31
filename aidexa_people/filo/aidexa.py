@@ -1,0 +1,44 @@
+"""EXA-144: Araç ve Filo'nun AIDEXA bağı; uçlar, yetki ve hatırlatıcı yalnız buradan bağlanır."""
+import os
+
+from ..domain import indirme_adi
+from ..hassas import BELGE_GOVDE
+from .eposta import Hatirlatici, Posta
+from .hizmet import Filo
+from .veri import S
+
+ANAHTAR = 'AIDEXA_FILO_ACIK'
+AKTAR_GOVDE = 900_000  # Nginx sınırı 1 MB
+
+
+def acik(env=None): return (os.environ if env is None else env).get(ANAHTAR, '') == '1'
+
+
+class Bildirimler:
+    """Ana sayfadaki bildirim listesinin 'Araç ve Filo' grubu."""
+    def __init__(self, store): self.store = store
+    def liste(self, sub):
+        with self.store.tx() as c:
+            L = c.execute(f'SELECT id,metin,adres,tarih,at,okundu_at IS NOT NULL AS okundu FROM {S}filo_bildirim WHERE kisi=%s ORDER BY okundu_at IS NOT NULL,id DESC LIMIT 100', (sub,)).fetchall()
+            n = c.execute(f'SELECT count(*) AS n FROM {S}filo_bildirim WHERE kisi=%s AND okundu_at IS NULL', (sub,)).fetchone()['n']
+        return {'okunmamis': n, 'satirlar': [{'anahtar': str(r['id']), 'metin': r['metin'], 'baslik': r['metin'], 'tur': 'Araç ve Filo', 'simge': 'filo', 'zaman': r['at'], 'okundu': r['okundu'], 'adres': r['adres'], 'son': r['tarih']} for r in L]}
+    def okundu(self, sub, anahtar):
+        with self.store.tx() as c: c.execute(f'UPDATE {S}filo_bildirim SET okundu_at=clock_timestamp() WHERE kisi=%s AND okundu_at IS NULL' + ('' if anahtar is None else ' AND id=%s'), (sub,) if anahtar is None else (sub, int(anahtar)))
+
+
+def bagla(app, prefix, store, hassas, hr, kim, body, wrap, public_origin, istek):
+    """kim(): (kişi, portal rolleri, yetki kararı). Her uç kendi yetkisini hizmet içinde yeniden denetler."""
+    posta = Posta(); h = Filo(store, hassas, hr, posta.acik); hatirlatici = Hatirlatici(store, public_origin, posta)
+    app.extensions['aidexa_filo'] = h.erisim
+    def filo_oku(): r = h.oku(*kim()); hatirlatici.uyan(); return r
+    def filo_islem(): k = kim(); istek.max_content_length = 65536; return h.islem(*k, body(65536))  # portal genel sınırı 16 KB
+    def filo_aktar(): k = kim(); istek.max_content_length = AKTAR_GOVDE; return h.aktar(*k, body(AKTAR_GOVDE))
+    def filo_zil(): k = kim(); istek.max_content_length = 262144; return h.zil(*k, body(262144))
+    def filo_dosya_ekle(ident): k = kim(); istek.max_content_length = BELGE_GOVDE; return h.dosya_ekle(*k, ident, body(BELGE_GOVDE))
+    def filo_dosya_indir(ident):
+        ad, bicim, veri = h.dosya_indir(*kim(), ident); r = app.response_class(veri, mimetype=bicim)
+        if istek.args.get('goster') == '1' and bicim != 'application/pdf': r.headers['Content-Disposition'] = 'inline'
+        else: indirme_adi(r, ad)
+        r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; r.headers['Cache-Control'] = 'no-store'; return r
+    for yontem, yol, fn in (('GET', '', filo_oku), ('POST', '/islem', filo_islem), ('POST', '/aktar', filo_aktar), ('PUT', '/zil', filo_zil), ('PUT', '/dosya/<ident>', filo_dosya_ekle), ('GET', '/dosya/<ident>', filo_dosya_indir)): app.add_url_rule(prefix + '/filo' + yol, 'people_v1_' + fn.__name__, wrap(fn), methods=[yontem])
+    if os.environ.get('AIDEXA_FILO_HATIRLATICI', '1') == '1' and not app.testing: hatirlatici.uyan()

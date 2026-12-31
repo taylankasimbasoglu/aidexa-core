@@ -128,8 +128,9 @@ KKDLER = {
 ZIMMET = {
     'zkat': (Nesne(ad=T(80), ac=T(200, False), on=Bool), None),
     'zkalem': (Nesne(cat=Kimlik, ad=T(120), marka=T(80), model=T(80), on=Bool), None),
-    'zdemirbas': (Nesne(no=Tam(1, 9999999), k=Kimlik, seri=T(80), d=Gun, st=Sec(*ST), tut=Sec('—', 'İmza bekliyor', 'İmzalı', 'Eksik'), alis=Gun, bedel=Sayi(0, 1e9), loc=Kimlik, raf=T(120, False),
-                        used=Bool, yen=Bos(Gun), tpl=Bos(Kimlik), rtpl=Bos(Kimlik), hg=T(300, False)), False),
+    'zdemirbas': (Ekli(Nesne(no=Tam(1, 9999999), k=Kimlik, seri=T(80), d=Gun, st=Sec(*ST), tut=Sec('—', 'İmza bekliyor', 'İmzalı', 'Eksik'), alis=Gun, bedel=Sayi(0, 1e9), loc=Kimlik, raf=T(120, False),
+                        used=Bool, yen=Bos(Gun), tpl=Bos(Kimlik), rtpl=Bos(Kimlik), hg=T(300, False)),
+                       arac=Bos(Tam(1, 2**53)), aracDurum=Bos(Sec('Sağlam', 'Hasarlı', 'Eksik'))), False),  # arac (EXA-144): kişi yerine Araç ve Filo'daki araca zimmetli
     'zservis': (Nesne(no=Tam(1, 9999999), item=Kimlik, giris=Gun, neden=T(300), firma=T(120, False), bedel=Sayi(0, 1e9), durum=Sec('Açık', 'Kapalı', 'İptal'), cikis=Bos(Gun), sonuc=T(60, False)), None),
     'ztutanak': (Nesne(tur=Sec('Zimmet teslim', 'İade'), ad=T(120), metin=Cok(4000, 30), on=Bool, def_=Bool), None),
     'kkt': (Ekli(Nesne(no=Tam(1, 9999999), k=Kimlik, teslim=Gun, yen=Gun, tut=Sec('İmza bekliyor', 'İmzalı', 'Eksik'), tpl=Bos(Kimlik), durum=Sec('Aktif', 'Yenilendi', 'İptal')),
@@ -305,6 +306,7 @@ def performans(D, degisen):
     if len(set(acik)) != len(acik): raise Conflict('Bu kişi için süren bir 360° değerlendirme var')
 
 
+ARAC_KONU = 'Araç ve Filo'  # değişiklik günlüğündeki konu; Zimmet Paneli kendi konusunu yazar
 GECIS = {(DEPODA, ZIMMETTE), (DEPODA, SERVISTE), (DEPODA, HURDA), (ZIMMETTE, IADE), (ZIMMETTE, DEPODA), (ZIMMETTE, SERVISTE), (IADE, DEPODA), (IADE, SERVISTE), (SERVISTE, DEPODA), (SERVISTE, HURDA)}
 
 
@@ -337,7 +339,10 @@ def zimmet(D, degisen):
             if y is None:
                 if e['st'] != DEPODA or e['used'] or any(r['data']['item'] == ident for r in srv.values()): raise Conflict('Zimmet veya servis geçmişi olan demirbaş silinmez, hurdaya ayrılır')
                 continue
-            if (yeni['subject'] is not None) != (y['st'] in (ZIMMETTE, IADE)) or (y['tut'] == '—') != (yeni['subject'] is None): raise Invalid('Demirbaş durumu ile zimmet kişisi uyuşmuyor')
+            if yeni['subject'] is not None or y['st'] not in (ZIMMETTE, IADE): y.pop('arac', None); y.pop('aracDurum', None)  # kişiye verilen, depoya ya da servise giden demirbaş araçtan çıkar
+            elif y.get('arac') is None: y.pop('arac', None); y.pop('aracDurum', None)
+            sahipsiz = yeni['subject'] is None and 'arac' not in y
+            if sahipsiz == (y['st'] in (ZIMMETTE, IADE)) or (y['tut'] == '—') != sahipsiz: raise Invalid('Demirbaş durumu ile zimmet kişisi uyuşmuyor')
             if y['alis'] > bugun: raise Invalid('Alış tarihi bugünden ileri olamaz')
             if y['st'] == HURDA and not y['hg']: raise Invalid('Hurdaya ayırma gerekçesi zorunludur')
             if yeni['subject'] and y['yen'] and y['yen'] <= y['d']: raise Invalid('Yenileme tarihi teslim tarihinden sonra olmalı')
@@ -351,7 +356,7 @@ def zimmet(D, degisen):
                 if e['no'] != y['no']: raise Conflict('Demirbaş numarası değişmez')
                 if e['used'] and (not y['used'] or e['k'] != y['k']): raise Conflict('Zimmet veya servis geçmişi olan demirbaşın kalem tanımı değiştirilemez')
                 if e['st'] != y['st'] and not y['used']: raise Invalid('Zimmet veya servis geçmişi olan demirbaş kullanılmış sayılır')
-                if e['st'] == y['st'] and eski['subject'] != yeni['subject']: raise Conflict('Zimmet kişisi değişmez; önce iade alın')
+                if e['st'] == y['st'] and (eski['subject'] != yeni['subject'] or e.get('arac') != y.get('arac')): raise Conflict('Zimmet kişisi değişmez; önce iade alın')
             if y['st'] == ZIMMETTE and (not e or e['st'] == DEPODA) and not kalem[y['k']]['data']['on']: raise Conflict('Kalem tanımı pasif; bu demirbaş zimmete verilemez')
         elif tur == 'zservis':
             if y is None: raise Conflict('Servis kaydı silinmez, iptal edilir')
@@ -597,6 +602,12 @@ def zimmet_ek(rows, istekler):
     return {'istekler': istekler, 'kalemKodu': {r['id']: onboarding.item_code(r['data']['ad']) for r in rows if r['kind'] == 'zkalem'}}
 
 
+def arac_ek(c):
+    """EXA-144: araçların plakası (araçtaki demirbaşın yeri için) ve süren araç zimmetleri; asıl kayıt Araç ve Filo'dadır, burada yalnız okunur."""
+    return {'araclar': {str(r['id']): r['plaka'] for r in c.execute('SELECT id,plaka FROM aidexa_people.filo_arac').fetchall()},
+            'aracZimmetleri': c.execute('SELECT z.no,z.kisi AS subject,a.plaka,a.ad,z.veris,z.tutanak,z.malzeme FROM aidexa_people.filo_zimmet z JOIN aidexa_people.filo_arac a ON a.id=z.arac WHERE z.iade IS NULL ORDER BY z.veris DESC,z.id DESC').fetchall()}
+
+
 class HrRecords:
     def __init__(self, store): self.store = store
 
@@ -615,37 +626,52 @@ class HrRecords:
         with self.store.tx() as c:
             rows = self._oku(c, turler)
             log = c.execute('SELECT topic,summary,created_at,actor FROM aidexa_people.hr_record_log WHERE area=%s ORDER BY id DESC LIMIT 40', (area,)).fetchall()
-            ek = zimmet_ek(rows, onboarding.asset_wanted(c)) if area == 'zimmet' else {}
+            ek = {**zimmet_ek(rows, onboarding.asset_wanted(c)), **arac_ek(c)} if area == 'zimmet' else {}
             if area == 'isg': ek = {'izin': [{'subject': s, 'vekil': v} for s, v in gunluk(izinler(c, today(), today()), today()).items()]}  # A-287: bugün izinli olan ve vekili; tür ve neden gitmez
         return {'items': rows, 'log': log, 'today': today(), **ek}
 
     def save(self, actor, area, d, ik=False, sonra=None, sinir=None):
         """ik: isteği İK yöneticisi rolüyle yapan kişi; kendisine ait kaydı yazamaz. sonra(c, degisen): aynı işlemde ek denetim ve yazma."""
         konu, ozet, istek = coz(area, d)
-        with self.store.tx() as c:
-            c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
-            hepsi = {r['id']: r for r in self._oku(c, alan(area), True, 20000 if area in MODUL else EN_COK_KAYIT)}
-            degisen = uygula(area, hepsi, istek, actor, ik)
-            if sinir is not None and any(r and r['subject'] not in sinir for _, _, e, y in degisen for r in (e, y)): raise Forbidden('Bu kayıt, rolünüzün kapsamı dışındadır.')  # tanımlar kişiye bağlı değildir; kapsamı bütün kurum olan rol ister
-            self._baglar(c, degisen)
-            for tur, ident, eski, yeni in degisen:
-                if yeni and tur in KATALOG:
-                    ek, grup = KATALOG[tur]
-                    kid = Catalog(self.store, ek).ata(c, actor, yeni['data']['kid'], yeni['data']['ad'], grup)
-                    if eski is None and any(r['id'] != ident and r['kind'] == tur and r['data']['kid'] == kid for r in hepsi.values()): raise Conflict('Bu katalog öğesi listede zaten var')
-                    yeni['data'] = {**{k: v for k, v in yeni['data'].items() if k != 'ad'}, 'kid': kid}
-                elif yeni and tur == 'tehlike':  # sınıfın asıl yeri kişinin kaydıdır; burada gerekçesi ve geçmişi durur
-                    c.execute('UPDATE aidexa_people.person SET hazard_class=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s', (yeni['data']['sinif'], yeni['subject']))
-                if yeni is None: c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (ident,)); islem = 'delete'
-                elif eski is None:
-                    if c.execute('INSERT INTO aidexa_people.hr_record(id,kind,subject,sort,data,updated_by) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id', (ident, tur, yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor)).fetchone() is None: raise Conflict('Bu kayıt zaten mevcut')
-                    islem = 'create'
-                else: c.execute('UPDATE aidexa_people.hr_record SET subject=%s,sort=%s,data=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s', (yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor, ident)); islem = 'update'
-                self.store.audit(c, actor, (yeni or eski)['subject'] or ident, 'hr.' + tur + '.' + islem)
-            if sonra: sonra(c, degisen)
-            if ozet: c.execute('INSERT INTO aidexa_people.hr_record_log(area,actor,topic,summary) VALUES(%s,%s,%s,%s)', (area, actor, konu, ozet))
-            self._ise_baslatma(c, actor, degisen, hepsi)
+        with self.store.tx() as c: return self._kaydet(c, actor, area, konu, ozet, istek, ik, sonra, sinir)
+
+    def kaydet(self, c, actor, area, konu, ozet, istek):
+        """Başka modülün kendi veritabanı işlemi içinde, aynı biçim ve alan kurallarıyla yazması (EXA-144). istek: coz() sonucundaki gibi."""
+        turler = alan(area)
+        return self._kaydet(c, actor, area, konu, ozet, [(t, i, s, y and {**y, 'data': turler[t][0](y['data'])}) for t, i, s, y in istek])
+
+    def _kaydet(self, c, actor, area, konu, ozet, istek, ik=False, sonra=None, sinir=None):
+        c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
+        hepsi = {r['id']: r for r in self._oku(c, alan(area), True, 20000 if area in MODUL else EN_COK_KAYIT)}
+        degisen = uygula(area, hepsi, istek, actor, ik)
+        if sinir is not None and any(r and r['subject'] not in sinir for _, _, e, y in degisen for r in (e, y)): raise Forbidden('Bu kayıt, rolünüzün kapsamı dışındadır.')  # tanımlar kişiye bağlı değildir; kapsamı bütün kurum olan rol ister
+        if konu != ARAC_KONU and any(t == 'zdemirbas' and y and y['data'].get('arac') is not None and (not e or e['data'].get('arac') != y['data']['arac']) for t, _, e, y in degisen): raise Invalid('Demirbaş araca Araç ve Filo ekranından zimmetlenir')
+        self._baglar(c, degisen)
+        for tur, ident, eski, yeni in degisen:
+            if yeni and tur in KATALOG:
+                ek, grup = KATALOG[tur]
+                kid = Catalog(self.store, ek).ata(c, actor, yeni['data']['kid'], yeni['data']['ad'], grup)
+                if eski is None and any(r['id'] != ident and r['kind'] == tur and r['data']['kid'] == kid for r in hepsi.values()): raise Conflict('Bu katalog öğesi listede zaten var')
+                yeni['data'] = {**{k: v for k, v in yeni['data'].items() if k != 'ad'}, 'kid': kid}
+            elif yeni and tur == 'tehlike':  # sınıfın asıl yeri kişinin kaydıdır; burada gerekçesi ve geçmişi durur
+                c.execute('UPDATE aidexa_people.person SET hazard_class=%s,version=version+1,updated_at=clock_timestamp() WHERE subject=%s', (yeni['data']['sinif'], yeni['subject']))
+            if yeni is None: c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (ident,)); islem = 'delete'
+            elif eski is None:
+                if c.execute('INSERT INTO aidexa_people.hr_record(id,kind,subject,sort,data,updated_by) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id', (ident, tur, yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor)).fetchone() is None: raise Conflict('Bu kayıt zaten mevcut')
+                islem = 'create'
+            else: c.execute('UPDATE aidexa_people.hr_record SET subject=%s,sort=%s,data=%s,version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE id=%s', (yeni['subject'], yeni['sort'], Jsonb(yeni['data']), actor, ident)); islem = 'update'
+            self.store.audit(c, actor, (yeni or eski)['subject'] or ident, 'hr.' + tur + '.' + islem)
+        if sonra: sonra(c, degisen)
+        if ozet: c.execute('INSERT INTO aidexa_people.hr_record_log(area,actor,topic,summary) VALUES(%s,%s,%s,%s)', (area, actor, konu, ozet))
+        self._ise_baslatma(c, actor, degisen, hepsi); self._aractan_cikan(c, actor, konu, degisen)
         return {'saved': len(degisen)}
+
+    @staticmethod
+    def _aractan_cikan(c, actor, konu, degisen):
+        """Araçtaki demirbaş Zimmet Paneli'nden iade alınır ya da servise gönderilirse aracın hareket listesine de yazılır. Araç ekranından yapılan işlem kendi hareketini yazar (ARAC_KONU)."""
+        if konu == ARAC_KONU: return
+        for tur, ident, eski, yeni in degisen:
+            if tur == 'zdemirbas' and eski and eski['data'].get('arac') and (not yeni or yeni['data'].get('arac') is None): c.execute("INSERT INTO aidexa_people.filo_hareket(tur,arac,demirbas,tarih,aciklama,kim) VALUES('demirbas',%s,%s,%s,%s,%s)", (eski['data']['arac'], ident, today(), 'Zimmet Paneli üzerinden araçtan alındı: ' + (yeni['data']['st'] if yeni else 'silindi'), actor))
 
     def _ise_baslatma(self, c, actor, degisen, hepsi):
         """Zimmet verilince ya da iade alınınca kişinin işe başlatma planındaki istek de aynı işlemde yazılır."""

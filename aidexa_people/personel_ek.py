@@ -107,6 +107,7 @@ class PersonelEk:
                 if p['start_date'] and y['tarih'] < p['start_date'].isoformat(): raise Invalid('Ayrılış tarihi işe girişten önce olamaz')
             elif y['durum'] == 'bitti':
                 if c.execute("SELECT 1 FROM aidexa_people.hr_record WHERE kind='zdemirbas' AND subject=%s", (sub,)).fetchone(): raise Conflict('Üzerinde zimmet var; önce Zimmet Paneli\'nden iade alın')
+                if c.execute('SELECT 1 FROM aidexa_people.filo_zimmet WHERE kisi=%s AND iade IS NULL', (sub,)).fetchone(): raise Conflict('Üzerinde araç zimmeti var; önce Araç ve Filo\'dan iade alın')
                 if c.execute("SELECT 1 FROM aidexa_people.staff_delegation WHERE status='active' AND ends>=%s AND %s IN (principal,deputy)", (today(), sub)).fetchone(): raise Conflict('Açık vekaleti var; önce sonlandırın')
                 neden = (NEDENLER[y['neden']] + (' · ' + y['ac'] if y['ac'] else ''))[:200]
                 c.execute('INSERT INTO aidexa_people.person_detail(subject,leave_date,leave_reason,updated_by) VALUES(%s,%s,%s,%s) ON CONFLICT(subject) DO UPDATE SET leave_date=EXCLUDED.leave_date,leave_reason=EXCLUDED.leave_reason,updated_by=EXCLUDED.updated_by,version=aidexa_people.person_detail.version+1,updated_at=clock_timestamp()',

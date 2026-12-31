@@ -100,6 +100,12 @@ class Page:
               WHERE z.kind='zdemirbas' AND z.subject=%s AND z.data->>'st' IN ('Zimmette','İade bekliyor') ORDER BY z.data->>'d' DESC,z.id""",(sub,)).fetchall()
             gear=c.execute("""SELECT t.id,k.data->>'ad' AS name,k.data->>'std' AS standard,t.data->>'teslim' AS given,t.data->>'yen' AS renew,t.data->>'tut' AS receipt
               FROM aidexa_people.hr_record t JOIN aidexa_people.hr_record k ON k.kind='kk' AND k.id=(t.data->>'k')::uuid WHERE t.kind='kkt' AND t.subject=%s AND t.data->>'durum'='Aktif' ORDER BY t.data->>'yen',t.id""",(sub,)).fetchall()
+            # EXA-144: kişinin üzerindeki araç ve o araçtaki demirbaşlar aynı listede görünür
+            items+=c.execute("""SELECT a.no AS id,a.no,v.plaka||' '||v.ad AS name,'' AS brand,'' AS model,'Araç' AS category,v.plaka AS serial,a.veris::text AS given,'Zimmette' AS state,a.tutanak AS receipt
+              FROM aidexa_people.filo_zimmet a JOIN aidexa_people.filo_arac v ON v.id=a.arac WHERE a.kisi=%s AND a.iade IS NULL ORDER BY a.veris DESC,a.id""",(sub,)).fetchall()
+            items+=c.execute("""SELECT z.id,z.data->>'no' AS no,k.data->>'ad' AS name,k.data->>'marka' AS brand,k.data->>'model' AS model,g.data->>'ad' AS category,z.data->>'seri' AS serial,z.data->>'d' AS given,z.data->>'st' AS state,z.data->>'tut' AS receipt
+              FROM aidexa_people.filo_zimmet a JOIN aidexa_people.hr_record z ON z.kind='zdemirbas' AND z.data->>'arac'=a.arac::text JOIN aidexa_people.hr_record k ON k.kind='zkalem' AND k.id=(z.data->>'k')::uuid JOIN aidexa_people.hr_record g ON g.kind='zkat' AND g.id=(k.data->>'cat')::uuid
+              WHERE a.kisi=%s AND a.iade IS NULL ORDER BY z.data->>'d' DESC,z.id""",(sub,)).fetchall()
         return {'items':items,'gear':gear,'today':today().isoformat()}
     def manage(self):
         with self.store.tx() as c:

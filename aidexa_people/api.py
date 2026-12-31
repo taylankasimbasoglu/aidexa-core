@@ -302,7 +302,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     # GRV-K25–K28: ana sayfadaki gruplu bildirimler ve "Görevlere ekle"
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar
-    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None)
+    from .filo import aidexa as filo  # EXA-144: Araç ve Filo; canlıya alma onayına kadar kapalı
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,filo.Bildirimler(store) if filo.acik() else None)
     def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
     def bildirim_liste(): return merkez.liste(*bildirim_kim())
     def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
@@ -516,6 +517,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .isg_yonetim import IsgYonetim
     isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
     def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
+    if filo.acik(): filo.bagla(app,prefix,store,hassas,hr_records,isg_kim,body,wrap,public_origin,request)
     def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
     def isg_modul_yaz():
         kim=isg_kim();request.max_content_length=262144  # portal genel siniri 16 KB

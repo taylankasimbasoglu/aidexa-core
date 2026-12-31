@@ -30,7 +30,7 @@ Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden 
 | `access-fleet-management` rolü olan kişiyle `/filo` | Araç ve Filo ekranı, araç listesi boş |
 | Rolü ve sürüş yetkisi olmayan kişiyle `/filo` | 403 |
 
-Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatma` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
+Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
 
 ## 4. E-posta
 

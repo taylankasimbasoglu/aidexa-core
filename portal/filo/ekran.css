@@ -6,9 +6,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:3px solid var(--m);outline-offset:2px}
 .yan{flex:0 0 248px;background:#f7f8f9;height:100vh;position:sticky;top:0;padding:13px 12px;overflow:auto}
-.yan nav a{display:flex;gap:14px;align-items:center;min-height:44px;padding:9px 10px;border-radius:6px;color:var(--y);text-decoration:none;font-size:14.5px}
-.yan nav a svg{width:20px;height:20px;color:var(--a)}.yan nav a:hover{background:#e9ebee}
-.yan nav a.sec{background:var(--z);font-weight:500}.yan nav a.sec svg{color:var(--m)}
+/* Menü satırı ve kalp düğmesi İK menu.css dosyasındandır (KAR-039); "Yeni sekmede aç" simgesi portal menüsündekiyle aynıdır (A-18). */
+.yan .str{display:flex;align-items:center}.yan .sh-mi{flex:1;display:flex;align-items:center;min-height:44px;text-decoration:none}
+.ysk{display:grid;place-items:center;flex:0 0 28px;height:28px;margin-left:2px;border-radius:6px;color:#44546a}.ysk svg{width:14px;height:14px}.ysk:hover{background:#e7eff9;color:#315f94}
+@media(min-width:761px){.menu-dar .ysk{display:none}}
 .ic{flex:1;display:flex;flex-direction:column}
 .ust{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--c);min-height:58px;padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .ust small{display:block;color:var(--a);font-size:12px}.kisi{display:flex;align-items:center;gap:9px}
@@ -67,7 +68,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14p
 #bil{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0b1f3f;color:#fff;padding:12px 18px;border-radius:8px;z-index:9;max-width:90vw}#bil:empty{display:none}
 .kagit{border:1px solid #9aa6b6;padding:26px;font-size:13px}.kagit h2{text-align:center;font-size:16px;margin-bottom:4px}.kagit h3{background:#eceff3;padding:5px 8px}.kagit .im{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px}.kagit .im div{border-top:1px solid var(--y);padding-top:6px;min-height:50px}
 @media(max-width:1000px){.kpi{grid-template-columns:1fr 1fr}.iki{grid-template-columns:1fr}}
-@media(max-width:760px){body{display:block}.yan{height:auto;position:static;padding:10px 12px}.yan nav{display:flex;overflow-x:auto}.yan nav a{flex:none;gap:8px;padding:9px 12px}.ust{padding:8px 16px;position:static}main{padding:16px 16px 60px}.f{grid-template-columns:1fr}.db [data-p=tasi],.db [data-p=sol],.db [data-p=sag],.db [data-p=tam]{display:none}dialog{width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0}.sr{grid-template-columns:1fr 60px}.sr.is{grid-template-columns:1fr}.sr button{min-height:40px}.cub{grid-template-columns:86px 1fr 84px}.adim li{font-size:12px}.kagit{padding:14px}
+@media(max-width:760px){body{display:block}.yan{height:auto;position:static;padding:10px 12px}.yan nav{display:flex;overflow-x:auto}.yan .str{flex:none}.yan .sh-mi{gap:8px;padding:9px 12px}.ysk{display:none}.ust{padding:8px 16px;position:static}main{padding:16px 16px 60px}.f{grid-template-columns:1fr}.db [data-p=tasi],.db [data-p=sol],.db [data-p=sag],.db [data-p=tam]{display:none}dialog{width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0}.sr{grid-template-columns:1fr 60px}.sr.is{grid-template-columns:1fr}.sr button{min-height:40px}.cub{grid-template-columns:86px 1fr 84px}.adim li{font-size:12px}.kagit{padding:14px}
 .stack thead{display:none}.stack tr{display:block;padding:10px 0;border-bottom:1px solid var(--c)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 2px;text-align:right}.stack td::before{content:attr(data-l);color:var(--a);text-align:left}.stack td:empty{display:none}}
 .tb{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:40px;align-items:start;max-width:980px}.tb>div>p{margin:8px 0 16px;color:var(--a);max-width:52ch}
 .tl{border:10px solid #14181d;border-radius:38px;overflow:hidden;background:#fff}.tl header{display:flex;gap:10px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--c)}.tl header img{width:42px}.tl b{font-size:16px}.tl small{display:block;color:var(--a);font-size:13px}

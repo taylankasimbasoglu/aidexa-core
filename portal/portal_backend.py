@@ -187,8 +187,9 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     def filo_varlik(ad):
         # Kayıt içermeyen sayfa dosyaları; oturum yeterlidir.
         if ad not in filo.GIRISSIZ and access() is None:abort(401)
-        if ad not in filo.KENDI or not app.extensions.get('aidexa_filo'):abort(404)
-        response=protected(send_from_directory(filo.KOK,ad))
+        yer=filo.klasor(ad)
+        if yer is None or not app.extensions.get('aidexa_filo'):abort(404)
+        response=protected(send_from_directory(yer,ad))
         if ad.endswith('.webmanifest'):response.headers['Content-Type']='application/manifest+json'
         return response
     def giyim_varlik(ad):

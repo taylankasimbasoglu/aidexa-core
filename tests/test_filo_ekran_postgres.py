@@ -49,7 +49,7 @@ class FiloEkran(unittest.TestCase):
             if q.url.startswith(('blob:', 'data:')): return r.continue_()
             if not q.url.startswith(K): hatalar.append('dış adres ' + q.url); return r.abort()
             if u.path == '/filo': return r.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': page_paths.own_csp(u.path, CSP)}, body=sayfa.TELEFON if getattr(istemci, 'basla', None) else sayfa.SAYFA)
-            if u.path.startswith(sayfa.VARLIK): ad = u.path[len(sayfa.VARLIK):]; self.assertIn(ad, sayfa.KENDI); return r.fulfill(status=200, content_type=TUR[ad.rsplit('.', 1)[1]], body=(sayfa.KOK / ad).read_bytes())
+            if u.path.startswith(sayfa.VARLIK): ad = u.path[len(sayfa.VARLIK):]; self.assertIsNotNone(sayfa.klasor(ad), ad); return r.fulfill(status=200, content_type=TUR[ad.rsplit('.', 1)[1]], body=(sayfa.klasor(ad) / ad).read_bytes())
             if u.path == '/portal-v127/context': return r.fulfill(json={'csrf': self.e.H['X-CSRF-Token']})
             if sun(r): return
             if u.path.startswith('/portal-v127/'): return r.fulfill(status=404, body='')
@@ -100,6 +100,15 @@ class FiloEkran(unittest.TestCase):
     def test_kullanim_kilavuzu(self):
         p = self.sayfa(adres='/filo#kilavuz'); a = p.locator('#ana .klv'); self.assertEqual(a.evaluate_all('L => L.map(x => x.id.slice(4))'), [x['adres'].split('kilavuz-')[1] for x in sayfa.KILAVUZ['bolumler']]); self.assertEqual(a.locator('summary').all_inner_texts(), [x['ad'] for x in sayfa.KILAVUZ['bolumler']])
         self.git(p, 'kilavuz-sss'); expect(p.locator('#klv-sss')).to_have_attribute('open', ''); expect(p.locator('#klv-sss')).to_contain_text('Telefon kaybolursa'); self.assertNotIn('**', p.locator('#ana').inner_text()); self.cek(p, 'kilavuz')
+
+    def test_menu_dugmeleri(self):
+        p = self.sayfa(); y = p.locator('#menu .ysk'); n = p.locator('#menu .sh-mi').count(); self.assertGreaterEqual(n, 6); self.assertEqual(y.count(), n); expect(p.locator('#menu .sh-mi.sel')).to_have_text('Genel bakış')
+        with p.context.expect_page() as b: p.get_by_role('link', name='Yakıt yeni sekmede aç').click()
+        s = b.value; expect(s.locator('#menu .sh-mi.sel')).to_have_text('Yakıt'); self.assertTrue(s.url.endswith('/filo#yakit')); s.close(); expect(p.locator('#menu .sh-mi.sel')).to_have_text('Genel bakış')
+        en = lambda: p.locator('.yan').evaluate('e => e.getBoundingClientRect().width'); d = p.locator('#menu-dar'); ilk = en(); p.locator('.yan').hover(); expect(d).to_have_css('opacity', '1'); self.cek(p, 'menu-acik')
+        d.click(); expect(d).to_have_attribute('aria-label', 'Menüyü aç'); p.wait_for_timeout(300); self.assertEqual((ilk, en()), (248, 68)); expect(y.first).to_be_hidden(); self.cek(p, 'menu-dar')
+        p.reload(); expect(p.locator('#menu .sh-mi.sel')).to_be_visible(); expect(p.locator('.yan')).to_have_css('width', '68px'); p.locator('#menu .sh-mi').nth(1).click(); expect(p.locator('#menu .sh-mi.sel')).to_have_text('Araç kayıtları'); d.click(); expect(d).to_have_attribute('aria-label', 'Menüyü daralt')
+        p.set_viewport_size({'width': 390, 'height': 800}); expect(d).to_be_hidden(); expect(y.first).to_be_hidden(); expect(p.locator('#menu .sh-mi').first).to_be_visible()
 
     def test_filo_sorumlusu_akisi(self):
         p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'yeniArac'); self.yaz(p, plaka='99 TST 001', ad='<b>Deneme</b>', yil='20', km='1000', bakim=g(1)); p.locator('#pen .da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('dört rakam'); self.yaz(p, yil='2020')

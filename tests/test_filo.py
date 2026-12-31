@@ -40,7 +40,7 @@ def calistir(acik):
     env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
     env.update({'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa', 'OIDC_CLIENT_ID': 'aidexa-portal', 'OIDC_CLIENT_SECRET': 'test-secret-not-real',
                 'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula', 'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/', 'PORTAL_SECRET_KEY': 'k' * 40})
-    r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(sorted(sayfa.KENDI)), '1' if acik else '0'], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
+    r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(sorted(sayfa.KENDI | sayfa.IK)), '1' if acik else '0'], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
     if r.returncode: raise AssertionError(r.stderr[-1500:])
     return json.loads(r.stdout.strip().splitlines()[-1])
 
@@ -71,7 +71,7 @@ class Kaynak(unittest.TestCase):
 
     def test_sayfa_ve_betikler(self):
         for yol in re.findall(r'(?:src|href)="([^"]+)"', sayfa.SAYFA + sayfa.TELEFON):
-            if yol.startswith(sayfa.VARLIK): self.assertIn(yol[len(sayfa.VARLIK):], sayfa.KENDI)
+            if yol.startswith(sayfa.VARLIK): self.assertIsNotNone(sayfa.klasor(yol[len(sayfa.VARLIK):]), yol)
             else: self.assertTrue(yol.startswith(('/portal-v127/marka/', '/portal-v127/assets/')), yol)
         self.assertEqual({y[len(sayfa.VARLIK):] for y in re.findall(r'(?:src|href)="([^"]+)"', sayfa.TELEFON) if y.startswith(sayfa.VARLIK)}, sayfa.GIRISSIZ)
         self.assertNotRegex(sayfa.SAYFA + sayfa.TELEFON, r'<style|style="|<script(?![^>]*src=)|\son\w+=')

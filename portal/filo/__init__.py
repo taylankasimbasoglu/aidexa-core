@@ -15,11 +15,17 @@ TELEFON = (KOK / 'telefon.html').read_text(encoding='utf-8')  # girişsiz açıl
 YOLLAR = frozenset({'/filo', '/filo/arac-kayitlari', '/filo/bakim', '/filo/gider'})
 KENDI = frozenset({'ekran.css', 'temel.js', 'ekranlar.js', 'islemler.js', 'aktar.js', 'aktarim.js', 'qrcode.js', 'telefon.js', 'foto.js', 'gecmis.js', 'kilavuz.js',
                    'uygulama.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png'})
+IK = frozenset({'menu.js', 'menu.css'})  # KAR-039 kalp düğmesi; kopyalanmaz, İnsan Kaynakları klasöründen sunulur
 GIRISSIZ = frozenset({'ekran.css', 'telefon.js', 'foto.js', 'simge-180.png'})  # telefon sayfasının dosyaları; kayıt içermez
 
 # Üst şeritteki "Kullanım kılavuzu" düğmesinin içeriği (portal/marka/ust.js); yalnız modül açıkken verilir.
 KILAVUZ = {'adres': '/filo#kilavuz', 'bolumler': [{'ad': ad, 'adres': '/filo#kilavuz-' + k} for k, ad in (
     ('hizli', 'Hızlı başlangıç'), ('telefon', 'Telefonla görev formu'), ('gecmis', 'İşlem geçmişi ve belgeler'), ('servis', 'Servis ve bakım'), ('tarih', 'Muayene, sigorta ve hatırlatma'), ('zimmet', 'Araç zimmeti'), ('yakit', 'Yakıt, gider ve ceza'), ('rapor', 'Rapor ve çıktı'), ('sss', 'Sık sorulan sorular'))]}
+
+
+def klasor(ad):
+    """İzinli dosyanın bulunduğu klasör; izinli değilse None."""
+    return KOK if ad in KENDI else KOK.parent / 'insan_kaynaklari' if ad in IK else None
 
 
 def telefon_adresi(yol, sorgu):

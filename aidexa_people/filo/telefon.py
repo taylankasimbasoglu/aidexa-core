@@ -1,4 +1,4 @@
-"""EXA-144: Telefondan görev formu. Personel bir kez ad, soyad, birim ve lokasyon yazar; filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar (Taylan'ın kararı, 31.12.2026).
+"""EXA-144: Telefondan görev formu. Personel bir kez ad, soyad, birim ve lokasyon yazar; filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar (kullanıcı kararı, 31.12.2026).
 
 Telefonu tanıtan anahtar rastgeledir, yalnız telefonun çerezinde durur; veritabanında özeti saklanır. Onaylı telefon yalnız görev başlatır, bitirir, yakıt fişi girer ve fotoğraflı kaza veya hasar bildirir:
 başka kayıt görmez, başka işlem yapamaz. Sürüş yetkisi ve çalışan kaydı her istekte yeniden denetlenir (Filo.islem).

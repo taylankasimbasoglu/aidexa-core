@@ -77,10 +77,10 @@ class FiloEkran(unittest.TestCase):
         # Küçültülmüş pencere yeni işlemde yeniden açılır; okunamayan tarih kaydedilmez, noktalı yazılan tarih kaydedilir.
         self.ac(p, 'yeniGider'); q.get_by_role('button', name='Küçült', exact=True).click(); expect(q.locator('.dg')).not_to_be_visible(); self.ac(p, 'yeniGider'); expect(q.locator('[name=tutar]')).to_be_visible()
         q.locator('.da [data-p=kapat]').click(); self.git(p, 'araclar'); self.ac(p, 'yeniArac'); t = q.locator('[name=muayene]')
-        for ad, x in (('plaka', '06 NKT 05'), ('ad', 'Noktalı Tarih'), ('yil', '2024'), ('km', '100')): q.locator(f'[name={ad}]').fill(x)
+        for ad, x in (('plaka', '99 NKT 05'), ('ad', 'Noktalı Tarih'), ('yil', '2024'), ('km', '100')): q.locator(f'[name={ad}]').fill(x)
         t.click(position={'x': 12, 'y': 10}); p.keyboard.type('05.03.27'); q.locator('.da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('Tarih gün.ay.yıl olmalı'); expect(q).to_be_visible()
         t.click(position={'x': 12, 'y': 10}); p.keyboard.press('Control+A'); p.keyboard.type('05.03.2027'); q.locator('.da [type=submit]').click(); expect(q).not_to_be_visible()
-        self.git(p, 'takvim'); expect(p.locator('tr', has_text='06 NKT 05').filter(has_text='05.03.2027')).to_have_count(1)
+        self.git(p, 'takvim'); expect(p.locator('tr', has_text='99 NKT 05').filter(has_text='05.03.2027')).to_have_count(1)
         p.set_viewport_size({'width': 390, 'height': 800}); k = p.locator('#av').bounding_box(); self.assertLessEqual(k['x'] + k['width'], 390)
 
     def git(self, p, h): p.evaluate('h=>{location.hash=h}', h); p.wait_for_timeout(60)
@@ -158,7 +158,7 @@ class FiloEkran(unittest.TestCase):
 
     def test_surucu_telefonda_gorev(self):
         v = self.arac(); w = self.arac('99 TST 002'); p = self.sayfa(self.sur, 390, 844, f'/filo?telefon={w}'); self.assertEqual(p.evaluate('location.pathname+location.search+location.hash'), f'/filo#telefon-{w}'); expect(p.locator('#gb [name=v]')).to_have_value(str(w)); expect(p.locator('[data-a=aktar]')).to_have_count(0)
-        p.locator('#gb .d.ana').click(); expect(p.locator('#gh')).to_contain_text('boş bırakılamaz'); p.locator('#gb [name=amac]').select_option('Yardım dağıtımı'); p.locator('#gb [name=km]').fill('1005'); p.locator('#gb .d.ana').click(); expect(p.locator('#gb .d.ana')).to_contain_text('bitir'); self.cek(p, 'gorev-ac'); d = self.oku()['d'][0]; self.assertEqual(d['bt'], g()); expect(p.locator('#gb [data-oto]')).to_contain_text('otomatik'); expect(p.locator('#gb [name=amac]')).to_have_value('Yardım dağıtımı'); self.assertEqual((d['v'], d['ks'], d['bk'] if 'bk' in d else 1005), (w, self.k['ast'], 1005))
+        p.locator('#gb .d.ana').click(); expect(p.locator('#gh')).to_contain_text('boş bırakılamaz'); p.locator('#gb [name=amac]').select_option('Yardım dağıtımı'); p.locator('#gb [name=km]').fill('1005'); oz = p.locator('#gb details[data-oto]'); oz.locator('summary').click(); tg = p.locator('#gb [name=t]'); ilk = tg.input_value(); tg.fill('31.02.2026'); oz.locator('summary').click(); p.locator('#gb .d.ana').click(); expect(p.locator('#gh')).to_contain_text('Tarih gün.ay.yıl olmalı'); expect(tg).to_be_visible(); tg.fill(ilk); oz.locator('summary').click(); p.locator('#gb .d.ana').click(); expect(p.locator('#gb .d.ana')).to_contain_text('bitir'); self.cek(p, 'gorev-ac'); d = self.oku()['d'][0]; self.assertEqual(d['bt'], g()); expect(p.locator('#gb [data-oto]')).to_contain_text('otomatik'); expect(p.locator('#gb [name=amac]')).to_have_value('Yardım dağıtımı'); self.assertEqual((d['v'], d['ks'], d['bk'] if 'bk' in d else 1005), (w, self.k['ast'], 1005))
         self.is_('gorevBasla', 409, v=w, km=1005, tarih=g(), saat='00:00', amac=self.oku()['tn'].get('amac', [{'ad': 'Diğer'}])[-1]['ad'])
         p.locator('#gb [name=km]').fill('1050'); p.locator('#gb .d.ana').click(); expect(p.locator('#gb .d.ana')).to_contain_text('başla'); self.assertEqual(self.bir('v', id=w)['km'], 1050)
         self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390); self.git(p, 'tanimlar'); expect(p.locator('#ana [data-a=tanYaz]')).to_have_count(0); self.assertNotEqual(v, w)

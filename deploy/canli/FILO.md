@@ -5,7 +5,7 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak
 ## Neyi etkiler
 
 - Veritabanına `filo_` ile başlayan yeni tablolar eklenir (`096_filo.sql`). Var olan tablo ve veri değişmez.
-- **Girişsiz telefon formu (Taylan'ın kararı, 31.12.2026):** `/filo?telefon=` oturum yokken giriş sayfası yerine telefon formunu açar. Personel bir kez kaydolur, filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar. Onaylı telefon `__Host-aidexa-telefon` çereziyle tanınır (sunucuda yalnız özeti durur) ve yalnız görev formu, yakıt fişi, kaza bildirimi ve bunların fotoğrafını gönderir. Uçlar `/panel/people-v1/filo/telefon` altındadır; modül kapalıyken yoktur.
+- **Girişsiz telefon formu (kullanıcı kararı, 31.12.2026):** `/filo?telefon=` oturum yokken giriş sayfası yerine telefon formunu açar. Personel bir kez kaydolur, filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar. Onaylı telefon `__Host-aidexa-telefon` çereziyle tanınır (sunucuda yalnız özeti durur) ve yalnız görev formu, yakıt fişi, kaza bildirimi ve bunların fotoğrafını gönderir. Uçlar `/panel/people-v1/filo/telefon` altındadır; modül kapalıyken yoktur.
 - `AIDEXA_FILO_ACIK=1` verilmedikçe `/filo` eski boş sayfayı gösterir, uçlar 404 döner.
 - Nginx ve Keycloak değişmez. `/filo` canlıda zaten tanımlıdır; bütün menüler bu sayfanın içindedir. Panel, var olan `access-fleet-management` rolünü kullanır. Sürüş yetkisi pasif olmayan kaydı ya da açık filo işi olan personel rolsüz de yalnız sürücü ekranını açar.
 - Zimmet Paneli'nde araca verilen demirbaş plakasıyla görünür. Araca yeni zimmet yalnız `/filo` ekranından yapılır.
@@ -34,6 +34,8 @@ Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden 
 | `/filo/arac-kayitlari`, `/filo/bakim`, `/filo/gider` | Yeni modül; eski sayfa hiçbirinde görünmez |
 
 Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
+
+Kontroller geçince **Neler Yeni** kaydı `/yenilikler/yonetim` ekranından yayımlanır. Metin Linear'da EXA-148'dedir; yönetim hesabı gerektiği için kullanıcı yayımlar ya da ana sohbet onun oturumunda yapar.
 
 ## 4. E-posta
 

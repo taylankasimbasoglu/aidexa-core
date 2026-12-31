@@ -11,6 +11,7 @@ _FOLD=str.maketrans(_UP,_LOW)
 # Turkce alfabe sirasi (ICU tr ile ayni): ... g ğ h ı i j ... o ö p q r s ş t u ü v w x y z
 _ORDER={c:i for i,c in enumerate('abcçdefgğhıijklmnoöpqrsştuüvwxyz')}
 MAX_PER_PERSON=5
+BIRIM_KILIDI='SELECT pg_advisory_xact_lock(8216001)'  # birim yazan işlemlerin kilidi; unvan kilidinden (8216002) önce alınır
 
 def title_key(name):
     """Karsilastirma anahtari: kirp, ic bosluklari tek bosluk yap, Turkce kucuk harf (I->ı, İ->i). SQL'deki translate ile birebir ayni."""
@@ -23,6 +24,21 @@ def tr_sort_key(s):
 
 def tr_sorted(items,key=lambda x:x):
     return sorted(items,key=lambda x:tr_sort_key(key(x)))
+
+YONETICI_SINIR=100  # units.manager_title ve unit_types.default_manager_title sınırı (029)
+
+def yonetici_unvani(c,ad,eski=None):
+    """A-289: Birimin ve birim türünün yönetici unvanı, unvan listesindeki açık bir unvandır; listedeki yazılışı döner. Değişmeyen eski değer korunur."""
+    if not ad or (eski and title_key(ad)==title_key(eski)): return eski if ad else None
+    t=c.execute('SELECT name FROM aidexa_people.titles WHERE name_key=%s AND active AND merged_into IS NULL',(title_key(ad),)).fetchone()
+    if not t: raise Invalid('Yönetici unvanı unvan listesinde yok; listeden seçin')
+    return t['name']
+
+def yonetici_yerleri(c,ad):
+    """Bu unvanı yönetici unvanı olarak kullanan birimler ve birim türleri."""
+    k=title_key(ad);bul=lambda sql:[x for x in c.execute(sql).fetchall() if title_key(x['unvan'])==k]
+    return (bul('SELECT id,name,active,manager_title AS unvan FROM aidexa_people.units WHERE manager_title IS NOT NULL ORDER BY name,id'),
+            bul('SELECT id,name,active,default_manager_title AS unvan FROM aidexa_people.unit_types ORDER BY sort_order,name'))
 
 def clean_name(v,limit=200):
     v=text(v,limit)
@@ -77,12 +93,31 @@ class Titles:
             gunluk(c,actor,'unvan',r['id'],name,'Unvan eklendi');self.store.audit(c,actor,str(r['id']),'title.create')
             return {'created':True,'id':r['id'],'name':r['name'],'groupId':r['group_id']}
 
+    def _yonetici_bos(self,c,ad,islem,kapali=True):
+        """A-289: Birimde veya birim türünde yönetici unvanı olan unvan silinmez, kapatılmaz. kapali=False: kapalı birim ve türler engel olmaz."""
+        yer=[x['name']+ek for liste,ek in zip(yonetici_yerleri(c,ad),('',' (birim türü)')) for x in liste if kapali or x['active']]
+        if yer: raise Conflict('Bu unvan yönetici unvanı olarak kullanılıyor: '+', '.join(yer[:3])+(' ve %d yer daha'%(len(yer)-3) if len(yer)>3 else '')+'. Önce orada başka unvan seçin; unvan bu yüzden '+islem)
+
+    def _yonetici_degis(self,c,actor,eski,yeni):
+        """A-289: Unvanın adı değişince veya unvan birleşince birimlerin ve birim türlerinin yönetici unvanı da değişir. Dönen: değişen birim sayısı."""
+        birim,tur=yonetici_yerleri(c,eski)
+        if (birim or tur) and len(yeni)>YONETICI_SINIR: raise Invalid('Yönetici unvanı olarak kullanılan unvanın adı en fazla %d karakter olabilir'%YONETICI_SINIR)
+        from .organizasyon import gunluk
+        for x in birim:
+            c.execute('UPDATE aidexa_people.units SET manager_title=%s,version=version+1 WHERE id=%s',(yeni,x['id']))
+            gunluk(c,actor,'birim',x['id'],x['name'],'Yönetici unvanı unvan listesiyle birlikte değişti: '+yeni);self.store.audit(c,actor,str(x['id']),'unit.manager_title')
+        for x in tur:
+            c.execute('UPDATE aidexa_people.unit_types SET default_manager_title=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(yeni,x['id']))
+            gunluk(c,actor,'tur',x['id'],x['name'],'Varsayılan yönetici unvanı unvan listesiyle birlikte değişti: '+yeni);self.store.audit(c,actor,str(x['id']),'unit_type.manager_title')
+        if birim or tur: c.execute('UPDATE aidexa_people.org_revision SET revision=revision+1 WHERE id=1')
+        return len(birim)
+
     def update(self,actor,ident,d):
         """Yeniden adlandir / grup degistir / pasiflestir. Alanlar verilmezse korunur."""
         shape(d,('version',),('name','groupId','active','vehicleUse'))
         ident=uuid(ident)
         with self.store.tx() as c:
-            c.execute('SELECT pg_advisory_xact_lock(8216002)')
+            c.execute(BIRIM_KILIDI);c.execute('SELECT pg_advisory_xact_lock(8216002)')
             old=c.execute('SELECT * FROM aidexa_people.titles WHERE id=%s FOR UPDATE',(ident,)).fetchone()
             if not old: raise Missing('Unvan bulunamadı')
             if old['version']!=version(d['version']): raise Conflict('Unvan değişti. Güncel bilgiyi yeniden alın.')
@@ -94,13 +129,15 @@ class Titles:
             if gid!=old['group_id'] and not c.execute('SELECT 1 FROM aidexa_people.title_groups WHERE id=%s AND active',(gid,)).fetchone(): raise Invalid('Unvan grubu seçin')
             dup=c.execute('SELECT id FROM aidexa_people.titles WHERE name_key=%s AND id<>%s',(key,ident)).fetchone()
             if dup: raise Conflict('Bu adla başka bir unvan zaten var')
+            if old['active'] and not active: self._yonetici_bos(c,old['name'],'kapatılamadı',False)
             c.execute('UPDATE aidexa_people.titles SET name=%s,name_key=%s,group_id=%s,active=%s,vehicle_use=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(name,key,gid,active,vehicle,ident))
-            if name!=old['name'] or key!=old['name_key']: self._refresh_person_text(c,ident)
+            birim=0
+            if name!=old['name'] or key!=old['name_key']: self._refresh_person_text(c,ident);birim=self._yonetici_degis(c,actor,old['name'],name)
             from .organizasyon import gunluk,degisen,etkin_islem
             y=dict(name=name,group_id=gid,active=active,vehicle_use=vehicle)
             gunluk(c,actor,'unvan',ident,name,etkin_islem(old,y,degisen(old,y,(('name','ad'),('group_id','unvan grubu'),('vehicle_use','araç kullanımı')))))
             self.store.audit(c,actor,str(ident),'title.update')
-            return {'id':ident,'version':old['version']+1}
+            return {'id':ident,'version':old['version']+1,'units':birim}
 
     def merge(self,actor,source,d):
         """source unvanini hedefe birlestirir: kisiler hedefe tasinir (cift kayit olusmaz), kaynak pasif ve 'birlestirildi' olur. Kullanilan unvan silinmez."""
@@ -108,7 +145,7 @@ class Titles:
         source=uuid(source);target=uuid(d['targetId'])
         if source==target: raise Invalid('Bir unvan kendisiyle birleştirilemez')
         with self.store.tx() as c:
-            c.execute('SELECT pg_advisory_xact_lock(8216002)')
+            c.execute(BIRIM_KILIDI);c.execute('SELECT pg_advisory_xact_lock(8216002)')
             rows={r['id']:r for r in c.execute('SELECT * FROM aidexa_people.titles WHERE id=ANY(%s) FOR UPDATE',([source,target],)).fetchall()}
             if source not in rows or target not in rows: raise Missing('Unvan bulunamadı')
             if rows[source]['version']!=version(d['version']): raise Conflict('Unvan değişti. Güncel bilgiyi yeniden alın.')
@@ -125,22 +162,24 @@ class Titles:
             c.execute('DELETE FROM aidexa_people.title_duty WHERE title_id=%s',(source,))
             c.execute('UPDATE aidexa_people.titles SET active=false,merged_into=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s',(target,source))
             for s in subs: self._refresh_person_text(c,None,s)
+            birim=self._yonetici_degis(c,actor,rows[source]['name'],rows[target]['name'])
             from .organizasyon import gunluk
             a,b=rows[source]['name'],rows[target]['name']
             gunluk(c,actor,'unvan',source,a,'Birleştirildi → '+b+(' (%d kadro kaydı taşındı)'%len(kadro) if kadro else ''));gunluk(c,actor,'unvan',target,b,'"'+a+'" unvanı bu unvana birleştirildi')
             self.store.audit(c,actor,str(source),'title.merge>%s'%target)
-            return {'moved':len(subs),'targetId':target}
+            return {'moved':len(subs),'targetId':target,'units':birim}
 
     def delete(self,actor,ident,d):
         """Yalniz hic kullanilmamis (kimseye bagli olmayan, baska unvanin birlestirme hedefi olmayan) unvan silinir."""
         shape(d,('version',));ident=uuid(ident)
         with self.store.tx() as c:
-            c.execute('SELECT pg_advisory_xact_lock(8216002)')
+            c.execute(BIRIM_KILIDI);c.execute('SELECT pg_advisory_xact_lock(8216002)')
             old=c.execute('SELECT version,name FROM aidexa_people.titles WHERE id=%s FOR UPDATE',(ident,)).fetchone()
             if not old: raise Missing('Unvan bulunamadı')
             if old['version']!=version(d['version']): raise Conflict('Unvan değişti. Güncel bilgiyi yeniden alın.')
             if c.execute('SELECT 1 FROM aidexa_people.person_titles WHERE title_id=%s LIMIT 1',(ident,)).fetchone() or c.execute('SELECT 1 FROM aidexa_people.titles WHERE merged_into=%s LIMIT 1',(ident,)).fetchone(): raise Conflict('Kullanılan unvan silinemez; pasifleştirin veya birleştirin')
             if c.execute('SELECT 1 FROM aidexa_people.unit_titles WHERE title_id=%s LIMIT 1',(ident,)).fetchone(): raise Conflict('Bir birimin kadrosunda tanımlı unvan silinemez; pasifleştirin veya birleştirin')
+            self._yonetici_bos(c,old['name'],'silinemedi')
             from .organizasyon import gunluk
             c.execute('DELETE FROM aidexa_people.titles WHERE id=%s',(ident,));gunluk(c,actor,'unvan',ident,old['name'],'Unvan silindi');self.store.audit(c,actor,str(ident),'title.delete')
             return {'deleted':True}

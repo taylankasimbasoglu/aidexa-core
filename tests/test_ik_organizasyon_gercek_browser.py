@@ -154,14 +154,31 @@ def turler_unvanlar(t, a, p):
     p.get_by_role('button', name='Tür ekle').click()
     form(p, 'Tür adı').fill('Atölye')
     form(p, 'Kod').fill('atolye')
-    form(p, 'Varsayılan yönetici unvanı').fill('Atölye Sorumlusu')
+    assert form(p, 'Varsayılan yönetici unvanı').evaluate('e => e.tagName') == 'SELECT'
+    p.get_by_role('dialog').get_by_role('button', name='Kaydet').click()
+    assert 'Varsayılan yönetici unvanını seçin.' in p.inner_text('[role=dialog]')
+    form(p, 'Varsayılan yönetici unvanı').select_option('Temsilci')
     kaydet(p, 'Birim türü sunucuya kaydedildi')
-    assert a.yazmalar[-1][2] == {'code': 'ATOLYE', 'name': 'Atölye', 'defaultManagerTitle': 'Atölye Sorumlusu', 'sortOrder': 110, 'active': True, 'version': None}
+    assert a.yazmalar[-1][2] == {'code': 'ATOLYE', 'name': 'Atölye', 'defaultManagerTitle': 'Temsilci', 'sortOrder': 110, 'active': True, 'version': None}
     satir = p.locator('tbody tr', has=p.locator('code', has_text='ATOLYE'))
     satir.get_by_label('Sil').click()
     p.get_by_role('dialog').get_by_role('button', name='Sil').click()
     p.wait_for_selector('.tt:has-text("Atölye silindi")')
     assert a.yazmalar[-1][0] == 'DELETE' and a.yazmalar[-1][2] == {'version': 1} and not satir.count()
+
+    p.locator('tbody tr', has=p.locator('code', has_text='DIREKTORLUK')).get_by_label('Düzenle').click()
+    assert form(p, 'Varsayılan yönetici unvanı').evaluate('e => e.selectedOptions[0].text') == 'Direktör (unvan listesinde yok)'
+    p.get_by_role('button', name='Vazgeç').click()
+
+    # A-289: unvanın adı değişince birimin yönetici unvanı da değişir; kullanılan unvan kapatılamaz
+    p.get_by_role('tab', name='Unvanlar').click()
+    p.locator('tbody tr', has=p.locator('button.nm', has_text='Bilgi Teknolojileri Müdürü')).get_by_label('Düzenle').click()
+    form(p, 'Unvan adı').fill('Bilgi Teknolojileri ve Yazılım Müdürü')
+    kaydet(p, 'Unvan sunucuya kaydedildi · 1 birimin yönetici unvanı da değişti')
+    p.get_by_role('tab', name='Birimler').click()
+    p.locator('tbody tr', has=p.locator('code', has_text='BTM')).first.get_by_label('Düzenle').click()
+    assert form(p, 'Birim yöneticisi unvanı').input_value() == 'Bilgi Teknolojileri ve Yazılım Müdürü'
+    p.get_by_role('button', name='Vazgeç').click()
 
     p.get_by_role('tab', name='Unvanlar').click()
     p.get_by_role('button', name='Unvan ekle').click()

@@ -297,6 +297,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     if gorevler.acik():
         tasks_yaz=gorevler.EskiUclar(gorevler.hizmet(store,catalog,hassas))  # eski görev uçları da yeni kurallardan geçer
         routes+=gorevler.uclar(store,catalog,actor,body,request,hassas,app.response_class)
+    from .beden_olcu import aidexa as beden_olcu  # EXA-118: Beden Ölçü Talep Yönetimi; canlıya alma onayına kadar kapalı
+    if beden_olcu.acik(): beden_olcu.bagla(app,prefix,store,hassas,actor,body,wrap,public_origin)
     # GRV-K25–K28: ana sayfadaki gruplu bildirimler ve "Görevlere ekle"
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar

@@ -47,7 +47,15 @@ class Dizi:
         return p
 
 
-def hazir(p): p.wait_for_function("window.isgKayit&&typeof S!=='undefined'&&Array.isArray(S.kkd)&&!/Kayıtlar açılıyor/.test(document.body.innerText)")
+def yokla(p, js, ms=30000):
+    """Koşul doğru olana kadar bekler. Sayfanın CSP'sinde 'unsafe-eval' yok; wait_for_function koşul ilk bakışta doğru değilse EvalError verir."""
+    for _ in range(ms // 25):
+        if p.evaluate(js): return
+        p.wait_for_timeout(25)
+    raise AssertionError('zaman aşımı: ' + js)
+
+
+def hazir(p): yokla(p, "window.isgKayit&&typeof S!=='undefined'&&Array.isArray(S.kkd)&&!/Kayıtlar açılıyor/.test(document.body.innerText)")
 
 
 def bolum(p, v): p.evaluate('v=>go(v)', v); g = p.locator('#v-' + v); assert g.is_visible(), v; return g
@@ -153,7 +161,7 @@ def ortak(t):
     g = bolum(p, 'egitim'); m = g.inner_text(); assert '12 gün kaldı' in m and '.'.join(reversed(gun(12).split('-'))) in m and not g.locator('form[data-form=egitim]').count(); cek(p, 'yeni_egitim')
     # Sağlık verisi yalnız ilgili ekran açılınca istenir; sonuç ve not hiç gelmez.
     assert ('GET', '/isg/saglik') not in s.istek; bolum(p, 'dash'); assert ('GET', '/isg/saglik') not in s.istek
-    g = bolum(p, 'saglik'); p.wait_for_function("S.saglikDurum==='hazir'"); m = g.inner_text(); assert 'Ren Kobayashi' in m and '.'.join(reversed(gun(20).split('-'))) in m and not g.locator('form').count(); cek(p, 'yeni_saglik')
+    g = bolum(p, 'saglik'); yokla(p, "S.saglikDurum==='hazir'"); m = g.inner_text(); assert 'Ren Kobayashi' in m and '.'.join(reversed(gun(20).split('-'))) in m and not g.locator('form').count(); cek(p, 'yeni_saglik')
     assert s.istek.count(('GET', '/isg/saglik')) == 1 and 'gizli not' not in p.evaluate('JSON.stringify(S)') and 'Uygun' not in p.evaluate('JSON.stringify(S.muayene)')
     g = bolum(p, 'takip'); assert 'Gıda seti' in g.inner_text() and g.locator('form[data-form=takip]').count() == 1 and not g.locator('tr:has-text("Gıda seti") button').count(); cek(p, 'yeni_takip')
     v = p.evaluate("[...document.querySelectorAll('section[id^=v-]')].map(s=>s.id.slice(2)).find(x=>/issag/i.test(x))"); g = bolum(p, v); assert not g.locator('form').count(); cek(p, 'yeni_issagligi')

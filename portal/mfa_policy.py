@@ -64,7 +64,7 @@ def admin_fresh(auth_time, seen, now, max_age=ADMIN_MFA_MAX_AGE):
 
 
 # A-21: yeniden dogrulamaya izin verilen yonetici SAYFA yollari (API ve dosya istekleri degil).
-_ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin'}
+_ADMIN_PAGES = PEOPLE_ADMIN_PATHS | {'/admin', '/giyim-yardimi/beden-olcu'}  # EXA-118: yönetici bütün temsilcilikleri görür; sayfa kapalıyken 404
 
 # EXA-121: gerçek yönetici API'sine bağlı İnsan Kaynakları sayfaları. Yalnız yeniden doğrulama DÖNÜŞ yoludur;
 # sayfa ve API yetkisi değişmez (insan_kaynaklari.BAGLI ile aynı olduğu testlidir).

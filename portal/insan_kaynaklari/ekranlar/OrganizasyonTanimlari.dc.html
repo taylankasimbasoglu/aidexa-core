@@ -474,7 +474,7 @@ class Component extends DCLogic {
           S('fb', 'Fonksiyonel bağ (GM müdürlüğü)', [['', '— (yok)']].concat(s.units.filter((u) => u.k !== f.id && ((u.tur === 'MUDURLUK' && u.aktif) || u.k === v.fb)).map((u) => [u.k, u.ad])), 'grid-column:1 / -1')];
       } else if (f.tab === 'tur') {
         fTitle = edit ? 'Birim türünü düzenle' : 'Birim türü ekle';
-        fFields = [T('ad', 'Tür adı', 'Örn. Alt birim'), T('k', 'Kod', 'Örn. ALT', edit), T('myon', 'Varsayılan yönetici unvanı', 'Örn. Müdür', false, 'grid-column:1 / -1')];
+        fFields = [T('ad', 'Tür adı', 'Örn. Alt birim'), T('k', 'Kod', 'Örn. ALT', edit), S('myon', 'Varsayılan yönetici unvanı', [['', 'Unvan seçin']].concat(!v.myon || s.titles.some((t) => t.aktif && t.ad === v.myon) ? [] : [[v.myon, v.myon + ' (unvan listesinde yok)']], s.titles.filter((t) => t.aktif).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((t) => [t.ad, t.ad])), 'grid-column:1 / -1')];
       } else {
         fTitle = edit ? 'Unvanı düzenle' : 'Unvan ekle';
         fFields = [T('ad', 'Unvan adı', '', false, 'grid-column:1 / -1'), S('grp', 'Unvan grubu', s.groups.filter((g) => g.aktif || g.id === v.grp).map((g) => [g.id, g.ad]), 'grid-column:1 / -1')];
@@ -615,7 +615,7 @@ class Component extends DCLogic {
       if (!ad) err = 'Tür adı boş olamaz.';
       else if (!code) err = 'Kod boş olamaz.';
       else if (!/^[A-Z0-9_]{1,40}$/.test(code)) err = 'Kod yalnız harf, rakam ve alt çizgi içerebilir.';
-      else if (!myon) err = 'Varsayılan yönetici unvanı boş olamaz.';
+      else if (!myon) err = 'Varsayılan yönetici unvanını seçin.';
       else if (add && s.types.some((t) => t.k === code)) err = 'Bu kodla bir tür zaten var.';
       else if (s.types.some((t) => t.k !== f.id && trlow(t.ad) === trlow(ad))) err = 'Bu adla bir tür zaten var.';
       if (err) return hata();
@@ -630,7 +630,7 @@ class Component extends DCLogic {
       if (add) return this.gonder('POST', '/admin/titles', { name: ad, groupId: v.grp }, (j) => (j.created === false ? '"' + j.name + '" zaten vardı; yeni kayıt açılmadı' : 'Unvan sunucuya kaydedildi'));
       if (!degisti) return bos();
       const b = { version: f.ver }; if (ad !== i.ad) b.name = ad; if (v.grp !== i.grp) b.groupId = v.grp;
-      this.gonder('PUT', '/admin/titles/' + f.id, b, () => 'Unvan sunucuya kaydedildi', { ver: f.ver, bul: (y) => y.titles.find((x) => x.id === f.id) });
+      this.gonder('PUT', '/admin/titles/' + f.id, b, (j) => 'Unvan sunucuya kaydedildi' + (j.units ? ' · ' + j.units + ' birimin yönetici unvanı da değişti' : ''), { ver: f.ver, bul: (y) => y.titles.find((x) => x.id === f.id) });
     }
   }
   setActive(tab, id, on) {
@@ -672,7 +672,7 @@ class Component extends DCLogic {
   }
   doMerge(from, to) {
     const s = this.state, a = s.titles.find((t) => t.id === from), b = s.titles.find((t) => t.id === to);
-    this.gonder('POST', '/admin/titles/' + from + '/merge', { targetId: to, version: a.v }, (j) => '"' + a.ad + '" → "' + b.ad + '" birleştirildi · ' + j.moved + ' kişi taşındı', { ver: a.v, bul: (y) => y.titles.find((x) => x.id === from) });
+    this.gonder('POST', '/admin/titles/' + from + '/merge', { targetId: to, version: a.v }, (j) => '"' + a.ad + '" → "' + b.ad + '" birleştirildi · ' + j.moved + ' kişi taşındı' + (j.units ? ' · ' + j.units + ' birimin yönetici unvanı değişti' : ''), { ver: a.v, bul: (y) => y.titles.find((x) => x.id === from) });
   }
 }
 

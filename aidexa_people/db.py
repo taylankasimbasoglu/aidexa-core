@@ -116,6 +116,8 @@ class Store:
         with self.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(8216001)')
             old=c.execute('SELECT version,code,name,default_manager_title,sort_order,active FROM aidexa_people.unit_types WHERE id=%s FOR UPDATE',(ident,)).fetchone()
+            from .titles import yonetici_unvani
+            title=yonetici_unvani(c,title,old['default_manager_title'] if old else None)
             if old:
                 if old['version']!=version(d['version']): raise Conflict('Birim türü değişti')
                 if old['code']!=code: raise Invalid('Tür kodu değiştirilemez')
@@ -212,6 +214,9 @@ class Store:
             if not active and (c.execute('SELECT 1 FROM aidexa_people.units WHERE parent_id=%s AND active LIMIT 1',(ident,)).fetchone() or c.execute('SELECT 1 FROM aidexa_people.person WHERE unit_id=%s AND active LIMIT 1',(ident,)).fetchone()): raise Conflict('Aktif alt birim/personel mevcut')
             cur={k:(old[k] if old else None) for k in ('unit_type_id','manager_title','manager_subject','functional_unit_id','city_code','hazard_class','location_id')}
             new={**cur,**ext}
+            if 'manager_title' in ext:
+                from .titles import yonetici_unvani
+                new['manager_title']=yonetici_unvani(c,ext['manager_title'],cur['manager_title'])
             if new['unit_type_id'] is not None and new['unit_type_id']!=cur['unit_type_id'] and not c.execute('SELECT 1 FROM aidexa_people.unit_types WHERE id=%s AND active',(new['unit_type_id'],)).fetchone(): raise Invalid('Aktif birim türü seçin')
             if new['functional_unit_id'] is not None and new['functional_unit_id']!=cur['functional_unit_id'] and not c.execute('SELECT 1 FROM aidexa_people.units WHERE id=%s',(new['functional_unit_id'],)).fetchone(): raise Invalid('Fonksiyonel bağlı birim bulunamadı')
             if new['manager_subject'] is not None and new['manager_subject']!=cur['manager_subject'] and not c.execute('SELECT 1 FROM aidexa_people.person WHERE subject=%s',(new['manager_subject'],)).fetchone(): raise Invalid('Birim yöneticisi için personel kartı bulunamadı')

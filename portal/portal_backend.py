@@ -179,12 +179,14 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         # EXA-118: Beden Ölçü açıkken eski boş sayfanın adresi gerçek ekrana gider; yetkiyi o ekran denetler.
         if app_id=='giyim-yardimi' and app.extensions.get('aidexa_beden_olcu'):return page_paths.moved('/giyim-yardimi/beden-olcu')
         response=route_page(app_id=app_id,bolum=bolum)
+        # EXA-144: oturum yokken karekodun adresi giriş yerine telefon formunu açar; sayfa kayıt içermez, yetkiyi telefon uçları denetler.
+        if app_id==filo.APP_ID and app.extensions.get('aidexa_filo') and getattr(response,'status_code',None)==302 and filo.telefon_adresi(request.path,request.query_string):return protected(make_response(filo.TELEFON))
         if app_id==filo.APP_ID and app.extensions.get('aidexa_filo') and getattr(response,'status_code',None)==200:return protected(make_response(filo.SAYFA))
         if not gp_acik or app_id!=giyim_performans.APP_ID or getattr(response,'status_code',None)!=200:return response
         return protected(make_response(giyim_performans.SAYFA))
     def filo_varlik(ad):
         # Kayıt içermeyen sayfa dosyaları; oturum yeterlidir.
-        if access() is None:abort(401)
+        if ad not in filo.GIRISSIZ and access() is None:abort(401)
         if ad not in filo.KENDI or not app.extensions.get('aidexa_filo'):abort(404)
         response=protected(send_from_directory(filo.KOK,ad))
         if ad.endswith('.webmanifest'):response.headers['Content-Type']='application/manifest+json'

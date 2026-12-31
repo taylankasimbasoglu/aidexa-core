@@ -17,7 +17,7 @@ EN_COK = 1000
 TUR = {
     'arac': ('Araçlar', ('plaka', 'ad', 'tip', 'yil', 'yakit', 'km', 'birim', 'sasi', 'motor', 'tescil', 'sahip', 'sahipAd', 'dn', 'muayene', 'sigorta', 'bakim', 'not')),
     'tarih': ('Muayene, sigorta ve bakım tarihleri', ('plaka', 'tur', 'bitis', 'pol', 'sir', 'km')),
-    'yakit': ('Yakıt', ('plaka', 'tarih', 'km', 'lt', 'tutar', 'dolu', 'ist')),
+    'yakit': ('Yakıt', ('plaka', 'tarih', 'km', 'cins', 'lt', 'tutar', 'dolu', 'ist')),
     'gider': ('Gider', ('plaka', 'tur', 'tarih', 'tutar', 'not')),
     'firma': ('Servis firmaları', ('ad', 'tel', 'is')),
 }
@@ -101,8 +101,8 @@ class Aktarim:
     def tarih(self, d): self.f._tarihEkle(self.c, self.kim, {'v': self.arac_bul(d['plaka']), 'tur': self.sec(K.TAKIP, d['tur']), 'bitis': tarih(d['bitis'], 'Son tarih'), 'pol': metin(d['pol']), 'sir': metin(d['sir']), 'km': tam(d['km'], 'Bakım kilometresi', False)})
 
     def yakit(self, d):
-        v = self.arac_bul(d['plaka']); y = {'v': v, 'tarih': tarih(d['tarih'], 'Tarih'), 'km': tam(d['km'], 'Kilometre'), 'lt': sayi(d['lt'], 'Litre'), 'tutar': sayi(d['tutar'], 'Tutar'), 'dolu': evet(d['dolu']), 'ist': metin(d['ist'])}
-        if tek(self.c, f'SELECT 1 FROM {S}filo_yakit WHERE arac=%s AND tarih=%s AND km=%s AND litre=%s AND NOT iptal', v, y['tarih'], y['km'], y['lt']): raise Conflict('Bu yakıt kaydı zaten kayıtlı')
+        v = self.arac_bul(d['plaka']); y = {'v': v, 'tarih': tarih(d['tarih'], 'Tarih'), 'km': tam(d['km'], 'Kilometre'), 'cins': self.tanim('cins', d['cins']), 'lt': sayi(d['lt'], 'Litre'), 'tutar': sayi(d['tutar'], 'Tutar'), 'dolu': evet(d['dolu']), 'ist': metin(d['ist'])}
+        if tek(self.c, f'SELECT 1 FROM {S}filo_yakit WHERE arac=%s AND tarih=%s AND km=%s AND litre=%s AND cins=%s AND NOT iptal', v, y['tarih'], y['km'], y['lt'], y['cins']): raise Conflict('Bu yakıt kaydı zaten kayıtlı')
         self.f._yakit(self.c, self.kim, y, gecmis=True)
 
     def gider(self, d):

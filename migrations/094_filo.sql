@@ -4,7 +4,7 @@
 -- Kayıt silinmez: iptal edilen satır işaretlenir ve filo_iptal'e nedeni yazılır. Numara bir daha kullanılmaz.
 CREATE TABLE aidexa_people.filo_tanim (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- liste varchar(12) NOT NULL CHECK(liste IN ('arac','yakit','gorev','gider','neden','is','parca','hasar','belge')),
+ liste varchar(12) NOT NULL CHECK(liste IN ('arac','yakit','cins','gorev','gider','neden','is','parca','hasar','belge')),
  ad varchar(80) NOT NULL CHECK(btrim(ad)<>''), aktif boolean NOT NULL DEFAULT true, oto boolean NOT NULL DEFAULT false,
  version bigint NOT NULL DEFAULT 1
 );
@@ -18,6 +18,7 @@ INSERT INTO aidexa_people.filo_tanim(liste,ad,oto) SELECT l,x,x='Otomobil' FROM 
  (6,'is',ARRAY['Periyodik bakım','Mekanik','Elektrik','Fren','Lastik','Kaporta ve boya','Diğer']),
  (7,'parca',ARRAY['Orijinal','Muadil','Revizyonlu','Çıkma']),
  (8,'hasar',ARRAY['Trafik kazası','Park hâlinde hasar','Cam hasarı','Diğer']),
+ (10,'cins',ARRAY['Dizel','Benzin','LPG','AdBlue']),
  (9,'belge',ARRAY['Ruhsat','Trafik poliçesi','Kasko poliçesi','Muayene raporu','Fatura','Hasar fotoğrafı','Kaza tutanağı','İmzalı zimmet tutanağı','Diğer'])
 ) v(n,l,a), unnest(a) WITH ORDINALITY u(x,s) ORDER BY n,s;
 CREATE TABLE aidexa_people.filo_malzeme (
@@ -83,14 +84,26 @@ CREATE TABLE aidexa_people.filo_gorev (
 );
 CREATE UNIQUE INDEX filo_gorev_arac_acik ON aidexa_people.filo_gorev(arac) WHERE bit IS NULL AND NOT iptal;
 CREATE UNIQUE INDEX filo_gorev_kisi_acik ON aidexa_people.filo_gorev(kisi) WHERE bit IS NULL AND NOT iptal;
+-- Görev formu için bir kez kaydedilen telefonlar: anahtarın kendisi telefonda, özeti burada durur.
+CREATE TABLE aidexa_people.filo_telefon (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, anahtar char(64) NOT NULL UNIQUE CHECK(anahtar ~ '^[0-9a-f]{64}$'), ad varchar(80) NOT NULL, soyad varchar(80) NOT NULL, birim varchar(120) NOT NULL, lokasyon varchar(120) NOT NULL, cihaz varchar(40) NOT NULL,
+ durum varchar(10) NOT NULL DEFAULT 'Bekliyor' CHECK(durum IN ('Bekliyor','Onaylı','Kapalı')), kisi varchar(128) REFERENCES aidexa_people.person(subject), onay_at timestamptz, son timestamptz, at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ version bigint NOT NULL DEFAULT 1, updated_by varchar(128), updated_at timestamptz NOT NULL DEFAULT clock_timestamp(), CHECK(durum<>'Onaylı' OR kisi IS NOT NULL)
+);
+CREATE INDEX filo_telefon_durum ON aidexa_people.filo_telefon(durum);
 CREATE TABLE aidexa_people.filo_yakit (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), tarih date NOT NULL, km integer NOT NULL, litre numeric(8,2) NOT NULL CHECK(litre>0), tutar numeric(12,2) NOT NULL CHECK(tutar>0),
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), tarih date NOT NULL, km integer NOT NULL, litre numeric(8,2) NOT NULL CHECK(litre>0), cins varchar(80) NOT NULL, tutar numeric(12,2) NOT NULL CHECK(tutar>0),
  dolu boolean NOT NULL, istasyon varchar(120) NOT NULL DEFAULT '', kim varchar(128) NOT NULL, iptal boolean NOT NULL DEFAULT false, at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE INDEX filo_yakit_arac ON aidexa_people.filo_yakit(arac,km);
 CREATE TABLE aidexa_people.filo_gider (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), tur varchar(80) NOT NULL, tarih date NOT NULL, tutar numeric(12,2) NOT NULL CHECK(tutar>0), aciklama varchar(500) NOT NULL DEFAULT '', kim varchar(128) NOT NULL, iptal boolean NOT NULL DEFAULT false, at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+-- Araç işlem geçmişine elle yazılan işler ve tarih yenilemeleri; belge ve fotoğraf filo_dosya.bag = no ile bağlanır.
+CREATE TABLE aidexa_people.filo_islem (
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, no varchar(12) NOT NULL UNIQUE CHECK(no ~ '^ISL-[0-9]{4,}$'), arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), tarih date NOT NULL, baslik varchar(160) NOT NULL CHECK(btrim(baslik)<>''), aciklama varchar(2000) NOT NULL DEFAULT '', kim varchar(128) NOT NULL, iptal boolean NOT NULL DEFAULT false, at timestamptz NOT NULL DEFAULT clock_timestamp()
+);
+CREATE INDEX filo_islem_arac ON aidexa_people.filo_islem(arac,tarih);
 CREATE TABLE aidexa_people.filo_ceza (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), zaman timestamp NOT NULL, yer varchar(200) NOT NULL DEFAULT '', ihlal varchar(200) NOT NULL, tutar numeric(12,2) NOT NULL CHECK(tutar>0), tutanak_no varchar(60) NOT NULL,
  odeme varchar(12) NOT NULL CHECK(odeme IN ('Ödendi','Ödenecek')), kim varchar(128) NOT NULL, iptal boolean NOT NULL DEFAULT false, at timestamptz NOT NULL DEFAULT clock_timestamp()
@@ -120,7 +133,7 @@ CREATE TABLE aidexa_people.filo_dosya (
 );
 CREATE INDEX filo_dosya_arac ON aidexa_people.filo_dosya(arac,at);
 CREATE TABLE aidexa_people.filo_iptal (
- id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, tablo varchar(8) NOT NULL CHECK(tablo IN ('yakit','gider','ceza','gorev','km','servis')), kayit bigint NOT NULL, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), ozet varchar(500) NOT NULL, tarih date NOT NULL, tutar numeric(12,2) NOT NULL DEFAULT 0, neden varchar(500) NOT NULL CHECK(btrim(neden)<>''), kim varchar(128) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp()
+ id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, tablo varchar(8) NOT NULL CHECK(tablo IN ('yakit','gider','ceza','gorev','km','servis','islem')), kayit bigint NOT NULL, arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), ozet varchar(500) NOT NULL, tarih date NOT NULL, tutar numeric(12,2) NOT NULL DEFAULT 0, neden varchar(500) NOT NULL CHECK(btrim(neden)<>''), kim varchar(128) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
 CREATE UNIQUE INDEX filo_iptal_tek ON aidexa_people.filo_iptal(tablo,kayit) WHERE tablo<>'servis';  -- servis: fatura düzeltmesi, birden çok olabilir
 CREATE TABLE aidexa_people.filo_ayar (

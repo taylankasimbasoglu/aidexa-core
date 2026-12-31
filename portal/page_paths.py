@@ -4,6 +4,8 @@ Veri (API) ve dosya adresleri /panel/people-v1/... olarak kalir. /panel yalniz C
 Nginx canlida yalniz tanimli adresleri gecirir: buraya adres eklenince Nginx eki de guncellenmelidir.
 """
 PEOPLE_API = '/panel/people-v1'
+# EXA-144: onaylı telefonla doldurulan görev formu oturumsuzdur, oturum anahtarı (CSRF) yoktur. Köken denetimi bu uçların kendisindedir (aidexa_people/filo/aidexa.py).
+FILO_TELEFON = frozenset(PEOPLE_API + '/filo/telefon/' + x for x in ('kayit', 'islem', 'dosya'))
 ANASAYFA = '/Anasayfa'             # KAR-051: Calisma Sayfam ana sayfasi; AIDEXA_ANASAYFA_ACIK=1 iken /panel buraya yonlenir
 HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik

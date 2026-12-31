@@ -214,6 +214,9 @@ def mount(existing, *, admin_service=None, expected_acr=None, mfa_stepup_acr=Non
     app.extensions['aidexa_admin_gate_v1']=admin_gate
     @app.before_request
     def origin_guard():
+        if request.method=='POST' and request.path in page_paths.FILO_TELEFON:
+            if not same_origin(request.headers.get('Origin')) or request.headers.get('Sec-Fetch-Site') not in (None,'same-origin'):abort(403)
+            return
         if request.method not in ('GET','HEAD','OPTIONS') and (request.path=='/cikis' or is_protected(request.path,app_paths)):
             supplied=request.form.get('csrf','') if request.path=='/cikis' else request.headers.get('X-CSRF-Token','')
             if not mutation_allowed(request.headers.get('Origin'),session.get('csrf'),supplied,request.headers.get('Sec-Fetch-Site')):abort(403)

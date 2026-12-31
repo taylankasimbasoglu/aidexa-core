@@ -16,7 +16,7 @@ from ..isg_yonetim import yetki
 from ..yetki_kapi import KURUM
 from . import kurallar as K
 from .aktarim import TUR as AKTARIM, Aktarim
-from .veri import ADLI, S, ayar, bul, goruntu, surucu, tek
+from .veri import ADLI, S, ayar, bul, goruntu, surucu, tek, yakit_araclari
 
 KILIT = 8216144
 YETKISIZ = 'Araç ve Filo modülüne erişim yetkiniz yok'
@@ -235,8 +235,9 @@ class Filo:
             km = K.tam(d['km'], 1, 9999999, 'Bakım kilometresi')
             if km <= self._arac(c, b['arac'], aktif=False)['km']: raise Invalid('Bakım kilometresi aracın kilometresinden büyük olmalı')
         self._guncelle(c, 'filo_tarih', b['id'], kim, bitis=bitis, km=km, police=pol, sirket=sir, yapildi=None); tutar = K.para(d['tutar'] or 0, sifir=True)
+        no = self._islemEkle(c, kim, b['arac'], today(), b['tur'] + ' yenilendi', f'Yeni son tarih {bitis:%d.%m.%Y}' + (f', {sir}, no {pol}' if pol else ''))
         if tutar: self._ekle(c, 'filo_gider', arac=b['arac'], tur='Muayene ve ölçüm' if b['tur'] in K.OLCUMLU else 'Sigorta' if b['tur'] in ('Trafik sigortası', 'Kasko') else 'Diğer', tarih=today(), tutar=tutar, aciklama=b['tur'], kim=kim.sub)
-        return str(b['arac']), {'ileti': b['tur'] + ' tarihi yenilendi.'}
+        return str(b['arac']), {'ileti': b['tur'] + ' tarihi yenilendi.', 'dosya': {'v': b['arac'], 'bag': no}}
 
     def _sorumluAta(self, c, kim, d):
         b = self._satir(c, 'filo_tarih', d['id'], 'Tarih', d['s'])
@@ -256,15 +257,23 @@ class Filo:
 
     # ---- yakıt, gider, ceza, iptal
     def _yakit(self, c, kim, d, gecmis=False):
-        a = self._arac(c, d['v'], kim); t = K.gun(d['tarih']); gecmis or self._ilk_km(c, a, t); lt, tutar = K.para(d['lt'], 'Litre'), K.para(d['tutar']); K.km(d['km'])
+        a = self._arac(c, d['v']); t = K.gun(d['tarih'] or today().isoformat())
+        if kim.surucu and a['id'] not in yakit_araclari(c, kim.sub): raise Forbidden('Bu araç üzerinize kayıtlı değil')
+        gecmis or self._ilk_km(c, a, t); lt, tutar = K.para(d['lt'], 'Litre'), K.para(d['tutar']); K.km(d['km'])
         if lt > 9999: raise Invalid('Litre geçersiz')
-        i = self._ekle(c, 'filo_yakit', arac=a['id'], tarih=t, km=d['km'], litre=lt, tutar=tutar, dolu=boolean(d['dolu']), istasyon=text(d['ist'], 120, False), kim=kim.sub); (self._km_gecmis if gecmis else self._km)(c, a, d['km'], t, 'yakit', kim, i); return str(a['id']), {'ileti': 'Yakıt kaydedildi.'}
+        i = self._ekle(c, 'filo_yakit', arac=a['id'], tarih=t, km=d['km'], litre=lt, cins=self._tanim(c, 'cins', d['cins']), tutar=tutar, dolu=boolean(d['dolu']), istasyon=text(d['ist'], 120, False), kim=kim.sub); (self._km_gecmis if gecmis else self._km)(c, a, d['km'], t, 'yakit', kim, i); return str(a['id']), {'ileti': 'Yakıt fişi kaydedildi.', 'dosya': {'v': a['id'], 'bag': 'YKT-%d' % i}}
 
     def _gider(self, c, kim, d):
-        a = self._arac(c, d['v'], kim); self._ekle(c, 'filo_gider', arac=a['id'], tur=self._tanim(c, 'gider', d['tur']), tarih=K.gun(d['tarih']), tutar=K.para(d['tutar']), aciklama=text(d['not'], 500, False), kim=kim.sub); return str(a['id']), {'ileti': 'Gider kaydedildi.'}
+        a = self._arac(c, d['v'], kim); i = self._ekle(c, 'filo_gider', arac=a['id'], tur=self._tanim(c, 'gider', d['tur']), tarih=K.gun(d['tarih']), tutar=K.para(d['tutar']), aciklama=text(d['not'], 500, False), kim=kim.sub); return str(a['id']), {'ileti': 'Gider kaydedildi.', 'dosya': {'v': a['id'], 'bag': 'GDR-%d' % i}}
 
     def _kullanan(self, c, arac, z):
         D = c.execute(f'SELECT * FROM {S}filo_gorev WHERE arac=%s AND NOT iptal', (arac,)).fetchall(); Z = c.execute(f'SELECT * FROM {S}filo_zimmet WHERE arac=%s', (arac,)).fetchall(); return bul(D, Z, arac, z)[0]
+
+    def _islemEkle(self, c, kim, arac, tarih, baslik, aciklama):
+        no = self._no(c, 'filo_islem', 'ISL'); self._ekle(c, 'filo_islem', no=no, arac=arac, tarih=tarih, baslik=baslik, aciklama=aciklama, kim=kim.sub); return no
+
+    def _islemYaz(self, c, kim, d):
+        a = self._arac(c, d['v'], kim); no = self._islemEkle(c, kim, a['id'], K.gun(d['tarih']), text(d['b'], 160), K.uzun(d['ac'], 2000)); return no, {'ileti': 'İşlem kaydedildi.', 'dosya': {'v': a['id'], 'bag': no}}
 
     def _cezaYaz(self, c, kim, d):
         a = self._arac(c, d['v'], aktif=False); z = K.zaman(d['tarih'], d['saat']); no = text(d['no'], 60)
@@ -278,7 +287,7 @@ class Filo:
         c.execute(f"UPDATE {S}filo_ceza SET odeme='Ödendi' WHERE id=%s", (x['id'],)); return str(x['arac']), {'ileti': x['tutanak_no'] + ' ödendi olarak kaydedildi.'}
 
     def _kayitIptal(self, c, kim, d):
-        T = {'y': ('yakit', 'Yakıt', ('yakit',)), 'g': ('gider', 'Gider', ()), 'c': ('ceza', 'Trafik cezası', ()), 'd': ('gorev', 'Araç görev formu', ('gorev_bas', 'gorev_bit')), 'k': ('km', 'Kilometre', ('elle',))}
+        T = {'y': ('yakit', 'Yakıt', ('yakit',)), 'g': ('gider', 'Gider', ()), 'c': ('ceza', 'Trafik cezası', ()), 'd': ('gorev', 'Araç görev formu', ('gorev_bas', 'gorev_bit')), 'k': ('km', 'Kilometre', ('elle',)), 'is': ('islem', 'İşlem', ())}
         if not isinstance(d['k'], str) or d['k'] not in T: raise Invalid('Geçersiz kayıt türü')
         tablo, ad, kaynak = T[d['k']]; neden = K.uzun(d['neden'], 500, True, 'İptal nedeni'); x = self._satir(c, 'filo_' + tablo, d['id'], 'Kayıt')
         if x['iptal']: raise Conflict('Bu kayıt zaten iptal edilmiş')
@@ -286,6 +295,7 @@ class Filo:
         if tablo == 'yakit': ozet = f"{x['litre'].normalize():f} litre".replace('.', ',') + f", {K.bin_(x['km'])} km"
         elif tablo == 'gider': ozet = x['tur'] + (', ' + x['aciklama'] if x['aciklama'] else '')
         elif tablo == 'ceza': ozet = x['tutanak_no'] + ', ' + x['ihlal']
+        elif tablo == 'islem': ozet = x['no'] + ', ' + x['baslik']
         elif tablo == 'km': ozet = K.bin_(x['km']) + ' km'
         else: ozet = x['no'] + ', ' + tek(c, f'SELECT {ADLI} AS ad FROM {S}person p WHERE subject=%s', x['kisi'])['ad'] + ', ' + x['amac']
         self._ekle(c, 'filo_iptal', tablo=tablo, kayit=x['id'], arac=x['arac'], ozet=ozet[:500], tarih=x['zaman'].date() if tablo == 'ceza' else x['bas'].date() if tablo == 'gorev' else x['tarih'], tutar=x.get('tutar') or 0, neden=neden, kim=kim.sub)
@@ -314,6 +324,18 @@ class Filo:
         if sorun: self._bildir(c, ayar(c)['sorumlular'], 'g%d' % g['id'], f"{a['plaka']} aracında sorun bildirildi ({g['no']}): {sorun}", '/filo#gorev')
         return g['no'], {'ileti': f"Görev bitti, {K.bin_(d['km'] - g['bkm'])} km yol yapıldı.", 'dosya': {'v': a['id'], 'bag': g['no']}}
 
+    # ---- görev formu telefonları
+    def _telefonOnayla(self, c, kim, d):
+        t = self._satir(c, 'filo_telefon', d['id'], 'Telefon', d['s'])
+        if t['durum'] != 'Bekliyor': raise Conflict('Bu telefon onay beklemiyor; ekran yenilendi')
+        p = self._kisi(c, d['kisi'], yetkili=True); self._guncelle(c, 'filo_telefon', t['id'], kim, durum='Onaylı', kisi=p['subject'])
+        c.execute(f'UPDATE {S}filo_telefon SET onay_at=clock_timestamp() WHERE id=%s', (t['id'],)); return 'telefon-%d' % t['id'], {'ileti': p['ad'] + ' artık telefonundan görev formunu doldurabilir.'}
+
+    def _telefonKapat(self, c, kim, d):
+        t = self._satir(c, 'filo_telefon', d['id'], 'Telefon', d['s'])
+        if t['durum'] == 'Kapalı': raise Conflict('Bu telefon zaten kapalı; ekran yenilendi')
+        self._guncelle(c, 'filo_telefon', t['id'], kim, durum='Kapalı'); return 'telefon-%d' % t['id'], {'ileti': 'Kayıt reddedildi.' if t['durum'] == 'Bekliyor' else 'Telefonun erişimi kapatıldı.'}
+
     # ---- servis
     def _firma(self, c, ad):
         r = tek(c, f'SELECT id FROM {S}filo_firma WHERE ad=%s', ad if isinstance(ad, str) else '')
@@ -325,7 +347,7 @@ class Filo:
         if self._servis_acik(c, a['id']): raise Conflict('Bu aracın zaten açık bir servis kaydı var')
         if not isinstance(d['neden'], list) or not 1 <= len(d['neden']) <= 20: raise Invalid('En az bir neden seçin')
         no = self._no(c, 'filo_servis', 'SRV'); self._ekle(c, 'filo_servis', no=no, arac=a['id'], acan=kim.sub, tarih=today(), neden=[self._tanim(c, 'neden', x) for x in d['neden']], sikayet=K.uzun(d['sikayet'], 2000, True, 'Arıza ve istenen iş'), firma=self._firma(c, d['firma']), updated_by=kim.sub)
-        self._bildir(c, ayar(c)['onaycilar'], no, f"{a['plaka']} için {no} servis talebi onay bekliyor.", '/filo#servis-' + no); return no, {'ileti': no + ' açıldı, onay bekliyor.', 'git': 'servis-' + no}
+        self._bildir(c, ayar(c)['onaycilar'], no, f"{a['plaka']} için {no} servis talebi onay bekliyor.", '/filo#servis-' + no); return no, {'ileti': no + ' açıldı, onay bekliyor.', 'git': 'servis-' + no, 'dosya': {'v': a['id'], 'bag': no}}
 
     def _servis(self, c, d, *durum):
         s = self._satir(c, 'filo_servis', d['id'], 'Servis kaydı', d['s'])
@@ -343,7 +365,7 @@ class Filo:
         if t < s['onay']: raise Invalid('Teslim tarihi onay tarihinden önce olamaz')
         self._ilk_km(c, a, t); self._km(c, a, d['km'], t, 'servis_giris', kim, s['id'])
         self._guncelle(c, 'filo_servis', s['id'], kim, durum='Serviste', giris=t, gkm=d['km'], yakit=K.secim(d['yakit'], K.YAKIT_SEVIYE, 'Yakıt seviyesi'), anahtar=K.tam(d['anahtar'], 0, 9, 'Anahtar'), ekipman=K.secimler(d['ekip'], K.EKIPMAN, 'Araçla verilenler'), sinir=K.secim(d['sinir'], K.SINIR, 'Talimat'), hasar=K.uzun(d['hasar'], 1000))
-        return s['no'], {'ileti': a['plaka'] + ' servise teslim edildi.'}
+        return s['no'], {'ileti': a['plaka'] + ' servise teslim edildi.', 'dosya': {'v': a['id'], 'bag': s['no']}}
 
     @staticmethod
     def _toplam(parca, d):
@@ -380,7 +402,7 @@ class Filo:
             b = tek(c, f"SELECT * FROM {S}filo_tarih WHERE arac=%s AND tur='Yıllık bakım'", a['id']); y = dict(bitis=snt or K.yil_ekle(t, 1), km=snk)
             if b: self._guncelle(c, 'filo_tarih', b['id'], kim, **y, yapildi=None)
             else: self._ekle(c, 'filo_tarih', arac=a['id'], tur='Yıllık bakım', **y, updated_by=kim.sub)
-        return s['no'], {'ileti': a['plaka'] + ' teslim alındı.' + (' Tutar giderlere eklendi.' if toplam else '')}
+        return s['no'], {'ileti': a['plaka'] + ' teslim alındı.' + (' Tutar giderlere eklendi.' if toplam else ''), 'dosya': {'v': a['id'], 'bag': s['no']}}
 
     def _servisOde(self, c, kim, d):
         s = self._servis(c, d, 'Tamamlandı')
@@ -400,7 +422,7 @@ class Filo:
 
     # ---- kaza ve hasar
     def _hasarYaz(self, c, kim, d):
-        a = self._arac(c, d['v']); z = K.zaman(d['tarih'], d['saat']); no = self._no(c, 'filo_hasar', 'HSR'); s = kim.sub if kim.surucu else self._kullanan(c, a['id'], z)
+        a = self._arac(c, d['v']); z = K.zaman_ya_simdi(d['tarih'], d['saat']); no = self._no(c, 'filo_hasar', 'HSR'); s = kim.sub if kim.surucu else self._kullanan(c, a['id'], z)
         self._ekle(c, 'filo_hasar', no=no, arac=a['id'], zaman=z, yer=text(d['yer'], 200), kullanan=s, tur=self._tanim(c, 'hasar', d['tur']), aciklama=K.uzun(d['ac'], 2000, True), **self._sigorta(d), bildiren=kim.sub, updated_by=kim.sub)
         self._bildir(c, ayar(c)['sorumlular'], no, f"{a['plaka']} için {no} kaza veya hasar bildirimi yapıldı.", '/filo#hasar-' + no); return no, {'ileti': no + ' kaydedildi, filo sorumlusuna bildirildi.', 'git': 'hasar-' + no, 'dosya': {'v': a['id'], 'bag': no}}
 
@@ -548,7 +570,7 @@ class Filo:
         if any(K.kucuk(r['ad']) == K.kucuk(ad) for r in c.execute(f'SELECT ad FROM {S}filo_firma').fetchall()): raise Conflict('Bu firma zaten listede')
         self._ekle(c, 'filo_firma', ad=ad, tel=text(d['tel'], 40, False), yaptigi=text(d['is'], 160, False)); return 'firma', {'ileti': 'Firma eklendi.'}
 
-    KULLANIM = {'arac': 'filo_arac WHERE tip=%s', 'yakit': 'filo_arac WHERE yakit=%s', 'gorev': 'filo_gorev WHERE amac=%s', 'gider': 'filo_gider WHERE tur=%s', 'neden': 'filo_servis WHERE %s=ANY(neden)', 'is': "filo_servis WHERE islem @> jsonb_build_array(jsonb_build_object('tur',%s::text))", 'parca': 'filo_parca WHERE tur=%s', 'hasar': 'filo_hasar WHERE tur=%s', 'belge': 'filo_dosya WHERE tur=%s'}
+    KULLANIM = {'arac': 'filo_arac WHERE tip=%s', 'yakit': 'filo_arac WHERE yakit=%s', 'cins': 'filo_yakit WHERE cins=%s', 'gorev': 'filo_gorev WHERE amac=%s', 'gider': 'filo_gider WHERE tur=%s', 'neden': 'filo_servis WHERE %s=ANY(neden)', 'is': "filo_servis WHERE islem @> jsonb_build_array(jsonb_build_object('tur',%s::text))", 'parca': 'filo_parca WHERE tur=%s', 'hasar': 'filo_hasar WHERE tur=%s', 'belge': 'filo_dosya WHERE tur=%s'}
 
     def _tanimYaz(self, c, kim, d):
         l = K.secim(d['liste'], K.LISTE, 'Liste'); ad = text(d['ad'], 80); oto = boolean(d['oto']) and l == 'arac'; L = c.execute(f'SELECT * FROM {S}filo_tanim WHERE liste=%s FOR UPDATE', (l,)).fetchall(); x = None
@@ -607,7 +629,7 @@ class Filo:
     def _bagim(c, kim, arac, bag):
         """Kendi görev formuna, kendi hasar bildirimine ya da kendi zimmetine dosya ekleyebilir ve onların dosyasını görebilir."""
         return bool(bag) and tek(c, f"""SELECT 1 FROM {S}filo_gorev WHERE no=%s AND arac=%s AND kisi=%s UNION ALL SELECT 1 FROM {S}filo_hasar WHERE no=%s AND arac=%s AND %s IN (bildiren,kullanan)
-          UNION ALL SELECT 1 FROM {S}filo_zimmet WHERE no=%s AND arac=%s AND kisi=%s LIMIT 1""", *(bag, arac, kim.sub) * 3) is not None
+          UNION ALL SELECT 1 FROM {S}filo_zimmet WHERE no=%s AND arac=%s AND kisi=%s UNION ALL SELECT 1 FROM {S}filo_yakit WHERE 'YKT-'||id=%s AND arac=%s AND kim=%s LIMIT 1""", *(bag, arac, kim.sub) * 4) is not None
 
     def dosya_indir(self, sub, roller, k, ident):
         with self.store.tx() as c:
@@ -616,16 +638,17 @@ class Filo:
         return self.dosya.ad(f), f['bicim'], self.dosya.veri(f)
 
 
-SABIT_BELGE = ('Zimmet fotoğrafı', 'İade fotoğrafı', 'Görev fotoğrafı', 'Ceza tutanağı', 'Hasar fotoğrafı', 'İmzalı zimmet tutanağı')  # işlem pencerelerinin kendi yazdığı türler
+SABIT_BELGE = ('Zimmet fotoğrafı', 'İade fotoğrafı', 'Görev fotoğrafı', 'Ceza tutanağı', 'Hasar fotoğrafı', 'Servis fotoğrafı', 'İşlem belgesi', 'Gider belgesi', 'Yakıt fişi', 'İmzalı zimmet tutanağı')  # işlem pencerelerinin kendi yazdığı türler
 TEKIL = {'filo_arac_plaka': 'Bu plaka zaten kayıtlı', 'filo_arac_sasi': 'Bu şasi numarası başka araçta kayıtlı', 'filo_servis_acik': 'Bu aracın zaten açık bir servis kaydı var', 'filo_gorev_arac_acik': 'Araç şu anda görevde', 'filo_gorev_kisi_acik': 'Açık bir göreviniz var', 'filo_ceza_no': 'Bu tutanak numarası zaten kayıtlı'}
 SIG = ('karsi', 'tutanak', 'sigorta', 'dosya')
 # işlem: (kimin yapabileceği, gövde alanları). herkes: sürücü yalnız kendi aracı ve kendi işi için; denetim işlemin içindedir.
 ISLEMLER = {
     'aracYaz': ('filo', ('id', 's', 'plaka', 'ad', 'tip', 'yil', 'yakit', 'birim', 'km', 'aktif', 'sasi', 'motor', 'tescil', 'sahip', 'sahipAd', 'dn', 'not', 'muayene', 'sigorta', 'bakim')),
-    'kmYaz': ('herkes', ('v', 'tarih', 'km')), 'yakit': ('herkes', ('v', 'tarih', 'km', 'lt', 'tutar', 'dolu', 'ist')), 'gider': ('herkes', ('v', 'tur', 'tarih', 'tutar', 'not')),
+    'kmYaz': ('herkes', ('v', 'tarih', 'km')), 'yakit': ('herkes', ('v', 'tarih', 'km', 'cins', 'lt', 'tutar', 'dolu', 'ist')), 'gider': ('herkes', ('v', 'tur', 'tarih', 'tutar', 'not')),
     'tarihEkle': ('filo', ('v', 'tur', 'bitis', 'pol', 'sir', 'km')), 'tarihYenile': ('filo', ('id', 's', 'bitis', 'pol', 'sir', 'km', 'tutar')), 'sorumluAta': ('filo', ('id', 's', 'kisi', 'not')), 'sorumluYapti': ('herkes', ('id',)),
     'cezaYaz': ('filo', ('v', 'no', 'tarih', 'saat', 'ihlal', 'yer', 'tutar', 'odeme')), 'cezaOde': ('filo', ('id',)), 'kayitIptal': ('filo', ('k', 'id', 'neden')),
     'gorevBasla': ('herkes', ('v', 'km', 'tarih', 'saat', 'amac')), 'gorevBitir': ('herkes', ('id', 'km', 'tarih', 'saat', 'amac', 'not')),
+    'islemYaz': ('herkes', ('v', 'tarih', 'b', 'ac')), 'telefonOnayla': ('filo', ('id', 's', 'kisi')), 'telefonKapat': ('filo', ('id', 's')),
     'servisAc': ('herkes', ('v', 'firma', 'neden', 'sikayet')), 'servisOnayla': ('onay', ('id', 's')), 'servisIptal': ('yonetim', ('id', 's', 'neden')), 'servisGonder': ('filo', ('id', 's', 'tarih', 'km', 'yakit', 'anahtar', 'ekip', 'sinir', 'hasar')),
     'servisAl': ('filo', ('id', 's', 'tarih', 'km', 'islem', 'parca', 'iscilik', 'diger', 'kdv', 'fatura', 'ftar', 'odeme', 'uneden', 'kontrol', 'snt', 'snk', 'kalan')), 'servisOde': ('filo', ('id', 's', 'fatura', 'ftar')), 'faturaDuzelt': ('filo', ('id', 's', 'fatura', 'ftar', 'parca', 'iscilik', 'diger', 'kdv', 'neden')),
     'hasarYaz': ('herkes', ('v', 'tur', 'tarih', 'saat', 'yer', 'ac', *SIG)), 'hasarGuncelle': ('filo', ('id', 's', 'durum', 'srv', 'sonuc', *SIG)), 'lastikYaz': ('filo', ('id', 's', 'v', 'ad', 'marka', 'tak', 'yer', 't')), 'lastikTak': ('filo', ('id', 's', 'yer')),

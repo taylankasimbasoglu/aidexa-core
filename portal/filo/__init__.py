@@ -4,15 +4,23 @@ Onaylanan prototipin (31.12.2026) ekranları; örnek veri yoktur. Kayıtlar /pan
 AIDEXA_FILO_ACIK=1 olmadıkça /filo eski portal sayfasını gösterir. Menüler sayfa içindedir (#gorev, #yakit gibi); yeni Nginx adresi gerekmez.
 Portalın genel güvenlik kuralı (CSP) geçerlidir; yalnız bu sayfada ana ekrana ekleme tanımı (manifest-src 'self') eklenir.
 """
+import re
 from pathlib import Path
 
 APP_ID = 'filo'
 VARLIK = '/portal-v127/filo/'
 KOK = Path(__file__).resolve().parent
 SAYFA = (KOK / 'sayfa.html').read_text(encoding='utf-8')
+TELEFON = (KOK / 'telefon.html').read_text(encoding='utf-8')  # girişsiz açılan görev formu
 YOLLAR = frozenset({'/filo', '/filo/arac-kayitlari', '/filo/bakim', '/filo/gider'})
-KENDI = frozenset({'ekran.css', 'temel.js', 'ekranlar.js', 'islemler.js', 'aktar.js', 'aktarim.js', 'qrcode.js',
+KENDI = frozenset({'ekran.css', 'temel.js', 'ekranlar.js', 'islemler.js', 'aktar.js', 'aktarim.js', 'qrcode.js', 'telefon.js', 'foto.js', 'gecmis.js',
                    'uygulama.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png'})
+GIRISSIZ = frozenset({'ekran.css', 'telefon.js', 'foto.js', 'simge-180.png'})  # telefon sayfasının dosyaları; kayıt içermez
+
+
+def telefon_adresi(yol, sorgu):
+    """/filo?telefon= ya da /filo?telefon=12: karekodun ve telefon formunun adresi."""
+    return yol == '/filo' and re.fullmatch(rb'telefon=[0-9]{0,9}', sorgu) is not None
 
 
 def csp_for(path, csp):

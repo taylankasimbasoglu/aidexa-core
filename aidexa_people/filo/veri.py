@@ -31,6 +31,11 @@ def surucu(c, ben):
     return bool(r and r['uygun'] and (r['durum'] != 'pasif' or r['bagli']))
 
 
+def yakit_araclari(c, kisi):
+    """Sürücünün yakıt fişi girebileceği araçlar: üzerine zimmetli olan, şu an ya da bugün görevde kullandığı."""
+    return [r['arac'] for r in hepsi(c, f'SELECT arac FROM {S}filo_gorev WHERE kisi=%s AND NOT iptal AND (bit IS NULL OR bit::date=%s) UNION SELECT arac FROM {S}filo_zimmet WHERE kisi=%s AND iade IS NULL', kisi, today(), kisi)]
+
+
 def bul(gorevler, zimmetler, arac, z):
     """O anda aracı kullanan kişi: önce görev formu, yoksa araç zimmeti. (kişi | None, açıklama)"""
     for d in gorevler:
@@ -55,18 +60,19 @@ def goruntu(c, kim, dosya):
     H = [h for h in hepsi(c, f'SELECT h.*,s.no AS srv FROM {S}filo_hasar h LEFT JOIN {S}filo_servis s ON s.id=h.servis ORDER BY h.id DESC') if h['arac'] in benim or ben in (h['kullanan'], h['bildiren'])]
     def ic(tablo, ek=''): return [r for r in hepsi(c, f'SELECT * FROM {S}{tablo} {ek}') if r['arac'] in benim]
     CZ = ic('filo_ceza', 'WHERE NOT iptal ORDER BY zaman DESC'); Y = ic('filo_yakit', 'WHERE NOT iptal ORDER BY tarih DESC,id DESC'); GD = ic('filo_gider', 'WHERE NOT iptal ORDER BY tarih DESC,id DESC'); KM = ic('filo_km', 'WHERE NOT iptal ORDER BY id')
-    L = ic('filo_lastik', 'ORDER BY yer_tur DESC,id'); HR = ic('filo_hareket', 'ORDER BY id'); IP = ic('filo_iptal', 'ORDER BY id'); SV = [s for s in SV if s['arac'] in benim]; P = {}
+    IS = ic('filo_islem', 'WHERE NOT iptal ORDER BY tarih,id'); L = ic('filo_lastik', 'ORDER BY yer_tur DESC,id'); HR = ic('filo_hareket', 'ORDER BY id'); IP = ic('filo_iptal', 'ORDER BY id'); SV = [s for s in SV if s['arac'] in benim]; P = {}
     for r in hepsi(c, f'SELECT p.* FROM {S}filo_parca p ORDER BY p.id'): P.setdefault(r['servis'], []).append(r)
     ceza = {x['id']: bul(D, Z, x['arac'], x['zaman']) for x in CZ}; hasar_bag = {h['no'] for h in H}
     F = [f for f in hepsi(c, f'SELECT id,arac,bag,tur,bicim,boyut,ad_anahtar_no,ad,ekleyen,at FROM {S}filo_dosya ORDER BY at,id') if f['arac'] in benim or f['bag'] in hasar_bag or f['ekleyen'] == ben]
     if surucu_: D = [d for d in D if d['kisi'] == ben]; Z = [z for z in Z if z['kisi'] == ben]
     ZD = demirbaslar(c) if filo or not surucu_ else [z for z in demirbaslar(c) if z['data'].get('arac') in benim]; ay = ayar(c)
     kisi = {ben, *ay['sorumlular'], *ay['onaycilar'], *(x for x, _ in ceza.values()), *(h['kullanan'] for h in H), *(b['sorumlu'] for b in B), *(d['kisi'] for d in D), *(z['kisi'] for z in Z), *(z['kisi'] for z in acik.values() if z['arac'] in benim),
-            *(r['kim'] for r in (*KM, *IP)), *(s[k] for s in SV for k in ('acan', 'onaylayan')), *(z['subject'] for z in ZD)} - {None}
+            *(r['kim'] for r in (*KM, *IP, *IS)), *(s[k] for s in SV for k in ('acan', 'onaylayan')), *(z['subject'] for z in ZD)} - {None}
     if filo: L_ = hepsi(c, f"""SELECT p.subject,{ADLI} AS ad,COALESCE(u.name,'') AS birim,p.active AND p.account_type='staff' AS secilir,COALESCE(s.status,'pasif') AS yetki,COALESCE(d.work_email,'')<>'' AS eposta
         FROM {S}person p LEFT JOIN {S}units u ON u.id=p.unit_id LEFT JOIN {S}vehicle_authority_status s ON s.subject=p.subject LEFT JOIN {S}person_detail d ON d.subject=p.subject WHERE (p.active AND p.account_type='staff') OR p.subject=ANY(%s) ORDER BY p.last_name,p.first_name,p.subject""", list(kisi))
     else: L_ = hepsi(c, f"SELECT p.subject,{ADLI} AS ad,COALESCE(u.name,'') AS birim,false AS secilir,'' AS yetki,false AS eposta FROM {S}person p LEFT JOIN {S}units u ON u.id=p.unit_id WHERE p.subject=ANY(%s)", list(kisi))
     ad = {r['subject']: r['ad'] or 'Adı girilmemiş' for r in L_}
+    birim = {r['subject']: r['birim'] for r in L_}
     def k(s, yok=''): return ad.get(s, 'Portal yöneticisi') if s else yok
     def arac(a):
         out = dict(id=a['id'], plaka=a['plaka'], ad=a['ad'], km=a['km'], aktif=int(a['aktif']), musait=a['aktif'] and a['id'] not in gorevde and a['id'] not in serviste)
@@ -84,6 +90,8 @@ def goruntu(c, kim, dosya):
         p=[dict(id=r['subject'], ad=ad[r['subject']], birim=r['birim'], y=r['yetki'], ep=r['eposta']) for r in L_ if r['secilir']], birimler=[dict(id=str(u['id']), ad=u['name']) for u in hepsi(c, f'SELECT id,name FROM {S}units WHERE active ORDER BY name')] if filo else [],
         v=[arac(a) for a in A if a['id'] in gorulen_arac or a['aktif']],
         b=[dict(id=b['id'], v=b['arac'], tur=b['tur'], bitis=g(b['bitis']), km=b['km'], pol=b['police'], sir=b['sirket'], s=b['version'], sor=dict(k=k(b['sorumlu']), ks=b['sorumlu'], not_=b['sorumlu_not'], yap=g(b['yapildi'])) if b['sorumlu'] else None) for b in B],
+        tf=[dict(id=t['id'], ad=t['ad'] + ' ' + t['soyad'], birim=t['birim'], lok=t['lokasyon'], cihaz=t['cihaz'], durum=t['durum'], k=t['kisi_ad'] or '', tarih=t['at'].astimezone(K.TZ).date().isoformat(), son=t['son'].astimezone(K.TZ).date().isoformat() if t['son'] else '', s=t['version'])
+            for t in hepsi(c, f"SELECT t.*,{ADLI} AS kisi_ad FROM {S}filo_telefon t LEFT JOIN {S}person p ON p.subject=t.kisi WHERE t.durum<>'Kapalı' ORDER BY t.durum DESC,t.id DESC")] if filo else [],
         f=[dict(id=f['id'], ad=f['ad'], tel=f['tel'], is_=f['yaptigi']) for f in hepsi(c, f'SELECT * FROM {S}filo_firma ORDER BY lower(ad)')], s=[servis(s) for s in SV], tn=tn,
         m=[dict(id=m['id'], ad=m['ad'], adet=m['adet'], zor=int(m['zorunlu']), on=int(m['aktif']), s=m['version']) for m in hepsi(c, f'SELECT * FROM {S}filo_malzeme ORDER BY id')],
         t=[dict(id=z['id'], no=z['no'], v=z['arac'], k=k(z['kisi']), ks=z['kisi'], al=g(z['veris']), akm=z['vkm'], iade=g(z['iade']), ikm=z['ikm'], tut=z['tutanak'], mal=z['malzeme'], eksik=z['eksik'], s=z['version']) for z in Z],
@@ -93,8 +101,9 @@ def goruntu(c, kim, dosya):
         ht=dict(gun=ay['gun'], mail=ay['eposta_gun'], km=ay['km'], kisi=ay['kime'], sorumlular=[dict(id=s, ad=k(s)) for s in ay['sorumlular']], onaycilar=[dict(id=s, ad=k(s)) for s in ay['onaycilar']], s=ay['version'], eposta=kim.eposta_acik),
         k=[dict(id=x['id'], v=x['arac'], tarih=g(x['tarih']), km=x['km'], kay=K.KMKAYNAK[x['kaynak']], elle=x['kaynak'] == 'elle') for x in KM], l=[dict(id=l['id'], v=l['arac'], ad=l['ad'], tak=l['yer_tur'], yer=l['yer'], tarih=g(l['tarih']), marka=l['marka'], t=l['lastikler'], s=l['version']) for l in L],
         lh=[dict(v=h['arac'], tarih=g(h['tarih']), ac=h['aciklama']) for h in HR if h['tur'] == 'lastik'], h=[dict(no=str(h['demirbas']), v=h['arac'], tarih=g(h['tarih']), ac=h['aciklama']) for h in HR if h['tur'] == 'demirbas'],
-        g=[dict(id=x['id'], v=x['arac'], tur=x['tur'], tarih=g(x['tarih']), tutar=say(x['tutar']), not_=x['aciklama']) for x in GD], y=[dict(id=y['id'], v=y['arac'], tarih=g(y['tarih']), km=y['km'], lt=say(y['litre']), tutar=say(y['tutar']), dolu=int(y['dolu']), ist=y['istasyon']) for y in Y],
+        g=[dict(id=x['id'], v=x['arac'], tur=x['tur'], tarih=g(x['tarih']), tutar=say(x['tutar']), not_=x['aciklama']) for x in GD], y=[dict(id=y['id'], v=y['arac'], tarih=g(y['tarih']), km=y['km'], lt=say(y['litre']), cins=y['cins'], tutar=say(y['tutar']), dolu=int(y['dolu']), ist=y['istasyon']) for y in Y],
         z=[dict(id=z['id'], no='ZMT-%d' % z['data']['no'], ad=z['ad'], seri=z['data']['seri'], v=z['data'].get('arac') or 0, k=k(z['subject']), ks=z['subject'] or '', tarih=z['data']['d'], dur=z['data'].get('aracDurum') or 'Sağlam', s=z['version']) for z in ZD],
-        d=[dict(id=d['id'], no=d['no'], v=d['arac'], k=k(d['kisi']), ks=d['kisi'], bt=zt(d['bas'])[0], bs=zt(d['bas'])[1], bkm=d['bkm'], et=zt(d['bit'])[0], es=zt(d['bit'])[1], ekm=d['ekm'], amac=d['amac'], not_=d['sorun']) for d in D],
-        ip=[dict(v=x['arac'], tur=dict(yakit='Yakıt', gider='Gider', ceza='Trafik cezası', gorev='Araç görev formu', km='Kilometre', servis='Servis faturası düzeltildi')[x['tablo']], tarih=g(x['tarih']), ac=x['ozet'], tutar=say(x['tutar']), neden=x['neden'], kim=k(x['kim']), it=x['at'].astimezone(K.TZ).date().isoformat()) for x in IP],
+        d=[dict(id=d['id'], no=d['no'], v=d['arac'], k=k(d['kisi']), ks=d['kisi'], birim=birim.get(d['kisi'], ''), bt=zt(d['bas'])[0], bs=zt(d['bas'])[1], bkm=d['bkm'], et=zt(d['bit'])[0], es=zt(d['bit'])[1], ekm=d['ekm'], amac=d['amac'], not_=d['sorun']) for d in D],
+        ip=[dict(v=x['arac'], tur=dict(yakit='Yakıt', gider='Gider', ceza='Trafik cezası', gorev='Araç görev formu', km='Kilometre', servis='Servis faturası düzeltildi', islem='Yapılan işlem')[x['tablo']], tarih=g(x['tarih']), ac=x['ozet'], tutar=say(x['tutar']), neden=x['neden'], kim=k(x['kim']), it=x['at'].astimezone(K.TZ).date().isoformat()) for x in IP],
+        **{'is': [dict(id=x['id'], no=x['no'], v=x['arac'], tarih=g(x['tarih']), b=x['baslik'], ac=x['aciklama'], k=k(x['kim'])) for x in IS]},
         gor=[r['anahtar'] for r in hepsi(c, f'SELECT anahtar FROM {S}filo_zil WHERE kisi=%s', ben)]))

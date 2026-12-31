@@ -1,10 +1,11 @@
 """EXA-144: Araç ve Filo'nun AIDEXA bağı; uçlar, yetki ve hatırlatıcı yalnız buradan bağlanır."""
 import os
 
-from ..domain import indirme_adi
+from ..domain import Forbidden, Invalid, indirme_adi
 from ..hassas import BELGE_GOVDE
 from .eposta import Hatirlatici, Posta
 from .hizmet import Filo
+from .telefon import CEREZ, OMUR, Telefon
 from .veri import S
 
 ANAHTAR = 'AIDEXA_FILO_ACIK'
@@ -40,5 +41,22 @@ def bagla(app, prefix, store, hassas, hr, kim, body, wrap, public_origin, istek)
         if istek.args.get('goster') == '1' and bicim != 'application/pdf': r.headers['Content-Disposition'] = 'inline'
         else: indirme_adi(r, ad)
         r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; r.headers['Cache-Control'] = 'no-store'; return r
+    # Telefon uçları oturumsuzdur: kişi onaylı telefonun çereziyle tanınır. Yazmalar yalnız bu sitenin sayfasından ve JSON olarak kabul edilir.
+    tel = Telefon(h); cerez = lambda: istek.cookies.get(CEREZ)
+    def tel_yanit(veri, anahtar=None):
+        r = app.json.response(veri); r.headers['Cache-Control'] = 'no-store'
+        if anahtar: r.set_cookie(CEREZ, anahtar, max_age=OMUR, secure=True, httponly=True, samesite='Strict', path='/')
+        return r
+    def tel_govde(sinir=8192):
+        istek.max_content_length = sinir
+        if istek.headers.get('Origin') != public_origin or istek.headers.get('Sec-Fetch-Site') not in (None, 'same-origin'): raise Forbidden('İstek bu sayfadan gönderilmedi')
+        d = istek.get_json(silent=True) if istek.is_json else None
+        if not isinstance(d, dict): raise Invalid('JSON nesnesi gerekli')
+        return d
+    def filo_telefon(): v = tel.oku(cerez()); return tel_yanit(v, cerez() if v['durum'] == 'onayli' else None)
+    def filo_telefon_kayit(): a, v = tel.kaydol(cerez(), istek.headers.get('User-Agent'), tel_govde()); return tel_yanit(v, a)
+    def filo_telefon_islem(): return tel_yanit(tel.islem(cerez(), tel_govde()))
+    def filo_telefon_dosya(): return tel_yanit(tel.dosya(cerez(), tel_govde(BELGE_GOVDE)))
+    for yontem, yol, fn in (('POST', '/telefon/dosya', filo_telefon_dosya), ('GET', '/telefon', filo_telefon), ('POST', '/telefon/kayit', filo_telefon_kayit), ('POST', '/telefon/islem', filo_telefon_islem)): app.add_url_rule(prefix + '/filo' + yol, 'people_v1_' + fn.__name__, wrap(fn), methods=[yontem])
     for yontem, yol, fn in (('GET', '', filo_oku), ('POST', '/islem', filo_islem), ('POST', '/aktar', filo_aktar), ('PUT', '/zil', filo_zil), ('PUT', '/dosya/<ident>', filo_dosya_ekle), ('GET', '/dosya/<ident>', filo_dosya_indir)): app.add_url_rule(prefix + '/filo' + yol, 'people_v1_' + fn.__name__, wrap(fn), methods=[yontem])
     if os.environ.get('AIDEXA_FILO_HATIRLATICI', '1') == '1' and not app.testing: hatirlatici.uyan()

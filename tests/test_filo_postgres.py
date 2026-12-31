@@ -35,7 +35,7 @@ class FiloPostgres(unittest.TestCase):
 
     def temizle(self):
         with self.kok() as c:
-            for t in ('zil', 'eposta', 'bildirim', 'gecmis', 'iptal', 'dosya', 'hareket', 'lastik', 'hasar', 'ceza', 'gider', 'yakit', 'gorev', 'zimmet', 'parca', 'servis', 'tarih', 'km', 'arac', 'firma'): c.execute('DELETE FROM aidexa_people.filo_' + t)
+            for t in ('zil', 'eposta', 'bildirim', 'gecmis', 'iptal', 'dosya', 'hareket', 'lastik', 'hasar', 'ceza', 'gider', 'yakit', 'islem', 'gorev', 'telefon', 'zimmet', 'parca', 'servis', 'tarih', 'km', 'arac', 'firma'): c.execute('DELETE FROM aidexa_people.filo_' + t)
             c.execute("UPDATE aidexa_people.filo_ayar SET gun='{30,7,1}',eposta_gun=2,km=1000,kime='{sorumlu,zimmetli}',sorumlular='{}',onaycilar='{}',version=1")
             c.execute("DELETE FROM aidexa_people.hr_record WHERE kind IN ('zdemirbas','zkalem','zkat') AND id=ANY(%s)", (list(getattr(self, 'dem', {}).values()),)); c.execute('DELETE FROM aidexa_people.hassas_anahtar'); c.execute('DELETE FROM aidexa_people.person_detail WHERE subject=ANY(%s)', (list(self.k.values()),)); c.execute('DELETE FROM aidexa_people.vehicle_authority WHERE subject=ANY(%s)', (list(self.k.values()),))
 
@@ -64,10 +64,49 @@ class FiloPostgres(unittest.TestCase):
     def test_yetki(self):
         v = self.arac(); w = self.arac('99 TST 002'); self.al(self.istemci('vekil', SURUCU), '/filo', 403); self.assertEqual(self.oku()['rol'], 'filo'); r = self.oku(self.sur); self.assertEqual((r['rol'], r['p'], r['birimler']), ('surucu', [], []))
         self.assertEqual({tuple(sorted(x)) for x in r['v']}, {('ad', 'aktif', 'id', 'km', 'musait', 'plaka')})  # sürücü başkasının aracında yalnız bunları görür
-        self.hata('yetkiniz yok', 'aracYaz', 403, _c=self.sur, **dict(self.ARAC, plaka='99 X 1')); self.hata('üzerinize kayıtlı değil', 'yakit', 403, _c=self.sur, v=v, tarih=g(), km=1100, lt='10', tutar='500', dolu=True, ist='')
-        self.zimmet(v); self.is_('yakit', _c=self.sur, v=v, tarih=g(), km=1100, lt='10.5', tutar='500', dolu=True, ist=''); self.is_('kmYaz', 403, self.sur, v=w, tarih=g(), km=2000)
+        self.hata('yetkiniz yok', 'aracYaz', 403, _c=self.sur, **dict(self.ARAC, plaka='99 X 1')); self.hata('üzerinize kayıtlı değil', 'yakit', 403, _c=self.sur, v=v, tarih=g(), km=1100, cins='Dizel', lt='10', tutar='500', dolu=True, ist='')
+        self.zimmet(v); self.is_('yakit', _c=self.sur, v=v, tarih=g(), km=1100, cins='Dizel', lt='10.5', tutar='500', dolu=True, ist=''); self.is_('kmYaz', 403, self.sur, v=w, tarih=g(), km=2000)
         self.assertEqual(self.bir('v', self.sur, id=v)['tip'], 'Otomobil'); self.assertEqual(self.bir('y')['lt'], 10.5)
         self.assertEqual(self.filo.post(self.e.P + '/filo/islem', json=dict(istek=str(uuid4()), islem='firmaEkle', veri=dict(ad='X', tel='', **{'is': ''})), headers={'Origin': 'https://kotu.example'}).status_code, 403)
+
+    def telefon_istemcisi(self):
+        c = self.istemci('ben').application.test_client(); c.basla = {'Origin': self.e.H['Origin'], 'Sec-Fetch-Site': 'same-origin'}; return c
+    def tel(self, c, yol='', kod=200, veri=None, **b):
+        r = c.get(self.e.P + '/filo/telefon') if veri is None else c.post(self.e.P + '/filo/telefon' + yol, json=veri, headers={**c.basla, **b}); self.assertEqual(r.status_code, kod, r.get_data(as_text=True)[:300]); return r.get_json()
+    KAYIT = dict(ad='ast', soyad='Deneme', birim='Lojistik', lokasyon='Merkez')
+
+    def test_telefon_kaydi(self):
+        v = self.arac(); self.zimmet(self.arac('99 TST 002'), 'yan'); c = self.telefon_istemcisi(); bas = lambda km=1005, **k: dict(istek=str(uuid4()), islem='gorevBasla', veri=dict(v=v, km=km, tarih='', saat='', amac='Yardım dağıtımı', **k))
+        self.assertEqual(self.tel(c), {'durum': 'yok'}); self.tel(c, '/islem', 403, bas()); self.tel(c, '/kayit', 400, dict(self.KAYIT, birim=' ')); self.tel(c, '/kayit', 403, self.KAYIT, Origin='https://kotu.example'); self.tel(c, '/kayit', 403, self.KAYIT, **{'Sec-Fetch-Site': 'cross-site'})
+        r = c.post(self.e.P + '/filo/telefon/kayit', json=self.KAYIT, headers=c.basla); cerez = r.headers['Set-Cookie']; [self.assertIn(x, cerez) for x in ('__Host-aidexa-telefon=', 'Secure', 'HttpOnly', 'SameSite=Strict', 'Path=/')]; self.assertEqual(r.get_json(), {'durum': 'bekliyor', 'ad': 'ast Deneme'})
+        self.assertEqual(self.tel(c), {'durum': 'bekliyor', 'ad': 'ast Deneme'}); self.tel(c, '/islem', 403, bas()); self.tel(c, '/kayit', 200, dict(self.KAYIT, lokasyon='Depo')); t, = self.oku()['tf']; self.assertEqual((t['lok'], t['durum'], t['k']), ('Depo', 'Bekliyor', ''))
+        with self.kok() as d: self.assertNotIn(cerez.split('=', 1)[1].split(';')[0], str(d.execute('SELECT * FROM aidexa_people.filo_telefon').fetchall()))  # anahtarın kendisi saklanmaz
+        self.assertEqual(self.oku(self.sur)['tf'], []); self.is_('telefonOnayla', 403, self.sur, id=t['id'], s=t['s'], kisi=self.k['ast']); self.hata('sürücü yetkisi pasif', 'telefonOnayla', 409, id=t['id'], s=t['s'], kisi=self.k['vekil']); self.is_('telefonOnayla', id=t['id'], s=t['s'], kisi=self.k['ast'])
+        o = self.tel(c); self.assertEqual((o['durum'], [a['plaka'] for a in o['araclar']], o['gorev']), ('onayli', ['99 TST 001', '99 TST 002'], None)); self.assertEqual({*o}, {'durum', 'ad', 'simdi', 'zimmet', 'gorev', 'araclar', 'isler', 'yakitAraclar', 'cinsler', 'hasarlar', 'tutanaklar', 'fotograf'}); self.assertEqual((o['yakitAraclar'], o['fotograf'], o['cinsler']), ([], True, ['Dizel', 'Benzin', 'LPG', 'AdBlue']))
+        self.tel(c, '/islem', 400, dict(istek=str(uuid4()), islem='gider', veri={})); self.assertEqual(c.get(self.e.P + '/filo').status_code, 401); self.tel(c, '/kayit', 409, self.KAYIT)  # telefon yalnız görev formunu kullanır
+        i = bas(); self.tel(c, '/islem', 200, i); self.tel(c, '/islem', 200, i); d, = self.oku()['d']; self.assertEqual((d['ks'], d['bt'], d['bkm']), (self.k['ast'], g(), 1005)); o = self.tel(c)['gorev']; self.assertEqual((o['plaka'], o['km']), ('99 TST 001', 1005))
+        self.tel(c, '/islem', 200, dict(istek=str(uuid4()), islem='gorevBitir', veri=dict(id=o['id'], km=1050, tarih='', saat='', amac=o['amac'], **{'not': ''}))); self.assertEqual((self.bir('v', id=v)['km'], self.bir('d')['birim'][:4]), (1050, 'Kapı'))
+        with self.kok() as d: d.execute("UPDATE aidexa_people.vehicle_authority SET manual_status='pasif' WHERE subject=%s", (self.k['ast'],))
+        self.assertEqual(self.tel(c)['durum'], 'yetkisiz'); self.tel(c, '/islem', 403, bas(1060))
+        with self.kok() as d: d.execute("UPDATE aidexa_people.vehicle_authority SET manual_status='aktif' WHERE subject=%s", (self.k['ast'],))
+        t, = self.oku()['tf']; self.assertTrue(t['son']); self.is_('telefonKapat', id=t['id'], s=t['s']); self.assertEqual(self.tel(c), {'durum': 'yok'}); self.tel(c, '/islem', 403, bas(1060)); self.assertEqual(self.oku()['tf'], [])
+
+    def test_telefondan_fis_ve_kaza(self):
+        v, w = self.arac(), self.arac('99 TST 002'); c = self.telefon_istemcisi(); self.tel(c, '/kayit', 200, self.KAYIT); t, = self.oku()['tf']; self.is_('telefonOnayla', id=t['id'], s=t['s'], kisi=self.k['ast'])
+        is_ = lambda ad, kod=200, **k: self.tel(c, '/islem', kod, dict(istek=str(uuid4()), islem=ad, veri=k)); fis = lambda arac=v, kod=200, **k: is_('yakit', kod, **dict(dict(v=arac, tarih='', km=1100, cins='AdBlue', lt=12.5, tutar=600, dolu=True, ist=''), **k))
+        dos = lambda bag, tur, kod=200, arac=v: self.tel(c, '/dosya', kod, dict(id=str(uuid4()), v=arac, bag=bag, tur=tur, ad='fis.png', icerik=base64.b64encode(O.png()).decode()))
+        self.assertIn('üzerinize kayıtlı değil', fis(kod=403)['error']); is_('gorevBasla', v=v, km=1000, tarih='', saat='', amac='Diğer'); self.assertEqual([a['id'] for a in self.tel(c)['yakitAraclar']], [v]); fis(kod=400, cins='Gazyağı'); fis(w, 403)
+        b = fis()['dosya']; dos(b['bag'], 'Yakıt fişi'); fis(cins='Dizel', km=1110, lt=40, tutar=2000); y = sorted(self.oku()['y'], key=lambda x: x['km']); self.assertEqual([(x['cins'], x['lt'], x['km'], x['tarih']) for x in y], [('AdBlue', 12.5, 1100, g()), ('Dizel', 40.0, 1110, g())]); self.assertEqual(self.bir('v', id=v)['km'], 1110)
+        h = is_('hasarYaz', v=v, tur='Trafik kazası', tarih='', saat='', yer='Kavşak', ac='Tampon', karsi='', tutanak='Yok', sigorta='', dosya='')['dosya']; dos(h['bag'], 'Hasar fotoğrafı'); dos('', 'Hasar fotoğrafı', 400); dos('ISL-0001', 'Hasar fotoğrafı', 400); dos('HSR-9999', 'Hasar fotoğrafı', 403, w)
+        self.assertEqual({(f['bag'], f['tur']) for f in self.oku()['dosya']}, {(b['bag'], 'Yakıt fişi'), (h['bag'], 'Hasar fotoğrafı')}); self.assertEqual(self.bir('ha')['ks'], self.k['ast'])
+
+    def test_islem_gecmisi(self):
+        v = self.arac(muayene=g(5)); w = self.arac('99 TST 002'); self.zimmet(v); b = self.bir('b', tur='Muayene'); r = self.is_('tarihYenile', id=b['id'], s=b['s'], bitis=g(400), pol='', sir='', km=None, tutar=900); self.assertTrue(r['dosya']['bag'].startswith('ISL-'))
+        r = self.is_('islemYaz', _c=self.sur, v=v, tarih=g(-1), b='Kapı kilidi ayarlandı', ac='Parça değişmedi'); self.is_('islemYaz', 403, self.sur, v=w, tarih=g(), b='x', ac=''); self.hata('Gelecek', 'islemYaz', v=v, tarih=g(1), b='x', ac='')
+        self.assertEqual([(x['b'], x['tarih']) for x in self.oku()['is']], [('Kapı kilidi ayarlandı', g(-1)), ('Muayene yenilendi', g())]); x = self.bir('is', no=r['dosya']['bag']); self.is_('kayitIptal', k='is', id=x['id'], neden='Yanlış araç'); self.assertEqual((len(self.oku()['is']), self.oku()['ip'][0]['tur']), (1, 'Yapılan işlem'))
+
+    def test_telefon_bekleyen_siniri(self):
+        with mock.patch('aidexa_people.filo.telefon.BEKLEYEN', 2): [self.tel(self.telefon_istemcisi(), '/kayit', k, self.KAYIT) for k in (200, 200, 409)]
 
     def test_rol_duzeyi(self):
         with self.kok() as c: c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='etkin'")
@@ -160,7 +199,7 @@ class FiloPostgres(unittest.TestCase):
         A = dict(plaka='99 xls 01', ad='Deneme', tip='OTOMOBİL', yil=2020, yakit='dizel', km='85.000', muayene=today().toordinal() - 693594 + 30, birim='kapı üst'.replace('üst', 'ust') + self.x); L = [A, dict(A, plaka='99XLS01'), dict(A, plaka='99 XLS 02', tip='Uçak'), dict(A, plaka='99 XLS 03', birim='Yok')]
         o = self.aktar('arac', *L, onizle=True); self.assertEqual(self.oku()['v'], []); self.assertEqual((o['kaydedilen'], [h['s'] for h in o['hatalar']]), (1, [3, 4, 5])); self.assertIn('zaten kayıtlı', o['hatalar'][0]['hata']); self.assertIn('Araç türleri', o['hatalar'][1]['hata'])
         i = str(uuid4()); self.assertEqual(self.aktar('arac', *L, istek=i), o); self.assertEqual(self.aktar('arac', *L, istek=i), o); v = self.oku()['v'][0]; self.assertEqual((v['plaka'], v['km'], v['tip'], v['birimId']), ('99 XLS 01', 85000, 'Otomobil', self.b['ust'])); self.assertEqual(self.bir('b')['bitis'], g(30))
-        t = lambda n: '.'.join(reversed(g(n).split('-'))); y = [dict(plaka='99 XLS 01', tarih=t(-5), km=80500, lt='40,5', tutar='1.900,50', dolu='Evet'), dict(plaka='99 XLS 01', tarih=t(-20), km=80000, lt=38.25, tutar=1800, dolu='hayır'), dict(plaka='99 XLS 01', tarih=t(-10), km=81000, lt=10, tutar=500), dict(plaka='99 YOK 1', tarih=t(-1), km=1, lt=1, tutar=1), dict(plaka='99 XLS 01', tarih='dün', km=1, lt=1, tutar=1)]
+        t = lambda n: '.'.join(reversed(g(n).split('-'))); y = [dict(cins='Dizel', plaka='99 XLS 01', tarih=t(-5), km=80500, lt='40,5', tutar='1.900,50', dolu='Evet'), dict(cins='Dizel', plaka='99 XLS 01', tarih=t(-20), km=80000, lt=38.25, tutar=1800, dolu='hayır'), dict(cins='Dizel', plaka='99 XLS 01', tarih=t(-10), km=81000, lt=10, tutar=500), dict(cins='Dizel', plaka='99 YOK 1', tarih=t(-1), km=1, lt=1, tutar=1), dict(cins='Dizel', plaka='99 XLS 01', tarih='dün', km=1, lt=1, tutar=1)]
         o = self.aktar('yakit', *y); self.assertEqual([h['s'] for h in o['hatalar']], [2, 5, 6]); self.assertIn('daha eski', o['hatalar'][0]['hata']); self.assertEqual(self.bir('v')['km'], 85000)  # eski kayıtlar güncel kilometreyi değiştirmez
         self.assertEqual(self.aktar('yakit', y[1])['hatalar'][0]['hata'], 'Bu yakıt kaydı zaten kayıtlı'); G = dict(plaka='99 XLS 01', tur='otoyol ve köprü', tarih=t(-1), tutar='100'); self.assertEqual(self.aktar('gider', G, G)['kaydedilen'], 2); self.assertEqual(self.aktar('gider', G)['kaydedilen'], 0)
         self.assertEqual(self.aktar('tarih', dict(plaka='99 XLS 01', tur='kasko', bitis=t(40), pol='K-1', sir='Şirket'), dict(plaka='99 XLS 01', tur='Kasko', bitis=t(40)))['kaydedilen'], 1); self.assertEqual(self.aktar('firma', dict(ad='Usta', tel=5551112233))['kaydedilen'], 1); self.assertEqual(self.oku()['f'][0]['tel'], '5551112233')

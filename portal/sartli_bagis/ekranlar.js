@@ -79,7 +79,7 @@ function liste(_, is) {
     { k: 'no', ad: 'Belge no', bas: true, v: b => b.no, h: b => [b.no, h('div', null, gun(b.tarih))], ...ara }, { k: 'bAd', ad: 'Bağışçı', v: b => b.bAd, h: b => [b.bAd, h('div', null, b.bId)], ...ara }, { k: 'sart', ad: 'Şartı', v: b => sartAd(b.sart), h: b => sartAd(b.sart), suz: '#fsart', etkin: () => !!S.sart },
     { k: 'alinan', ad: 'Alınan', sag: true, v: b => b.miktar * b.birim, h: b => [alinan(b), h('div', null, b.tur === 'kart' ? 'Toplam ' + tl(kurus(b.miktar * b.birim)) : 'Nakit para')], suz: '#tur', etkin: () => !!S.tur },
     { k: 'kalan', ad: 'Kalan', sag: true, v: b => kalan(b) * b.birim, h: b => [h('strong', null, yaz(b, kalan(b))), b.tur === 'kart' && h('div', null, tl(kurus(kalan(b) * b.birim)))], ...dur }, { k: 'durum', ad: 'Durum', v: b => d0.indexOf(durum(b)), h: b => etiket(durum(b)), ...dur },
-    { ad: 'İşlem', simge: 'ayar', h: b => h('div', { class: 'islem' }, bag('rapor', 'Rapor', () => is.git('rapor', b.id), { 'aria-label': `${b.no} numaralı bağışın raporunu aç` }), K.yaz && kalan(b) > 0 && bag('ver', 'Aileye ver', () => is.git('ver', b.id), { 'aria-label': `${b.no} numaralı bağıştan aileye ver` })) }],
+    { ad: 'İşlem', simge: 'kalem', h: b => h('div', { class: 'islem' }, bag('rapor', 'Rapor', () => is.git('rapor', b.id), { 'aria-label': `${b.no} numaralı bağışın raporunu aç` }), K.yaz && kalan(b) > 0 && bag('ver', 'Aileye ver', () => is.git('ver', b.id), { 'aria-label': `${b.no} numaralı bağıştan aileye ver` })) }],
   () => temel().filter(b => !S.durum || durum(b) === S.durum), K.bagis.size ? 'Bu aramaya uyan bağış yok. Aramayı veya filtreleri değiştir.' : 'Henüz bağış girilmedi.');
   const durumlar = odak => { const l = temel(); dz.replaceChildren(...[['', 'Tümü', 'liste'], ...Object.entries(DUR).map(([k, ad]) => [k, ad, k])].map(([k, ad, i]) => h('button', { type: 'button', class: 'ax-suz', 'aria-pressed': String(S.durum === k), onclick: () => { S.durum = k; durumlar(k); ciz(); } }, ik(i), `${ad} (${nf(l.filter(b => !k || durum(b) === k).length)})`))); if (odak !== undefined) dz.querySelector('[aria-pressed=true]').focus(); };
   const degis = () => { S.q = q.value; S.tur = tur.value; S.sart = sart.value; durumlar(); ciz(); };
@@ -173,7 +173,7 @@ function hareketler(l, is, bos, ilk) {
   };
   return tablo('har', [{ k: 'aAd', ad: 'Aile', bas: true, v: c => c.aAd, h: c => [c.aAd, h('div', null, c.aId)] }, { k: 'tarih', ad: 'Tarih', v: c => c.tarih, h: c => gun(c.tarih) }, { k: 'no', ad: 'Bağış belgesi', v: c => B(c).no, h: c => bag('rapor', B(c).no, () => is.git('rapor', c.bagis), { 'aria-label': `${B(c).no} numaralı bağışın raporunu aç` }) },
     { k: 'sart', ad: 'Bağışın şartı', v: c => sartAd(B(c).sart), h: c => sartAd(B(c).sart) }, { k: 'makbuz', ad: 'Gider makbuzu', v: c => c.makbuz, h: c => c.makbuz }, { k: 'miktar', ad: 'Verilen', sag: true, v: c => c.miktar * B(c).birim, h: c => [h('strong', null, yaz(B(c), c.miktar)), h('div', null, B(c).tur === 'kart' ? tl(kurus(c.miktar * B(c).birim)) : 'Nakit para')] },
-    ...(K.yaz ? [{ ad: 'İşlem', simge: 'ayar', h: islem }] : [])], () => l, bos)[0];
+    ...(K.yaz ? [{ ad: 'İşlem', simge: 'kalem', h: islem }] : [])], () => l, bos)[0];
 }
 const verilenler = (_, is) => [baslik('aileler', 'Ailelere verilenler', verDugme(is)), hareketler([...K.cikis.values()], is, 'Henüz bir aileye verilmedi.')];
 

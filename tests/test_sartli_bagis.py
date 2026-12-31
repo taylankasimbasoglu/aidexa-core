@@ -65,6 +65,12 @@ class Kurallar(unittest.TestCase):
         with self.assertRaises(Invalid) as e: f(*a, **k)
         self.assertEqual(getattr(e.exception, 'code', None), alan, str(e.exception)); return str(e.exception)
 
+    def test_simgeler_ortak_kutuphaneden(self):
+        """KAR-014, KAR-056, KAR-057: ekran kendi çizimini kullanmaz; her simge kütüphanedekiyle birebir aynıdır."""
+        kok = ROOT / 'shared/design-system/icons/src'; l = re.findall(r"^  (\w+): \['([a-z]+/[\w-]+)', '(.*)'\],$", (sayfa.KOK / 'simge.js').read_text(encoding='utf-8'), re.M); self.assertGreater(len(l), 30)
+        for ad, yol, cizim in l: self.assertIn('>' + cizim + '</svg>', re.sub(r'\s*\n\s*', '', (kok / (yol + '.svg')).read_text(encoding='utf-8')), ad)
+        self.assertEqual({a: y for a, y, _ in l}['ayar'], 'ik/gear')
+
     def test_bagis_girisi(self):
         s, o = ornek(); r = s.oku(ROL, None); self.assertTrue(r['yaz'])
         b = {x['no']: x for x in r['bagis']}; self.assertEqual((b['ÖRN-001']['miktar'], b['ÖRN-001']['birim'], b['ÖRN-002']['miktar'], b['ÖRN-002']['birim'], b['ÖRN-003']['miktar']), (10000, 1, 10, 2500, 1500.5))

@@ -391,6 +391,8 @@ class Api:
         if yol == '/admin/hr/page':
             t = {g: dict(values={**v, **self.metin.get(g, ({}, None))[0]}, version=self.metin.get(g, ({}, None))[1]) for g, v in benim.TEXTS.items()}
             return {'today': today(), 'texts': t, 'topics': self.konular, 'announcements': [d for d in self.duyurular if {'kind': 'announcement', 'id': d['id']} not in self.silinen], 'removed': self.silinen, 'log': self.sayfa_gunluk[::-1]}
+        if yol == '/admin/hr/notices':  # boş liste; tebliğ akışının sahte deposu test_ik_teblig_gercek_browser içindedir
+            return dict(today=str(today()), hazirlar=True, kurum=True, birimler=None, items=[], turler=[], gruplar=[], yerler=[], hazir=[])
         if yol == '/admin/hr/reminders':
             return self.hatirlatma()
         if yol == '/admin/hr/summary':

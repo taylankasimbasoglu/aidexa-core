@@ -50,6 +50,12 @@ def main():
     except Exception as e:
         hr = {'failed': 1, 'error': type(e).__name__}
     try:
+        from .teblig import Teblig
+        n = Teblig(Store(os.environ['AIDEXA_PEOPLE_DSN'])).gunu_gelen()  # yayın günü gelen tebliğler (EXA-132)
+        hr.update(n, failed=hr['failed'] + n['noticeFailed'])
+    except Exception as e:
+        hr.update(failed=hr['failed'] + 1, noticeError=type(e).__name__)
+    try:
         from .anahtar_yedek import AnahtarYedek
         from .hassas import Hassas
         store = Store(os.environ['AIDEXA_PEOPLE_DSN'])

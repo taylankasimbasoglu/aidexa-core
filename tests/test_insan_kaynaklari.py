@@ -101,7 +101,7 @@ class InsanKaynaklariTests(unittest.TestCase):
             self.assertFalse(mfa_policy.admin_page_path(path))  # sayfa kapısı değişmez
             for bad in (path + '/', path + '?x=1', path + '#a', '/' + path):
                 self.assertIsNone(mfa_policy.safe_admin_next(bad))
-        self.assertIsNone(mfa_policy.safe_admin_next('/insan-kaynaklari/dijital-talimatlar'))
+        self.assertIsNone(mfa_policy.safe_admin_next('/insan-kaynaklari/mobil-onaylar'))
 
     def test_redirects_and_unknown_paths(self):
         app = fx.make_app(fx.YONETICI)

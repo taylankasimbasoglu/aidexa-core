@@ -32,6 +32,7 @@
     kart: ['/admin/hr/records/kart', defterMi], degisiklik: ['/admin/hr/changes', function (j) { return Array.isArray(j.items) ? j : null; }],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
     dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' ? j : null; }],
+    teblig: ['/admin/hr/notices', function (j) { return Array.isArray(j.items) && Array.isArray(j.turler) && Array.isArray(j.hazir) && Array.isArray(j.gruplar) && Array.isArray(j.yerler) ? j : null; }],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     isgsaglik: ['/admin/hr/safety/health', function (j) { return Array.isArray(j.items) && typeof j.kapali === 'string' ? j : null; }],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],

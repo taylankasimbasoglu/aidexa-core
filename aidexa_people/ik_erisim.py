@@ -45,6 +45,9 @@ IZINLI = frozenset({
     ('PUT', '/admin/hr/documents/folder/<ident>'), ('PUT', '/admin/hr/documents/instruction/<ident>'),
     ('PUT', '/admin/hr/documents/personal/<ident>'), ('PATCH', '/admin/hr/documents/personal/<ident>'),
     ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
+    # Dijital Talimatlar: tebliğ hazırlama ve onay (teblig.py)
+    ('GET', '/admin/hr/notices'), ('GET', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'),
+    ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-types'), ('PUT', '/admin/hr/notice-library/<ident>'),
     # İSG sağlık gözetimi: isg_saglik.py ayrıca sağlık yetkisi arar, her listeleme kayda geçer
     ('GET', '/admin/hr/safety/health'), ('PUT', '/admin/hr/safety/health/<ident>'), ('DELETE', '/admin/hr/safety/health/<ident>'), ('PUT', '/admin/hr/safety/health/<ident>/remind'),
     ('GET', '/admin/hr/learning'), ('PUT', '/admin/hr/people/<sub>/learning/<ident>'),

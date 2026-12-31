@@ -60,6 +60,15 @@ GET /admin/hr/records/egitim
 PUT /admin/hr/records/egitim
 GET /admin/hr/records/dokuman
 PUT /admin/hr/records/dokuman
+GET /admin/hr/notices
+GET /admin/hr/notices/<ident>
+PUT /admin/hr/notices/<ident>
+PATCH /admin/hr/notices/<ident>
+PUT /admin/hr/notices/<ident>/revision
+PATCH /admin/hr/notices/<ident>/decision
+PUT /admin/hr/notice-audience
+PUT /admin/hr/notice-types
+PUT /admin/hr/notice-library/<ident>
 GET /admin/hr/records/kart
 PUT /admin/hr/records/kart
 GET /admin/hr/changes

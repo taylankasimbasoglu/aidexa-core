@@ -45,6 +45,12 @@ def bul(gorevler, zimmetler, arac, z):
     return None, 'O saatte görev formu ve zimmet yok'
 
 
+def baskasinin(c, ben):
+    """Başka kişiye ait zimmet, görev formu ve cezaların (araç, kayıt no) çiftleri. Aracı sonradan alan sürücü bunları ve dosyalarını görmez."""
+    G, Z = hepsi(c, f'SELECT * FROM {S}filo_gorev'), hepsi(c, f'SELECT * FROM {S}filo_zimmet'); acik = [d for d in G if not d['iptal']]
+    return {(x['arac'], x['no']) for x in (*G, *Z) if x['kisi'] != ben} | {(x['arac'], x['tutanak_no']) for x in hepsi(c, f'SELECT * FROM {S}filo_ceza') if bul(acik, Z, x['arac'], x['zaman'])[0] != ben}
+
+
 def demirbaslar(c):
     return hepsi(c, f"""SELECT z.id::text AS id,z.subject,z.version,z.data,k.data->>'ad' AS ad FROM {S}hr_record z JOIN {S}hr_record k ON k.kind='zkalem' AND k.id=(z.data->>'k')::uuid
       WHERE z.kind='zdemirbas' AND z.data->>'st' IN ('Depoda','Zimmette') ORDER BY (z.data->>'no')::int""")
@@ -62,8 +68,10 @@ def goruntu(c, kim, dosya):
     CZ = ic('filo_ceza', 'WHERE NOT iptal ORDER BY zaman DESC'); Y = ic('filo_yakit', 'WHERE NOT iptal ORDER BY tarih DESC,id DESC'); GD = ic('filo_gider', 'WHERE NOT iptal ORDER BY tarih DESC,id DESC'); KM = ic('filo_km', 'WHERE NOT iptal ORDER BY id')
     IS = ic('filo_islem', 'WHERE NOT iptal ORDER BY tarih,id'); L = ic('filo_lastik', 'ORDER BY yer_tur DESC,id'); HR = ic('filo_hareket', 'ORDER BY id'); IP = ic('filo_iptal', 'ORDER BY id'); SV = [s for s in SV if s['arac'] in benim]; P = {}
     for r in hepsi(c, f'SELECT p.* FROM {S}filo_parca p ORDER BY p.id'): P.setdefault(r['servis'], []).append(r)
+    gizli = baskasinin(c, ben) if surucu_ else (); CZ = [x for x in CZ if (x['arac'], x['tutanak_no']) not in gizli]
+    if surucu_: IP = [x for x in IP if x['tablo'] not in ('gorev', 'ceza') or x['kim'] == ben]  # özetinde başka kişinin adı ya da cezası yazar
     ceza = {x['id']: bul(D, Z, x['arac'], x['zaman']) for x in CZ}; hasar_bag = {h['no'] for h in H}
-    F = [f for f in hepsi(c, f'SELECT id,arac,bag,tur,bicim,boyut,ad_anahtar_no,ad,ekleyen,at FROM {S}filo_dosya ORDER BY at,id') if f['arac'] in benim or f['bag'] in hasar_bag or f['ekleyen'] == ben]
+    F = [f for f in hepsi(c, f'SELECT id,arac,bag,tur,bicim,boyut,ad_anahtar_no,ad,ekleyen,at FROM {S}filo_dosya ORDER BY at,id') if (f['arac'] in benim and (f['arac'], f['bag']) not in gizli) or f['bag'] in hasar_bag or f['ekleyen'] == ben]
     if surucu_: D = [d for d in D if d['kisi'] == ben]; Z = [z for z in Z if z['kisi'] == ben]
     ZD = demirbaslar(c) if filo or not surucu_ else [z for z in demirbaslar(c) if z['data'].get('arac') in benim]; ay = ayar(c)
     kisi = {ben, *ay['sorumlular'], *ay['onaycilar'], *(x for x, _ in ceza.values()), *(h['kullanan'] for h in H), *(b['sorumlu'] for b in B), *(d['kisi'] for d in D), *(z['kisi'] for z in Z), *(z['kisi'] for z in acik.values() if z['arac'] in benim),
@@ -86,7 +94,7 @@ def goruntu(c, kim, dosya):
     for t in hepsi(c, f'SELECT * FROM {S}filo_tanim ORDER BY id'): tn[t['liste']].append(dict(id=t['id'], ad=t['ad'], on=int(t['aktif']), oto=int(t['oto']), s=t['version']))
     gorulen_arac = benim | {b['arac'] for b in B} | {h['arac'] for h in H} | {d['arac'] for d in D} | {z['arac'] for z in Z}; benim_oz = {r['subject']: r for r in L_}.get(ben, {})
     return ad_duzelt(dict(
-        rol='filo' if filo else 'surucu' if surucu_ else 'onay', onayci=kim.onayci, neden=kim.neden, bugun=today().isoformat(), ben=dict(id=ben, ad=ad.get(ben, 'Portal yöneticisi'), birim=benim_oz.get('birim', '')), dosyaKapali=dosya.kapali(),
+        rol='filo' if filo else 'surucu' if surucu_ else 'onay', onayci=kim.onayci, surer=surucu_ or filo or surucu(c, ben), neden=kim.neden, bugun=today().isoformat(), ben=dict(id=ben, ad=ad.get(ben, 'Portal yöneticisi'), birim=benim_oz.get('birim', '')), dosyaKapali=dosya.kapali(),
         p=[dict(id=r['subject'], ad=ad[r['subject']], birim=r['birim'], y=r['yetki'], ep=r['eposta']) for r in L_ if r['secilir']], birimler=[dict(id=str(u['id']), ad=u['name']) for u in hepsi(c, f'SELECT id,name FROM {S}units WHERE active ORDER BY name')] if filo else [],
         v=[arac(a) for a in A if a['id'] in gorulen_arac or a['aktif']],
         b=[dict(id=b['id'], v=b['arac'], tur=b['tur'], bitis=g(b['bitis']), km=b['km'], pol=b['police'], sir=b['sirket'], s=b['version'], sor=dict(k=k(b['sorumlu']), ks=b['sorumlu'], not_=b['sorumlu_not'], yap=g(b['yapildi'])) if b['sorumlu'] else None) for b in B],

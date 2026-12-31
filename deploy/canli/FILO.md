@@ -14,11 +14,12 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak
 
 1. Zorunlu kontroller yeşil. `schema_migrations` içinde `096` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
 2. Fotoğraf ve belge için `AIDEXA_HASSAS_ANAHTAR_DOSYASI` kurulu ([HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)). Yoksa modül çalışır, yalnız dosya eklenemez. **Var olan anahtar değiştirilmez.**
-3. Portal veritabanının tam yedeği, çalışan imajın etiketi, ortam dosyası ve konteyner tanımı alınır.
+3. Rol düzeyi denetlenir: filo sorumlusu için `arac-kayitlari` 2, servis onaylayan için `bakim` 3 gerekir. **Yetki düzeni etkin değilse `access-fleet-management` rolünü taşıyan herkes hem filo sorumlusu hem onaylayan olur.** Bu rolü kimlerin taşıdığı açılıştan önce sayı olarak rapora yazılır, kullanıcı onaylar; kişi adı yazılmaz.
+4. Portal veritabanının tam yedeği, çalışan imajın etiketi, ortam dosyası ve konteyner tanımı alınır.
 
 ## 2. Portal ve veritabanı (modül kapalı)
 
-Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 096_filo.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
+Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 096_filo.sql` ve `Migration transaction committed` yazmalı. **Migration yeni imajdan önce çalışır:** Zimmet Paneli, Benim Sayfam ve işten ayrılış, modül kapalıyken de `filo_` tablolarını okur. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
 
 ## 3. Modülü açma
 
@@ -29,6 +30,8 @@ Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden 
 | `/filo`, giriş yapmadan | `/giris/baslat?next=/filo` adresine yönlenir, girişten sonra `/filo` açılır |
 | `access-fleet-management` rolü olan kişiyle `/filo` | Araç ve Filo ekranı, araç listesi boş |
 | Rolü ve sürüş yetkisi olmayan kişiyle `/filo` | 403 |
+| `/filo?telefon=`, giriş yapmadan | Telefon kayıt formu; `/panel/people-v1/filo/telefon` 200. Nginx geçirmezse değişiklik için kullanıcıdan ayrı onay istenir |
+| `/filo/arac-kayitlari`, `/filo/bakim`, `/filo/gider` | Yeni modül; eski sayfa hiçbirinde görünmez |
 
 Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
 

@@ -65,7 +65,7 @@ def uret(c, eposta_acik, adres, bugun=None):
 
 
 class Hatirlatici:
-    def __init__(self, store, adres, posta=None, aralik=ARALIK): self.store, self.adres, self.posta, self.aralik, self.kilit, self.parca = store, adres, posta or Posta(), aralik, threading.Lock(), None
+    def __init__(self, store, adres, posta=None, aralik=ARALIK): self.store, self.adres, self.posta, self.aralik, self.kilit, self.parca = store, adres, posta or Posta(), aralik, threading.Lock(), None; self.giden = set()
 
     def uyan(self):
         with self.kilit:
@@ -85,10 +85,12 @@ class Hatirlatici:
         if self.posta.acik: self.gonder()
 
     def _al(self):
-        """Sıradaki ileti. Gönderirken portal kapanırsa ileti 15 dakika sonra yeniden denenir. Bu sırada tarihi yenilenmiş iş için ileti gitmez."""
+        """Sıradaki ileti. Gönderirken portal kapanırsa ileti 15 dakika sonra yeniden denenir. Kişi ayrıldıysa, iş e-postası silindiyse ya da işin tarihi yenilendiyse ileti gitmez ve sırayı tutmaz."""
         with self.store.tx() as c:
-            return c.execute(f"""UPDATE {S}filo_eposta e SET durum='gonderiliyor',deneme=deneme+1,sonraki=clock_timestamp()+interval '15 minutes' FROM {S}person_detail d,{S}person p WHERE d.subject=e.kisi AND p.subject=e.kisi AND p.active
-              AND e.id=(SELECT id FROM {S}filo_eposta WHERE durum IN ('bekliyor','gonderiliyor') AND sonraki<=clock_timestamp() ORDER BY id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING e.id,e.konu,e.metin,e.deneme,e.at,d.work_email AS adres""").fetchone()
+            c.execute(f"""UPDATE {S}filo_eposta e SET durum='hata' WHERE durum='bekliyor' AND NOT (EXISTS(SELECT 1 FROM {S}person p JOIN {S}person_detail d ON d.subject=p.subject WHERE p.subject=e.kisi AND p.active AND p.account_type='staff' AND d.work_email LIKE '%%_@_%%')
+              AND EXISTS(SELECT 1 FROM {S}filo_tarih t JOIN {S}filo_arac a ON a.id=t.arac AND a.aktif WHERE starts_with(e.anahtar,'t'||t.id||'-'||to_char(t.bitis,'YYYY-MM-DD')||'-')))""")
+            return c.execute(f"""UPDATE {S}filo_eposta e SET durum='gonderiliyor',deneme=deneme+1,sonraki=clock_timestamp()+interval '15 minutes' FROM {S}person_detail d WHERE d.subject=e.kisi
+              AND e.id=(SELECT x.id FROM {S}filo_eposta x JOIN {S}person_detail y ON y.subject=x.kisi WHERE x.durum IN ('bekliyor','gonderiliyor') AND x.sonraki<=clock_timestamp() ORDER BY x.id FOR UPDATE OF x SKIP LOCKED LIMIT 1) RETURNING e.id,e.konu,e.metin,e.deneme,e.at,d.work_email AS adres""").fetchone()
 
     def _bitir(self, i, durum, dakika=0):
         with self.store.tx() as c: c.execute(f"UPDATE {S}filo_eposta SET durum=%s,sonraki=clock_timestamp()+make_interval(mins=>%s),gonderildi_at=CASE WHEN %s='gonderildi' THEN clock_timestamp() END WHERE id=%s", (durum, dakika, durum, i))
@@ -98,11 +100,14 @@ class Hatirlatici:
         try:
             while x := self._al():
                 try:
-                    if s is None: s = self.posta.ac()
-                    s.send_message(self.posta.ileti(x['adres'], x['konu'], x['metin'], x['id'])); self._bitir(x['id'], 'gonderildi')
+                    if x['id'] not in self.giden:  # gitti ama yazılamadıysa yeniden gönderilmez, yalnız yazılır
+                        if s is None: s = self.posta.ac()
+                        s.send_message(self.posta.ileti(x['adres'], x['konu'], x['metin'], x['id'])); self.giden.add(x['id'])
                 except Exception as e:
                     kayit.warning('Filo e-postası gönderilemedi: %s', type(e).__name__); self._bitir(x['id'], 'hata' if x['deneme'] >= DENEME else 'bekliyor', 10 * 2 ** x['deneme'])
                     if not isinstance(e, smtplib.SMTPRecipientsRefused): return  # sunucu ya da hesap sorunu: kalanlar sonraki kontrolde
+                    continue
+                self._bitir(x['id'], 'gonderildi'); self.giden.discard(x['id'])  # burada hata olursa ileti "gonderiliyor" kalır, 15 dakika sonra yalnız kaydı tamamlanır
         finally:
             if s is not None:
                 try: s.quit()

@@ -16,7 +16,7 @@ from ..isg_yonetim import yetki
 from ..yetki_kapi import KURUM
 from . import kurallar as K
 from .aktarim import TUR as AKTARIM, Aktarim
-from .veri import ADLI, S, ayar, bul, goruntu, surucu, tek, yakit_araclari
+from .veri import ADLI, S, ayar, baskasinin, bul, goruntu, surucu, tek, yakit_araclari
 
 KILIT = 8216144
 YETKISIZ = 'Araç ve Filo modülüne erişim yetkiniz yok'
@@ -95,7 +95,7 @@ class Filo:
                 if eski:
                     if eski['kim'] != sub or eski['islem'] != ad: raise Conflict('Bu istek numarası kullanılmış')
                     return eski['yanit']
-                if not kim.surucu and kim.neden: raise Forbidden(kim.neden)
+                if kim.neden and not (kural == 'herkes' and surucu(c, sub)): raise Forbidden(kim.neden)  # salt okunur rol, kişinin kendi sürücü işini engellemez
                 if (kural == 'filo' and not kim.filo) or (kural == 'onay' and not kim.onayci) or (kural == 'yonetim' and not (kim.filo or kim.onayci)): raise Forbidden('Bu işlem için yetkiniz yok')
                 if kim.izin is not None and kim.izin.kaynak: vekaleten.set({'kisiler': kim.izin.vekaleten(None), 'n': 0})
                 hedef, yanit = getattr(self, '_' + ad)(c, kim, d['veri'])
@@ -131,7 +131,7 @@ class Filo:
     def _arac(self, c, ident, kim=None, aktif=True):
         a = self._satir(c, 'filo_arac', ident, 'Araç')
         if aktif and not a['aktif']: raise Conflict('Araç pasif; işlem yapılamaz')
-        if kim and kim.surucu and not self._benim(c, kim, a['id']): raise Forbidden('Bu araç üzerinize kayıtlı değil')
+        if kim and not kim.filo and not self._benim(c, kim, a['id']): raise Forbidden('Bu araç üzerinize kayıtlı değil')
         return a
 
     @staticmethod
@@ -164,6 +164,7 @@ class Filo:
         """Yeni okuma: aracın kilometresi geriye gitmez."""
         km = K.km(km)
         if km < a['km']: raise Invalid(f"Kilometre {K.bin_(a['km'])} değerinden küçük olamaz")
+        if not kim.filo and km - a['km'] > K.KM_SICRAMA: raise Invalid(f"Kilometre, son kayıttan ({K.bin_(a['km'])}) çok büyük. Göstergeyi yeniden okuyun; doğruysa filo sorumlusu girmeli")
         a['km'] = km; i = self._ekle(c, 'filo_km', arac=a['id'], tarih=tarih, km=km, kaynak=kaynak, kayit=kayit, kim=kim.sub)
         c.execute(f'UPDATE {S}filo_arac SET km=%s,updated_at=clock_timestamp() WHERE id=%s', (km, a['id'])); return i
 
@@ -258,7 +259,7 @@ class Filo:
     # ---- yakıt, gider, ceza, iptal
     def _yakit(self, c, kim, d, gecmis=False):
         a = self._arac(c, d['v']); t = K.gun(d['tarih'] or today().isoformat())
-        if kim.surucu and a['id'] not in yakit_araclari(c, kim.sub): raise Forbidden('Bu araç üzerinize kayıtlı değil')
+        if not kim.filo and a['id'] not in yakit_araclari(c, kim.sub): raise Forbidden('Bu araç üzerinize kayıtlı değil')
         gecmis or self._ilk_km(c, a, t); lt, tutar = K.para(d['lt'], 'Litre'), K.para(d['tutar']); K.km(d['km'])
         if lt > 9999: raise Invalid('Litre geçersiz')
         i = self._ekle(c, 'filo_yakit', arac=a['id'], tarih=t, km=d['km'], litre=lt, cins=self._tanim(c, 'cins', d['cins']), tutar=tutar, dolu=boolean(d['dolu']), istasyon=text(d['ist'], 120, False), kim=kim.sub); (self._km_gecmis if gecmis else self._km)(c, a, d['km'], t, 'yakit', kim, i); return str(a['id']), {'ileti': 'Yakıt fişi kaydedildi.', 'dosya': {'v': a['id'], 'bag': 'YKT-%d' % i}}
@@ -319,7 +320,7 @@ class Filo:
         if not g or g['id'] != K.kimlik(d['id']): raise Conflict('Açık göreviniz bulunamadı; ekran yenilendi')
         z = K.zaman_ya_simdi(d['tarih'], d['saat']); amac = self._tanim(c, 'gorev', d['amac'], g['amac'])
         if z < g['bas']: raise Invalid('Bitiş, başlangıçtan önce olamaz')
-        a = self._arac(c, g['arac'], aktif=False); sorun = K.uzun(d['not'], 1000); self._km(c, a, d['km'], z.date(), 'gorev_bit', kim, g['id'])
+        a = self._arac(c, g['arac'], aktif=False); self._ilk_km(c, a, z.date(), 'Bitiş'); sorun = K.uzun(d['not'], 1000); self._km(c, a, d['km'], z.date(), 'gorev_bit', kim, g['id'])
         c.execute(f'UPDATE {S}filo_gorev SET bit=%s,ekm=%s,sorun=%s,amac=%s,updated_at=clock_timestamp() WHERE id=%s', (z, d['km'], sorun, amac, g['id']))
         if sorun: self._bildir(c, ayar(c)['sorumlular'], 'g%d' % g['id'], f"{a['plaka']} aracında sorun bildirildi ({g['no']}): {sorun}", '/filo#gorev')
         return g['no'], {'ileti': f"Görev bitti, {K.bin_(d['km'] - g['bkm'])} km yol yapıldı.", 'dosya': {'v': a['id'], 'bag': g['no']}}
@@ -611,13 +612,13 @@ class Filo:
         ident = uuid(ident); shape(d, ('v', 'bag', 'tur', 'ad', 'icerik')); bicim, icerik = belge_coz(d['icerik']); bag = text(d['bag'], 60, False)
         with self.store.tx() as c:
             kim = self._kim(c, sub, roller, k); a = self._arac(c, d['v'], aktif=False)
-            if kim.neden: raise Forbidden(kim.neden)
+            if kim.neden and not surucu(c, sub): raise Forbidden(kim.neden)
             var = tek(c, f'SELECT ekleyen FROM {S}filo_dosya WHERE id=%s', ident)
             if var:
                 if var['ekleyen'] != sub: raise Conflict('Bu dosya numarası kullanılmış')
                 return {'id': str(ident)}
-            if kim.surucu and not self._benim(c, kim, a['id']) and not self._bagim(c, kim, a['id'], bag): raise Forbidden('Bu araca dosya ekleyemezsiniz')
-            if not kim.surucu and not (kim.filo or kim.onayci): raise Forbidden('Bu işlem için yetkiniz yok')
+            if not kim.filo and not self._bagim(c, kim, a['id'], bag) and (not self._benim(c, kim, a['id']) or (a['id'], bag) in baskasinin(c, sub)): raise Forbidden('Bu araca dosya ekleyemezsiniz')
+            if bag and not self._bag_var(c, a['id'], bag): raise Invalid('Dosyanın ekleneceği kayıt bu araçta bulunamadı')
             tur = text(d['tur'], 80)
             if tur not in SABIT_BELGE: self._tanim(c, 'belge', tur)
             if tek(c, f'SELECT count(*) AS n FROM {S}filo_dosya WHERE arac=%s', a['id'])['n'] >= 1000: raise Conflict('Bu araca en çok 1.000 dosya eklenebilir')
@@ -631,10 +632,15 @@ class Filo:
         return bool(bag) and tek(c, f"""SELECT 1 FROM {S}filo_gorev WHERE no=%s AND arac=%s AND kisi=%s UNION ALL SELECT 1 FROM {S}filo_hasar WHERE no=%s AND arac=%s AND %s IN (bildiren,kullanan)
           UNION ALL SELECT 1 FROM {S}filo_zimmet WHERE no=%s AND arac=%s AND kisi=%s UNION ALL SELECT 1 FROM {S}filo_yakit WHERE 'YKT-'||id=%s AND arac=%s AND kim=%s LIMIT 1""", *(bag, arac, kim.sub) * 4) is not None
 
+    @staticmethod
+    def _bag_var(c, arac, bag):
+        no = ' UNION ALL '.join(f'SELECT 1 FROM {S}filo_{t} WHERE {a}=%s AND arac=%s' for t, a in (('servis', 'no'), ('zimmet', 'no'), ('gorev', 'no'), ('hasar', 'no'), ('islem', 'no'), ('ceza', 'tutanak_no'), ('yakit', "'YKT-'||id"), ('gider', "'GDR-'||id")))
+        return tek(c, no + ' LIMIT 1', *(bag, arac) * 8) is not None
+
     def dosya_indir(self, sub, roller, k, ident):
         with self.store.tx() as c:
             kim = self._kim(c, sub, roller, k); f = tek(c, f'SELECT * FROM {S}filo_dosya WHERE id=%s', uuid(ident))
-            if not f or (kim.surucu and f['ekleyen'] != sub and not self._benim(c, kim, f['arac']) and not self._bagim(c, kim, f['arac'], f['bag'])): raise Missing('Dosya bulunamadı')
+            if not f or (kim.surucu and f['ekleyen'] != sub and not self._bagim(c, kim, f['arac'], f['bag']) and (not self._benim(c, kim, f['arac']) or (f['arac'], f['bag']) in baskasinin(c, sub))): raise Missing('Dosya bulunamadı')
         return self.dosya.ad(f), f['bicim'], self.dosya.veri(f)
 
 

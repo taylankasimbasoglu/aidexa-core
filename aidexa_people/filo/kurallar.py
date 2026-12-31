@@ -27,6 +27,7 @@ KIME = ('sorumlu', 'onay', 'zimmetli')
 GUNLER = (60, 30, 15, 7, 1)
 KUCUK = str.maketrans('Iİ', 'ıi')
 OLCU = re.compile(r'(\d{3})/(\d{2})(Z?R)(\d{2})(C?)(\d{2,3}(?:/\d{2,3})?[A-Z])?')
+KM_SICRAMA = 20000  # filo sorumlusu olmayan kişinin tek girişte ekleyebileceği en çok km; fazladan basılan rakamı yakalar
 
 
 def kucuk(s): return ' '.join(s.translate(KUCUK).lower().split())

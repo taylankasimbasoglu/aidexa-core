@@ -213,5 +213,58 @@ class FiloPostgres(unittest.TestCase):
         self.assertEqual(self.sur.get(yol).status_code, 404); self.assertEqual(self.sur.put(self.e.P + '/filo/dosya/' + str(uuid4()), json=d, headers=self.e.H).status_code, 403); self.assertEqual(self.filo.put(self.e.P + '/filo/dosya/' + str(uuid4()), json=dict(d, icerik='eA=='), headers=self.e.H).status_code, 400)
         with self.kok() as c: self.assertNotIn(b'ruhsat', bytes(c.execute('SELECT ad FROM aidexa_people.filo_dosya').fetchone()[0]))
 
+    # ---- bağımsız denetim bulguları (EXA-147, 31.12.2026)
+    def dosya(self, c, v, bag, tur='Diğer'):
+        i = str(uuid4()); r = c.put(self.e.P + '/filo/dosya/' + i, json=dict(v=v, bag=bag, tur=tur, ad='a.pdf', icerik=base64.b64encode(b'%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer<<>>\n%%EOF').decode()), headers=self.e.H); return r.status_code, self.e.P + '/filo/dosya/' + i
+
+    def test_onayci_yalniz_onaylar(self):
+        v = self.arac(); self.is_('firmaEkle', ad='F1', tel='', **{'is': ''})
+        with self.kok() as c: c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='etkin'")
+        E = 'app/fleet-management/'; self.rol('vekil', 'onay', screens={E + 'arac-kayitlari': 1, E + 'bakim': 3}); self.rol('yan', 'gid', screens={E + 'gider': 2}); N = {'not': ''}
+        for c in (self.istemci('vekil', SURUCU), self.istemci('yan', SURUCU)):
+            self.is_('kmYaz', 403, c, v=v, tarih=g(), km=1100); self.is_('yakit', 403, c, v=v, tarih=g(), km=1100, cins='Dizel', lt=1, tutar=1, dolu=True, ist=''); self.is_('gider', 403, c, v=v, tur='Diğer', tarih=g(), tutar=1, **N)
+            self.is_('islemYaz', 403, c, v=v, tarih=g(), b='x', ac=''); self.is_('servisAc', 403, c, v=v, firma='F1', neden=['Diğer'], sikayet='x'); self.assertEqual(self.dosya(c, v, '')[0], 403)
+        with self.kok() as c: self.assertEqual([c.execute('SELECT count(*) FROM aidexa_people.filo_' + t).fetchone()[0] for t in ('yakit', 'gider', 'islem', 'servis', 'dosya')], [0] * 5)
+
+    def test_onceki_kisinin_kaydi_gorunmez(self):
+        v = self.arac(); N = {'not': ''}; yan = self.istemci('yan', SURUCU); no = self.zimmet(v, 'yan'); self.is_('gorevBasla', _c=yan, v=v, km=1000, tarih=g(), saat='00:00', amac='Diğer'); d = self.bir('d'); self.is_('gorevBitir', _c=yan, id=d['id'], km=1010, tarih=g(), saat='00:00', amac='Diğer', **N)
+        self.is_('cezaYaz', v=v, no='C-1', tarih=g(), saat='00:00', ihlal='Hız', yer='', tutar=70, odeme='Ödenecek'); L = [self.dosya(self.filo, v, b) for b in (no, d['no'], 'C-1')]; ortak = self.dosya(self.filo, v, ''); self.assertEqual({k for k, _ in (*L, ortak)}, {200})
+        self.assertEqual(len(self.oku(yan)['c']), 1); self.assertEqual([yan.get(y).status_code for _, y in L[:2]], [200, 200])
+        z = self.bir('t'); self.is_('iadeAl', id=z['id'], s=z['s'], tarih=g(), km=1010, mal=[], dem=[]); self.zimmet(v, 'ast', 1010); r = self.oku(self.sur)
+        self.assertEqual((r['c'], [x['bag'] for x in r['dosya']]), ([], ['v'])); self.assertEqual([self.sur.get(y).status_code for _, y in (*L, ortak)], [404, 404, 404, 200]); self.assertEqual(self.dosya(self.sur, v, no)[0], 403)
+        self.is_('kayitIptal', k='c', id=self.bir('c')['id'], neden='Yanlış'); self.assertEqual((self.oku(self.sur)['ip'], len(self.oku()['ip'])), ([], 1)); self.assertEqual(self.dosya(self.filo, v, 'SRV-9999')[0], 400)
+
+    def test_salt_okunur_rol_kendi_gorevini_acar(self):
+        v = self.arac()
+        with self.kok() as c: c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='etkin'")
+        self.rol('ast', 'gor', screens={'app/fleet-management/arac-kayitlari': 1}); kisi = self.istemci('ast', SURUCU); r = self.oku(kisi); self.assertEqual((r['rol'], r['surer']), ('onay', True))
+        self.is_('gorevBasla', _c=kisi, v=v, km=1000, tarih='', saat='', amac='Diğer'); self.is_('kmYaz', 403, kisi, v=v, tarih=g(), km=1100); self.hata('çok büyük', 'gorevBitir', _c=kisi, id=self.bir('d', kisi)['id'], km=9999999, tarih='', saat='', amac='Diğer', **{'not': ''})
+
+    def test_gorev_eski_gune_bitmez(self):
+        v = self.arac(); self.is_('gorevBasla', _c=self.sur, v=v, km=1000, tarih=g(-3), saat='08:00', amac='Diğer'); self.is_('yakit', v=v, tarih=g(-1), km=1100, cins='Dizel', lt=1, tutar=1, dolu=True, ist=''); d = dict(id=self.bir('d')['id'], km=1200, saat='09:00', amac='Diğer', **{'not': ''})
+        self.hata('Bitiş, aracın son', 'gorevBitir', _c=self.sur, tarih=g(-2), **d); self.is_('gorevBitir', _c=self.sur, tarih=g(-1), **d)
+
+    def test_eposta_sirasi_takilmaz_ve_iki_kez_gitmez(self):
+        v = self.arac(muayene=g(2)); w = self.arac('99 TST 002', muayene=g(2)); giden = []
+        with self.kok() as c:
+            for k in ('ben', 'yan'): c.execute('INSERT INTO aidexa_people.person_detail(subject,work_email,updated_by) VALUES(%s,%s,%s) ON CONFLICT(subject) DO UPDATE SET work_email=EXCLUDED.work_email', (self.k[k], k + '@ornek.test', 'test-admin'))
+            c.execute('UPDATE aidexa_people.filo_ayar SET sorumlular=ARRAY[%s,%s]', (self.k['ben'], self.k['yan']))
+        class Sahte:
+            acik = True; ileti = eposta.Posta.ileti; gonderen = 'filo@ornek.test'
+            def ac(self): return mock.Mock(send_message=giden.append)
+        with self.s.tx() as c: self.assertEqual(eposta.uret(c, True, 'https://x.test')['eposta'], 4)
+        with self.kok() as c: c.execute("UPDATE aidexa_people.person_detail SET work_email='' WHERE subject=(SELECT kisi FROM aidexa_people.filo_eposta ORDER BY id LIMIT 1)")  # sıranın başındaki kişiye gönderilemez
+        b = self.bir('b', v=w); self.is_('tarihYenile', id=b['id'], s=b['s'], bitis=g(300), pol='', sir='', km='', tutar='')
+        h = eposta.Hatirlatici(self.s, 'https://x.test', Sahte()); asil = h._bitir
+        with mock.patch.object(h, '_bitir', side_effect=RuntimeError('veritabanı')), self.assertRaises(RuntimeError): h.gonder()
+        self.assertEqual(len(giden), 1); self.assertIn('99 TST 001', giden[0]['Subject'])
+        with self.kok() as c: c.execute("UPDATE aidexa_people.filo_eposta SET sonraki=now() WHERE durum='gonderiliyor'")
+        h.gonder(); self.assertEqual(len(giden), 1)
+        with self.kok() as c: self.assertEqual(sorted(r['durum'] if isinstance(r, dict) else r[0] for r in c.execute('SELECT durum FROM aidexa_people.filo_eposta').fetchall()), ['gonderildi', 'hata', 'hata', 'hata'])
+
+    def test_zimmet_paneli_konu_metniyle_araca_yazamaz(self):
+        v = self.arac(); i = self.demirbas(); r = self.dkayit()
+        with self.assertRaisesRegex(Exception, 'Araç ve Filo ekranından'): self.hr.save('test-admin', 'zimmet', dict(changes=[dict(kind='zdemirbas', id=i, version=r['version'], subject=None, sort=0, data=dict(self.zd, used=True, st='Zimmette', tut='İmza bekliyor', arac=v))], topic='Araç ve Filo', summary='x'))
+
 
 if __name__ == '__main__': unittest.main()

@@ -638,14 +638,15 @@ class HrRecords:
     def kaydet(self, c, actor, area, konu, ozet, istek):
         """Başka modülün kendi veritabanı işlemi içinde, aynı biçim ve alan kurallarıyla yazması (EXA-144). istek: coz() sonucundaki gibi."""
         turler = alan(area)
-        return self._kaydet(c, actor, area, konu, ozet, [(t, i, s, y and {**y, 'data': turler[t][0](y['data'])}) for t, i, s, y in istek])
+        return self._kaydet(c, actor, area, konu, ozet, [(t, i, s, y and {**y, 'data': turler[t][0](y['data'])}) for t, i, s, y in istek], arac=True)
 
-    def _kaydet(self, c, actor, area, konu, ozet, istek, ik=False, sonra=None, sinir=None):
+    def _kaydet(self, c, actor, area, konu, ozet, istek, ik=False, sonra=None, sinir=None, arac=False):
+        # arac: çağıran Araç ve Filo modülüdür. İstekteki konu metnine güvenilmez; onu herkes yazabilir.
         c.execute('SELECT pg_advisory_xact_lock(%s)', (KILIT,))
         hepsi = {r['id']: r for r in self._oku(c, alan(area), True, 20000 if area in MODUL else EN_COK_KAYIT)}
         degisen = uygula(area, hepsi, istek, actor, ik)
         if sinir is not None and any(r and r['subject'] not in sinir for _, _, e, y in degisen for r in (e, y)): raise Forbidden('Bu kayıt, rolünüzün kapsamı dışındadır.')  # tanımlar kişiye bağlı değildir; kapsamı bütün kurum olan rol ister
-        if konu != ARAC_KONU and any(t == 'zdemirbas' and y and y['data'].get('arac') is not None and (not e or e['data'].get('arac') != y['data']['arac']) for t, _, e, y in degisen): raise Invalid('Demirbaş araca Araç ve Filo ekranından zimmetlenir')
+        if not arac and any(t == 'zdemirbas' and y and y['data'].get('arac') is not None and (not e or e['data'].get('arac') != y['data']['arac']) for t, _, e, y in degisen): raise Invalid('Demirbaş araca Araç ve Filo ekranından zimmetlenir')
         self._baglar(c, degisen)
         for tur, ident, eski, yeni in degisen:
             if yeni and tur in KATALOG:
@@ -663,13 +664,12 @@ class HrRecords:
             self.store.audit(c, actor, (yeni or eski)['subject'] or ident, 'hr.' + tur + '.' + islem)
         if sonra: sonra(c, degisen)
         if ozet: c.execute('INSERT INTO aidexa_people.hr_record_log(area,actor,topic,summary) VALUES(%s,%s,%s,%s)', (area, actor, konu, ozet))
-        self._ise_baslatma(c, actor, degisen, hepsi); self._aractan_cikan(c, actor, konu, degisen)
+        self._ise_baslatma(c, actor, degisen, hepsi); arac or self._aractan_cikan(c, actor, degisen)
         return {'saved': len(degisen)}
 
     @staticmethod
-    def _aractan_cikan(c, actor, konu, degisen):
-        """Araçtaki demirbaş Zimmet Paneli'nden iade alınır ya da servise gönderilirse aracın hareket listesine de yazılır. Araç ekranından yapılan işlem kendi hareketini yazar (ARAC_KONU)."""
-        if konu == ARAC_KONU: return
+    def _aractan_cikan(c, actor, degisen):
+        """Araçtaki demirbaş Zimmet Paneli'nden iade alınır ya da servise gönderilirse aracın hareket listesine de yazılır. Araç ekranından yapılan işlem kendi hareketini yazar."""
         for tur, ident, eski, yeni in degisen:
             if tur == 'zdemirbas' and eski and eski['data'].get('arac') and (not yeni or yeni['data'].get('arac') is None): c.execute("INSERT INTO aidexa_people.filo_hareket(tur,arac,demirbas,tarih,aciklama,kim) VALUES('demirbas',%s,%s,%s,%s,%s)", (eski['data']['arac'], ident, today(), 'Zimmet Paneli üzerinden araçtan alındı: ' + (yeni['data']['st'] if yeni else 'silindi'), actor))
 

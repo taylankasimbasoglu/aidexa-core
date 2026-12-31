@@ -1,4 +1,4 @@
-"""EXA-133 (A-43): Personelin tebliği okuması ve onayı, ekler, kısa sınav, imzalı belge, sorular, hatırlatma ve gecikme (migrations/094).
+"""EXA-133 (A-43): Personelin tebliği okuması ve onayı, ekler, kısa sınav, imzalı belge, sorular, hatırlatma ve gecikme (migrations/095).
 
 Kişi yalnız muhatabı olduğu yayındaki tebliği görür. Onay kutusu, belge sonuna kadar kaydırılmadan ve en az okuma süresi dolmadan açılmaz: süreyi
 sunucu belgenin ilk açılışından ölçer, sona gelindiğini ekran bildirir. İzinli ya da raporlu geçen süre son tarihi işe dönüşe göre uzatır.

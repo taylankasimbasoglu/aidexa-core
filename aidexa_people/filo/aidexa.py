@@ -38,8 +38,8 @@ def bagla(app, prefix, store, hassas, hr, kim, body, wrap, public_origin, istek)
     def filo_dosya_ekle(ident): k = kim(); istek.max_content_length = BELGE_GOVDE; return h.dosya_ekle(*k, ident, body(BELGE_GOVDE))
     def filo_dosya_indir(ident):
         ad, bicim, veri = h.dosya_indir(*kim(), ident); r = app.response_class(veri, mimetype=bicim)
-        if istek.args.get('goster') == '1' and bicim != 'application/pdf': r.headers['Content-Disposition'] = 'inline'
-        else: indirme_adi(r, ad)
+        # Resim sayfada açılır: başlık yoksa tarayıcı gösterir. İndirmede ad ortak işlevle verilir.
+        if istek.args.get('goster') != '1' or bicim == 'application/pdf': indirme_adi(r, ad)
         r.headers['Content-Security-Policy'] = "default-src 'none'; sandbox"; r.headers['Cache-Control'] = 'no-store'; return r
     # Telefon uçları oturumsuzdur: kişi onaylı telefonun çereziyle tanınır. Yazmalar yalnız bu sitenin sayfasından ve JSON olarak kabul edilir.
     tel = Telefon(h); cerez = lambda: istek.cookies.get(CEREZ)

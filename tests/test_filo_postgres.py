@@ -209,7 +209,7 @@ class FiloPostgres(unittest.TestCase):
         from PIL import Image
         v = self.arac(); o = io.BytesIO(); Image.new('RGB', (4, 4)).save(o, 'JPEG'); i = str(uuid4()); d = dict(v=v, bag='', tur='Ruhsat', ad='ruhsat.jpg', icerik=base64.b64encode(o.getvalue()).decode()); yol = self.e.P + '/filo/dosya/' + i
         for _ in range(2): r = self.filo.put(yol, json=d, headers=self.e.H); self.assertEqual(r.status_code, 200, r.get_data(as_text=True))
-        f = self.bir('dosya'); self.assertEqual((f['ad'], f['resim'], f['bag']), ('ruhsat.jpg', True, 'v')); r = self.filo.get(yol); self.assertEqual(r.data, o.getvalue()); self.assertIn('attachment', r.headers['Content-Disposition']); self.assertIn('sandbox', r.headers['Content-Security-Policy'])
+        f = self.bir('dosya'); self.assertEqual((f['ad'], f['resim'], f['bag']), ('ruhsat.jpg', True, 'v')); r = self.filo.get(yol); self.assertEqual(r.data, o.getvalue()); self.assertIn('attachment', r.headers['Content-Disposition']); self.assertIn('sandbox', r.headers['Content-Security-Policy']); self.assertNotIn('Content-Disposition', self.filo.get(yol + '?goster=1').headers)
         self.assertEqual(self.sur.get(yol).status_code, 404); self.assertEqual(self.sur.put(self.e.P + '/filo/dosya/' + str(uuid4()), json=d, headers=self.e.H).status_code, 403); self.assertEqual(self.filo.put(self.e.P + '/filo/dosya/' + str(uuid4()), json=dict(d, icerik='eA=='), headers=self.e.H).status_code, 400)
         with self.kok() as c: self.assertNotIn(b'ruhsat', bytes(c.execute('SELECT ad FROM aidexa_people.filo_dosya').fetchone()[0]))
 

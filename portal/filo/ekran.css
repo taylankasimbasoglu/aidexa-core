@@ -93,3 +93,4 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14p
 @media(max-width:900px){.gec>li{grid-template-columns:1fr;gap:8px}}
 .tla{display:grid;gap:10px}.kut{display:flex;gap:10px;align-items:center;min-height:44px}.kut input{width:22px;height:22px}
 .kt-tel #bil{top:12px;bottom:auto;width:max-content}
+.klv summary{cursor:pointer;min-height:28px}.klv ol,.klv dl{margin:12px 0 0;line-height:1.6;max-width:80ch}.klv ol{padding-left:22px}.klv li{margin-bottom:6px}.klv dl{display:block}.klv dt{font-size:14px;font-weight:600;color:var(--y);margin-top:12px}.klv dd{margin:2px 0 0}

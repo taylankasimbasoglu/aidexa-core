@@ -255,6 +255,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     # KAR-051: sabit logo, "Anlami ?" penceresi ve "Ana Sayfaya don" dugmesi; butun moduller ayni dosyalari yukler.
     def marka(filename):
         if filename not in MARKA_DOSYALARI:abort(404)
+        if filename=='kilavuz.json' and app.extensions.get('aidexa_filo'):return {**json.loads((ROOT/'marka'/filename).read_text(encoding='utf-8')),'/filo':filo.KILAVUZ}  # EXA-144: kapalı modülün kılavuzu görünmez
         return send_from_directory(ROOT/'marka',filename)
     def vendor(filename):
         # Yalniz Bootstrap dosyalari (ui/vendor ile ayni); baska yol 404.

@@ -31,7 +31,7 @@ def get(roles, path, sub='u1'):
 def filo(roles, sub='u1'):
     d = json.loads(get(roles, '/portal-v127/context', sub)['govde']); return next([a['access_granted'], a.get('workspace')] for g in d['catalog'] for a in g['apps'] if a['id'] == 'filo')
 P, V, ok, duz = '/filo', '/portal-v127/filo/', ['portal-access', 'access-fleet-management'], ['portal-access']
-print(json.dumps({'anon': [get(None, P + x)['loc'] for x in ('', '?telefon=12', '?telefon=12&x=//kotu')], 'tel': [get(None, P + x) for x in ('?telefon=', '?telefon=12')], 'tel_ust': get(None, P + '/bakim?telefon=1')['loc'], 'tel_dosya': [get(None, V + x)['code'] for x in ('ekran.css', 'telefon.js', 'simge-180.png')], 'tel_post': [app.test_client().post('/panel/people-v1/filo' + y, json={}, base_url=B, headers=h).status_code for y in ('/telefon/kayit', '/islem') for h in ({'Origin': 'https://kotu.example'}, {'Origin': B})], 'ok': [get(ok, P + x) for x in ('', '/arac-kayitlari', '/bakim', '/gider')], 'surucu': get(duz, P, 'surucu'), 'baska': get(duz, P), 'grup': get(duz, '/idari-isler', 'surucu')['code'],
+print(json.dumps({'kilavuz': json.loads(get(ok, '/portal-v127/marka/kilavuz.json')['govde']), 'anon': [get(None, P + x)['loc'] for x in ('', '?telefon=12', '?telefon=12&x=//kotu')], 'tel': [get(None, P + x) for x in ('?telefon=', '?telefon=12')], 'tel_ust': get(None, P + '/bakim?telefon=1')['loc'], 'tel_dosya': [get(None, V + x)['code'] for x in ('ekran.css', 'telefon.js', 'simge-180.png')], 'tel_post': [app.test_client().post('/panel/people-v1/filo' + y, json={}, base_url=B, headers=h).status_code for y in ('/telefon/kayit', '/islem') for h in ({'Origin': 'https://kotu.example'}, {'Origin': B})], 'ok': [get(ok, P + x) for x in ('', '/arac-kayitlari', '/bakim', '/gider')], 'surucu': get(duz, P, 'surucu'), 'baska': get(duz, P), 'grup': get(duz, '/idari-isler', 'surucu')['code'],
     'menu': [filo(ok), filo(duz, 'surucu'), filo(duz)], 'v_anon': get(None, V + 'temel.js')['code'], 'v_yok': [get(ok, V + x)['code'] for x in ('__init__.py', 'sayfa.html', '../index.html')], 'dosya': {x: [(r := get(ok, V + x))['code'], r['type']] for x in json.loads(sys.argv[3])}, 'diger': get(ok, '/panel')['csp']}))
 '''
 
@@ -55,10 +55,11 @@ class SayfaYolu(unittest.TestCase):
         for r in (*o['ok'], o['surucu']): self.assertEqual((r['code'], r['govde']), (200, sayfa.SAYFA)); self.assertIn("script-src 'self'; style-src 'self'", r['csp']); self.assertIn("manifest-src 'self'", r['csp']); self.assertIn('no-store', r['cache'])
         self.assertEqual((o['baska']['code'], o['grup'], o['v_anon'], o['v_yok']), (403, 200, 401, [404] * 3)); self.assertNotIn('filo/temel.js', o['baska']['govde']); self.assertNotIn('manifest-src', o['diger'])
         self.assertEqual([(a, (w or {}).get('sections')) for a, w in o['menu']], [(True, []), (True, []), (False, None)])
+        self.assertEqual(o['kilavuz']['/filo'], sayfa.KILAVUZ)
         for ad, (kod, tur) in o['dosya'].items(): self.assertEqual(kod, 200, ad); self.assertTrue(tur.startswith({'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'webmanifest': 'application/manifest+json'}[ad.rsplit('.', 1)[1]]), (ad, tur))
 
     def test_kapaliyken_eski_sayfa(self):
-        o = calistir(False); eski = (PORTAL / 'index.html').read_text(encoding='utf-8'); self.assertEqual(o['anon'], ['/giris'] * 3)
+        o = calistir(False); self.assertNotIn('/filo', o['kilavuz']); eski = (PORTAL / 'index.html').read_text(encoding='utf-8'); self.assertEqual(o['anon'], ['/giris'] * 3)
         for r in o['ok']: self.assertEqual((r['code'], r['govde']), (200, eski))
         self.assertEqual((o['surucu']['code'], o['menu'][1][0], {k for k, _ in o['dosya'].values()}), (403, False, {404})); self.assertTrue(o['menu'][0][1]['sections'])
 

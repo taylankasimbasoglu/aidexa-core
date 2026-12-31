@@ -97,6 +97,10 @@ class FiloEkran(unittest.TestCase):
             self.assertEqual(i.value.suggested_filename, ad + '.xlsx'); sec(doldur(i.value.path(), satirlar)); expect(p.locator('#aks')).to_contain_text('hazır'); self.assertEqual(p.locator('#aks tbody tr').count(), 0, p.locator('#aks').inner_text()); self.kaydet(p, ileti + ' aktarıldı')
         o = self.oku(); self.assertEqual(sorted((y['lt'], y['tutar'], y['dolu']) for y in o['y']), [(40.0, 2000.0, False), (42.5, 2150.75, True)]); self.assertEqual((o['f'][0]['ad'], [v['km'] for v in o['v'] if v['plaka'] == '99 EXC 001']), ('Deneme Servis', [85000]))
 
+    def test_kullanim_kilavuzu(self):
+        p = self.sayfa(adres='/filo#kilavuz'); a = p.locator('#ana .klv'); self.assertEqual(a.evaluate_all('L => L.map(x => x.id.slice(4))'), [x['adres'].split('kilavuz-')[1] for x in sayfa.KILAVUZ['bolumler']]); self.assertEqual(a.locator('summary').all_inner_texts(), [x['ad'] for x in sayfa.KILAVUZ['bolumler']])
+        self.git(p, 'kilavuz-sss'); expect(p.locator('#klv-sss')).to_have_attribute('open', ''); expect(p.locator('#klv-sss')).to_contain_text('Telefon kaybolursa'); self.assertNotIn('**', p.locator('#ana').inner_text()); self.cek(p, 'kilavuz')
+
     def test_filo_sorumlusu_akisi(self):
         p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'yeniArac'); self.yaz(p, plaka='99 TST 001', ad='<b>Deneme</b>', yil='20', km='1000', bakim=g(1)); p.locator('#pen .da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('dört rakam'); self.yaz(p, yil='2020')
         p.ag = False; p.locator('#pen .da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('Bağlantı kurulamadı'); p.ag = True; self.kaydet(p); v = self.bir('v'); self.assertEqual(v['ad'], '<b>Deneme</b>')

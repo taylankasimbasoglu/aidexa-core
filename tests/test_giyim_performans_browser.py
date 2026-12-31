@@ -12,7 +12,7 @@ from aidexa_people.domain import Invalid  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 B, UC, CSRF = 'https://portal.test', '/panel/people-v1/giyim-performans', 'test-csrf-0123456789'
-TUR = {'.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'}
+TUR = {'.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml'}
 GORSEL = sys.argv[sys.argv.index('--gorsel') + 1] if '--gorsel' in sys.argv else None
 
 
@@ -135,6 +135,14 @@ with sync_playwright() as pw:
     p.fill('#g-' + k2, '7'); git(p, 'panel'); assert kpi(p, 1) == '90'; bekle(p, '()=>document.querySelectorAll(".kpi b")[1].textContent==="97"'); assert s.y[2027]['giris'][k2] == 7
     git(p, 'giris'); p.fill('#g-' + k2, '8'); git(p, 'yillar'); p.fill('#yh-2027', '12'); bekle(p, '()=>document.querySelector(".yil").textContent.includes("98")'); assert p.input_value('#yh-2027') == '12'; p.press('#yh-2027', 'Enter'); ileti(p, 'ayarı kaydedildi'); assert s.y[2027]['hedef'] == 12 and s.y[2027]['giris'].pop(k2) == 8; s.y[2027]['hedef'] = 9
     p.set_viewport_size({'width': 900, 'height': 900}); git(p, 'giris'); assert p.evaluate('[...document.querySelectorAll(".aysecim button")].every(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<1&&e.scrollWidth<=e.clientWidth})'); p.set_viewport_size({'width': 1280, 'height': 900}); p.reload(); p.wait_for_selector('#icerik[aria-busy=false]')
+
+    # Deniz Feneri logosu ekranda yalnız giriş formunda, yazdırılan çıktıda her ekranda (GYP-K14)
+    gorunen = '()=>[...document.querySelectorAll("img[src$=\\"/giyim-performans/logo.png\\"]")].filter(e=>e.offsetParent&&e.naturalWidth>0).map(e=>e.closest(".formbas")?"form":"cikti")'
+    for k in ('panel', 'giris', 'hafta', 'tatil', 'yillar', 'ayarlar'):
+        git(p, k); bekle(p, '()=>[...document.images].every(e=>e.complete)'); assert p.evaluate(gorunen) == (['form'] if k == 'giris' else []), k
+        p.emulate_media(media='print'); assert p.evaluate(gorunen) == ['cikti'] and not p.locator('.sh-top').is_visible() and p.inner_text('#yazalt').startswith({'panel': 'Yönetim Paneli · 2027', 'giris': 'Bilgi Girişi · ', 'hafta': 'Haftalık Hareketler · ', 'tatil': 'Tatiller · 2027', 'yillar': 'Takip Yılları · 2027', 'ayarlar': 'Ayarlar'}[k]), k
+        p.emulate_media(media='screen')
+    p.evaluate('()=>{window.print=()=>{window.yazdi=(window.yazdi||0)+1}}'); p.click('#yazdir'); bekle(p, '()=>window.yazdi===1')
 
     # Yönetim paneli ve arama
     git(p, 'panel'); assert (kpi(p, 0), kpi(p, 1)) == ('2.700', '90') and p.locator('.halka').count() == 2 and p.locator('.ay').count() == 12; cek(p, 'panel')

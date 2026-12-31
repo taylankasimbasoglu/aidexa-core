@@ -30,7 +30,7 @@ def get(roles, path):
         now['roles'] = roles
         with c.session_transaction(base_url=B) as s: s.update(sub='u1', access_token='t', name='Deneme', csrf='c')
     r = c.get(path, base_url=B)
-    return {'code': r.status_code, 'loc': r.headers.get('Location'), 'type': r.headers.get('Content-Type'), 'govde': r.get_data(as_text=True), 'csp': r.headers.get('Content-Security-Policy'), 'cache': r.headers.get('Cache-Control')}
+    return {'code': r.status_code, 'loc': r.headers.get('Location'), 'type': r.headers.get('Content-Type'), 'govde': r.get_data().decode('utf-8', 'replace'), 'csp': r.headers.get('Content-Security-Policy'), 'cache': r.headers.get('Cache-Control')}
 P, V, ok = '/giyim-performans', '/portal-v127/giyim-performans/', ['portal-access', 'access-clothing-performance']
 baska = ['portal-access', 'access-occupational-safety']
 out = {'anon': get(None, P), 'baska': get(baska, P), 'alt_baska': get(baska, P + '/hedefler'), 'ok': get(ok, P), 'yok': get(ok, P + '/tatiller'), 'isg': get(baska, '/idari-isler/isg'),
@@ -44,7 +44,7 @@ def calistir(acik):
     env = {k: v for k, v in os.environ.items() if not k.startswith('AIDEXA_')}
     env.update({'OIDC_ISSUER': 'https://www.aidexacore.org.tr/auth/realms/aidexa', 'OIDC_CLIENT_ID': 'aidexa-portal', 'OIDC_CLIENT_SECRET': 'test-secret-not-real',
                 'OIDC_REDIRECT_URI': 'https://www.aidexacore.org.tr/giris/dogrula', 'OIDC_POST_LOGOUT_REDIRECT_URI': 'https://www.aidexacore.org.tr/', 'PORTAL_SECRET_KEY': 'k' * 40, **({sayfa.ANAHTAR: '1'} if acik else {})})
-    r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(sorted(sayfa.KENDI | sayfa.IK | sayfa.ORTAK))], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
+    r = subprocess.run([sys.executable, '-I', '-c', PROBE, str(ROOT), str(PORTAL), json.dumps(sorted(sayfa.KENDI | sayfa.IK | sayfa.ORTAK | {sayfa.LOGO}))], env=env, capture_output=True, text=True, timeout=60, cwd=tempfile.gettempdir())
     if r.returncode: raise AssertionError(r.stderr[-1500:])
     return json.loads(r.stdout.strip().splitlines()[-1])
 
@@ -57,7 +57,7 @@ class SayfaYolu(unittest.TestCase):
         for k in ('baska', 'alt_baska'): self.assertEqual(o[k]['code'], 403); self.assertNotIn('giyim-performans/ana.js', o[k]['govde'])
         for r in (o['ok'], *o['alt']): self.assertEqual((r['code'], r['govde']), (200, sayfa.SAYFA)); self.assertIn("script-src 'self'; style-src 'self'", r['csp']); self.assertIn('no-store', r['cache'])
         self.assertEqual((o['yok']['code'], set(o['v_yok'])), (404, {404})); self.assertEqual(o['isg']['code'], 200)
-        for ad, (kod, tur) in o['dosya'].items(): self.assertEqual(kod, 200, ad); self.assertTrue(tur.startswith({'js': 'text/javascript', 'css': 'text/css', 'svg': 'image/svg+xml'}[ad.rsplit('.', 1)[1]]), (ad, tur))
+        for ad, (kod, tur) in o['dosya'].items(): self.assertEqual(kod, 200, ad); self.assertTrue(tur.startswith({'js': 'text/javascript', 'css': 'text/css', 'svg': 'image/svg+xml', 'png': 'image/png'}[ad.rsplit('.', 1)[1]]), (ad, tur))
 
     def test_anahtar_yokken_eski_sayfa_surer(self):
         o = calistir(False); eski = (PORTAL / 'index.html').read_text(encoding='utf-8')

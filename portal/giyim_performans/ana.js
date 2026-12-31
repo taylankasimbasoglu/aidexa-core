@@ -24,6 +24,7 @@ function ciz(odak, temiz) {
   icerik.setAttribute('aria-busy', 'false');
   for (const [id, v] of yazili) { const e = document.getElementById(id); if (e && !e.disabled) e.type === 'checkbox' ? (e.checked = v) : (e.value = v); }
   $('#ipucu').hidden = true;
+  $('#yazalt').textContent = [SAYFA[G.sayfa], y && G.sayfa !== 'ayarlar' && ((G.sayfa === 'giris' || G.sayfa === 'hafta' ? AY[G.ay] + ' ' : '') + G.yil)].filter(Boolean).join(' · ');
   const o = odak && document.getElementById(odak); if (o) o.focus();
 }
 function git(sayfa, ay, iz = true) {
@@ -83,6 +84,7 @@ icerik.addEventListener('keydown', e => {
   else if (e.target.dataset.yh) e.target.blur();
   else if (e.target.dataset.hafta) { const l = [...icerik.querySelectorAll('[data-hafta]')], s = l[l.indexOf(e.target) + 1]; s ? s.focus() : e.target.blur(); }
 });
+$('#yazdir').addEventListener('click', () => { if (hazir) kuyruk.then(() => window.print()); });
 $('#yil').addEventListener('change', e => yilSec(Number(e.target.value), 'yil'));
 $('#ay').addEventListener('change', e => { G.ay = Number(e.target.value); tabloSifirla(); ciz('ay', true); });
 

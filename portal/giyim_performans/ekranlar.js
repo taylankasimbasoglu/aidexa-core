@@ -58,7 +58,7 @@ function panel(s, is) {
 function giris(s, is) {
   const a = s.aylar[G.ay], b = (...x) => h('b', null, ...x);
   return [h('div', { class: 'aysecim', role: 'group', 'aria-label': 'Ay seçimi' }, s.aylar.map(x => h('button', { type: 'button', class: 'ax-suz', id: 'a-' + x.no, 'aria-pressed': String(x.no === G.ay), title: DURUM[x.durum][1], onclick: () => { G.ay = x.no; is.ciz('a-' + x.no); } }, ik(DURUM[x.durum][2]), x.ad))),
-  h('section', { class: 'ax-kart' }, h('div', { class: 'ax-kart-bas' }, h('h3', null, `${a.ad} ${G.yil}`), rozet(a.durum)),
+  h('section', { class: 'ax-kart' }, h('div', { class: 'ax-kart-bas formbas' }, h('img', { src: '/portal-v127/giyim-performans/logo.png', alt: 'Deniz Feneri', width: 93, height: 56 }), h('h3', null, `${a.ad} ${G.yil}`), rozet(a.durum)),
     h('p', { class: 'hesap' }, `${a.takvim} gün − ${a.pazar} Pazar − ${a.resmi} resmî/dini tatil − ${a.manuel} manuel tatil = `, b(`${a.acik} yardım günü`), `. ${a.acik} × ${Y().hedef} = `, b(`${a.hedef} giyim hedefi`), a.kota > a.hedef && [`, önceki aylardan ${a.kota - a.hedef} açıkla `, b(`${say(a.kota)} kota`)], '.'),
     h('div', { class: 'ax-tablo-alan', tabindex: 0 }, h('table', { class: 'ax-tablo girisler' }, h('thead', null, h('tr', null, ['Hafta', 'Yardım günü', 'Hedef', 'Verilen giyim', 'Fark'].map((x, i) => h('th', { scope: 'col', class: i === 4 && 'sag' }, x)))),
       h('tbody', null, a.haftalar.map(w => h('tr', null, h('td', null, b(`${w.no}. hafta`), h('small', null, aralik(w)), w.kapali.length > 0 && h('small', { class: 'tatil' }, w.kapali.join(', '))), h('td', null, w.acik), h('td', null, w.hedef),

@@ -67,8 +67,8 @@
     if (durum === 0) return 'Sunucuya ulaşılamadı.';
     return 'Sunucu isteği tamamlayamadı (' + durum + ').';
   }
-  function istek(yontem, yol, govde, kok) {
-    var kes = new AbortController(), t = setTimeout(function () { kes.abort(); }, SURE);
+  function istek(yontem, yol, govde, kok, sure) {
+    var kes = new AbortController(), t = setTimeout(function () { kes.abort(); }, sure || SURE);
     var o = { method: yontem, credentials: 'same-origin', cache: 'no-store', signal: kes.signal, headers: { Accept: 'application/json' } };
     if (yontem !== 'GET') { o.headers['Content-Type'] = 'application/json'; o.headers['X-CSRF-Token'] = veri.baglam.csrf; o.body = JSON.stringify(govde); }
     return fetch((kok || KOK) + yol, o).then(function (r) {
@@ -392,6 +392,43 @@
       var u = URL.createObjectURL(veri), a = document.createElement('a'); a.href = u; a.download = b.ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
     });
   }
+  /* Tebliğ dosyası (EXA-133): 700 KB'lik parçalarla yüklenir, kesilen parça yeniden denenir. mb: ayardaki sınır, yoksa boş. ilerle(yüzde).
+     Yanıtı kaybolan parça yeniden gönderilebilir; sunucu aynı parçayı iki kez yazmaz. Sonuç: { id, ad, bicim, boyut }. */
+  function dosyaYukle(yol, d, mb, ilerle) {
+    if (!d) return Promise.reject(hata(0, 'Dosya seçilmedi.'));
+    if (!d.size) return Promise.reject(hata(0, 'Dosya boş.'));
+    if (mb && d.size > mb * 1048576) return Promise.reject(hata(0, 'Dosya en çok ' + mb + ' MB olabilir.'));
+    var id = kimlik(), bicim = '';
+    function oku64(b) {
+      return new Promise(function (tamam, red) { var r = new FileReader(); r.onerror = function () { red(hata(0, 'Dosya okunamadı.')); }; r.onload = function () { tamam(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); });
+    }
+    function gonderParca(i, icerik, kalan) {
+      return istek('PUT', yol + '/' + id + '/' + i, { icerik: icerik }, null, 180000).catch(function (e) {
+        if (!kalan || e.durum && e.durum < 500) throw e.durum === 0 ? hata(0, 'Bağlantı kesildi, dosya yüklenemedi. Yeniden deneyin.') : e;
+        return new Promise(function (t) { setTimeout(t, 1500); }).then(function () { return gonderParca(i, icerik, kalan - 1); });
+      });
+    }
+    return oku64(d.slice(0, 12)).then(function (bas) {
+      bicim = /^JVBERi0/.test(bas) ? 'application/pdf' : /^\/9j\//.test(bas) ? 'image/jpeg' : /^iVBORw0KGg/.test(bas) ? 'image/png' : '';
+      if (!bicim) throw hata(0, 'Yalnız PDF, JPEG ve PNG dosyası yüklenebilir. Word ve Excel dosyasını önce PDF olarak kaydedin.');
+      return bicim === 'application/pdf' ? pdfAc(d).then(function (x) { return x.loadingTask.destroy(); }) : null;  // açılamayan ya da parolalı PDF personele gitmez
+    }).then(function () { return istek('PUT', yol + '/' + id, { ad: d.name, boyut: d.size }); }).then(function (j) {
+      function sirada(i) {
+        if (ilerle) ilerle(Math.round(i * 100 / j.parca));
+        return i === j.parca ? null : oku64(d.slice(i * j.parcaBoyu, (i + 1) * j.parcaBoyu)).then(function (b) { return gonderParca(i, b, 2); }).then(function () { return sirada(i + 1); });
+      }
+      return sirada(0);
+    }).then(function () { return { id: id, ad: d.name.replace(/\.[^.]*$/, ''), bicim: bicim, boyut: d.size }; });
+  }
+  /* PDF sayfa içinde pdf.js ile çizilir (pdfjs/); belgedeki betik çalışmaz. kaynak: dosya ya da sunucu yolu. */
+  var pdfjs = null, VARLIK = document.documentElement.getAttribute('data-bky-varlik');
+  function pdfAc(kaynak) {
+    pdfjs = pdfjs || import(VARLIK + 'pdfjs/pdf.min.mjs').then(function (m) { m.GlobalWorkerOptions.workerSrc = VARLIK + 'pdfjs/pdf.worker.min.mjs'; return m; }, function () { pdfjs = null; throw hata(0, 'PDF görüntüleyici yüklenemedi. Sayfayı yenileyin.'); });
+    return Promise.all([pdfjs, typeof kaynak === 'string' ? dosyaAl(kaynak).then(function (b) { return b.arrayBuffer(); }) : kaynak.arrayBuffer()]).then(function (l) {
+      return l[0].getDocument({ data: new Uint8Array(l[1]), useWasm: false, wasmUrl: VARLIK + 'pdfjs/', enableXfa: false }).promise.catch(function (e) { throw hata(0, e && e.name === 'PasswordException' ? 'PDF parolalı. Parolasını kaldırıp yeniden kaydedin.' : 'PDF açılamadı. Dosya bozuk olabilir.'); });
+    });
+  }
+  function dosyaYolu(yol) { return KOK + yol; }
   /* Doküman Yönetimi dosyası. islem: goruntule | indir; sunucu her ikisini de kaydeder. */
   function dokumanAl(id, islem) { return dosyaAl('/admin/hr/documents/' + id + '?islem=' + islem); }
   /* Çalışanın kendisine açık kural, talimat ve kurum belgesi. */
@@ -718,7 +755,7 @@
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
-    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, tl: tl,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

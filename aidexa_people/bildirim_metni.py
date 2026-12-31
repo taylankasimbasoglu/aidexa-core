@@ -17,6 +17,11 @@ METIN = {
     'isg_program': ('İSG yıllık programı', 'Bütün etkin personel', 'Programı personele bildir ile', 'İSG · {yil} yıllık eğitim programı · {sayi} eğitim', ('yil', 'sayi'), False),
     'document': ('Okundu onayı bekleyen talimat', 'Talimatı onaylamayan kişi', 'Yayımlanınca ve Hatırlat ile', 'Okundu onayınız bekleniyor · {talimat} · son gün {tarih}', ('talimat', 'tarih'), False),
     'notice_approval': ('Onay bekleyen tebliğ', 'Tebliği onaylayabilecek kişiler', 'Onaya gönderilince', 'Tebliğ onayınızı bekliyor · {konu} · {kisi}', ('konu', 'kisi'), True),
+    'notice_new': ('Yeni tebliğ', 'Tebliğin muhatapları', 'Yayımlanınca', 'Yeni tebliğ · {konu} · son gün {tarih} · Benim Sayfam › Kural ve talimat', ('konu', 'tarih'), True),
+    'notice_reminder': ('Onay bekleyen tebliğ hatırlatması', 'Tebliği tamamlamayan kişi', 'Son güne 30, 7 ve 0 gün kala ve Hatırlat ile', 'Tebliği tamamlamanız bekleniyor · {konu} · son gün {tarih}', ('konu', 'tarih'), False),
+    'notice_late': ('Geciken tebliğ', 'Kişinin yöneticisi, sonra İnsan Kaynakları', 'Son gün geçince, ayardaki gün sayısına göre', 'Tebliğ gecikti · {konu} · {sayi} kişi tamamlamadı', ('konu', 'sayi'), False),
+    'notice_question': ('Tebliğ sorusu', 'Tebliği hazırlayan', 'Personel soru sorunca', 'Tebliğ sorusu · {konu} · {kisi}', ('konu', 'kisi'), True),
+    'notice_answer': ('Tebliğ sorusunun yanıtı', 'Soruyu soran kişi', 'Hazırlayan yanıtlayınca', 'Tebliğ sorunuz yanıtlandı · {konu}', ('konu',), True),
     'notice_result': ('Tebliğin sonucu', 'Tebliği hazırlayan', 'Onaylanınca, düzeltme istenince, yayımlanınca', 'Tebliğ · {konu} · {durum}', ('konu', 'durum'), False),
 }
 DEGISKEN = re.compile(r'\{([a-z]*)\}')

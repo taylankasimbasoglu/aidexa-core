@@ -11,13 +11,14 @@ from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, Missing, boolean, day, shape, subject, text, today, version
 from .ik_rapor import IK_LISTE, bildir
 from .okundu import Kadro
+from .teblig_okuma import _satirlar, ayar, durumlar, ek_denetle, ek_dondur, ek_yaz, ekler, sinav_oku, sinav_tam
 from .titles import tr_sort_key
 
 EKRAN = 'ik/dijital-talimatlar'
 ONCELIK = ('Normal', 'Önemli', 'Acil')
 ACIK = ('taslak', 'duzeltme')  # hazırlayanın değiştirebildiği durumlar
 LISTELER = ('birimler', 'unvanlar', 'loks', 'gruplar', 'kisiler', 'haric')
-ALAN = ('konu', 'tur', 'oncelik', 'metin', 'imza', 'yururluk', 'son', 'yayinGunu', 'hedef')
+ALAN = ('konu', 'tur', 'oncelik', 'metin', 'imza', 'yururluk', 'son', 'yayinGunu', 'hedef', 'sinav', 'ekler')
 BOSLUK = re.compile(r'\[[^\[\]\n]+\]')
 S = 'aidexa_people.'
 AD = "btrim(concat({0}.first_name,' ',{0}.last_name))"
@@ -160,15 +161,16 @@ class Teblig:
     def listele(self, actor, yonetici=False):
         with self.store.tx() as c:
             y, K = self._yetkili(c, actor, yonetici), Kadro(c)
-            T = c.execute(self.SEC + 'ORDER BY t.updated_at DESC,t.id LIMIT 2000').fetchall(); M = self._muhataplar(c, K, T); T = [t for t in T if self._gorunur(y, t, M[t['id']])]; ad = self._adlar(c, [t['hedef'] for t in T])
-            items = [{**self._satir(t, ad), 'kisi': len(M[t['id']]), 'engel': self._engel(c, K, y, t, M[t['id']]) if t['durum'] == 'onayda' else None} for t in T]
+            T = c.execute(self.SEC + 'ORDER BY t.updated_at DESC,t.id LIMIT 2000').fetchall(); M = self._muhataplar(c, K, T); T = [t for t in T if self._gorunur(y, t, M[t['id']])]; ad = self._adlar(c, [t['hedef'] for t in T]); a = ayar(c); D = durumlar(c, [t for t in T if t['yayin_at']], a)
+            say = lambda t, k: sum(1 for x in D.get(t['id'], {}).values() if x[k])  # noqa: E731
+            items = [{**self._satir(t, ad), 'kisi': len(M[t['id']]), 'biten': say(t, 'bitti'), 'geciken': say(t, 'gecikti'), 'engel': self._engel(c, K, y, t, M[t['id']]) if t['durum'] == 'onayda' else None} for t in T]
             tur = c.execute('SELECT ad,imza,version FROM ' + S + 'teblig_tur ORDER BY sira').fetchall()
             hazir = c.execute('SELECT id,cesit,kod,alan,ad,tur,metin,aktif,version,created_by FROM ' + S + 'teblig_hazir ORDER BY cesit,kod NULLS LAST,ad LIMIT 3000').fetchall()
             grup = c.execute("SELECT id,data->>'ad' AS ad FROM " + S + "hr_record WHERE kind='dgrup' AND (data->>'on')::boolean ORDER BY data->>'ad' LIMIT 1000").fetchall()
             yer = [{'id': str(r['id']), 'ad': r['name']} for r in c.execute('SELECT u.id,u.name FROM ' + S + 'units u JOIN ' + S + "unit_types x ON x.id=u.unit_type_id WHERE u.active AND x.code IN ('GENEL_MUDURLUK','SUBE','TEMSILCILIK') ORDER BY u.name").fetchall()]
             A = None if y.hazirla is None else {str(x) for x in y.hazirla}
             if A is not None: yer = [r for r in yer if r['id'] in A and not any(K.lok[u] == r['id'] for u in K.lok if str(u) not in A)]
-        return {'today': today(), 'hazirlar': y.hazirlar, 'kurum': y.hazirlar and y.hazirla is None, 'birimler': sorted(A) if A is not None else None, 'items': items, 'turler': tur, 'gruplar': [dict(r, id=str(r['id'])) for r in grup], 'yerler': yer,
+        return {'today': today(), 'hazirlar': y.hazirlar, 'kurum': y.hazirlar and y.hazirla is None, 'birimler': sorted(A) if A is not None else None, 'items': items, 'ayar': a, 'turler': tur, 'gruplar': [dict(r, id=str(r['id'])) for r in grup], 'yerler': yer,
                 'hazir': [dict({k: r[k] for k in ('cesit', 'kod', 'alan', 'ad', 'tur', 'metin', 'aktif', 'version')}, id=str(r['id']), yaz=self._hazir_yazar(y, r)) for r in hazir if r['aktif'] or self._hazir_yazar(y, r)]}
 
     @staticmethod
@@ -189,8 +191,10 @@ class Teblig:
             g = [r for r in L if y.gorur is None or t['hazirlayan'] == actor or r['subject'] in y.gorur]; g.sort(key=lambda r: tr_sort_key(r['ad']))
             olay = c.execute('SELECT e.olay,e.aciklama,e.at,' + AD.format('p') + ' AS ad FROM ' + S + 'teblig_olay e LEFT JOIN ' + S + 'person p ON p.subject=e.actor WHERE e.teblig=%s ORDER BY e.id DESC LIMIT 500', (t['id'],)).fetchall()
             surum = c.execute('SELECT id,revizyon,durum FROM ' + S + "teblig WHERE durum<>'iptal' AND (onceki=%s OR id=%s) ORDER BY revizyon", (t['id'], t['onceki'])).fetchall()
-            engel = self._engel(c, K, y, t, M); eylem = self._eylemler(c, y, t, engel)
-            return {**self._satir(t, self._adlar(c, [t['hedef']])), 'metin': t['metin'], 'hedef': t['hedef'], 'kisi': len(M), 'kisiler': [{'subject': r['subject'], 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['birim'] or ''} for r in g],
+            engel = self._engel(c, K, y, t, M); eylem = self._eylemler(c, y, t, engel); D = durumlar(c, [t])[t['id']] if t['yayin_at'] else {}; gor = {r['subject'] for r in g}
+            Q = c.execute('SELECT q.id,q.subject,q.soru,q.at,q.yanit,q.yanit_at,m.ad FROM ' + S + 'teblig_soru q JOIN ' + S + 'teblig_muhatap m ON m.teblig=q.teblig AND m.subject=q.subject WHERE q.teblig=%s ORDER BY q.at', (t['id'],)).fetchall()
+            return {**self._satir(t, self._adlar(c, [t['hedef']])), 'metin': t['metin'], 'hedef': t['hedef'], 'kisi': len(M), 'kisiler': [{'subject': r['subject'], 'ad': r['ad'], 'unvan': r['unvan'] or '', 'birim': r['birim'] or '', **D.get(r['subject'], {})} for r in g], 'biten': sum(1 for k in D.values() if k['bitti']),
+                    'sinav': t['sinav'], 'ekler': ekler(c, [t['id']])[t['id']], 'sorular': [dict(q, id=str(q['id'])) for q in Q if q['subject'] in gor],
                     'olaylar': [dict(r, ad=r['ad'] or 'AIDEXA') for r in olay], 'surumler': [dict(r, id=str(r['id'])) for r in surum], 'engel': engel if t['durum'] == 'onayda' else None, 'eylem': eylem}
 
     def _eylemler(self, c, y, t, engel):
@@ -200,6 +204,7 @@ class Teblig:
         if d in ACIK + ('onayda',) and (benim or y.kurum_onayi()): o.append('iptal')
         if d == 'onayda' and not engel: o.append('karar')
         if d in ('planli', 'yayinda') and (benim or not engel and y.onay): o.append('cek')
+        if d == 'yayinda' and (benim or y.hazirlar and y.hazirla is None or y.kurum_onayi()): o += ['hatirlat', 'yanitla']
         if d == 'yayinda' and y.hazirlar and (benim or y.hazirla is None) and not c.execute('SELECT 1 FROM ' + S + "teblig WHERE onceki=%s AND durum NOT IN ('iptal','geri_cekildi')", (t['id'],)).fetchone(): o.append('yeni_surum')
         return o
 
@@ -233,22 +238,22 @@ class Teblig:
         if not konu: raise Invalid('Konuyu yazın')
         if not c.execute('SELECT 1 FROM ' + S + 'teblig_tur WHERE ad=%s', (tur,)).fetchone(): raise Invalid('Tebliğ türünü seçin')
         g = [day(d[k]) if d[k] is not None else None for k in ('yururluk', 'son', 'yayinGunu')]
-        return dict(konu=konu, tur=tur, oncelik=d['oncelik'], metin=uzun(d['metin']), imza=boolean(d['imza']), yururluk=g[0], son_tarih=g[1], yayin_gunu=g[2], hedef=hedef_oku(d['hedef']))
+        return dict(konu=konu, tur=tur, oncelik=d['oncelik'], metin=uzun(d['metin']), imza=boolean(d['imza']), yururluk=g[0], son_tarih=g[1], yayin_gunu=g[2], hedef=hedef_oku(d['hedef']), sinav=sinav_oku(d['sinav']))
 
     def kaydet(self, actor, ident, d, yonetici=False):
         """Taslağı oluşturur ya da değiştirir. Onaya gönderilmiş tebliğ önce geri alınır."""
         from psycopg.types.json import Jsonb
         shape(d, ('version', 'veri')); ident = uuid(ident)
         with self.store.tx() as c:
-            y = self._hazirlayan(c, actor, yonetici); v = self._oku(c, d['veri']); self._denetle(c, Kadro(c), v['hedef'], y); v['hedef'] = Jsonb(v['hedef']); v['alan'] = sorted(y.hazirla) if y.hazirla is not None else None
+            y = self._hazirlayan(c, actor, yonetici); v = self._oku(c, d['veri']); self._denetle(c, Kadro(c), v['hedef'], y); v['hedef'] = Jsonb(v['hedef']); v['sinav'] = Jsonb(v['sinav']); v['alan'] = sorted(y.hazirla) if y.hazirla is not None else None
             if d['version'] is None:
                 if c.execute('SELECT 1 FROM ' + S + 'teblig WHERE id=%s', (ident,)).fetchone(): raise Conflict('Bu tebliğ zaten kayıtlı')
-                c.execute('INSERT INTO ' + S + 'teblig(id,hazirlayan,%s) VALUES(%%s,%%s,%s)' % (','.join(v), ','.join(['%s'] * len(v))), (ident, actor, *v.values())); self._olay(c, {'id': ident}, actor, 'olusturuldu'); n = 1
+                c.execute('INSERT INTO ' + S + 'teblig(id,hazirlayan,%s) VALUES(%%s,%%s,%s)' % (','.join(v), ','.join(['%s'] * len(v))), (ident, actor, *v.values())); ek_yaz(c, actor, ident, d['veri']['ekler']); self._olay(c, {'id': ident}, actor, 'olusturuldu'); n = 1
             else:
                 t = self._al(c, ident, True); self._surum(t, d['version'])
                 if t['hazirlayan'] != actor: raise Forbidden('Taslağı yalnız hazırlayan değiştirir.')
                 if t['durum'] not in ACIK: raise Conflict('Onaya gönderilmiş tebliğ değiştirilemez; önce geri alın')
-                n = c.execute('UPDATE ' + S + 'teblig SET ' + ','.join(k + '=%s' for k in v) + ',version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version', (*v.values(), ident)).fetchone()['version']; self._olay(c, t, actor, 'kaydedildi')
+                n = c.execute('UPDATE ' + S + 'teblig SET ' + ','.join(k + '=%s' for k in v) + ',version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version', (*v.values(), ident)).fetchone()['version']; ek_yaz(c, actor, ident, d['veri']['ekler'], t['onceki']); self._olay(c, t, actor, 'kaydedildi')
         return {'id': str(ident), 'version': n}
 
     def yeni_surum(self, actor, ident, d, yonetici=False):
@@ -259,19 +264,21 @@ class Teblig:
             y = self._hazirlayan(c, actor, yonetici); t = self._al(c, d['kaynak'], True); self._surum(t, d['version'])
             if 'yeni_surum' not in self._eylemler(c, y, t, 'x'): raise Conflict('Bu tebliğ için yeni sürüm açılamaz')
             r = c.execute('SELECT max(revizyon) AS n FROM ' + S + "teblig WHERE no=%s AND durum<>'iptal'", (t['no'],)).fetchone()['n'] + 1
-            c.execute('INSERT INTO ' + S + 'teblig(id,no,revizyon,onceki,konu,tur,oncelik,metin,imza,hedef,alan,hazirlayan) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-                      (ident, t['no'], r, t['id'], t['konu'], t['tur'], t['oncelik'], t['metin'], t['imza'], Jsonb(t['hedef']), sorted(y.hazirla) if y.hazirla is not None else None, actor))
+            c.execute('INSERT INTO ' + S + 'teblig(id,no,revizyon,onceki,konu,tur,oncelik,metin,imza,hedef,sinav,alan,hazirlayan) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+                      (ident, t['no'], r, t['id'], t['konu'], t['tur'], t['oncelik'], t['metin'], t['imza'], Jsonb(t['hedef']), Jsonb(t['sinav']), sorted(y.hazirla) if y.hazirla is not None else None, actor))
+            c.execute('INSERT INTO ' + S + 'teblig_ek(teblig,dosya,sira,tip,kime) SELECT %s,dosya,sira,tip,kime FROM ' + S + 'teblig_ek WHERE teblig=%s', (ident, t['id']))
             self._olay(c, {'id': ident}, actor, 'surum_acildi', 'R%d' % r)
         return {'id': str(ident), 'version': 1}
 
     @staticmethod
-    def _gonderilir(t, M):
+    def _gonderilir(c, K, t, M):
         """Onaya gönderirken ve onaylarken aranan şartlar."""
         if not t['metin']: raise Invalid('Metni yazın')
         if BOSLUK.search(t['metin']): raise Invalid('Metinde köşeli parantezli boş yerler kaldı. Doldurup yeniden gönderin.')
         if not M: raise Invalid('Seçimde çalışan personel yok. En az bir kişi seçin.')
         if not t['yururluk'] or not t['son_tarih']: raise Invalid('Yürürlük ve son onay tarihini seçin')
         if t['son_tarih'] < max(today(), t['yayin_gunu'] or today()): raise Invalid('Son onay tarihi yayın gününden önce olamaz')
+        sinav_tam(t['sinav']); ek_denetle(c, K, t['id'], M)
 
     def islem(self, actor, ident, d, yonetici=False):
         """Hazırlayanın adımları: onaya gönderme, onaydan geri alma, iptal; yayındakini geri çekme."""
@@ -284,7 +291,7 @@ class Teblig:
             g = gerekce_oku(d['gerekce']) if i == 'cek' or i == 'iptal' and t['durum'] != 'taslak' else ''
             alan = t['alan']
             if i == 'gonder':
-                self._denetle(c, K, t['hedef'], y); alan = sorted(y.hazirla) if y.hazirla is not None else None; M = self._coz(K, t['hedef'], alan); self._gonderilir(t, M)
+                self._denetle(c, K, t['hedef'], y); alan = sorted(y.hazirla) if y.hazirla is not None else None; M = self._coz(K, t['hedef'], alan); self._gonderilir(c, K, t, M)
                 if t['yayin_gunu'] and t['yayin_gunu'] < today(): raise Invalid('Yayın günü bugünden önce olamaz')
             yeni = {'gonder': 'onayda', 'geri_al': 'taslak', 'iptal': 'iptal', 'cek': 'geri_cekildi'}[i]
             n = c.execute('UPDATE ' + S + 'teblig SET durum=%s,gerekce=%s,alan=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version', (yeni, g, alan, t['id'])).fetchone()['version']; self._olay(c, t, actor, i, g)
@@ -306,9 +313,9 @@ class Teblig:
             if d['karar'] == 'duzelt':
                 g = gerekce_oku(d['gerekce']); n = c.execute('UPDATE ' + S + "teblig SET durum='duzeltme',gerekce=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version", (g, t['id'])).fetchone()['version']
                 self._olay(c, t, actor, 'duzelt', g); self._sonuc(c, t, 'düzeltme istendi', n); return {'id': str(t['id']), 'version': n, 'durum': 'duzeltme'}
-            self._gonderilir(t, M); planli = bool(t['yayin_gunu'] and t['yayin_gunu'] > today()); no = t['no'] or self._numara(c)
+            self._gonderilir(c, K, t, M); planli = bool(t['yayin_gunu'] and t['yayin_gunu'] > today()); no = t['no'] or self._numara(c)
             c.execute('UPDATE ' + S + "teblig SET durum='planli',no=%s,onaylayan=%s,onay_at=clock_timestamp(),gerekce='',version=version+1,updated_at=clock_timestamp() WHERE id=%s", (no, actor, t['id'])); self._olay(c, t, actor, 'onayla', no + (' / R%d' % t['revizyon'] if t['revizyon'] else ''))
-            if not planli: self._yayimla(c, t, M)
+            if not planli: self._yayimla(c, K, t, M)
             self._sonuc(c, t, 'onaylandı, ' + ('yayın günü ' + t['yayin_gunu'].strftime('%d.%m.%Y') if planli else 'yayında'), 'onay')
             return {'id': str(t['id']), 'version': t['version'] + (1 if planli else 2), 'durum': 'planli' if planli else 'yayinda', 'no': no}
 
@@ -320,10 +327,12 @@ class Teblig:
             n = c.execute('INSERT INTO ' + S + 'teblig_sayac AS s(yil,son) VALUES(%s,1) ON CONFLICT(yil) DO UPDATE SET son=s.son+1 RETURNING son', (yil,)).fetchone()['son']; no = 'DFD-TBL-%d-%04d' % (yil, n)
             if not c.execute('SELECT 1 FROM ' + S + 'teblig WHERE no=%s', (no,)).fetchone(): return no
 
-    def _yayimla(self, c, t, M):
+    def _yayimla(self, c, K, t, M):
         """Muhatap listesini dondurur ve yayına alır; yeni sürümse eskisi kayıtta kalır, yerine yenisi geçer."""
         for r in self._kisiler(c, M): c.execute('INSERT INTO ' + S + 'teblig_muhatap(teblig,subject,ad,unvan,birim_id,birim) VALUES(%s,%s,%s,%s,%s,%s)', (t['id'], r['subject'], r['ad'], r['unvan'] or '', r['birim_id'], r['birim'] or ''))
+        ek_dondur(c, K, t['id'], M)
         c.execute('UPDATE ' + S + "teblig SET durum='yayinda',yayin_at=clock_timestamp(),version=version+1,updated_at=clock_timestamp() WHERE id=%s", (t['id'],)); self._olay(c, t, None, 'yayimlandi', '%d kişi' % len(M))
+        bildir(c, M, 'teblig:%s:yayin' % t['id'], bildirim(c, 'notice_new', konu=t['konu'], tarih=t['son_tarih'].strftime('%d.%m.%Y')), today())
         if t['onceki'] and c.execute('UPDATE ' + S + "teblig SET durum='yenilendi',version=version+1,updated_at=clock_timestamp() WHERE id=%s AND durum='yayinda' RETURNING id", (t['onceki'],)).fetchone(): self._olay(c, {'id': t['onceki']}, None, 'yenilendi', 'R%d' % t['revizyon'])
 
     def gunu_gelen(self):
@@ -335,11 +344,45 @@ class Teblig:
                 with self.store.tx() as c:
                     t = self._al(c, i, True)
                     if t['durum'] != 'planli': continue
-                    M = self._coz(Kadro(c), t['hedef'], t['alan'])
-                    if M: self._yayimla(c, t, M); self._sonuc(c, t, 'yayında', 'yayin'); out['published'] += 1
+                    K = Kadro(c); M = self._coz(K, t['hedef'], t['alan'])
+                    if M: self._yayimla(c, K, t, M); self._sonuc(c, t, 'yayında', 'yayin'); out['published'] += 1
                     elif not c.execute('SELECT 1 FROM ' + S + "teblig_olay WHERE teblig=%s AND olay='muhatap_yok'", (i,)).fetchone(): self._olay(c, t, None, 'muhatap_yok'); self._sonuc(c, t, 'yayımlanamadı, seçimde çalışan personel yok', 'bos')
             except Exception: out['noticeFailed'] += 1
         return out
+
+    # ---------- takip
+    def hatirlat(self, actor, ident, d, yonetici=False):
+        """Tamamlamayanlara bir günde en çok bir hatırlatma; izinli kişiye gitmez."""
+        shape(d, ())
+        with self.store.tx() as c:
+            y, K, t = self._yetkili(c, actor, yonetici), Kadro(c), self._al(c, ident, True); M = self._muhataplar(c, K, [t])[t['id']]
+            if not self._gorunur(y, t, M): raise Missing('Tebliğ bulunamadı')
+            if 'hatirlat' not in self._eylemler(c, y, t, 'x'): raise Conflict('Bu tebliğ için hatırlatma gönderilemez')
+            if bildirim(c, 'notice_reminder', konu='', tarih='') is None: raise Conflict('Tebliğ hatırlatması Sistem Ayarları › Bildirim Kuralları’nda kapalı')
+            n = 0; B = {s: k for s, k in durumlar(c, [t])[t['id']].items() if not k['bitti']}
+            for s, k in B.items():
+                if not k['izinli']: n += bildir(c, {s}, 'teblig:%s:elle:%s' % (t['id'], today()), bildirim(c, 'notice_reminder', konu=t['konu'], tarih=k['son'].strftime('%d.%m.%Y')), today())
+            if n: self._olay(c, t, actor, 'hatirlatildi', '%d kişi' % n)
+        return {'sent': n, 'waiting': len(B)}
+
+    def yanitla(self, actor, ident, soru, d, yonetici=False):
+        shape(d, ('yanit',)); soru = uuid(soru); m = _satirlar(d['yanit'], 2000, 'Yanıtı yazın')
+        with self.store.tx() as c:
+            y, K, t = self._yetkili(c, actor, yonetici), Kadro(c), self._al(c, ident, True); M = self._muhataplar(c, K, [t])[t['id']]
+            if not self._gorunur(y, t, M): raise Missing('Tebliğ bulunamadı')
+            if 'yanitla' not in self._eylemler(c, y, t, 'x'): raise Conflict('Bu tebliğin soruları yanıtlanamaz')
+            r = c.execute('UPDATE ' + S + 'teblig_soru SET yanit=%s,yanitlayan=%s,yanit_at=clock_timestamp() WHERE id=%s AND teblig=%s AND yanit IS NULL RETURNING subject', (m, actor, soru, t['id'])).fetchone()
+            if not r: raise Conflict('Soru bulunamadı ya da yanıtlanmış')
+            self._olay(c, t, actor, 'yanitlandi'); bildir(c, {r['subject']}, 'teblig:yanit:%s' % soru, bildirim(c, 'notice_answer', konu=t['konu']), today())
+        return {'id': str(soru)}
+
+    def kurum_ayari(self, actor, yonetici=False):
+        """Okuma süresi, dosya sınırı ve gecikme ayarını bütün kurum için hazırlama yetkisi olan değiştirir."""
+        with self.store.tx() as c:
+            if self._hazirlayan(c, actor, yonetici).hazirla is not None: raise Forbidden('Bu ayarı bütün kurum için yetkili kişi değiştirir.')
+
+    def yukleyebilir(self, actor, yonetici=False):
+        with self.store.tx() as c: self._hazirlayan(c, actor, yonetici)
 
     # ---------- bildirim (portal gelen kutusu)
     def _onaya_duyur(self, c, K, t, M, n):

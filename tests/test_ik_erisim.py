@@ -69,6 +69,12 @@ PATCH /admin/hr/notices/<ident>/decision
 PUT /admin/hr/notice-audience
 PUT /admin/hr/notice-types
 PUT /admin/hr/notice-library/<ident>
+PUT /admin/hr/notice-files/<ident>
+PUT /admin/hr/notice-files/<ident>/<int:sira>
+PUT /admin/hr/notice-settings
+PUT /admin/hr/notices/<ident>/remind
+PUT /admin/hr/notices/<ident>/questions/<soru>
+GET /admin/hr/notices/<ident>/files/<dosya_id>
 GET /admin/hr/records/kart
 PUT /admin/hr/records/kart
 GET /admin/hr/changes
@@ -400,7 +406,7 @@ class IkErisim(unittest.TestCase):
     def test_writes_need_csrf_and_origin(self):
         c = make([ERISIM, ROL])
         for row in sorted(r for r in IK if not r.startswith('GET')):
-            method, rule = row.split(' ', 1); path = P + rule.replace('<sub>', 'u1').replace('<ident>', ID)
+            method, rule = row.split(' ', 1); path = P + rule.replace('<sub>', 'u1').replace('<ident>', ID).replace('<soru>', ID).replace('<dosya_id>', ID).replace('<int:sira>', '0')
             for h in ({}, {**H, 'X-CSRF-Token': 'x' * 32}, {**H, 'Origin': 'https://evil.test'}):
                 with self.subTest(row): self.assertEqual(c.open(path, method=method, json={}, headers=h).status_code, 403)
 

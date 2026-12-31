@@ -50,9 +50,13 @@ def main():
     except Exception as e:
         hr = {'failed': 1, 'error': type(e).__name__}
     try:
+        from .hassas import Hassas
         from .teblig import Teblig
-        n = Teblig(Store(os.environ['AIDEXA_PEOPLE_DSN'])).gunu_gelen()  # yayın günü gelen tebliğler (EXA-132)
-        hr.update(n, failed=hr['failed'] + n['noticeFailed'])
+        from .teblig_okuma import TebligOkuma
+        store = Store(os.environ['AIDEXA_PEOPLE_DSN'])
+        n = Teblig(store).gunu_gelen()  # yayın günü gelen tebliğler (EXA-132)
+        m = TebligOkuma(store, Hassas(store)).zamanla()  # hatırlatma ve gecikme (EXA-133)
+        m['noticeFailed'] += n['noticeFailed']; hr.update({**n, **m}, failed=hr['failed'] + m['noticeFailed'])
     except Exception as e:
         hr.update(failed=hr['failed'] + 1, noticeError=type(e).__name__)
     try:

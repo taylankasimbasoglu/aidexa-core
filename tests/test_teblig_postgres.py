@@ -39,8 +39,8 @@ class TebligPostgres(unittest.TestCase):
         L = list(self.k.values())
         with self.kok() as c:
             c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='hazirlik'"); c.execute('SET LOCAL session_replication_role=replica')  # kayıt silmeyi engelleyen tetikleyiciler yalnız temizlikte kapalı
-            for q in ('teblig_olay', 'teblig_muhatap'): c.execute('DELETE FROM aidexa_people.' + q + ' WHERE teblig IN (SELECT id FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s))', (L,))
-            c.execute('DELETE FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.teblig_hazir WHERE created_by=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (self.g,))
+            for q in ('teblig_uyari', 'teblig_soru', 'teblig_imza', 'teblig_onay', 'teblig_okuma', 'teblig_ek_kisi', 'teblig_ek', 'teblig_olay', 'teblig_muhatap'): c.execute('DELETE FROM aidexa_people.' + q + ' WHERE teblig IN (SELECT id FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s))', (L,))
+            c.execute('DELETE FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.teblig_hazir WHERE created_by=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (self.g,)); c.execute('DELETE FROM aidexa_people.teblig_dosya_parca WHERE dosya IN (SELECT id FROM aidexa_people.teblig_dosya WHERE created_by=ANY(%s))', (L,)); c.execute('DELETE FROM aidexa_people.teblig_dosya WHERE created_by=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.leave_request WHERE subject=ANY(%s)', (L,))
             c.execute('SET LOCAL session_replication_role=origin')
             c.execute('UPDATE aidexa_people.units SET manager_subject=NULL WHERE id=ANY(%s)', (list(self.b.values()),))
             for q in ('calendar_notification', 'duty_assignment', 'person'): c.execute('DELETE FROM aidexa_people.' + q + ' WHERE subject=ANY(%s)', (L,))
@@ -54,7 +54,7 @@ class TebligPostgres(unittest.TestCase):
 
     def veri(self, hedef, **k):
         g = lambda n: (today() + timedelta(days=n)).isoformat()  # noqa: E731
-        return dict(dict(konu='Depo giriş saatleri ' + self.x, tur='Tebliğ', oncelik='Normal', metin='Birinci satır.\n\nİkinci satır.', imza=True, yururluk=g(3), son=g(5), yayinGunu=None, hedef=hedef), **k)
+        return dict(dict(konu='Depo giriş saatleri ' + self.x, tur='Tebliğ', oncelik='Normal', metin='Birinci satır.\n\nİkinci satır.', imza=True, yururluk=g(3), son=g(5), yayinGunu=None, hedef=hedef, sinav=[], ekler=[]), **k)
 
     def taslak(self, kim='haz', hedef=None, **k): i = str(uuid4()); self.t.kaydet(self.k[kim], i, dict(version=None, veri=self.veri(hedef or self.h(kisiler=['d1', 's1']), **k))); return i
     def al(self, i, kim='yet'): return self.t.detay(self.k[kim], i)

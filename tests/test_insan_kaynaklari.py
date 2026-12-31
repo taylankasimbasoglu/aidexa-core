@@ -79,7 +79,7 @@ class InsanKaynaklariTests(unittest.TestCase):
         calisan = fx.make_app({'portal-access'})
         self.assertEqual(self.get(calisan, '/portal-v127/insan-kaynaklari/gercek.js').status_code, 200)
         for dosya in sorted(ik.DOSYALAR):
-            beklenen = 200 if dosya in {'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'} else 403
+            beklenen = 200 if dosya in {'BenimSayfam', 'TalepMenu', 'TebligOku', 'UstArama', 'UstRozet', 'UstYardim'} else 403
             for tur in ('html', 'js', 'css'):
                 self.assertEqual(self.get(calisan, '/portal-v127/insan-kaynaklari/ekran/%s.%s' % (dosya, tur)).status_code, beklenen, (dosya, tur))
         self.assertEqual(self.get(fx.make_app(set()), '/portal-v127/insan-kaynaklari/gercek.js').status_code, 403)

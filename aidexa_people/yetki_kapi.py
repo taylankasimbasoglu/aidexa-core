@@ -94,6 +94,7 @@ GET /admin/para/bordro/tutar bordro-ve-puantaj
 GET /admin/para/butce ik-butcesi
 GET /admin/hr/notices dijital-talimatlar
 GET /admin/hr/notices/<ident> dijital-talimatlar
+GET /admin/hr/notices/<ident>/files/<dosya_id> dijital-talimatlar
 ''')
 # İşlem: ekranlardan birinde 'işlem yapar' gerekir.
 YAPAR = _tablo('''
@@ -178,6 +179,11 @@ PUT /admin/hr/notices/<ident>/revision dijital-talimatlar
 PUT /admin/hr/notice-audience dijital-talimatlar
 PUT /admin/hr/notice-types dijital-talimatlar
 PUT /admin/hr/notice-library/<ident> dijital-talimatlar
+PUT /admin/hr/notice-files/<ident> dijital-talimatlar
+PUT /admin/hr/notice-files/<ident>/<int:sira> dijital-talimatlar
+PUT /admin/hr/notice-settings dijital-talimatlar
+PUT /admin/hr/notices/<ident>/remind dijital-talimatlar
+PUT /admin/hr/notices/<ident>/questions/<soru> dijital-talimatlar
 PUT /admin/hr/definitions/<kind>/<ident> TANIM
 DELETE /admin/hr/definitions/<kind>/<ident> TANIM
 ''')
@@ -202,8 +208,8 @@ UCLAR = {**{k: (GOR, v) for k, v in OKU.items()}, **{k: (YAP, v) for k, v in YAP
 
 # ---- Kapsamı sınırlı roller (seçebildikleri ekranlar: yetki.SINIRLI_EKRAN)
 KISISIZ = frozenset({'/admin/context', '/admin/units', '/admin/unit-types', '/admin/titles', '/admin/cities', '/admin/hr/reminders'})  # yanıtında başka personelin kaydı yoktur
-MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>', '/admin/hr/notices', '/admin/hr/notices/<ident>'})  # modül kapsamı kendisi uygular
-MODUL_YAZAR = frozenset({('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'), ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-library/<ident>')})  # yazmada kapsamı modül denetler
+MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>', '/admin/hr/notices', '/admin/hr/notices/<ident>', '/admin/hr/notices/<ident>/files/<dosya_id>'})  # modül kapsamı kendisi uygular
+MODUL_YAZAR = frozenset({('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'), ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-library/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>/<int:sira>'), ('PUT', '/admin/hr/notices/<ident>/remind'), ('PUT', '/admin/hr/notices/<ident>/questions/<soru>')})  # yazmada kapsamı modül denetler
 # Kişinin yerini ve unvanını değiştiren işlem başka rol getirebilir; kapsamı sınırlı rol yapamaz.
 KURUM_ISTER = frozenset({('PUT', '/admin/people/<sub>'), ('PUT', '/admin/hr/people/<sub>/movements/<ident>'), ('PUT', '/admin/hr/people/<sub>/manager'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>')})
 SAHIBI = {('PATCH', '/admin/attendance/entries/<ident>'): 'attendance_entry', ('PATCH', '/admin/attendance/corrections/<ident>'): 'attendance_correction', ('PATCH', '/admin/attendance/overtime/<ident>'): 'overtime_request',

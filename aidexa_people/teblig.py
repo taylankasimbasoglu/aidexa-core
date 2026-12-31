@@ -1,4 +1,4 @@
-"""EXA-132 (A-43): Tebliğ hazırlama ve onay (İK › Dijital Talimatlar; migrations/092).
+"""EXA-132 (A-43): Tebliğ hazırlama ve onay (İK › Dijital Talimatlar; migrations/093).
 
 Tebliğ bir kez yayımlanan, muhatap listesi yayın anında dondurulan bildirimdir; sürekli talimatlar dokuman.py ve okundu.py'de kalır.
 Yetki düzeni etkinken 'işlem yapar' hazırlama, 'onaylar' onay yetkisidir; hazırlayanın kapsamı kime gönderebileceğini de belirler. Düzen etkin

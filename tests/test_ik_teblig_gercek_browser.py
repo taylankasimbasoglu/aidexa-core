@@ -16,7 +16,7 @@ from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 import test_ik_rapor_ayar_gercek_browser as ortak  # noqa: E402
 
 YOL, KOK = '/insan-kaynaklari/dijital-talimatlar', '/admin/hr/notices'
-SQL = (Path(__file__).resolve().parents[1] / 'migrations/092_teblig.sql').read_text(encoding='utf-8')
+SQL = (Path(__file__).resolve().parents[1] / 'migrations/093_teblig.sql').read_text(encoding='utf-8')
 gun = lambda n: str(today() + timedelta(days=n))  # noqa: E731
 cek, temiz = ortak.cek, ortak.temiz
 

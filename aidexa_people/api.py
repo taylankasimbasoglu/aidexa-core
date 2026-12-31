@@ -522,6 +522,17 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         return isg_yonetim.yaz(*kim,body(262144))
     def isg_modul_saglik(): return isg_yonetim.saglik_oku(*isg_kim())
     for method,path,fn in (('GET','kayitlar',isg_modul_oku),('PUT','kayitlar',isg_modul_yaz),('GET','saglik',isg_modul_saglik)): app.add_url_rule(prefix+'/isg/'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-130: Giyim Performans kayıtları. Yetki, /giyim-performans sayfasını açan kuralla aynıdır.
+    from .giyim_performans import GiyimPerformans
+    giyim=GiyimPerformans(store)
+    def giyim_oku(): return giyim.oku(*isg_kim()[1:])
+    def giyim_yil_ac(yil): return giyim.yil_ac(*isg_kim(),yil,body())
+    def giyim_ayar(yil): return giyim.ayar_yaz(*isg_kim(),yil,body())
+    def giyim_tatil(yil): return giyim.tatil_yaz(*isg_kim(),yil,body())
+    def giyim_renk(): return giyim.renk_yaz(*isg_kim(),body())
+    def giyim_hafta(hafta): return giyim.hafta_yaz(*isg_kim(),hafta,body())
+    for method,path,fn in (('GET','',giyim_oku),('PUT','/yil/<int:yil>',giyim_yil_ac),('PATCH','/yil/<int:yil>',giyim_ayar),('PUT','/yil/<int:yil>/tatil',giyim_tatil),('PUT','/hafta/<hafta>',giyim_hafta),('PUT','/renk',giyim_renk)):
+        app.add_url_rule(prefix+'/giyim-performans'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def attend_list(): actor(True);return dict(attendance.snapshot(),**attend_belge.ozet(actor()))
     def attend_week(sub,first): actor(True);return attendance.week(sub,first)
     def attend_entry_put(ident): a=actor(True);return attendance.put_entry(a,ident,body(),own=not g.aidexa_ik_rolu)

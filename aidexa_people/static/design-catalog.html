@@ -1463,7 +1463,7 @@ document.querySelectorAll('.ayar-satir').forEach(function (s) {
   window.aidexaTarih = function (kok, secenek) {
     var aralik = secenek.etiketler.length === 2, bugun = tarihten(new Date()), deger = [&#x27;&#x27;, &#x27;&#x27;], aktif = 0, yilAcik = false, uzerinde = &#x27;&#x27;;
     var enAz = secenek.enAz || &#x27;1930-01-01&#x27;, enCok = secenek.enCok || (new Date().getFullYear() + 10) + &#x27;-12-31&#x27;;
-    var bas = tarihe(bugun), yil = secenek.baslangicYili || bas.getFullYear(), ay = bas.getMonth();
+    var bas = tarihe(bugun &lt; enAz ? enAz : bugun &gt; enCok ? enCok : bugun), yil = secenek.baslangicYili || bas.getFullYear(), ay = bas.getMonth();
     var not = el(&#x27;p&#x27;, { className: &#x27;tarih-not&#x27;, role: &#x27;status&#x27; }), pencere = el(&#x27;div&#x27;, { className: &#x27;tarih-pencere&#x27;, hidden: true, role: &#x27;dialog&#x27;, &#x27;aria-label&#x27;: &#x27;Tarih seç&#x27; });
     var kutular = secenek.etiketler.map(function (ad, i) {
       var id = kok.id + &#x27;-&#x27; + i, g = el(&#x27;input&#x27;, { id: id, type: &#x27;text&#x27;, inputMode: &#x27;numeric&#x27;, autocomplete: &#x27;off&#x27;, placeholder: &#x27;gg.aa.yyyy&#x27;, maxLength: 10 });

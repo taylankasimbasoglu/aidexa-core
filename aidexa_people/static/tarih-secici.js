@@ -33,7 +33,7 @@
   window.aidexaTarih = function (kok, secenek) {
     var aralik = secenek.etiketler.length === 2, bugun = tarihten(new Date()), deger = ['', ''], aktif = 0, yilAcik = false, uzerinde = '';
     var enAz = secenek.enAz || '1930-01-01', enCok = secenek.enCok || (new Date().getFullYear() + 10) + '-12-31';
-    var bas = tarihe(bugun), yil = secenek.baslangicYili || bas.getFullYear(), ay = bas.getMonth();
+    var bas = tarihe(bugun < enAz ? enAz : bugun > enCok ? enCok : bugun), yil = secenek.baslangicYili || bas.getFullYear(), ay = bas.getMonth();
     var not = el('p', { className: 'tarih-not', role: 'status' }), pencere = el('div', { className: 'tarih-pencere', hidden: true, role: 'dialog', 'aria-label': 'Tarih seç' });
     var kutular = secenek.etiketler.map(function (ad, i) {
       var id = kok.id + '-' + i, g = el('input', { id: id, type: 'text', inputMode: 'numeric', autocomplete: 'off', placeholder: 'gg.aa.yyyy', maxLength: 10 });

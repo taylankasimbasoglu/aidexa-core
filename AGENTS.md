@@ -23,6 +23,14 @@ Hangi sohbette olursa olsun geçerlidir. Amaç: sohbet silinse bile işin tamam�
 5. **Küçük düzeltmeler:** Yeni ekran veya akış getirmeyen işlerde karar ve onaylanan görüntü yeterlidir; ayrı prototip istenmez.
 6. Sır, parola, anahtar ve gerçek kişisel veri Linear'a da prototip dosyasına da yazılmaz.
 
+## DEĞİŞTİRİLEMEZ KURAL — prototip baştan Design System ile hazırlanır (kullanıcı kararı, 31.12.2026, KAR-056, KAR-057)
+
+1. Her modülün prototipi, ilk ekranından itibaren Design System'deki renk, yazı, simge, düğme, menü, pencere ve form bilgileriyle hazırlanır. Kaynak: `shared/design-system/`, bileşen kataloğu ve Linear'daki "IDEXA Design System" belgesi.
+2. Prototip canlıya alınmadan önce KAR-057'deki uyum listesinin her satırına göre denetlenir ve prototipte düzeltilir. Amaç: canlıya alındıktan sonra yeniden düzeltme yapılmaması.
+3. Design System'de olmayan bileşen veya simge önce kullanıcıya görüntüyle sorulur, onaydan sonra kütüphaneye eklenir. Ekran kendi çizimini kullanmaz.
+4. Sol menüdeki "Ayarlar ve Tanımlar" satırı bütün modüllerde kütüphanedeki `gear` simgesini (sekiz dişli çark, `shared/design-system/icons/src/ik/gear.svg`) kullanır.
+5. Uyum listesi kullanıcının onayladığı prototiple çelişirse kendiliğinden değiştirilmez; fark kullanıcıya sorulur.
+
 ## Zorunlu başlangıç mekanizması (EXA-65 / 11, 16.12.2026)
 
 Bu bölüm her oturumun ilk adımıdır ve aşağıdaki genel başlangıç hükümlerinden önce gelir.

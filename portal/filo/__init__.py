@@ -10,12 +10,14 @@ from pathlib import Path
 APP_ID = 'filo'
 VARLIK = '/portal-v127/filo/'
 KOK = Path(__file__).resolve().parent
+SECICI = next((d for d in (KOK.parent / 'aidexa_people/static', KOK.parents[1] / 'aidexa_people/static') if d.is_dir()), KOK)  # imajda ve depoda
 SAYFA = (KOK / 'sayfa.html').read_text(encoding='utf-8')
 TELEFON = (KOK / 'telefon.html').read_text(encoding='utf-8')  # girişsiz açılan görev formu
 YOLLAR = frozenset({'/filo', '/filo/arac-kayitlari', '/filo/bakim', '/filo/gider'})
 KENDI = frozenset({'ekran.css', 'temel.js', 'ekranlar.js', 'islemler.js', 'aktar.js', 'aktarim.js', 'qrcode.js', 'telefon.js', 'foto.js', 'gecmis.js', 'kilavuz.js',
                    'uygulama.webmanifest', 'simge-180.png', 'simge-192.png', 'simge-512.png'})
-IK = frozenset({'menu.js', 'menu.css'})  # KAR-039 kalp düğmesi; kopyalanmaz, İnsan Kaynakları klasöründen sunulur
+IK = frozenset({'menu.js', 'menu.css', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg'})  # KAR-039 kalp düğmesi ve KAR-042 tarih kutusu; kopyalanmaz, İnsan Kaynakları klasöründen sunulur
+ORTAK = frozenset({'tarih-secici.js', 'tarih-secici.css'})  # Design System tarih seçicisi (aidexa_people/static)
 GIRISSIZ = frozenset({'ekran.css', 'telefon.js', 'foto.js', 'simge-180.png'})  # telefon sayfasının dosyaları; kayıt içermez
 
 # Üst şeritteki "Kullanım kılavuzu" düğmesinin içeriği (portal/marka/ust.js); yalnız modül açıkken verilir.
@@ -25,7 +27,7 @@ KILAVUZ = {'adres': '/filo#kilavuz', 'bolumler': [{'ad': ad, 'adres': '/filo#kil
 
 def klasor(ad):
     """İzinli dosyanın bulunduğu klasör; izinli değilse None."""
-    return KOK if ad in KENDI else KOK.parent / 'insan_kaynaklari' if ad in IK else None
+    return KOK if ad in KENDI else KOK.parent / 'insan_kaynaklari' if ad in IK else SECICI if ad in ORTAK else None
 
 
 def telefon_adresi(yol, sorgu):

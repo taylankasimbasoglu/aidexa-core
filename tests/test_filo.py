@@ -56,7 +56,7 @@ class SayfaYolu(unittest.TestCase):
         self.assertEqual((o['baska']['code'], o['grup'], o['v_anon'], o['v_yok']), (403, 200, 401, [404] * 3)); self.assertNotIn('filo/temel.js', o['baska']['govde']); self.assertNotIn('manifest-src', o['diger'])
         self.assertEqual([(a, (w or {}).get('sections')) for a, w in o['menu']], [(True, []), (True, []), (False, None)])
         self.assertEqual(o['kilavuz']['/filo'], sayfa.KILAVUZ)
-        for ad, (kod, tur) in o['dosya'].items(): self.assertEqual(kod, 200, ad); self.assertTrue(tur.startswith({'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'webmanifest': 'application/manifest+json'}[ad.rsplit('.', 1)[1]]), (ad, tur))
+        for ad, (kod, tur) in o['dosya'].items(): self.assertEqual(kod, 200, ad); self.assertTrue(tur.startswith({'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'svg': 'image/svg+xml', 'webmanifest': 'application/manifest+json'}[ad.rsplit('.', 1)[1]]), (ad, tur))
 
     def test_kapaliyken_eski_sayfa(self):
         o = calistir(False); self.assertNotIn('/filo', o['kilavuz']); eski = (PORTAL / 'index.html').read_text(encoding='utf-8'); self.assertEqual(o['anon'], ['/giris'] * 3)

@@ -7,3 +7,4 @@ input.tarih-g.tarih-hatali{border-color:#dc2626}
 .tarih-yuzen{position:static;font:14px/20px Inter,'Segoe UI',Arial,sans-serif;color:#0b0f14}
 .tarih-yuzen .tarih-kutular,.tarih-yuzen>.tarih-not{display:none}
 .tarih-yuzen .tarih-pencere{position:fixed;z-index:3000;top:0;left:0;right:auto;margin:0;max-width:calc(100vw - 16px);box-sizing:border-box;max-height:calc(100vh - 16px);overflow:auto}
+.tarih-yuzen[popover]{inset:auto;width:auto;height:auto;margin:0;padding:0;border:0;overflow:visible;background:none}

@@ -113,7 +113,9 @@
     if (g.disabled || g.readOnly) return;
     kapat();
     var o = es(g), kutular = !o ? [g] : g.dataset.aralik === 'bas' ? [g, o] : [o, g], kok = document.createElement('div');
-    kok.className = 'tarih tarih-yuzen'; kok.id = 'tarih-yuzen'; document.body.append(kok);
+    kok.className = 'tarih tarih-yuzen'; kok.id = 'tarih-yuzen';
+    // Açık <dialog> sayfanın kalanını kilitler: takvim pencerenin içine, en üst katmana konur.
+    var pen = g.closest('dialog'); (pen || document.body).append(kok); if (pen && kok.showPopover) { kok.popover = 'manual'; kok.showPopover(); }
     var ilk = kutular.map(function (k) { return k.value; });
     var s = window.aidexaTarih(kok, {
       etiketler: kutular.map(ad), enAz: kutular[0].min || undefined, enCok: kutular[kutular.length - 1].max || undefined, tatil: g.hasAttribute('data-tatil'),

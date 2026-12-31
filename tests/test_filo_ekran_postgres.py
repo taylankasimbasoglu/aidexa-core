@@ -12,7 +12,7 @@ import filo as sayfa  # noqa: E402
 import page_paths  # noqa: E402
 RESIM = os.getenv('FILO_RESIM')  # yalnız elle bakmak için: ekran görüntülerinin klasörü
 CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
-TUR = {'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'webmanifest': 'application/manifest+json'}
+TUR = {'svg': 'image/svg+xml', 'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'webmanifest': 'application/manifest+json'}
 PNG = (PORTAL / 'marka/logo.png').read_bytes()
 AN = os.urandom(3).hex()  # aynı veritabanında yinelenen koşuda ad çakışmasın
 tr = lambda i: '.'.join(reversed(i.split('-')))
@@ -60,6 +60,21 @@ class FiloEkran(unittest.TestCase):
             y = istemci.open(u.path + ('?' + u.query if u.query else ''), method=q.method, headers=b, data=q.post_data_buffer)
             r.fulfill(status=y.status_code, headers={k: v for k, v in y.headers.items() if k.lower() not in ('content-length', 'set-cookie')}, body=y.data)
         c.route('**/*', sunucu); self.addCleanup(lambda: self.assertEqual(hatalar, [])); p.goto(K + adres); expect(p.locator('#ana')).to_have_attribute('aria-busy', 'false'); return p
+
+    def test_design_system(self):
+        """KAR-042, KAR-055, KAR-056, KAR-057: ortak pencere şeridi, tarih kutusu ve kütüphane simgeleri."""
+        self.arac(); p = self.sayfa(); n = p.locator('#menu a[href="#tanimlar"] use'); self.assertEqual(n.get_attribute('href'), '#i-ayar'); self.cek(p, 'ds-genel')
+        kok = PORTAL.parent / 'shared/design-system/icons/src'; ic = {re.sub(r'\s+', ' ', re.sub(r'(?s).*?<svg[^>]*>|</svg>.*', '', x.read_text())).strip() for x in kok.glob('*/*.svg')}
+        temel = (PORTAL / 'filo/temel.js').read_text(encoding='utf-8'); b = re.findall(r"(\w+):'(<[^']+)'", temel[temel.index('const IK='):temel.index("document.getElementById('ik')")])
+        self.assertGreater(len(b), 25); self.assertEqual({k for k, x in b if x not in ic}, {'km', 'lastik', 'kare', 'yakit'}); self.assertIn(dict(b)['ayar'], (kok / 'ik/gear.svg').read_text())
+        self.git(p, 'gider'); self.ac(p, 'yeniGider'); q = p.locator('#pen')
+        for ad in ('Sola yasla', 'Sağa yasla', 'Küçült', 'Büyüt', 'Kapat'): expect(q.get_by_role('button', name=ad, exact=True)).to_have_count(1)
+        expect(q.locator('.db')).not_to_be_visible(); t = q.locator('[name=tarih]'); self.assertRegex(t.evaluate('e=>e.selectionStart===undefined?"":Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").get.call(e)'), r'^\d\d\.\d\d\.\d{4}$')
+        t.press('ArrowDown'); tk = p.locator('.tarih-pencere'); expect(tk).to_be_visible(); self.cek(p, 'ds-takvim'); k = tk.bounding_box(); self.assertTrue(k['x'] >= 0 and k['y'] >= 0 and k['x'] + k['width'] <= 1366 and k['y'] + k['height'] <= 900, k)
+        tk.get_by_role('button', name='Bugüne git').click(); p.keyboard.press('Escape'); expect(tk).to_have_count(0); expect(q).to_be_visible()
+        q.locator('[name=tutar]').fill('12'); q.get_by_role('button', name='Sola yasla', exact=True).click(); self.cek(p, 'ds-sola'); p.locator('#zl').click(); expect(p.locator('#bil')).to_contain_text('Önce açık penceredeki'); expect(q.locator('[name=tutar]')).to_have_value('12')
+        q.locator('.da [data-p=kapat]').click(); expect(q).to_contain_text('Yazdıklarınız kaydedilmedi'); self.cek(p, 'ds-soru'); q.get_by_role('button', name='Kaydetmeden kapat').click(); expect(q).not_to_be_visible()
+        p.set_viewport_size({'width': 390, 'height': 800}); k = p.locator('#av').bounding_box(); self.assertLessEqual(k['x'] + k['width'], 390)
 
     def git(self, p, h): p.evaluate('h=>{location.hash=h}', h); p.wait_for_timeout(60)
     def cek(self, p, ad):

@@ -13,7 +13,10 @@ const alt = (simge, ad) => h('h2', null, ik(simge), ad);
 const etiket = d => h('span', { class: 'etiket ' + d }, ik(d), DUR[d]);
 const verDugme = (is, x) => K.yaz && dugme('', 'ver', 'Aileye ver', () => is.git('ver', x));
 const girisDugme = is => K.yaz && dugme('ana', 'ekle', 'Bağış girişi', () => is.git('giris'));
-async function calis(b, is, f) { if (b) b.disabled = true; try { return await f(); } catch (e) { is.hata(e.message); } finally { if (b) b.disabled = false; } }
+/* Kayıt bu arada değişti ya da silindi: ekran güncel hâliyle yeniden çizilir, eski bilgiler üstüne yazılmaz */
+function cakisma(is, e) { if (![404, 409].includes(e.kod)) return false; is.ciz(); is.hata(e.message); return true; }
+const surum = x => x ? { version: x.version } : {};
+async function calis(b, is, f) { if (b) b.disabled = true; try { return await f(); } catch (e) { cakisma(is, e) || is.hata(e.message); } finally { if (b) b.disabled = false; } }
 const indirme = (is, simge, ad, yol, govde) => dugme('', simge, ad, e => calis(e.currentTarget, is, () => indir(yol, govde && govde())));
 
 /* Tablo. sut: {k, ad, v: sıralama değeri, h: hücre, sag, bas: satır başlığı, suz: süzgece götür, etkin}. Çok kayıtta 200'er satır gösterilir. */
@@ -87,7 +90,7 @@ function liste(_, is) {
 /* ---- Bağış girişi ve düzeltme ---- */
 function giris(id, is) {
   const eski = K.bagis.get(id); if (id && !eski) return yokSayfa(is);
-  const cik = eski ? cikislar(eski) : [], kart0 = eski && eski.tur === 'kart', yeni = eski ? eski.id : crypto.randomUUID(); let tur = eski ? eski.tur : 'nakit', onay = false;
+  let cik = eski ? cikislar(eski) : []; const kart0 = eski && eski.tur === 'kart', yeni = eski ? eski.id : crypto.randomUUID(); let tur = eski ? eski.tur : 'nakit', onay = false;
   const p = n => n === undefined ? '' : n.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
   const sl = sartlar().filter(x => x.aktif || eski && x.id === eski.sart);
   const A = { tarih: alan('g-tarih', 'takvim', 'Tarih', girdi(eski ? eski.tarih : bugun(), { type: 'date' })), no: alan('g-no', 'belge', 'Belge numarası', girdi(eski && eski.no, { maxlength: 40 })),
@@ -115,9 +118,9 @@ function giris(id, is) {
     if (hatalar(A, H) || hTur.textContent) return vaz(false);
     const sartD = cik.length > 0 && v('sart') !== eski.sart; if (sartD && !onay) return vaz(true);
     try {
-      const r = await kaydet('bagis', yeni, { tur, tarih: v('tarih'), no: v('no'), bId: v('bId'), bAd: v('bAd'), sart: v('sart'), adet: kart ? n : null, tutar: t, sart_onay: onay });
+      const r = await kaydet('bagis', yeni, { ...surum(eski), tur, tarih: v('tarih'), no: v('no'), bId: v('bId'), bAd: v('bAd'), sart: v('sart'), adet: kart ? n : null, tutar: t, sart_onay: onay });
       is.git('rapor', r.id, `Bağış ${eski ? 'düzeltildi' : 'kaydedildi'}: ${v('no')}, ${tl(kurus(kart ? t * n : t))}.` + (sartD ? ` ${cik.length} verilen kaydının amacı da ${sartAd(v('sart'))} oldu.` : ''), r.islem);
-    } catch (e) { vaz(false); if (e.alan === 'tur') hTur.textContent = e.message; else sunucuHatasi(A, is, e); }
+    } catch (e) { if (e.alan === 'sart_onay') { cik = cikislar(eski); return vaz(true); } if (eski && cakisma(is, e)) return; vaz(false); if (e.alan === 'tur') hTur.textContent = e.message; else sunucuHatasi(A, is, e); }
   });
   return h('form', { class: 'dar', novalidate: true, onsubmit: gonder }, baslik(eski ? 'kalem' : 'ekle', eski ? 'Bağışı düzelt: ' + eski.no : 'Bağış girişi'), turler, hTur, h('div', { class: 'alanlar' }, ['tarih', 'no', 'bId', 'bAd', 'adet', 'tutar', 'sart'].map(k => A[k].e)), dikkat,
     h('div', { class: 'son' }, h('div', { class: 'toplam' }, ik('nakit'), 'Toplam', top), dugme('', 'carpi', 'Vazgeç', () => eski ? is.git('rapor', eski.id) : is.git('bagislar')), h('button', { type: 'submit', class: 'ax-dugme ana' }, ik('tik'), tus)));
@@ -152,9 +155,9 @@ function verForm(eski, b0, is) {
     if (b && v('makbuz') && [...K.cikis.values()].some(c => c.id !== yeni && c.bagis !== b.id && buyuk(c.makbuz) === buyuk(v('makbuz')))) H.makbuz = 'Bu gider makbuzu başka bir bağışa bağlı.';
     if (hatalar(A, H)) return;
     try {
-      const r = await kaydet('cikis', yeni, { amac: v('amac'), bagis: b.id, tarih: v('tarih'), aId: v('aId'), aAd: v('aAd'), miktar: n, makbuz: v('makbuz') });
+      const r = await kaydet('cikis', yeni, { ...surum(eski), amac: v('amac'), bagis: b.id, tarih: v('tarih'), aId: v('aId'), aAd: v('aAd'), miktar: n, makbuz: v('makbuz') });
       is.git('rapor', b.id, `${v('aAd')} için ${yaz(b, n)} ${eski ? 'olarak düzeltildi' : 'kaydedildi'}. Kalan ${yaz(b, kalan(b))}.`, r.islem);
-    } catch (e) { sunucuHatasi(A, is, e); hesap(); }
+    } catch (e) { if (eski && cakisma(is, e)) return; sunucuHatasi(A, is, e); hesap(); }
   });
   return h('form', { class: 'dar', novalidate: true, onsubmit: gonder }, baslik(eski ? 'kalem' : 'ver', eski ? 'Verilen kaydı düzelt' : 'Aileye ver'), A.amac.e, A.no.e, kutu, h('div', { class: 'alanlar' }, ['aId', 'aAd', 'miktar', 'tarih', 'makbuz'].map(k => A[k].e)),
     h('div', { class: 'son' }, dugme('', 'carpi', 'Vazgeç', () => b0 ? is.git('rapor', b0.id) : is.git('bagislar')), h('button', { type: 'submit', class: 'ax-dugme ana' }, ik('tik'), 'Kaydet')));
@@ -162,7 +165,7 @@ function verForm(eski, b0, is) {
 
 /* ---- Verilenler tablosu: genel bakış, rapor ve Ailelere verilenler ---- */
 function hareketler(l, is, bos, ilk) {
-  const B = c => K.bagis.get(c.bagis); l = l.slice().sort((a, b) => b.tarih.localeCompare(a.tarih) || sirala(b.makbuz, a.makbuz)); if (ilk) l = l.slice(0, ilk);
+  const B = c => K.bagis.get(c.bagis); l = l.filter(B).sort((a, b) => b.tarih.localeCompare(a.tarih) || sirala(b.makbuz, a.makbuz)); if (ilk) l = l.slice(0, ilk);
   const islem = c => {
     const kap = h('div', { class: 'islem' }), ad = `${c.aAd}, ${gun(c.tarih)} kaydını`;
     const normal = () => kap.replaceChildren(bag('kalem', 'Düzelt', () => is.git('verilen', c.id), { 'aria-label': ad + ' düzelt' }), bag('sil', 'Sil', () => { kap.replaceChildren(dugme('sil kucuk', 'sil', 'Evet, sil', e => calis(e.currentTarget, is, async () => { const b = B(c), i = await sil('cikis', c), [k, x] = location.hash.slice(1).split('/'); is.git(k || 'genel', x, `${c.aAd} için ${yaz(b, c.miktar)} kaydı silindi, kalana geri eklendi.`, i); }), { 'aria-label': ad + ' silmeyi onayla' }), bag('carpi', 'Vazgeç', normal)); kap.firstChild.focus(); }, { 'aria-label': ad + ' sil' }, 'kr'));
@@ -241,7 +244,7 @@ function tanim(_, is) {
   };
   async function yazSart(a, x, d, m) {
     const H = !d.ad ? 'Şartın adını yaz.' : [...K.sart.values()].some(s => s !== x && buyuk(s.ad) === buyuk(d.ad)) ? 'Bu şart listede zaten var.' : ''; if (H) { a.hata(H); a.kutu.focus(); return; }
-    try { const r = await kaydet('sart', x && x.id, d); is.git('tanim', '', m, r.islem); } catch (e) { if (a) sunucuHatasi({ ad: a }, is, e); else is.hata(e.message); }
+    try { const r = await kaydet('sart', x && x.id, { ...surum(x), ...d }); is.git('tanim', '', m, r.islem); } catch (e) { if (x && cakisma(is, e)) return; if (a) sunucuHatasi({ ad: a }, is, e); else is.hata(e.message); }
   }
   const y = alan('yeni-sart', 'sart', 'Yeni şart', girdi('', { maxlength: 60 }));
   return h('div', { class: 'dar' }, baslik('ayar', 'Tanımlar ve ayarlar'), alt('sart', 'Bağış şartları'), h('p', { class: 'not' }, 'Bağış girişinde şart bu listeden seçilir.'),

@@ -107,7 +107,10 @@ async function yazdir(yol, yontem, govde) {
     }
   }
   for (const t of TABLO) { for (const r of d.degisen[t]) K[t].set(r.id, r); for (const i of d.silinen[t]) K[t].delete(i); }
-  grup = null; return d.islem;
+  grup = null;
+  // Başkasının yeni eklediği bağış ya da şarta bağlı kayıt geldiyse hepsi yeniden alınır
+  if (d.degisen.cikis.some(c => !K.bagis.has(c.bagis)) || d.degisen.bagis.some(b => !K.sart.has(b.sart))) try { await yukle(); } catch { /* eldeki kayıtlar kalır */ }
+  return d.islem;
 }
 export const kaydet = (tablo, id, govde) => { const e = id && K[tablo].get(id), yeni = id || crypto.randomUUID(); return yazdir(`/${tablo}/${yeni}`, 'PUT', { version: e ? e.version : null, ...govde }).then(islem => ({ islem, id: yeni })); };
 export const sil = (tablo, r) => yazdir(`/${tablo}/${r.id}`, 'DELETE', { version: r.version });

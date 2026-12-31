@@ -45,6 +45,10 @@ class SartliPostgres(unittest.TestCase):
             self.assertEqual([(float(e), float(y), kim) for e, y, kim in q.execute("SELECT eski->>'tutar',yeni->>'tutar',kim FROM aidexa_people.sartli_gecmis WHERE konu='bagis' AND eski IS NOT NULL")], [(1000.5, 900, self.k['ben'])])
             self.assertGreaterEqual(q.execute("SELECT count(*) FROM aidexa_people.audit WHERE actor=%s AND action LIKE 'sartli.%%'", (self.k['ben'],)).fetchone()[0], 7)
 
+    def test_araya_giren_verme_geri_almayi_durdurur(self):
+        b, _ = self.bagis(); s2 = kimlik(); self.yaz('PUT', '/sart/' + s2, dict(version=None, ad='Eğitim', aktif=True)); _, r = self.bagis(b, version=1, sart=s2); self.cikis(b, amac=s2, miktar=1); self.yaz('POST', '/geri-al', dict(geri=r['islem']), 409)
+        self.assertIsNone(self.bagis(b, version=2, sart=s2)[1]['islem'])
+
     def test_ayni_anda_gelen_iki_verme_kalani_asamaz(self):
         b, _ = self.bagis(); L = [self.istemci() for _ in range(4)]; kod = []
         def ver(c, n): kod.append(c.put(self.e.P + UC + '/cikis/' + kimlik(), json=dict(islem=kimlik(), version=None, amac=self.sart, bagis=b, tarih='2026-12-05', aId='A-%d' % n, aAd='Örnek Aile', miktar=600, makbuz='GM-%d' % n), headers=self.e.H).status_code)

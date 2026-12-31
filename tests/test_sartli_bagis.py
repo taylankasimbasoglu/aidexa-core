@@ -103,6 +103,22 @@ class Kurallar(unittest.TestCase):
         with self.assertRaises(Conflict): s.yap('geri_al', geri=i)
         self.assertEqual((len(s.b.iz), next(b for b in s.oku(ROL, None)['bagis'] if b['id'] == o['bos'])['miktar']), (n, 5000))
 
+    def test_geri_alma_araya_giren_islemi_bozmaz(self):
+        # Tür ya da şart değişikliği: arada verildiyse geri alınmaz, önceden verilmişse alınır
+        s, o = ornek(); k, _ = s.bagis(no='ÖRN-040', sart=o['gida'], tur='kart', adet=10, tutar=100); D = dict(no='ÖRN-040', sart=o['gida']); _, i = s.bagis(k, version=1, **{**D, 'tutar': 1000}); c, _ = s.cikis(amac=o['gida'], bagis=k, miktar=5.5, makbuz='GM-40')
+        with self.assertRaises(Conflict): s.yap('geri_al', geri=i)
+        # Silinen verilen kaydı: bağışın türü bu arada değiştiyse geri gelmez
+        j = s.yap('cikis_sil', c, version=1)['islem']; s.bagis(k, version=2, **{**D, 'tur': 'kart', 'adet': 10, 'tutar': 100})
+        with self.assertRaises(Conflict): s.yap('geri_al', geri=j)
+        _, i = s.bagis(o['bos'], version=1, no='ÖRN-003', tarih='2026-12-03', sart=o['gida']); s.cikis(amac=o['gida'], bagis=o['bos'], miktar=1, makbuz='GM-41')
+        with self.assertRaises(Conflict): s.yap('geri_al', geri=i)
+
+    def test_degisiklik_yoksa_geri_al_yok(self):
+        s, o = ornek(); self.assertIsNone(s.bagis(o['nakit'], version=1, sart=o['kis'])[1])
+
+    def test_siralama_ekrandaki_gibi(self):
+        self.assertEqual(sorted(['MK-10', 'Zeki', 'MK-2', 'Çelik', 'Işık', 'İnci', 'Demir', 'Cem'], key=sb.sirali), ['Cem', 'Çelik', 'Demir', 'Işık', 'İnci', 'MK-2', 'MK-10', 'Zeki'])
+
     def test_ayni_istek_iki_kez_yazilmaz(self):
         s, o = ornek(); i, x = kimlik(), kimlik(); d = dict(islem=x, version=None, tur='nakit', tarih='2026-12-01', no='ÖRN-020', bId='B', bAd='B', sart=o['gida'], adet=None, tutar=5)
         self.assertEqual(s.bagis_yaz('ben', ROL, None, i, d), s.bagis_yaz('ben', ROL, None, i, d)); self.assertEqual(len(s.oku(ROL, None)['bagis']), 4)

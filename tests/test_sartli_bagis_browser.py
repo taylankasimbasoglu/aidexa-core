@@ -112,7 +112,10 @@ with sync_playwright() as pw:
     p.click('[aria-label="ÖRN-001 numaralı bağışın raporunu aç"]'); cek(p, 'rapor'); p.click('#bagis-sil'); assert 'Önce aşağıdaki verilenleri sil' in p.inner_text('#icerik')
     p.click('button:has-text("Bağışı düzelt")'); assert p.input_value('#g-tutar') == '10.000' and p.locator('#g-adet').is_hidden(); cek(p, 'duzelt'); doldur(p, **{'g-tutar': '3000'}); kaydet(p); hata_metni(p, 'g-tutar', '4.000 TL verilmiş')
     doldur(p, **{'g-tutar': '10000', 'g-sart': 'Gıda'}); kaydet(p); assert 'Bu bağıştan ailelere 1 kez verilmiş' in p.inner_text('.dikkat'); assert kayit.b.t['bagis'] and p.inner_text('form button[type=submit]').strip() == 'Evet, şartı düzelt'; cek(p, 'sart-uyari'); kaydet(p); bekle(p, '1 verilen kaydının amacı da Gıda oldu.')
-    p.click('#ileti button'); bekle(p, 'geri alındı'); p.click('[aria-label="ÖRN-003 numaralı bağışın raporunu aç"]'); p.click('button:has-text("Bağışı düzelt")'); kayit.bagis(o['bos'], version=1, sart=o['egitim'], no='ÖRN-003', tutar=2000); doldur(p, **{'g-tutar': '1.700'}); kaydet(p); bekle(p, 'başka biri tarafından değiştirildi')
+    p.click('#ileti button'); bekle(p, 'geri alındı'); p.click('[aria-label="ÖRN-003 numaralı bağışın raporunu aç"]'); p.click('button:has-text("Bağışı düzelt")'); kayit.bagis(o['bos'], version=1, sart=o['egitim'], no='ÖRN-003', tutar=2000); doldur(p, **{'g-tutar': '1.700'}); kaydet(p); bekle(p, 'başka biri tarafından değiştirildi'); assert p.input_value('#g-tutar') == '2.000'  # form güncel hâliyle gelir, ikinci Kaydet başkasının değişikliğini ezmez
+    kaydet(p); bekle(p, 'Bağış düzeltildi'); assert not p.locator('#ileti button').count()  # değişiklik yoksa geri alma yoktur
+    # Form açıkken bu bağıştan verildiyse şart değişikliği yine onayla geçer
+    p.click('button:has-text("Bağışı düzelt")'); v, _ = kayit.cikis(amac=o['egitim'], bagis=o['bos'], miktar=1, makbuz='GM-ÖRN-50'); doldur(p, **{'g-sart': 'Gıda'}); kaydet(p); p.wait_for_selector('.dikkat'); kaydet(p); bekle(p, 'amacı da Gıda oldu'); p.click('#ileti button'); bekle(p, 'geri alındı'); kayit.yap('cikis_sil', v, version=1); p.reload(); p.wait_for_selector('#icerik[aria-busy=false]')
 
     # Verilenler: düzelt, sil
     git(p, 'verilenler'); assert satirlar(p) == 2; p.click('[aria-label="Örnek Aile 1, 05.12.2026 kaydını düzelt"]'); assert p.input_value('#v-miktar') == '4.000' and '10.000 TL' in p.inner_text('.secili'); doldur(p, **{'v-makbuz': 'GM-ÖRN-02'}); kaydet(p); hata_metni(p, 'v-makbuz', 'başka bir bağışa bağlı')
@@ -133,6 +136,9 @@ with sync_playwright() as pw:
     git(p, 'aktar'); p.click('.secenek:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v, [[46361]])); bekle(p, 'Bu, Bağışlar şablonu', '#icerik'); _, v2 = indir(p, 'button:has-text("Şablonu indir")')
     p.set_input_files('input[type=file]', yaz_xlsx(v2, [[46370, 'ÖRN-003', 'A-%04d' % i, 'Örnek Aile %d' % i, 'Eğitim', 0.5, 'GM-T'] for i in range(5000)])); bekle(p, '4.000 satır uygun', '#icerik'); assert s.boy < 900_000 and satirlar(p) == 200, s.boy  # 5.000 satır istek sınırına sığar
     p.click('button:has-text("4.000 satırı aktar")'); bekle(p, '4.000 verilen kaydı aktarıldı'); assert satirlar(p) == 200; p.click('.dahasi button'); assert satirlar(p) == 400; p.click('#ileti button'); bekle(p, 'geri alındı')
+
+    # Başkasının yeni eklediği bağıştan aktarım: ekran bozulmaz
+    kayit.bagis(sart=o['egitim'], no='ÖRN-060'); git(p, 'aktar'); p.click('.secenek:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v2, [[46370, 'ÖRN-060', 'A-60', 'Örnek Aile 60', 'Eğitim', 5, 'GM-60']])); p.click('button:has-text("1 satırı aktar")'); bekle(p, '1 verilen kaydı aktarıldı'); assert 'ÖRN-060' in p.inner_text('#icerik'); p.click('#ileti button'); bekle(p, 'geri alındı')
 
     # Tanımlar
     git(p, 'tanim'); p.click('[aria-label="Gıda adını değiştir"]'); doldur(p, **{'sart-ad': 'Gıda yardımı'}); p.click('.liste form button[type=submit]'); bekle(p, 'Gıda adı Gıda yardımı oldu.'); p.click('[aria-label="Eğitim şartını kullanımdan kaldır"]'); bekle(p, 'kullanımdan kaldırıldı'); cek(p, 'tanim'); git(p, 'giris'); assert 'Eğitim' not in p.inner_text('#g-sart'); p.go_back(); baslik(p, 'Tanımlar ve ayarlar')

@@ -35,6 +35,7 @@ SUTUN = {'bagis': (('tarih', 'Tarih', 'tarih', 'Bağışın alındığı gün', 
          'cikis': (('tarih', 'Tarih', 'tarih', 'Aileye verildiği gün', '20.12.2026', 14), ('no', 'Bağış belge no', 'yazi', 'Hangi bağıştan verildiyse onun belge numarası', 'ÖRN-001', 18),
                    ('aId', 'Aile ID', 'yazi', 'Ailenin numarası', 'A-0007', 14), ('aAd', 'Aile adı soyadı', 'yazi', 'Ailenin adı soyadı', 'Örnek Aile 7', 28), ('amac', 'Yardımın amacı', 'liste', 'Listeden seç. Bağışın şartıyla aynı olmalı.', 'Kış yardımı', 20),
                    ('miktar', 'Verilen', 'sayi', 'Nakitte tutar (TL). Kartta kart adedi.', '5.000', 14), ('makbuz', 'Gider makbuzu', 'yazi', 'Teslim belgesinin numarası', 'GM-ÖRN-20', 20))}
+ALFABE = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz'
 UZUNLUK = {'no': 40, 'bId': 40, 'bAd': 120, 'aId': 40, 'aAd': 120, 'makbuz': 40}
 
 
@@ -53,6 +54,9 @@ def nf(n):
 def tl(n): return nf(n) + ' TL'
 def gun(t): return t.strftime('%d.%m.%Y') if t else ''
 def anahtar(s): return buyuk(s.strip())
+def sirali(s):
+    """Ekrandaki sıralama (temel.js sirala): Türk alfabesi, sayılar değerine göre."""
+    return [(1, int(p)) if p.isdecimal() else (2, ALFABE.index(p)) if p in ALFABE else (0, ord(p)) for p in re.findall(r'\d+|\D', s.replace('I', 'ı').replace('İ', 'i').lower())]
 def bozuk(s): return any(ord(c) < 32 or 127 <= ord(c) < 160 or 0xD800 <= ord(c) < 0xE000 for c in s)
 
 
@@ -242,6 +246,10 @@ class Depo:
 
     def iz_oku(self, islem, kim): return [(r['tablo'], turlu(r['eski']), turlu(r['yeni'])) for r in self.c.execute('SELECT tablo,eski,yeni FROM ' + S + 'gecmis WHERE islem=%s AND kim=%s ORDER BY id', (islem, kim)).fetchall()]
 
+    def sonraki(self, islem, kim, bagislar):
+        """Bu işlemden sonra aynı bağışlarda yapılan değişiklikler: (tablo, eski, yeni)."""
+        return [(r['tablo'], turlu(r['eski']), turlu(r['yeni'])) for r in self.c.execute('SELECT tablo,eski,yeni FROM ' + S + 'gecmis WHERE id>(SELECT max(id) FROM ' + S + "gecmis WHERE islem=%s AND kim=%s) AND (tablo='bagis' AND kayit=ANY(%s) OR tablo='cikis' AND ((eski->>'bagis_id')::uuid=ANY(%s) OR (yeni->>'bagis_id')::uuid=ANY(%s)))", (islem, kim, bagislar, bagislar, bagislar)).fetchall()]
+
 
 def disa(tablo, r):
     """Ekrana giden kayıt."""
@@ -280,7 +288,7 @@ class SartliBagis:
 
     @staticmethod
     def _yanit(islem, L):
-        out = {'islem': str(islem), 'degisen': {t: [] for t in SIRA}, 'silinen': {t: [] for t in SIRA}}
+        out = {'islem': str(islem) if L else None, 'degisen': {t: [] for t in SIRA}, 'silinen': {t: [] for t in SIRA}}
         for t, e, y in L: out['degisen'][t].append(disa(t, y)) if y else out['silinen'][t].append(str(e['id']))
         return out
 
@@ -318,7 +326,9 @@ class SartliBagis:
             B = {b['id']: b for b in v.liste('bagis', id=list({*(y['id'] for t, _, y in L if t == 'bagis' and y), *(y['bagis_id'] for t, _, y in L if t == 'cikis' and y)}))}
             cik = {}
             for c in v.liste('cikis', bagis_id=list(B)): cik.setdefault(c['bagis_id'], []).append(c)
-            for i, b in B.items(): bagis_kural(b, b, cik.get(i))
+            for i, b in B.items():
+                bagis_kural(b, b, cik.get(i))
+                if b['tur'] == 'kart' and any(c['miktar'] != int(c['miktar']) for c in cik.get(i, ())): raise Invalid('miktar')
             sahip = {}
             for c in v.liste('cikis', makbuz_anahtar=list({y['makbuz_anahtar'] for t, _, y in L if t == 'cikis' and y})):
                 if sahip.setdefault(c['makbuz_anahtar'], c['bagis_id']) != c['bagis_id']: raise Invalid('makbuz')
@@ -415,6 +425,11 @@ class SartliBagis:
                 s = simdi[t].get((y or e)['id'])
                 if (s and s['version']) != (y and y['version']): raise Conflict(GERI_OLMAZ)
                 L.append((t, s, e and {**e, 'version': (s or e)['version'] + 1}))
+            # Bağışın türü ya da şartı ile ondan verilenler, araya giren işlem yüzünden birbirine uymaz hâle gelmesin
+            fark = lambda e, y: bool(e and y and (e['tur'], e['sart_id']) != (y['tur'], y['sart_id']))
+            degisen = {y['id'] for x, e, y in once if x == 'bagis' and fark(e, y)}; donen = {y['bagis_id'] for x, _, y in L if x == 'cikis' and y}
+            for x, e, y in v.sonraki(geri, actor, list(degisen | donen)) if degisen | donen else ():
+                if x == 'cikis' and {r['bagis_id'] for r in (e, y) if r} & degisen or x == 'bagis' and fark(e, y) and y['id'] in donen: raise Conflict(GERI_OLMAZ)
             for t, alt, bag in (('sart', 'bagis', 'sart_id'), ('bagis', 'cikis', 'bagis_id')):
                 sil = [s['id'] for x, s, y in L if x == t and y is None]
                 if sil and v.liste(alt, **{bag: sil}): raise Conflict(GERI_OLMAZ)
@@ -435,7 +450,7 @@ class SartliBagis:
         with self.depo() as v:
             b = next(iter(v.liste('bagis', id=i)), None)
             if not b: raise Missing('Bu bağış silinmiş.')
-            return C.bagis(b, v.liste('sart', id=b['sart_id'])[0]['ad'], sorted(v.liste('cikis', bagis_id=i), key=lambda c: (c['tarih'], c['makbuz'])), bicim)
+            return C.bagis(b, v.liste('sart', id=b['sart_id'])[0]['ad'], sorted(v.liste('cikis', bagis_id=i), key=lambda c: (c['tarih'], sirali(c['makbuz']))), bicim)
 
     def belge_raporu(self, roller, k, d, bicim):
         from . import sartli_bagis_cikti as C
@@ -449,6 +464,6 @@ class SartliBagis:
         from . import sartli_bagis_cikti as C
         self._yazar(roller, k)
         if tur not in SUTUN: raise Missing('Şablon bulunamadı')
-        with self.depo() as v: L = sorted((s['ad'] for s in v.liste('sart') if s['aktif']), key=str.casefold)
+        with self.depo() as v: L = sorted((s['ad'] for s in v.liste('sart') if s['aktif']), key=sirali)
         if not L: raise Invalid('Önce Tanımlar ve ayarlar sayfasından şart ekle.')
         return C.sablon(tur, L)

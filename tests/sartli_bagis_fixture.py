@@ -20,6 +20,9 @@ class Bellek(sb.Depo):
         for i in idler: del self.t[tablo][i]
     def iz_yaz(self, islem, konu, L, kim): self.iz += [(islem, kim, konu, t, json.loads(json.dumps(sb.duz(e))), json.loads(json.dumps(sb.duz(y)))) for t, e, y in L]
     def iz_oku(self, islem, kim): return [(t, sb.turlu(e), sb.turlu(y)) for i, k, _, t, e, y in self.iz if (i, k) == (islem, kim)]
+    def sonraki(self, islem, kim, bagislar):
+        son = max(n for n, x in enumerate(self.iz) if x[:2] == (islem, kim))
+        return [(t, sb.turlu(e), sb.turlu(y)) for _, _, _, t, e, y in self.iz[son + 1:] if any(sb.uuid(r['id' if t == 'bagis' else 'bagis_id']) in bagislar for r in (e, y) if r and t != 'sart')]
 
 
 class Servis(sb.SartliBagis):

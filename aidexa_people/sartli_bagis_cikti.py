@@ -9,7 +9,7 @@ from xml.sax.saxutils import escape
 from .beden_olcu.excel import _NS, _UST, _hucre, _sutun, xlsx
 from .beden_olcu.pdf import _hazirla, _isaretle
 from .domain import TZ, Invalid
-from .sartli_bagis import EN_COK_SATIR, SUTUN, birim, gun, miktar, miktar_yaz, nf, tl, verilen
+from .sartli_bagis import EN_COK_SATIR, SUTUN, birim, gun, miktar, miktar_yaz, nf, sirali, tl, verilen
 
 LOGO = Path(__file__).parent / 'beden_olcu/ekran/logo.png'
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -93,11 +93,11 @@ def bagis(b, sart, L, bicim):
 def belge(sart, B, C, ara, bas, son, sira, yon, bicim):
     """Alınan her belgenin altında teslim belgeleri. Süzme ve sıralama ekrandakiyle aynıdır (portal/sartli_bagis/ekranlar.js)."""
     cik = {}
-    for c in sorted(C, key=lambda c: (c['tarih'], c['makbuz'])): cik.setdefault(c['bagis_id'], []).append(c)
+    for c in sorted(C, key=lambda c: (c['tarih'], sirali(c['makbuz']))): cik.setdefault(c['bagis_id'], []).append(c)
     q = kucuk(ara); al = lambda b: cik.get(b['id'], [])
     L = [b for b in B if (not bas or b['tarih'] >= bas) and (not son or b['tarih'] <= son) and (not q or q in kucuk(' '.join([b['no'], b['bagisci_no'], b['bagisci_ad'], *(x for c in al(b) for x in (c['makbuz'], c['aile_no'], c['aile_ad']))])))]
-    L.sort(key=lambda b: (b['tarih'], b['no_anahtar']))
-    deger = {'no': lambda b: b['no_anahtar'], 'mk': lambda b: al(b)[0]['makbuz_anahtar'] if al(b) else '', 'tarih': lambda b: b['tarih'], 'ad': lambda b: kucuk(b['bagisci_ad']), 'a': lambda b: miktar(b) * birim(b), 'v': lambda b: verilen(al(b)) * birim(b), 'kl': lambda b: (miktar(b) - verilen(al(b))) * birim(b)}
+    L.sort(key=lambda b: (b['tarih'], sirali(b['no'])))
+    deger = {'no': lambda b: sirali(b['no']), 'mk': lambda b: sirali(al(b)[0]['makbuz'] if al(b) else ''), 'tarih': lambda b: b['tarih'], 'ad': lambda b: sirali(b['bagisci_ad']), 'a': lambda b: miktar(b) * birim(b), 'v': lambda b: verilen(al(b)) * birim(b), 'kl': lambda b: (miktar(b) - verilen(al(b))) * birim(b)}
     if sira:
         if sira not in deger: raise Invalid('Geçersiz sıralama')
         L.sort(key=deger[sira], reverse=yon < 0)

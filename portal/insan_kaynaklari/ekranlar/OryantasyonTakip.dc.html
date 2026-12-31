@@ -105,10 +105,10 @@ const iKonu = (pl, a) => a.ad + ' · ' + pl.kisi.ad;
 const _ini = (n) => (G ? G.harf(n) : String(n).slice(0, 1));
 const avi = (n) => ({ ini: _ini(n), avc: '', avs: G ? G.resimAd(n) : '' });
 const tamAd = (p) => [p.first_name, p.last_name].filter(Boolean).join(' ');
-/* Seçilebilen kişiler: aktif personel */
+/* Seçilebilen kişiler: aktif personel. A-288: tehlike sınıfı önce kişinin kartından, yoksa birimden; araç bilgisi karttan, seçilmemişse unvandan. */
 const kisiler = () => {
   if (!G) return []; const v = G.veri(), sehir = {}, birim = {}; v.sehir.forEach((c) => { sehir[c.code] = c.name; }); v.birim.forEach((u) => { birim[u.id] = u; });
-  return v.kisi.filter((p) => p.active).map((p) => { const u = birim[p.unit_id] || {}; return { v: p.subject, ad: tamAd(p), unvan: p.title || 'Unvan girilmemiş', birim: u.name || '', lok: sehir[u.city_code] || '', teh: u.hazard_class || '', p }; }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+  return v.kisi.filter((p) => p.active).map((p) => { const u = birim[p.unit_id] || {}; return { v: p.subject, ad: tamAd(p), unvan: p.title || 'Unvan girilmemiş', birim: u.name || '', lok: sehir[u.city_code] || '', teh: p.hazard_class || u.hazard_class || '', arac: p.vehicle_use == null ? (p.titles || []).some((t) => t.vehicle_use) : p.vehicle_use, p }; }).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
 };
 const iAd = (sub) => { const p = sub && G ? G.kisiBul(sub) : null; return p ? tamAd(p) : sub ? 'Kayıttan çıkan personel' : ''; };
 /* A-286: o gün izinli mi, vekili kim. Oryantasyonda oturum gününe, sorumluda bugüne bakılır; izin türü ve nedeni sunucudan gelmez. */
@@ -129,7 +129,7 @@ const iDegisti = (a) => { if (!a.g || a.bit) return false; if (iOzet(a) !== a.gz
 const iPlanlar = () => {
   if (!G) return []; const v = IV(), var_ = {}; v.removed.forEach((s) => { var_[s] = 1; });
   const L = v.items.map((r) => { var_[r.subject] = 1; const kisi = iKisi(r.subject, { giris: r.start, arac: r.vehicle, tehlike: TEH[r.hazard], imza: r.by, imzaUn: r.byTitle }); return { id: r.subject, v: r.version, kisi, adimlar: r.steps.map((a) => iTaze(kisi, JSON.parse(JSON.stringify(a)))), gonder: r.sent || '', log: r.notices.map((n) => ({ id: n.id, kime: n.to || 'Kayıttan çıkan personel', konu: n.title, metin: n.body, t: n.at })) }; });
-  const yeni = kisiler().filter((k) => !var_[k.v] && k.p.start_date && k.p.start_date >= G.gunEkle(IBUGUN, -30)).sort((a, b) => (a.p.start_date < b.p.start_date ? 1 : -1)).map((k) => iKur({ id: k.v, v: null, kisi: iKisi(k.v, { giris: k.p.start_date, arac: false, tehlike: k.teh === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli' }) }));
+  const yeni = kisiler().filter((k) => !var_[k.v] && k.p.start_date && k.p.start_date >= G.gunEkle(IBUGUN, -30)).sort((a, b) => (a.p.start_date < b.p.start_date ? 1 : -1)).map((k) => iKur({ id: k.v, v: null, kisi: iKisi(k.v, { giris: k.p.start_date, arac: k.arac, tehlike: k.teh === 'tehlikeli' ? 'Tehlikeli' : 'Az tehlikeli' }) }));
   return yeni.concat(L);
 };
 const iYolu = (sub) => '/admin/onboarding/' + encodeURIComponent(sub);

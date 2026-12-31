@@ -90,7 +90,7 @@ def okuma(t, pdf):
     a = OkumaApi(pdf); p = ac(t, a); p.wait_for_selector('text=Bekleyen 1 tebliğiniz var'); cek(p, 'okuma-0-ozet'); p.get_by_role('button', name='Tebliğleri aç').click(); b = p.locator(BOLUM); b.wait_for(); assert 'Eski duyuru' not in b.inner_text(); cek(p, 'okuma-1-liste')
     b.get_by_role('button', name='Tamamlananları göster (1)').click(); assert 'Eski duyuru' in b.inner_text(); b.get_by_role('button', name='Depo giriş saatleri: oku').click(); p.wait_for_selector('.tbmetin'); assert '<b>kalın değil</b>' in b.inner_text()
     assert kutu(p).is_disabled() and p.get_by_role('button', name='Onayla ve sıradakine geç').is_disabled(); p.wait_for_selector('.tbsart:has-text("saniye var")'); cek(p, 'okuma-2-metin')
-    p.wait_for_timeout(2500); assert kutu(p).is_disabled() and p.inner_text('.tbsart') == 'Belgeyi sonuna kadar okuyun.'  # süre doldu, sona inilmedi
+    bekle(p, "document.querySelector('.tbsart').innerText === 'Belgeyi sonuna kadar okuyun.'"); p.wait_for_timeout(1000); assert kutu(p).is_disabled() and p.inner_text('.tbsart') == 'Belgeyi sonuna kadar okuyun.'  # süre doldu, sona inilmedi
     sona(p); onayla(p, 'Onayla ve sıradakine geç')
     p.wait_for_selector('#tb-pdf canvas'); assert p.locator('#tb-pdf > div').count() == 3 and kutu(p).is_disabled() and p.locator('.tbtab[aria-pressed=true]').inner_text().startswith('Kılavuz'); sona(p); p.wait_for_selector('.tbsart:has-text("Kutunun açılmasına")'); p.wait_for_timeout(400)
     koyu = p.evaluate("() => { const c = [...document.querySelectorAll('#tb-pdf canvas')].pop(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 90) n++; return n }"); assert koyu > 200, koyu; cek(p, 'okuma-3-pdf')

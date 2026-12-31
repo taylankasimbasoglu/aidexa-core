@@ -31,8 +31,8 @@
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste], iletisimtalep: ['/admin/contact-requests', liste],
     kart: ['/admin/hr/records/kart', defterMi], degisiklik: ['/admin/hr/changes', function (j) { return Array.isArray(j.items) ? j : null; }],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
-    dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' ? j : null; }],
-    teblig: ['/admin/hr/notices', function (j) { return Array.isArray(j.items) && Array.isArray(j.turler) && Array.isArray(j.hazir) && Array.isArray(j.gruplar) && Array.isArray(j.yerler) ? j : null; }],
+    dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' && !!j.numaralar ? j : null; }],
+    teblig: ['/admin/hr/notices', function (j) { return Array.isArray(j.items) && Array.isArray(j.turler) && Array.isArray(j.hazir) && Array.isArray(j.gruplar) && Array.isArray(j.yerler) && Array.isArray(j.seriler) && !!j.duzen ? j : null; }],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     isgsaglik: ['/admin/hr/safety/health', function (j) { return Array.isArray(j.items) && typeof j.kapali === 'string' ? j : null; }],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
@@ -428,6 +428,33 @@
       return l[0].getDocument({ data: new Uint8Array(l[1]), useWasm: false, wasmUrl: VARLIK + 'pdfjs/', enableXfa: false }).promise.catch(function (e) { throw hata(0, e && e.name === 'PasswordException' ? 'PDF parolalı. Parolasını kaldırıp yeniden kaydedin.' : 'PDF açılamadı. Dosya bozuk olabilir.'); });
     });
   }
+  /* PDF'i e içine çizer. Sayfaların yeri baştan ayrılır, görünen sayfa çizilir. o: { kok: kaydırılan kutu, acildi(), hata(metin) }.
+     Dönen: kapat() bırakır; hepsi() yazdırmadan önce bütün sayfaları çizer. */
+  function pdfYaz(e, kaynak, ad, o) {
+    var belge = null, goz = null, bitti = false, S = [];
+    function ciz(k, en) {
+      if (!k._p) return k._s; var p = k._p, c = document.createElement('canvas'), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(3, Math.max(k.clientWidth, en || 0) / v0.width * (window.devicePixelRatio || 1)) });
+      k._p = null; c.width = Math.ceil(v.width); c.height = Math.ceil(v.height); k.appendChild(c);
+      k._s = p.render({ canvas: c, viewport: v }).promise.catch(function () { if (!bitti) o.hata('Sayfa çizilemedi. Dosyayı indirip okuyabilirsiniz.'); }); return k._s;
+    }
+    function sayfa(d, i) {
+      if (bitti || i > d.numPages) return null;
+      return d.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), k = document.createElement('div'); k.style.aspectRatio = v.width + ' / ' + v.height; k.setAttribute('role', 'img'); k.setAttribute('aria-label', ad + ', sayfa ' + i + ' / ' + d.numPages); k._p = p; S.push(k); return sayfa(d, i + 1); });
+    }
+    e.textContent = 'Belge açılıyor…';
+    var hazir = pdfAc(kaynak).then(function (d) {
+      if (bitti) { d.loadingTask.destroy(); return; } belge = d;
+      return Promise.resolve(sayfa(d, 1)).then(function () {
+        if (bitti) return; e.replaceChildren.apply(e, S);
+        goz = new IntersectionObserver(function (L) { L.forEach(function (x) { if (x.isIntersecting) ciz(x.target); }); }, { root: o.kok || null, rootMargin: '600px 0px' });
+        S.forEach(function (k) { goz.observe(k); }); if (o.acildi) o.acildi();
+      });
+    }).catch(function (h) { if (!bitti) { e.textContent = ''; o.hata(h.message, true); } });
+    return { kapat: function () { bitti = true; if (goz) goz.disconnect(); if (belge) belge.loadingTask.destroy(); e.replaceChildren(); },
+      hepsi: function () { return hazir.then(function () { return S.reduce(function (z, k) { return z.then(function () { return ciz(k, 794); }); }, Promise.resolve()); }); } };
+  }
+  /* Seçilen resmin yüklenmeden önceki ön izlemesi (data: adresi). */
+  function resimOku(d) { return new Promise(function (tamam, red) { var r = new FileReader(); r.onerror = function () { red(hata(0, 'Dosya okunamadı.')); }; r.onload = function () { tamam(String(r.result)); }; r.readAsDataURL(d); }); }
   function dosyaYolu(yol) { return KOK + yol; }
   /* Doküman Yönetimi dosyası. islem: goruntule | indir; sunucu her ikisini de kaydeder. */
   function dokumanAl(id, islem) { return dosyaAl('/admin/hr/documents/' + id + '?islem=' + islem); }
@@ -755,7 +782,7 @@
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
-    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, tl: tl,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, pdfYaz: pdfYaz, resimOku: resimOku, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

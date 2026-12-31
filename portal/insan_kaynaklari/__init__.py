@@ -33,7 +33,7 @@ ILK_EKRAN = 'Panel'
 ROL_IK = 'access-human-resources'
 # Başka ekranların içine yerleşen parçalar: dosyaları verilir, kendi sayfa adresleri yoktur.
 # ...Ornek parçaları: henüz gerçek kayda bağlanmamış ekranların açtığı örnek kişi kartı; son ekran da bağlanınca silinir.
-PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek', 'TebligOku'})
+PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek', 'TebligOku', 'TebligBelge', 'TebligKutuphane', 'TebligTanim'})
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'TebligOku', 'UstArama', 'UstRozet', 'UstYardim'})

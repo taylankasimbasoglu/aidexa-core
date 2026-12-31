@@ -14,6 +14,7 @@ from .hassas import Kapali, belge_adi, belge_coz
 from .ik_rapor import IK_LISTE, bildir
 from .okundu import Kadro
 from .personnel import Personnel
+from .teblig_duzen import rev_yaz
 
 S = 'aidexa_people.'
 PARCA = 700 * 1024
@@ -50,6 +51,23 @@ def ekler(c, ids):
     return o
 
 
+def belge_bilgisi(c, dosya):
+    r = c.execute('SELECT id,ad,bicim,boyut FROM ' + S + 'teblig_dosya WHERE id=%s', (dosya,)).fetchone() if dosya else None
+    return {'dosya': str(r['id']), 'ad': r['ad'], 'bicim': r['bicim'], 'boyut': r['boyut']} if r else None
+
+
+def _uygun(c, actor, D, T):
+    """Bağlanabilecek dosyalar: kişinin kendi yükledikleri ve bu tebliğde ya da önceki sürümünde duranlar."""
+    return {r['id'] for r in c.execute('SELECT d.id FROM ' + S + "teblig_dosya d WHERE d.id=ANY(%s) AND d.hazir AND d.tur='ek' AND (d.created_by=%s OR EXISTS(SELECT 1 FROM " + S + 'teblig_ek e WHERE e.dosya=d.id AND e.teblig=ANY(%s)) OR EXISTS(SELECT 1 FROM ' + S + 'teblig t WHERE t.belge=d.id AND t.id=ANY(%s))) FOR SHARE OF d', (D, actor, T, T)).fetchall()}
+
+
+def belge_denetle(c, actor, tid, belge, L, onceki=None):
+    """Dışarıda hazırlanan ana belge; aynı dosya ek olarak da konamaz."""
+    if belge is None: return
+    if isinstance(L, list) and any(isinstance(e, dict) and str(e.get('dosya')) == str(belge) for e in L): raise Invalid('Aynı dosya iki kez eklenemez')
+    if not _uygun(c, actor, [belge], [x for x in (tid, onceki) if x]): raise Invalid('Hazır belge bulunamadı ya da yüklemesi bitmedi')
+
+
 def ek_yaz(c, actor, tid, L, onceki=None):
     """Taslağın ek listesini yazar. Kişi yalnız kendi yüklediği ya da bu tebliğde veya önceki sürümünde duran dosyayı bağlayabilir."""
     if not isinstance(L, list) or len(L) > 20: raise Invalid('Bir tebliğe en çok 20 ek konabilir')
@@ -60,7 +78,7 @@ def ek_yaz(c, actor, tid, L, onceki=None):
         V.append((uuid(e['dosya']), e['tip'], uuid(e['kime']) if e['kime'] is not None else None))
     D = [v[0] for v in V]
     if len(set(D)) != len(D): raise Invalid('Aynı dosya iki kez eklenemez')
-    uygun = {r['id'] for r in c.execute('SELECT d.id FROM ' + S + "teblig_dosya d WHERE d.id=ANY(%s) AND d.hazir AND d.tur='ek' AND (d.created_by=%s OR EXISTS(SELECT 1 FROM " + S + 'teblig_ek e WHERE e.dosya=d.id AND e.teblig=ANY(%s))) FOR SHARE OF d', (D, actor, [x for x in (tid, onceki) if x])).fetchall()}
+    uygun = _uygun(c, actor, D, [x for x in (tid, onceki) if x])
     if uygun != set(D): raise Invalid('Eklenen dosya bulunamadı ya da yüklemesi bitmedi')
     K = {v[2] for v in V if v[2]}
     if K and c.execute('SELECT count(*) AS n FROM ' + S + 'units WHERE id=ANY(%s) AND active', (list(K),)).fetchone()['n'] != len(K): raise Invalid('Ekin gideceği birim bulunamadı')
@@ -126,7 +144,7 @@ class TebligOkuma:
     SEC = 'SELECT t.*,btrim(concat(h.first_name,\' \',h.last_name)) AS hazirlayan_ad FROM ' + S + 'teblig t JOIN ' + S + 'teblig_muhatap m ON m.teblig=t.id AND m.subject=%s LEFT JOIN ' + S + 'person h ON h.subject=t.hazirlayan WHERE t.yayin_at IS NOT NULL '
 
     @staticmethod
-    def _ozet(t, k): return {**{a: t[a] for a in ('no', 'revizyon', 'konu', 'tur', 'oncelik', 'imza', 'yururluk')}, 'id': str(t['id']), 'hazirlayanAd': t['hazirlayan_ad'] or '', 'yayinAt': t['yayin_at'], 'yayinDurumu': t['durum'], **k}
+    def _ozet(t, k): return {**{a: t[a] for a in ('no', 'revizyon', 'konu', 'tur', 'oncelik', 'imza', 'yururluk')}, 'rev': rev_yaz((t['tasarim'] or {}).get('rev') or 'R', t['revizyon']), 'id': str(t['id']), 'hazirlayanAd': t['hazirlayan_ad'] or '', 'yayinAt': t['yayin_at'], 'yayinDurumu': t['durum'], **k}
 
     def benim(self, actor):
         """Yayındakilerin tamamı; geri çekilen ya da yenilenenlerden yalnız kişinin onayladıkları."""
@@ -147,9 +165,10 @@ class TebligOkuma:
 
     @staticmethod
     def _belgeler(c, t, actor, a):
-        """Kişinin okuyacağı belgeler: ana metin ve kendisine açık ekler."""
+        """Kişinin okuyacağı belgeler: ana metin ya da hazır belge ve kendisine açık ekler."""
+        h = belge_bilgisi(c, t['belge']); ana = {'belge': h['dosya'], 'ad': h['ad'], 'tip': 'ana', 'bicim': h['bicim'], 'boyut': h['boyut']} if h else {'belge': str(t['id']), 'ad': 'Tebliğ metni', 'tip': 'ana', 'bicim': None, 'boyut': None}
         ozel = {str(r['dosya']) for r in c.execute('SELECT dosya FROM ' + S + 'teblig_ek_kisi WHERE teblig=%s AND subject=%s', (t['id'], actor)).fetchall()}
-        B = [{'belge': str(t['id']), 'ad': 'Tebliğ metni', 'tip': 'ana', 'bicim': None, 'boyut': None}] + [{'belge': e['dosya'], 'ad': e['ad'], 'tip': e['tip'], 'bicim': e['bicim'], 'boyut': e['boyut']} for e in ekler(c, [t['id']])[t['id']] if not e['kime'] or e['dosya'] in ozel]
+        B = [ana] + [{'belge': e['dosya'], 'ad': e['ad'], 'tip': e['tip'], 'bicim': e['bicim'], 'boyut': e['boyut']} for e in ekler(c, [t['id']])[t['id']] if not e['kime'] or e['dosya'] in ozel]
         O = {str(r['belge']): r for r in c.execute('SELECT belge,acildi_at,okundu_at,extract(epoch FROM clock_timestamp()-acildi_at)::float8 AS sn FROM ' + S + 'teblig_okuma WHERE teblig=%s AND subject=%s', (t['id'], actor)).fetchall()}
         for b in B: r = O.get(b['belge']); lim = a[b['tip'] + '_sn']; b.update(okundu=r['okundu_at'] if r else None, kalan=0 if r and r['okundu_at'] else max(0, int(-(-(lim - r['sn']) // 1))) if r else lim, acildi=bool(r))
         return B
@@ -221,7 +240,7 @@ class TebligOkuma:
                 t, k = self._benim(c, actor, teblig, True)
                 if not t['imza']: raise Conflict('Bu tebliğde imzalı belge istenmiyor')
                 if not k['onay']: raise Conflict('Önce tebliği okuyup onaylayın')
-                ad = 'imzali-' + t['no']
+                ad = 'imzali-' + t['no'].replace('/', '-')
             else: ad = d['ad']
             if not isinstance(ad, str): raise Invalid('Dosya adı geçersiz')
             if c.execute('SELECT count(*) AS n FROM ' + S + 'teblig_dosya WHERE created_by=%s AND NOT hazir', (actor,)).fetchone()['n'] >= 40: raise Conflict('Yarım kalan çok sayıda yüklemeniz var. Yarın yeniden deneyin.')
@@ -300,7 +319,7 @@ class TebligOkuma:
 
     def yonetim_dosyasi(self, teblig, actor, ident, dosya, yonetici=False):
         """Ek: tebliği görebilen; imzalı belge: o kişinin satırını görebilen açar. Taslağa yeni yüklenen eki yükleyen açar."""
-        dosya = uuid(dosya); d = teblig.detay(actor, ident, yonetici); izinli = {e['dosya'] for e in d['ekler']} | {k['dosya'] for k in d['kisiler'] if k.get('dosya')}
+        dosya = uuid(dosya); d = teblig.detay(actor, ident, yonetici); izinli = {e['dosya'] for e in d['ekler']} | ({d['belge']['dosya']} if d['belge'] else set()) | {k['dosya'] for k in d['kisiler'] if k.get('dosya')}
         if str(dosya) not in izinli: raise Missing('Belge bulunamadı')
         with self.store.tx() as c:
             r = self._dosya(c, dosya)
@@ -328,7 +347,7 @@ class TebligOkuma:
             try:
                 with self.store.tx() as c: self._gunluk(c, i, out)
             except Exception: out['noticeFailed'] += 1
-        with self.store.tx() as c: c.execute('DELETE FROM ' + S + "teblig_dosya d WHERE d.created_at<clock_timestamp()-interval '2 days' AND (NOT d.hazir OR d.tur='ek' AND NOT EXISTS(SELECT 1 FROM " + S + 'teblig_ek e WHERE e.dosya=d.id))')
+        with self.store.tx() as c: c.execute('DELETE FROM ' + S + "teblig_dosya d WHERE d.created_at<clock_timestamp()-interval '2 days' AND (NOT d.hazir OR d.tur='ek' AND NOT EXISTS(SELECT 1 FROM " + S + 'teblig_ek e WHERE e.dosya=d.id) AND NOT EXISTS(SELECT 1 FROM ' + S + 'teblig t WHERE t.belge=d.id))')
         return out
 
     def _gunluk(self, c, i, out):

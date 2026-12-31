@@ -5,6 +5,7 @@ yöneticisinindir. Kapsamı sınırlı rolde (kendi birimi, lokasyonu, kendisi) 
 Hassas bilgi ayrıca hassas.py içinde denetlenir.
 """
 from .domain import Missing, today
+from .teblig_duzen import unvan_yetkileri
 from .yetki import SALT_DISI, Yetki
 
 SALT = 'Rolünüz salt okunur; bu işlemi yapamazsınız.'
@@ -95,6 +96,9 @@ GET /admin/para/butce ik-butcesi
 GET /admin/hr/notices dijital-talimatlar
 GET /admin/hr/notices/<ident> dijital-talimatlar
 GET /admin/hr/notices/<ident>/files/<dosya_id> dijital-talimatlar
+GET /admin/hr/notice-archive dijital-talimatlar dokuman-yonetimi
+GET /admin/hr/notice-archive/<ident> dijital-talimatlar dokuman-yonetimi
+GET /admin/hr/notice-archive/<ident>/files/<dosya_id> dijital-talimatlar dokuman-yonetimi
 ''')
 # İşlem: ekranlardan birinde 'işlem yapar' gerekir.
 YAPAR = _tablo('''
@@ -182,6 +186,10 @@ PUT /admin/hr/notice-library/<ident> dijital-talimatlar
 PUT /admin/hr/notice-files/<ident> dijital-talimatlar
 PUT /admin/hr/notice-files/<ident>/<int:sira> dijital-talimatlar
 PUT /admin/hr/notice-settings dijital-talimatlar
+PUT /admin/hr/notice-series/<ident> dijital-talimatlar
+PUT /admin/hr/notice-design dijital-talimatlar
+PUT /admin/hr/notice-numbers dijital-talimatlar
+PUT /admin/hr/notice-authority/<ident> dijital-talimatlar
 PUT /admin/hr/notices/<ident>/remind dijital-talimatlar
 PUT /admin/hr/notices/<ident>/questions/<soru> dijital-talimatlar
 PUT /admin/hr/definitions/<kind>/<ident> TANIM
@@ -208,7 +216,7 @@ UCLAR = {**{k: (GOR, v) for k, v in OKU.items()}, **{k: (YAP, v) for k, v in YAP
 
 # ---- Kapsamı sınırlı roller (seçebildikleri ekranlar: yetki.SINIRLI_EKRAN)
 KISISIZ = frozenset({'/admin/context', '/admin/units', '/admin/unit-types', '/admin/titles', '/admin/cities', '/admin/hr/reminders'})  # yanıtında başka personelin kaydı yoktur
-MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>', '/admin/hr/notices', '/admin/hr/notices/<ident>', '/admin/hr/notices/<ident>/files/<dosya_id>'})  # modül kapsamı kendisi uygular
+MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>', '/admin/hr/notices', '/admin/hr/notices/<ident>', '/admin/hr/notices/<ident>/files/<dosya_id>', '/admin/hr/notice-archive', '/admin/hr/notice-archive/<ident>', '/admin/hr/notice-archive/<ident>/files/<dosya_id>'})  # modül kapsamı kendisi uygular
 MODUL_YAZAR = frozenset({('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'), ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-library/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>/<int:sira>'), ('PUT', '/admin/hr/notices/<ident>/remind'), ('PUT', '/admin/hr/notices/<ident>/questions/<soru>')})  # yazmada kapsamı modül denetler
 # Kişinin yerini ve unvanını değiştiren işlem başka rol getirebilir; kapsamı sınırlı rol yapamaz.
 KURUM_ISTER = frozenset({('PUT', '/admin/people/<sub>'), ('PUT', '/admin/hr/people/<sub>/movements/<ident>'), ('PUT', '/admin/hr/people/<sub>/manager'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>')})
@@ -322,6 +330,7 @@ class Kapi:
         for k, r in L:
             tur = 'tanitim' if r['tour'] else 'salt' if r['all'] else 'tam'; ekran = {e: 1 for e in self.yetki.anahtar if not e.startswith(SALT_DISI)} if r['all'] else dict(r['screens'])
             satir.append((ekran, self.yetki.kisiler(c, k, r), tur)); vekil.append(k['_kisi'] if k['kind'] == 'vekalet' else None)
+        for k, r in unvan_yetkileri(c, sub): satir.append(({'ik/dijital-talimatlar': 2}, self.yetki.kisiler(c, k, r), 'tam')); vekil.append(None)  # unvana verilen tebliğ yetkisi (EXA-150); hazırlama ve onay ayrımını teblig.py yapar
         return Karar(sub, satir, vekil)
 
     def karar(self, sub):

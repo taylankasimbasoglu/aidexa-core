@@ -30,8 +30,8 @@ class OkumaApi(bf.BenimApi):
     """sn: bütün belgelerde en az okuma süresi. Ek dosyaları gerçek PDF ve PNG'dir."""
     def __init__(self, pdf, sn=2, ekler=True, sinav=True, imza=True):
         super().__init__(); self.tb_sn, self.tb_dosya, self.tb_acildi, self.tb_okundu, self.tb_parca, self.tb_sorular = sn, {PDF: ('application/pdf', pdf), RESIM: ('image/png', png())}, {}, {}, {}, []
-        self.tb_satirlar = {T1: dict(id=T1, no='DFD-TBL-2026-0007', revizyon=1, konu='Depo giriş saatleri', tur='Tebliğ', oncelik='Önemli', imza=imza, yururluk=gun(3), hazirlayanAd='Aiko Tanaka', yayinAt=AN, yayinDurumu='yayinda', acildi=None, onay=None, imzaAt=None, dosya=None, son=gun(5), bitti=False, gecikti=False, izinli=False, durum='yeni'),
-                         T2: dict(id=T2, no='DFD-TBL-2026-0002', revizyon=0, konu='Eski duyuru', tur='Duyuru', oncelik='Normal', imza=False, yururluk=gun(-9), hazirlayanAd='Aiko Tanaka', yayinAt=AN, yayinDurumu='yayinda', acildi=AN, onay=AN, imzaAt=None, dosya=None, son=gun(-5), bitti=True, gecikti=False, izinli=False, durum='tamam')}
+        self.tb_satirlar = {T1: dict(id=T1, no='DFD-TBL-2026-0007', revizyon=1, rev='R1', konu='Depo giriş saatleri', tur='Tebliğ', oncelik='Önemli', imza=imza, yururluk=gun(3), hazirlayanAd='Aiko Tanaka', yayinAt=AN, yayinDurumu='yayinda', acildi=None, onay=None, imzaAt=None, dosya=None, son=gun(5), bitti=False, gecikti=False, izinli=False, durum='yeni'),
+                         T2: dict(id=T2, no='DFD-TBL-2026-0002', revizyon=0, rev='R0', konu='Eski duyuru', tur='Duyuru', oncelik='Normal', imza=False, yururluk=gun(-9), hazirlayanAd='Aiko Tanaka', yayinAt=AN, yayinDurumu='yayinda', acildi=AN, onay=AN, imzaAt=None, dosya=None, son=gun(-5), bitti=True, gecikti=False, izinli=False, durum='tamam')}
         self.tb_metin = '\n\n'.join('%d. madde: depo kapısı saat 09.00’da açılır. <b>kalın değil</b>' % i for i in range(1, 60)); self.tb_ekler = [(PDF, 'Kılavuz', 'onay'), (RESIM, 'Kroki', 'bilgi')] if ekler else []; self.tb_sinav = SORU if sinav else []
 
     def tb_belgeler(self, i):
@@ -110,10 +110,17 @@ def kisa(t, pdf):
     a = OkumaApi(pdf); a.zorla = {'/me/notices': 503}; p = ac(t, a); sekme(p, 'talimat'); p.wait_for_selector(BOLUM + ' [role=alert]'); a.zorla = {}; p.locator(BOLUM).get_by_role('button', name='Yeniden dene').click(); p.wait_for_selector('text=Depo giriş saatleri')
 
 
+def hazir(t, pdf):
+    """Dışarıda hazırlanan ana belge: metin açıklama olarak üstte durur, belge açılıp sonuna inilmeden onaylanmaz."""
+    a = OkumaApi(pdf, sn=1, ekler=False, sinav=False, imza=False); a.tb_metin = 'Önce kapağı okuyun.'; asil = a.tb_belgeler; a.tb_belgeler = lambda i: asil(i) if i != T1 else [dict(belge=PDF, ad='Depo Talimatı', tip='ana', bicim='application/pdf', boyut=len(pdf), okundu=a.tb_okundu.get((i, PDF)), kalan=a.tb_kalan((i, PDF)), acildi=(i, PDF) in a.tb_acildi)]
+    p = ac(t, a, w=390, h=844); sekme(p, 'talimat'); p.get_by_role('button', name='Depo giriş saatleri: oku').click(); p.wait_for_selector('#tb-pdf canvas'); b = p.locator(BOLUM); assert 'Önce kapağı okuyun.' in b.inner_text() and 'DFD-TBL-2026-0007 / R1' in b.inner_text() and not p.locator('.tbmetin').count()
+    p.wait_for_timeout(1300); assert kutu(p).is_disabled(); cek(p, 'okuma-7-hazir-belge'); sona(p); onayla(p, 'Onayla'); p.wait_for_selector('text=Tebliğ tamamlandı'); assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+
 def main():
     with sync_playwright() as pw:
         b = pw.chromium.launch(); s = b.new_page(); s.set_content(''.join('<div style="break-after:%s"><h1>Sayfa %d</h1><p>Depo kılavuzu ğüşıöç</p></div>' % ('auto' if i == 3 else 'page', i) for i in (1, 2, 3))); pdf = s.pdf(format='A4'); t = Dizi(b)
-        for f in [f for f in (okuma, kisa) if f.__name__ in sys.argv] or (okuma, kisa): f(t, pdf)
+        for f in [f for f in (okuma, kisa, hazir) if f.__name__ in sys.argv] or (okuma, kisa, hazir): f(t, pdf)
         b.close(); assert not t.hata, t.hata[:5]
     print('PASS')
 

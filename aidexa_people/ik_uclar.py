@@ -5,6 +5,8 @@ from .ik_bildirim import IkBildirim
 from .isg_saglik import IsgSaglik
 from .okundu import Okundu
 from .teblig import Teblig
+from .teblig_duzen import TebligDuzen
+from .teblig_kutuphane import TebligKutuphane
 from .teblig_okuma import TebligOkuma
 from .vardiya import BirimVardiya
 
@@ -30,12 +32,14 @@ def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definition
 
     okuma = TebligOkuma(store, hassas); Y = lambda: dict(yonetici=not g.aidexa_ik_rolu)  # noqa: E731
 
+    duzen, kutup = TebligDuzen(store, teblig), TebligKutuphane(store, teblig, okuma)
+
     def ek_baslat(ident): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.baslat(a, ident, body(), 'ek')
     def ek_parca(ident, sira): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.parca(a, ident, sira, govde(1048576), 'ek')
     def teblig_ayar(): a = actor(True); d = body(); teblig.kurum_ayari(a, **Y()); return okuma.ayarla(a, d)
 
     # Personelin kendisi: yalnız kendisine yönelen belge, kendi talebi, yönettiği birim
-    U = [('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', lambda ident: dosya(app, *okundu.dosya(actor(), ident, request.args.get('islem')))), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
+    U = [('GET', '/me/notice-logo/<ident>', lambda ident: (actor(), dosya(app, *duzen.logo(ident)))[1]), ('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', lambda ident: dosya(app, *okundu.dosya(actor(), ident, request.args.get('islem')))), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
          ('GET', '/me/notices', lambda: okuma.benim(actor())), ('GET', '/me/notices/<ident>', lambda ident: okuma.oku(actor(), ident)), ('PUT', '/me/notices/<ident>/open', lambda ident: okuma.ac(actor(), ident, body())), ('PUT', '/me/notices/<ident>/ack', lambda ident: okuma.onayla(actor(), ident, body())),
          ('PUT', '/me/notices/<ident>/questions/<soru>', lambda ident, soru: okuma.sor(actor(), ident, soru, body())), ('GET', '/me/notices/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *okuma.dosyam(actor(), ident, dosya_id))),
          ('PUT', '/me/notices/<ident>/signed/<dosya_id>', lambda ident, dosya_id: okuma.baslat(actor(), dosya_id, body(), 'imza', ident)), ('PUT', '/me/notices/<ident>/signed/<dosya_id>/<int:sira>', lambda ident, dosya_id, sira: okuma.parca(actor(), dosya_id, sira, govde(1048576), 'imza', ident)),
@@ -52,5 +56,8 @@ def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definition
          ('PUT', '/admin/hr/notice-types', TG(teblig.tur)), ('PUT', '/admin/hr/notice-library/<ident>', TG(teblig.hazir)),
          # Ekler, okuma ayarı ve takip (EXA-133)
          ('PUT', '/admin/hr/notice-files/<ident>', ek_baslat), ('PUT', '/admin/hr/notice-files/<ident>/<int:sira>', ek_parca), ('PUT', '/admin/hr/notice-settings', teblig_ayar), ('PUT', '/admin/hr/notices/<ident>/remind', TG(teblig.hatirlat)), ('PUT', '/admin/hr/notices/<ident>/questions/<soru>', TG(teblig.yanitla)),
-         ('GET', '/admin/hr/notices/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *okuma.yonetim_dosyasi(teblig, actor(True), ident, dosya_id, **Y())))]
+         ('GET', '/admin/hr/notices/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *okuma.yonetim_dosyasi(teblig, actor(True), ident, dosya_id, **Y()))),
+         # Numara, tasarım, unvana göre yetki ve kütüphane (EXA-150)
+         ('PUT', '/admin/hr/notice-series/<ident>', TG(duzen.seri)), ('PUT', '/admin/hr/notice-design', lambda: duzen.duzenle(actor(True), govde(524288), **Y())), ('PUT', '/admin/hr/notice-numbers', TG(duzen.talimatlar)), ('PUT', '/admin/hr/notice-authority/<ident>', TG(duzen.yetki)),
+         ('GET', '/admin/hr/notice-archive', T(kutup.listele)), ('GET', '/admin/hr/notice-archive/<ident>', lambda ident: kutup.ac(actor(True), ident, request.args.get('islem', 'ac'), **Y())), ('GET', '/admin/hr/notice-archive/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *kutup.dosya(actor(True), ident, dosya_id, **Y())))]
     for i, (method, path, fn) in enumerate(U): app.add_url_rule(prefix + path, f'people_v1_ik_{i}', wrap(fn), methods=[method])

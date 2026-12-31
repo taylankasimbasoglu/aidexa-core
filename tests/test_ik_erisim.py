@@ -75,6 +75,13 @@ PUT /admin/hr/notice-settings
 PUT /admin/hr/notices/<ident>/remind
 PUT /admin/hr/notices/<ident>/questions/<soru>
 GET /admin/hr/notices/<ident>/files/<dosya_id>
+PUT /admin/hr/notice-series/<ident>
+PUT /admin/hr/notice-design
+PUT /admin/hr/notice-numbers
+PUT /admin/hr/notice-authority/<ident>
+GET /admin/hr/notice-archive
+GET /admin/hr/notice-archive/<ident>
+GET /admin/hr/notice-archive/<ident>/files/<dosya_id>
 GET /admin/hr/records/kart
 PUT /admin/hr/records/kart
 GET /admin/hr/changes

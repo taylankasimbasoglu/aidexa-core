@@ -39,7 +39,7 @@ class TebligPostgres(unittest.TestCase):
         L = list(self.k.values())
         with self.kok() as c:
             c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='hazirlik'"); c.execute('SET LOCAL session_replication_role=replica')  # kayıt silmeyi engelleyen tetikleyiciler yalnız temizlikte kapalı
-            for q in ('teblig_uyari', 'teblig_soru', 'teblig_imza', 'teblig_onay', 'teblig_okuma', 'teblig_ek_kisi', 'teblig_ek', 'teblig_olay', 'teblig_muhatap'): c.execute('DELETE FROM aidexa_people.' + q + ' WHERE teblig IN (SELECT id FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s))', (L,))
+            for q in ('teblig_erisim', 'teblig_uyari', 'teblig_soru', 'teblig_imza', 'teblig_onay', 'teblig_okuma', 'teblig_ek_kisi', 'teblig_ek', 'teblig_olay', 'teblig_muhatap'): c.execute('DELETE FROM aidexa_people.' + q + ' WHERE teblig IN (SELECT id FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s))', (L,))
             c.execute('DELETE FROM aidexa_people.teblig WHERE hazirlayan=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.teblig_hazir WHERE created_by=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.hr_record WHERE id=%s', (self.g,)); c.execute('DELETE FROM aidexa_people.teblig_dosya_parca WHERE dosya IN (SELECT id FROM aidexa_people.teblig_dosya WHERE created_by=ANY(%s))', (L,)); c.execute('DELETE FROM aidexa_people.teblig_dosya WHERE created_by=ANY(%s)', (L,)); c.execute('DELETE FROM aidexa_people.leave_request WHERE subject=ANY(%s)', (L,))
             c.execute('SET LOCAL session_replication_role=origin')
             c.execute('UPDATE aidexa_people.units SET manager_subject=NULL WHERE id=ANY(%s)', (list(self.b.values()),))
@@ -54,7 +54,7 @@ class TebligPostgres(unittest.TestCase):
 
     def veri(self, hedef, **k):
         g = lambda n: (today() + timedelta(days=n)).isoformat()  # noqa: E731
-        return dict(dict(konu='Depo giriş saatleri ' + self.x, tur='Tebliğ', oncelik='Normal', metin='Birinci satır.\n\nİkinci satır.', imza=True, yururluk=g(3), son=g(5), yayinGunu=None, hedef=hedef, sinav=[], ekler=[]), **k)
+        return dict(dict(konu='Depo giriş saatleri ' + self.x, tur='Tebliğ', oncelik='Normal', metin='Birinci satır.\n\nİkinci satır.', imza=True, yururluk=g(3), son=g(5), yayinGunu=None, hedef=hedef, sinav=[], ekler=[], belge=None, degisiklik=''), **k)
 
     def taslak(self, kim='haz', hedef=None, **k): i = str(uuid4()); self.t.kaydet(self.k[kim], i, dict(version=None, veri=self.veri(hedef or self.h(kisiler=['d1', 's1']), **k))); return i
     def al(self, i, kim='yet'): return self.t.detay(self.k[kim], i)
@@ -151,7 +151,7 @@ class TebligPostgres(unittest.TestCase):
     def test_yeni_surum_ve_geri_cekme(self):
         i = self.yayinda(); no = self.al(i)['no']; j = str(uuid4()); self.t.yeni_surum(self.k['haz'], j, dict(kaynak=i, version=self.s_no(i)))
         with self.assertRaises(Conflict): self.t.yeni_surum(self.k['haz'], str(uuid4()), dict(kaynak=i, version=self.s_no(i)))
-        self.t.kaydet(self.k['haz'], j, dict(version=1, veri=self.veri(self.h(kisiler=['d1']), metin='Yeni metin'))); self.yap('haz', j, 'gonder'); self.assertEqual(self.al(i)['durum'], 'yayinda')
+        self.t.kaydet(self.k['haz'], j, dict(version=1, veri=self.veri(self.h(kisiler=['d1']), metin='Yeni metin', degisiklik='Saat değişti'))); self.yap('haz', j, 'gonder'); self.assertEqual(self.al(i)['durum'], 'yayinda')
         self.karar('yet', j); a, b = self.al(i), self.al(j); self.assertEqual((a['durum'], b['durum'], b['no'], b['revizyon']), ('yenilendi', 'yayinda', no, 1)); self.assertEqual((self.liste(i), a['metin'][:7]), (self.adlar('d1', 's1'), 'Birinci'))
         with self.assertRaises(Invalid): self.yap('haz', j, 'cek')
         self.yap('yet', j, 'cek', 'Yanlış metin yayımlandı'); self.assertEqual((self.al(j)['durum'], self.liste(j)), ('geri_cekildi', self.adlar('d1')))
@@ -174,7 +174,7 @@ class TebligPostgres(unittest.TestCase):
             j = self.onayda(); self.assertEqual(self.karar('d1', j)['durum'], 'yayinda')
 
     def test_ayarlar(self):
-        t = next(x for x in self.t.listele(self.k['haz'])['turler'] if x['ad'] == 'Duyuru'); self.assertFalse(t['imza']); d = dict(ad='Duyuru', imza=True, version=t['version'])
+        t = next(x for x in self.t.listele(self.k['haz'])['turler'] if x['ad'] == 'Duyuru'); self.assertFalse(t['imza']); d = dict(ad='Duyuru', imza=True, seri=t['seri'], version=t['version'])
         with self.assertRaises(Forbidden): self.t.tur(self.k['md'], d)
         n = self.t.tur(self.k['haz'], d)['version']
         with self.assertRaises(Conflict): self.t.tur(self.k['haz'], d)

@@ -92,7 +92,7 @@ class TebligOkumaPostgres(unittest.TestCase):
         self.ac(i, 'd1'); self.gecir(i, 'd1'); self.assertEqual(self.oku(i, 'd1'), {'onay': False, 'kalan': 2}); self.ac(i, 'd1', a); self.ac(i, 'd1', b); self.gecir(i, 'd1'); self.oku(i, 'd1', b); self.assertTrue(self.oku(i, 'd1', a)['onay'])
         with self.assertRaises(psycopg.errors.RaiseException), self.s.tx() as c: c.execute('DELETE FROM aidexa_people.teblig_ek WHERE teblig=%s', (i,))
         j = str(uuid4()); self.t.yeni_surum(self.k['haz'], j, dict(kaynak=i, version=self.s_no(i))); self.assertEqual(len(self.al(j, 'haz')['ekler']), 2)
-        self.t.kaydet(self.k['haz'], j, dict(version=1, veri=self.veri(self.h(kisiler=['d1', 's1']), ekler=E[:1]))); self.yap('haz', j, 'gonder'); self.karar('yet', j)
+        self.t.kaydet(self.k['haz'], j, dict(version=1, veri=self.veri(self.h(kisiler=['d1', 's1']), ekler=E[:1], degisiklik='Plan eki kalktı'))); self.yap('haz', j, 'gonder'); self.karar('yet', j)
         self.assertEqual({x['id']: x['durum'] for x in self.o.benim(self.k['d1'])['items']}[j], 'yeni')  # yeni sürüm yeniden onay ister
         self.assertEqual([x['id'] for x in self.o.benim(self.k['s1'])['items']], [j])
         with self.assertRaises(Conflict): self.ac(i, 's1')

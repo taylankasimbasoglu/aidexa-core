@@ -47,7 +47,7 @@ class DokumanApi(gf.Api):
     def oku(self, yol):
         j = super().oku(yol)
         if yol == '/admin/hr/records/dokuman':
-            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, onaylar=self.onaylar, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
+            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, onaylar=self.onaylar, numaralar={}, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
         return j
 
     def yaz(self, yontem, yol, d):

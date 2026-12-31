@@ -6,7 +6,7 @@ from aidexa_people.db import Store
 from aidexa_people.domain import Invalid, Conflict
 from aidexa_people.titles import Titles
 
-SQL = Path(__file__).resolve().parents[1] / 'migrations/093_sube_sorumlusu.sql'
+SQL = Path(__file__).resolve().parents[1] / 'migrations/094_sube_sorumlusu.sql'
 
 
 @unittest.skipUnless(os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES', 'Dedicated PostgreSQL test database not configured')
@@ -54,7 +54,7 @@ class YoneticiUnvani(unittest.TestCase):
 
     def test_representative_offices_head(self):
         with psycopg.connect(os.environ['AIDEXA_PEOPLE_MIGRATION_DSN']) as c:
-            oku = lambda: c.execute("SELECT u.manager_title,u.version,(SELECT count(*) FROM aidexa_people.titles WHERE name='Şube Sorumlusu' AND active),(SELECT count(*) FROM aidexa_people.org_log WHERE actor='migration-093') FROM aidexa_people.units u WHERE u.code='STB'").fetchone()
+            oku = lambda: c.execute("SELECT u.manager_title,u.version,(SELECT count(*) FROM aidexa_people.titles WHERE name='Şube Sorumlusu' AND active),(SELECT count(*) FROM aidexa_people.org_log WHERE actor='migration-094') FROM aidexa_people.units u WHERE u.code='STB'").fetchone()
             once = oku(); self.assertEqual((once[0], once[2], once[3]), ('Şube Sorumlusu', 1, 2))
             c.execute(SQL.read_text(encoding='utf-8')); self.assertEqual(oku(), once)  # ikinci kez çalışınca değişmez
             c.execute("UPDATE aidexa_people.units SET manager_title='Temsilci' WHERE code='STB'"); c.execute(SQL.read_text(encoding='utf-8')); self.assertEqual(oku()[0], 'Temsilci')  # sonradan seçilen unvan ezilmez

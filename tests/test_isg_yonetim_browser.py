@@ -140,7 +140,8 @@ def ortak(t):
     kk = a.kayit('isg', 'kk', dict(ad='Baret', kat='Baş koruma', std='EN 397', ay=24, aktif=True))
     u = t.ac(a, s, UYUM); sekme = lambda ad: u.locator('[aria-label="İSG bölümleri"] [role=tab]').filter(has_text=ad).click()
     sekme('Kaza'); u.get_by_role('button', name='Olay kaydı ekle').click(); d = u.get_by_label('Olay kaydı formu')
-    d.get_by_label('Olay türü').select_option(label='Meslek hastalığı şüphesi'); d.get_by_label('Olay tarihi').fill(gun(-1)); d.get_by_label('Kısa olay tanımı').fill('Gürültülü ortam bildirimi')
+    d.get_by_label('Olay türü').select_option(label='Meslek hastalığı şüphesi'); d.get_by_label('Olay tarihi').fill(max(gun(-1), gun(0)[:4] + '-01-01'))  # "Bu yıl" sayacı: 1 Ocak'ta dün geçen yıldır
+    d.get_by_label('Kısa olay tanımı').fill('Gürültülü ortam bildirimi')
     d.get_by_label('Kolluğa bildirim').select_option(label='Bildirilmedi'); d.get_by_label('DÖF durumu').select_option(label='DÖF açılmadı'); d.locator('[type=submit]').click()
     u.wait_for_selector('.tt:has-text("Olay kaydı eklendi")'); m = u.inner_text('main'); assert 'SGK bildirimi bekliyor' in m and 'Kolluğa bildirilmedi' in m and '1 meslek hastalığı şüphesi' in m
     k = next(x for x in a.defter['isg'].values() if x['kind'] == 'olay'); assert k['data']['tur'] == 'Meslek hastalığı şüphesi' and k['data']['kolluk'] is False and k['data']['sgk'] is None

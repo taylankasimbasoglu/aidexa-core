@@ -92,7 +92,9 @@ icerik.addEventListener('keydown', e => {
 /* Kaydedilmemiş sayı çıktıya girmez: son kayıt başarısızsa ya da ekranda hatalı kutu varsa yazdırılmaz. */
 $('#yazdir').addEventListener('click', async () => {
   if (!hazir) return; const once = hataSayisi; await kuyruk;
-  if (once === hataSayisi && !icerik.querySelector('[aria-invalid=true]')) window.print(); else bildir('Yazdırılmadı. Önce kaydedilemeyen bilgiyi düzeltin.', true);
+  if (once !== hataSayisi) bildir($('#bildirim').textContent + ' Yazdırılmadı.', true);
+  else if (icerik.querySelector('[aria-invalid=true]')) bildir('Yazdırılmadı. Önce kaydedilemeyen bilgiyi düzeltin.', true);
+  else window.print();
 });
 $('#yil').addEventListener('change', e => yilSec(Number(e.target.value), 'yil'));
 $('#ay').addEventListener('change', e => { G.ay = Number(e.target.value); tabloSifirla(); ciz('ay', true); });

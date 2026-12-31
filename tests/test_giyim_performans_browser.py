@@ -148,7 +148,7 @@ with sync_playwright() as pw:
     p.evaluate('()=>{const f=window.fetch;window.fetch=async(...a)=>{await new Promise(r=>setTimeout(r,300));return f(...a)};window.print=()=>{window.cikti=document.querySelector("#icerik").innerText}}')
     p.fill('[data-yh="2027"]', '12'); p.click('#yazdir'); bekle(p, '()=>window.cikti'); assert '3.600' in p.evaluate('window.cikti')
     p.fill('[data-yh="2027"]', '9'); p.press('[data-yh="2027"]', 'Enter'); bekle(p, '()=>document.querySelector("#icerik").innerText.includes("2.700")')
-    git(p, 'giris'); p.click('#a-0'); p.evaluate('()=>{window.cikti=null}'); s.durum = 503; p.fill('#g-' + kod[1], '44'); p.click('#yazdir'); ileti(p, 'Yazdırılmadı'); assert p.evaluate('window.cikti') is None
+    git(p, 'giris'); p.click('#a-0'); p.evaluate('()=>{window.cikti=null}'); s.durum = 503; p.fill('#g-' + kod[1], '44'); p.click('#yazdir'); ileti(p, 'Yazdırılmadı'); assert p.evaluate('window.cikti') is None and 'Kaydedilemedi' in p.inner_text('#bildirim')
     s.durum = 200; p.fill('#g-' + kod[1], '40'); p.click('#yazdir'); bekle(p, '()=>window.cikti'); toplam(p, '90')
 
     # Yönetim paneli ve arama

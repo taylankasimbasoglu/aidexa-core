@@ -57,7 +57,7 @@ class Kaynak(unittest.TestCase):
             self.assertNotRegex(k, r'ÖRN-|Örnek (Bağışçı|Aile)', f.name)  # örnek kayıt canlıya geçmez
         css = (PORTAL / 'sartli_bagis/ekran.css').read_text(encoding='utf-8')
         self.assertFalse([x for x in re.findall(r'font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px', css) if float(x) < 12])
-        self.assertNotIn('INSERT', (ROOT / 'migrations/095_sartli_bagis.sql').read_text(encoding='utf-8').upper().replace('SELECT,INSERT', ''))
+        self.assertNotIn('INSERT', (ROOT / 'migrations/097_sartli_bagis.sql').read_text(encoding='utf-8').upper().replace('SELECT,INSERT', ''))
 
 
 class Kurallar(unittest.TestCase):

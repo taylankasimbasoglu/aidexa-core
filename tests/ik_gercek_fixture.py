@@ -393,7 +393,7 @@ class Api:
             return {'today': today(), 'texts': t, 'topics': self.konular, 'announcements': [d for d in self.duyurular if {'kind': 'announcement', 'id': d['id']} not in self.silinen], 'removed': self.silinen, 'log': self.sayfa_gunluk[::-1]}
         if yol == '/me/notices': return {'today': today(), 'items': []}
         if yol == '/admin/hr/notices':  # boş liste; tebliğ akışının sahte deposu test_ik_teblig_gercek_browser içindedir
-            return dict(today=str(today()), hazirlar=True, kurum=True, birimler=None, items=[], turler=[], gruplar=[], yerler=[], hazir=[])
+            return dict(today=str(today()), hazirlar=True, kurum=True, birimler=None, items=[], ayar=dict(ana_sn=60, bilgi_sn=60, onay_sn=90, dosya_mb=None, amir_gun=1, ik_gun=3, izin_gun=3, version=1), turler=[], gruplar=[], yerler=[], hazir=[])
         if yol == '/admin/hr/reminders':
             return self.hatirlatma()
         if yol == '/admin/hr/summary':

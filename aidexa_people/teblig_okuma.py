@@ -52,8 +52,9 @@ def ekler(c, ids):
 
 
 def belge_bilgisi(c, dosya):
-    r = c.execute('SELECT id,ad,bicim,boyut FROM ' + S + 'teblig_dosya WHERE id=%s', (dosya,)).fetchone() if dosya else None
-    return {'dosya': str(r['id']), 'ad': r['ad'], 'bicim': r['bicim'], 'boyut': r['boyut']} if r else None
+    """kaynak: belge Doküman Yönetimi'ndeki bir dokümana bağlıysa onun numarası ve sürümü."""
+    r = c.execute('SELECT t.id,t.ad,t.bicim,t.boyut,d.surum,n.no FROM ' + S + 'teblig_dosya t LEFT JOIN ' + S + 'dokuman_dosya d ON d.id=t.kaynak LEFT JOIN ' + S + 'talimat_no n ON n.talimat=d.hedef WHERE t.id=%s', (dosya,)).fetchone() if dosya else None
+    return {'dosya': str(r['id']), 'ad': r['ad'], 'bicim': r['bicim'], 'boyut': r['boyut'], 'kaynak': {'no': r['no'] or '', 'surum': r['surum']} if r['surum'] else None} if r else None
 
 
 def _uygun(c, actor, D, T):
@@ -295,16 +296,21 @@ class TebligOkuma:
 
     def _akis(self, r):
         """(ad, biçim, boyut, parça üreteci). Büyük dosya belleğe bütünüyle alınmaz."""
+        ad = r['ad'] + {'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png'}[r['bicim']]
+        if r['kaynak']:
+            from .teblig_kaynak import kaynak_akis
+            return ad, r['bicim'], r['boyut'], kaynak_akis(self, r)
+
         def uret():
             for i in range(r['parca']):
                 with self.store.tx() as c: p = c.execute('SELECT sira,anahtar_no,veri FROM ' + S + 'teblig_dosya_parca WHERE dosya=%s AND sira=%s', (r['id'], i)).fetchone()
                 yield self._ac(p, r['id'])
         if not {x['anahtar_no'] for x in r['anahtar']} <= {no for no, _ in self.h.kasa.anahtarlar()}: raise Kapali('Dosya açılamadı: şifreleme anahtarı sunucuda eksik')
-        return r['ad'] + {'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png'}[r['bicim']], r['bicim'], r['boyut'], uret()
+        return ad, r['bicim'], r['boyut'], uret()
 
     @staticmethod
     def _dosya(c, dosya):
-        r = c.execute('SELECT id,tur,ad,bicim,boyut,parca,created_by FROM ' + S + 'teblig_dosya WHERE id=%s AND hazir', (dosya,)).fetchone()
+        r = c.execute('SELECT id,tur,ad,bicim,boyut,parca,kaynak,created_by FROM ' + S + 'teblig_dosya WHERE id=%s AND hazir', (dosya,)).fetchone()
         if not r: raise Missing('Belge bulunamadı')
         return dict(r, anahtar=c.execute('SELECT DISTINCT anahtar_no FROM ' + S + 'teblig_dosya_parca WHERE dosya=%s', (dosya,)).fetchall())
 

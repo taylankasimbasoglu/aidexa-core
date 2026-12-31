@@ -58,6 +58,10 @@ BEGIN
 END $$;
 CREATE TRIGGER teblig_belge_koru BEFORE UPDATE ON aidexa_people.teblig FOR EACH ROW EXECUTE FUNCTION aidexa_people.teblig_belge_koru();
 
+-- kaynak: tebliğ, Doküman Yönetimi'ndeki dokümanın bu sürümüne bağlıdır (DOC-K07); içerik kopyalanmaz.
+ALTER TABLE aidexa_people.teblig_dosya ADD COLUMN kaynak uuid REFERENCES aidexa_people.dokuman_dosya(id) ON DELETE RESTRICT,
+  ADD CONSTRAINT teblig_dosya_kaynak CHECK (kaynak IS NULL OR (hazir AND tur = 'ek' AND parca = 1));
+
 -- Doküman Yönetimi'ndeki sürekli talimatın numarası; talimat silinse de numara boşa çıkmaz.
 CREATE TABLE aidexa_people.talimat_no (
   talimat uuid PRIMARY KEY,

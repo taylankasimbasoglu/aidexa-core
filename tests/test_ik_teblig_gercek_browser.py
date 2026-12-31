@@ -11,13 +11,14 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 import ik_gercek_fixture as gf  # noqa: E402
 from hassas_ornek import png  # noqa: E402
-from aidexa_people import teblig, teblig_duzen, teblig_okuma as okuma  # noqa: E402
+from aidexa_people import teblig, teblig_duzen, teblig_kaynak, teblig_okuma as okuma  # noqa: E402
 from aidexa_people.domain import today  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 from test_ik_organizasyon_gercek_browser import Dizi  # noqa: E402
 import test_ik_rapor_ayar_gercek_browser as ortak  # noqa: E402
 
-YOL, KOK, ARSIV = '/insan-kaynaklari/dijital-talimatlar', '/admin/hr/notices', '/admin/hr/notice-archive'
+YOL, KOK, ARSIV, KAY = '/insan-kaynaklari/dijital-talimatlar', '/admin/hr/notices', '/admin/hr/notice-archive', '/admin/hr/notice-sources'
+KAYNAK = [dict(id=gf.kimlik('kay', '1'), cesit='talimat', ad='Forklift kullanımı', no='DFD-TLM-2026-0001', surum='2.0', yer='Talimat ve kurallar', bicim='application/pdf', boyut=9000), dict(id=gf.kimlik('kay', '2'), cesit='belge', ad='İzin yönetmeliği', no='', surum='1.0', yer='Yönetmelikler', bicim='application/pdf', boyut=9000)]
 SQL = (Path(__file__).resolve().parents[1] / 'migrations/093_teblig.sql').read_text(encoding='utf-8')
 gun = lambda n: str(today() + timedelta(days=n))  # noqa: E731
 cek, temiz = ortak.cek, ortak.temiz
@@ -54,6 +55,7 @@ class TebligApi(gf.Api):
     def oku(self, yol):
         if yol == KOK:
             return dict(today=today(), hazirlar=self.hazirlar, kurum=self.hazirlar, birimler=None, items=[self.satir(t) for t in reversed(self.tebligler.values())], ayar=self.tb_ayar, turler=self.tebligTur, gruplar=[], yerler=[dict(id=self.b('0006')['id'], ad='Ankara Şubesi')], hazir=self.kitaplik, duzen=self.duzen, seriler=self.seriler, unvanlar=self.unvan_ if self.hazirlar else None, unvanEtkin=self.unvanEtkin, numarasiz=self.numarasiz)
+        if yol == KAY: return dict(items=KAYNAK)
         if yol == ARSIV:
             G = {}
             for t in self.tebligler.values():
@@ -69,14 +71,14 @@ class TebligApi(gf.Api):
     def ekleri(self, t): return [dict(e, ad=self.tb_dosya[e['dosya']]['ad'], boyut=self.tb_dosya[e['dosya']]['boyut'], bicim=bicim(self.tb_dosya[e['dosya']]['veri']), kimeAd='Bilgi Teknolojileri' if e['kime'] else 'Herkese') for e in t['ekler']]
 
     def gorunum(self, t):
-        b = self.tb_dosya.get(t['belge']); return dict(degisiklik=t['degisiklik'], ilkYayin=next((x['yayinAt'] for x in self.tebligler.values() if t['no'] and x['no'] == t['no']), None), tasarim=t.get('tasarim') or dict(self.duzen, baslik='Tebliğ'), belge=b and dict(dosya=t['belge'], ad=b['ad'], bicim=bicim(b['veri']), boyut=b['boyut']))
+        b = self.tb_dosya.get(t['belge']); return dict(degisiklik=t['degisiklik'], ilkYayin=next((x['yayinAt'] for x in self.tebligler.values() if t['no'] and x['no'] == t['no']), None), tasarim=t.get('tasarim') or dict(self.duzen, baslik='Tebliğ'), belge=b and dict(dosya=t['belge'], ad=b['ad'], bicim=bicim(b['veri']), boyut=b['boyut'], kaynak=b.get('kaynak')))
 
     def handler(self, sonraki):
         asil = super().handler(sonraki)
 
         def handle(route):
             y = route.request.url; i = y.split('/')[-1]
-            if '/files/' in y and i in self.tb_dosya: v = self.tb_dosya[i]['veri']; return route.fulfill(status=200, content_type=bicim(v), body=v, headers={'Content-Disposition': 'attachment'})
+            if ('/files/' in y or '/notice-sources/' in y and route.request.method == 'GET') and i in self.tb_dosya: v = self.tb_dosya[i]['veri']; return route.fulfill(status=200, content_type=bicim(v), body=v, headers={'Content-Disposition': 'attachment'})
             if '/me/notice-logo/' in y: return route.fulfill(status=200, content_type='image/png', body=self.logo_)
             return asil(route)
         return handle
@@ -101,6 +103,9 @@ class TebligApi(gf.Api):
     def yaz(self, yontem, yol, d):
         if yol.startswith(('/admin/hr/notice-series/', '/admin/hr/notice-design', '/admin/hr/notice-numbers', '/admin/hr/notice-authority/')): return self.tanim_yaz(yol, d)
         O = okuma.TebligOkuma(gf.DogrulayanStore(), None)
+        if yol.startswith('/admin/hr/notice-sources/'):
+            i = yol.split('/')[-1]; gf.dogrula(teblig_kaynak.TebligKaynak(gf.DogrulayanStore(), None, O, None).bagla, self.ben, i, d); x = next(x for x in KAYNAK if x['id'] == d['kaynak']); self.tb_dosya[i] = dict(ad=x['ad'], boyut=len(PDF), veri=PDF, kaynak=dict(no=x['no'], surum=x['surum']))
+            return 200, dict(dosya=i, ad=x['ad'], bicim='application/pdf', boyut=len(PDF), kaynak=self.tb_dosya[i]['kaynak'])
         if yol == '/admin/hr/notice-settings': gf.dogrula(O.ayarla, self.ben, d); self.tb_ayar = dict(d, version=d['version'] + 1); return 200, dict(version=self.tb_ayar['version'])
         if yol.startswith('/admin/hr/notice-files/'):
             i, *n = yol.split('/')[4:]
@@ -220,6 +225,13 @@ def hazir_belge(t):
     bas(p, 'Onaya gönder'); tost(p, 'Onaya gönderildi'); x = next(iter(a.tebligler.values())); assert a.tb_dosya[x['belge']]['ad'] == 'Forklift Talimatı' and len(x['ekler']) == 1; assert 'Hazır belge' in p.inner_text('main'); bas(p, 'Ön izleme'); p.wait_for_selector('.tkagit canvas'); bas(p, 'Tebliğe dön'); bas(p, 'Onaydan geri al'); tost(p, 'taslağa döndü'); bas(p, 'Düzenle'); assert 'Forklift Talimatı' in p.inner_text('main'); bas(p, 'Burada yazacağım'); p.get_by_label('Metin', exact=True).fill('Burada yazıldı.'); bas(p, 'Taslak olarak kaydet'); tost(p, 'Taslak kaydedildi'); assert next(iter(a.tebligler.values()))['belge'] is None
 
 
+def kutuphaneden(t):
+    a = TebligApi(); p = t.ac(a, YOL); bas(p, 'Yeni tebliğ'); a.zorla = {KAY: 503}; bas(p, 'Kütüphaneden seçeceğim'); p.wait_for_selector('[role=alert]'); a.zorla = {}; bas(p, 'Kütüphaneden seçeceğim'); s = p.get_by_label('Kütüphanedeki doküman'); s.wait_for(); bas(p, 'Onaya gönder'); p.wait_for_selector('[role=alert]:has-text("Kütüphaneden doküman seçin")'); assert not a.tebligler
+    assert s.locator('optgroup').count() == 2; s.select_option(label='DFD-TLM-2026-0001 · Forklift kullanımı (v2.0)'); p.wait_for_selector('text=Bağlanan: DFD-TLM-2026-0001'); assert p.get_by_label('Konu', exact=True).input_value() == 'Forklift kullanımı'; bas(p, 'Tüm personel'); p.wait_for_selector('text=7 kişiye gidecek'); cek(p, 'teblig-17-kutuphaneden')
+    bas(p, 'Ön izleme'); p.wait_for_selector('.tkagit canvas'); assert 'DFD-TLM-2026-0001, sürüm 2.0' in p.locator('.tkagit').inner_text(); bas(p, 'Düzenlemeye dön'); bas(p, 'Onaya gönder'); tost(p, 'Onaya gönderildi'); x = next(iter(a.tebligler.values())); assert a.tb_dosya[x['belge']]['kaynak']['surum'] == '2.0' and x['metin'] == ''; assert 'Kütüphanedeki doküman' in p.inner_text('main')
+    bas(p, 'Onaydan geri al'); tost(p, 'taslağa döndü'); bas(p, 'Düzenle'); p.wait_for_selector('text=Bağlanan: DFD-TLM-2026-0001'); bas(p, 'Hazır belge yükleyeceğim'); assert 'Yüklenen:' not in p.inner_text('main')
+
+
 def kutuphane(t):
     a = TebligApi(); i, j = gf.kimlik('kt', '1'), gf.kimlik('kt', '2'); an = '2026-12-20T10:00:00+03:00'; d = gf.kimlik('kt', 'dosya'); a.tb_dosya[d] = dict(ad='Hazır talimat', boyut=len(PDF), veri=PDF); T = dict(a.duzen, baslik='Tebliğ')
     ortak_ = dict(konu='Depo giriş saatleri', tur='Tebliğ', oncelik='Normal', imza=True, yururluk=gun(3), son=gun(5), yayinGunu=None, sinav=[], ekler=[], hedef=dict(tum=True, birimler=[], unvanlar=[], loks=[], gruplar=[], kisiler=[], haric=[]), hazirlayan='kisi-0', onaylayan='kisi-1', gerekce='', olay=[], version=3, onayAt=an, yayinAt=an, no='DFD-TBL-2026-0004', tasarim=T)
@@ -232,7 +244,7 @@ def kutuphane(t):
 
 def main():
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); s = b.new_page(); s.set_content(''.join('<div style="break-after:%s"><h1>Sayfa %d</h1><p>Hazır talimat ğüşıöç</p></div>' % ('auto' if i == 2 else 'page', i) for i in (1, 2))); global PDF; PDF = s.pdf(format='A4'); t = Dizi(b); tum = [kapilar, hazirlama, onay, ekler, ayarlar, tanimlar, hazir_belge, kutuphane]
+        b = pw.chromium.launch(); s = b.new_page(); s.set_content(''.join('<div style="break-after:%s"><h1>Sayfa %d</h1><p>Hazır talimat ğüşıöç</p></div>' % ('auto' if i == 2 else 'page', i) for i in (1, 2))); global PDF; PDF = s.pdf(format='A4'); t = Dizi(b); tum = [kapilar, hazirlama, onay, ekler, ayarlar, tanimlar, hazir_belge, kutuphaneden, kutuphane]
         for f in [f for f in tum if f.__name__ in sys.argv] or tum: f(t)
         b.close(); assert not t.hata, t.hata[:5]
     print('PASS')

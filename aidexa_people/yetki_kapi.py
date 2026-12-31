@@ -96,6 +96,8 @@ GET /admin/para/butce ik-butcesi
 GET /admin/hr/notices dijital-talimatlar
 GET /admin/hr/notices/<ident> dijital-talimatlar
 GET /admin/hr/notices/<ident>/files/<dosya_id> dijital-talimatlar
+GET /admin/hr/notice-sources dijital-talimatlar
+GET /admin/hr/notice-sources/<ident> dijital-talimatlar
 GET /admin/hr/notice-archive dijital-talimatlar dokuman-yonetimi
 GET /admin/hr/notice-archive/<ident> dijital-talimatlar dokuman-yonetimi
 GET /admin/hr/notice-archive/<ident>/files/<dosya_id> dijital-talimatlar dokuman-yonetimi
@@ -186,6 +188,7 @@ PUT /admin/hr/notice-library/<ident> dijital-talimatlar
 PUT /admin/hr/notice-files/<ident> dijital-talimatlar
 PUT /admin/hr/notice-files/<ident>/<int:sira> dijital-talimatlar
 PUT /admin/hr/notice-settings dijital-talimatlar
+PUT /admin/hr/notice-sources/<ident> dijital-talimatlar
 PUT /admin/hr/notice-series/<ident> dijital-talimatlar
 PUT /admin/hr/notice-design dijital-talimatlar
 PUT /admin/hr/notice-numbers dijital-talimatlar

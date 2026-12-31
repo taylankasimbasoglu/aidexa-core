@@ -302,7 +302,9 @@ class Teblig:
     @staticmethod
     def _gonderilir(c, K, t, M):
         """Onaya gönderirken ve onaylarken aranan şartlar."""
-        if not t['metin'] and not t['belge']: raise Invalid('Metni yazın ya da hazır belgeyi yükleyin')
+        from .teblig_kaynak import kaynak_guncel
+        if not t['metin'] and not t['belge']: raise Invalid('Metni yazın, hazır belgeyi yükleyin ya da kütüphaneden doküman seçin')
+        kaynak_guncel(c, t['belge'])
         if t['revizyon'] and len(t['degisiklik']) < 5: raise Invalid('Bu sürümde neyin değiştiğini yazın (en az 5 karakter)')
         if BOSLUK.search(t['metin']): raise Invalid('Metinde köşeli parantezli boş yerler kaldı. Doldurup yeniden gönderin.')
         if not M: raise Invalid('Seçimde çalışan personel yok. En az bir kişi seçin.')

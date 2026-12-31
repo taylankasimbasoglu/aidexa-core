@@ -10,6 +10,8 @@ if importlib.util.find_spec('psycopg'):
     from aidexa_people.domain import Conflict, Forbidden, Invalid, Missing, today
     from aidexa_people.teblig_duzen import TebligDuzen, numara, talimat_numarasi
     from aidexa_people.titles import title_key
+    from aidexa_people.dokuman import Dokumanlar
+    from aidexa_people.teblig_kaynak import TebligKaynak
     from aidexa_people.teblig_kutuphane import TebligKutuphane
 
 
@@ -124,6 +126,38 @@ class TebligKutuphanePostgres(unittest.TestCase):
         j = str(uuid4()); self.t.yeni_surum(self.k['haz'], j, dict(kaynak=i, version=self.s_no(i))); self.assertEqual(self.al(j, 'haz')['belge']['dosya'], b)
         with self.kok() as c: c.execute("UPDATE aidexa_people.teblig_dosya SET created_at=now()-interval '9 days' WHERE id=%s", (b,))
         self.o.zamanla(); self.assertTrue(self.o.dosyam(self.k['d1'], i, b))  # kullanılmayan yükleme temizliği ana belgeyi silmez
+
+    # ---- kütüphanedeki dokümana bağlama (DOC-K07)
+    def test_kutuphanedeki_dokumana_baglanir(self):
+        d = Dokumanlar(self.s, self.o.h); kay = TebligKaynak(self.s, self.t, self.o, d); ik = self.k['amir']; H = dict(tum=False, birimler=[], unvanlar=[], loks=[], kisiler=[self.k['d1']]); ad = lambda k: {x['ad'].split(' ')[0]: x for x in kay.listele(self.k[k])['items'] if self.x in x['ad']}
+        with self.kok() as c:
+            c.execute("INSERT INTO aidexa_people.duty(code,name,health,active,can_edit,can_delete) VALUES('ik','İK',false,true,true,true) ON CONFLICT(code) DO UPDATE SET active=true,can_edit=true")
+            c.execute("INSERT INTO aidexa_people.duty_assignment(id,subject,duty_code,starts,reason,assigned_by) VALUES(%s,%s,'ik',%s,'Deneme','test')", (uuid4(), ik, today()))
+        kat, kl, tal, d1, d2, d3 = (str(uuid4()) for _ in range(6)); V = dict(ad='Forklift ' + self.x, tur='genel', ozet='Özet', surum='1.0', dosya=d1, yayin=today().isoformat(), hedef=H, onay=True, sure=7, yeniden=False, on=True); eski, yeni = O.pdf(), O.pdf() + b'\n%%EOF\n'
+        try:
+            d.yapi(ik, dict(changes=[dict(kind='dkategori', id=kat, version=None, subject=None, sort=0, data=dict(ad='K' + self.x, acik='a', ic='file', okundu=True, on=True)), dict(kind='dklasor', id=kl, version=None, subject=None, sort=0, data=dict(kat=kat, ad='F' + self.x, erisim=None, okundu='devral', aciklama='', on=True))], topic='Yapı', summary='Deneme'), False)
+            d.talimat(ik, d1, dict(id=tal, version=None, data=V, note='', ad='t.pdf', icerik=O.b64(eski))); d.yukle(ik, d3, dict(klasor=kl, surum='1.0', kitle=None, okundu=False, sablon=None, ad='Yönetmelik %s.pdf' % self.x, icerik=O.b64(eski)))
+            L = ad('haz'); self.assertEqual(set(L), {'Forklift'}); self.assertEqual((L['Forklift']['id'], L['Forklift']['surum'], bool(L['Forklift']['no'])), (d1, '1.0', True))  # kurum belgesi yalnız belge yetkisiyle
+            self.assertEqual(ad('md'), {})  # talimat kendisine ya da personeline yönelmiyor
+            with self.assertRaises(Forbidden): kay.listele(self.k['r1'])
+            with self.assertRaises(Invalid): kay.bagla(self.k['haz'], str(uuid4()), dict(kaynak=d3))
+            with self.kok() as c: c.execute("INSERT INTO aidexa_people.duty_assignment(id,subject,duty_code,starts,reason,assigned_by) VALUES(%s,%s,'ik',%s,'Deneme','test')", (uuid4(), self.k['haz'], today()))
+            self.assertEqual(ad('haz')['Yönetmelik']['id'], d3)
+            b = str(uuid4()); r = kay.bagla(self.k['haz'], b, dict(kaynak=d1)); self.assertEqual((r['dosya'], r['ad'], r['kaynak']), (b, V['ad'], dict(no=L['Forklift']['no'], surum='1.0')))
+            self.assertEqual(self.sql('SELECT count(*) FROM aidexa_people.teblig_dosya_parca WHERE dosya=%s', b), [(0,)])  # içerik kopyalanmaz
+            self.assertEqual(b''.join(kay.dosya(self.k['haz'], b)[3]), eski)
+            with self.assertRaises(Forbidden): kay.dosya(self.k['r1'], b)
+            with self.assertRaises(Missing): kay.dosya(self.k['md'], b)
+            i = self.onayda(metin='', belge=b, imza=False); self.karar('yet', i); self.ac(i, 'd1', b); self.assertEqual(b''.join(self.o.dosyam(self.k['d1'], i, b)[3]), eski)
+            t = self.taslak(metin='', belge=b)
+            d.talimat(ik, d2, dict(id=tal, version=1, data=dict(V, surum='2.0'), note='Hız sınırı', ad='t.pdf', icerik=O.b64(yeni)))
+            self.assertEqual(b''.join(self.o.dosyam(self.k['d1'], i, b)[3]), eski); self.assertEqual(self.ku.ac(self.k['yet'], i)['belge']['kaynak']['surum'], '1.0'); self.assertEqual(b''.join(self.ku.dosya(self.k['yet'], i, b)[3]), eski)  # yayımlanan tebliğ bağlandığı sürümde kalır
+            with self.assertRaisesRegex(Invalid, 'yeni sürümü'): self.yap('haz', t, 'gonder')
+            with self.assertRaises(Invalid): kay.bagla(self.k['haz'], str(uuid4()), dict(kaynak=d1))
+            self.assertEqual(ad('haz')['Forklift']['id'], d2)
+        finally:
+            with self.kok() as c:
+                c.execute('SET LOCAL session_replication_role=replica'); c.execute('DELETE FROM aidexa_people.dokuman_erisim WHERE dosya=ANY(%s::uuid[])', ([d1, d2, d3],)); c.execute('DELETE FROM aidexa_people.dokuman_dosya WHERE id=ANY(%s::uuid[])', ([d1, d2, d3],)); c.execute('DELETE FROM aidexa_people.hr_record WHERE id=ANY(%s::uuid[])', ([kat, kl, tal],))
 
     # ---- unvana göre yetki
     def test_yetki_unvandaki_kisiyle_gecer(self):

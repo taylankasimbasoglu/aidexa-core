@@ -6,6 +6,7 @@ from .isg_saglik import IsgSaglik
 from .okundu import Okundu
 from .teblig import Teblig
 from .teblig_duzen import TebligDuzen
+from .teblig_kaynak import TebligKaynak
 from .teblig_kutuphane import TebligKutuphane
 from .teblig_okuma import TebligOkuma
 from .vardiya import BirimVardiya
@@ -32,7 +33,7 @@ def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definition
 
     okuma = TebligOkuma(store, hassas); Y = lambda: dict(yonetici=not g.aidexa_ik_rolu)  # noqa: E731
 
-    duzen, kutup = TebligDuzen(store, teblig), TebligKutuphane(store, teblig, okuma)
+    duzen, kutup, kaynak = TebligDuzen(store, teblig), TebligKutuphane(store, teblig, okuma), TebligKaynak(store, teblig, okuma, dokumanlar)
 
     def ek_baslat(ident): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.baslat(a, ident, body(), 'ek')
     def ek_parca(ident, sira): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.parca(a, ident, sira, govde(1048576), 'ek')
@@ -59,5 +60,6 @@ def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definition
          ('GET', '/admin/hr/notices/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *okuma.yonetim_dosyasi(teblig, actor(True), ident, dosya_id, **Y()))),
          # Numara, tasarım, unvana göre yetki ve kütüphane (EXA-150)
          ('PUT', '/admin/hr/notice-series/<ident>', TG(duzen.seri)), ('PUT', '/admin/hr/notice-design', lambda: duzen.duzenle(actor(True), govde(524288), **Y())), ('PUT', '/admin/hr/notice-numbers', TG(duzen.talimatlar)), ('PUT', '/admin/hr/notice-authority/<ident>', TG(duzen.yetki)),
+         ('GET', '/admin/hr/notice-sources', T(kaynak.listele)), ('PUT', '/admin/hr/notice-sources/<ident>', TG(kaynak.bagla)), ('GET', '/admin/hr/notice-sources/<ident>', lambda ident: akis(app, *kaynak.dosya(actor(True), ident, **Y()))),
          ('GET', '/admin/hr/notice-archive', T(kutup.listele)), ('GET', '/admin/hr/notice-archive/<ident>', lambda ident: kutup.ac(actor(True), ident, request.args.get('islem', 'ac'), **Y())), ('GET', '/admin/hr/notice-archive/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *kutup.dosya(actor(True), ident, dosya_id, **Y())))]
     for i, (method, path, fn) in enumerate(U): app.add_url_rule(prefix + path, f'people_v1_ik_{i}', wrap(fn), methods=[method])

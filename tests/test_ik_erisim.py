@@ -79,6 +79,9 @@ PUT /admin/hr/notice-series/<ident>
 PUT /admin/hr/notice-design
 PUT /admin/hr/notice-numbers
 PUT /admin/hr/notice-authority/<ident>
+GET /admin/hr/notice-sources
+PUT /admin/hr/notice-sources/<ident>
+GET /admin/hr/notice-sources/<ident>
 GET /admin/hr/notice-archive
 GET /admin/hr/notice-archive/<ident>
 GET /admin/hr/notice-archive/<ident>/files/<dosya_id>

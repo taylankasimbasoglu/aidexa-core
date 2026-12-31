@@ -533,6 +533,27 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     def giyim_hafta(hafta): return giyim.hafta_yaz(*isg_kim(),hafta,body())
     for method,path,fn in (('GET','',giyim_oku),('PUT','/yil/<int:yil>',giyim_yil_ac),('PATCH','/yil/<int:yil>',giyim_ayar),('PUT','/yil/<int:yil>/tatil',giyim_tatil),('PUT','/hafta/<hafta>',giyim_hafta),('PUT','/renk',giyim_renk)):
         app.add_url_rule(prefix+'/giyim-performans'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
+    # EXA-137: Şartlı Bağış kayıtları. Yetki, /sartli-bagis sayfasını açan kuralla aynıdır.
+    from .sartli_bagis import PAKET, SartliBagis
+    sartli=SartliBagis(store)
+    def sartli_paket(): request.max_content_length=PAKET;return body(PAKET)  # portal genel siniri 16 KB; yalniz Excel satirlari buyur
+    def sartli_dosya(ad,tur,veri):
+        r=app.response_class(veri,mimetype=tur);indirme_adi(r,ad);r.headers['Content-Security-Policy']="default-src 'none'; sandbox";return r
+    def sartli_oku(): return sartli.oku(*isg_kim()[1:])
+    def sartli_sart(ident): return sartli.sart_yaz(*isg_kim(),ident,body())
+    def sartli_bagis_yaz(ident): return sartli.bagis_yaz(*isg_kim(),ident,body())
+    def sartli_bagis_sil(ident): return sartli.bagis_sil(*isg_kim(),ident,body())
+    def sartli_cikis_yaz(ident): return sartli.cikis_yaz(*isg_kim(),ident,body())
+    def sartli_cikis_sil(ident): return sartli.cikis_sil(*isg_kim(),ident,body())
+    def sartli_denetle(): return sartli.aktar_denetle(*isg_kim(),sartli_paket())
+    def sartli_aktar(): return sartli.aktar(*isg_kim(),sartli_paket())
+    def sartli_geri(): return sartli.geri_al(*isg_kim(),body())
+    def sartli_rapor(ident,bicim): return sartli_dosya(*sartli.bagis_raporu(*isg_kim()[1:],ident,bicim))
+    def sartli_belge(bicim): return sartli_dosya(*sartli.belge_raporu(*isg_kim()[1:],body(),bicim))
+    def sartli_sablon(tur): return sartli_dosya(*sartli.sablon(*isg_kim()[1:],tur))
+    for method,path,fn in (('GET','',sartli_oku),('PUT','/sart/<ident>',sartli_sart),('PUT','/bagis/<ident>',sartli_bagis_yaz),('DELETE','/bagis/<ident>',sartli_bagis_sil),('PUT','/cikis/<ident>',sartli_cikis_yaz),('DELETE','/cikis/<ident>',sartli_cikis_sil),
+                           ('POST','/aktar/denetle',sartli_denetle),('POST','/aktar',sartli_aktar),('POST','/geri-al',sartli_geri),('GET','/rapor/bagis/<ident>/<bicim>',sartli_rapor),('POST','/rapor/belge/<bicim>',sartli_belge),('GET','/sablon/<tur>',sartli_sablon)):
+        app.add_url_rule(prefix+'/sartli-bagis'+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     def attend_list(): actor(True);return dict(attendance.snapshot(),**attend_belge.ozet(actor()))
     def attend_week(sub,first): actor(True);return attendance.week(sub,first)
     def attend_entry_put(ident): a=actor(True);return attendance.put_entry(a,ident,body(),own=not g.aidexa_ik_rolu)

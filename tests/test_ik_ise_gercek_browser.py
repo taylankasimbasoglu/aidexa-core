@@ -426,6 +426,57 @@ def baslatma_akisi(t):
     cek(p, '13-baslatma-390')
 
 
+def plan_karttan(t):
+    """A-288: tehlike sınıfı (kişi, yoksa birim) ve araç bilgisi (kart, yoksa unvan) karttan dolu gelir; formdaki değişiklik yalnız plana yazılır."""
+    a = baslatma_api()
+    kisi = {k['subject']: k for k in a.kisiler}
+    kisi['kisi-3'].update(hazard='tehlikeli', vehicle=True)  # yeni giren: planı kendiliğinden açılır
+    kisi['kisi-1'].update(hazard='tehlikeli', vehicle=False)
+    kisi['kisi-4'].update(hazard=None, vehicle=None)
+    a.unvan(kisi['kisi-4']['unvan'][0])['vehicle_use'] = True
+    next(x for x in a.birimler if a.b(kisi['kisi-4']['birim'])['id'] == x['id'])['hazard'] = 'tehlikeli'
+    once = {k: dict(v) for k, v in kisi.items()}
+    p = t.ac(a, BASLATMA)
+    p.get_by_role('button', name=re.compile('plan ekle', re.I)).first.click()
+    e = bol(p, 'Plan ekle')
+    teh, arac, not_ = al(e, 'Tehlike sınıfı'), e.locator('input[type=checkbox]'), e.locator('[role=status]')
+    assert not not_.count()
+    al(e, 'Personel').select_option('kisi-1')
+    not_.wait_for()
+    assert teh.input_value() == 'Tehlikeli' and not arac.is_checked() and not_.inner_text() == 'Personel kartından geldi: Tehlikeli · araç kullanmayacak. İsterseniz buradan değiştirebilirsiniz.'
+    cek(p, 'plan-karttan')
+    teh.select_option('Çok tehlikeli')
+    arac.check()
+    u = 'Kartta: Tehlikeli · araç kullanmayacak. Buradaki seçiminiz yalnız bu plan için geçerlidir; personel kartı değişmez.'
+    assert not_.inner_text() == u
+    cek(p, 'plan-degisti')
+    # Kişi değişince seçim yeni kişinin kartından yeniden dolar: sınıf birimden, araç unvandan.
+    al(e, 'Personel').select_option('kisi-4')
+    assert teh.input_value() == 'Tehlikeli' and arac.is_checked() and 'Personel kartından geldi: Tehlikeli · araç kullanacak.' in not_.inner_text()
+    al(e, 'Personel').select_option('kisi-6')
+    assert teh.input_value() == 'Az tehlikeli' and 'Personel kartında tehlike sınıfı seçilmemiş; buradan seçin.' in not_.inner_text()
+    al(e, 'Personel').select_option('kisi-1')
+    teh.select_option('Çok tehlikeli')
+    arac.check()
+    al(e, 'İşe giriş tarihi').fill(gun(3))
+    e.get_by_role('button', name='Planı oluştur').click()
+    tost(p, 'için plan oluşturuldu')
+    k = a.planlar['kisi-1']['kayit']
+    assert (k['hazard'], k['vehicle']) == ('high', True)
+    zm = lambda k: {z['m'] for x in k['steps'] if x['tip'] == 'zimmet' for z in x['istek']}  # noqa: E731
+    assert {'M5', 'M6'} <= zm(k)
+    # Kendiliğinden açılan plan da karttan okur.
+    p.locator('button.plk', has_text='Yui Nakamura').click()
+    p.wait_for_selector('article[aria-label="Zimmet teslimi"]')
+    doldur(p, a)
+    p.wait_for_timeout(1300)
+    k = a.planlar['kisi-3']['kayit']
+    assert (k['hazard'], k['vehicle']) == ('medium', True) and {'M5', 'M6'} <= zm(k)
+    assert {k: dict(v) for k, v in kisi.items()} == once
+    temiz(p)
+    p.close()
+
+
 def oryantasyon_akisi(t):
     a = baslatma_api()
     p = t.ac(a, BASLATMA)
@@ -568,7 +619,7 @@ def main():
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
         secim = [x for x in sys.argv[1:] if x in globals()]
-        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_gec_liste, baslatma_akisi, oryantasyon_akisi, izinli_ve_vekil):
+        for f in (alim_akisi, alim_tanimlari, durumlar, baslatma_yavas, baslatma_gec_liste, baslatma_akisi, plan_karttan, oryantasyon_akisi, izinli_ve_vekil):
             if not secim or f.__name__ in secim:
                 f(t)
         assert not t.hata, t.hata

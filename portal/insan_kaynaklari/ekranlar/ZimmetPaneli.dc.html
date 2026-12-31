@@ -244,7 +244,9 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 <div style="margin-top: 12px"><a class="b bp bsm a-btn" href="IsgEgitimleri.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>İSG ve Uyum › KKD teslimleri</a></div></section>
 <section class="card" style="padding: 16px 18px" aria-label="İade akışı"><h2 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">İade akışı</h2>
 <ol style="margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6"><li>İade talebi alınır (ayrılış, görev değişikliği, cihaz yenileme)</li><li>Teslim alınır, cihaz durumu kontrol edilir</li><li>İade tutanağı imzalanır</li><li>Cihaz depoya alınır, zimmet kaydı kapanır</li></ol>
-<p class="sm2" style="margin: 8px 0 0">Listede satırdaki "İade al" düğmesiyle akışı başlatın.</p></section></aside></div>
+<p class="sm2" style="margin: 8px 0 0">Listede satırdaki "İade al" düğmesiyle akışı başlatın.</p></section>
+<sc-if value="{{arzVar}}" hint-placeholder-val="{{ false }}"><section class="card" style="padding: 16px 18px" aria-label="Araç zimmetleri"><h2 style="margin: 0 0 4px; font-size: 17px; font-weight: 600">Araç zimmetleri</h2><p class="sm2" style="margin: 0 0 10px">Kayıtlar Araç ve Filo ekranındadır; burada yalnız görünür.</p>
+<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{arz}}" as="z" hint-placeholder-count="2"><div style="font-size: 13.5px; line-height: 1.45"><b style="font-weight: 600">{{z.who}}</b><br>{{z.arac}}<br><span class="sm2">{{z.alt}}</span></div></sc-for></div></section></sc-if></aside></div>
 </div></sc-if>
 <sc-if value="{{tabEnv}}" hint-placeholder-val="{{ false }}"><div>
 <section class="card" style="padding: 14px 18px; margin-bottom: 14px" aria-label="Envanter ve tanımlar">
@@ -378,6 +380,9 @@ const tazele = () => {
   GOREV = zRow('gr').map((r) => ({ id: r.id, ad: r.data.ad, items: r.data.items, kisi: K.filter((k) => G.hedefKitle(r.data.hedef, k)).map((k) => k.ad) }));
 };
 const kisiNo = (sub) => { let i = PEOPLE.findIndex((p) => p[3] === sub); if (i < 0) { PEOPLE.push(['Kayıt bulunamadı', '', '—', sub, false]); i = PEOPLE.length - 1; } return i; };
+/* EXA-144: Araç ve Filo'dan araca zimmetlenen demirbaş. Araç, kişi seçimlerinde görünmeyen bir satırdır; yeni araç zimmeti /filo ekranından yapılır. */
+const aracNo = (id) => { const i = kisiNo('arac:' + id), ad = (G.veri().zimmet.araclar || {})[id]; if (ad) { PEOPLE[i][0] = ad + ' (araç)'; PEOPLE[i][1] = 'Araç ve Filo'; } return i; };
+const aracMi = (p) => p >= 0 && String(PEOPLE[p][3]).startsWith('arac:');
 const kkdMi = (x) => !!x && /kkd|kişisel koruyucu/i.test(x.cat);
 const lokLbl = (id) => { const l = LOKS.find((a) => a[0] === id); return l ? l[2] : '—'; };
 const STS = ['Zimmette', 'İade bekliyor', 'Depoda', 'Serviste', 'Hurda'];
@@ -405,8 +410,8 @@ class Component extends DCLogic {
       hata: (m) => { if (this.state.form) this.setState({ err: m }); else this.toast(m); },
       harita: {
         cats: duz('zkat', true), models: duz('zkalem'), tpls: duz('ztutanak'),
-        items: { tur: 'zdemirbas', al: (l) => l.map((r) => { const d = r.data; return { _u: r.id, id: 'ZMT-' + d.no, k: d.k, seri: d.seri, p: r.subject ? kisiNo(r.subject) : -1, d: gun(d.d), st: d.st, tut: d.tut, alis: gun(d.alis), bedel: d.bedel, loc: d.loc, raf: d.raf, used: d.used, yen: gun(d.yen), tpl: d.tpl || '', rtpl: d.rtpl || '', hg: d.hg }; }).sort((a, b) => a.id.slice(4) - b.id.slice(4)),
-          ver: (v) => v.map((x) => ({ u: x._u || G.kimlik(), sub: x.p >= 0 ? PEOPLE[x.p][3] : null, data: { no: Number(x.id.slice(4)), k: x.k, seri: x.seri, d: iso(x.d), st: x.st, tut: x.tut, alis: iso(x.alis), bedel: x.bedel, loc: x.loc, raf: x.raf, used: x.used, yen: iso(x.yen), tpl: x.tpl || null, rtpl: x.rtpl || null, hg: x.hg } })) },
+        items: { tur: 'zdemirbas', al: (l) => l.map((r) => { const d = r.data; return { _u: r.id, id: 'ZMT-' + d.no, k: d.k, seri: d.seri, p: d.arac ? aracNo(d.arac) : r.subject ? kisiNo(r.subject) : -1, ard: d.aracDurum || null, d: gun(d.d), st: d.st, tut: d.tut, alis: gun(d.alis), bedel: d.bedel, loc: d.loc, raf: d.raf, used: d.used, yen: gun(d.yen), tpl: d.tpl || '', rtpl: d.rtpl || '', hg: d.hg }; }).sort((a, b) => a.id.slice(4) - b.id.slice(4)),
+          ver: (v) => v.map((x) => ({ u: x._u || G.kimlik(), sub: x.p >= 0 && !aracMi(x.p) ? PEOPLE[x.p][3] : null, data: { ...(aracMi(x.p) ? { arac: Number(PEOPLE[x.p][3].slice(5)), aracDurum: x.ard } : {}), no: Number(x.id.slice(4)), k: x.k, seri: x.seri, d: iso(x.d), st: x.st, tut: x.tut, alis: iso(x.alis), bedel: x.bedel, loc: x.loc, raf: x.raf, used: x.used, yen: iso(x.yen), tpl: x.tpl || null, rtpl: x.rtpl || null, hg: x.hg } })) },
         svc: { tur: 'zservis', al: (l) => l.map((r) => { const d = r.data; return { _u: r.id, id: 'SRV-' + String(d.no).padStart(3, '0'), item: demNo[d.item] || '—', giris: gun(d.giris), neden: d.neden, firma: d.firma, bedel: d.bedel, durum: d.durum, cikis: gun(d.cikis), sonuc: d.sonuc }; }).sort((a, b) => a.id.slice(4) - b.id.slice(4)),
           ver: (v) => v.map((x) => ({ u: x._u || G.kimlik(), data: { no: Number(x.id.slice(4)), item: demU[x.item], giris: iso(x.giris), neden: x.neden, firma: x.firma, bedel: x.bedel, durum: x.durum, cikis: iso(x.cikis), sonuc: x.sonuc } })) },
         kkt: { tur: 'kkt', al: (l) => l.map((r) => { const d = r.data; return { _u: r.id, id: 'KT-' + String(d.no).padStart(3, '0'), p: kisiNo(r.subject), k: d.k, teslim: gun(d.teslim), yen: gun(d.yen), tut: d.tut, tpl: d.tpl || '', durum: d.durum }; }).sort((a, b) => a.id.slice(3) - b.id.slice(3)),
@@ -728,6 +733,7 @@ class Component extends DCLogic {
       ret, closeRet: () => this.setState({ ret: null }), retNext, retBack: () => { const r = this.state.ret; if (!r) return; if (r.step > 1) this.setState({ ret: Object.assign({}, r, { step: r.step - 1 }) }); else this.setState({ ret: null }); },
       setRetDate: (e) => { if (this.state.ret) this.setState({ ret: Object.assign({}, this.state.ret, { date: val(e) }) }); },
       exportList: () => dosyaVer(this, 'zimmet-listesi.csv', [['Demirbaş no', 'Demirbaş', 'Kategori', 'Seri no', 'Kişi', 'Unvan', 'Konum', 'Teslim tarihi', 'Durum', 'Tutanak']].concat(list.map((x) => { const pe = x.p >= 0 ? PEOPLE[x.p] : null; return [x.id, x.name, x.cat, x.seri, pe ? pe[0] : '', pe ? pe[1] : '', konum(x), pe ? fmt(x.d) : '', x.st, x.tut]; }))), dsy: dosya(this), yz: yaziPen(this), tmz: { open: false, txt: '', sil: () => {} },
+      arzVar: (G.veri().zimmet.aracZimmetleri || []).length > 0, arz: (G.veri().zimmet.aracZimmetleri || []).map((z) => ({ who: PEOPLE[kisiNo(z.subject)][0], arac: z.plaka + ' ' + z.ad, alt: fmt(fromIso(z.veris)) + ' · tutanak: ' + z.tutanak })),
       ben: G.ben(), kaynak: G.neZaman(), bugun: fmt(0),
       ...ibV, kb: kabuk(this, ['Üstte, işe başlatma planlarından gelen zimmet istekleri durur; “Zimmet ver” formu hazır doldurur.', 'Zimmet yalnız depodaki demirbaştan verilir. Tutanak imzalanınca satırdaki “İmzalandı” düğmesine basın.', 'Envanter bölümünde demirbaş, kategori, servis kaydı ve tutanak şablonu eklenir.']), toast: s.toast
     };

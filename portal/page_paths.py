@@ -70,7 +70,8 @@ def own_csp(path, csp):
     """EXA-74: Belge Koçan yollarında yalnız iki sabit A4 sayfa stili özeti eklenir (belge_kocan.csp_for)."""
     import belge_kocan
     import insan_kaynaklari  # EXA-121: yalniz sabit yazdirma stilinin ozeti
-    return insan_kaynaklari.csp_for(path, belge_kocan.csp_for(path, csp))
+    import filo  # EXA-144: ana ekrana ekleme tanimi
+    return filo.csp_for(path, insan_kaynaklari.csp_for(path, belge_kocan.csp_for(path, csp)))
 
 
 def people_path(path):

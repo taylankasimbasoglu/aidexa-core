@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans
+import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans, filo, mfa_policy
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -15,6 +15,7 @@ assert len(CATALOG)==13 and sum(len(g['apps']) for g in CATALOG)==29
 # KAR-051: her modulun sol menusunde ayni olan logo ve "Anlami ?" penceresinin dosyalari.
 MARKA_DOSYALARI=frozenset({'marka.js','marka.css','pencere.js','pencere.css','pencere-dugme.js','pencere-dugme.css','logo.png','logo-marka.png','logo-kufi.svg','logo-izgara.svg','logo-anlam-yazi.woff2','ust.js','ust.css','kilavuz.json','isg-kayit.js'})
 
+FILO_ROL='access-fleet-management'
 PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
 assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)
 # Tek uygulamali modul (single): modulun adresi uygulamanin mevcut adresidir (yeni Nginx adresi gerekmez).
@@ -127,6 +128,12 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return k(session['sub'])
     def protected(response):
         response=make_response(response);response.headers['Cache-Control']='no-store';return response
+    def filo_rol(roles):
+        # EXA-144: araç kullanan personel rol almadan da /filo sayfasını açar. Yalnız sayfa ve menü içindir; kayıt yetkisini aidexa_people/filo her istekte kendisi denetler.
+        erisim=app.extensions.get('aidexa_filo')
+        if roles is None or erisim is None or FILO_ROL in roles:return roles
+        try:return roles|{FILO_ROL} if erisim(session['sub'],roles,karar()) else roles
+        except Exception:return roles
     def html_status(status, portal_denied=False, metin=None):
         # Sayfa isteklerinde Werkzeug'un Ingilizce hata sayfasi yerine portalin Turkce sayfasi gosterilir.
         # Durum kodu ayni kalir (403/404/503); yalniz govde degisir. API yollari (context, weather) degismez.
@@ -141,15 +148,16 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return protected(make_response(body,status))
     def route_page(group=None, app_id=None, bolum=None):
         from werkzeug.exceptions import Forbidden, ServiceUnavailable
-        try:roles=access()
+        try:roles=filo_rol(access())
         except Forbidden:return html_status(403,portal_denied=True)
         except ServiceUnavailable:return html_status(503)
+        if roles is None and app_id==filo.APP_ID and app.extensions.get('aidexa_filo'):return redirect('/giris/baslat?next='+mfa_policy.filo_donus(request.full_path))
         status=route_status(roles, group=group, app_id=app_id)
         if status==302:return redirect('/giris')
         k=karar() if app_id is not None else None
         if status==403 and k and app_id==studio_identity.APP_ID and k.yalniz_salt():return html_status(403,metin='DF Project Studio, Denetçi ve Tanıtım rollerine şimdilik kapalıdır.')
         if status!=200:return html_status(status)
-        if k and bolum and bolum not in k.uygulamalar().get(next(a['slug'] for g in CATALOG for a in g['apps'] if a['id']==app_id),{}):return html_status(403)
+        if k and bolum and not (app_id==filo.APP_ID and app.extensions.get('aidexa_filo')) and bolum not in k.uygulamalar().get(next(a['slug'] for g in CATALOG for a in g['apps'] if a['id']==app_id),{}):return html_status(403)
         return protected(send_from_directory(ROOT,'index.html'))
     def isg_page():
         # EXA-117: giris ve yetki karari diger uygulama sayfalariyla ayni; yalniz izinliyse sayfa ve kendi CSP'si verilir.
@@ -171,8 +179,16 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         # EXA-118: Beden Ölçü açıkken eski boş sayfanın adresi gerçek ekrana gider; yetkiyi o ekran denetler.
         if app_id=='giyim-yardimi' and app.extensions.get('aidexa_beden_olcu'):return page_paths.moved('/giyim-yardimi/beden-olcu')
         response=route_page(app_id=app_id,bolum=bolum)
+        if app_id==filo.APP_ID and app.extensions.get('aidexa_filo') and getattr(response,'status_code',None)==200:return protected(make_response(filo.SAYFA))
         if not gp_acik or app_id!=giyim_performans.APP_ID or getattr(response,'status_code',None)!=200:return response
         return protected(make_response(giyim_performans.SAYFA))
+    def filo_varlik(ad):
+        # Kayıt içermeyen sayfa dosyaları; oturum yeterlidir.
+        if access() is None:abort(401)
+        if ad not in filo.KENDI or not app.extensions.get('aidexa_filo'):abort(404)
+        response=protected(send_from_directory(filo.KOK,ad))
+        if ad.endswith('.webmanifest'):response.headers['Content-Type']='application/manifest+json'
+        return response
     def giyim_varlik(ad):
         roles=access()
         if roles is None:abort(401)
@@ -184,11 +200,13 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         roles=access()
         if roles is None:abort(401)
         k=karar()
-        data=portal_context(session,roles,publication() if publication else None,k.uygulamalar() if k else None)
+        data=portal_context(session,filo_rol(roles),publication() if publication else None,k.uygulamalar() if k else None)
         if app.extensions.get('aidexa_beden_olcu'):  # EXA-118: menü adı ve adresi yalnız modül açıkken değişir
             for a in (a for g in data['catalog'] for a in g['apps'] if a['slug']=='clothing-size-request'):
                 a.update(title='Beden Ölçü Talep Yönetimi',short='Beden Ölçü Talep Yönetimi')
                 if a['access_granted']:a.update(path='giyim-yardimi/beden-olcu',workspace={**a['workspace'],'sections':[]})
+        if app.extensions.get('aidexa_filo'):  # EXA-144: menüler modülün kendi sayfasındadır
+            for a in (a for g in data['catalog'] for a in g['apps'] if a['id']==filo.APP_ID and a['access_granted']):a['workspace']={**a['workspace'],'sections':[]}
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
         # A-17: YONETIM menu bolumu gorunurlugu icin; yetki degildir (ekranlar kendi MFA/rol korumasini uygular).
         data['is_admin']='portal-admin' in roles
@@ -310,4 +328,5 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/vendor/<path:filename>','portal_v127_vendor',vendor)
     app.add_url_rule('/portal-v127/marka/<path:filename>','portal_v127_marka',marka)
     app.add_url_rule(page_paths.ISG_PAGE,'portal_v127_isg',isg_page)
+    app.add_url_rule(filo.VARLIK+'<ad>','portal_v127_filo',filo_varlik)
     if gp_acik:app.add_url_rule(giyim_performans.VARLIK+'<ad>','portal_v127_giyim_performans',giyim_varlik)

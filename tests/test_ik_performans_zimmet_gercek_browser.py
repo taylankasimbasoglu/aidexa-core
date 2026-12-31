@@ -385,11 +385,30 @@ def amir(t):
     assert not a.yazmalar and 'eski' in a.defter['performans']
 
 
+def arac(t):
+    """EXA-144: araca zimmetli demirbaş plakasıyla görünür; panelden yapılan başka değişiklik araç bağını bozmaz."""
+    a = gf.Api(gf.KISILER)
+    kat = a.kayit('zimmet', 'zkat', {'ad': 'Telsiz', 'ac': '', 'on': True})
+    kalem = a.kayit('zimmet', 'zkalem', {'cat': kat, 'ad': 'El telsizi', 'marka': 'A', 'model': 'B', 'on': True})
+    dem = a.kayit('zimmet', 'zdemirbas', {'no': 1, 'k': kalem, 'seri': 'SN-ARAC', 'd': '2026-12-01', 'st': 'Zimmette', 'tut': 'İmza bekliyor', 'alis': '2026-01-05', 'bedel': 10, 'loc': a.birimler[0]['id'], 'raf': '', 'used': True, 'yen': None, 'tpl': None, 'rtpl': None, 'hg': '', 'arac': 7, 'aracDurum': 'Hasarlı'})
+    a.zimmet_arac = {'araclar': {'7': '99 TST 007'}, 'aracZimmetleri': [{'no': 'AZM-0001', 'subject': 'kisi-1', 'plaka': '99 TST 007', 'ad': 'Deneme Araç', 'veris': '2026-12-01', 'tutanak': 'İmzalı', 'malzeme': []}]}
+    p = t.ac(a, ZIM)
+    m = p.inner_text('main')
+    assert '99 TST 007 (araç)' in m and 'Araç zimmetleri' in m and 'Deneme Araç' in m, m[:900]
+    cek(p, 'zimmet-9-arac')
+    p.locator('tbody tr', has_text='SN-ARAC').get_by_role('button', name='İmzalandı').click()
+    p.wait_for_timeout(400)
+    x = a.defter['zimmet'][dem]
+    assert x['subject'] is None and (x['data']['tut'], x['data']['arac'], x['data']['aracDurum']) == ('İmzalı', 7, 'Hasarlı'), x
+    p.get_by_role('button', name='Zimmet ver', exact=True).first.click()
+    assert not any('99 TST 007' in o for o in p.locator('#zmform select').first.locator('option').all_inner_texts())
+
+
 def main():
     with sync_playwright() as w:
         b = w.chromium.launch(executable_path=fx.CHROME, args=['--no-sandbox'])
         t = Dizi(b)
-        secili = [f for f in (durumlar, performans, ayni_ad, amir, zimmet, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, ayni_ad, amir, zimmet, istek, dar)
+        secili = [f for f in (durumlar, performans, ayni_ad, amir, zimmet, arac, istek, dar) if f.__name__ in sys.argv] or (durumlar, performans, ayni_ad, amir, zimmet, arac, istek, dar)
         for f in secili:
             f(t)
         b.close()

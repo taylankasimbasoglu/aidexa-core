@@ -1,0 +1,135 @@
+"""EXA-144: Araç ve Filo ekranları; gerçek PostgreSQL, gerçek uçlar ve gerçek tarayıcı. Bütün kayıtlar uydurmadır."""
+import io, json, os, re, sys, unittest, zipfile
+from pathlib import Path
+from urllib.parse import urlsplit
+from xml.sax.saxutils import escape
+from playwright.sync_api import sync_playwright, expect
+from marka_fixture import sun
+from test_filo_postgres import HAZIR, SURUCU, FiloPostgres as Taban, g
+
+PORTAL = Path(__file__).resolve().parents[1] / 'portal'; sys.path.insert(0, str(PORTAL))
+import filo as sayfa  # noqa: E402
+import page_paths  # noqa: E402
+RESIM = os.getenv('FILO_RESIM')  # yalnız elle bakmak için: ekran görüntülerinin klasörü
+CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; object-src 'none'"
+TUR = {'js': 'text/javascript', 'css': 'text/css', 'png': 'image/png', 'webmanifest': 'application/manifest+json'}
+PNG = (PORTAL / 'marka/logo.png').read_bytes()
+tr = lambda i: '.'.join(reversed(i.split('-')))
+
+
+def doldur(sablon, satirlar):
+    """İndirilen şablonun ilk sayfasına satır yazar: metin satır içi metin, sayı sayı hücresi olur."""
+    z = zipfile.ZipFile(sablon); o = io.BytesIO(); y = zipfile.ZipFile(o, 'w', zipfile.ZIP_DEFLATED)
+    h = lambda x, r, c: '' if x is None else f'<c r="{chr(65 + c)}{r}"><v>{x}</v></c>' if isinstance(x, (int, float)) else f'<c r="{chr(65 + c)}{r}" t="inlineStr"><is><t>{escape(x)}</t></is></c>'
+    for n in z.namelist():
+        b = z.read(n).decode()
+        if n.endswith('sheet1.xml'): b = b.replace('</sheetData>', ''.join(f'<row r="{i}">' + ''.join(h(x, i, c) for c, x in enumerate(s)) + '</row>' for i, s in enumerate(satirlar, 2)) + '</sheetData>')
+        y.writestr(n, b)
+    y.close(); return o.getvalue()
+
+
+@unittest.skipUnless(HAZIR, 'Dedicated PostgreSQL test database not configured')
+class FiloEkran(unittest.TestCase):
+    for _a in ('kok', 'rol', 'al', 'setUp', 'tearDown', 'temizle', 'istemci', 'is_', 'oku', 'bir', 'arac', 'zimmet', 'demirbas', 'panel', 'ARAC'): locals()[_a] = getattr(Taban, _a, None)
+    del _a
+
+    @classmethod
+    def setUpClass(cls):
+        cls.w = sync_playwright().start(); cls.addClassCleanup(cls.w.stop)
+        cls.tar = cls.w.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox', '--no-proxy-server', '--disable-dev-shm-usage']); cls.addClassCleanup(cls.tar.close)
+
+    def sayfa(self, istemci=None, en=1366, boy=900, adres='/filo'):
+        c = self.tar.new_context(viewport={'width': en, 'height': boy}, locale='tr-TR', timezone_id='Europe/Istanbul', accept_downloads=True); self.addCleanup(c.close)
+        p = c.new_page(); p.set_default_timeout(6000); hatalar = []; istemci = istemci or self.filo; p.ag = True
+        p.on('pageerror', lambda e: hatalar.append(str(e))); p.on('console', lambda m: hatalar.append(m.text) if m.type == 'error' and 'status of' not in m.text and 'ERR_' not in m.text else None)
+        K = self.e.H['Origin']
+        def sunucu(r):
+            q = r.request; u = urlsplit(q.url)
+            if q.url.startswith(('blob:', 'data:')): return r.continue_()
+            if not q.url.startswith(K): hatalar.append('dış adres ' + q.url); return r.abort()
+            if u.path == '/filo': return r.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': page_paths.own_csp(u.path, CSP)}, body=sayfa.SAYFA)
+            if u.path.startswith(sayfa.VARLIK): ad = u.path[len(sayfa.VARLIK):]; self.assertIn(ad, sayfa.KENDI); return r.fulfill(status=200, content_type=TUR[ad.rsplit('.', 1)[1]], body=(sayfa.KOK / ad).read_bytes())
+            if u.path == '/portal-v127/context': return r.fulfill(json={'csrf': self.e.H['X-CSRF-Token']})
+            if sun(r): return
+            if u.path.startswith('/portal-v127/'): return r.fulfill(status=404, body='')
+            if not p.ag: return r.abort()
+            b = {k: v for k, v in q.headers.items() if k in ('content-type', 'x-csrf-token')}
+            if q.method != 'GET': b['Origin'] = K
+            y = istemci.open(u.path + ('?' + u.query if u.query else ''), method=q.method, headers=b, data=q.post_data_buffer)
+            r.fulfill(status=y.status_code, headers={k: v for k, v in y.headers.items() if k.lower() not in ('content-length', 'set-cookie')}, body=y.data)
+        c.route('**/*', sunucu); self.addCleanup(lambda: self.assertEqual(hatalar, [])); p.goto(K + adres); expect(p.locator('#ana')).to_have_attribute('aria-busy', 'false'); return p
+
+    def git(self, p, h): p.evaluate('h=>{location.hash=h}', h); p.wait_for_timeout(60)
+    def cek(self, p, ad):
+        if RESIM: p.wait_for_timeout(150); p.screenshot(path=f'{RESIM}/{ad}.png', full_page=True)
+    def kaydet(self, p, ileti=None):
+        p.locator('#pen .da [type=submit]').click()
+        try: expect(p.locator('#pen')).not_to_be_visible()
+        except AssertionError: raise AssertionError('Pencere kapanmadı: ' + p.locator('#ht').inner_text())
+        if ileti: expect(p.locator('#bil')).to_contain_text(ileti)
+    def ac(self, p, a, i=0): p.locator(f'#ana [data-a={a}]').nth(i).click(); expect(p.locator('#pen')).to_be_visible()
+
+    def yaz(self, p, **k):
+        for a, v in k.items():
+            y = p.locator(f'#pen [name={a}]').first
+            y.select_option(v) if y.evaluate('e=>e.tagName') == 'SELECT' else y.fill(str(v))
+
+    def test_excel_sablon_ve_aktarim(self):
+        p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'aktar'); expect(p.locator('#pen')).to_contain_text('Şablon indir'); self.cek(p, 'aktar-0')
+        with p.expect_download() as i: p.locator('#pen [data-a=aktSablon]').click()
+        self.assertEqual(i.value.suggested_filename, 'arac-sablonu.xlsx'); s = i.value.path(); z = zipfile.ZipFile(s); x = z.read('xl/worksheets/sheet1.xml').decode()
+        for a in ('Plaka *', 'Marka ve model *', 'Trafik sigortası son tarihi', 'type="list"', 'Listeler!$A$2:$A$'): self.assertIn(a, x)
+        self.assertIn('state="hidden"', z.read('xl/workbook.xml').decode()); self.assertIn('Otomobil', z.read('xl/worksheets/sheet3.xml').decode()); self.assertIn('Nasıl yazılır', z.read('xl/worksheets/sheet2.xml').decode())
+        satir = lambda pl, tip='Otomobil', yil=2020, mu=46400: [pl, 'Deneme <Araç>', tip, yil, 'Dizel', 85000, None, None, None, None, None, None, None, mu]
+        sec = lambda b, ad='dolu.xlsx': p.locator('#akf').set_input_files({'name': ad, 'mimeType': 'application/octet-stream', 'buffer': b})
+        sec(b'PK\x03\x04bozuk'); expect(p.locator('#ht')).to_contain_text('okunamadı'); sec('Plaka;Ad\n1;2'.encode(), 'liste.csv'); expect(p.locator('#ht')).to_contain_text('şablon')
+        baska = doldur(s, [satir('99 EXC 001')]); y = io.BytesIO(); a, b = zipfile.ZipFile(io.BytesIO(baska)), zipfile.ZipFile(y, 'w')
+        for n in a.namelist(): b.writestr(n, a.read(n).replace(b'Plaka *', b'Arac no'))
+        b.close(); sec(y.getvalue()); expect(p.locator('#ht')).to_contain_text('şu sütun bulunamadı: Plaka')
+        sec(doldur(s, [])); expect(p.locator('#ht')).to_contain_text('altında kayıt yok')
+        sec(doldur(s, [satir('99 EXC 001'), satir('99 EXC 002', tip='Uçak'), satir('99 EXC 003', mu='05.03.2027'), satir('99exc001')])); k = p.locator('#aks'); expect(k).to_contain_text('2 satır aktarılmaya hazır'); expect(k.locator('tbody tr')).to_have_count(2); self.assertEqual(k.locator('tbody td:first-child').all_inner_texts(), ['3', '5']); self.cek(p, 'aktar-1'); self.assertEqual(self.oku()['v'], [])
+        p.locator('#pen .da [type=submit]').click(); expect(k).to_contain_text('2 satır aktarıldı'); self.cek(p, 'aktar-2'); p.locator('#pen .da [data-p=kapat]').click(); expect(p.locator('#pen')).not_to_be_visible(); expect(p.locator('#ana')).to_contain_text('99 EXC 003'); o = self.oku(); self.assertEqual(sorted(v['plaka'] for v in o['v']), ['99 EXC 001', '99 EXC 003']); self.assertEqual({b['bitis'] for b in o['b']}, {'2027-01-13', '2027-03-05'})
+        for ekran, ad, satirlar, ileti in (('takvim', 'tarih-sablonu', [['99 EXC 001', 'Kasko', '05.03.2027', 'P-1', 'Şirket', None]], '1 kayıt'), ('yakit', 'yakit-sablonu', [['99 EXC 001', '05.03.2026', 80000, 42.5, '2.150,75', None, 'İst'], ['99 EXC 001', 46100, 81000, 40, 2000, 'Hayır', None]], '2 kayıt'), ('gider', 'gider-sablonu', [['99 EXC 003', self.oku()['tn']['gider'][0]['ad'], '05.03.2026', 99.9, None]], '1 kayıt'), ('firmalar', 'servis-firmasi-sablonu', [['Deneme Servis', '0212 000 00 00', 'Bakım']], '1 kayıt')):
+            self.git(p, ekran); self.ac(p, 'aktar')
+            with p.expect_download() as i: p.locator('#pen [data-a=aktSablon]').click()
+            self.assertEqual(i.value.suggested_filename, ad + '.xlsx'); sec(doldur(i.value.path(), satirlar)); expect(p.locator('#aks')).to_contain_text('hazır'); self.assertEqual(p.locator('#aks tbody tr').count(), 0, p.locator('#aks').inner_text()); self.kaydet(p, ileti + ' aktarıldı')
+        o = self.oku(); self.assertEqual(sorted((y['lt'], y['tutar'], y['dolu']) for y in o['y']), [(40.0, 2000.0, False), (42.5, 2150.75, True)]); self.assertEqual((o['f'][0]['ad'], [v['km'] for v in o['v'] if v['plaka'] == '99 EXC 001']), ('Deneme Servis', [85000]))
+
+    def test_filo_sorumlusu_akisi(self):
+        p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'yeniArac'); self.yaz(p, plaka='99 TST 001', ad='<b>Deneme</b>', yil='20', km='1000', bakim=g(1)); p.locator('#pen .da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('dört rakam'); self.yaz(p, yil='2020')
+        p.ag = False; p.locator('#pen .da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('Bağlantı kurulamadı'); p.ag = True; self.kaydet(p); v = self.bir('v'); self.assertEqual(v['ad'], '<b>Deneme</b>')
+        self.git(p, f'arac-{v["id"]}'); expect(p.locator('#ana')).to_contain_text('<b>Deneme</b>'); self.ac(p, 'yeniArac'); self.yaz(p, ad='Deneme Araç', muayene=g(-3)) if p.locator('#pen [name=muayene]').count() else self.yaz(p, ad='Deneme Araç'); self.kaydet(p)
+        self.git(p, 'firmalar'); self.ac(p, 'yeniFirma'); self.yaz(p, ad='Deneme Servis'); self.kaydet(p)
+        self.git(p, 'takvim'); self.ac(p, 'takipEkle'); self.yaz(p, tur='Kasko', bitis=g(20), pol='P-1', sir='Şirket'); self.kaydet(p); self.ac(p, 'sorAta'); self.yaz(p, k=self.k['yan'], **{'not': 'Randevu alın'}); self.kaydet(p); self.assertTrue(any(b['sor'] and b['sor']['ks'] == self.k['yan'] for b in self.oku()['b'])); expect(p.locator('#zl')).to_have_class(re.compile('yeni'))
+        for i in range(p.locator('#ana [data-a=belge]').count()): self.ac(p, 'belge', 0); [self.yaz(p, **{a: x}) for a, x in (('pol', 'P-2'), ('sir', 'Yeni')) if p.locator(f'#pen [name={a}]').count()]; self.kaydet(p)
+        p.locator('#zl').click(); expect(p.locator('#pen')).to_be_visible(); self.cek(p, 'zil'); p.locator('#pen [data-p=kapat]').first.click(); p.wait_for_timeout(200)
+        self.git(p, 'teslim'); self.ac(p, 'teslimEt'); self.yaz(p, k=self.k['ast'], km='1100'); self.cek(p, 'zimmet-pencere'); p.locator('#pen [name=foto]').set_input_files({'name': 'a.png', 'mimeType': 'image/png', 'buffer': PNG}); self.kaydet(p); o = self.oku(); self.assertEqual((o['t'][0]['ks'], o['dosya'][0]['tur']), (self.k['ast'], 'Zimmet fotoğrafı')); self.git(p, f'arac-{v["id"]}'); p.get_by_role('button', name='Belge ve fotoğraf').click() if p.get_by_role('button', name='Belge ve fotoğraf').count() else p.locator('#ana .sek >> text=Belge ve fotoğraf').click(); expect(p.locator('#ana .dl img')).to_be_visible(); self.assertGreater(p.locator('#ana .dl img').evaluate('i=>i.decode().then(()=>i.naturalWidth)'), 50)
+        self.git(p, 'zimmet-' + str(o['t'][0]['no'])); self.cek(p, 'zimmet')
+        self.git(p, 'bakim'); self.ac(p, 'yeniServis'); p.locator('#pen [name=neden]').first.check(); self.yaz(p, sikayet='Ses var'); self.kaydet(p); n = self.oku()['s'][0]['no']; self.git(p, 'servis-' + n); expect(p.locator('#ana [data-a=onayla]')).to_be_visible()
+        self.git(p, 'hatirlatma'); self.ac(p, 'hatAyar'); [p.locator(f'#pen [data-s=kisi][data-n={a}]').click() for a in ('fs', 'oy')]; [p.locator(f'#pen select[name={a}]').select_option(self.k['ben']) for a in ('fs', 'oy')]; self.kaydet(p); self.assertEqual([x['id'] for x in self.oku()['ht']['onaycilar']], [self.k['ben']])
+        self.git(p, 'servis-' + n); p.locator('#ana [data-a=onayla]').click(); expect(p.locator('#ana [data-a=gonder]')).to_be_visible(); self.ac(p, 'gonder'); self.yaz(p, km='1200', anahtar='1'); self.kaydet(p); self.ac(p, 'teslimAl'); self.yaz(p, km='1210', pad='Balata', pal='2', ptt='1.500,50', iscilik='500', kdv='400', fatura='F-1', ftar=g()); p.locator('#pen [name=iac]').first.fill('Balata değişti'); [x.check() for x in p.locator('#pen [name=kontrol]').all()]; self.cek(p, 'teslim-al'); self.kaydet(p); s = self.oku()['s'][0]; self.assertEqual((s['parca'][0]['tutar'], s['iscilik'], s['ckm']), (1500.5, 500, 1210)); self.cek(p, 'servis')
+        self.ac(p, 'fatD'); self.yaz(p, iscilik='600', n='Yanlış yazıldı'); self.kaydet(p); self.assertEqual(self.oku()['s'][0]['iscilik'], 600)
+        self.git(p, 'yakit'); self.ac(p, 'yeniYakit'); self.yaz(p, km='1300', lt='40', tutar='2.000'); self.kaydet(p); self.ac(p, 'kayitIptal'); self.yaz(p, n='Yanlış araç'); self.kaydet(p); self.assertEqual(self.oku()['y'], [])
+        self.git(p, 'cezalar'); self.ac(p, 'cezaYaz'); self.yaz(p, no='C-1', tarih=g(), saat='12:00', ihlal='Hız', tutar='900'); self.kaydet(p, 'ast'); p.locator('#ana [data-a=cezaOde]').click(); expect(p.locator('#ana [data-a=cezaOde]')).to_have_count(0)
+        self.git(p, 'lastikler'); self.ac(p, 'lasYaz'); self.yaz(p, marka='Marka'); p.locator('#pen [name=lno]').first.fill('205/55 R16 91V'); p.keyboard.press('Tab'); expect(p.locator('#pen [name=lno]').nth(3)).to_have_value('205/55 R16 91V'); p.locator('#pen [name=lsem]').first.select_option('Yok'); self.kaydet(p); self.assertEqual(len(self.oku()['l'][0]['t']), 4)
+        self.git(p, 'tanimlar'); self.ac(p, 'tanYaz'); self.yaz(p, ad='Uçan araç'); self.kaydet(p); self.git(p, 'malzeme'); self.ac(p, 'malYaz'); self.yaz(p, ad='Takoz', adet='2'); self.kaydet(p); self.assertTrue(any(m['ad'] == 'Takoz' for m in self.oku()['m']))
+        self.git(p, 'rapor')
+        with p.expect_download() as i: p.locator('#ana button', has_text='Excel').first.click()
+        self.assertTrue(i.value.suggested_filename.endswith('.xlsx'))
+        with p.expect_download() as i: p.locator('#ana button', has_text='PDF').first.click()
+        self.assertTrue(Path(i.value.path()).read_bytes().startswith(b'%PDF'))
+
+    def test_surucu_telefonda_gorev(self):
+        v = self.arac(); w = self.arac('99 TST 002'); p = self.sayfa(self.sur, 390, 844, f'/filo?telefon={w}'); self.assertEqual(p.evaluate('location.pathname+location.search+location.hash'), f'/filo#telefon-{w}'); expect(p.locator('#gb [name=v]')).to_have_value(str(w)); expect(p.locator('[data-a=aktar]')).to_have_count(0)
+        p.locator('#gb .d.ana').click(); expect(p.locator('#gh')).to_contain_text('boş bırakılamaz'); p.locator('#gb [name=yer]').fill('Merkez'); p.locator('#gb [name=km]').fill('1005'); p.locator('#gb .d.ana').click(); expect(p.locator('#gb .d.ana')).to_contain_text('bitir'); self.cek(p, 'gorev-ac'); d = self.oku()['d'][0]; self.assertEqual((d['v'], d['ks'], d['bk'] if 'bk' in d else 1005), (w, self.k['ast'], 1005))
+        self.is_('gorevBasla', 409, v=w, km=1005, tarih=g(), saat='00:00', yer='X', amac=self.oku()['tn'].get('amac', [{'ad': 'Diğer'}])[-1]['ad'])
+        p.locator('#gb [name=km]').fill('1050'); p.locator('#gb .d.ana').click(); expect(p.locator('#gb .d.ana')).to_contain_text('başla'); self.assertEqual(self.bir('v', id=w)['km'], 1050)
+        self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390); self.git(p, 'tanimlar'); expect(p.locator('#ana [data-a=tanYaz]')).to_have_count(0); self.assertNotEqual(v, w)
+
+    def test_zimmet_iade_demirbas(self):
+        v = self.arac(); w = self.arac('99 TST 002'); self.demirbas(); p = self.sayfa(); self.git(p, 'demirbas'); self.ac(p, 'zimmetle'); self.yaz(p, no=self.dem['d'], v=str(v)); self.kaydet(p); self.assertEqual(self.oku()['z'][0]['v'], v); self.ac(p, 'zAktar'); self.yaz(p, v=str(w)); self.kaydet(p); self.zimmet(w); p.reload(); expect(p.locator('#ana')).to_have_attribute('aria-busy', 'false')
+        self.git(p, 'teslim'); expect(p.locator('#ana')).to_contain_text('ast'); z = self.oku()['t'][0]; self.git(p, 'zimmet-' + str(z['no'])); self.ac(p, 'geriAl'); self.yaz(p, km='1200'); self.cek(p, 'iade'); self.kaydet(p); self.assertTrue(self.oku()['t'][0]['iade'])
+        self.git(p, 'demirbas'); self.ac(p, 'zIade'); self.kaydet(p); self.assertFalse(any(x['v'] for x in self.oku()['z'])); self.git(p, f'arac-{v}'); self.ac(p, 'karekod'); self.cek(p, 'karekod')
+
+
+if __name__ == '__main__': unittest.main()

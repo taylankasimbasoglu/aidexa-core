@@ -18,6 +18,8 @@ COPY --chmod=755 aidexa_people/ /app/aidexa_people/
 COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/
 # EXA-130: Giyim Performans sayfasi
 COPY --chmod=755 portal/giyim_performans/ /app/giyim_performans/
+# EXA-144: Arac ve Filo sayfasi
+COPY --chmod=755 portal/filo/ /app/filo/
 # DS-07 (EXA-64): sunucu tema dogrulamasi tek kaynaktan okur (izinli alanlar/kontrast ciftleri ve fabrika degerleri); yalniz okuma.
 # Klasor izni 755 (x biti olmadan icerik okunamaz); dosyalar 644. Once klasor acilir, sonra dosyalar kopyalanir.
 RUN install -d -m 755 /app/shared/design-system

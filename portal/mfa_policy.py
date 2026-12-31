@@ -4,6 +4,7 @@ Varsayilan: yalniz yonetici rolu (portal-admin) MFA ister; diger tum roller kapa
 portal-admin kilitlidir: yonetici ekranlari her zaman MFA (ACR) ister, bu kural politikadan bagimsizdir.
 """
 
+import re
 import time
 
 from page_paths import PEOPLE_ADMIN_PATHS
@@ -90,11 +91,19 @@ def admin_page_path(path):
     return isinstance(path, str) and path in _ADMIN_PAGES
 
 
+# EXA-144: araç karekodu ve telefondaki görev formu giriş yaptıktan sonra aynı araca döner. Yalnız bu iki biçim kabul edilir.
+_FILO = re.compile(r'/filo(?:\?telefon=\d{0,9})?', re.ASCII)
+
+
+def filo_donus(value):
+    return value if isinstance(value, str) and _FILO.fullmatch(value) else '/filo'
+
+
 def safe_admin_next(value):
     """Yeniden dogrulama sonrasi donulecek yol: ayni kaynak, '/' ile baslar, '//' yok, izin listesinde."""
     if not isinstance(value, str) or not value.startswith('/') or value.startswith('//'):
         return None
-    return value if admin_page_path(value) or value in HR_PAGES else None
+    return value if admin_page_path(value) or value in HR_PAGES or _FILO.fullmatch(value) else None
 
 
 def admin_claims_state(claims, expected_acr, sub, now=None, seen=None, max_age=ADMIN_MFA_MAX_AGE):

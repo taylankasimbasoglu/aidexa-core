@@ -555,14 +555,14 @@ class Filo:
         z = self._zimmet_acik(c, d); a = self._arac(c, z['arac'], aktif=False); self._gorevde(c, a['id']); t = K.gun(d['tarih'])
         if t < z['veris']: raise Invalid('İade tarihi verilişten önce olamaz')
         if not isinstance(d['mal'], list) or any(type(x) is not int or not 0 <= x < len(z['malzeme']) for x in d['mal']) or not isinstance(d['dem'], list) or any(not isinstance(x, str) for x in d['dem']): raise Invalid('Geçersiz iade listesi')
-        self._ilk_km(c, a, t, 'İade tarihi'); self._km(c, a, d['km'], t, 'iade', kim, z['id']); kisi = tek(c, f'SELECT {ADLI} AS ad FROM {S}person p WHERE subject=%s', z['kisi'])['ad']
+        self._ilk_km(c, a, t, 'İade tarihi'); self._km(c, a, d['km'], t, 'iade', kim, z['id'])
         eksik = [f"{m['ad']} ({m['adet']})" for i, m in enumerate(z['malzeme']) if i not in d['mal']]; c.execute('SELECT pg_advisory_xact_lock(%s)', (ZIMMET_KILIDI,))
         for r in c.execute(f"SELECT id::text AS id FROM {S}hr_record WHERE kind='zdemirbas' AND data->>'arac'=%s ORDER BY (data->>'no')::int", (str(a['id']),)).fetchall():
             x = self._demirbas_oku(c, r['id']); var, dur = r['id'] in d['dem'], x['data'].get('aracDurum') or 'Sağlam'; yeni = ('Sağlam' if dur == 'Eksik' else dur) if var else 'Eksik'
             if not var: eksik.append(f"ZMT-{x['data']['no']} {x['ad']}")
             if yeni != dur:
                 self._demirbas_yaz(c, kim, x, f"ZMT-{x['data']['no']} " + ('araçta bulundu' if var else f'{a["plaka"]} iade edilirken eksik çıktı'), arac=a['id'], aracDurum=yeni)
-                self._hareket(c, kim, 'demirbas', a['id'], 'Araçta bulundu' if var else kisi + ' aracı iade ederken eksik çıktı', t, r['id'])
+                self._hareket(c, kim, 'demirbas', a['id'], 'Araçta bulundu' if var else 'Araç iade edilirken eksik çıktı', t, r['id'])
         self._guncelle(c, 'filo_zimmet', z['id'], kim, iade=t, ikm=d['km'], eksik=Jsonb(eksik)); return z['no'], {'ileti': a['plaka'] + ' iade alındı.' + (' Eksik: ' + ', '.join(eksik) if eksik else ''), 'dosya': {'v': a['id'], 'bag': z['no']}}
 
     # ---- tanımlar

@@ -232,7 +232,14 @@ class FiloPostgres(unittest.TestCase):
         self.assertEqual(len(self.oku(yan)['c']), 1); self.assertEqual([yan.get(y).status_code for _, y in L[:2]], [200, 200])
         z = self.bir('t'); self.is_('iadeAl', id=z['id'], s=z['s'], tarih=g(), km=1010, mal=[], dem=[]); self.zimmet(v, 'ast', 1010); r = self.oku(self.sur)
         self.assertEqual((r['c'], [x['bag'] for x in r['dosya']]), ([], ['v'])); self.assertEqual([self.sur.get(y).status_code for _, y in (*L, ortak)], [404, 404, 404, 200]); self.assertEqual(self.dosya(self.sur, v, no)[0], 403)
-        self.is_('kayitIptal', k='c', id=self.bir('c')['id'], neden='Yanlış'); self.assertEqual((self.oku(self.sur)['ip'], len(self.oku()['ip'])), ([], 1)); self.assertEqual(self.dosya(self.filo, v, 'SRV-9999')[0], 400)
+        self.is_('cezaYaz', v=v, no='C-2', tarih=g(), saat='00:01', ihlal='Hız', yer='', tutar=70, odeme='Ödenecek'); self.assertEqual(self.bir('c', no='C-2')['k'], 'Bulunamadı'); self.is_('kayitIptal', k='c', id=self.bir('c', no='C-2')['id'], neden='x')  # aynı gün iki zimmet
+        self.is_('kayitIptal', k='c', id=self.bir('c')['id'], neden='Yanlış'); self.assertEqual((self.oku(self.sur)['ip'], len(self.oku()['ip'])), ([], 2)); self.assertEqual(self.dosya(self.filo, v, 'SRV-9999')[0], 400)
+
+    def test_duzeltilen_ceza_surucusune_gorunur(self):
+        v = self.arac(); yan = self.istemci('yan', SURUCU); C = dict(v=v, no='C-1', tarih=g(-1), ihlal='Hız', yer='', tutar=70, odeme='Ödenecek')
+        for c, b, s in ((yan, '08:00', '09:00'), (self.sur, '10:00', '11:00')): self.is_('gorevBasla', _c=c, v=v, km=1000, tarih=g(-1), saat=b, amac='Diğer'); self.is_('gorevBitir', _c=c, id=next(d['id'] for d in self.oku()['d'] if not d['et']), km=1000, tarih=g(-1), saat=s, amac='Diğer', **{'not': ''})
+        self.zimmet(v); self.is_('cezaYaz', **C, saat='08:30'); self.assertEqual(self.oku(self.sur)['c'], []); self.is_('kayitIptal', k='c', id=self.bir('c')['id'], neden='Saat yanlış'); self.is_('cezaYaz', **C, saat='10:30')
+        k, y = self.dosya(self.filo, v, 'C-1'); self.assertEqual((k, len(self.oku(self.sur)['c']), self.sur.get(y).status_code), (200, 1, 200))
 
     def test_salt_okunur_rol_kendi_gorevini_acar(self):
         v = self.arac()

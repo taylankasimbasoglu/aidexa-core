@@ -41,6 +41,7 @@ def bul(gorevler, zimmetler, arac, z):
     for d in gorevler:
         if d['arac'] == arac and d['bas'] <= z and (d['bit'] is None or z <= d['bit']): return d['kisi'], 'Görev formu ' + d['no']
     L = [x for x in zimmetler if x['arac'] == arac and x['veris'] <= z.date() and (x['iade'] is None or z.date() <= x['iade'])]
+    if len({x['kisi'] for x in L}) > 1: return None, 'O gün araç el değiştirdi, görev formu yok'
     if L: return max(L, key=lambda x: (x['veris'], x['id']))['kisi'], 'Görev formu yok, araç zimmetinde'
     return None, 'O saatte görev formu ve zimmet yok'
 
@@ -48,7 +49,8 @@ def bul(gorevler, zimmetler, arac, z):
 def baskasinin(c, ben):
     """Başka kişiye ait zimmet, görev formu ve cezaların (araç, kayıt no) çiftleri. Aracı sonradan alan sürücü bunları ve dosyalarını görmez."""
     G, Z = hepsi(c, f'SELECT * FROM {S}filo_gorev'), hepsi(c, f'SELECT * FROM {S}filo_zimmet'); acik = [d for d in G if not d['iptal']]
-    return {(x['arac'], x['no']) for x in (*G, *Z) if x['kisi'] != ben} | {(x['arac'], x['tutanak_no']) for x in hepsi(c, f'SELECT * FROM {S}filo_ceza') if bul(acik, Z, x['arac'], x['zaman'])[0] != ben}
+    C = {(x['arac'], x['tutanak_no']): x for x in hepsi(c, f'SELECT * FROM {S}filo_ceza ORDER BY NOT iptal,id')}  # yeniden girilen cezada geçerli kayıt esastır
+    return {(x['arac'], x['no']) for x in (*G, *Z) if x['kisi'] != ben} | {n for n, x in C.items() if bul(acik, Z, x['arac'], x['zaman'])[0] != ben}
 
 
 def demirbaslar(c):

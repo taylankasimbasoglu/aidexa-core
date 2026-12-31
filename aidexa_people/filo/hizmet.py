@@ -287,7 +287,7 @@ class Filo:
         elif tablo == 'gider': ozet = x['tur'] + (', ' + x['aciklama'] if x['aciklama'] else '')
         elif tablo == 'ceza': ozet = x['tutanak_no'] + ', ' + x['ihlal']
         elif tablo == 'km': ozet = K.bin_(x['km']) + ' km'
-        else: ozet = x['no'] + ', ' + tek(c, f'SELECT {ADLI} AS ad FROM {S}person p WHERE subject=%s', x['kisi'])['ad'] + ', ' + x['yer']
+        else: ozet = x['no'] + ', ' + tek(c, f'SELECT {ADLI} AS ad FROM {S}person p WHERE subject=%s', x['kisi'])['ad'] + ', ' + x['amac']
         self._ekle(c, 'filo_iptal', tablo=tablo, kayit=x['id'], arac=x['arac'], ozet=ozet[:500], tarih=x['zaman'].date() if tablo == 'ceza' else x['bas'].date() if tablo == 'gorev' else x['tarih'], tutar=x.get('tutar') or 0, neden=neden, kim=kim.sub)
         c.execute(f'UPDATE {S}filo_{tablo} SET iptal=true WHERE id=%s', (x['id'],))
         if kaynak: self._km_geri(c, x['arac'], kaynak, x['id'])
@@ -295,22 +295,22 @@ class Filo:
 
     # ---- görev formu
     def _gorevBasla(self, c, kim, d):
-        self._kisi(c, kim.sub, yetkili=True); a = self._arac(c, d['v']); z = K.zaman(d['tarih'], d['saat'])
+        self._kisi(c, kim.sub, yetkili=True); a = self._arac(c, d['v']); z = K.zaman_ya_simdi(d['tarih'], d['saat'])
         if tek(c, f'SELECT 1 FROM {S}filo_gorev WHERE kisi=%s AND bit IS NULL AND NOT iptal', kim.sub): raise Conflict('Açık bir göreviniz var. Önce onu bitirin')
         s = self._servis_acik(c, a['id'])
         if s and s['durum'] == 'Serviste': raise Conflict('Araç serviste')
         self._gorevde(c, a['id']); self._ilk_km(c, a, z.date()); r = tek(c, f'SELECT max(bit) AS b FROM {S}filo_gorev WHERE arac=%s AND NOT iptal', a['id'])
         if r['b'] and z < r['b']: raise Invalid('Başlangıç, aracın önceki görevinin bitişinden (' + r['b'].strftime('%d.%m.%Y %H:%M') + ') önce olamaz')
-        no = self._no(c, 'filo_gorev', 'GRV'); K.km(d['km']); i = self._ekle(c, 'filo_gorev', no=no, arac=a['id'], kisi=kim.sub, bas=z, bkm=d['km'], yer=text(d['yer'], 300), amac=self._tanim(c, 'gorev', d['amac'])); self._km(c, a, d['km'], z.date(), 'gorev_bas', kim, i)
+        no = self._no(c, 'filo_gorev', 'GRV'); K.km(d['km']); i = self._ekle(c, 'filo_gorev', no=no, arac=a['id'], kisi=kim.sub, bas=z, bkm=d['km'], amac=self._tanim(c, 'gorev', d['amac'])); self._km(c, a, d['km'], z.date(), 'gorev_bas', kim, i)
         return no, {'ileti': a['plaka'] + ' ile görev başladı. İyi yolculuklar.', 'dosya': {'v': a['id'], 'bag': no}}
 
     def _gorevBitir(self, c, kim, d):
         g = tek(c, f'SELECT * FROM {S}filo_gorev WHERE kisi=%s AND bit IS NULL AND NOT iptal FOR UPDATE', kim.sub)
         if not g or g['id'] != K.kimlik(d['id']): raise Conflict('Açık göreviniz bulunamadı; ekran yenilendi')
-        z = K.zaman(d['tarih'], d['saat'])
+        z = K.zaman_ya_simdi(d['tarih'], d['saat']); amac = self._tanim(c, 'gorev', d['amac'], g['amac'])
         if z < g['bas']: raise Invalid('Bitiş, başlangıçtan önce olamaz')
         a = self._arac(c, g['arac'], aktif=False); sorun = K.uzun(d['not'], 1000); self._km(c, a, d['km'], z.date(), 'gorev_bit', kim, g['id'])
-        c.execute(f'UPDATE {S}filo_gorev SET bit=%s,ekm=%s,sorun=%s,updated_at=clock_timestamp() WHERE id=%s', (z, d['km'], sorun, g['id']))
+        c.execute(f'UPDATE {S}filo_gorev SET bit=%s,ekm=%s,sorun=%s,amac=%s,updated_at=clock_timestamp() WHERE id=%s', (z, d['km'], sorun, amac, g['id']))
         if sorun: self._bildir(c, ayar(c)['sorumlular'], 'g%d' % g['id'], f"{a['plaka']} aracında sorun bildirildi ({g['no']}): {sorun}", '/filo#gorev')
         return g['no'], {'ileti': f"Görev bitti, {K.bin_(d['km'] - g['bkm'])} km yol yapıldı.", 'dosya': {'v': a['id'], 'bag': g['no']}}
 
@@ -625,7 +625,7 @@ ISLEMLER = {
     'kmYaz': ('herkes', ('v', 'tarih', 'km')), 'yakit': ('herkes', ('v', 'tarih', 'km', 'lt', 'tutar', 'dolu', 'ist')), 'gider': ('herkes', ('v', 'tur', 'tarih', 'tutar', 'not')),
     'tarihEkle': ('filo', ('v', 'tur', 'bitis', 'pol', 'sir', 'km')), 'tarihYenile': ('filo', ('id', 's', 'bitis', 'pol', 'sir', 'km', 'tutar')), 'sorumluAta': ('filo', ('id', 's', 'kisi', 'not')), 'sorumluYapti': ('herkes', ('id',)),
     'cezaYaz': ('filo', ('v', 'no', 'tarih', 'saat', 'ihlal', 'yer', 'tutar', 'odeme')), 'cezaOde': ('filo', ('id',)), 'kayitIptal': ('filo', ('k', 'id', 'neden')),
-    'gorevBasla': ('herkes', ('v', 'km', 'tarih', 'saat', 'yer', 'amac')), 'gorevBitir': ('herkes', ('id', 'km', 'tarih', 'saat', 'not')),
+    'gorevBasla': ('herkes', ('v', 'km', 'tarih', 'saat', 'amac')), 'gorevBitir': ('herkes', ('id', 'km', 'tarih', 'saat', 'amac', 'not')),
     'servisAc': ('herkes', ('v', 'firma', 'neden', 'sikayet')), 'servisOnayla': ('onay', ('id', 's')), 'servisIptal': ('yonetim', ('id', 's', 'neden')), 'servisGonder': ('filo', ('id', 's', 'tarih', 'km', 'yakit', 'anahtar', 'ekip', 'sinir', 'hasar')),
     'servisAl': ('filo', ('id', 's', 'tarih', 'km', 'islem', 'parca', 'iscilik', 'diger', 'kdv', 'fatura', 'ftar', 'odeme', 'uneden', 'kontrol', 'snt', 'snk', 'kalan')), 'servisOde': ('filo', ('id', 's', 'fatura', 'ftar')), 'faturaDuzelt': ('filo', ('id', 's', 'fatura', 'ftar', 'parca', 'iscilik', 'diger', 'kdv', 'neden')),
     'hasarYaz': ('herkes', ('v', 'tur', 'tarih', 'saat', 'yer', 'ac', *SIG)), 'hasarGuncelle': ('filo', ('id', 's', 'durum', 'srv', 'sonuc', *SIG)), 'lastikYaz': ('filo', ('id', 's', 'v', 'ad', 'marka', 'tak', 'yer', 't')), 'lastikTak': ('filo', ('id', 's', 'yer')),

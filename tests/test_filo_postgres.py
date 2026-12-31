@@ -109,21 +109,23 @@ class FiloPostgres(unittest.TestCase):
         self.assertEqual(self.filo.put(self.e.P + '/filo/zil', json=dict(anahtarlar=['b1', 'c2']), headers=self.e.H).status_code, 200); self.assertEqual(sorted(self.oku()['gor']), ['b1', 'c2'])
 
     def test_gorev_ceza_hasar(self):
-        v = self.arac(); b = dict(v=v, km=1010, tarih=g(-1), saat='08:00', yer='Depo', amac='Diğer'); self.is_('gorevBasla', _c=self.sur, **b); self.hata('Açık bir göreviniz', 'gorevBasla', 409, _c=self.sur, **b)
+        v = self.arac(); b = dict(v=v, km=1010, tarih=g(-1), saat='08:00', amac='Diğer'); self.is_('gorevBasla', _c=self.sur, **b); self.hata('Açık bir göreviniz', 'gorevBasla', 409, _c=self.sur, **b)
         yan = self.istemci('yan', SURUCU); self.hata('görevde', 'gorevBasla', 409, _c=yan, **b); self.hata('görevde', 'zimmetVer', 409, v=v, kisi=self.k['yan'], tarih=g(), km=1010, mal=[], dem=[])
-        d = self.bir('d', self.sur); s = dict(id=d['id'], km=1060, tarih=g(-1), saat='17:30'); self.is_('gorevBitir', 409, yan, **s, **{'not': ''}); self.hata('başlangıçtan önce', 'gorevBitir', _c=self.sur, **dict(s, saat='07:00'), **{'not': ''}); self.assertIn('50 km', self.is_('gorevBitir', _c=self.sur, **s, **{'not': 'Fren sesi'})['ileti'])
+        d = self.bir('d', self.sur); s = dict(id=d['id'], km=1060, tarih=g(-1), saat='17:30', amac='Malzeme taşıma'); self.is_('gorevBitir', 409, yan, **s, **{'not': ''}); self.hata('başlangıçtan önce', 'gorevBitir', _c=self.sur, **dict(s, saat='07:00'), **{'not': ''}); self.assertIn('50 km', self.is_('gorevBitir', _c=self.sur, **s, **{'not': 'Fren sesi'})['ileti'])
         self.assertEqual(self.oku(yan)['d'], []); self.hata('önceki görevinin', 'gorevBasla', _c=yan, **dict(b, km=1060, saat='17:00'))
         ce = dict(v=v, no='TT-1', tarih=g(-1), ihlal='Hız', yer='', tutar='900', odeme='Ödenecek'); self.assertIn('ast', self.is_('cezaYaz', **ce, saat='12:00')['ileti']); self.hata('zaten kayıtlı', 'cezaYaz', 409, **dict(ce, no='tt-1'), saat='12:00'); self.assertIn('bulunamadı', self.is_('cezaYaz', **dict(ce, no='TT-2'), saat='19:00')['ileti'])
         self.is_('cezaOde', id=self.bir('c', no='TT-1')['id']); self.assertEqual(self.bir('c', no='TT-1')['odeme'], 'Ödendi')
         h = self.is_('hasarYaz', _c=self.sur, v=v, tur='Trafik kazası', tarih=g(-1), saat='12:00', yer='Yol', ac='Tampon', **SIG)['git'][6:]; x = self.bir('ha', no=h); u = dict(id=x['id'], s=1, durum='Kapandı', srv='', **SIG); self.hata('sonucu yazın', 'hasarGuncelle', **u, sonuc=''); self.is_('hasarGuncelle', **u, sonuc='Onarıldı'); self.is_('hasarGuncelle', 409, **dict(u, s=2), sonuc='x')
+        self.assertEqual(self.bir('d', id=d['id'])['amac'], 'Malzeme taşıma'); self.hata('listesinden seçin', 'gorevBasla', _c=yan, **dict(b, km=1060, tarih='', saat='', amac=''))
         self.is_('kayitIptal', k='d', id=d['id'], neden='Yanlış araç'); self.assertEqual((self.bir('v', id=v)['km'], self.oku()['d']), (1000, []))
+        self.is_('gorevBasla', _c=yan, **dict(b, km=1010, tarih='', saat='')); o = self.bir('d', yan); self.assertEqual(o['bt'], g()); self.is_('gorevBitir', _c=yan, id=o['id'], km=1020, tarih='', saat='', amac='Diğer', **{'not': ''})  # boş tarih: sunucu saati
         with self.kok() as c: c.execute("UPDATE aidexa_people.vehicle_authority SET manual_status='pasif' WHERE subject=%s", (self.k['yan'],))
         self.al(yan, '/filo', 403)
 
     def test_servis(self):
         v = self.arac(bakim=g(10)); self.is_('firmaEkle', ad='Deneme Servis', tel='', **{'is': ''}); self.is_('firmaEkle', 409, ad='DENEME SERVİS', tel='', **{'is': ''}); self.is_('servisAc', v=v, firma='Deneme Servis', neden=['Periyodik bakım'], sikayet='Yağ'); self.is_('servisAc', 409, v=v, firma='Deneme Servis', neden=['Diğer'], sikayet='x'); s = self.bir('s'); i = s['id']
         gon = dict(id=i, tarih=g(), km=1100, yakit='½', anahtar=1, ekip=['Ruhsat'], sinir='Yalnız onaylanan iş', hasar=''); self.is_('servisGonder', 409, **gon, s=1); self.is_('servisOnayla', id=i, s=1); self.is_('servisOnayla', 409, id=i, s=1); self.is_('servisGonder', **gon, s=2); self.is_('servisIptal', 409, id=i, s=3, neden='x')
-        self.hata('serviste', 'gorevBasla', 409, _c=self.sur, v=v, km=1100, tarih=g(), saat='00:00', yer='x', amac='Diğer')
+        self.hata('serviste', 'gorevBasla', 409, _c=self.sur, v=v, km=1100, tarih=g(), saat='00:00', amac='Diğer')
         al = dict(id=i, s=3, tarih=g(), km=1105, islem=[dict(tur='Periyodik bakım', ac='Bakım')], parca=[dict(ad='Filtre', adet='1', tur='Muadil', tutar='100.10')], iscilik='50', diger='', kdv='30.02', fatura='', ftar='', odeme='Ödenecek', uneden='', kontrol=['Kontrol edildi'], snt='', snk='', kalan='')
         self.hata('Kontrol edildi', 'servisAl', **dict(al, kontrol=[])); self.hata('fatura no', 'servisAl', **dict(al, odeme='Ödendi')); self.hata('Ücretsiz işte', 'servisAl', **dict(al, odeme='Ücretsiz', uneden='Garanti')); self.hata('büyük olmalı', 'servisAl', **dict(al, snk=1105)); self.is_('servisAl', **al)
         s = self.bir('s'); self.assertEqual((s['toplam'], s['durum'], s['parca'][0]['tutar']), (180.12, 'Tamamlandı', 100.1)); self.assertEqual(self.bir('b')['bitis'][:4], str(today().year + 1)); self.is_('servisOde', id=i, s=4, fatura='F-1', ftar=g())

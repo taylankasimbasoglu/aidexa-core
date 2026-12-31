@@ -78,7 +78,7 @@ CREATE UNIQUE INDEX filo_zimmet_acik ON aidexa_people.filo_zimmet(arac) WHERE ia
 CREATE INDEX filo_zimmet_kisi ON aidexa_people.filo_zimmet(kisi);
 CREATE TABLE aidexa_people.filo_gorev (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, no varchar(12) NOT NULL UNIQUE CHECK(no ~ '^GRV-[0-9]{4,}$'), arac bigint NOT NULL REFERENCES aidexa_people.filo_arac(id), kisi varchar(128) NOT NULL REFERENCES aidexa_people.person(subject),
- bas timestamp NOT NULL, bkm integer NOT NULL, bit timestamp, ekm integer, yer varchar(300) NOT NULL, amac varchar(80) NOT NULL, sorun varchar(1000) NOT NULL DEFAULT '', iptal boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ bas timestamp NOT NULL, bkm integer NOT NULL, bit timestamp, ekm integer, amac varchar(80) NOT NULL, sorun varchar(1000) NOT NULL DEFAULT '', iptal boolean NOT NULL DEFAULT false, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK((bit IS NULL)=(ekm IS NULL)), CHECK(bit IS NULL OR (bit>=bas AND ekm>=bkm))
 );
 CREATE UNIQUE INDEX filo_gorev_arac_acik ON aidexa_people.filo_gorev(arac) WHERE bit IS NULL AND NOT iptal;

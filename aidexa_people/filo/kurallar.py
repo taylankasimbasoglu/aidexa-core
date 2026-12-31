@@ -82,6 +82,11 @@ def zaman(tarih, saat, su_an=None):
     return z
 
 
+def zaman_ya_simdi(tarih, saat):
+    """Görev formu: boş gelirse sunucunun saati yazılır, telefonun saatine güvenilmez."""
+    return simdi().replace(second=0) if tarih == '' and saat == '' else zaman(tarih, saat)
+
+
 def secim(v, L, ad):
     if not isinstance(v, str) or v not in L: raise Invalid(ad + ' listeden seçilmeli')
     return v

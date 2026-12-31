@@ -62,7 +62,7 @@ tr.bulundu td{background:#edf3ff}
 @media(max-width:1080px){.aysecim{grid-template-columns:repeat(6,minmax(0,92px))}}@media(max-width:560px){.aysecim{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Deniz Feneri logosu yalnız giriş formunda ve yazdırılan çıktıda (GYP-K14) */
 .formbas{justify-content:flex-start;gap:16px}.formbas img{flex:none}.formbas .ax-rozet{margin-left:auto}#yazdir svg{width:18px;height:18px}.yazbas{display:none}
-@media print{@page{margin:12mm}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{@page{margin:12mm}.ax-kart:has(>.satir):not(:has(table)){display:none}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 .sh-side,.sh-top,.secim,#salt,#bildirim,#ipucu,.aysecim,.suzler,.suzbilgi,.basik,.islem,.satir,.formbas img,#icerik .ax-dugme,#icerik .ax-suz,#icerik .ax-not{display:none!important}
 .kabuk{display:block}main{max-width:none;padding:0}.yazbas{display:flex;align-items:center;gap:18px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #0b5b9e}.yazbas img{width:110px;height:auto}.yazbas b,.yazbas span{display:block}.yazbas b{font-size:17px;line-height:24px}.yazbas span{font-size:14px}
 .ax-kart,.kpiler,.ay{box-shadow:none}.kpiler,.ay,.grafik{break-inside:avoid}#icerik{display:block}#icerik>*{margin-bottom:14px}h2,h3{break-after:avoid}.ax-kart:has(.genel){break-inside:avoid}.ax-tablo tfoot{display:table-row-group}.aylar{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ay{padding:12px}.ax-tablo-alan{overflow:visible}.ax-tablo tr{break-inside:avoid}.genel td,.genel th{padding-inline:3px;font-size:12px}}

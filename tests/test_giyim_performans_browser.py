@@ -143,6 +143,13 @@ with sync_playwright() as pw:
         p.emulate_media(media='print'); assert p.evaluate(gorunen) == ['cikti'] and not p.locator('.sh-top').is_visible() and p.inner_text('#yazalt').startswith({'panel': 'Yönetim Paneli · 2027', 'giris': 'Bilgi Girişi · ', 'hafta': 'Haftalık Hareketler · ', 'tatil': 'Tatiller · 2027', 'yillar': 'Takip Yılları · 2027', 'ayarlar': 'Ayarlar'}[k]), k
         p.emulate_media(media='screen')
     p.evaluate('()=>{window.print=()=>{window.yazdi=(window.yazdi||0)+1}}'); p.click('#yazdir'); bekle(p, '()=>window.yazdi===1')
+    # Yazdır süren kaydı bekler; kayıt başarısızsa kaydedilmemiş sayı çıktıya girmez
+    git(p, 'yillar'); p.emulate_media(media='print'); assert not p.locator('#yilform').is_visible() and 'Yeni takip yılı aç' not in p.inner_text('#icerik'); p.emulate_media(media='screen')
+    p.evaluate('()=>{const f=window.fetch;window.fetch=async(...a)=>{await new Promise(r=>setTimeout(r,300));return f(...a)};window.print=()=>{window.cikti=document.querySelector("#icerik").innerText}}')
+    p.fill('[data-yh="2027"]', '12'); p.click('#yazdir'); bekle(p, '()=>window.cikti'); assert '3.600' in p.evaluate('window.cikti')
+    p.fill('[data-yh="2027"]', '9'); p.press('[data-yh="2027"]', 'Enter'); bekle(p, '()=>document.querySelector("#icerik").innerText.includes("2.700")')
+    git(p, 'giris'); p.click('#a-0'); p.evaluate('()=>{window.cikti=null}'); s.durum = 503; p.fill('#g-' + kod[1], '44'); p.click('#yazdir'); ileti(p, 'Yazdırılmadı'); assert p.evaluate('window.cikti') is None
+    s.durum = 200; p.fill('#g-' + kod[1], '40'); p.click('#yazdir'); bekle(p, '()=>window.cikti'); toplam(p, '90')
 
     # Yönetim paneli ve arama
     git(p, 'panel'); assert (kpi(p, 0), kpi(p, 1)) == ('2.700', '90') and p.locator('.halka').count() == 2 and p.locator('.ay').count() == 12; cek(p, 'panel')

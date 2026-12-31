@@ -34,12 +34,18 @@ function git(sayfa, ay, iz = true) {
 }
 function yilSec(yil, odak, sayfa) { G.yil = yil; tabloSifirla(); G.duz = null; G.hatali.clear(); if (sayfa) git(sayfa); else ciz(odak, true); }
 
+/* Süren kayıtlar kuyrukta izlenir; Yazdır hepsinin bitmesini bekler. İzlenen iş hatasını kendi gösterir, reddetmez. */
+let kuyruk = Promise.resolve(), hataSayisi = 0;
+const izle = p => { kuyruk = Promise.all([kuyruk, p]); return p; };
+
 /* Başka biri değiştirdiyse güncel kayıt alınır ve kullanıcıya söylenir. */
 async function hataGoster(e) {
+  hataSayisi++;
   if (e.kod === 409) { try { await yukle(); G.duz = null; ciz(null, true); bildir(e.message + '. Güncel kayıt gösteriliyor.', true); return; } catch { /* aşağıdaki ileti yeterli */ } }
   bildir('Kaydedilemedi. ' + e.message, true);
 }
-async function mesgul(b, fn) { if (b.disabled) return; b.disabled = true; try { await fn(); } catch (e) { await hataGoster(e); } finally { b.disabled = false; } }
+const dene = fn => izle((async () => { try { await fn(); } catch (e) { await hataGoster(e); } })());
+async function mesgul(b, fn) { if (b.disabled) return; b.disabled = true; await dene(fn); b.disabled = false; }
 
 const liste = id => (id === 'kapali' ? Y().kapali : Y().resmi || tatilListesi(Y())).map(x => ({ ...x }));
 async function listeYaz(id, l, ileti, odak) { const y = Y(); l.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0); await tatilYaz(y, id === 'resmi' ? l : y.resmi, id === 'kapali' ? l : y.kapali); G.duz = null; ciz(odak, true); bildir(ileti); }
@@ -50,9 +56,9 @@ const is = {
   ciz, git, yil: yilSec, mesgul, ara: () => araAc(),
   async tatilEkle(id) { const t = $(`#${id}-t`).value, ad = $(`#${id}-a`).value.trim(); if (!gecerli(t, ad)) return; await listeYaz(id, [...liste(id), { t, ad, ...(id === 'resmi' ? { yarim: $('#resmi-s').value === '1' } : {}) }], 'Tatil eklendi, hedef yeniden hesaplandı.', id + '-t'); },
   async tatilKaydet() { const { id, i } = G.duz, t = $('#dt').value, ad = $('#da').value.trim(), l = liste(id); if (!gecerli(t, ad)) return; Object.assign(l[i], { t, ad }); if (id === 'resmi') l[i].yarim = $('#ds').value === '1'; await listeYaz(id, l, 'Tatil değişti, hedef yeniden hesaplandı.'); },
-  async tatilSil(x) { if (!await sor('Tatil silinsin mi?', `${tam(x.t)}, ${x.ad}. Silinince hedef yeniden hesaplanır.`, 'Sil')) return; const l = liste(x.id); l.splice(x.i, 1); try { await listeYaz(x.id, l, 'Tatil silindi, hedef yeniden hesaplandı.'); } catch (e) { await hataGoster(e); } },
-  async resmiSifirla() { if (!await sor('İlk listeye dönülsün mü?', `${G.yil} resmî ve dini tatillerinde yaptığınız değişiklikler silinir.`, 'İlk listeye dön')) return; const y = Y(); try { await tatilYaz(y, null, y.kapali); G.duz = null; ciz(null, true); bildir('İlk tatil listesine dönüldü.'); } catch (e) { await hataGoster(e); } },
-  async renk(yeni, odak) { try { await renkYaz(yeni); ciz(odak, true); bildir('Grafik rengi kaydedildi.'); } catch (e) { ciz(odak, true); await hataGoster(e); } },
+  async tatilSil(x) { if (!await sor('Tatil silinsin mi?', `${tam(x.t)}, ${x.ad}. Silinince hedef yeniden hesaplanır.`, 'Sil')) return; const l = liste(x.id); l.splice(x.i, 1); await dene(() => listeYaz(x.id, l, 'Tatil silindi, hedef yeniden hesaplandı.')); },
+  async resmiSifirla() { if (!await sor('İlk listeye dönülsün mü?', `${G.yil} resmî ve dini tatillerinde yaptığınız değişiklikler silinir.`, 'İlk listeye dön')) return; const y = Y(); await dene(async () => { await tatilYaz(y, null, y.kapali); G.duz = null; ciz(null, true); bildir('İlk tatil listesine dönüldü.'); }); },
+  renk: (yeni, odak) => dene(async () => { try { await renkYaz(yeni); } catch (e) { ciz(odak, true); throw e; } ciz(odak, true); bildir('Grafik rengi kaydedildi.'); }),
   async yilAc(yil) {
     const g = $('#yg').value.trim(); if (!tamSayi(g, 1)) { bildir('Günlük hedefi tam sayı yazın.', true); return; }
     await yilAc(yil, { hedef: Number(g), arefe: true, ramazan: $('#yr').value, kurban: $('#yk').value }); G.ay = 0; yilSec(yil, null, 'panel'); bildir(yil + ' takip yılı açıldı.');
@@ -60,7 +66,6 @@ const is = {
 };
 
 /* Haftalık girişler sırayla yazılır: aynı hafta hızlıca iki kez değişirse ikinci yazma birincinin sonucunu görür. Kayıt sürerken geçilen ekran da yeni toplamı gösterir. */
-let kuyruk = Promise.resolve();
 function haftaKaydet(e) {
   const kod = e.dataset.hafta, n = e.value.trim();
   if (n && !tamSayi(n, 0)) { G.hatali.add(kod); e.setAttribute('aria-invalid', 'true'); bildir('Yalnız tam sayı yazın.', true); return; }
@@ -75,16 +80,20 @@ icerik.addEventListener('change', e => {
   else if (d.ya) ayar(t, d.ya, { arefe: t.value === '1' });
 });
 function hedefKaydet(t) { if (tamSayi(t.value.trim(), 1)) ayar(t, t.dataset.yh, { hedef: Number(t.value) }); else { t.setAttribute('aria-invalid', 'true'); bildir('Günlük hedefi tam sayı yazın.', true); } }
-/* Haftalık sayı ve günlük hedef kutudan çıkınca yazılır. Yeniden çizimde kutunun kalkması çıkış sayılmaz: yarım yazılmış sayı kaydedilmez. */
-icerik.addEventListener('focusout', e => { const t = e.target, d = t.dataset; if (ciziliyor || !(d.hafta || d.yh) || t.disabled || !degisti(t)) return; d.yh ? hedefKaydet(t) : haftaKaydet(t); });
-async function ayar(t, yil, yeni) { t.disabled = true; try { await ayarYaz(K.yillar[yil], yeni); ciz(t.id, true); bildir(`${yil} ayarı kaydedildi, hedef yeniden hesaplandı.`); } catch (e) { ciz(t.id, true); await hataGoster(e); } }
+/* Haftalık sayı ve günlük hedef kutudan çıkınca yazılır. Yeniden çizimde kutunun kalkması çıkış sayılmaz: yarım yazılmış sayı kaydedilmez. Hatalı kutu eski sayıya döndürülse de yeniden yazılır, uyarı böyle kalkar. */
+icerik.addEventListener('focusout', e => { const t = e.target, d = t.dataset; if (ciziliyor || !(d.hafta || d.yh) || t.disabled || !degisti(t) && t.getAttribute('aria-invalid') !== 'true') return; d.yh ? hedefKaydet(t) : haftaKaydet(t); });
+function ayar(t, yil, yeni) { t.disabled = true; return dene(async () => { try { await ayarYaz(K.yillar[yil], yeni); } catch (e) { ciz(t.id, true); throw e; } ciz(t.id, true); bildir(`${yil} ayarı kaydedildi, hedef yeniden hesaplandı.`); }); }
 icerik.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
   if (e.target.id === 'da' || e.target.id === 'dt') { e.preventDefault(); $('#dk').click(); }
   else if (e.target.dataset.yh) e.target.blur();
   else if (e.target.dataset.hafta) { const l = [...icerik.querySelectorAll('[data-hafta]')], s = l[l.indexOf(e.target) + 1]; s ? s.focus() : e.target.blur(); }
 });
-$('#yazdir').addEventListener('click', () => { if (hazir) kuyruk.then(() => window.print()); });
+/* Kaydedilmemiş sayı çıktıya girmez: son kayıt başarısızsa ya da ekranda hatalı kutu varsa yazdırılmaz. */
+$('#yazdir').addEventListener('click', async () => {
+  if (!hazir) return; const once = hataSayisi; await kuyruk;
+  if (once === hataSayisi && !icerik.querySelector('[aria-invalid=true]')) window.print(); else bildir('Yazdırılmadı. Önce kaydedilemeyen bilgiyi düzeltin.', true);
+});
 $('#yil').addEventListener('change', e => yilSec(Number(e.target.value), 'yil'));
 $('#ay').addEventListener('change', e => { G.ay = Number(e.target.value); tabloSifirla(); ciz('ay', true); });
 

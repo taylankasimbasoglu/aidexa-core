@@ -29,31 +29,31 @@ class UnitTypesPostgres(unittest.TestCase):
         a, b = str(uuid4()), str(uuid4()); sub = 'test-' + uuid4().hex
         s.put_person(actor, sub, dict(first='Yönetici', last='Test', title='', unitId=None, start=None, type='staff', active=True, version=None))
         s.put_unit(actor, a, dict(code='T' + a[:8], name='Birim A', parentId=None, active=True, version=None, typeId=str(t['id'])))
-        r = s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B', parentId=None, active=True, version=None, typeId=str(t['id']), managerTitle='Vekil', managerSubject=sub, functionalUnitId=a))
+        r = s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B', parentId=None, active=True, version=None, typeId=str(t['id']), managerTitle=' genel  MÜDÜR ', managerSubject=sub, functionalUnitId=a))
         row = {u['id']: u for u in s.list_units()}[__import__('uuid').UUID(b)]
-        self.assertEqual((row['manager_title'], row['manager_title_raw'], row['manager_person']['name'], row['functional_unit']['name']), ('Vekil', 'Vekil', 'Yönetici Test', 'Birim A'))
+        self.assertEqual((row['manager_title'], row['manager_title_raw'], row['manager_person']['name'], row['functional_unit']['name']), ('Genel Müdür', 'Genel Müdür', 'Yönetici Test', 'Birim A'))
         row_a = {u['id']: u for u in s.list_units()}[__import__('uuid').UUID(a)]; self.assertEqual((row_a['manager_title'], row_a['manager_title_raw']), ('Müdür', None))
         with self.assertRaises(Invalid): s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B', parentId=None, active=True, version=r['version'], functionalUnitId=b))
         with self.assertRaises(Invalid): s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B', parentId=None, active=True, version=r['version'], functionalUnitId=str(uuid4())))
         with self.assertRaises(Invalid): s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B', parentId=None, active=True, version=r['version'], managerSubject='test-yok'))
         # alanlar verilmezse mevcut deger korunur
         r2 = s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B2', parentId=None, active=True, version=r['version']))
-        self.assertEqual({u['id']: u for u in s.list_units()}[__import__('uuid').UUID(b)]['manager_title'], 'Vekil')
+        self.assertEqual({u['id']: u for u in s.list_units()}[__import__('uuid').UUID(b)]['manager_title'], 'Genel Müdür')
         s.put_unit(actor, b, dict(code='T' + b[:8], name='Birim B2', parentId=None, active=True, version=r2['version'], managerTitle=None, managerSubject=None, functionalUnitId=None))
         self.assertEqual({u['id']: u for u in s.list_units()}[__import__('uuid').UUID(b)]['manager_title'], 'Müdür')
 
     def test_type_crud_inactive_and_delete_rules(self):
         s = self.s; actor = 'test-admin'; i = str(uuid4()); code = 'T' + uuid4().hex[:8].upper()
-        s.put_unit_type(actor, i, dict(code=code, name='Test türü ' + code, defaultManagerTitle='Test Sorumlu', sortOrder=900, active=True, version=None))
+        s.put_unit_type(actor, i, dict(code=code, name='Test türü ' + code, defaultManagerTitle='Temsilci', sortOrder=900, active=True, version=None))
         with self.assertRaises(Invalid): s.put_unit_type(actor, i, dict(code='DEGISTI', name='x', defaultManagerTitle='y', sortOrder=1, active=True, version=1))
         u = str(uuid4()); s.put_unit(actor, u, dict(code='T' + u[:8], name='Türlü', parentId=None, active=True, version=None, typeId=i))
         with self.assertRaises(Conflict): s.delete_unit_type(actor, i, dict(version=1))
-        s.put_unit_type(actor, i, dict(code=code, name='Test türü ' + code, defaultManagerTitle='Test Sorumlu', sortOrder=900, active=False, version=1))
+        s.put_unit_type(actor, i, dict(code=code, name='Test türü ' + code, defaultManagerTitle='Temsilci', sortOrder=900, active=False, version=1))
         with self.assertRaises(Invalid): s.put_unit(actor, str(uuid4()), dict(code='T' + uuid4().hex[:8], name='Pasif türlü', parentId=None, active=True, version=None, typeId=i))
         # mevcut atama pasif turde korunur
         row = {x['id']: x for x in s.list_units()}[__import__('uuid').UUID(u)]
         s.put_unit(actor, u, dict(code=row['code'], name='Türlü 2', parentId=None, active=True, version=row['version'], typeId=i))
         free = str(uuid4()); fc = 'T' + uuid4().hex[:8].upper()
-        s.put_unit_type(actor, free, dict(code=fc, name='Kullanılmayan ' + fc, defaultManagerTitle='X', sortOrder=901, active=True, version=None))
+        s.put_unit_type(actor, free, dict(code=fc, name='Kullanılmayan ' + fc, defaultManagerTitle='Temsilci', sortOrder=901, active=True, version=None))
         self.assertEqual(s.delete_unit_type(actor, free, dict(version=1)), {'deleted': True})
-        with self.assertRaises(Conflict): s.put_unit_type(actor, i, dict(code=code, name='Test', defaultManagerTitle='Y', sortOrder=1, active=True, version=1))
+        with self.assertRaises(Conflict): s.put_unit_type(actor, i, dict(code=code, name='Test', defaultManagerTitle='Temsilci', sortOrder=1, active=True, version=1))

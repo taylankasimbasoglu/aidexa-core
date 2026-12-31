@@ -194,6 +194,15 @@ class Api:
             self.defter_gunluk[alan].insert(0, dict(topic=konu, summary=ozet, actor='kisi-0', created_at='2026-12-20T09:00:00+03:00'))
         return 200, {'saved': len(degisen)}
 
+    def yonetici_degis(self, eski, yeni):
+        l = [b for b in self.birimler if b['mt'] == eski]
+        for b in l:
+            b.update(mt=yeni, version=b['version'] + 1)
+        for t in self.turler:
+            if t['default_manager_title'] == eski:
+                t.update(default_manager_title=yeni, version=t['version'] + 1)
+        return len(l)
+
     def b(self, kod):
         return next((x for x in self.birimler if x['code'] == kod), None)
 
@@ -673,12 +682,15 @@ class Api:
                     p['unvan'] = [h['name'] if x == t['name'] else x for x in p['unvan']]
                     n += 1
             t.update(active=False, merged_into=h['id'], version=t['version'] + 1)
-            return 200, {'moved': n, 'targetId': h['id']}
+            return 200, {'moved': n, 'targetId': h['id'], 'units': self.yonetici_degis(t['name'], h['name'])}
         dogrula(un.update, 'yonetici', ident, d)
         if surum(t):
             return surum(t)
+        if t['active'] and d.get('active') is False and any(b['mt'] == t['name'] for b in self.birimler):
+            return 409, {'error': 'Bu unvan yönetici unvanı olarak kullanılıyor: ' + next(b['name'] for b in self.birimler if b['mt'] == t['name'])}
+        n = self.yonetici_degis(t['name'], d['name']) if d.get('name', t['name']) != t['name'] else 0
         t.update(name=d.get('name', t['name']), group_id=d.get('groupId', t['group_id']), active=d.get('active', t['active']), version=t['version'] + 1)
-        return 200, {'id': ident, 'version': t['version']}
+        return 200, {'id': ident, 'version': t['version'], 'units': n}
 
     def saglik_yaz(self, yontem, ident, d):
         """Şifresiz bellek kaydı; alan kuralı isg_saglik.py'den (şifreleme, yetki ve kayıt PostgreSQL testinde)."""

@@ -4,6 +4,8 @@
 
 **DEĞİŞTİRİLEMEZ KURAL (kullanıcı kararı, 31.12.2026, A-291):** Hangi sohbette olursa olsun, kodlamaya veya sunucuya aktarıma geçmeden önce güncel kararlar, iş akışları, tasarım dokümanı ve prototipin dosyası Linear'a işlenir. Eksik varsa önce tamamlanır ya da kullanıcıya sorulur; kodlamaya geçilmez. Tam metin: AGENTS.md.
 
+**DEĞİŞTİRİLEMEZ KURAL (kullanıcı kararı, 31.12.2026, KAR-056, KAR-057):** Her modülün prototipi baştan Design System ile hazırlanır; mevcut prototip canlıya alınmadan önce KAR-057 uyum listesine göre düzeltilir. "Ayarlar ve Tanımlar" satırı her modülde `gear` simgesini kullanır. Tam metin: AGENTS.md.
+
 **NİHAİ KARAR — Otomatik birleştirme, canlıya alma ve görünüm kontrolü (kullanıcı kararı, 19.12.2026 00:44; bu bölüm aynı konudaki önceki tüm kuralların — A+ (15.12.2026, EXA-65), 23.11.2026 istisna listesi, "işleme özel kullanıcı onayı" ve "ayrı canlı yayın onayı" — yerine geçer; kuralı yalnız kullanıcı değiştirebilir):**
 
 1. **Birleştirme — otomatik, istisnasız:** CI'daki tüm zorunlu kontroller yeşil olan her PR, kategori ayrımı olmadan (giriş/login, ikon, marka, menü, CI/workflow, yetki dahil) kullanıcıya sorulmadan birleştirilir. Kırmızı veya çalışmamış CI asla birleştirilmez. Her birleştirme ilgili Linear EXA kaydına raporlanır (PR, SHA, CI sonucu).

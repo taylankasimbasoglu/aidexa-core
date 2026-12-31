@@ -4,7 +4,7 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak
 
 ## Neyi etkiler
 
-- Veritabanına `filo_` ile başlayan yeni tablolar eklenir (`094_filo.sql`). Var olan tablo ve veri değişmez.
+- Veritabanına `filo_` ile başlayan yeni tablolar eklenir (`096_filo.sql`). Var olan tablo ve veri değişmez.
 - **Girişsiz telefon formu (Taylan'ın kararı, 31.12.2026):** `/filo?telefon=` oturum yokken giriş sayfası yerine telefon formunu açar. Personel bir kez kaydolur, filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar. Onaylı telefon `__Host-aidexa-telefon` çereziyle tanınır (sunucuda yalnız özeti durur) ve yalnız görev formu, yakıt fişi, kaza bildirimi ve bunların fotoğrafını gönderir. Uçlar `/panel/people-v1/filo/telefon` altındadır; modül kapalıyken yoktur.
 - `AIDEXA_FILO_ACIK=1` verilmedikçe `/filo` eski boş sayfayı gösterir, uçlar 404 döner.
 - Nginx ve Keycloak değişmez. `/filo` canlıda zaten tanımlıdır; bütün menüler bu sayfanın içindedir. Panel, var olan `access-fleet-management` rolünü kullanır. Sürüş yetkisi pasif olmayan kaydı ya da açık filo işi olan personel rolsüz de yalnız sürücü ekranını açar.
@@ -12,13 +12,13 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak
 
 ## 1. Ön kontrol ve yedek
 
-1. Zorunlu kontroller yeşil. `schema_migrations` içinde `094` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
+1. Zorunlu kontroller yeşil. `schema_migrations` içinde `096` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
 2. Fotoğraf ve belge için `AIDEXA_HASSAS_ANAHTAR_DOSYASI` kurulu ([HASSAS-ANAHTAR.md](HASSAS-ANAHTAR.md)). Yoksa modül çalışır, yalnız dosya eklenemez. **Var olan anahtar değiştirilmez.**
 3. Portal veritabanının tam yedeği, çalışan imajın etiketi, ortam dosyası ve konteyner tanımı alınır.
 
 ## 2. Portal ve veritabanı (modül kapalı)
 
-Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 094_filo.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
+Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 096_filo.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
 
 ## 3. Modülü açma
 

@@ -74,6 +74,13 @@ class FiloEkran(unittest.TestCase):
         tk.get_by_role('button', name='Bugüne git').click(); p.keyboard.press('Escape'); expect(tk).to_have_count(0); expect(q).to_be_visible()
         q.locator('[name=tutar]').fill('12'); q.get_by_role('button', name='Sola yasla', exact=True).click(); self.cek(p, 'ds-sola'); p.locator('#zl').click(); expect(p.locator('#bil')).to_contain_text('Önce açık penceredeki'); expect(q.locator('[name=tutar]')).to_have_value('12')
         q.locator('.da [data-p=kapat]').click(); expect(q).to_contain_text('Yazdıklarınız kaydedilmedi'); self.cek(p, 'ds-soru'); q.get_by_role('button', name='Kaydetmeden kapat').click(); expect(q).not_to_be_visible()
+        # Küçültülmüş pencere yeni işlemde yeniden açılır; okunamayan tarih kaydedilmez, noktalı yazılan tarih kaydedilir.
+        self.ac(p, 'yeniGider'); q.get_by_role('button', name='Küçült', exact=True).click(); expect(q.locator('.dg')).not_to_be_visible(); self.ac(p, 'yeniGider'); expect(q.locator('[name=tutar]')).to_be_visible()
+        q.locator('.da [data-p=kapat]').click(); self.git(p, 'araclar'); self.ac(p, 'yeniArac'); t = q.locator('[name=muayene]')
+        for ad, x in (('plaka', '06 NKT 05'), ('ad', 'Noktalı Tarih'), ('yil', '2024'), ('km', '100')): q.locator(f'[name={ad}]').fill(x)
+        t.click(position={'x': 12, 'y': 10}); p.keyboard.type('05.03.27'); q.locator('.da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('Tarih gün.ay.yıl olmalı'); expect(q).to_be_visible()
+        t.click(position={'x': 12, 'y': 10}); p.keyboard.press('Control+A'); p.keyboard.type('05.03.2027'); q.locator('.da [type=submit]').click(); expect(q).not_to_be_visible()
+        self.git(p, 'takvim'); expect(p.locator('tr', has_text='06 NKT 05').filter(has_text='05.03.2027')).to_have_count(1)
         p.set_viewport_size({'width': 390, 'height': 800}); k = p.locator('#av').bounding_box(); self.assertLessEqual(k['x'] + k['width'], 390)
 
     def git(self, p, h): p.evaluate('h=>{location.hash=h}', h); p.wait_for_timeout(60)

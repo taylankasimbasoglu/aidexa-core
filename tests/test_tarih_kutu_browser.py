@@ -88,6 +88,10 @@ def main():
         assert yazi(bas) == '02.12.' and iso(bas) == ''
         p.keyboard.type('2026')
         assert yazi(bas) == '02.12.2026' and iso(bas) == '2026-12-02'
+        for yazilan in ('05.03.2027', '5.3.2027', '05032027'):  # noktayı elle yazan da aynı tarihi girer
+            p.keyboard.press('Control+A')
+            p.keyboard.type(yazilan)
+            assert iso(bas) == '2027-03-05', (yazilan, yazi(bas))
         p.keyboard.press('Control+A')
         p.keyboard.type('31022026')
         p.keyboard.press('Tab')

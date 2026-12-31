@@ -64,6 +64,7 @@
     if (ISO.test(m)) NV.set.call(g, gosterim(m));
     else if (!/^delete/.test(e.inputType || '') && g.selectionStart === m.length) {  // noktalar kendiliğinden gelir; silerken karışmaz
       if (/^\d{2}$/.test(m) || /^\d{1,2}\.\d{2}$/.test(m)) NV.set.call(g, m + '.');
+      else if (/\.\.$/.test(m)) NV.set.call(g, m.slice(0, -1));  // nokta kendiliğinden geldikten sonra elle de yazıldı
       else if (/^\d{8}$/.test(m)) NV.set.call(g, m.slice(0, 2) + '.' + m.slice(2, 4) + '.' + m.slice(4));
     }
     uyar(g, ''); duyur(g);

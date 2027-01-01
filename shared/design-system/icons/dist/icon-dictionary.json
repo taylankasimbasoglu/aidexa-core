@@ -1,9 +1,9 @@
 {
- "version": "ds04-289ad70d1279",
+ "version": "ds04-1f4250c821cc",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 71,
+  "ui": 72,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -312,6 +312,14 @@
    "symbol": "aidx-ui-list-ordered",
    "source": "shared/design-system/icons/src/ui/list-ordered.svg",
    "sha256": "7ed35304254665752627a5f3b47ad8d9ff7936ff009de161fb64064e3a868064"
+  },
+  {
+   "id": "ui/lock-open",
+   "set": "ui",
+   "key": "lock-open",
+   "symbol": "aidx-ui-lock-open",
+   "source": "shared/design-system/icons/src/ui/lock-open.svg",
+   "sha256": "02aeea691161a5727e42a38f11bba2f5a118853aa64e2adb89cd5868ad7daf56"
   },
   {
    "id": "ui/mail",

@@ -94,8 +94,8 @@ class GeneratedOutputs(unittest.TestCase):
         sym_ids = {s.get('id') for s in symbols}
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
-        self.assertEqual(d['counts'], {'ui': 71, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
-        self.assertEqual(len(symbols), 71 + 42)
+        self.assertEqual(d['counts'], {'ui': 72, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
+        self.assertEqual(len(symbols), 72 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
         sprite = (ROOT / OUT['sprite']).read_text(encoding='utf-8')
@@ -120,8 +120,10 @@ class V10Unchanged(unittest.TestCase):
         # EXA-109 (28.12.2026): Görevler ekranı için kendi çizimimiz 5 yeni simge (pin, grip, inbox, board, task-add).
         # EXA-109 (28.12.2026): Görevler not düzenleyicisi için kendi çizimimiz 8 yeni simge (bold … clear-format).
         # Temel 43 anahtarın çizimi birebir aynı kalmalı.
+        # KAR-063 (01.01.2027): 'lock-open' (Kilidi aç).
         self.assertEqual(set(paths) - set(old_p), {'save', 'gear', 'org-chevron', 'org-toggle', 'chat', 'helmet', 'id', 'measure', 'pig', 'scale', 'new-tab', 'pin', 'grip', 'inbox', 'board', 'task-add', 'stopwatch', 'palette', 'bolt', 'percent',
-                                                 'bold', 'italic', 'underline', 'strike', 'list-bullet', 'list-ordered', 'highlight', 'clear-format'})
+                                                 'bold', 'italic', 'underline', 'strike', 'list-bullet', 'list-ordered', 'highlight', 'clear-format',
+                                             'lock-open'})
         self.assertEqual(set(old_p) - set(paths), set())
         for k in old_p:
             self.assertEqual(paths[k], old_p[k], k)

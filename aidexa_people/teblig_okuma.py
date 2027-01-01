@@ -235,6 +235,7 @@ class TebligOkuma:
         """Yükleme kaydı. İmzalı belgenin adı kişinin dosyasından alınmaz."""
         shape(d, ('ad', 'boyut')); dosya = uuid(dosya); n = d['boyut']
         if type(n) is not int or n < 1: raise Invalid('Dosya boş')
+        if n > PARCA * (2 ** 31 - 1): raise Invalid('Dosya boyutu geçersiz')  # parça sayısı integer sütununa sığar
         with self.store.tx() as c:
             mb = ayar(c)['dosya_mb']
             if mb and n > mb * 1048576: raise Invalid('Dosya en çok %d MB olabilir' % mb)

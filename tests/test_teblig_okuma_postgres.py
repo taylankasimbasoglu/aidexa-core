@@ -131,6 +131,7 @@ class TebligOkumaPostgres(unittest.TestCase):
         with self.assertRaises(Missing): self.o.parca(self.k['yet'], k, 0, g(b'%PDF-'), 'ek')
         with self.assertRaises(Invalid): self.taslak(ekler=[dict(dosya=k, tip='bilgi', kime=None)])  # yüklemesi bitmeyen dosya
         self.ayar(dosya_mb=1)
+        with self.assertRaisesRegex(Invalid, 'geçersiz'): self.o.baslat(self.k['haz'], str(uuid4()), dict(ad='a.pdf', boyut=10 ** 18), 'ek')
         with self.assertRaisesRegex(Invalid, 'en çok 1 MB'): self.o.baslat(self.k['haz'], str(uuid4()), dict(ad='a.pdf', boyut=1048577), 'ek')
         with self.assertRaises(Kapali): TebligOkuma(self.s, Hassas(self.s, Kasa(None))).parca(self.k['haz'], k, 0, g(b'%PDF-' + b'x' * (PARCA - 5)), 'ek')
         bos = self.yukle('haz', O.pdf())

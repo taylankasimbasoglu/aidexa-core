@@ -167,6 +167,17 @@ class TebligPostgres(unittest.TestCase):
         with mock.patch.object(modul, 'today', lambda: g): self.t.gunu_gelen(); self.t.gunu_gelen()
         self.assertEqual((self.al(j)['durum'], [o['olay'] for o in self.al(j)['olaylar']].count('muhatap_yok')), ('planli', 1)); self.yap('haz', j, 'cek', 'Kişi ayrıldı')
 
+    def test_ileri_tarihli_yayin_onaylayanin_birimini_asmaz(self):
+        g = today() + timedelta(days=2); k = dict(yayinGunu=g.isoformat()); i, j = (self.onayda(dict(BOS, gruplar=[self.g], haric=[self.k['s1']]), **k) for _ in range(2))
+        self.assertEqual(self.karar('amir', i)['durum'], 'planli'); self.assertEqual(self.karar('yet', j)['durum'], 'planli')
+        with self.kok() as c: c.execute("UPDATE aidexa_people.hr_record SET data=jsonb_set(data,'{uye}',%s) WHERE id=%s", (psycopg.types.json.Jsonb([self.k[x] for x in ('d1', 'r1', 's1', 's2')]), self.g))
+        self.assertEqual({x['subject'] for x in self.al(i)['kisiler']}, self.adlar('d1', 'r1'))
+        with mock.patch.object(modul, 'today', lambda: g): self.assertEqual(self.t.gunu_gelen(), {'published': 2, 'noticeFailed': 0})
+        self.assertEqual((self.liste(i), self.liste(j)), (self.adlar('d1', 'r1'), self.adlar('d1', 'r1', 's2')))  # onay yetkilisinin onayı sınırlanmaz
+        with self.kok() as c: c.execute('UPDATE aidexa_people.person SET unit_id=%s WHERE subject=%s', (self.b['saha'], self.k['amir']))
+        m = self.onayda(self.h(kisiler=['d1', 'amir']), **k)
+        with self.assertRaisesRegex(Conflict, 'birimin dışındasınız'): self.karar('amir', m)
+
     def test_vekil_hazirlayanin_yetkisiyle_onaylayamaz(self):
         i = self.onayda(kim='yet')
         with mock.patch.object(Yetki, 'etkin', lambda s, c, sub, hazir=None: [({'kind': 'vekalet', '_kisi': self.k['yet'], '_birim': None}, {'all': False, 'scope': 'kurum', 'screens': {EKRAN: 3}})]):
@@ -201,6 +212,10 @@ class TebligPostgres(unittest.TestCase):
         self.assertEqual(self.cag('amir', 'PATCH', u + '/decision', dict(version=2, karar='onayla', gerekce=''))[1]['durum'], 'yayinda')
         self.assertEqual(self.cag('md', 'PUT', '/admin/hr/notice-types', dict(ad='Duyuru', imza=True, version=1))[0], 403); self.assertEqual(self.cag('md', 'PUT', '/admin/hr/notice-audience', dict(hedef=self.h(tum=True)))[1]['sayi'], 3)
         self.assertEqual(self.cag('md', 'PUT', '/admin/hr/notices/' + str(uuid4()), v)[0], 403)
+
+    def test_kapsami_sinirli_hazirlayan_kutuphaneden_secer(self):
+        u = '/admin/hr/notice-sources'; self.assertEqual(self.cag('md', 'GET', u)[0], 200); self.assertEqual(self.cag('md', 'PUT', u + '/' + str(uuid4()), dict(kaynak=str(uuid4())))[0], 400); self.assertEqual(self.cag('md', 'GET', u + '/' + str(uuid4()))[0], 404)
+        for m, y in (('GET', u), ('PUT', u + '/' + str(uuid4()))): self.assertEqual(self.cag('d1', m, y, dict(kaynak=str(uuid4())) if m == 'PUT' else None)[0], 403)
 
     def test_duzen_hazirliktayken(self):
         with self.kok() as c: c.execute("UPDATE aidexa_people.yetki_duzeni SET durum='hazirlik'")

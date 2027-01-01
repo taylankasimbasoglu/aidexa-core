@@ -106,6 +106,14 @@ class Teblig:
         if t['alan'] is not None or self._kapsar(K, self._yonettigi(c, t['hazirlayan']), kisiler, t['hazirlayan']): return 'Yöneticinin kendi personeline hazırladığı tebliği onay yetkilisi onaylar.'
         return '' if self._kapsar(K, benim, kisiler, y.sub) else 'Bu tebliğ yönettiğiniz birimin dışına da gidiyor. Onay yetkilisi onaylar.'
 
+    def _onay_alani(self, c, K, y, t, kisiler):
+        """İleri tarihli yayında liste o gün yeniden hesaplanır. Onaylayanın yetkisi bütün kurum değilse liste onun biriminin dışına taşmaz: birimler burada sabitlenir."""
+        if y.kurum_onayi(t['hazirlayan']): return t['alan']
+        B = {str(x) for b, v in y.onay if v != t['hazirlayan'] and b for x in b}; benim = self._yonettigi(c, y.sub)
+        if not (kisiler and all(str(K.kisi.get(s)) in B for s in kisiler)): B = {str(u) for u, z in K.zincir.items() if u and benim & z}
+        if y.sub in kisiler and str(K.kisi.get(y.sub)) not in B: raise Conflict('İleri tarihli bu tebliğ size de gidiyor, siz ise onayladığınız birimin dışındasınız. Onay yetkilisi onaylar.')
+        return sorted(B if t['alan'] is None else B & {str(x) for x in t['alan']})
+
     def _yol(self, c, K, y, kisiler):
         """Hazırlayana gösterilen onay yolu."""
         if not kisiler: return 'Muhatap seçince burada kimin onaylayacağı görünür.'
@@ -347,7 +355,7 @@ class Teblig:
                 g = gerekce_oku(d['gerekce']); n = c.execute('UPDATE ' + S + "teblig SET durum='duzeltme',gerekce=%s,version=version+1,updated_at=clock_timestamp() WHERE id=%s RETURNING version", (g, t['id'])).fetchone()['version']
                 self._olay(c, t, actor, 'duzelt', g); self._sonuc(c, t, 'düzeltme istendi', n); return {'id': str(t['id']), 'version': n, 'durum': 'duzeltme'}
             self._gonderilir(c, K, t, M); planli = bool(t['yayin_gunu'] and t['yayin_gunu'] > today()); tur = c.execute('SELECT s.id,s.ad FROM ' + S + 'teblig_tur t JOIN ' + S + 'teblig_seri s ON s.id=t.seri WHERE t.ad=%s', (t['tur'],)).fetchone(); no = t['no'] or numara(c, tur['id']); z = tasarim(duzen(c), tur['ad'])
-            c.execute('UPDATE ' + S + "teblig SET durum='planli',no=%s,tasarim=%s,onaylayan=%s,onay_at=clock_timestamp(),gerekce='',version=version+1,updated_at=clock_timestamp() WHERE id=%s", (no, Jsonb(z), actor, t['id'])); self._olay(c, t, actor, 'onayla', no + (' / ' + rev_yaz(z['rev'], t['revizyon']) if t['revizyon'] else ''))
+            c.execute('UPDATE ' + S + "teblig SET durum='planli',no=%s,tasarim=%s,alan=%s::uuid[],onaylayan=%s,onay_at=clock_timestamp(),gerekce='',version=version+1,updated_at=clock_timestamp() WHERE id=%s", (no, Jsonb(z), self._onay_alani(c, K, y, t, M) if planli else t['alan'], actor, t['id'])); self._olay(c, t, actor, 'onayla', no + (' / ' + rev_yaz(z['rev'], t['revizyon']) if t['revizyon'] else ''))
             if not planli: self._yayimla(c, K, t, M)
             self._sonuc(c, t, 'onaylandı, ' + ('yayın günü ' + t['yayin_gunu'].strftime('%d.%m.%Y') if planli else 'yayında'), 'onay')
             return {'id': str(t['id']), 'version': t['version'] + (1 if planli else 2), 'durum': 'planli' if planli else 'yayinda', 'no': no}

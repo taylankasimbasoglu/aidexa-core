@@ -44,7 +44,12 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/records/dokuman'), ('PUT', '/admin/hr/records/dokuman'), ('GET', '/admin/hr/documents/<ident>'),
     ('PUT', '/admin/hr/documents/folder/<ident>'), ('PUT', '/admin/hr/documents/instruction/<ident>'),
     ('PUT', '/admin/hr/documents/personal/<ident>'), ('PATCH', '/admin/hr/documents/personal/<ident>'),
-    ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
+    ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/documents/instruction/<ident>/review'), ('PUT', '/admin/hr/documents/instruction/<ident>/review-interval'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
+    # Dijital Talimatlar: tebliğ hazırlama ve onay (teblig.py)
+    ('GET', '/admin/hr/notices'), ('GET', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'),
+    ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-types'), ('PUT', '/admin/hr/notice-library/<ident>'),
+    ('PUT', '/admin/hr/notice-files/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>/<int:sira>'), ('PUT', '/admin/hr/notice-settings'), ('PUT', '/admin/hr/notices/<ident>/remind'), ('PUT', '/admin/hr/notices/<ident>/questions/<soru>'), ('GET', '/admin/hr/notices/<ident>/files/<dosya_id>'),
+    ('PUT', '/admin/hr/notice-series/<ident>'), ('PUT', '/admin/hr/notice-design'), ('PUT', '/admin/hr/notice-numbers'), ('PUT', '/admin/hr/notice-authority/<ident>'), ('GET', '/admin/hr/notice-sources'), ('PUT', '/admin/hr/notice-sources/<ident>'), ('GET', '/admin/hr/notice-sources/<ident>'), ('GET', '/admin/hr/notice-archive'), ('GET', '/admin/hr/notice-archive/<ident>'), ('GET', '/admin/hr/notice-archive/<ident>/files/<dosya_id>'),
     # İSG sağlık gözetimi: isg_saglik.py ayrıca sağlık yetkisi arar, her listeleme kayda geçer
     ('GET', '/admin/hr/safety/health'), ('PUT', '/admin/hr/safety/health/<ident>'), ('DELETE', '/admin/hr/safety/health/<ident>'), ('PUT', '/admin/hr/safety/health/<ident>/remind'),
     ('GET', '/admin/hr/learning'), ('PUT', '/admin/hr/people/<sub>/learning/<ident>'),

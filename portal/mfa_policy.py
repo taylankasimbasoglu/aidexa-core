@@ -83,7 +83,7 @@ HR_PAGES = frozenset({'/insan-kaynaklari/organizasyon-tanimlari', '/insan-kaynak
                       '/insan-kaynaklari/isg-ve-uyum', '/insan-kaynaklari/df-egitim-akademisi',
                       '/insan-kaynaklari/ise-alim', '/insan-kaynaklari/ise-baslatma', '/insan-kaynaklari/oryantasyon-takibi', '/insan-kaynaklari/giris-cikis',
                       '/insan-kaynaklari/personel-borclari', '/insan-kaynaklari/harcama-ve-avans', '/insan-kaynaklari/bordro-ve-puantaj', '/insan-kaynaklari/ik-butcesi',
-                      '/insan-kaynaklari/dokuman-yonetimi'})
+                      '/insan-kaynaklari/dokuman-yonetimi', '/insan-kaynaklari/dijital-talimatlar'})
 
 
 def admin_page_path(path):

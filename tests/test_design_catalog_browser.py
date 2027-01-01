@@ -152,6 +152,7 @@ def ik_bilesenleri(b, p):
         assert yeni == eski, (secici, sinif, {k: (yeni[k], eski[k]) for k in OLCU if yeni[k] != eski[k]})
     kod = {s: p.locator(f'#sec-ik-{s} .dugme-kod code').text_content() for s in ('dugme', 'sekme', 'rozet', 'suzme', 'form', 'kart', 'tablo', 'pencere')}
     kod['excel'] = p.locator('#sec-excel-aktar .dugme-kod code').text_content()
+    kod['grafik'] = p.locator('#sec-canli-grafik .dugme-kod code').text_content()
     ac = lambda s: q.set_content('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + kod[s])
     q.set_viewport_size({'width': 320, 'height': 640})
     for s in kod:
@@ -379,9 +380,10 @@ def main():
             assert box and box['width'] >= 12 and box['height'] >= 12, box
         top = p.evaluate("(()=>{const h=document.querySelector('header.cat-top'),s=getComputedStyle(h);return [s.paddingLeft,s.backgroundColor,s.borderBottomColor,getComputedStyle(document.body).backgroundColor]})()")
         assert top == ['20px', 'rgb(255, 255, 255)', 'rgb(224, 224, 224)', 'rgb(250, 250, 250)'], top
-        back = p.locator('header.cat-top a.cat-link')
+        back = p.locator('header.cat-top a.cat-link').first
         assert back.get_attribute('href') == '/tasarim-yonetimi'
         assert back.locator('svg[aria-hidden="true"]').count() == 1
+        assert p.locator('header.cat-top a.cat-link').nth(1).get_attribute('href') == P + '/kurallar-kitabi.html'  # KAR-060
 
         # 6d) KAR-032: sıralama düğmelerinde tek SVG simge (ui-kit), metin ok yok.
         for i in range(p.locator('#tablo-alani th button').count()):

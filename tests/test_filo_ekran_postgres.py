@@ -103,7 +103,9 @@ class FiloEkran(unittest.TestCase):
         ic = PORTAL / 'filo'; self.assertIn('viewBox="0 0 64 64"', (ic / 'simge.svg').read_text(encoding='utf-8'))
         for d in ('sayfa.html', 'telefon.html'): self.assertIn('<link rel="icon" type="image/svg+xml" href="/portal-v127/filo/simge.svg">', (ic / d).read_text(encoding='utf-8'))
         v = self.arac(); p = self.sayfa(); expect(p.locator('.ax-gosterge-simge svg[viewBox="0 0 64 64"]')).to_have_count(4)
-        for x in p.evaluate('Object.values(RK)'): self.assertNotRegex(x, r'<(?!/?(?:g|path|circle|ellipse|rect)\b)|style=|href|url\(')
+        # Sekme simgesi kütüphanedeki araç simgesidir; Filo'nun on simgesi de kütüphaneden gelir (FLO-K27).
+        kut = PORTAL.parent / 'shared/design-system/icons/src/renkli'; self.assertEqual((ic / 'simge.svg').read_bytes(), (kut / 'filo-arac.svg').read_bytes()); ad = sorted(x.stem for x in kut.glob('filo-*.svg')); self.assertEqual(len(ad), 10)
+        self.assertTrue(all(p.evaluate('L => L.map(a => rk(a).startsWith("<svg viewBox"))', ad + ['arsiv-takvim', 'arsiv-belge'])))
         p.evaluate("""v=>{const g=(t,n)=>({id:n,v,tur:t,tarih:BUGUN,tutar:n,not:''});S.g=[g('Vergi',900)];S.lh=[{v,tarih:BUGUN,ac:'Takıldı'}]}""", v)
         self.git(p, 'gecmis'); n = p.locator('.gec>li').count(); self.assertGreaterEqual(n, 2); expect(p.locator('.gt svg[viewBox="0 0 64 64"]')).to_have_count(n); self.assertNotIn('undefined', p.locator('#ana').inner_html()); self.cek(p, 'gecmis-simge')
         p.set_viewport_size({'width': 390, 'height': 844}); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390)

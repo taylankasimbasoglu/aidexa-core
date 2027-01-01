@@ -489,6 +489,7 @@ const NI={
  yonetim:'<circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="M6 7v12M6 12h10M6 19h10"/>',belgeler:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',ekipman:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',bilgi:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',ekip:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/>'
 };
 NI.klasor='<path d="M3 7h6l2 2h10v10H3z"/>';
+NI.ayar='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
 NI.dof='<path d="M9 11l2 2 4-4"/><rect x="4" y="4" width="16" height="16" rx="2"/>';
 NI.kaynaklar='<path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h7M8 11h7"/>';
 const MENU=[
@@ -499,10 +500,10 @@ const MENU=[
  ['BELGELER VE FORMLAR',[['belgeler','Talimat ve Formlar']]],
 
  ['KAYNAK',[['havuz','Mevzuat Havuzu'],['kaynaklar','Mevzuat kaynakları'],['bilgi','Bilgi panosu']]],
- ['YÖNETİM',[['yonetim','Birimler',1],['firma','İSG Hizmet Firması'],['yonetim','Tanımlar ve Ayarlar']]]
+ ['YÖNETİM',[['yonetim','Birimler',1],['firma','İSG Hizmet Firması'],['yonetim','Ayarlar ve Tanımlar',null,'ayar']]]
 ];
 const TITLE={};MENU.forEach(([,it])=>it.forEach(([k,l])=>TITLE[k]=l));
-document.getElementById('nav').innerHTML=MENU.map(([g,it])=>`<div class="sh-gh">${g}</div>`+it.map(([k,l,y])=>`<button class="sh-mi" type="button" data-go="${k}"${y!=null?` data-yt="${y}"`:''} aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[k]}</svg><span>${l}</span>${k==='dash'?'<span class="sh-badge" id="dashBadge" hidden></span>':''}</button>`).join('')).join('');
+document.getElementById('nav').innerHTML=MENU.map(([g,it])=>`<div class="sh-gh">${g}</div>`+it.map(([k,l,y,s])=>`<button class="sh-mi" type="button" data-go="${k}"${y!=null?` data-yt="${y}"`:''} aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NI[s||k]}</svg><span>${l}</span>${k==='dash'?'<span class="sh-badge" id="dashBadge" hidden></span>':''}</button>`).join('')).join('');
 let current='dash';
 const panoOpen=new Set();
 function go(k){current=k;document.getElementById('topTitle').textContent=TITLE[k]||'';document.body.classList.remove('menu-open');window.scrollTo(0,0);document.querySelectorAll('[data-view]').forEach(v=>v.classList.toggle('hidden',v.id!=='v-'+k));document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go===k)));if(k!=='kaynaklar')render();}
@@ -1006,7 +1007,7 @@ function renderHavuz(){
     <li>Aday, onaylayana (ayar) bildirim olarak gider. Onaylanmadan hiçbir süre veya periyot değişmez.</li>
     <li>Onayla havuz kaydı ve etkilenen ayarlar güncellenir, güncelleme günlüğüne tarihli satır düşülür.</li>
    </ol>
-   <p class="note">Tarama sunucuda zamanlanmış iş olarak çalışır; bu ekran şu an dış ağlara bağlanmaz. Ayarları: Tanımlar ve Ayarlar > Mevzuat güncelleme ayarları.</p>
+   <p class="note">Tarama sunucuda zamanlanmış iş olarak çalışır; bu ekran şu an dış ağlara bağlanmaz. Ayarları: Ayarlar ve Tanımlar > Mevzuat güncelleme ayarları.</p>
   </div>
   <div class="card">
    <h3 style="margin-top:0">Açık sorular (karar bekleyen)</h3>

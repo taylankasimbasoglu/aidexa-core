@@ -45,7 +45,7 @@ export function menuCiz(kok) {
     })),
     oge('rapor', 'liste', 'Raporlar', null, S.ekran === 'rapor', () => ekran.git({ ekran: 'rapor' })),
     fil('arsiv', 'arsiv', 'Arşiv', arsivSay('arsiv')), fil('cop', 'cop', 'Çöp kutusu', arsivSay('cop')),
-    ...bolumK(false, 'm-yonetim', 'Yönetim', yon && [oge('tanim', 'ayar', 'Tanımlar ve ayarlar', null, ts && !['oto', 'kvkk'].includes(T.tanimSekme), () => (['oto', 'kvkk'].includes(T.tanimSekme) ? tanimAc('ekip') : ekran.git({ ekran: 'tanim' }))), tan('oto', 'simsek', 'Otomasyon akışları', ts && T.tanimSekme === 'oto')], tan('kvkk', 'kilit', 'Gizlilik ve KVKK', ts && (!yon || T.tanimSekme === 'kvkk')),
+    ...bolumK(false, 'm-yonetim', 'Yönetim', yon && [oge('tanim', 'ayar', 'Ayarlar ve Tanımlar', null, ts && !['oto', 'kvkk'].includes(T.tanimSekme), () => (['oto', 'kvkk'].includes(T.tanimSekme) ? tanimAc('ekip') : ekran.git({ ekran: 'tanim' }))), tan('oto', 'simsek', 'Otomasyon akışları', ts && T.tanimSekme === 'oto')], tan('kvkk', 'kilit', 'Gizlilik ve KVKK', ts && (!yon || T.tanimSekme === 'kvkk')),
       oge('kilavuz', 'yardim', 'Kullanım kılavuzu', null, S.ekran === 'kilavuz', () => kilavuzAc('hizli')))));
 }
 

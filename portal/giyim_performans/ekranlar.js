@@ -3,7 +3,7 @@ import { AY, GUN, BAYRAM, haftaGunu, tatilListesi } from './motor.js';
 import { h, s as svg, ik, dugme, say, isaret, tam, aralik, K, G, Y, H, yilNo } from './temel.js';
 import { tablo } from './tablo.js';
 
-export const SAYFA = { panel: 'Yönetim Paneli', giris: 'Bilgi Girişi', hafta: 'Haftalık Hareketler', tatil: 'Tatiller', yillar: 'Takip Yılları', ayarlar: 'Ayarlar' };
+export const SAYFA = { panel: 'Yönetim Paneli', giris: 'Bilgi Girişi', hafta: 'Haftalık Hareketler', tatil: 'Tatiller', yillar: 'Takip Yılları', ayarlar: 'Ayarlar ve Tanımlar' };
 /* Grafik renkleri tasarım sistemindendir (KAR-044, KAR-054); aidexa_people/giyim_performans.py içindeki RENKLER ile aynıdır. */
 export const RENK = { '#1d63ed': 'Mavi', '#6d28d9': 'Mor', '#be185d': 'Pembe', '#b91c1c': 'Kırmızı', '#c2410c': 'Turuncu', '#15803d': 'Yeşil', '#0e7490': 'Turkuaz', '#475569': 'Gri' }, ILK_RENK = { hedef: '#1d63ed', verilen: '#c2410c' };
 const DURUM = { bekliyor: ['', 'Giriş bekliyor', 'liste'], suruyor: ['yeni', 'Ay sürüyor', 'saat'], tuttu: ['tamam', 'Hedef tuttu', 'onay'], aytuttu: ['bekleyen', 'Ay tuttu, genel açık var', 'onay'], acik: ['ret', 'Açık var', 'uyari'] };

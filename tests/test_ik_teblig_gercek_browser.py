@@ -242,9 +242,25 @@ def kutuphane(t):
     p = t.ac(a, '/insan-kaynaklari/dokuman-yonetimi', w=390, h=844); bas(p, 'Kütüphane'); p.wait_for_selector('text=DFD-TBL-2026-0004'); assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'); a.zorla = {ARSIV + '/' + j: 503}; bas(p, 'Depo giriş saatleri'); p.get_by_role('button', name='R1 sürümünü aç').click(); p.wait_for_selector('[role=alert]')
 
 
+def siralama(t):
+    """KAR-035 ve KAR-038: aramada büyüteç, başlıklarda Sırala ve Filtrele."""
+    a = TebligApi(); ortak_ = dict(tur='Tebliğ', oncelik='Normal', imza=False, yururluk=gun(3), yayinGunu=None, sinav=[], ekler=[], hedef=dict(tum=True, birimler=[], unvanlar=[], loks=[], gruplar=[], kisiler=[], haric=[]), hazirlayan='kisi-0', gerekce='', metin='M', belge=None, degisiklik='', revizyon=0, durum='taslak')
+    a.tebligler = {i: dict(ortak_, id=i, konu=k, son=s, durum=d) for i, k, s, d in ((gf.kimlik('sr', '1'), 'Çay saati', gun(9), 'taslak'), (gf.kimlik('sr', '2'), 'Zimmet düzeni', gun(5), 'onayda'), (gf.kimlik('sr', '3'), 'Ağ kullanımı', gun(20), 'taslak'))}
+    p = t.ac(a, YOL); konular = lambda: p.locator('main table.tbl tbody tr td:nth-child(2) button').all_inner_texts(); B = lambda ad: p.get_by_role('button', name=ad, exact=True); th = lambda n: p.locator('main table.tbl thead th').nth(n).get_attribute('aria-sort')
+    assert p.locator('.bky-ar svg').count() and [th(n) for n in range(6)] == ['none'] * 6
+    B('Konu sütununa göre sırala').click(); assert konular() == ['Ağ kullanımı', 'Çay saati', 'Zimmet düzeni'] and th(1) == 'ascending'
+    B('Konu sütununa göre sırala').click(); assert konular() == ['Zimmet düzeni', 'Çay saati', 'Ağ kullanımı'] and th(1) == 'descending'
+    B('Son tarih sütununa göre sırala').click(); assert konular() == ['Zimmet düzeni', 'Çay saati', 'Ağ kullanımı'] and th(1) == 'none' and th(4) == 'ascending'
+    B('Son tarih sütununu filtrele').click(); g = p.get_by_label('Tebliğ ara'); p.wait_for_function("() => document.activeElement.id === 'teb-ara'"); assert g.get_attribute('placeholder') == 'Son tarih sütununda ara'
+    g.fill('çay'); assert konular() == []; B('Son tarih sütununu filtrele').click(); assert konular() == ['Çay saati'] and g.get_attribute('placeholder') == 'Konu veya numara ara'; g.fill('')
+    B('Durum sütununu filtrele').click(); p.wait_for_function("() => document.activeElement.closest('#teb-suz')"); p.get_by_role('button', name='Taslak (2)').click(); assert konular() == ['Çay saati', 'Ağ kullanımı'] and B('Durum sütununu filtrele').get_attribute('data-on') == '1'
+    ortak.cek(p, 'siralama'); bas(p, 'Tanımlar ve ayarlar'); B('Unvan sütununa göre sırala').click(); U = p.locator('table:has(th:has-text("Kimlere")) tbody tr td:first-child'); d = U.all_inner_texts(); B('Unvan sütununa göre sırala').click(); assert len(d) > 1 and U.all_inner_texts() == d[::-1]; ortak.cek(p, 'siralama-ayar')
+    p = t.ac(a, YOL, w=390, h=844); assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'); ortak.cek(p, 'siralama-390')
+
+
 def main():
     with sync_playwright() as pw:
-        b = pw.chromium.launch(); s = b.new_page(); s.set_content(''.join('<div style="break-after:%s"><h1>Sayfa %d</h1><p>Hazır talimat ğüşıöç</p></div>' % ('auto' if i == 2 else 'page', i) for i in (1, 2))); global PDF; PDF = s.pdf(format='A4'); t = Dizi(b); tum = [kapilar, hazirlama, onay, ekler, ayarlar, tanimlar, hazir_belge, kutuphaneden, kutuphane]
+        b = pw.chromium.launch(); s = b.new_page(); s.set_content(''.join('<div style="break-after:%s"><h1>Sayfa %d</h1><p>Hazır talimat ğüşıöç</p></div>' % ('auto' if i == 2 else 'page', i) for i in (1, 2))); global PDF; PDF = s.pdf(format='A4'); t = Dizi(b); tum = [kapilar, hazirlama, onay, ekler, ayarlar, tanimlar, hazir_belge, kutuphaneden, kutuphane, siralama]
         for f in [f for f in tum if f.__name__ in sys.argv] or tum: f(t)
         b.close(); assert not t.hata, t.hata[:5]
     print('PASS')

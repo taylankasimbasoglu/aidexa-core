@@ -551,6 +551,29 @@
     tarih: function (x) { return x.year ? ozelIki(x.day) + '.' + ozelIki(x.month) + '.' + x.year : x.day + ' ' + AY[x.month - 1]; } };
   function tarih(s) { return s ? gunAy(s) + ' ' + s.slice(0, 4) : '—'; }
   function aralik(a, b) { return a === b ? tarih(a) : a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8, 10)) + ' – ' + tarih(b) : (a.slice(0, 4) === b.slice(0, 4) ? gunAy(a) : tarih(a)) + ' – ' + tarih(b); }
+  /* KAR-035, KAR-038: liste başlığında Sırala ve Filtrele. S: [ad, genişlik, metin(satır), değer(satır) | null, süzgeçli mi]. Filtrele: süzgeçli sütunda süzme düğmelerine,
+     ötekilerde aramaya geçer ve aramayı o sütunla sınırlar. ayar: {ara: arama kutusunun kimliği, suz: süzme grubunun kimliği, suzuk: süzgeç açık mı, q, yer: genel ipucu, genel: aramanın baktığı metin} */
+  function sutunlar(ekran, alan, S, ayar) {
+    var d = ekran.state[alan] || {}, q = kucuk(ayar.q), on = d.f == null ? null : S[d.f];
+    function koy(o) { var y = {}; y[alan] = Object.assign({}, ekran.state[alan], o); ekran.setState(y); }
+    function git(id) { setTimeout(function () { var e = document.getElementById(id); if (e) (e.matches('input') ? e : e.querySelector('button')).focus(); }, 0); }
+    return {
+      yer: on ? on[0] + ' sütununda ara' : ayar.yer,
+      bas: S.map(function (x, i) {
+        var sirali = d.k === i, suzuk = x[4] ? !!ayar.suzuk : d.f === i;
+        return { ad: x[0], en: x[1], yon: sirali ? (d.t ? 'descending' : 'ascending') : 'none', sOn: sirali ? '1' : '0', fOn: suzuk ? '1' : '0', sA: x[0] + ' sütununa göre sırala', fA: x[0] + ' sütununu filtrele',
+          sirala: function () { koy({ k: i, t: sirali && !d.t }); }, filtre: function () { if (x[4]) return git(ayar.suz); koy({ f: d.f === i ? null : i }); git(ayar.ara); } };
+      }),
+      uygula: function (L) {
+        var m = on ? on[2] : ayar.genel, x = S[d.k], deger = x && (x[3] || x[2]);
+        L = L.filter(function (r) { return !q || kucuk(m(r)).indexOf(q) >= 0; });
+        return !x ? L : L.slice().sort(function (a, b) {
+          a = deger(a); b = deger(b); var ba = a == null || a === '', bb = b == null || b === '';
+          if (ba || bb) return ba - bb; /* boş değer her yönde sonda */
+          return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'tr', { numeric: true })) * (d.t ? -1 : 1);
+        });
+      } };
+  }
   function zaman(t) { var d = new Date(t || ''); return isNaN(d) ? '—' : d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function gunEkle(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function kisiBul(sub) { return (veri.kisi || []).find(function (p) { return p.subject === sub; }) || null; }
@@ -786,7 +809,7 @@
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
     hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, onayliBelgeAl: onayliBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, pdfYaz: pdfYaz, resimOku: resimOku, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
-    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
+    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle, sutunlar: sutunlar };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {
       durum('Kayıtlar yükleniyor', kisisel ? 'Oturum bilginiz sunucudan alınıyor.' : 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');

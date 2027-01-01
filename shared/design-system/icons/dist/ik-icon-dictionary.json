@@ -58,7 +58,8 @@
     "IzinTakvimi",
     "PersonelListesi",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "ust.js"
    ]
   },
   {
@@ -579,7 +580,9 @@
     "OrganizasyonSemasiTam",
     "OrganizasyonTanimlari",
     "Panel",
+    "Performans",
     "PersonelBorclari",
+    "PersonelKarti",
     "PersonelListesi",
     "UstArama"
    ]
@@ -1167,6 +1170,10 @@
    "source": "shared/design-system/icons/src/ik/file-text-2.svg",
    "screens": [
     "BenimSayfam",
+    "DokumanYonetimi",
+    "IseAlim",
+    "IseBaslatma",
+    "OryantasyonTakip",
     "TalepMenu"
    ]
   },
@@ -1177,9 +1184,6 @@
    "screens": [
     "CalisanKarnesi",
     "DokumanYonetimi",
-    "IseAlim",
-    "IseBaslatma",
-    "OryantasyonTakip",
     "PersonelListesi",
     "ZimmetPaneli"
    ]
@@ -1381,6 +1385,7 @@
     "Raporlar",
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
+    "TalepMenu",
     "Vekalet",
     "ZimmetPaneli"
    ]
@@ -1390,9 +1395,7 @@
    "symbol": "aidx-ik-graduation-2",
    "source": "shared/design-system/icons/src/ik/graduation-2.svg",
    "screens": [
-    "EgitimAkademisi",
-    "Performans",
-    "TalepMenu"
+    "EgitimAkademisi"
    ]
   },
   {
@@ -2288,9 +2291,15 @@
     "BordroPuantaj",
     "CalisanKarnesi",
     "DokumanYonetimi",
+    "EgitimAkademisi",
     "Gorevler",
+    "IseAlim",
+    "IseBaslatma",
+    "OryantasyonTakip",
+    "Performans",
     "PersonelBorclari",
     "PersonelListesi",
+    "SistemAyarlari",
     "ZimmetPaneli"
    ]
   },
@@ -2301,11 +2310,7 @@
    "screens": [
     "BenimSayfam",
     "EgitimAkademisi",
-    "IseBaslatma",
-    "OryantasyonTakip",
-    "Performans",
-    "PersonelKarti",
-    "SistemAyarlari"
+    "PersonelKarti"
    ]
   },
   {
@@ -2327,8 +2332,6 @@
     "GirisCikis",
     "IseAlim",
     "IzinTakvimi",
-    "Performans",
-    "PersonelBorclari",
     "Raporlar"
    ]
   },
@@ -2731,7 +2734,6 @@
    "screens": [
     "BenimSayfam",
     "BordroPuantaj",
-    "CalisanKarnesi",
     "GirisCikis",
     "HarcamaAvans",
     "IkButcesi",
@@ -3655,7 +3657,6 @@
    "symbol": "aidx-ui-chevron-left",
    "source": "shared/design-system/icons/src/ui/chevron-left.svg",
    "screens": [
-    "BenimSayfam",
     "zil.js"
    ]
   },

@@ -78,6 +78,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Açılır kutu oku (KAR-065, kullanıcı kararı, 01.01.2027; Linear EXA-137):** Açılır kutunun oku kütüphanedeki SVG simgedir (`ik/chevron-expand`). Yeni ekranlar `ax-acilir` sarmalını kullanır; tarayıcının kendi oku görünmez.
 
+**Bütün simgeler kütüphaneden (KAR-066, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Ekranın kendi çizdiği ve yazı karakteriyle yapılmış simgeler kütüphanedeki SVG çizimleriyle değişti; renk ve yer aynı kaldı. Erkek ve kadın çalışan (`renkli/calisan-*`) ile boş kutu (`ui/square`) kütüphaneye eklendi. `tests/test_simge_svg.py` yeni karakter simgesini durdurur.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

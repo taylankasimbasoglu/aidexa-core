@@ -48,6 +48,8 @@ export const SIMGE = {
   'kilit': ['ik/lock-outline', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
   'nokta': ['ik/dot', '<circle cx="12" cy="12" r="3"/>'],
   'bilgi': ['ik/info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>'],
+  'yukari-ok': ['ik/arrow-up', '<path d="M12 19V5M6 11l6-6 6 6"/>'],
+  'yol': ['ik/chevron-next', '<path d="M9 6l6 6-6 6"/>'],
   'asagi-ok': ['ik/arrow-down', '<path d="M12 5v14M6 13l6 6 6-6"/>'],
   'kopya': ['ik/copy', '<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>'],
   'yazdir': ['ik/printer', '<path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/>'],

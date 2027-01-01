@@ -40,7 +40,7 @@ function suzgec(r) {
 function fark(x, y, bir = '') {
   if (x == null || y == null) return h('span', { class: 'soluk' }, 'önceki dönemle kıyas yok');
   const d = Math.round((x - y) * 10) / 10; if (!d) return h('span', { class: 'soluk' }, 'önceki dönemle aynı');
-  return h('span', { class: 'soluk' }, h('b', { class: d > 0 ? 'yesil-yazi' : 'kirmizi' }, `${d > 0 ? '↑' : '↓'} ${yaz(Math.abs(d))}${bir}`), ' önceki döneme göre');
+  return h('span', { class: 'soluk' }, h('b', { class: d > 0 ? 'yesil-yazi' : 'kirmizi' }, simge(d > 0 ? 'yukari-ok' : 'asagi-ok'), ` ${yaz(Math.abs(d))}${bir}`), ' önceki döneme göre');
 }
 function kartlar({ olcum: o, onceki: p }) {
   const kart = (ad, deger, alt, ico, renk = '') => h('div', { class: 'rp-kart' }, h('span', {}, simge(ico), ad), h('b', { class: renk }, deger), typeof alt === 'string' ? h('span', { class: 'soluk' }, alt) : alt);

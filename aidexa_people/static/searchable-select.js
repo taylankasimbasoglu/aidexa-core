@@ -3,7 +3,7 @@
    - 8'den fazla seçeneği olan her açılır liste (veya data-searchable) otomatik aranabilir olur; yerel select gerçek değer kaynağı olarak kalır
      (form gönderimi, change olayları ve mevcut testler değişmez).
    - Açılınca üstte arama kutusu, anında süzme (Türkçe ve büyük/küçük harf duyarsız, alt dize, eşleşme vurgulu), ok tuşları + Enter, Esc ile kapanma.
-   - optgroup başlıkları korunur; <select multiple> için çip (✕) gösterimi.
+   - optgroup başlıkları korunur; <select multiple> için kaldırma düğmeli çip gösterimi.
    - data-ss-addable: eklenebilir listeler için altta “…” listede yoksa ekle satırı; AidexaSelect.onAdd(select, async (metin, grupOptgroup)=>({value,label})).
    ARIA: combobox (arama kutusu) + listbox + option; CSP uyumlu (satır içi betik/stil yok). */
 (()=>{
@@ -12,6 +12,8 @@ const THRESHOLD=8;
 const fold=s=>String(s??'').toLocaleLowerCase('tr');
 let uid=0,openCtl=null;
 const adders=new WeakMap(),ctls=new WeakMap();
+/* KAR-066: simgeler kütüphanedeki SVG çizimleridir. */
+const svgOf=(c,d)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');for(const [k,v] of Object.entries({viewBox:'0 0 24 24',class:c,'aria-hidden':'true',focusable:'false'}))s.setAttribute(k,v);s.innerHTML=d;return s};
 const mk=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 function labelText(sel){
@@ -92,7 +94,7 @@ class Ctl{
   const {sel}=this;this.trigger.disabled=sel.disabled;this.trigger.classList.remove('ss-invalid');
   if(this.multi){
    this.chips.replaceChildren();const chosen=[...sel.options].filter(o=>o.selected&&o.value!=='');
-   for(const o of chosen){const c=mk('span','ss-chip');c.append(mk('span','ss-chip-text',o.text));const x=mk('button','ss-chip-x','✕');x.type='button';x.setAttribute('aria-label',o.text+' seçimini kaldır');x.disabled=sel.disabled;x.addEventListener('click',e=>{e.stopPropagation();o.selected=false;this.fire();this.trigger.focus()});c.append(x);this.chips.append(c)}
+   for(const o of chosen){const c=mk('span','ss-chip');c.append(mk('span','ss-chip-text',o.text));const x=mk('button','ss-chip-x');x.append(svgOf('ss-i','<path d="M6 6l12 12M18 6L6 18"/>'));x.type='button';x.setAttribute('aria-label',o.text+' seçimini kaldır');x.disabled=sel.disabled;x.addEventListener('click',e=>{e.stopPropagation();o.selected=false;this.fire();this.trigger.focus()});c.append(x);this.chips.append(c)}
    this.chips.hidden=!chosen.length;
    this.tText.textContent=chosen.length?'Seçime ekle…':(sel.dataset.ssPlaceholder||'Seçiniz');this.tText.classList.toggle('ss-placeholder',!chosen.length);
   }else{
@@ -112,7 +114,7 @@ class Ctl{
    const li=mk('li','ss-opt');li.id=this.id+'-o'+(n++);li.setAttribute('role','option');li.setAttribute('aria-selected',String(o.selected&&!(this.multi&&o.value==='')));li.dataset.value=o.value;
    if(o.disabled){li.setAttribute('aria-disabled','true');li.classList.add('ss-disabled')}
    if(o.selected&&o.value!=='')li.classList.add('ss-selected');
-   highlight(li,o.text,q);
+   highlight(li,o.text,q);li.append(svgOf('ss-i ss-tik','<path d="M5 12l5 5L20 7"/>'));
    li.addEventListener('mousedown',ev=>ev.preventDefault());
    li.addEventListener('click',()=>this.choose(o));
    this.list.append(li);this.visible.push({li,o});

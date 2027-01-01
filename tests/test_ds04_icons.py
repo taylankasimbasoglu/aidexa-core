@@ -94,7 +94,7 @@ class GeneratedOutputs(unittest.TestCase):
         sym_ids = {s.get('id') for s in symbols}
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
-        self.assertEqual(d['counts'], {'ui': 72, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
+        self.assertEqual(d['counts'], {'ui': 73, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
         self.assertEqual(len(symbols), 72 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
@@ -123,7 +123,7 @@ class V10Unchanged(unittest.TestCase):
         # KAR-063 (01.01.2027): 'lock-open' (Kilidi aç).
         self.assertEqual(set(paths) - set(old_p), {'save', 'gear', 'org-chevron', 'org-toggle', 'chat', 'helmet', 'id', 'measure', 'pig', 'scale', 'new-tab', 'pin', 'grip', 'inbox', 'board', 'task-add', 'stopwatch', 'palette', 'bolt', 'percent',
                                                  'bold', 'italic', 'underline', 'strike', 'list-bullet', 'list-ordered', 'highlight', 'clear-format',
-                                             'lock-open'})
+                                             'lock-open', 'square'})
         self.assertEqual(set(old_p) - set(paths), set())
         for k in old_p:
             self.assertEqual(paths[k], old_p[k], k)

@@ -14,6 +14,10 @@ KOTU = '<img src=x onerror="window.kotu=1">'  # ekranda yazı olarak görünmeli
 EKRAN = "GROUPS.flatMap(g=>g.items.map(x=>x[0])).filter(x=>x!=='-'&&!R().hide.includes(x))"
 
 
+SIMGE_DISI = r"""()=>{const k=[],g=/[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2900-\u2bff\u203a\ufe0f]|\p{Extended_Pictographic}/u;const t=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(t.nextNode())if(g.test(t.currentNode.data))k.push(t.currentNode.data.slice(0,60));
+document.querySelectorAll('img').forEach(x=>{if(!x.src.endsWith('/marka/logo.png'))k.push(x.src.slice(0,80))});return k}"""  # kullanıcı kararı 01.01.2027: her simge SVG'dir; logo marka dosyasıdır
+
+
 @unittest.skipUnless(A.HAZIR, 'Dedicated PostgreSQL test database not configured')
 class ArsivTarayici(unittest.TestCase):
     """Kurulum ve yardımcılar test_arsiv_postgres ile aynıdır; oradaki testler burada yinelenmez."""
@@ -86,6 +90,7 @@ class ArsivTarayici(unittest.TestCase):
             p = self.ac(kim, w=w)
             for e in p.evaluate(EKRAN):
                 self.git(p, e); t = p.inner_text('#view'); self.assertEqual([x for x in ('undefined', 'NaN', '[object', 'null') if x in t], [], (kim, e)); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth-innerWidth'), 0, (kim, e))
+                self.assertEqual(p.evaluate(SIMGE_DISI), [], (kim, e))
                 if kim == 'ay': self.cek(p, 'tel-' + e)
             self.saglam(p)
             if kim == 'den': self.git(p, 'paket'); self.assertEqual(p.locator('#view .btn.p:enabled').count(), 0)

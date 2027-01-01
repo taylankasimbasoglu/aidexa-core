@@ -415,3 +415,12 @@ img.dlogo{border:0;object-fit:contain}
 @media(max-width:760px){.top{padding:8px 12px;gap:4px}#menu-ac{display:grid}.sh-ttl{flex:1}#suz{order:3;width:100%;margin:0}.panel{right:12px;left:12px;width:auto}.ax-gosterge{padding:12px;gap:10px}.ax-gosterge-simge{width:36px;height:36px}.ax-gosterge .ren{width:28px!important;height:28px!important}.ax-gosterge b{font-size:21px;overflow-wrap:anywhere}.bos-k{margin:24px 12px}}
 @media(max-width:360px){.sh-ttl small{display:none}}
 @media print{#bos,.tarih-yuzen{display:none!important}#app{height:auto}}
+/* Seçim oku, onay işareti ve konum zincirindeki ok tarayıcının çizimi değil, kütüphanedeki SVG simgelerdir */
+select:not([multiple]){appearance:none;-webkit-appearance:none;background-image:url("secim-ok.svg");background-repeat:no-repeat;background-position:right 10px center;background-size:16px 16px}select.inp{padding-right:32px;text-overflow:ellipsis}
+.pill select{background-image:none}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;flex:none;margin:0;border:1.5px solid #7b8798;border-radius:4px;background:#fff center/14px 14px no-repeat;cursor:pointer;vertical-align:middle}
+input[type=checkbox]:checked{border-color:#1d63ed;background-color:#1d63ed;background-image:url("secim-tik.svg")}input[type=checkbox]:disabled{opacity:.5;cursor:default}input[type=checkbox]:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{appearance:none;-webkit-appearance:none;margin:0}
+.yol svg.i{width:12px;height:12px;margin:0 3px;vertical-align:-1px;opacity:.75}
+@media print{select{background-image:none}}
+.crumb svg.i{vertical-align:-3px}.ara-a svg.i{width:14px;height:14px;vertical-align:-2px}

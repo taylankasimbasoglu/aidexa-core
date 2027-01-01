@@ -11,7 +11,7 @@ ANAHTAR = 'AIDEXA_ARSIV_ACIK'
 VARLIK = '/portal-v127/arsiv/'
 KOK = Path(__file__).resolve().parent
 SAYFA = (KOK / 'sayfa.html').read_text(encoding='utf-8')
-KENDI = frozenset({'ekran.css', 'simge.js', 'qrcode.js', 'temel.js', 'veri.js', 'tablo.js', 'etiket.js', 'belge.js', 'excel.js', 'ekranlar.js', 'ayarlar.js', 'islemler.js', 'kabuk.js'})
+KENDI = frozenset({'ekran.css', 'secim-ok.svg', 'secim-tik.svg', 'simge.js', 'qrcode.js', 'temel.js', 'veri.js', 'tablo.js', 'etiket.js', 'belge.js', 'excel.js', 'ekranlar.js', 'ayarlar.js', 'islemler.js', 'kabuk.js'})
 IK = frozenset({'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'menu.js', 'menu.css', 'renkli-simge.js'})
 ORTAK = frozenset({'bilesenler.css', 'tarih-secici.js', 'tarih-secici.css'})
 

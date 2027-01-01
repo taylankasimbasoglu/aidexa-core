@@ -19,3 +19,4 @@ html .us-alt{display:inline-block;margin-top:11px;color:#1552d0;font-weight:600;
 .topactions .us-d{padding:6px}.topactions .iconbutton svg{width:20px;height:20px}
 @media(max-width:560px){.sh-top .sh-actions{max-width:100%;gap:4px}.sh-top .sh-user,.sh-top .sh-user>div{min-width:0}.sh-top .sh-user>div>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:359px){.topactions .us-d,.topactions .iconbutton{padding:3px}.topactions{gap:0}}
+html .us-ok svg{width:14px;height:14px;margin-left:4px;vertical-align:-2px}

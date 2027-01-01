@@ -51,6 +51,15 @@ class Kaynak(unittest.TestCase):
         css = (sayfa.KOK / 'ekran.css').read_text(encoding='utf-8')
         self.assertFalse([x for x in re.findall(r'font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px', css) if float(x) < 12])
 
+    def test_butun_simgeler_svg(self):
+        """Kullanıcı kararı 01.01.2027: modüldeki her simge SVG'dir; emoji, yazı oku ya da resim dosyası simge yerine kullanılmaz. Logo marka dosyasıdır."""
+        for f in sorted(sayfa.KOK.glob('*.*')):
+            if f.suffix not in ('.js', '.css', '.html') or f.name == 'qrcode.js': continue
+            k = re.sub(r'/\*.*?\*/', '', f.read_text(encoding='utf-8'), flags=re.S)
+            self.assertEqual(re.findall('[\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2900-\u2bff\ufe0f\U0001f000-\U0001faff]', k), [], f.name)
+            self.assertEqual(set(re.findall(r'[\w/.-]+\.(?:png|jpe?g|gif|webp|ico)\b', k)) - {'/portal-v127/marka/logo.png', '/portal-v127/assets/favicon.ico'}, set(), f.name)
+        css = (sayfa.KOK / 'ekran.css').read_text(encoding='utf-8'); self.assertTrue(all(u.endswith('.svg') and sayfa.klasor(u) for u in re.findall(r'url\("([^"]+)"\)', css)))
+
     def test_simgeler_ortak_kutuphaneden(self):
         """KAR-014, KAR-056, KAR-057: ekran kendi çizimini kullanmaz; her simge kütüphanedekiyle birebir aynıdır."""
         kok = ROOT / 'shared/design-system/icons/src'; l = re.findall(r"^  (\w+): \['([a-z]+/[\w-]+)', '(.*)'\],$", (sayfa.KOK / 'simge.js').read_text(encoding='utf-8'), re.M); self.assertGreater(len(l), 40)

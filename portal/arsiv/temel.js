@@ -25,6 +25,8 @@ function parca(html) {
       else if (n.startsWith('on') || (/^(href|src|action|formaction|xlink:href)$/.test(n) && !/^(#|\/(?!\/)|blob:|data:image\/(png|jpeg|webp|gif);)/.test(v))) e.removeAttribute(n);
     }
   });
+  const ok = [], t = document.createTreeWalker(k, NodeFilter.SHOW_TEXT); while (t.nextNode()) if (t.currentNode.data.includes(' › ') && !t.currentNode.parentNode.closest('option,textarea,title,svg')) ok.push(t.currentNode);
+  ok.forEach(n => { const s = document.createElement('span'); s.className = 'yol'; n.data.split(' › ').forEach((m, i) => s.append(...(i ? [parca(ic('right', 12))] : []), m)); n.replaceWith(s); });  // konum zincirindeki ok da simgedir
   return k;
 }
 const koy = (e, html) => e.replaceChildren(parca(html));

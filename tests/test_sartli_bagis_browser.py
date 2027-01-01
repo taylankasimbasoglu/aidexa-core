@@ -168,6 +168,7 @@ with sync_playwright() as pw:
         for k in ('genel', 'bagislar', 'bagiscilar', 'giris', 'ver', 'verilenler', 'belge', 'aktar', 'tanim'):
             git(p, k); assert p.evaluate('document.documentElement.scrollWidth') <= w, (w, k, p.evaluate('document.documentElement.scrollWidth'))
             assert not p.evaluate('[...document.querySelectorAll(".kabuk button,#icerik h1,#icerik h2,#icerik label")].filter(b=>b.offsetParent&&!b.querySelector("svg")&&!b.matches(".mrk-anlam,.tarih-ac")).map(b=>b.outerHTML.slice(0,120))'), k
+            assert not p.evaluate('[...document.querySelectorAll("#icerik select")].filter(s=>getComputedStyle(s).appearance!=="none"||!s.parentNode.querySelector("svg")).length+[...document.querySelectorAll("#icerik input")].filter(i=>i.type==="date"&&!getComputedStyle(i).backgroundImage.includes(".svg")).length'), k
             if w == 375: cek(p, 'dar-' + k)
             if k == 'bagiscilar': p.evaluate('document.querySelector("#ktur-nakit b").textContent="12.345.678,90 TL"'); assert p.evaluate('[...document.querySelectorAll("#ktur button")].every(b=>b.scrollWidth<=b.clientWidth)') and p.evaluate('document.documentElement.scrollWidth') <= w, w; w == 375 and cek(p, 'dar-bagiscilar-buyuk')
 

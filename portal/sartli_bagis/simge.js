@@ -31,8 +31,9 @@ export const SIMGE = {
   zincir: ['ik/link', '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'],
   aktar: ['ik/file-spreadsheet', '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12l5 6M14 12l-5 6"/>'],
   hata: ['ik/warning', '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>'],
-  bilgi: ['ik/info', '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/>'],
   sil: ['ik/trash-outline-2', '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'],
   indir: ['ik/download-tray', '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'],
   asagi: ['ik/chevron-expand', '<path d="M6 10l6 6 6-6"/>'],
+  okYukari: ['ik/arrow-up', '<path d="M12 19V5M6 11l6-6 6 6"/>'],
+  okAsagi: ['ik/arrow-down', '<path d="M12 5v14M6 13l6 6 6-6"/>'],
 };

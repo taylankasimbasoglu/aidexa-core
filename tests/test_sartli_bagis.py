@@ -70,6 +70,8 @@ class Kurallar(unittest.TestCase):
         kok = ROOT / 'shared/design-system/icons/src'; l = re.findall(r"^  (\w+): \['([a-z]+/[\w-]+)', '(.*)'\],$", (sayfa.KOK / 'simge.js').read_text(encoding='utf-8'), re.M); self.assertGreater(len(l), 30)
         for ad, yol, cizim in l: self.assertIn('>' + cizim + '</svg>', re.sub(r'\s*\n\s*', '', (kok / (yol + '.svg')).read_text(encoding='utf-8')), ad)
         self.assertEqual({a: y for a, y, _ in l}['ayar'], 'ik/gear')
+        for d in sayfa.KENDI:  # SBT-K26: yazı karakteri simge yerine kullanılmaz ("×" yalnız "10 × 2.500 TL" çarpımıdır)
+            m = re.sub(r'/\*.*?\*/|^\s*//.*$', '', (sayfa.KOK / d).read_text(encoding='utf-8'), flags=re.S | re.M); self.assertEqual(re.findall('[\u2190-\u21ff\u2300-\u23ff\u2460-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff‹›•]', m), [], d)
 
     def test_bagis_girisi(self):
         s, o = ornek(); r = s.oku(ROL, None); self.assertTrue(r['yaz'])

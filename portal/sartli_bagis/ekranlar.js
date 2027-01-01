@@ -39,15 +39,17 @@ function tablo(id, sut, satirlar, bos, { ilk = 200, satir } = {}) {
   ciz(); return [kap, ciz];
 }
 
+/* Açılır kutunun oku da kütüphanedeki SVG simgedir; tarayıcının kendi oku gizlenir */
+const oklu = kutu => kutu.tagName === 'SELECT' ? h('div', { class: 'acilir' }, kutu, ik('asagi')) : kutu;
 /* Alan: etiket, kutu ve altındaki açıklama ya da hata */
 function alan(id, simge, ad, kutu, not = '') {
   const m = h('small', { id: id + '-h' }, not); kutu.id = id; kutu.setAttribute('aria-describedby', id + '-h');
   const hata = x => { m.textContent = x || not; m.classList.toggle('hata', !!x); x ? kutu.setAttribute('aria-invalid', 'true') : kutu.removeAttribute('aria-invalid'); };
-  kutu.addEventListener('input', () => hata('')); return { e: h('div', { class: 'alan' }, h('label', { for: id }, ik(simge), ad), kutu, m), kutu, hata, not: x => { not = x; hata(''); } };
+  kutu.addEventListener('input', () => hata('')); return { e: h('div', { class: 'alan' }, h('label', { for: id }, ik(simge), ad), oklu(kutu), m), kutu, hata, not: x => { not = x; hata(''); } };
 }
 const girdi = (v, oz) => { const e = h('input', { class: 'ax-kutu', type: 'text', autocomplete: 'off', ...oz }); e.value = v ?? ''; return e; };
 const secim = (v, ilk, L, oz) => { const e = h('select', { class: 'ax-kutu', ...oz }, h('option', { value: '' }, ilk), L.map(([k, ad]) => h('option', { value: k }, ad))); e.value = v || ''; return e; };
-const suzAlan = (id, simge, ad, kutu) => h('div', { class: 'alan' }, h('label', { for: id }, ik(simge), ad), (kutu.id = id, kutu));
+const suzAlan = (id, simge, ad, kutu) => h('div', { class: 'alan' }, h('label', { for: id }, ik(simge), ad), (kutu.id = id, oklu(kutu)));
 /* Hataları gösterir, ilk hatalı kutuya götürür; hata varsa true */
 function hatalar(A, H) { const k = Object.keys(A).filter(x => { A[x].hata(H[x]); return H[x]; }); if (k.length) A[k[0]].kutu.focus(); return k.length > 0; }
 /* Sunucunun hatası, ilgili kutunun altında; kutusu yoksa üstte */

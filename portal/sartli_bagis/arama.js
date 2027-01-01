@@ -19,7 +19,7 @@ export function aramaKutusu(id, deger, { ad, degis, kayitlar, maxlength = 120 })
       ...son.map(x => { const r = satir('yok', x, () => { yaz(x); yenile(); }); r.append(h('button', { type: 'button', class: 'bd', 'aria-label': `${x} aramasını sil`, onclick: () => { SON[id] = son = son.filter(y => y !== x); yenile(); } }, ik('carpi'))); return r; })] : []),
       h('div', { class: 'arabas' }, h('span', null, 'Eşleşen sonuçlar'), h('span', null, nf(n) + ' kayıt')),
       ...(l.length ? l.map(x => satir('ara', x.ad, () => { yaz(x.q); ekle(); kapat(true); }, x.ek)) : [h('p', null, 'Eşleşen sonuç bulunamadı')]),
-      n > l.length ? h('p', null, `İlk ${nf(l.length)} kayıt görünüyor, hepsi tabloda.`) : '', h('div', { class: 'araalt' }, h('span', null, 'Gezinme ↑/↓ · Seçim Enter · Kapat Esc'), h('span', { class: 'cip' }, 'Durum: Açık')));
+      n > l.length ? h('p', null, `İlk ${nf(l.length)} kayıt görünüyor, hepsi tabloda.`) : '', h('div', { class: 'araalt' }, h('span', null, 'Gezinme ', h('span', { role: 'img', 'aria-label': 'yukarı ve aşağı ok' }, ik('okYukari'), ik('okAsagi')), ' · Seçim Enter · Kapat Esc'), h('span', { class: 'cip' }, 'Durum: Açık')));
   }
   /* Arama yazılıyken alan kapanmaz; hangi aramanın uygulandığı hep görünür */
   const gorun = acik => { panel.hidden = !acik; alan.hidden = !acik && !q.value; kap.classList.toggle('acik', !alan.hidden); dgm.setAttribute('aria-expanded', String(acik)); sil.hidden = !q.value; };

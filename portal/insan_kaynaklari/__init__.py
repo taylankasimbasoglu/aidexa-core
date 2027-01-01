@@ -33,12 +33,16 @@ ILK_EKRAN = 'Panel'
 ROL_IK = 'access-human-resources'
 # Başka ekranların içine yerleşen parçalar: dosyaları verilir, kendi sayfa adresleri yoktur.
 # ...Ornek parçaları: henüz gerçek kayda bağlanmamış ekranların açtığı örnek kişi kartı; son ekran da bağlanınca silinir.
-PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek'})
+PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim', 'PersonelListesiOrnek', 'PersonelKartiOrnek', 'TebligOku', 'TebligBelge', 'TebligKutuphane', 'TebligTanim'})
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
-KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'UstArama', 'UstRozet', 'UstYardim'})
+KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'TebligOku', 'UstArama', 'UstRozet', 'UstYardim'})
 KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'tarih-secici.js', 'tarih-secici.css', 'renkli-simge.js'})
 KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml', 'renkli-simge.js': 'text/javascript'}
+# PDF görüntüleyici: pdfjs-dist 6.5.438 (Apache-2.0), değiştirilmeden; lisansları klasördedir (EXA-133).
+PDFJS = {'pdfjs/' + d: 'text/javascript' for d in ('pdf.min.mjs', 'pdf.worker.min.mjs', 'jbig2_nowasm_fallback.js', 'openjpeg_nowasm_fallback.js')}
+KENDI_VARLIK.update(PDFJS)
+KISISEL_VARLIK |= frozenset(PDFJS)
 # Design System tarih seçicisi (KAR-042) tek dosyadır; aidexa_people/static içinden aynen sunulur.
 ORTAK_VARLIK = {'tarih-secici.js': 'text/javascript', 'tarih-secici.css': 'text/css'}
 ORTAK_KOK = next(k for k in (ROOT.parent / 'aidexa_people' / 'static', ROOT.parent.parent / 'aidexa_people' / 'static') if k.is_dir())
@@ -76,6 +80,7 @@ BAGLI = {
     'BordroPuantaj': ('birim unvan sehir kisi izinozet bordro', ''),
     'IkButcesi': ('birim unvan sehir kisi butce', ''),
     'DokumanYonetimi': ('birim tur unvan sehir kisi dokuman', ''),
+    'DijitalTalimatlar': ('birim unvan kisi teblig', ''),
 }
 # Bir ekranın sekmesinde açılan başka ekran: o ekran da gerçek veriye bağlıysa kaynakları birlikte yüklenir.
 ICINDE = {'EgitimAkademisi': 'OryantasyonTakip'}

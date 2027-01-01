@@ -249,6 +249,46 @@ def talimat(t):
         p.context.close()
 
 
+def gozden(t):
+    """Gözden geçirme tarihi, süzgeç, "değişiklik yok" kaydı ve talimata özel aralık."""
+    for w in (1440, 390):
+        a = df.DokumanApi()
+        a.gozden = {a.tal: {'sonraki': '2027-01-10', 'kalan': 21, 'ozel': None, 'kontroller': [{'gun': '2025-12-30', 'ad': 'Aiko Tanaka', 'not': 'Adres kontrol edildi'}]}}
+        p = ac(t, a, w)
+        sekme(p, 'Talimat ve kurallar')
+        s, suz = satir(p, 'Ziyaretçi karşılama'), p.get_by_role('button', name='Gözden geçirilecekler')
+        expect(s).to_contain_text('10.01.2027')
+        expect(s).to_contain_text('21 gün kaldı')
+        expect(suz).to_contain_text('(1)')
+        suz.click()
+        expect(s).to_be_visible()
+        cek(p, f'gozden-{w}')
+        s.get_by_role('button', name='gözden geçirme aralığı').click()
+        alan(p, 'Ne sıklıkta gözden geçirilsin?').select_option(label='24 ayda bir')
+        bas(p, 'Kaydet')
+        expect(p.get_by_role('status')).to_contain_text('aralığı kaydedildi')
+        assert son(a) == (f'/admin/hr/documents/instruction/{a.tal}/review-interval', {'ay': 24})
+        s.get_by_role('button', name='karşılama gözden geçir', exact=False).first.click()
+        expect(p.get_by_role('dialog')).to_contain_text('30.12.2025 Aiko Tanaka (Adres kontrol edildi)')
+        alan(p, 'Not (isteğe bağlı)').fill('Yönetmelikle karşılaştırıldı')
+        cek(p, f'gozden-form-{w}')
+        bas(p, 'Gözden geçirildi, değişiklik yok')
+        expect(p.get_by_role('status')).to_contain_text('Gözden geçirme kaydedildi: Ziyaretçi karşılama')
+        assert son(a) == (f'/admin/hr/documents/instruction/{a.tal}/review', {'dosya': a.dosyalar[1]['id'], 'not': 'Yönetmelikle karşılaştırıldı'})
+        expect(suz).to_contain_text('(0)')
+        expect(p.get_by_text('Bu türde belge yok.')).to_be_visible()
+        p.get_by_role('group', name='Belge türü süzgeci').get_by_role('button', name='Tümü').click()
+        expect(s).to_contain_text('20.12.2027')
+        s.get_by_role('button', name='gözden geçirme aralığı').click()
+        assert alan(p, 'Ne sıklıkta gözden geçirilsin?').input_value() == '24'
+        alan(p, 'Ne sıklıkta gözden geçirilsin?').select_option(label='Gözden geçirilmesin')
+        bas(p, 'Kaydet')
+        expect(s).to_contain_text('Belirlenmedi')
+        assert son(a)[1] == {'ay': 0}
+        temiz(p, w)
+        p.context.close()
+
+
 def personel(t):
     for w in (1440, 390):
         a = df.DokumanApi()
@@ -327,11 +367,11 @@ def durumlar(t):
 
 
 def main():
-    secim = [x for x in sys.argv[1:] if x in ('belgeler', 'yapi', 'talimat', 'personel', 'durumlar')]
+    secim = [x for x in sys.argv[1:] if x in ('belgeler', 'yapi', 'talimat', 'gozden', 'personel', 'durumlar')]
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         t = Dizi(b)
-        for f in (belgeler, yapi, talimat, personel, durumlar):
+        for f in (belgeler, yapi, talimat, gozden, personel, durumlar):
             if not secim or f.__name__ in secim:
                 f(t)
                 print('GECTI', f.__name__, flush=True)

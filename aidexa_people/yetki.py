@@ -24,7 +24,7 @@ ROLE_BAGLI_DEGIL = frozenset({'benim-sayfam', 'bildirimler', 'gorevler', 'mobil-
 KAPSAM = ('kurum', 'kendi_lokasyon', 'kendi_birim', 'kendi', 'birim')
 HASSAS = ('ucret', 'kimlik', 'iban', 'saglik', 'belge')
 # Kapsamı sınırlı rolde seçilebilen İnsan Kaynakları ekranları: kayıtları kişiye göre süzülebilir (yetki_kapi.py). Diğerleri bütün kurumun kaydını gösterir.
-SINIRLI_EKRAN = frozenset('ik/' + x for x in ('ik-paneli', 'personel-listesi', 'personel-karti', 'calisan-karnesi', 'organizasyon-semasi', 'izin-takvimi', 'giris-cikis', 'performans'))
+SINIRLI_EKRAN = frozenset('ik/' + x for x in ('ik-paneli', 'personel-listesi', 'personel-karti', 'calisan-karnesi', 'organizasyon-semasi', 'izin-takvimi', 'giris-cikis', 'performans', 'dijital-talimatlar'))
 SALT_DISI = ('app/project-proposal-studio/',)  # salt okunur çalışamayan modül: Denetçi ve Tanıtım gibi bütün ekranlar rollerine kapalıdır (kullanıcı kararı 27.12.2026)
 KILITLI = frozenset({'ik', 'isg'})  # doğrudan kişiye verilen eski görevler; unvana bağlanmaz, buradan değişmez
 GOREV_IK = 'gorev/ik'  # vekile verilebilen İK görev yetkisi: ekran değil, kayıt üzerinde işlem ve onay yetkisi (hassas.devralinan)

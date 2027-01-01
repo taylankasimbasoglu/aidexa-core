@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Belge görünümü</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.tkzemin{background:#eef1f5;border-radius:8px;padding:clamp(10px,3vw,28px);min-width:0}
+.tkagit{background:#fff;color:#0b0f14;border:1px solid #c5cfdb;box-shadow:0 4px 18px #293f5426;padding:clamp(18px,4vw,44px);max-width:794px;width:100%;box-sizing:border-box;margin:0 auto;display:flex;flex-direction:column;gap:20px;font:14.5px/1.6 'Segoe UI',Arial,sans-serif;overflow-wrap:anywhere}
+.tkust{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;padding-bottom:14px;border-bottom:3px solid}.tkust.orta{flex-direction:column;text-align:center}.tkust.orta>div{flex:none!important}
+.tkust img{max-width:120px;max-height:72px;object-fit:contain;flex:none}.tklogo{width:96px;height:72px;border:1px dashed #9aa6b6;border-radius:8px;display:grid;place-items:center;text-align:center;font-size:12px;color:#39424e;flex:none}
+.tkbil{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;padding:1px}.tkbil div{box-shadow:0 0 0 1px #dfe5ec;padding:7px 10px;font-size:13px}.tkbil small,.tkk small{display:block;color:#39424e;font-size:12px}
+.tkk{display:flex;flex-wrap:wrap;gap:16px 40px;border-top:1px solid #dfe5ec;padding-top:14px}.tkk>div{flex:1 1 180px}
+.tkn{margin:0;font-size:13px;line-height:1.55;color:#39424e}.tkh{margin:0;font-size:13.5px;font-weight:600;color:#b10e1c}
+.tkpdf{display:flex;flex-direction:column;gap:12px}.tkpdf>div{border:1px solid #c5cfdb;background:#fff;overflow:hidden}.tkpdf canvas{display:block;width:100%;height:100%}.tkagit .tkres,.tkres{display:block;max-width:100%;height:auto;margin:0 auto}
+.tktel{width:100%;max-width:380px;box-sizing:border-box;margin:0 auto;border:10px solid #0b0f14;border-radius:32px;background:#fff;padding:18px 16px;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere;color:#0b0f14}
+.tkkutu{height:340px;overflow-y:auto;border:1px solid #9aa6b6;border-radius:8px;background:#fff}.tkkutu:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.tkkutu>.tkm{padding:14px;white-space:pre-line;line-height:1.7;font-size:15px}
+.tkse{display:inline-flex;align-items:center;min-height:34px;padding:5px 12px;border-radius:8px;border:1px solid #c5cfdb;font-size:13px;overflow-wrap:anywhere}.tkse.on{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.tkd{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:500;padding:8px 14px;border-radius:8px;border:1px solid #1d63ed;background:#fff;color:#1d63ed}.tkd:hover{background:#edf3ff}.tkd:active{background:#dbe6fc}.tkd:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.tkd[aria-pressed=true]{background:#dbe6fc;color:#1147b8;font-weight:600}.tkd[disabled]{background:#e4e8ed;border-color:#d3dae3;color:#4b5563;cursor:not-allowed}
+.tks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+#teblig-baski{display:none}
+@page teblig{margin:16mm 14mm 18mm;@bottom-right{content:"Sayfa " counter(page) " / " counter(pages);font:9pt Arial,sans-serif;color:#39424e}}
+@page tebligsiz{margin:16mm 14mm 18mm}
+@media print{body:has(>#teblig-baski)>*:not(#teblig-baski){display:none!important}#teblig-baski{display:block;page:teblig}#teblig-baski.siz{page:tebligsiz}#teblig-baski .tkagit{display:block;border:0;box-shadow:none;padding:0;max-width:none}#teblig-baski .tkagit>*{margin-bottom:14px}#teblig-baski .tkust,#teblig-baski .tkbil{-webkit-print-color-adjust:exact;print-color-adjust:exact}#teblig-baski .tkpdf{display:block}#teblig-baski .tkpdf>div{border:0;aspect-ratio:auto!important;break-before:page}#teblig-baski .tkpdf img{display:block;max-width:100%;max-height:255mm;margin:0 auto}#teblig-baski .tkres{max-height:235mm}#teblig-baski .tksayfa{display:none}}
+</style>
+</helmet>
+<div style="min-width: 0">
+<sc-if value="{{dugmeli}}" hint-placeholder-val="{{ true }}"><div class="tks"><div role="group" aria-label="Görünüm" class="tks" style="margin: 0"><button type="button" class="tkd" aria-pressed="{{belgede}}" onClick="{{belgeAc}}">Belge</button><button type="button" class="tkd" aria-pressed="{{telde}}" onClick="{{telAc}}">Personelin telefonunda</button></div><sc-if value="{{belgede}}" hint-placeholder-val="{{ true }}"><button type="button" class="tkd" style="margin-left: auto" disabled="{{bekle}}" onClick="{{yazdir}}">{{yazdirY}}</button></sc-if></div></sc-if>
+<sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><p class="tkh" role="alert" style="margin-bottom: 12px">{{hata}}</p></sc-if>
+<div class="tkzemin"><sc-if value="{{belgede}}" hint-placeholder-val="{{ true }}"><article class="tkagit" aria-label="Belge görünümü" ref="{{kagitRef}}"><div class="tkust {{bg.yon}}" style="border-color: {{bg.renk}}"><sc-if value="{{bg.logo}}" hint-placeholder-val="{{ false }}"><img src="{{bg.logo}}" alt="{{bg.kurum}} logosu"></sc-if><sc-if value="{{bg.logoYok}}" hint-placeholder-val="{{ false }}"><span class="tklogo">Logo yüklenmedi</span></sc-if><div style="flex: 1 1 240px; min-width: 0"><b style="display: block; font-size: 15px">{{bg.kurum}}</b><span style="display: block; font-size: 22px; font-weight: 700; line-height: 1.3; color: {{bg.renk}}">{{bg.baslik}}</span></div></div>
+<div class="tkbil"><sc-for list="{{bg.bil}}" as="x" hint-placeholder-count="4"><div><small>{{x.l}}</small><b>{{x.v}}</b></div></sc-for></div>
+<div><b style="font-size: 17px">{{bg.konu}}</b><p class="tkn" style="margin-top: 2px">{{bg.kime}}</p></div>
+<sc-if value="{{bg.metin}}" hint-placeholder-val="{{ true }}"><div style="white-space: pre-line">{{bg.metin}}</div></sc-if>
+<sc-if value="{{bg.fark}}" hint-placeholder-val="{{ false }}"><div><b>Bu sürümde değişen</b><div style="white-space: pre-line">{{bg.fark}}</div></div></sc-if>
+<sc-if value="{{bg.ekVar}}" hint-placeholder-val="{{ false }}"><div><b>Ekler</b><sc-for list="{{bg.ek}}" as="e" hint-placeholder-count="1"><div>{{e}}</div></sc-for></div></sc-if>
+<sc-if value="{{bg.kisiler}}" hint-placeholder-val="{{ true }}"><div class="tkk"><div><small>Hazırlayan</small><b>{{bg.haz}}</b></div><div><small>Onaylayan</small><b>{{bg.ony}}</b></div></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-top: 1px solid #dfe5ec; padding-top: 10px; font-size: 12px; color: #39424e"><span>{{bg.alt}}</span><sc-if value="{{bg.sayfa}}" hint-placeholder-val="{{ true }}"><span class="tksayfa">Sayfa numarası çıktıda yazılır</span></sc-if></div>
+<sc-if value="{{bg.dosya}}" hint-placeholder-val="{{ false }}"><div><b>{{bg.dosya}}</b><p class="tkn">{{bg.dosyaN}}</p></div></sc-if>
+<sc-if value="{{pdf}}" hint-placeholder-val="{{ false }}"><div class="tkpdf" ref="{{pdfRef}}"></div></sc-if><sc-if value="{{resim}}" hint-placeholder-val="{{ false }}"><img class="tkres" src="{{resim}}" alt="{{bg.dosya}}" onError="{{resimYok}}"></sc-if></article></sc-if>
+<sc-if value="{{telde}}" hint-placeholder-val="{{ false }}"><div class="tktel" role="group" aria-label="Personelin telefonundaki görünüm"><b style="font-size: 17px; line-height: 1.35">{{bg.konu}}</b><p class="tkn">{{bg.telAlt}}</p><sc-if value="{{bg.telCok}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{bg.tel}}" as="e" hint-placeholder-count="2"><span class="tkse {{e.c}}">{{e.l}}</span></sc-for></div></sc-if><sc-if value="{{bg.telAcik}}" hint-placeholder-val="{{ false }}"><p class="tkn" style="white-space: pre-line">{{bg.telAcik}}</p></sc-if><div class="tkkutu" ref="{{kutuRef}}" tabindex="0" role="region" aria-label="Okunacak belge"><sc-if value="{{bg.telMetin}}" hint-placeholder-val="{{ true }}"><div class="tkm">{{bg.telMetin}}</div></sc-if><sc-if value="{{pdf}}" hint-placeholder-val="{{ false }}"><div class="tkpdf" ref="{{pdfRef}}"></div></sc-if><sc-if value="{{resim}}" hint-placeholder-val="{{ false }}"><img class="tkres" src="{{resim}}" alt="{{bg.dosya}}" onError="{{resimYok}}"></sc-if></div><p class="tkn" style="font-weight: 600; color: #8a4500">{{bg.telSart}}</p><label style="display: flex; align-items: center; gap: 12px; font-weight: 600; color: #4b5563"><input type="checkbox" disabled="{{kilit}}" style="width: 22px; height: 22px; flex: none">Okudum, anladım, kabul ediyorum</label><p class="tkn">{{bg.telImza}}</p></div></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+/* EXA-150: tebliğin belge ve telefon görünümü. Ön izleme, kütüphane, çıktı ve tasarım ayarı aynı parçayı kullanır.
+   d: aidexa_people/teblig.py belge_gorunumu + kaynak (ana belge: seçilen dosya ya da sunucu yolu), logoVeri (yüklenmemiş logo), okumaSn.
+   yalin: düğmesiz (tasarım ayarı). yazdirilir(): yazdırmadan önce çağrılır, reddederse yazdırılmaz. */
+const G = window.BKY_GERCEK;
+const tr = (d) => d ? d.slice(0, 10).split('-').reverse().join('.') : '', gun = (t) => t ? G.zaman(t).slice(0, 10) : '';
+
+class Component extends DCLogic {
+  state = { gor: 'belge', hata: '', bekle: false, resim: '' };
+  kagitRef = (e) => { this.kagit = e; }; pdfRef = (e) => { this.yer = e; }; kutuRef = (e) => { this.kutu = e; };
+  componentDidMount() { this.ciz(); }
+  componentDidUpdate() { this.ciz(); }
+  componentWillUnmount() { this._bitti = true; this.birak(); }
+  birak() { if (this._pdf) this._pdf.kapat(); this._pdf = null; this._yer = null; }
+  /* Kaynak ya da görünüm değişince ana belge yeniden çizilir. */
+  ciz() {
+    const d = this.props.d || {}, b = d.belge, pdf = b && b.bicim === 'application/pdf';
+    if (this._pdf && (this._yer !== this.yer || this._kay !== d.kaynak || !pdf)) this.birak();
+    if (pdf && this.yer && !this._pdf) { this._yer = this.yer; this._kay = d.kaynak; this._pdf = G.pdfYaz(this.yer, d.kaynak, b.ad, { kok: this.kutu || null, hata: (m) => { if (!this._bitti) this.setState({ hata: m }); } }); }
+    if (b && !pdf && this._res !== d.kaynak) { this._res = d.kaynak; const k = d.kaynak; if (typeof k === 'string') this.setState({ resim: G.dosyaYolu(k) }); else G.resimOku(k).then((v) => { if (!this._bitti && this._res === k) this.setState({ resim: v }); }, (e) => this.setState({ hata: e.message })); }
+  }
+  /* Kâğıdın kopyası sayfanın sonuna konur; tarayıcı yalnız onu yazdırır. Çizilen sayfalar resme çevrilir. */
+  yazdir() {
+    if (this.state.bekle) return; this.setState({ bekle: true, hata: '' }); const siz = ((this.props.d.tasarim || {}).alanlar || []).indexOf('sayfa') < 0;
+    Promise.resolve(this.props.yazdirilir ? this.props.yazdirilir() : null).then(() => this._pdf ? this._pdf.hepsi() : null).then(() => {
+      if (this._bitti || !this.kagit) return null; const eski = document.getElementById('teblig-baski'); if (eski) eski.remove();
+      const k = document.createElement('div'); k.id = 'teblig-baski'; if (siz) k.className = 'siz'; const y = this.kagit.cloneNode(true), C = this.kagit.querySelectorAll('canvas'), bek = [];
+      y.querySelectorAll('canvas').forEach((c, i) => { const r = new Image(); r.alt = ''; r.src = C[i].toDataURL('image/jpeg', .92); bek.push(r.decode().catch(() => {})); c.replaceWith(r); });
+      k.appendChild(y); document.body.appendChild(k); return Promise.all(bek).then(() => { window.print(); k.remove(); });
+    }).then(() => { if (!this._bitti) this.setState({ bekle: false }); }, (e) => { if (!this._bitti) this.setState({ bekle: false, hata: e.message }); });
+  }
+  renderVals() {
+    const s = this.state, d = this.props.d || {}, t = d.tasarim || { alanlar: [] }, a = (x) => t.alanlar.indexOf(x) >= 0, b = d.belge || null, ekler = d.ekler || [], yalin = !!this.props.yalin, tel = s.gor === 'tel' && !yalin;
+    const bil = [['', 'Belge no', d.no || 'Onayda verilir'], ['yayin', 'Yayın tarihi', gun(d.ilkYayin || d.yayinAt) || tr(d.yayinGunu) || 'Onaylanınca'], ['yururluk', 'Yürürlük', tr(d.yururluk) || 'Belirlenmedi'], ['rev', 'Revizyon no', d.rev], ['revTarih', 'Revizyon tarihi', d.revizyon ? gun(d.yayinAt) || 'Onaylanınca' : 'Yok']].filter((x) => !x[0] || a(x[0])).map((x) => ({ l: x[1], v: x[2] }));
+    const logo = t.logoYer === 'yok' ? '' : d.logoVeri || (t.logo ? G.dosyaYolu('/me/notice-logo/' + t.logo) : '');
+    return { kilit: true, dugmeli: !yalin, belgede: !tel, telde: tel, belgeAc: () => this.setState({ gor: 'belge', hata: '' }), telAc: () => this.setState({ gor: 'tel', hata: '' }), yazdir: () => this.yazdir(), yazdirY: s.bekle ? 'Hazırlanıyor…' : 'Yazdır', bekle: s.bekle, hata: s.hata,
+      kagitRef: this.kagitRef, pdfRef: this.pdfRef, kutuRef: this.kutuRef, pdf: !!b && b.bicim === 'application/pdf', resim: b && b.bicim !== 'application/pdf' ? s.resim : '', resimYok: () => this.setState({ hata: 'Belge açılamadı.' }),
+      bg: { yon: t.logoYer === 'orta' ? 'orta' : '', logo, logoYok: yalin && !logo && t.logoYer !== 'yok', renk: t.renk || '#0b0f14', kurum: t.kurum, baslik: String(t.baslik || '').toLocaleUpperCase('tr'), bil, konu: d.konu || 'Konu yazılmadı', kime: d.kime && d.kime.length ? 'Kime: ' + d.kime.join(', ') : '', metin: d.metin || (b ? '' : 'Metin yazılmadı.'), fark: d.revizyon ? d.degisiklik : '', dosya: b ? b.ad : '', dosyaN: b && b.kaynak ? 'Doküman Yönetimi’ndeki dokümandır: ' + [b.kaynak.no, 'sürüm ' + b.kaynak.surum].filter(Boolean).join(', ') + '. Tebliğin numarası ve tarihleri yukarıdaki kapaktadır.' : 'Yüklenen belge değiştirilmeden gösterilir. Numara ve tarihler yukarıdaki kapaktadır.',
+        ek: ekler.map((e) => e.ad + (e.tip === 'onay' ? ' (zorunlu onaylı)' : '')), ekVar: ekler.length > 0, kisiler: a('kisiler'), haz: d.hazirlayanAd, ony: d.onaylayanAd || 'Onay bekliyor', alt: t.alt, sayfa: a('sayfa'),
+        telAlt: [d.no ? d.no + (d.revizyon ? ' / ' + d.rev : '') : 'Numara onayda verilir', d.tur, d.son ? 'Son gün: ' + tr(d.son) : ''].filter(Boolean).join(' · '), tel: [{ l: b ? b.ad : 'Tebliğ metni', c: 'on' }].concat(ekler.map((e) => ({ l: e.ad, c: '' }))), telCok: ekler.length > 0, telAcik: b ? d.metin : '', telMetin: b ? '' : d.metin || 'Metin yazılmadı.', telSart: 'Belge sonuna kadar okununca' + (d.okumaSn ? ' ve ' + d.okumaSn + ' saniye geçince' : '') + ' kutu açılır.', telImza: d.imza ? 'Onaydan sonra ıslak imzalı belge istenir.' : 'Onayla işlem tamamlanır.' } };
+  }
+}
+</script>
+</body>
+</html>

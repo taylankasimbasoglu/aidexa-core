@@ -241,7 +241,7 @@ button.chipsrc[aria-expanded="true"]{background:var(--accent);color:#fff}
 <header class="sh-top">
   <div class="sh-ttl"><button class="btn menu-btn" data-menu aria-label="Menüyü aç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div><b id="topTitle">İSG Sorumlusu Paneli</b><small>AIDEXA CORE / İş Sağlığı ve Güvenliği</small></div></div>
   <label class="sh-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Ekran, çalışan, risk ya da mevzuat arayın" aria-label="Ara"><kbd>Ctrl K</kbd></label>
-  <div class="sh-actions"><button class="sh-ib" type="button" aria-label="Yardım" title="Yardım"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.5-1.2 1-1.2 1.9M12 17h.01"/></svg></button><button class="sh-ib" type="button" aria-label="Bildirimler" title="Bildirimler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button><div class="sh-user"><span class="sh-av" aria-hidden="true">İS</span><div><b>İSG Sorumlusu</b><small>Akdeniz Temsilciliği</small></div></div></div>
+  <div class="sh-actions"><button class="sh-ib" type="button" aria-label="Yardım" title="Yardım"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 2m0 3h.01"/></svg></button><button class="sh-ib" type="button" aria-label="Bildirimler" title="Bildirimler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button><div class="sh-user"><span class="sh-av" aria-hidden="true">İS</span><div><b>İSG Sorumlusu</b><small>Akdeniz Temsilciliği</small></div></div></div>
 </header>
 <main>
   
@@ -407,6 +407,8 @@ const DEMO_SEED={
 };
 const NM={'Ayşe Demir':'Hiroshi Tanaka','Mehmet Kaya':'Kenji Yamamoto','Elif Yıldız':'Sakura Watanabe','Can Arslan':'Daiki Ito','Zeynep Aksoy':'Aiko Nakamura'};
 for(const k in DEMO_SEED){DEMO_SEED[k]=JSON.parse(JSON.stringify(DEMO_SEED[k],(kk,v)=>typeof v==='string'&&NM[v]?NM[v]:v));}
+/* KAR-066: kişi simgeleri renkli/calisan-*, kutular ui/square ve ik/check-square. */
+const KUTU={bos:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><rect x="4" y="5" width="16" height="16" rx="2"/></svg>',dolu:'<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h9"/></svg>'};
 const CINS={e:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Erkek" style="vertical-align:-2px;margin-right:4px"><path d="M8.6 7.4c0-2.7 1.5-4.5 3.4-4.5s3.4 1.8 3.4 4.5c-.6-1-1.8-1.6-3.4-1.6s-2.8.6-3.4 1.6z" fill="#2b3a4a" stroke="none"/><circle cx="12" cy="9" r="3.6" fill="#2b3a4a" stroke="none"/><path d="M4 22c0-4.2 3.6-6.8 8-6.8s8 2.6 8 6.8z" fill="#2b3a4a" stroke="none"/></svg>',k:'<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#be185d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Kadın" style="vertical-align:-2px;margin-right:4px"><path d="M12 2.5c-3.9 0-6.2 2.8-6.2 6.5 0 3.2 1.2 5 2.2 6.1L6.6 19c2.2 1.4 4.6 1.6 5.4 1.6s3.2-.2 5.4-1.6l-1.8-3.9c1-1.1 2.2-2.9 2.2-6.1 0-3.7-2.3-6.5-6.2-6.5z" fill="#2a7ab8" stroke="none"/><circle cx="12" cy="9.2" r="3.3" fill="#f2f2f2" stroke="none"/><path d="M5 22c0-3.6 3-6 7-6s7 2.4 7 6z" fill="#2a7ab8" stroke="none"/></svg>'};
 const pIcAd=p=>`${CINS[p.cinsiyet]||''}<span>${esc(p.ad)}</span>`;
 const pHtml=id=>{const p=kisiBul(id);return p?pIcAd(p):'—';};
@@ -1322,7 +1324,7 @@ function ek2Html(){
   <div class="ek2bar"><label>Personel<select data-ek2p><option value="">Boş form</option>${S.personel.map(x=>`<option value="${esc(x.ad)}" ${ek2.kisi===x.ad?'selected':''}>${esc(x.ad)}</option>`).join('')}</select></label><span class="note" style="margin:0;flex:1 1 220px">PDF veya çıktı için Paylaş > Dışa aktar.</span>${btn('Kapat','check','small','data-ek2kapat')}</div>
   <div class="ek2">
    <h3>EK-2 İŞE GİRİŞ / PERİYODİK MUAYENE FORMU</h3>
-   <p class="ek2c">Muayene türü: ${per?'☐':'☒'} İşe giriş &nbsp; ${per?'☒':'☐'} Periyodik</p>
+   <p class="ek2c">Muayene türü: ${per?KUTU.bos:KUTU.dolu} İşe giriş &nbsp; ${per?KUTU.dolu:KUTU.bos} Periyodik</p>
    <h4>İşverene ait bilgiler</h4><table>${R('Unvanı',k.ad)}${R('SGK sicil no')}${R('Adresi',k.adres||k.lokasyon)}${R('Telefon / e-posta')}</table>
    <h4>Çalışana ait bilgiler</h4><table>${R('Adı soyadı',p?.ad)}${R('T.C. kimlik no')}${R('Doğum yeri ve tarihi')}${R('Cinsiyeti')}${R('Eğitim durumu')}${R('Medeni hali / çocuk sayısı')}${R('Adresi ve telefonu')}${R('Birimi',p?(p.birim||'Merkez'):'')}${R('Yaptığı iş',p?.gorev)}${R('İşe giriş tarihi',p?.giris?fmt(parse(p.giris)):'')}</table>
    <h4>I. Mesleki anamnez</h4><table><tr><th style="width:auto">Çalıştığı işyeri</th><th style="width:auto">Yaptığı iş</th><th style="width:auto">Giriş – çıkış tarihi</th></tr>${'<tr><td></td><td></td><td></td></tr>'.repeat(3)}</table>
@@ -1331,7 +1333,7 @@ function ek2Html(){
    <h4>IV. Alışkanlıklar</h4><table>${R('Sigara')}${R('Alkol')}</table>
    <h4>V. Fizik muayene</h4><table>${R('Tansiyon / nabız')}${R('Boy / kilo / VKİ')}${sis.map(x=>R(x)).join('')}</table>
    <h4>VI. Laboratuvar bulguları</h4><table>${lab.map(x=>R(x)).join('')}</table>
-   <h4>VII. Kanaat ve sonuç</h4><table><tr><td style="height:auto">☐ ................................................ işinde çalışmasında sakınca yoktur.<br>☐ ................................................ şartıyla çalışmasında sakınca yoktur.</td></tr></table>
+   <h4>VII. Kanaat ve sonuç</h4><table><tr><td style="height:auto">${KUTU.bos} ................................................ işinde çalışmasında sakınca yoktur.<br>${KUTU.bos} ................................................ şartıyla çalışmasında sakınca yoktur.</td></tr></table>
    <h4>İşyeri hekimi</h4><table>${R('Adı soyadı',f?.hekim)}${R('Diploma no / işyeri hekimi belge no')}${R('Muayene tarihi')}${R('İmza')}</table>
    <h4>Çalışan</h4><table>${R('İmza')}</table>
   </div>

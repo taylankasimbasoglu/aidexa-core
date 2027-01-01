@@ -1,9 +1,9 @@
 {
- "version": "ds04-289ad70d1279",
+ "version": "ds04-a462e777ea1e",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 71,
+  "ui": 73,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
@@ -150,6 +150,7 @@
   "italic",
   "list-bullet",
   "list-ordered",
+  "lock-open",
   "org-chevron",
   "org-toggle",
   "palette",
@@ -157,6 +158,7 @@
   "pin",
   "save",
   "sort",
+  "square",
   "stopwatch",
   "strike",
   "task-add",
@@ -835,6 +837,15 @@
    "usages": []
   },
   {
+   "id": "ui/lock-open",
+   "set": "ui",
+   "key": "lock-open",
+   "symbol": "aidx-ui-lock-open",
+   "source": "shared/design-system/icons/src/ui/lock-open.svg",
+   "sha256": "02aeea691161a5727e42a38f11bba2f5a118853aa64e2adb89cd5868ad7daf56",
+   "usages": []
+  },
+  {
    "id": "ui/mail",
    "set": "ui",
    "key": "mail",
@@ -1132,6 +1143,15 @@
      "context": "data-icon"
     }
    ]
+  },
+  {
+   "id": "ui/square",
+   "set": "ui",
+   "key": "square",
+   "symbol": "aidx-ui-square",
+   "source": "shared/design-system/icons/src/ui/square.svg",
+   "sha256": "8cf91bbf3fea42769ce76d3ef10f71ef8595c130e62e1a395c6ab164dc1401e0",
+   "usages": []
   },
   {
    "id": "ui/star",

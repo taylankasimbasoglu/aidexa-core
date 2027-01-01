@@ -26,7 +26,7 @@ td.col-actions button{white-space:nowrap}
 .ui-crumb{display:block;font-size:12px;color:var(--ui-muted);letter-spacing:0;margin:0}
 .ui-crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .ui-crumb li{display:inline-flex;align-items:center;gap:8px}
-.ui-crumb li+li::before{content:"›";color:#8a97a8}
+.ui-crumb li>.ui-ico{width:12px;height:12px;color:#8a97a8}
 .ui-crumb a{border:0;padding:0;background:none;border-radius:3px;color:var(--ui-blue);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
 .ui-crumb a:hover{color:var(--ui-blue-hover)}
 .ui-crumb [aria-current=page]{color:var(--ui-text);font-weight:600}
@@ -74,7 +74,8 @@ ul.ss-list{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
 .ss-opt{padding:7px 10px;border-radius:6px;cursor:pointer;font-size:13px;color:#25384d}
 .ss-opt.ss-active{background:#e7eff9}
 .ss-opt[aria-selected=true]{font-weight:700}
-.ss-opt[aria-selected=true]::after{content:"✓";float:right;color:var(--ui-blue)}
+.ss-i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ss-chip-x .ss-i{display:block;width:12px;height:12px;margin:auto}
+.ss-tik{display:none;float:right;margin:3px 0 0 8px;color:var(--ui-blue)}.ss-opt[aria-selected=true] .ss-tik{display:block}
 .ss-opt.ss-disabled{opacity:.5;cursor:not-allowed}
 .ss-add{border-top:1px solid #edf0f3;margin-top:4px;color:var(--ui-blue);font-weight:600}
 .ss-mark{background:#fff0b3;color:inherit;border-radius:2px;padding:0}
@@ -209,6 +210,8 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 .ui-card:hover{box-shadow:var(--ui-shadow-8)}
 /* Grafik paleti (KAR-023, Okabe-Ito, slot sırası 1-8). Tek açık tema (KAR-031, 22.12.2026): koyu tema yok. */
 :root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}
+/* Canlı grafik renkleri (KAR-061, 01.01.2027): central-tokens.json KAR-061 ile aynı. */
+:root{--ui-canli-1:#1d63ed;--ui-canli-2:#f59e0b;--ui-canli-3:#10b981;--ui-canli-4:#8b5cf6;--ui-canli-5:#f4511e;--ui-canli-6:#0ea5e9;--ui-canli-7:#ec4899;--ui-canli-diger:#64748b}
 /* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir; metin >= 4,5:1 (kendi zemini ve beyaz uzerinde). */
 :root{--aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;--aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;--aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;--aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1}
 

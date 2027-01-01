@@ -27,7 +27,7 @@ export function aramaKur(is) {
       ...son.map((x, i) => { const r = satir('saat', x, () => { q.value = x; yenile(); }); r.append(h('button', { type: 'button', class: 'bd', 'aria-label': `${x} aramasını sil`, onclick: () => { son = son.filter((_, n) => n !== i); sakla(); yenile(); } }, ik('kapat'))); return r; })] : [];
     sp.replaceChildren(...gecmis, h('div', { class: 'arabas' }, h('span', null, 'Eşleşen sonuçlar'), h('span', null, bulunan.length + ' kayıt')),
       ...(bulunan.length ? bulunan.map(x => satir(x.ik || 'ara', x.ad, () => { ekle(); kapat(); x.is(); }, x.tur)) : [h('p', { class: 'soluk' }, 'Eşleşen sonuç bulunamadı')]),
-      h('div', { class: 'araalt' }, h('span', null, 'Gezinme ↑/↓ · Seçim Enter · Kapat Esc'), h('span', { class: 'cip' }, 'Durum: Açık')));
+      h('div', { class: 'araalt' }, h('span', { class: 'tuslar' }, 'Gezinme ', ik('yukari'), ik('asagi'), ' · Seçim Enter · Kapat Esc'), h('span', { class: 'cip' }, 'Durum: Açık')));
   }
   function ac() { $('#ipucu').hidden = true; kap.classList.add('acik'); dgm.setAttribute('aria-expanded', 'true'); $('#araalan').hidden = sp.hidden = false; ciz(); q.focus(); }
   function kapat(odakla) { kap.classList.remove('acik'); dgm.setAttribute('aria-expanded', 'false'); q.value = ''; $('#araalan').hidden = sp.hidden = true; if (odakla) dgm.focus(); }

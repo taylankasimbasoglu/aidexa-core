@@ -37,10 +37,12 @@ PARCALAR = frozenset({'GorevYetkileri', 'OnayKutusu', 'TalepMenu', 'UstArama', '
 
 # Portala giren her personelin alabildiği dosyalar: yalnız kendi kaydını gösteren Benim Sayfam için gerekenler.
 KISISEL = frozenset({'BenimSayfam', 'TalepMenu', 'TebligOku', 'UstArama', 'UstRozet', 'UstYardim'})
-KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'tarih-secici.js', 'tarih-secici.css', 'renkli-simge.js'})
+KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adresler.js', 'gercek.js', 'menu.css', 'menu.js', 'gorsel/logo.png', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'simge-liste-oku.svg', 'simge-isaret.svg', 'simge-secim.svg', 'simge-temizle.svg', 'simge-takvim.svg', 'tarih-secici.js', 'tarih-secici.css', 'renkli-simge.js'})
 KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml', 'renkli-simge.js': 'text/javascript'}
 # PDF görüntüleyici: pdfjs-dist 6.5.438 (Apache-2.0), değiştirilmeden; lisansları klasördedir (EXA-133).
 PDFJS = {'pdfjs/' + d: 'text/javascript' for d in ('pdf.min.mjs', 'pdf.worker.min.mjs', 'jbig2_nowasm_fallback.js', 'openjpeg_nowasm_fallback.js')}
+# A-292, KAR-067: tarayıcının çizdiği liste oku, işaret, seçim noktası, arama çarpısı ve takvimin yerine kütüphane çizimleri.
+KENDI_VARLIK.update({f'simge-{a}.svg': 'image/svg+xml' for a in ('liste-oku', 'isaret', 'secim', 'temizle', 'takvim')})
 KENDI_VARLIK.update(PDFJS)
 KISISEL_VARLIK |= frozenset(PDFJS)
 # Design System tarih seçicisi (KAR-042) tek dosyadır; aidexa_people/static içinden aynen sunulur.

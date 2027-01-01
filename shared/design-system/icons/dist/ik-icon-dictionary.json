@@ -12,7 +12,7 @@
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
   "ik": 313,
-  "ui_shared": 22
+  "ui_shared": 29
  },
  "entries": [
   {
@@ -43,8 +43,11 @@
    "screens": [
     "BenimSayfam",
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "DokumanYonetimi",
     "OrganizasyonSemasiTam",
+    "TebligKutuphane",
+    "TebligOku",
     "Vekalet"
    ]
   },
@@ -109,6 +112,7 @@
    "symbol": "aidx-ik-ban",
    "source": "shared/design-system/icons/src/ik/ban.svg",
    "screens": [
+    "DijitalTalimatlar",
     "DokumanYonetimi",
     "HarcamaAvans",
     "IkButcesi"
@@ -410,6 +414,7 @@
    "source": "shared/design-system/icons/src/ik/camera.svg",
    "screens": [
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "PersonelListesi"
    ]
   },
@@ -442,6 +447,7 @@
    "symbol": "aidx-ik-check-circle",
    "source": "shared/design-system/icons/src/ik/check-circle.svg",
    "screens": [
+    "DijitalTalimatlar",
     "IzinTakvimi"
    ]
   },
@@ -761,6 +767,7 @@
     "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "DokumanYonetimi",
     "EgitimAkademisi",
     "GirisCikis",
@@ -783,6 +790,7 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "TalepMenu",
+    "TebligTanim",
     "UstYardim",
     "Vekalet",
     "ZimmetPaneli",
@@ -1010,11 +1018,14 @@
    "source": "shared/design-system/icons/src/ik/eye.svg",
    "screens": [
     "BordroPuantaj",
+    "DijitalTalimatlar",
     "HarcamaAvans",
     "IkButcesi",
     "IseAlim",
     "Performans",
-    "PersonelBorclari"
+    "PersonelBorclari",
+    "TebligKutuphane",
+    "TebligOku"
    ]
   },
   {
@@ -1560,6 +1571,7 @@
    "source": "shared/design-system/icons/src/ik/history.svg",
    "screens": [
     "BordroPuantaj",
+    "DijitalTalimatlar",
     "EgitimAkademisi",
     "IseAlim",
     "OrganizasyonTanimlari",
@@ -1974,7 +1986,8 @@
    "symbol": "aidx-ik-megaphone",
    "source": "shared/design-system/icons/src/ik/megaphone.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "DijitalTalimatlar"
    ]
   },
   {
@@ -2254,6 +2267,7 @@
    "symbol": "aidx-ik-paperclip",
    "source": "shared/design-system/icons/src/ik/paperclip.svg",
    "screens": [
+    "DijitalTalimatlar",
     "HarcamaAvans"
    ]
   },
@@ -2500,6 +2514,7 @@
     "Raporlar",
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
+    "TebligBelge",
     "Vekalet",
     "ZimmetPaneli"
    ]
@@ -2624,6 +2639,8 @@
    "screens": [
     "IseBaslatma",
     "OryantasyonTakip",
+    "TebligBelge",
+    "TebligOku",
     "ZimmetPaneli"
    ]
   },
@@ -2734,6 +2751,7 @@
    "screens": [
     "BenimSayfam",
     "BordroPuantaj",
+    "DijitalTalimatlar",
     "GirisCikis",
     "HarcamaAvans",
     "IkButcesi",
@@ -2801,8 +2819,10 @@
    "source": "shared/design-system/icons/src/ik/send.svg",
    "screens": [
     "BenimSayfam",
+    "DijitalTalimatlar",
     "IseAlim",
-    "IseBaslatma"
+    "IseBaslatma",
+    "TebligOku"
    ]
   },
   {
@@ -2923,6 +2943,7 @@
    "symbol": "aidx-ik-signature",
    "source": "shared/design-system/icons/src/ik/signature.svg",
    "screens": [
+    "DijitalTalimatlar",
     "OryantasyonTakip",
     "ZimmetPaneli"
    ]
@@ -3268,6 +3289,7 @@
     "BenimSayfam",
     "Bildirimler",
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "Gorevler",
     "IseAlim",
     "IseBaslatma",
@@ -3302,8 +3324,11 @@
    "symbol": "aidx-ik-upload",
    "source": "shared/design-system/icons/src/ik/upload.svg",
    "screens": [
+    "DijitalTalimatlar",
     "DokumanYonetimi",
-    "PersonelListesi"
+    "PersonelListesi",
+    "TebligOku",
+    "TebligTanim"
    ]
   },
   {
@@ -3625,6 +3650,7 @@
    "symbol": "aidx-ui-bell",
    "source": "shared/design-system/icons/src/ui/bell.svg",
    "screens": [
+    "DijitalTalimatlar",
     "zil.js"
    ]
   },
@@ -3633,6 +3659,8 @@
    "symbol": "aidx-ui-book",
    "source": "shared/design-system/icons/src/ui/book.svg",
    "screens": [
+    "DijitalTalimatlar",
+    "TebligOku",
     "ust.js"
    ]
   },
@@ -3641,6 +3669,7 @@
    "symbol": "aidx-ui-calendar",
    "source": "shared/design-system/icons/src/ui/calendar.svg",
    "screens": [
+    "DijitalTalimatlar",
     "zil.js"
    ]
   },
@@ -3649,7 +3678,20 @@
    "symbol": "aidx-ui-check",
    "source": "shared/design-system/icons/src/ui/check.svg",
    "screens": [
+    "DijitalTalimatlar",
+    "TebligOku",
+    "TebligTanim",
     "zil.js"
+   ]
+  },
+  {
+   "id": "ui/chevron-down",
+   "symbol": "aidx-ui-chevron-down",
+   "source": "shared/design-system/icons/src/ui/chevron-down.svg",
+   "screens": [
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligOku"
    ]
   },
   {
@@ -3666,6 +3708,30 @@
    "source": "shared/design-system/icons/src/ui/clock.svg",
    "screens": [
     "zil.js"
+   ]
+  },
+  {
+   "id": "ui/download",
+   "symbol": "aidx-ui-download",
+   "source": "shared/design-system/icons/src/ui/download.svg",
+   "screens": [
+    "TebligOku"
+   ]
+  },
+  {
+   "id": "ui/edit",
+   "symbol": "aidx-ui-edit",
+   "source": "shared/design-system/icons/src/ui/edit.svg",
+   "screens": [
+    "DijitalTalimatlar"
+   ]
+  },
+  {
+   "id": "ui/file",
+   "symbol": "aidx-ui-file",
+   "source": "shared/design-system/icons/src/ui/file.svg",
+   "screens": [
+    "TebligBelge"
    ]
   },
   {
@@ -3723,10 +3789,19 @@
    ]
   },
   {
+   "id": "ui/help",
+   "symbol": "aidx-ui-help",
+   "source": "shared/design-system/icons/src/ui/help.svg",
+   "screens": [
+    "TebligOku"
+   ]
+  },
+  {
    "id": "ui/layers",
    "symbol": "aidx-ui-layers",
    "source": "shared/design-system/icons/src/ui/layers.svg",
    "screens": [
+    "DijitalTalimatlar",
     "zil.js"
    ]
   },
@@ -3767,6 +3842,7 @@
     "BenimSayfamYonetimi",
     "BordroPuantaj",
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "DokumanYonetimi",
     "EgitimAkademisi",
     "GirisCikis",
@@ -3790,8 +3866,18 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "TalepMenu",
+    "TebligTanim",
     "Vekalet",
     "ZimmetPaneli"
+   ]
+  },
+  {
+   "id": "ui/refresh",
+   "symbol": "aidx-ui-refresh",
+   "source": "shared/design-system/icons/src/ui/refresh.svg",
+   "screens": [
+    "TebligKutuphane",
+    "TebligOku"
    ]
   },
   {
@@ -3800,10 +3886,12 @@
    "source": "shared/design-system/icons/src/ui/save.svg",
    "screens": [
     "Bildirimler",
+    "DijitalTalimatlar",
     "OrganizasyonTanimlari",
     "PersonelListesi",
     "SistemAyarlari",
-    "TakvimMesaiTanimlari"
+    "TakvimMesaiTanimlari",
+    "TebligTanim"
    ]
   },
   {
@@ -3853,10 +3941,20 @@
    ]
   },
   {
+   "id": "ui/trash",
+   "symbol": "aidx-ui-trash",
+   "source": "shared/design-system/icons/src/ui/trash.svg",
+   "screens": [
+    "DijitalTalimatlar",
+    "TebligTanim"
+   ]
+  },
+  {
    "id": "ui/users",
    "symbol": "aidx-ui-users",
    "source": "shared/design-system/icons/src/ui/users.svg",
    "screens": [
+    "DijitalTalimatlar",
     "zil.js"
    ]
   }

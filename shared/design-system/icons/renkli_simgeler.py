@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KAR-053, KAR-060: hava durumu, özel gün ve arşiv için renkli simge takımı (64x64, AIDEXA çizimi).
+"""KAR-053, KAR-061: hava durumu, özel gün ve arşiv için renkli simge takımı (64x64, AIDEXA çizimi).
 
 Kaynak: shared/design-system/icons/src/renkli/*.svg
 Çıktı:  portal/insan_kaynaklari/renkli-simge.js ve bileşen kataloğunun "Renkli simgeler" bölümü.
@@ -50,7 +50,7 @@ def load(root=ROOT):
 
 def build(root=ROOT):
     s = load(root)
-    js = ('/* KAR-053, KAR-060: renkli hava durumu, özel gün ve arşiv simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
+    js = ('/* KAR-053, KAR-061: renkli hava durumu, özel gün ve arşiv simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
           '(function () {\n  var CIZIM = ' + json.dumps(s, ensure_ascii=False, indent=2).replace('\n', '\n  ') + ';\n'
           '  var KOD = ' + json.dumps({str(k): v for k, v in KOD.items()}) + ';\n'
           '  function svg(ad) { return Object.prototype.hasOwnProperty.call(CIZIM, ad) ? \'<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">\' + CIZIM[ad] + \'</svg>\' : \'\'; }\n'

@@ -209,7 +209,7 @@ button.ui-btn.btn-primary:active:not(:disabled),a.ui-btn.btn-primary:active{back
 .ui-card:hover{box-shadow:var(--ui-shadow-8)}
 /* Grafik paleti (KAR-023, Okabe-Ito, slot sırası 1-8). Tek açık tema (KAR-031, 22.12.2026): koyu tema yok. */
 :root{--ui-chart-1:#0072b2;--ui-chart-2:#e69f00;--ui-chart-3:#56b4e9;--ui-chart-4:#009e73;--ui-chart-5:#f0e442;--ui-chart-6:#d55e00;--ui-chart-7:#cc79a7;--ui-chart-8:#44546a}
-/* Canlı grafik renkleri (KAR-060, 01.01.2027): central-tokens.json KAR-060 ile aynı. */
+/* Canlı grafik renkleri (KAR-061, 01.01.2027): central-tokens.json KAR-061 ile aynı. */
 :root{--ui-canli-1:#1d63ed;--ui-canli-2:#f59e0b;--ui-canli-3:#10b981;--ui-canli-4:#8b5cf6;--ui-canli-5:#f4511e;--ui-canli-6:#0ea5e9;--ui-canli-7:#ec4899;--ui-canli-diger:#64748b}
 /* EXA-59 karar 3: merkezi durum tokenlari (shared/design-system/central-tokens.json K-8). Degerler tek kaynakla birebir ayni olmalidir; metin >= 4,5:1 (kendi zemini ve beyaz uzerinde). */
 :root{--aidx-success-text:#2c6a43;--aidx-success-bg:#e6f2ea;--aidx-success-border:#c6e0d2;--aidx-warning-text:#8a5d13;--aidx-warning-bg:#f3ecdd;--aidx-warning-border:#f1dfbd;--aidx-error-text:#9b4355;--aidx-error-bg:#fbf1f3;--aidx-error-border:#e3b9c2;--aidx-info-text:#315b8b;--aidx-info-bg:#e9eff7;--aidx-info-border:#c8dbf1}

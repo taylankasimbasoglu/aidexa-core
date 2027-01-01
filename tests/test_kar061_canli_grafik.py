@@ -1,4 +1,4 @@
-"""KAR-060 (kullanıcı kararı, 01.01.2027): canlı grafik renkleri ve arşiv simgeleri kütüphanededir; katalog, ui-kit ve referans aynıdır."""
+"""KAR-061 (kullanıcı kararı, 01.01.2027): canlı grafik renkleri ve arşiv simgeleri kütüphanededir; katalog, ui-kit ve referans aynıdır."""
 import json
 import re
 import sys
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared/design-system/icons'))
 import renkli_simgeler as R  # noqa: E402
 
-RENK = json.loads((ROOT / 'shared/design-system/central-tokens.json').read_text(encoding='utf-8'))['decisions']['KAR-060']['tokens']
+RENK = json.loads((ROOT / 'shared/design-system/central-tokens.json').read_text(encoding='utf-8'))['decisions']['KAR-061']['tokens']
 oku = lambda p: (ROOT / 'aidexa_people/static' / p).read_text(encoding='utf-8')
 SIRA = ('1', '2', '3', '4', '5', '6', '7', 'diger')
 

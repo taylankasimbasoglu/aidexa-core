@@ -110,6 +110,10 @@ with sync_playwright() as pw:
 
     # Bağışçılar: her bağışçı tek satır; ada ve verilmemiş sayısına basınca yalnız o kişinin bağışları
     git(p, 'bagiscilar'); baslik(p, 'Bağışçılar'); assert satirlar(p) == 2; x = p.inner_text('.ax-tablo tbody tr >> nth=0').split('\n'); x = ' '.join(x).replace('\t', ' '); assert 'B-0001' in x and '11.500,5 TL' in x and '7.500,5 TL' in x, x; cek(p, 'bagiscilar')
+    # Nakit ve kart ayrı kutularda; kutuya basınca yalnız o tür, yeniden basınca hepsi
+    bas = lambda: p.inner_text('.ax-tablo thead'); assert '7.500,5 TL' in p.inner_text('#ktur-nakit') and '10 kart' in p.inner_text('#ktur-kart') and p.locator('#ktur svg').count() == 2
+    p.click('#ktur-nakit'); assert satirlar(p) == 1 and 'Nakit kalan' in bas() and 'Kart' not in bas() and p.get_attribute('#ktur-nakit', 'aria-pressed') == 'true' and p.evaluate('document.activeElement.id') == 'ktur-nakit'; cek(p, 'bagiscilar-nakit')
+    p.click('#ktur-kart'); assert satirlar(p) == 1 and 'B-0002' in ilk() and 'Nakit' not in bas(); p.click('[aria-label="Örnek Bağışçı 2 bağışlarını göster"]'); assert p.input_value('#tur') == 'kart' and satirlar(p) == 1; git(p, 'bagiscilar'); p.click('#ktur-kart'); assert satirlar(p) == 2 and 'Nakit' in bas() and 'Kart' in bas()
     p.click('#kdurum button >> nth=1'); assert satirlar(p) == 1 and 'Örnek Bağışçı 1' in p.inner_text('.ax-tablo tbody'); p.click('[aria-label="Örnek Bağışçı 1: verilmemiş 1 bağışı göster"]'); baslik(p, 'Şartlı bağışlar'); assert satirlar(p) == 1 and 'ÖRN-003' in ilk()
     p.click('#durumlar button >> nth=0'); assert satirlar(p) == 2; git(p, 'bagiscilar'); p.click('#kdurum button >> nth=0'); doldur(p, kara='bağışçı 2'); assert satirlar(p) == 1; doldur(p, kara='yok'); assert 'uyan bağışçı yok' in p.inner_text('#icerik'); doldur(p, kara=''); p.click('[aria-label="Örnek Bağışçı 2 bağışlarını göster"]'); assert satirlar(p) == 1 and 'ÖRN-002' in ilk()
     doldur(p, ara=''); assert satirlar(p) == 3

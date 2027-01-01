@@ -108,6 +108,12 @@ with sync_playwright() as pw:
     doldur(p, ara='ÖRNEK BAĞIŞÇI 2'); assert satirlar(p) == 1; doldur(p, ara=''); doldur(p, tur='Nakit para'); assert satirlar(p) == 2; doldur(p, tur='Tümü'); ilk = lambda: p.inner_text('.ax-tablo tbody tr >> nth=0')
     p.click('#s-liste-no'); assert 'ÖRN-001' in ilk() and p.evaluate('document.activeElement.id') == 's-liste-no'; p.click('#s-liste-no'); assert 'ÖRN-003' in ilk() and p.locator('th[aria-sort=descending]').count() == 1
 
+    # Bağışçılar: her bağışçı tek satır; ada ve verilmemiş sayısına basınca yalnız o kişinin bağışları
+    git(p, 'bagiscilar'); baslik(p, 'Bağışçılar'); assert satirlar(p) == 2; x = p.inner_text('.ax-tablo tbody tr >> nth=0').split('\n'); x = ' '.join(x).replace('\t', ' '); assert 'B-0001' in x and '11.500,5 TL' in x and '7.500,5 TL' in x, x; cek(p, 'bagiscilar')
+    p.click('#kdurum button >> nth=1'); assert satirlar(p) == 1 and 'Örnek Bağışçı 1' in p.inner_text('.ax-tablo tbody'); p.click('[aria-label="Örnek Bağışçı 1: verilmemiş 1 bağışı göster"]'); baslik(p, 'Şartlı bağışlar'); assert satirlar(p) == 1 and 'ÖRN-003' in ilk()
+    p.click('#durumlar button >> nth=0'); assert satirlar(p) == 2; git(p, 'bagiscilar'); p.click('#kdurum button >> nth=0'); doldur(p, kara='bağışçı 2'); assert satirlar(p) == 1; doldur(p, kara='yok'); assert 'uyan bağışçı yok' in p.inner_text('#icerik'); doldur(p, kara=''); p.click('[aria-label="Örnek Bağışçı 2 bağışlarını göster"]'); assert satirlar(p) == 1 and 'ÖRN-002' in ilk()
+    doldur(p, ara=''); assert satirlar(p) == 3
+
     # Bağış düzeltme: verilmiş bağışın şartı uyarıyla değişir, geri alınır; başkası değiştirdiyse güncel hâli gelir
     p.click('[aria-label="ÖRN-001 numaralı bağışın raporunu aç"]'); cek(p, 'rapor'); p.click('#bagis-sil'); assert 'Önce aşağıdaki verilenleri sil' in p.inner_text('#icerik')
     p.click('button:has-text("Bağışı düzelt")'); assert p.input_value('#g-tutar') == '10.000' and p.locator('#g-adet').is_hidden(); cek(p, 'duzelt'); doldur(p, **{'g-tutar': '3000'}); kaydet(p); hata_metni(p, 'g-tutar', '4.000 TL verilmiş')
@@ -146,7 +152,7 @@ with sync_playwright() as pw:
     # Her menüde, düğmede ve başlıkta simge; dar ekranda taşma yok
     for w in (1280, 375):
         p.set_viewport_size({'width': w, 'height': 900})
-        for k in ('genel', 'bagislar', 'giris', 'ver', 'verilenler', 'belge', 'aktar', 'tanim'):
+        for k in ('genel', 'bagislar', 'bagiscilar', 'giris', 'ver', 'verilenler', 'belge', 'aktar', 'tanim'):
             git(p, k); assert p.evaluate('document.documentElement.scrollWidth') <= w, (w, k, p.evaluate('document.documentElement.scrollWidth'))
             assert not p.evaluate('[...document.querySelectorAll(".kabuk button,#icerik h1,#icerik h2,#icerik label")].filter(b=>b.offsetParent&&!b.querySelector("svg")&&!b.matches(".mrk-anlam,.tarih-ac")).map(b=>b.outerHTML.slice(0,120))'), k
             if w == 375: cek(p, 'dar-' + k)
@@ -154,7 +160,7 @@ with sync_playwright() as pw:
     # Alt menü adresleri, yalnız görüntüleme ve hata durumları
     for yol, ad in (('bagis-amaci', 'Şartlı bağışlar'), ('tahsis', 'Aileye ver'), ('kontrol', 'Belge takibi')): baslik(ac(b, s, '/sartli-bagis/' + yol, hata=hata), ad)
     p = ac(b, Sunucu(kayit, yaz=False), hata=hata); assert p.inner_text('#salt').strip() and not p.locator('#menu [data-sayfa=giris],#menu [data-sayfa=ver],#menu [data-sayfa=aktar]').count()
-    for k in ('genel', 'bagislar', 'verilenler', 'tanim'): git(p, k); assert not re.search('Düzelt|Sil|Bağış girişi|Aileye ver|Ekle|Adını', ' '.join(p.locator('#icerik button').all_inner_texts())), k
+    for k in ('genel', 'bagislar', 'bagiscilar', 'verilenler', 'tanim'): git(p, k); assert not re.search('Düzelt|Sil|Bağış girişi|Aileye ver|Ekle|Adını', ' '.join(p.locator('#icerik button').all_inner_texts())), k
     p.goto(B + '/sartli-bagis#giris'); p.reload(); p.wait_for_selector('#icerik[aria-busy=false]'); baslik(p, 'Genel bakış')
     s.durum = 503; p = ac(b, s, hata=hata); assert 'Kayıtlar açılamadı' in p.inner_text('#icerik'); s.durum = 200; p.click('#icerik button'); bekle(p, 'Genel bakış', '#icerik'); s.durum = 403; p = ac(b, s, hata=hata); assert not p.locator('#icerik button').count()
     assert not hata, hata[:5]; b.close(); print('Şartlı Bağış: giriş, verme, düzeltme, silme, geri alma, belge takibi, aktarım, yetki ve dar ekran tamam')

@@ -11,7 +11,7 @@ ANAHTAR = 'AIDEXA_SARTLI_BAGIS_ACIK'
 VARLIK = '/portal-v127/sartli-bagis/'
 KOK = Path(__file__).resolve().parent
 SAYFA = (KOK / 'sayfa.html').read_text(encoding='utf-8')
-KENDI = frozenset({'ekran.css', 'temel.js', 'simge.js', 'excel.js', 'ekranlar.js', 'ana.js'})
+KENDI = frozenset({'ekran.css', 'temel.js', 'simge.js', 'excel.js', 'arama.js', 'ekranlar.js', 'ana.js'})
 IK = frozenset({'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'menu.js', 'menu.css'})
 ORTAK = frozenset({'bilesenler.css', 'tarih-secici.js', 'tarih-secici.css'})
 

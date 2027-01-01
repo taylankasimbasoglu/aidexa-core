@@ -1,7 +1,7 @@
 """EXA-137 (SBT-K01…K21): Şartlı Bağış Takip Yönetimi sayfası, /sartli-bagis.
 
 Onaylanan prototipin (31.12.2026) ekranları; örnek veri yoktur. Kayıtlar /panel/people-v1/sartli-bagis uçlarındadır (aidexa_people/sartli_bagis.py).
-AIDEXA_SARTLI_BAGIS_ACIK=1 olmadıkça adresler eski portal sayfasını gösterir; açmak için ayrıca canlıya alma onayı gerekir.
+AIDEXA_SARTLI_BAGIS_ACIK=1 olmadıkça adresler eski portal sayfasını gösterir; canlıya alma onayı: Taylan, 01.01.2027 (SBT-K22).
 Portalın genel güvenlik kuralı (CSP) aynen geçerlidir; satır içi betik ve stil yoktur. Ekranlar # ile açılır, yeni Nginx adresi gerekmez.
 """
 from pathlib import Path

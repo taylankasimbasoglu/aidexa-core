@@ -1,9 +1,9 @@
 {
- "version": "ds04-54e72e508d54",
+ "version": "ds04-289ad70d1279",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 70,
+  "ui": 71,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42,
@@ -625,6 +625,20 @@
    ]
   },
   {
+   "id": "ui/gear",
+   "set": "ui",
+   "key": "gear",
+   "symbol": "aidx-ui-gear",
+   "source": "shared/design-system/icons/src/ui/gear.svg",
+   "sha256": "1e3e172d767b3abd459294951166cdd4321d4867450f227f699aa4a03a156806",
+   "usages": [
+    {
+     "source": "portal/portal.js:96",
+     "context": "icon()"
+    }
+   ]
+  },
+  {
    "id": "ui/globe",
    "set": "ui",
    "key": "globe",
@@ -1046,10 +1060,6 @@
    "source": "shared/design-system/icons/src/ui/settings.svg",
    "sha256": "e323c1de10de1854908254c873899c76d8caeeb464434b9e5c002fff45a5465f",
    "usages": [
-    {
-     "source": "portal/portal.js:96",
-     "context": "icon()"
-    },
     {
      "source": "portal/portal.js:133",
      "context": "btn() simgesi"

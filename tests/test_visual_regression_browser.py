@@ -129,6 +129,7 @@ SCREENS = [
     ('panel-flyout', '/panel', _flyout, None),
     ('admin', '/admin', None, ADMIN_EXTRA),
     ('bilesen-katalogu', UI + 'design-catalog.html', None, CATALOG_EXTRA),
+    ('kurallar-kitabi', UI + 'kurallar-kitabi.html', None, _static(['kurallar-kitabi.html', 'kurallar-kitabi.js', 'kurallar-kitabi.css', 'bilesenler.css', 'ui-kit.css'])),
     ('tasarim-yonetimi', API + '/admin/theme-ui', None, THEME_EXTRA),
     ('personel', '/organizasyon-yonetimi', None, PERSONNEL_EXTRA),  # EXA-121: eski /personel silindi; aynı dosyanın (management.html) kalan ekranı
 ]

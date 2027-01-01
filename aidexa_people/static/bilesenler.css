@@ -121,3 +121,30 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-aktar button:focus-visible,.ax-aktar-dugmeler>:focus-within{outline:3px solid #1d63ed;outline-offset:2px}
 .ax-aktar [hidden]{display:none}
 /* excel aktar son */
+/* canlı grafik baş */
+.ax-gosterge{--k:#1d63ed;box-sizing:border-box;display:flex;align-items:flex-start;gap:14px;min-width:0;padding:16px 18px;border:1px solid color-mix(in srgb,var(--k) 38%,#fff);border-radius:8px;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 16%,#fff),color-mix(in srgb,var(--k) 5%,#fff));color:#0b0f14;font:14px/1.45 'Segoe UI',Arial,sans-serif}
+.ax-gosterge[data-canli="2"]{--k:#f59e0b}
+.ax-gosterge[data-canli="3"]{--k:#10b981}
+.ax-gosterge[data-canli="4"]{--k:#8b5cf6}
+.ax-gosterge[data-canli="5"]{--k:#f4511e}
+.ax-gosterge[data-canli="6"]{--k:#0ea5e9}
+.ax-gosterge[data-canli="7"]{--k:#ec4899}
+.ax-gosterge[data-canli="diger"]{--k:#64748b}
+.ax-gosterge-simge{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:8px;background:#fff;box-shadow:0 1px 3px color-mix(in srgb,var(--k) 30%,transparent)}
+.ax-gosterge-simge svg{width:40px;height:40px}
+.ax-gosterge b{display:block;font-size:26px;line-height:1.15;font-variant-numeric:tabular-nums}
+.ax-gosterge span,.ax-gosterge small{color:#39424e;font-size:13px}
+.ax-gosterge small{display:block;font-size:12px}
+.ax-gosterge-alan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.ax-cubuklar{display:grid;gap:10px;margin:20px 0;padding:0;list-style:none;color:#0b0f14;font:13px/1.45 'Segoe UI',Arial,sans-serif}
+.ax-cubuklar li{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;align-items:center;gap:12px}
+.ax-cubuklar svg{display:block;width:100%;height:22px}
+.ax-cubuklar b{text-align:right;font-variant-numeric:tabular-nums}
+.ax-halka{display:flex;flex-wrap:wrap;align-items:center;gap:20px;color:#0b0f14;font:13px/1.45 'Segoe UI',Arial,sans-serif}
+.ax-halka>svg{flex:none;width:150px;height:150px}
+.ax-halka text{fill:#0b0f14;font-size:22px;font-weight:700;text-anchor:middle}
+.ax-halka ul{flex:1 1 200px;display:grid;gap:8px;min-width:0;margin:0;padding:0;list-style:none}
+.ax-halka li{display:flex;align-items:center;gap:8px}
+.ax-halka li svg{flex:none;width:10px;height:10px}
+.ax-halka li b{margin-left:auto;font-variant-numeric:tabular-nums}
+/* canlı grafik son */

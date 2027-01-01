@@ -240,6 +240,25 @@
         "menu-acik": "248px",
         "menu-dar": "68px"
       }
+    },
+    "KAR-060": {
+      "title": "Canlı grafik ve gösterge kartı renkleri",
+      "note": "Kullanıcı kararı 01.01.2027. 1-7 sırası değişmez, sekizinci seri \"diger\" ile birleşir. Yan yana renkler renk körlüğü denetiminden geçti; her dilimin adı ve değeri yanında yazar. İlk kullanan: Arşiv Yönetimi. --ui-chart-1…8 (KAR-023) durur.",
+      "tokens": {
+        "1": "#1d63ed",
+        "2": "#f59e0b",
+        "3": "#10b981",
+        "4": "#8b5cf6",
+        "5": "#f4511e",
+        "6": "#0ea5e9",
+        "7": "#ec4899",
+        "diger": "#64748b",
+        "cubuk-bas": "#1d63ed",
+        "cubuk-son": "#38a9ff",
+        "guncel-bas": "#0ca678",
+        "guncel-son": "#3ddc97",
+        "cubuk-zemin": "#eaf1fe"
+      }
     }
   }
 }

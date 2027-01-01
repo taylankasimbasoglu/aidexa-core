@@ -66,6 +66,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **"Excel'den aktar" düzeni (KAR-058, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Excel'den kayıt alan her modül katalogdaki `ax-aktar` düzenini kullanır: aktarılacak liste, "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Sütunlar, açıklama ve örnek satır ekranın kendi alanlarına göre yazılır; düzen değişmez.
 
+**Canlı grafikler ve gösterge kartları (KAR-060, kullanıcı kararı, 01.01.2027; Linear EXA-151):** Kütüphanede canlı grafik renkleri (`--ui-canli-1…7`, `--ui-canli-diger`), `ax-gosterge`, `ax-cubuklar`, `ax-halka` ve 19 arşiv simgesi vardır. İlk kullanan Arşiv Yönetimi'dir; diğer modüllerin grafikleri bu kararla değişmez.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

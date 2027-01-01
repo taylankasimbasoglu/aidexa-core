@@ -152,6 +152,7 @@ def ik_bilesenleri(b, p):
         assert yeni == eski, (secici, sinif, {k: (yeni[k], eski[k]) for k in OLCU if yeni[k] != eski[k]})
     kod = {s: p.locator(f'#sec-ik-{s} .dugme-kod code').text_content() for s in ('dugme', 'sekme', 'rozet', 'suzme', 'form', 'kart', 'tablo', 'pencere')}
     kod['excel'] = p.locator('#sec-excel-aktar .dugme-kod code').text_content()
+    kod['grafik'] = p.locator('#sec-canli-grafik .dugme-kod code').text_content()
     ac = lambda s: q.set_content('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + kod[s])
     q.set_viewport_size({'width': 320, 'height': 640})
     for s in kod:

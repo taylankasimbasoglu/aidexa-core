@@ -339,7 +339,7 @@ class Filo:
         if self._servis_acik(c, a['id']): raise Conflict('Bu aracın zaten açık bir servis kaydı var')
         if not isinstance(d['neden'], list) or not 1 <= len(d['neden']) <= 20: raise Invalid('En az bir neden seçin')
         no = self._no(c, 'filo_servis', 'SRV'); self._ekle(c, 'filo_servis', no=no, arac=a['id'], acan=kim.sub, tarih=today(), neden=[self._tanim(c, 'neden', x) for x in d['neden']], sikayet=K.uzun(d['sikayet'], 2000, True, 'Arıza ve istenen iş'), firma=self._firma(c, d['firma']), updated_by=kim.sub)
-        self._bildir(c, ayar(c)['onaycilar'], no, f"{a['plaka']} için {no} servis talebi onay bekliyor.", '/filo#servis-' + no); return no, {'ileti': no + ' açıldı, onay bekliyor.', 'git': 'servis-' + no, 'dosya': {'v': a['id'], 'bag': no}}
+        ay = ayar(c); self._bildir(c, ay['onaycilar'] or ay['sorumlular'], no, f"{a['plaka']} için {no} servis talebi onay bekliyor.", '/filo#servis-' + no); return no, {'ileti': no + ' açıldı, onay bekliyor.', 'git': 'servis-' + no, 'dosya': {'v': a['id'], 'bag': no}}
 
     def _servis(self, c, d, *durum):
         s = self._satir(c, 'filo_servis', d['id'], 'Servis kaydı', d['s'])

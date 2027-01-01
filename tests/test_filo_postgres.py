@@ -166,6 +166,15 @@ class FiloPostgres(unittest.TestCase):
         with self.kok() as c: c.execute("UPDATE aidexa_people.vehicle_authority SET manual_status='pasif' WHERE subject=%s", (self.k['yan'],))
         self.al(yan, '/filo', 403)
 
+    def test_onaylayan_secilmemisse_sorumluya_gider(self):
+        v = self.arac(); self.is_('firmaEkle', ad='F1', tel='', **{'is': ''}); alan = lambda: [r['kisi'] for r in self._bil()]
+        for s, o, kime in (([], [], []), (['ben'], [], ['ben']), (['ben'], ['yan'], ['yan'])):
+            with self.kok() as c: c.execute('DELETE FROM aidexa_people.filo_bildirim'); c.execute("UPDATE aidexa_people.filo_servis SET durum='İptal',iptal_neden='x' WHERE durum='Açıldı'"); c.execute('UPDATE aidexa_people.filo_ayar SET sorumlular=%s,onaycilar=%s', ([self.k[x] for x in s], [self.k[x] for x in o]))
+            self.is_('servisAc', v=v, firma='F1', neden=['Diğer'], sikayet='x'); self.assertEqual(alan(), [self.k[x] for x in kime])
+
+    def _bil(self):
+        with self.s.tx() as c: return c.execute("SELECT kisi FROM aidexa_people.filo_bildirim WHERE anahtar LIKE 'SRV-%%'").fetchall()
+
     def test_servis(self):
         v = self.arac(bakim=g(10)); self.is_('firmaEkle', ad='Deneme Servis', tel='', **{'is': ''}); self.is_('firmaEkle', 409, ad='DENEME SERVİS', tel='', **{'is': ''}); self.is_('servisAc', v=v, firma='Deneme Servis', neden=['Periyodik bakım'], sikayet='Yağ'); self.is_('servisAc', 409, v=v, firma='Deneme Servis', neden=['Diğer'], sikayet='x'); s = self.bir('s'); i = s['id']
         gon = dict(id=i, tarih=g(), km=1100, yakit='½', anahtar=1, ekip=['Ruhsat'], sinir='Yalnız onaylanan iş', hasar=''); self.is_('servisGonder', 409, **gon, s=1); self.is_('servisOnayla', id=i, s=1); self.is_('servisOnayla', 409, id=i, s=1); self.is_('servisGonder', **gon, s=2); self.is_('servisIptal', 409, id=i, s=3, neden='x')

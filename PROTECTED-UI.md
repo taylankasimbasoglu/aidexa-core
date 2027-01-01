@@ -62,6 +62,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Ortak bildirim zili (KAR-062, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Bütün modüllerin üst şeridinde aynı zil vardır (`portal/marka/zil.js`, `zil.css`); modül kendi zilini çizmez. Okunmamış varken zilin çevresinde kırmızı çizgi döner, hepsi okununca yeşil tik gelir, susturulunca zil gri ve çizilidir. Pencere, "Hemen bakılacaklar", "Sonra hatırlat", bildirim ayarları ve haber kartı onaylı prototiple (v2) aynıdır. Onay bekleyen ve geciken işler kapatılamaz. Bu karar yukarıdaki zil sallanma kuralının yerine geçer. Yeni modül bildirimini `bildirim_merkezi.Merkez` içine `ekler` ile verir.
 
+**Tebliğ modülünün simgeleri (KAR-067, kullanıcı kararı, 01.01.2027; Linear EXA-150):** Dijital Talimatlar, Tebliğ kütüphanesi, tanımlar, ön izleme ve personelin okuma ekranında her simge kütüphanedeki SVG çizimdir; yeni çizim yoktur. Liste oku (KAR-065), işaret kutusu, seçim noktası, arama çarpısı ve tarih kutusunun takvimi de kütüphaneden gelir (`portal/insan_kaynaklari/simge-*.svg`). Sayı kutusunda tarayıcının okları görünmez. `tests/test_teblig_simgeleri.py` korur.
+
 **Ana menüde Görevler satırı (GRV-K29, kullanıcı kararı, 29.12.2026; Linear EXA-109):** Yazı Görevler'i aynı sekmede açar. Sağında modül satırlarındakiyle aynı "yeni sekmede aç" simgesi ve alt menü oku durur. Alt menü: Bugün, Tüm görevler, Görev takvimi, Gelen görevler, Ekip görevleri, Kabul ve onay, Raporlar. İlk girişte kapalıdır, son seçim hatırlanır; ok yalnız yeni Görevler açıkken görünür, daraltılmış menüde ikisi de gizlenir.
 
 **"Ayarlar ve Tanımlar" satırı (KAR-056, kullanıcı kararı, 31.12.2026; görüntü onayı 01.01.2027; Linear EXA-123):** Modülün ayarlarını açan menü satırı her modülde kütüphanedeki `gear` simgesini (sekiz dişli çark) taşır ve adı "Ayarlar ve Tanımlar"dır. Ana menüde "Ayarlar", İnsan Kaynakları'nda "Sistem Ayarları" adı kalır.
@@ -73,6 +75,7 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 **Doküman Yönetimi simgeleri (KAR-063, kullanıcı kararı, 01.01.2027; Linear EXA-16):** Kütüphanede 20 renkli `dokuman-*` simgesi ve `lock-open` (Kilidi aç) çizgi simgesi vardır. Modülde bütün simgeler SVG'dir; dolap, klasör, kilit ve durumlar için KAR-061'deki arşiv simgeleri kullanılır.
 
 **Geri al simgesi (KAR-064, kullanıcı kararı, 01.01.2027; Linear EXA-16):** Geri al simgesinde ok ucu yayın ucuna bağlıdır (`ik/undo-2`). Ok ucu yaydan kopuk olan eski çizim kütüphaneden kaldırıldı, hiçbir ekranda kullanılmaz.
+**Araç ve Filo renkli simgeleri (FLO-K27, kullanıcı kararı, 01.01.2027; Linear EXA-144):** Renkli takıma on `filo-*` simgesi eklendi (araç, görev formu, servis, lastik, kaza ve hasar, trafik cezası, gider, araç zimmeti, demirbaş, yapılan iş). Modüller bunları `renkli-simge.js` dosyasından alır, kopyalamaz.
 
 **Köşeli ve oval (KAR-059, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir. Süzme düğmesi (`ax-suz`) ve durum rozeti (`ax-rozet`) oval kalır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
 

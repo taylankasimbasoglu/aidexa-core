@@ -303,7 +303,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar
     from .arsiv import aidexa as arsiv  # EXA-151: Arşiv Yönetimi; AIDEXA_ARSIV_ACIK=1 ile açılır
-    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=(arsiv.Bildirimler(store),) if arsiv.acik() else (),ik=ik_acik)
+    from .filo import aidexa as filo  # EXA-144: Araç ve Filo; AIDEXA_FILO_ACIK=1 olana kadar kapalı
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=tuple(m.Bildirimler(store) for m in (arsiv,filo) if m.acik()),ik=ik_acik)
     def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
     def bildirim_liste(): return merkez.liste(*bildirim_kim())
     def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
@@ -520,6 +521,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
     def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
     if arsiv.acik(): arsiv.bagla(app,prefix,store,isg_kim,body,wrap,request)
+    if filo.acik(): filo.bagla(app,prefix,store,hassas,hr_records,isg_kim,body,wrap,public_origin,request)
     def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
     def isg_modul_yaz():
         kim=isg_kim();request.max_content_length=262144  # portal genel siniri 16 KB

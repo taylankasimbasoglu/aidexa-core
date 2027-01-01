@@ -25,7 +25,7 @@ Hangi sohbette olursa olsun geçerlidir. Amaç: sohbet silinse bile işin tamam�
 
 ## DEĞİŞTİRİLEMEZ KURAL — prototip baştan Design System ile hazırlanır (kullanıcı kararı, 31.12.2026, KAR-056, KAR-057)
 
-Bütün tasarım kuralları ve olmazsa olmazlar tek yerdedir: [AIDEXA Tasarım Kuralları Kitabı](https://linear.app/taylankasimbasoglu/document/aidexa-tasarim-kurallari-kitabi-c31fc34a0901) (KAR-060, 01.01.2027). Prototip veya ekran hazırlamadan önce okunur; yeni kural verildiği turda oraya da yazılır.
+Bütün tasarım kuralları ve olmazsa olmazlar tek yerdedir: [AIDEXA Tasarım Kuralları Kitabı](https://linear.app/taylankasimbasoglu/document/aidexa-tasarim-kurallari-kitabi-c31fc34a0901) (KAR-060, 01.01.2027). Prototip veya ekran hazırlamadan önce okunur; yeni kural verildiği turda oraya da yazılır. Kitabın AIDEXA içindeki sayfası `aidexa_people/static/kurallar-kitabi.html` dosyasıdır; aynı kural oraya da eklenir, kapaktaki sayılar ve tarih güncellenir.
 
 1. Her modülün prototipi, ilk ekranından itibaren Design System'deki renk, yazı, simge, düğme, menü, pencere ve form bilgileriyle hazırlanır. Kaynak: `shared/design-system/`, bileşen kataloğu ve Linear'daki "IDEXA Design System" belgesi.
 2. Prototip canlıya alınmadan önce KAR-057'deki uyum listesinin her satırına göre denetlenir ve prototipte düzeltilir. Amaç: canlıya alındıktan sonra yeniden düzeltme yapılmaması.

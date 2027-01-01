@@ -137,6 +137,8 @@ PUT /admin/hr/records/dokuman dokuman-yonetimi
 PUT /admin/hr/documents/folder/<ident> dokuman-yonetimi
 PUT /admin/hr/documents/instruction/<ident> dokuman-yonetimi
 PUT /admin/hr/documents/instruction/<ident>/remind dokuman-yonetimi
+PUT /admin/hr/documents/instruction/<ident>/review dokuman-yonetimi
+PUT /admin/hr/documents/instruction/<ident>/review-interval dokuman-yonetimi
 PUT /admin/hr/documents/personal/<ident> dokuman-yonetimi
 PATCH /admin/hr/documents/personal/<ident> dokuman-yonetimi
 PUT /admin/leave/<sub> izin-takvimi

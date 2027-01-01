@@ -16,6 +16,7 @@ METIN = {
     'isg_request': ('İSG rapor ve test talebi', 'Talebin istendiği kişi', 'Talep gönderilince, değişince ve Hatırlat ile', 'İSG rapor ve test talebi · {durum} · son gün {tarih}', ('durum', 'tarih'), False),
     'isg_program': ('İSG yıllık programı', 'Bütün etkin personel', 'Programı personele bildir ile', 'İSG · {yil} yıllık eğitim programı · {sayi} eğitim', ('yil', 'sayi'), False),
     'document': ('Okundu onayı bekleyen talimat', 'Talimatı onaylamayan kişi', 'Yayımlanınca ve Hatırlat ile', 'Okundu onayınız bekleniyor · {talimat} · son gün {tarih}', ('talimat', 'tarih'), False),
+    'instruction_review': ('Gözden geçirilecek talimat', 'Talimatı yayımlayan ve İnsan Kaynakları', 'Gözden geçirme gününe 30 gün kala ve o gün', 'Talimatı gözden geçirin · {talimat} · {tarih}', ('talimat', 'tarih'), False),
     'notice_approval': ('Onay bekleyen tebliğ', 'Tebliği onaylayabilecek kişiler', 'Onaya gönderilince', 'Tebliğ onayınızı bekliyor · {konu} · {kisi}', ('konu', 'kisi'), True),
     'notice_new': ('Yeni tebliğ', 'Tebliğin muhatapları', 'Yayımlanınca', 'Yeni tebliğ · {konu} · son gün {tarih} · Benim Sayfam › Kural ve talimat', ('konu', 'tarih'), True),
     'notice_reminder': ('Onay bekleyen tebliğ hatırlatması', 'Tebliği tamamlamayan kişi', 'Son güne 30, 7 ve 0 gün kala ve Hatırlat ile', 'Tebliği tamamlamanız bekleniyor · {konu} · son gün {tarih}', ('konu', 'tarih'), False),

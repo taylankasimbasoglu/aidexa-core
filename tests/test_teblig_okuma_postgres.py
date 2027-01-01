@@ -31,7 +31,7 @@ class TebligOkumaPostgres(unittest.TestCase):
         self.anahtar_sil(); T.TebligPostgres.setUp(self); self.o = TebligOkuma(self.s, Hassas(self.s, Kasa(self.yol)))
 
     def tearDown(self):
-        with self.kok() as c: c.execute("UPDATE aidexa_people.teblig_ayar SET ana_sn=60,bilgi_sn=60,onay_sn=90,dosya_mb=NULL,amir_gun=1,ik_gun=3,izin_gun=3")
+        with self.kok() as c: c.execute("UPDATE aidexa_people.teblig_ayar SET ana_sn=60,bilgi_sn=60,onay_sn=90,dosya_mb=NULL,amir_gun=1,ik_gun=3,izin_gun=3,gozden_ay=12")
         T.TebligPostgres.tearDown(self); self.anahtar_sil()
 
     def anahtar_sil(self):
@@ -142,8 +142,8 @@ class TebligOkumaPostgres(unittest.TestCase):
         return self.o.ayarla(self.k['haz'], dict(a, **k))
 
     def test_ayar(self):
-        self.ayar(ana_sn=0, dosya_mb=None); i = self.yayinda(imza=False); self.assertEqual(self.ac(i, 'd1'), 0); self.assertTrue(self.oku(i, 'd1')['onay'])
-        for k in (dict(ana_sn=-1), dict(dosya_mb=0), dict(amir_gun=5, ik_gun=2), dict(izin_gun='3')):
+        self.ayar(ana_sn=0, dosya_mb=None, gozden_ay=None); i = self.yayinda(imza=False); self.assertEqual(self.ac(i, 'd1'), 0); self.assertTrue(self.oku(i, 'd1')['onay'])
+        for k in (dict(ana_sn=-1), dict(dosya_mb=0), dict(amir_gun=5, ik_gun=2), dict(izin_gun='3'), dict(gozden_ay=0), dict(gozden_ay=121)):
             with self.subTest(k), self.assertRaises(Invalid): self.ayar(**k)
         with self.assertRaises(Conflict): self.ayar(version=1)
         self.t.kurum_ayari(self.k['haz'])

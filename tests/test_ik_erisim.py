@@ -100,6 +100,8 @@ GET /admin/recruitment/candidates/<ident>/cv
 PUT /admin/recruitment/candidates/<ident>/cv
 GET /admin/hr/documents/<ident>
 PUT /admin/hr/documents/instruction/<ident>/remind
+PUT /admin/hr/documents/instruction/<ident>/review
+PUT /admin/hr/documents/instruction/<ident>/review-interval
 PUT /admin/hr/performance/remind
 PUT /admin/hr/safety/program/notify
 GET /admin/hr/safety/health

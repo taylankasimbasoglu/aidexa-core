@@ -44,7 +44,7 @@ IZINLI = frozenset({
     ('GET', '/admin/hr/records/dokuman'), ('PUT', '/admin/hr/records/dokuman'), ('GET', '/admin/hr/documents/<ident>'),
     ('PUT', '/admin/hr/documents/folder/<ident>'), ('PUT', '/admin/hr/documents/instruction/<ident>'),
     ('PUT', '/admin/hr/documents/personal/<ident>'), ('PATCH', '/admin/hr/documents/personal/<ident>'),
-    ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
+    ('PUT', '/admin/hr/documents/instruction/<ident>/remind'), ('PUT', '/admin/hr/documents/instruction/<ident>/review'), ('PUT', '/admin/hr/documents/instruction/<ident>/review-interval'), ('PUT', '/admin/hr/performance/remind'), ('PUT', '/admin/hr/safety/program/notify'),  # portal bildirimi
     # Dijital Talimatlar: tebliğ hazırlama ve onay (teblig.py)
     ('GET', '/admin/hr/notices'), ('GET', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'),
     ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-types'), ('PUT', '/admin/hr/notice-library/<ident>'),

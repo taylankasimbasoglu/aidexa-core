@@ -13,6 +13,7 @@ from .domain import Conflict, Forbidden, Invalid, Missing, day, shape, subject, 
 from .hassas import YETKI_YOK, Kapali, belge_adi, belge_coz
 from .teblig_duzen import talimat_numarasi
 from .hr_records import GRUP_TUR, HrRecords, Sec, Surum, kucuk, surum_sirasi
+from .talimat_gozden import durum as gozden_durumu
 
 PDF = 'application/pdf'
 TUR = Sec('Sözleşme', 'Taahhütname', 'Protokol', 'Tutanak')
@@ -73,7 +74,7 @@ class Dokumanlar:
         out = self.kayit.listing('dokuman')
         with self.store.tx() as c:
             out['yetkiler'] = c.execute('SELECT code,name FROM aidexa_people.duty WHERE active ORDER BY name,code').fetchall()
-            out['numaralar'] = {str(r['talimat']): r['no'] for r in c.execute('SELECT talimat,no FROM aidexa_people.talimat_no').fetchall()}
+            out['numaralar'] = {str(r['talimat']): r['no'] for r in c.execute('SELECT talimat,no FROM aidexa_people.talimat_no').fetchall()}; out['gozden'] = gozden_durumu(c)
             y = self.h.yetkiler(c, actor, None); out.update(yaz=y['yaz'], dosyalar=[], kapali='')
             kurum = self.h.gorur(c, actor, None, kurum=True)
             if not kurum and not self.h.gorur(c, actor, None): out['kapali'] = YETKI_YOK; return out

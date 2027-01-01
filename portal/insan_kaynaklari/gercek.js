@@ -460,6 +460,8 @@
   function dokumanAl(id, islem) { return dosyaAl('/admin/hr/documents/' + id + '?islem=' + islem); }
   /* Çalışanın kendisine açık kural, talimat ve kurum belgesi. */
   function benimBelgeAl(id, islem) { return dosyaAl('/me/documents/' + encodeURIComponent(id) + '?islem=' + islem); }
+  /* Çalışanın onayladığı sürüm; yenisi çıksa da açılır. */
+  function onayliBelgeAl(id, islem) { return dosyaAl('/me/approvals/' + encodeURIComponent(id) + '?islem=' + islem); }
   function tl(v) { var a = String(v).split('.'); return '₺ ' + a[0].replace(/\B(?=(\d{3})+$)/g, '.') + (a[1] && a[1] !== '00' ? ',' + a[1] : ''); }
 
   /* { p: liste satırı, kart, arac, aile, hs: hassas özet }. Kayıt yoksa 404 hatası. */
@@ -782,7 +784,7 @@
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
-    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, pdfYaz: pdfYaz, resimOku: resimOku, tl: tl,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, onayliBelgeAl: onayliBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, pdfYaz: pdfYaz, resimOku: resimOku, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
     kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
   window.BKY_HAZIR = new Promise(function (tamam) {

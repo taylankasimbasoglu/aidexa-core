@@ -42,7 +42,7 @@ class BenimApi(gf.Api):
         self.kutlama, self.gorseller, self.onay = [], [], []
         self.kartlar, self.hiz, self.notlar = dict(hidden=[], locked=[]), None, {}
         self.zimmetler, self.kkdler, self.vekil_izin = [], [], {}
-        self.kurallar, self.isg_istek, self.belge_kapali, self.acilan = [], [], '', []
+        self.kurallar, self.isg_istek, self.belge_kapali, self.acilan, self.onayli, self.teblig = [], [], '', [], [], {}
         self.sayfam = dict(deputyOf=[], leaves=[], units=[], total=0, contact=dict(work_email='', extension='', corporate_line='', mobile=''), rules=[], events=dict(units=[], own=[]))
         self.konular += [dict(id=gf.kimlik('konu', a), type=t, name=a, unitId=None, active=True, version=1) for t, a in (('feedback', 'Memnuniyet'), ('support', 'Teknik destek'))]
         if dolu:
@@ -113,7 +113,7 @@ class BenimApi(gf.Api):
             if gf.KOK + '/city-image/' in route.request.url:
                 self.gorseller.append(route.request.url.split(gf.KOK)[1])
                 return route.fulfill(status=200, content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="8" height="5"><rect width="8" height="5" fill="#6d8fb3"/></svg>')
-            if gf.KOK + '/me/documents/' in route.request.url and route.request.method == 'GET':
+            if (gf.KOK + '/me/documents/' in route.request.url or gf.KOK + '/me/approvals/' in route.request.url) and route.request.method == 'GET':
                 self.acilan.append(route.request.url.split(gf.KOK)[1])
                 if self.belge_kapali:
                     return route.fulfill(status=503, content_type='application/json', body=json.dumps({'error': self.belge_kapali}))
@@ -150,6 +150,10 @@ class BenimApi(gf.Api):
             return dict(self.sayfam, leaveNotes=self.notlar)
         if yol == '/me/documents':
             return dict(today=gun(0), kapali=self.belge_kapali, items=self.kurallar)
+        if yol == '/me/approvals':
+            return dict(kapali='', items=self.onayli)
+        if yol.startswith('/me/notices/'):
+            return self.teblig[yol.split('/')[3]]
         if yol == '/me/safety-requests':
             return dict(kapali='', items=self.isg_istek)
         if yol == '/me/assets':

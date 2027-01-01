@@ -30,6 +30,7 @@
 </style>
 </helmet>
 <section class="card tbs" aria-label="Tebliğler" id="tb-kok">
+<sc-if value="{{tekYuk}}" hint-placeholder-val="{{ false }}"><div class="tbs"><button type="button" class="tbgeri" onClick="{{geri}}">{{geriY}}</button><sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><p class="tbhat" role="alert">{{hata}}</p></sc-if></div></sc-if>
 <sc-if value="{{listede}}" hint-placeholder-val="{{ true }}"><div class="tbs">
 <div><h2 class="h2">Tebliğler</h2><p class="tbn" style="margin-top: 4px">Size gönderilen tebliğleri buradan okuyup onaylarsınız.</p></div>
 <sc-if value="{{bilgi}}" hint-placeholder-val="{{ false }}"><p class="tbtamam" role="status">{{bilgi}}</p></sc-if>
@@ -41,7 +42,7 @@
 </div></sc-if>
 
 <sc-if value="{{okumada}}" hint-placeholder-val="{{ false }}"><div class="tbs">
-<button type="button" class="tbgeri" onClick="{{geri}}">Tebliğlere dön</button>
+<button type="button" class="tbgeri" onClick="{{geri}}">{{geriY}}</button>
 <div><h2 class="h2" id="tb-baslik" tabindex="-1">{{n.konu}}</h2><p class="tbn" style="margin-top: 4px">{{n.alt}}</p></div>
 <sc-if value="{{bilgi}}" hint-placeholder-val="{{ false }}"><p class="tbtamam" role="status">{{bilgi}}</p></sc-if>
 <sc-if value="{{sinavda}}" hint-placeholder-val="{{ false }}"><div class="tbs" style="max-width: 720px"><div><h3 class="tbh">Kısa sınav</h3><p class="tbn">Bütün yanıtlar doğru olunca onayınız kaydedilir. Yanlışta yeniden deneyebilirsiniz.</p></div><sc-for list="{{sorular}}" as="q" hint-placeholder-count="2"><fieldset style="border: 0; padding: 0; margin: 0; min-width: 0"><legend style="font-weight: 600; font-size: 15px; padding: 0 0 4px">{{q.s}}</legend><sc-for list="{{q.o}}" as="x" hint-placeholder-count="3"><label class="tbsec"><input type="radio" name="{{q.ad}}" checked="{{x.on}}" onChange="{{x.sec}}"><span>{{x.y}}</span></label></sc-for></fieldset></sc-for><sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><p class="tbhat" role="alert">{{hata}}</p></sc-if><div class="tbr"><button type="button" class="bp tbd" disabled="{{bekle}}" onClick="{{sinavBitir}}">Yanıtları gönder ve onayla</button><button type="button" class="bs" onClick="{{sinavGeri}}">Metne dön</button></div></div></sc-if>
@@ -74,7 +75,7 @@ class Component extends DCLogic {
   componentDidMount() {
     this._g = () => { if (document.visibilityState === 'visible' && !this.state.n && !this.state.bekle) this.liste(); }; this._r = () => this.olc();
     this._s = setInterval(() => { if (this.state.n && this.kalan(this.state.belge) >= 0 && !this.state.bekle) this.setState({}); }, 1000);
-    document.addEventListener('visibilitychange', this._g); window.addEventListener('resize', this._r); this.liste();
+    document.addEventListener('visibilitychange', this._g); window.addEventListener('resize', this._r); if (this.props.ac) this.ac(this.props.ac); else this.liste();
   }
   componentWillUnmount() { this._bitti = true; clearInterval(this._s); document.removeEventListener('visibilitychange', this._g); window.removeEventListener('resize', this._r); this.pdfKapat(); }
   componentDidUpdate() { this.pdfCiz(); this.olc(); }
@@ -82,7 +83,7 @@ class Component extends DCLogic {
   al(id) { return G.oku(YOL + '/' + id).then((n) => { if (!this._bitti) this.setState({ n }); return n; }); }
   is(soz, alan) { if (this.state.bekle) return; this.setState({ bekle: true, [alan || 'hata']: '' }); soz().then((o) => { if (!this._bitti) this.setState({ bekle: false, ...o }); }, (e) => { if (!this._bitti) this.setState({ bekle: false, [alan || 'hata']: e.message }); }); }
   ac(id) { this.is(() => G.oku(YOL + '/' + id).then((n) => { this.bit = {}; this.setState({ n, sona: {}, acildi: {}, sinav: null, soruAc: false, soru: '', soruHata: '', imzaHata: '', ilerleme: '', bilgi: '' }); const b = n.belgeler.find((x) => !x.okundu) || n.belgeler[0]; setTimeout(() => { this.belge(b.belge); const h = document.getElementById('tb-baslik'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start' }); } }, 0); return {}; })); }
-  kapat() { this.pdfKapat(); this.setState({ n: null, belge: '', hata: '', bilgi: '', sinav: null, baskida: false }); this.liste(); window.dispatchEvent(new Event('teblig-degisti')); }
+  kapat() { this.pdfKapat(); this.setState({ n: null, belge: '', hata: '', bilgi: '', sinav: null, baskida: false }); this.liste(); window.dispatchEvent(new Event('teblig-degisti')); if (this.props.geri) this.props.geri(); }
   bul(id) { return this.state.n && this.state.n.belgeler.find((x) => x.belge === id); }
   /* Belge açılınca sunucuya bildirilir; okuma süresini sunucu ilk açılıştan sayar. */
   belge(id) {
@@ -128,7 +129,7 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state, set = (o) => this.setState(o), L = (s.L && s.L.items) || [], kapali = (t) => t.bitti || t.durum === 'kapandi', n = s.n;
-    const o = { listede: !n, okumada: !!n, bilgi: s.bilgi, hata: s.hata, bekle: s.bekle, tekrar: () => this.liste(), yuk: !s.L && !s.hata, bekleyen: L.filter((t) => !kapali(t)).sort((a, b) => a.son < b.son ? -1 : a.son > b.son ? 1 : 0).map((t) => this.satir(t)), biten: L.filter(kapali).map((t) => this.satir(t)), bitenAc: s.bitenAc, bitenDeg: () => set({ bitenAc: !s.bitenAc }), geri: () => this.kapat(), n: {}, b: {} };
+    const o = { listede: !n && !this.props.ac, tekYuk: !n && !!this.props.ac, geriY: this.props.ac ? 'Onayladıklarıma dön' : 'Tebliğlere dön', okumada: !!n, bilgi: s.bilgi, hata: s.hata, bekle: s.bekle, tekrar: () => this.liste(), yuk: !s.L && !s.hata, bekleyen: L.filter((t) => !kapali(t)).sort((a, b) => a.son < b.son ? -1 : a.son > b.son ? 1 : 0).map((t) => this.satir(t)), biten: L.filter(kapali).map((t) => this.satir(t)), bitenAc: s.bitenAc, bitenDeg: () => set({ bitenAc: !s.bitenAc }), geri: () => this.kapat(), n: {}, b: {} };
     o.yok = !!s.L && !o.bekleyen.length; o.bitenVar = o.biten.length > 0; o.bitenY = (s.bitenAc ? 'Tamamlananları gizle' : 'Tamamlananları göster') + ' (' + o.biten.length + ')';
     if (!n) return o;
     const acik = !n.onay && n.yayinDurumu === 'yayinda', b = this.bul(s.belge) || n.belgeler[0], yol = (d) => G.dosyaYolu(YOL + '/' + n.id + '/files/' + d), oku = n.belgeler.filter((x) => !x.okundu);

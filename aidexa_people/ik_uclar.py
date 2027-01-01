@@ -4,6 +4,8 @@ from .domain import indirme_adi
 from .ik_bildirim import IkBildirim
 from .isg_saglik import IsgSaglik
 from .okundu import Okundu
+from .onayladiklarim import Onayladiklarim
+from .talimat_gozden import TalimatGozden
 from .teblig import Teblig
 from .teblig_duzen import TebligDuzen
 from .teblig_kaynak import TebligKaynak
@@ -33,21 +35,21 @@ def kaydet(app, prefix, wrap, actor, body, store, hassas, dokumanlar, definition
 
     okuma = TebligOkuma(store, hassas); Y = lambda: dict(yonetici=not g.aidexa_ik_rolu)  # noqa: E731
 
-    duzen, kutup, kaynak = TebligDuzen(store, teblig), TebligKutuphane(store, teblig, okuma), TebligKaynak(store, teblig, okuma, dokumanlar)
+    duzen, kutup, kaynak = TebligDuzen(store, teblig), TebligKutuphane(store, teblig, okuma), TebligKaynak(store, teblig, okuma, dokumanlar); onaylar, gozden = Onayladiklarim(store, dokumanlar, okuma), TalimatGozden(store, dokumanlar)
 
     def ek_baslat(ident): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.baslat(a, ident, body(), 'ek')
     def ek_parca(ident, sira): a = actor(True); teblig.yukleyebilir(a, **Y()); return okuma.parca(a, ident, sira, govde(1048576), 'ek')
     def teblig_ayar(): a = actor(True); d = body(); teblig.kurum_ayari(a, **Y()); return okuma.ayarla(a, d)
 
     # Personelin kendisi: yalnız kendisine yönelen belge, kendi talebi, yönettiği birim
-    U = [('GET', '/me/notice-logo/<ident>', lambda ident: (actor(), dosya(app, *duzen.logo(ident)))[1]), ('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', lambda ident: dosya(app, *okundu.dosya(actor(), ident, request.args.get('islem')))), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
+    U = [('GET', '/me/notice-logo/<ident>', lambda ident: (actor(), dosya(app, *duzen.logo(ident)))[1]), ('GET', '/me/approvals', lambda: onaylar.listele(actor())), ('GET', '/me/approvals/<ident>', lambda ident: dosya(app, *onaylar.dosya(actor(), ident, request.args.get('islem')))), ('GET', '/me/documents', lambda: okundu.benim(actor())), ('GET', '/me/documents/<ident>', lambda ident: dosya(app, *okundu.dosya(actor(), ident, request.args.get('islem')))), ('PUT', '/me/documents/<ident>/ack', lambda ident: okundu.onayla(actor(), ident, body())),
          ('GET', '/me/notices', lambda: okuma.benim(actor())), ('GET', '/me/notices/<ident>', lambda ident: okuma.oku(actor(), ident)), ('PUT', '/me/notices/<ident>/open', lambda ident: okuma.ac(actor(), ident, body())), ('PUT', '/me/notices/<ident>/ack', lambda ident: okuma.onayla(actor(), ident, body())),
          ('PUT', '/me/notices/<ident>/questions/<soru>', lambda ident, soru: okuma.sor(actor(), ident, soru, body())), ('GET', '/me/notices/<ident>/files/<dosya_id>', lambda ident, dosya_id: akis(app, *okuma.dosyam(actor(), ident, dosya_id))),
          ('PUT', '/me/notices/<ident>/signed/<dosya_id>', lambda ident, dosya_id: okuma.baslat(actor(), dosya_id, body(), 'imza', ident)), ('PUT', '/me/notices/<ident>/signed/<dosya_id>/<int:sira>', lambda ident, dosya_id, sira: okuma.parca(actor(), dosya_id, sira, govde(1048576), 'imza', ident)),
          ('GET', '/me/safety-requests', lambda: saglik.benim(actor())),
          ('GET', '/me/unit-shifts', lambda: vardiya.listele(actor())), ('PUT', '/me/unit-shifts/<ident>', lambda ident: vardiya.ata(actor(), ident, body())), ('DELETE', '/me/unit-shifts/<ident>', lambda ident: vardiya.kaldir(actor(), ident, body())),
          # Yönetim: rol ve taze MFA; belge ve sağlık için modül ayrıca etkin görev yetkisi arar
-         ('PUT', '/admin/hr/documents/instruction/<ident>/remind', lambda ident: okundu.hatirlat(actor(True), ident, body())),
+         ('PUT', '/admin/hr/documents/instruction/<ident>/remind', lambda ident: okundu.hatirlat(actor(True), ident, body())), ('PUT', '/admin/hr/documents/instruction/<ident>/review', lambda ident: gozden.tamam(actor(True), ident, body())), ('PUT', '/admin/hr/documents/instruction/<ident>/review-interval', lambda ident: gozden.aralik(actor(True), ident, body())),
          ('PUT', '/admin/hr/performance/remind', lambda: gonder.performans(actor(True), body())), ('PUT', '/admin/hr/safety/program/notify', lambda: gonder.program(actor(True), body())),
          ('GET', '/admin/hr/safety/health', lambda: saglik.listele(actor(True))), ('PUT', '/admin/hr/safety/health/<ident>', lambda ident: saglik.yaz(actor(True), ident, body())),
          ('DELETE', '/admin/hr/safety/health/<ident>', lambda ident: saglik.sil(actor(True), ident, body())), ('PUT', '/admin/hr/safety/health/<ident>/remind', lambda ident: saglik.hatirlat(actor(True), ident, body())),

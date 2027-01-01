@@ -20,10 +20,11 @@ S = 'aidexa_people.'
 PARCA = 700 * 1024
 BEYAN = 'Okudum, anladım, kabul ediyorum'
 HATIRLAT = (30, 7, 0)
-AYAR = {'ana_sn': (0, 3600), 'bilgi_sn': (0, 3600), 'onay_sn': (0, 3600), 'dosya_mb': (1, 100000), 'amir_gun': (1, 365), 'ik_gun': (1, 365), 'izin_gun': (0, 60)}
+AYAR = {'ana_sn': (0, 3600), 'bilgi_sn': (0, 3600), 'onay_sn': (0, 3600), 'dosya_mb': (1, 100000), 'amir_gun': (1, 365), 'ik_gun': (1, 365), 'izin_gun': (0, 60), 'gozden_ay': (1, 120)}
+BOS = ('dosya_mb', 'gozden_ay')  # boş bırakılabilen ayarlar
 
 
-def ayar(c): return c.execute('SELECT ana_sn,bilgi_sn,onay_sn,dosya_mb,amir_gun,ik_gun,izin_gun,version FROM ' + S + 'teblig_ayar').fetchone()
+def ayar(c): return c.execute('SELECT ana_sn,bilgi_sn,onay_sn,dosya_mb,amir_gun,ik_gun,izin_gun,gozden_ay,version FROM ' + S + 'teblig_ayar').fetchone()
 
 
 def sinav_oku(L):
@@ -336,7 +337,7 @@ class TebligOkuma:
     def ayarla(self, actor, d):
         shape(d, tuple(AYAR) + ('version',))
         for k, (a, b) in AYAR.items():
-            if not (k == 'dosya_mb' and d[k] is None) and (type(d[k]) is not int or not a <= d[k] <= b): raise Invalid('Ayar değeri %d ile %d arasında olmalı' % (a, b))
+            if not (k in BOS and d[k] is None) and (type(d[k]) is not int or not a <= d[k] <= b): raise Invalid('Ayar değeri %d ile %d arasında olmalı' % (a, b))
         if d['ik_gun'] < d['amir_gun']: raise Invalid('İK’ya bildirim, yöneticiye bildirimden önce olamaz')
         with self.store.tx() as c:
             r = c.execute('UPDATE ' + S + 'teblig_ayar SET ' + ','.join(k + '=%s' for k in AYAR) + ',version=version+1,updated_by=%s,updated_at=clock_timestamp() WHERE version=%s RETURNING version', (*(d[k] for k in AYAR), actor, version(d['version']))).fetchone()

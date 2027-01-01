@@ -11,6 +11,7 @@ import insan_kaynaklari_fixture as fx
 
 from aidexa_people import dokuman, hassas
 from aidexa_people.domain import today
+from aidexa_people.talimat_gozden import TalimatGozden
 
 ZAMAN = '2026-12-20T09:00:00+03:00'
 
@@ -19,7 +20,7 @@ class DokumanApi(gf.Api):
     """kapali: dolu ise dosyalar kapalıdır (görev yetkisi ya da anahtar yok). kayip: sonraki yazma işlenir, yanıtı ulaşmaz."""
     def __init__(self, dolu=True):
         super().__init__(gf.KISILER)
-        self.dosyalar, self.kapali, self.erisim, self.kayip, self.onaylar = [], '', [], False, {}
+        self.dosyalar, self.kapali, self.erisim, self.kayip, self.onaylar, self.gozden = [], '', [], False, {}, {}
         self.yetki('ik', 'İK'), self.yetki('isg', 'İSG Sorumlusu')
         if dolu:
             k = lambda tur, /, **d: self.kayit('dokuman', tur, d, sort=len(self.defter['dokuman']))  # noqa: E731
@@ -47,7 +48,7 @@ class DokumanApi(gf.Api):
     def oku(self, yol):
         j = super().oku(yol)
         if yol == '/admin/hr/records/dokuman':
-            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, onaylar=self.onaylar, numaralar={}, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
+            j.update(yetkiler=[{'code': y['code'], 'name': y['name']} for y in self.yetkiler], yaz=not self.kapali, kapali=self.kapali, onaylar=self.onaylar, numaralar={}, gozden=self.gozden, dosyalar=[] if self.kapali else [{k: v for k, v in d.items() if k != 'veri'} for d in self.dosyalar])
         return j
 
     def yaz(self, yontem, yol, d):
@@ -60,6 +61,12 @@ class DokumanApi(gf.Api):
             return super().yaz(yontem, yol, d)
         if bol[-1] == 'remind':
             return super().yaz(yontem, yol, d)
+        if bol[-1] in ('review', 'review-interval'):
+            m, g = TalimatGozden(gf.DogrulayanStore(), None), self.gozden[bol[5]]
+            gf.dogrula(m.tamam if bol[-1] == 'review' else m.aralik, 'kisi-0', bol[5], d)
+            if bol[-1] == 'review': g.update(sonraki='2027-12-20', kalan=365); g['kontroller'].insert(0, {'gun': '2026-12-20', 'ad': 'Ren Kobayashi', 'not': d['not']})
+            else: g.update(ozel=d['ay'], **({'sonraki': None, 'kalan': None} if d['ay'] == 0 else {}))
+            return 200, g
         m, ne, ident = dokuman.Dokumanlar(gf.DogrulayanStore(), None), bol[4], bol[5]
         gf.dogrula({'folder': m.yukle, 'instruction': m.talimat, 'personal': m.personel_degis if yontem == 'PATCH' else m.personel}[ne], 'kisi-0', ident, d)
         if self.kapali:

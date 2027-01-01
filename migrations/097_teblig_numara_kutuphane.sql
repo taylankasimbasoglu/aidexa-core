@@ -93,3 +93,22 @@ BEGIN RAISE EXCEPTION 'Bu kayıt değişmez ve silinmez'; END $$;
 CREATE TRIGGER talimat_no_koru BEFORE UPDATE OR DELETE ON aidexa_people.talimat_no FOR EACH ROW EXECUTE FUNCTION aidexa_people.teblig_degismez();
 CREATE TRIGGER teblig_logo_koru BEFORE UPDATE OR DELETE ON aidexa_people.teblig_logo FOR EACH ROW EXECUTE FUNCTION aidexa_people.teblig_degismez();
 CREATE TRIGGER teblig_erisim_koru BEFORE UPDATE OR DELETE ON aidexa_people.teblig_erisim FOR EACH ROW EXECUTE FUNCTION aidexa_people.teblig_degismez();
+
+-- Sürekli talimatın gözden geçirilmesi. gozden_ay: kurumun aralığı (boşsa hatırlatma yok). talimat_aralik: talimata özel aralık; 0 kapatır, boş kurum ayarına döner.
+ALTER TABLE aidexa_people.teblig_ayar ADD COLUMN gozden_ay integer DEFAULT 12 CHECK (gozden_ay BETWEEN 1 AND 120);
+CREATE TABLE aidexa_people.talimat_aralik (
+  talimat uuid PRIMARY KEY,
+  ay integer CHECK (ay BETWEEN 0 AND 120),
+  updated_by text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- "Gözden geçirildi, değişiklik yok": hangi sürüm, kim, ne zaman. Personelden yeniden onay istenmez.
+CREATE TABLE aidexa_people.talimat_gozden (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  talimat uuid NOT NULL,
+  dosya uuid NOT NULL REFERENCES aidexa_people.dokuman_dosya(id) ON DELETE RESTRICT,
+  actor text NOT NULL, aciklama text NOT NULL DEFAULT '' CHECK (length(aciklama) <= 300),
+  gun date NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp(),
+  UNIQUE (dosya, gun)
+);
+CREATE INDEX talimat_gozden_talimat ON aidexa_people.talimat_gozden(talimat, id);
+CREATE TRIGGER talimat_gozden_koru BEFORE UPDATE OR DELETE ON aidexa_people.talimat_gozden FOR EACH ROW EXECUTE FUNCTION aidexa_people.teblig_degismez();

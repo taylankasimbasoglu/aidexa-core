@@ -379,9 +379,10 @@ def main():
             assert box and box['width'] >= 12 and box['height'] >= 12, box
         top = p.evaluate("(()=>{const h=document.querySelector('header.cat-top'),s=getComputedStyle(h);return [s.paddingLeft,s.backgroundColor,s.borderBottomColor,getComputedStyle(document.body).backgroundColor]})()")
         assert top == ['20px', 'rgb(255, 255, 255)', 'rgb(224, 224, 224)', 'rgb(250, 250, 250)'], top
-        back = p.locator('header.cat-top a.cat-link')
+        back = p.locator('header.cat-top a.cat-link').first
         assert back.get_attribute('href') == '/tasarim-yonetimi'
         assert back.locator('svg[aria-hidden="true"]').count() == 1
+        assert p.locator('header.cat-top a.cat-link').nth(1).get_attribute('href') == P + '/kurallar-kitabi.html'  # KAR-060
 
         # 6d) KAR-032: sıralama düğmelerinde tek SVG simge (ui-kit), metin ok yok.
         for i in range(p.locator('#tablo-alani th button').count()):

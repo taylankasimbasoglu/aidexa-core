@@ -13,7 +13,7 @@ from .gorevler import kurallar as K
 from .hassas import Kapali
 
 AD_ALANI = UUID('6f0c5f0e-3f0b-5c55-9d0a-0b7f3c1e2a68')
-GRUP = {'gorevler': 'Görevler', 'takvim': 'Takvim', 'sosyal': 'Sosyal', 'yonetim': 'Yönetim'}
+GRUP = {'gorevler': 'Görevler', 'takvim': 'Takvim', 'sosyal': 'Sosyal', 'arsiv': 'Arşiv Yönetimi', 'yonetim': 'Yönetim'}
 ADRES = '/benim-sayfam?ekran=gorevler'
 SINIR, DENEME, ACIKLAMA = 100, 5, 'Bildirimden eklendi: '
 tr = lambda g: g.strftime('%d.%m.%Y') if g else ''
@@ -46,9 +46,9 @@ def _metin(b):
 
 
 class Merkez:
-    def __init__(self, store, takvim, kutu, hatirlat, sosyal, anahtar, gorev=None):
-        """gorev: yeni Görevler hizmeti; kapalıysa None (o zaman eski görev bildirimleri gösterilir, "Görevlere ekle" çıkmaz)."""
-        self.store, self.takvim, self.kutu, self.hatirlat, self.sosyal, self.anahtar, self.gorev = store, takvim, kutu, hatirlat, sosyal, anahtar, gorev
+    def __init__(self, store, takvim, kutu, hatirlat, sosyal, anahtar, gorev=None, arsiv=None):
+        """gorev: yeni Görevler hizmeti; kapalıysa None (o zaman eski görev bildirimleri gösterilir, "Görevlere ekle" çıkmaz). arsiv: Arşiv Yönetimi bildirimleri; modül kapalıysa None."""
+        self.store, self.takvim, self.kutu, self.hatirlat, self.sosyal, self.anahtar, self.gorev, self.arsiv = store, takvim, kutu, hatirlat, sosyal, anahtar, gorev, arsiv
 
     @staticmethod
     def kimlikler(sub, grup, anahtar): return [uuid5(AD_ALANI, '\n'.join((sub, grup, anahtar, str(n)))) for n in range(DENEME)]
@@ -71,6 +71,7 @@ class Merkez:
             out['takvim'] = {'okunmamis': n, 'satirlar': [{'anahtar': r['key'], 'metin': f"{r['title']} · {tr(r['starts'])}", 'baslik': r['title'], 'tur': 'Takvim', 'simge': 'takvim', 'zaman': r['created_at'], 'okundu': bool(r['read_at']), 'son': r['starts']} for r in t]}
             diger = [n for n in s['notifications'] if not n['key'].startswith('task:')]
             out['sosyal'] = {'okunmamis': sum(not n['read'] for n in diger), 'satirlar': [satir(n, 'Duyuru' if n['key'].startswith('announcement:') else 'Sosyal', 'sosyal') for n in diger]}
+            if self.arsiv: out['arsiv'] = self.arsiv.liste(sub)
         if yonetici:
             with self.store.tx() as c: y = self.anahtar.bildirimler(c, sub)
             out['yonetim'] = {'okunmamis': len(y), 'satirlar': [{'anahtar': str(r['id']), 'metin': r['message'], 'baslik': r['message'], 'tur': 'Şifreli bilgiler', 'simge': 'yonetim', 'zaman': r['created_at'], 'okundu': False, 'adres': '/admin#sifreli'} for r in y]}
@@ -101,6 +102,7 @@ class Merkez:
     def _okundu(self, sub, grup, anahtar, yeni):
         if grup == 'gorevler' and yeni: self.gorev.okundu(sub, {'idler': None if anahtar is None else [anahtar]})
         elif grup == 'takvim': self.kutu.mark_all_read(sub, {}) if anahtar is None else self.kutu.mark_read(sub, {'key': anahtar})
+        elif grup == 'arsiv' and self.arsiv: self.arsiv.okundu(sub, anahtar)
         elif grup == 'yonetim': raise Invalid('Bu bildirim Şifreli bilgiler ekranından kapatılır')
         else:
             l = [n['key'] for n in self.sosyal.snapshot(sub)['notifications'] if n['key'].startswith('task:') == (grup == 'gorevler') and not n['read'] and anahtar in (None, n['key'])]

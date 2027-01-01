@@ -95,7 +95,7 @@ class GeneratedOutputs(unittest.TestCase):
         for e in d['entries']:
             self.assertIn(e['symbol'], sym_ids, e['id'])
         self.assertEqual(d['counts'], {'ui': 73, 'ui_aliases': 29, 'art': 73, 'art_unique': 42})
-        self.assertEqual(len(symbols), 72 + 42)
+        self.assertEqual(len(symbols), 73 + 42)
 
     def test_ui_sprite_symbols_match_runtime_markup(self):
         sprite = (ROOT / OUT['sprite']).read_text(encoding='utf-8')

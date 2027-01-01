@@ -826,10 +826,10 @@ class Islemler:
         if b not in o.birimler: raise Invalid('Birim tanımlarda yok')
         if r and K.ROL[r]['duzey'] == 'G' and b != o.merkez and d.get('birim') is None: b = o.merkez
         if r and K.DUZEY.get(K.ROL[r]['duzey'], o.tip(b)) != o.tip(b):
-            if d.get('birim') is None: raise Invalid(f"{K.ROL[r]['ad']} rolü {K.DUZEY[K.ROL[r]['duzey']]} içindir; kişinin birimi {o.tip(b)}")
+            if d.get('birim') is None or r != p['rol']: raise Invalid(f"{K.ROL[r]['ad']} rolü {K.DUZEY[K.ROL[r]['duzey']]} içindir; kişinin birimi {o.tip(b)}")
             r = None  # birim değişti, rol yeni birime uymuyor
         v = next((x for x in o.kisiler.values() if r in K.TEKIL and x is not p and x['rol'] == r and x['birim'] == b), None)
-        if v and d.get('birim') is None: raise Conflict(f"{o.bad(b)} için {K.ROL[r]['ad']} zaten {v['ad']}; önce onun rolünü kaldırın")
+        if v and (d.get('birim') is None or r != p['rol']): raise Conflict(f"{o.bad(b)} için {K.ROL[r]['ad']} zaten {v['ad']}; önce onun rolünü kaldırın")
         if v: r = None
         if r in K.TEKIL: o.c.execute('UPDATE aidexa_people.arsiv_rol SET rol=NULL,updated_by=%s,updated_at=clock_timestamp() WHERE birim=%s AND rol=%s AND kisi<>%s', (o.sub, b, r, p['kisi']))  # yalnız işten ayrılmış kişide kalmış rol
         o.v.rol_yaz(p['kisi'], r, b, o.sub); ad = lambda x: K.ROL[x]['ad'] if x else 'Rol yok'; ek = f" · {ad(p['rol'])} rolü kaldırıldı" if p['rol'] and not r and b != p['birim'] else ''

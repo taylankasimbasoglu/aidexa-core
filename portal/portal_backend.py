@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans
+import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans, arsiv
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -167,17 +167,22 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return route_page(group=group)
     # EXA-130: Giyim Performans acikken uygulamanin adresleri kendi ekranini acar; giris ve yetki karari degismez.
     gp_acik=os.environ.get(giyim_performans.ANAHTAR,'')=='1'
+    # EXA-151: Arşiv Yönetimi açıkken /arsiv kendi ekranını açar; giriş ve yetki kararı değişmez.
+    ar_acik=os.environ.get(arsiv.ANAHTAR,'')=='1'
+    kendi_sayfa={m.APP_ID:m.SAYFA for m,acik in ((giyim_performans,gp_acik),(arsiv,ar_acik)) if acik}
     def app_page(app_id,bolum=None):
         # EXA-118: Beden Ölçü açıkken eski boş sayfanın adresi gerçek ekrana gider; yetkiyi o ekran denetler.
         if app_id=='giyim-yardimi' and app.extensions.get('aidexa_beden_olcu'):return page_paths.moved('/giyim-yardimi/beden-olcu')
         response=route_page(app_id=app_id,bolum=bolum)
-        if not gp_acik or app_id!=giyim_performans.APP_ID or getattr(response,'status_code',None)!=200:return response
-        return protected(make_response(giyim_performans.SAYFA))
-    def giyim_varlik(ad):
+        if app_id not in kendi_sayfa or getattr(response,'status_code',None)!=200:return response
+        return protected(make_response(kendi_sayfa[app_id]))
+    def giyim_varlik(ad):return modul_varlik(giyim_performans,ad)
+    def arsiv_varlik(ad):return modul_varlik(arsiv,ad)
+    def modul_varlik(modul,ad):
         roles=access()
         if roles is None:abort(401)
-        if route_status(roles,app_id=giyim_performans.APP_ID)!=200:abort(403)
-        yer=giyim_performans.klasor(ad)
+        if route_status(roles,app_id=modul.APP_ID)!=200:abort(403)
+        yer=modul.klasor(ad)
         if yer is None:abort(404)
         return protected(send_from_directory(yer,ad))
     def context():
@@ -311,3 +316,4 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule('/portal-v127/marka/<path:filename>','portal_v127_marka',marka)
     app.add_url_rule(page_paths.ISG_PAGE,'portal_v127_isg',isg_page)
     if gp_acik:app.add_url_rule(giyim_performans.VARLIK+'<ad>','portal_v127_giyim_performans',giyim_varlik)
+    if ar_acik:app.add_url_rule(arsiv.VARLIK+'<ad>','portal_v127_arsiv',arsiv_varlik)

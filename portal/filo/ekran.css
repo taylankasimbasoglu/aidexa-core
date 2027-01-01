@@ -85,7 +85,34 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14p
 .sr.ks{grid-template-columns:1fr 40px;margin:6px 0 0}.akt{max-height:300px;overflow:auto;border:1px solid var(--c);border-radius:8px;margin-top:10px}.akt table{font-size:13px}.akt th{position:sticky;top:0;background:#fff}.dl a{color:inherit;text-decoration:none}.dl a:hover b{text-decoration:underline}
 @media(max-width:760px){.sr.ks{grid-template-columns:1fr 48px}body.tek .mrk-alt{display:none}}
 @media print{.yan,.ust,.sat,.sek,.ak,.sz{display:none!important}}
-.akd{margin:0;padding-left:20px;display:grid;gap:14px}.akd .kt{max-width:420px}
+/* excel aktar baş */
+.ax-aktar{color:#0b0f14;font:15px/1.45 'Segoe UI',Arial,sans-serif}
+.ax-aktar svg{width:16px;height:16px;flex:none}
+.ax-aktar-baslik,.ax-aktar-sutun{display:flex;align-items:center;gap:7px;font-weight:700;line-height:1.25}
+.ax-aktar-baslik{margin:0 0 20px;font-size:26px}
+.ax-aktar-sutun{margin:0 0 4px;font-size:19px}
+.ax-aktar .ax-aktar-baslik svg{width:24px;height:24px}
+.ax-aktar .ax-aktar-sutun svg,.ax-aktar .ax-aktar-liste svg{width:20px;height:20px}
+.ax-aktar-liste{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin-bottom:20px}
+.ax-aktar-liste button{all:unset;box-sizing:border-box;flex:1 1 180px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:0 12px;border:2px solid #c5cad1;border-radius:8px;background:#fff;font-weight:600;cursor:pointer}
+.ax-aktar-liste button:hover{border-color:#5b8ff5}
+.ax-aktar-liste button[aria-pressed=true]{border-color:#1d63ed;background:#dbe6fc;color:#1147b8}
+.ax-aktar-not{margin:0 0 12px;color:#39424e}
+.ax-aktar-tablo{overflow-x:auto;margin-bottom:20px}
+.ax-aktar-tablo table{border-collapse:collapse;font-size:13px}
+.ax-aktar-tablo th,.ax-aktar-tablo td{padding:6px 10px;border:1px solid #d0d5db;text-align:left;white-space:nowrap}
+.ax-aktar-tablo th{background:#e2efda}
+.ax-aktar-dugmeler{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ax-aktar-dugmeler>*{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #1d63ed;border-radius:6px;background:#fff;color:#1d63ed;font-weight:600;white-space:nowrap;cursor:pointer}
+.ax-aktar-dugmeler>:hover{background:#edf3ff}
+.ax-aktar-dugmeler>.ana{padding:0 18px;background:#1d63ed;color:#fff}
+.ax-aktar-dugmeler>.ana:hover{background:#1552d0}
+.ax-aktar-dugmeler>.yazi{padding:0;border:0;background:none}
+.ax-aktar-dugmeler>.yazi:hover{text-decoration:underline}
+.ax-aktar-dugmeler input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ax-aktar button:focus-visible,.ax-aktar-dugmeler>:focus-within{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-aktar [hidden]{display:none}
+/* excel aktar son */
 @media(max-width:760px){.ust .sh-ttl small{display:none}}
 .oto{border:1px solid var(--c);border-radius:10px;padding:0 12px}.oto summary{min-height:44px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;cursor:pointer;font-size:14px;color:var(--a)}.oto summary b{color:var(--y);font-size:14px}.oto summary u{margin-left:auto;color:var(--mk)}.oto[open]{padding-bottom:12px}
 .f4{grid-template-columns:repeat(4,1fr)}.mb0{margin-bottom:0}@media(max-width:1000px){.f4{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.f4{grid-template-columns:1fr}}

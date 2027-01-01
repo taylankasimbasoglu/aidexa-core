@@ -33,7 +33,7 @@ Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden 
 | `/filo?telefon=`, giriş yapmadan | Telefon kayıt formu; `/panel/people-v1/filo/telefon` 200. Nginx geçirmezse değişiklik için kullanıcıdan ayrı onay istenir |
 | `/filo/arac-kayitlari`, `/filo/bakim`, `/filo/gider` | Yeni modül; eski sayfa hiçbirinde görünmez |
 
-Canlıya deneme aracı yazılmaz. İlk iş: `Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablon indir` ile girilebilir.
+Canlıya deneme aracı yazılmaz. İlk iş: `Ayarlar ve Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablonu indir` ile girilebilir.
 
 Kontroller geçince **Neler Yeni** kaydı `/yenilikler/yonetim` ekranından yayımlanır. Metin Linear'da EXA-148'dedir; yönetim hesabı gerektiği için kullanıcı yayımlar ya da ana sohbet onun oturumunda yapar.
 

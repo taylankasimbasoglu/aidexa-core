@@ -66,7 +66,7 @@ class FiloEkran(unittest.TestCase):
         self.arac(); p = self.sayfa(); n = p.locator('#menu a[href="#tanimlar"] use'); self.assertEqual(n.get_attribute('href'), '#i-ayar'); self.cek(p, 'ds-genel')
         kok = PORTAL.parent / 'shared/design-system/icons/src'; ic = {re.sub(r'\s+', ' ', re.sub(r'(?s).*?<svg[^>]*>|</svg>.*', '', x.read_text())).strip() for x in kok.glob('*/*.svg')}
         temel = (PORTAL / 'filo/temel.js').read_text(encoding='utf-8'); b = re.findall(r"(\w+):'(<[^']+)'", temel[temel.index('const IK='):temel.index("document.getElementById('ik')")])
-        self.assertGreater(len(b), 25); self.assertEqual({k for k, x in b if x not in ic}, set()); self.assertIn(dict(b)['ayar'], (kok / 'ik/gear.svg').read_text())
+        self.assertGreater(len(b), 25); self.assertEqual({k for k, x in b if x not in ic}, set()); self.assertIn(dict(b)['ayar'], (kok / 'ui/gear.svg').read_text())
         self.git(p, 'gider'); self.ac(p, 'yeniGider'); q = p.locator('#pen')
         for ad in ('Sola yasla', 'Sağa yasla', 'Küçült', 'Büyüt', 'Kapat'): expect(q.get_by_role('button', name=ad, exact=True)).to_have_count(1)
         expect(q.locator('.db')).not_to_be_visible(); t = q.locator('[name=tarih]'); self.assertRegex(t.evaluate('e=>e.selectionStart===undefined?"":Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").get.call(e)'), r'^\d\d\.\d\d\.\d{4}$')
@@ -99,9 +99,14 @@ class FiloEkran(unittest.TestCase):
             y.select_option(v) if y.evaluate('e=>e.tagName') == 'SELECT' else y.fill(str(v))
 
     def test_excel_sablon_ve_aktarim(self):
-        p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'aktar'); expect(p.locator('#pen')).to_contain_text('Şablon indir'); self.cek(p, 'aktar-0')
+        p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'aktar'); expect(p.locator('#pen')).to_contain_text('Şablonu indir'); self.cek(p, 'aktar-0')
+        # KAR-058: düzen katalogdaki ax-aktar; sütunlar şablonla aynı, örnek liste kayıt yazmaz, liste kutusu şablonu değiştirir.
+        q = p.locator('#pen'); kat = (PORTAL.parent / 'aidexa_people/static/bilesenler.css').read_text(encoding='utf-8'); self.assertIn(kat[kat.index('/* excel aktar baş */'):kat.index('/* excel aktar son */')], (PORTAL / 'filo/ekran.css').read_text(encoding='utf-8'))
+        self.assertEqual([x.strip() for x in q.locator('.ax-aktar-dugmeler>*').all_inner_texts()], ['Şablonu indir', 'Doldurulan şablonu seç', 'Örnek listeyle dene']); sut = q.locator('.ax-aktar-tablo th').all_inner_texts(); expect(q.locator('.ax-aktar-tablo td')).to_have_count(len(sut))
+        q.get_by_role('button', name='Örnek listeyle dene').click(); expect(p.locator('#aks')).to_contain_text('kayıt yazılmaz'); q.locator('.da [type=submit]').click(); expect(p.locator('#ht')).to_contain_text('Önce dosyayı seçin'); self.cek(p, 'aktar-ornek')
+        q.get_by_role('button', name='Servis firmaları').click(); self.assertEqual(q.locator('.ax-aktar-tablo th').all_inner_texts(), ['Firma adı *', 'Telefon', 'Yaptığı iş']); expect(q.locator('[aria-pressed=true]')).to_have_text('Servis firmaları'); q.get_by_role('button', name='Araçlar').click()
         with p.expect_download() as i: p.locator('#pen [data-a=aktSablon]').click()
-        self.assertEqual(i.value.suggested_filename, 'arac-sablonu.xlsx'); s = i.value.path(); z = zipfile.ZipFile(s); x = z.read('xl/worksheets/sheet1.xml').decode()
+        self.assertEqual(i.value.suggested_filename, 'arac-sablonu.xlsx'); s = i.value.path(); z = zipfile.ZipFile(s); x = z.read('xl/worksheets/sheet1.xml').decode(); self.assertEqual([a for a in sut if a not in x], [])
         for a in ('Plaka *', 'Marka ve model *', 'Trafik sigortası son tarihi', 'type="list"', 'Listeler!$A$2:$A$'): self.assertIn(a, x)
         self.assertIn('state="hidden"', z.read('xl/workbook.xml').decode()); self.assertIn('Otomobil', z.read('xl/worksheets/sheet3.xml').decode()); self.assertIn('Nasıl yazılır', z.read('xl/worksheets/sheet2.xml').decode())
         satir = lambda pl, tip='Otomobil', yil=2020, mu=46400: [pl, 'Deneme <Araç>', tip, yil, 'Dizel', 85000, None, None, None, None, None, None, None, mu]

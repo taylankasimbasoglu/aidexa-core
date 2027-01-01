@@ -1,5 +1,5 @@
 {
- "version": "ik-f564f8dbe1bb",
+ "version": "ik-17b9c45450cf",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,8 +11,8 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 319,
-  "ui_shared": 9
+  "ik": 318,
+  "ui_shared": 11
  },
  "entries": [
   {
@@ -1137,7 +1137,8 @@
    "symbol": "aidx-ik-file-spreadsheet",
    "source": "shared/design-system/icons/src/ik/file-spreadsheet.svg",
    "screens": [
-    "Panel"
+    "Panel",
+    "temel.js"
    ]
   },
   {
@@ -1363,40 +1364,6 @@
    "symbol": "aidx-ik-gauge",
    "source": "shared/design-system/icons/src/ik/gauge.svg",
    "screens": [
-    "temel.js"
-   ]
-  },
-  {
-   "id": "ik/gear",
-   "symbol": "aidx-ik-gear",
-   "source": "shared/design-system/icons/src/ik/gear.svg",
-   "screens": [
-    "BenimSayfam",
-    "BenimSayfamYonetimi",
-    "Bildirimler",
-    "BordroPuantaj",
-    "CalisanKarnesi",
-    "DijitalTalimatlar",
-    "DokumanYonetimi",
-    "EgitimAkademisi",
-    "GirisCikis",
-    "Gorevler",
-    "HarcamaAvans",
-    "IkButcesi",
-    "IseAlim",
-    "IseBaslatma",
-    "IsgEgitimleri",
-    "IzinTakvimi",
-    "OrganizasyonSemasi",
-    "OrganizasyonTanimlari",
-    "Performans",
-    "PersonelBorclari",
-    "PersonelListesi",
-    "Raporlar",
-    "SistemAyarlari",
-    "TakvimMesaiTanimlari",
-    "Vekalet",
-    "ZimmetPaneli",
     "temel.js"
    ]
   },
@@ -3108,7 +3075,6 @@
    "source": "shared/design-system/icons/src/ik/sun.svg",
    "screens": [
     "BordroPuantaj",
-    "Panel",
     "PersonelBorclari"
    ]
   },
@@ -3719,6 +3685,41 @@
    ]
   },
   {
+   "id": "ui/gear",
+   "symbol": "aidx-ui-gear",
+   "source": "shared/design-system/icons/src/ui/gear.svg",
+   "screens": [
+    "BenimSayfam",
+    "BenimSayfamYonetimi",
+    "Bildirimler",
+    "BordroPuantaj",
+    "CalisanKarnesi",
+    "DijitalTalimatlar",
+    "DokumanYonetimi",
+    "EgitimAkademisi",
+    "GirisCikis",
+    "Gorevler",
+    "HarcamaAvans",
+    "IkButcesi",
+    "IseAlim",
+    "IseBaslatma",
+    "IsgEgitimleri",
+    "IzinTakvimi",
+    "OrganizasyonSemasi",
+    "OrganizasyonTanimlari",
+    "Panel",
+    "Performans",
+    "PersonelBorclari",
+    "PersonelListesi",
+    "Raporlar",
+    "SistemAyarlari",
+    "TakvimMesaiTanimlari",
+    "Vekalet",
+    "ZimmetPaneli",
+    "temel.js"
+   ]
+  },
+  {
    "id": "ui/new-tab",
    "symbol": "aidx-ui-new-tab",
    "source": "shared/design-system/icons/src/ui/new-tab.svg",
@@ -3809,6 +3810,14 @@
    "source": "shared/design-system/icons/src/ui/sparkles.svg",
    "screens": [
     "ust.js"
+   ]
+  },
+  {
+   "id": "ui/table",
+   "symbol": "aidx-ui-table",
+   "source": "shared/design-system/icons/src/ui/table.svg",
+   "screens": [
+    "temel.js"
    ]
   },
   {

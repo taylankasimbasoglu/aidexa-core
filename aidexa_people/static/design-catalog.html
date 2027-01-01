@@ -1189,6 +1189,107 @@ body:has(.aidexa-menu:hover) #menu-dar,#menu-dar:hover,#menu-dar:focus-visible,.
 <div id="tablo-alani"></div>
 </section>
 
+<section id="sec-excel-aktar" aria-labelledby="h-excel-aktar">
+<h2 id="h-excel-aktar">Excel'den aktar</h2>
+<p class="note">Excel'den kayıt alan her modül bu düzeni kullanır (KAR-058). Sütunlar, açıklama ve örnek satır ekranın kendi alanlarına göre yazılır; düzen değişmez.</p>
+<div class="ax-ornek">
+<div class="ax-aktar">
+<h3 class="ax-aktar-baslik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12l5 6M14 12l-5 6"/></svg>Excel'den aktar</h3>
+<div class="ax-aktar-liste" role="group" aria-label="Aktarılacak liste"><button type="button" aria-pressed="false" data-liste="aktar-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Bağışlar</button><button type="button" aria-pressed="true" data-liste="aktar-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/></svg>Ailelere verilenler</button></div>
+<div id="aktar-1" data-aktar-liste hidden>
+<h4 class="ax-aktar-sutun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Şablondaki sütunlar</h4>
+<p class="ax-aktar-not">Şablonu indir, doldur, sonra buradan seç. Nakit bağışta kart adedi boş kalır. Kartta tutar, bir kartın tutarıdır.</p>
+<div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"><table><thead><tr><th scope="col">Tarih</th><th scope="col">Belge no</th><th scope="col">Bağışçı</th><th scope="col">Bağışın şartı</th><th scope="col">Tutar</th><th scope="col">Kart adedi</th></tr></thead><tbody><tr><td>15.12.2026</td><td>ÖRN-001</td><td>Örnek Bağışçı 1</td><td>Kış yardımı</td><td>25.000</td><td></td></tr></tbody></table></div>
+<div class="ax-aktar-dugmeler"><button class="ana" type="button" data-is="indir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Şablonu indir</button><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Doldurulan şablonu seç<input type="file" accept=".xlsx" aria-label="Doldurulan şablonu seç"></label><button class="yazi" type="button" data-is="ornek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Örnek listeyle dene</button></div>
+</div>
+<div id="aktar-2" data-aktar-liste>
+<h4 class="ax-aktar-sutun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Şablondaki sütunlar</h4>
+<p class="ax-aktar-not">Şablonu indir, doldur, sonra buradan seç. Yardımın amacı, bağışın şartıyla aynı olmalı. Verilen sütununa nakitte tutar, kartta kart adedi yazılır.</p>
+<div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"><table><thead><tr><th scope="col">Tarih</th><th scope="col">Bağış belge no</th><th scope="col">Aile ID</th><th scope="col">Aile adı soyadı</th><th scope="col">Yardımın amacı</th><th scope="col">Verilen</th><th scope="col">Gider makbuzu</th></tr></thead><tbody><tr><td>20.12.2026</td><td>ÖRN-001</td><td>A-0007</td><td>Örnek Aile 7</td><td>Kış yardımı</td><td>5.000</td><td>GM-ÖRN-20</td></tr></tbody></table></div>
+<div class="ax-aktar-dugmeler"><button class="ana" type="button" data-is="indir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Şablonu indir</button><label><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 9l5-5 5 5M5 20h14"/></svg>Doldurulan şablonu seç<input type="file" accept=".xlsx" aria-label="Doldurulan şablonu seç"></label><button class="yazi" type="button" data-is="ornek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16"/></svg>Örnek listeyle dene</button></div>
+</div>
+</div>
+</div>
+<div class="dugme-bilgi">
+<div class="dugme-ozellik"><h3>Özellikler</h3><ul>
+<li>Sıra: başlık, aktarılacak liste, şablondaki sütunlar, üç düğme.</li>
+<li>Liste kutusu en az 52 px yüksek; seçili kutu açık mavi zemin ve mavi çerçevelidir.</li>
+<li>Sütun başlıkları Excel'deki gibi açık yeşil zeminde (#E2EFDA) durur.</li>
+<li>Düğmeler 44 px: Şablonu indir mavi, Doldurulan şablonu seç beyaz, Örnek listeyle dene yazı düğmesidir.</li>
+<li>Aktarılacak tek liste varsa liste kutuları konmaz.</li>
+</ul></div>
+<div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
+<li>Liste seçilince o listenin sütunları, açıklaması ve örnek satırı görünür.</li>
+<li>Şablonu indir, ekrandaki sütunlarla aynı Excel dosyasını verir.</li>
+<li>Doldurulan şablon seçilince satırlar denetlenir; kaydetmeden önce uygun ve hatalı satırlar gösterilir.</li>
+<li>Örnek listeyle dene, sonucun nasıl görüneceğini örnek satırlarla gösterir; hiçbir kayıt yazmaz.</li>
+<li>Modül ax-aktar olayını dinler: hangi düğmeye basıldığı, açık liste ve seçilen dosya gelir.</li>
+</ul></div>
+</div>
+<details class="dugme-kod"><summary>Kopyalanacak kod</summary>
+<div class="ui-actions"></div>
+<pre tabindex="0" aria-label="Kopyalanacak kod"><code>&lt;!-- AIDEXA Design System · Excel'den aktar (KAR-058) --&gt;
+&lt;style&gt;
+.ax-aktar{color:#0b0f14;font:15px/1.45 'Segoe UI',Arial,sans-serif}
+.ax-aktar svg{width:16px;height:16px;flex:none}
+.ax-aktar-baslik,.ax-aktar-sutun{display:flex;align-items:center;gap:7px;font-weight:700;line-height:1.25}
+.ax-aktar-baslik{margin:0 0 20px;font-size:26px}
+.ax-aktar-sutun{margin:0 0 4px;font-size:19px}
+.ax-aktar .ax-aktar-baslik svg{width:24px;height:24px}
+.ax-aktar .ax-aktar-sutun svg,.ax-aktar .ax-aktar-liste svg{width:20px;height:20px}
+.ax-aktar-liste{display:flex;flex-wrap:wrap;gap:8px;max-width:760px;margin-bottom:20px}
+.ax-aktar-liste button{all:unset;box-sizing:border-box;flex:1 1 180px;display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:0 12px;border:2px solid #c5cad1;border-radius:8px;background:#fff;font-weight:600;cursor:pointer}
+.ax-aktar-liste button:hover{border-color:#5b8ff5}
+.ax-aktar-liste button[aria-pressed=true]{border-color:#1d63ed;background:#dbe6fc;color:#1147b8}
+.ax-aktar-not{margin:0 0 12px;color:#39424e}
+.ax-aktar-tablo{overflow-x:auto;margin-bottom:20px}
+.ax-aktar-tablo table{border-collapse:collapse;font-size:13px}
+.ax-aktar-tablo th,.ax-aktar-tablo td{padding:6px 10px;border:1px solid #d0d5db;text-align:left;white-space:nowrap}
+.ax-aktar-tablo th{background:#e2efda}
+.ax-aktar-dugmeler{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ax-aktar-dugmeler&gt;*{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #1d63ed;border-radius:6px;background:#fff;color:#1d63ed;font-weight:600;white-space:nowrap;cursor:pointer}
+.ax-aktar-dugmeler&gt;:hover{background:#edf3ff}
+.ax-aktar-dugmeler&gt;.ana{padding:0 18px;background:#1d63ed;color:#fff}
+.ax-aktar-dugmeler&gt;.ana:hover{background:#1552d0}
+.ax-aktar-dugmeler&gt;.yazi{padding:0;border:0;background:none}
+.ax-aktar-dugmeler&gt;.yazi:hover{text-decoration:underline}
+.ax-aktar-dugmeler input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ax-aktar button:focus-visible,.ax-aktar-dugmeler&gt;:focus-within{outline:3px solid #1d63ed;outline-offset:2px}
+.ax-aktar [hidden]{display:none}
+&lt;/style&gt;
+&lt;div class="ax-aktar"&gt;
+&lt;h3 class="ax-aktar-baslik"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 3h9l4 4v14H6z"/&gt;&lt;path d="M14 3v5h5M9 12l5 6M14 12l-5 6"/&gt;&lt;/svg&gt;Excel'den aktar&lt;/h3&gt;
+&lt;div class="ax-aktar-liste" role="group" aria-label="Aktarılacak liste"&gt;&lt;button type="button" aria-pressed="false" data-liste="aktar-1"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/&gt;&lt;/svg&gt;Bağışlar&lt;/button&gt;&lt;button type="button" aria-pressed="true" data-liste="aktar-2"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;circle cx="9" cy="8" r="3.5"/&gt;&lt;path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/&gt;&lt;path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.3c2.2.7 3.5 2.6 3.5 5.7"/&gt;&lt;/svg&gt;Ailelere verilenler&lt;/button&gt;&lt;/div&gt;
+&lt;div id="aktar-1" data-aktar-liste hidden&gt;
+&lt;h4 class="ax-aktar-sutun"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;rect x="3" y="4" width="18" height="16" rx="2"/&gt;&lt;path d="M3 9h18M3 14h18M9 4v16"/&gt;&lt;/svg&gt;Şablondaki sütunlar&lt;/h4&gt;
+&lt;p class="ax-aktar-not"&gt;Şablonu indir, doldur, sonra buradan seç. Nakit bağışta kart adedi boş kalır. Kartta tutar, bir kartın tutarıdır.&lt;/p&gt;
+&lt;div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Tarih&lt;/th&gt;&lt;th scope="col"&gt;Belge no&lt;/th&gt;&lt;th scope="col"&gt;Bağışçı&lt;/th&gt;&lt;th scope="col"&gt;Bağışın şartı&lt;/th&gt;&lt;th scope="col"&gt;Tutar&lt;/th&gt;&lt;th scope="col"&gt;Kart adedi&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;15.12.2026&lt;/td&gt;&lt;td&gt;ÖRN-001&lt;/td&gt;&lt;td&gt;Örnek Bağışçı 1&lt;/td&gt;&lt;td&gt;Kış yardımı&lt;/td&gt;&lt;td&gt;25.000&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;div class="ax-aktar-dugmeler"&gt;&lt;button class="ana" type="button" data-is="indir"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M12 3v12M7 10l5 5 5-5M4 21h16"/&gt;&lt;/svg&gt;Şablonu indir&lt;/button&gt;&lt;label&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M12 16V5M7 9l5-5 5 5M5 20h14"/&gt;&lt;/svg&gt;Doldurulan şablonu seç&lt;input type="file" accept=".xlsx" aria-label="Doldurulan şablonu seç"&gt;&lt;/label&gt;&lt;button class="yazi" type="button" data-is="ornek"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;rect x="3" y="4" width="18" height="16" rx="2"/&gt;&lt;path d="M3 9h18M3 14h18M9 4v16"/&gt;&lt;/svg&gt;Örnek listeyle dene&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id="aktar-2" data-aktar-liste&gt;
+&lt;h4 class="ax-aktar-sutun"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;rect x="3" y="4" width="18" height="16" rx="2"/&gt;&lt;path d="M3 9h18M3 14h18M9 4v16"/&gt;&lt;/svg&gt;Şablondaki sütunlar&lt;/h4&gt;
+&lt;p class="ax-aktar-not"&gt;Şablonu indir, doldur, sonra buradan seç. Yardımın amacı, bağışın şartıyla aynı olmalı. Verilen sütununa nakitte tutar, kartta kart adedi yazılır.&lt;/p&gt;
+&lt;div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Tarih&lt;/th&gt;&lt;th scope="col"&gt;Bağış belge no&lt;/th&gt;&lt;th scope="col"&gt;Aile ID&lt;/th&gt;&lt;th scope="col"&gt;Aile adı soyadı&lt;/th&gt;&lt;th scope="col"&gt;Yardımın amacı&lt;/th&gt;&lt;th scope="col"&gt;Verilen&lt;/th&gt;&lt;th scope="col"&gt;Gider makbuzu&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td&gt;20.12.2026&lt;/td&gt;&lt;td&gt;ÖRN-001&lt;/td&gt;&lt;td&gt;A-0007&lt;/td&gt;&lt;td&gt;Örnek Aile 7&lt;/td&gt;&lt;td&gt;Kış yardımı&lt;/td&gt;&lt;td&gt;5.000&lt;/td&gt;&lt;td&gt;GM-ÖRN-20&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;div class="ax-aktar-dugmeler"&gt;&lt;button class="ana" type="button" data-is="indir"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M12 3v12M7 10l5 5 5-5M4 21h16"/&gt;&lt;/svg&gt;Şablonu indir&lt;/button&gt;&lt;label&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M12 16V5M7 9l5-5 5 5M5 20h14"/&gt;&lt;/svg&gt;Doldurulan şablonu seç&lt;input type="file" accept=".xlsx" aria-label="Doldurulan şablonu seç"&gt;&lt;/label&gt;&lt;button class="yazi" type="button" data-is="ornek"&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;rect x="3" y="4" width="18" height="16" rx="2"/&gt;&lt;path d="M3 9h18M3 14h18M9 4v16"/&gt;&lt;/svg&gt;Örnek listeyle dene&lt;/button&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+document.querySelectorAll('.ax-aktar').forEach(function (k) {
+  var d = k.querySelectorAll('.ax-aktar-liste button');
+  d.forEach(function (x) {
+    x.addEventListener('click', function () {
+      d.forEach(function (y) { var s = y === x; y.setAttribute('aria-pressed', String(s)); document.getElementById(y.getAttribute('data-liste')).hidden = !s; });
+    });
+  });
+  // Modül 'ax-aktar' olayını dinler: is = indir, sec ya da ornek; liste = açık bölümün kimliği; dosya = seçilen şablon.
+  function bildir(e, is, dosya) { k.dispatchEvent(new CustomEvent('ax-aktar', { detail: { is: is, liste: e.target.closest('[data-aktar-liste]').id, dosya: dosya } })); }
+  k.addEventListener('click', function (e) { var b = e.target.closest('button[data-is]'); if (b) bildir(e, b.getAttribute('data-is')); });
+  k.addEventListener('change', function (e) { if (e.target.type === 'file' &amp;&amp; e.target.files[0]) { bildir(e, 'sec', e.target.files[0]); e.target.value = ''; } });
+});
+&lt;/script&gt;</code></pre>
+</details>
+</section>
+
 <section id="sec-form" aria-labelledby="h-form">
 <h2 id="h-form">Form alanları</h2>
 <p class="note">Zorunlu alanlar * ile işaretlenir. Gönderim tek seferde yapılır; hatalar alanın yanında görünür.</p>

@@ -64,6 +64,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **"Ayarlar ve Tanımlar" satırı (KAR-056, kullanıcı kararı, 31.12.2026; görüntü onayı 01.01.2027; Linear EXA-123):** Modülün ayarlarını açan menü satırı her modülde kütüphanedeki `gear` simgesini (sekiz dişli çark) taşır ve adı "Ayarlar ve Tanımlar"dır. Ana menüde "Ayarlar", İnsan Kaynakları'nda "Sistem Ayarları" adı kalır.
 
+**"Excel'den aktar" düzeni (KAR-058, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Excel'den kayıt alan her modül katalogdaki `ax-aktar` düzenini kullanır: aktarılacak liste, "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Sütunlar, açıklama ve örnek satır ekranın kendi alanlarına göre yazılır; düzen değişmez.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

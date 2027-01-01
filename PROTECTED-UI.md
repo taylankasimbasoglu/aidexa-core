@@ -66,7 +66,9 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **"Excel'den aktar" düzeni (KAR-058, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Excel'den kayıt alan her modül katalogdaki `ax-aktar` düzenini kullanır: aktarılacak liste, "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Sütunlar, açıklama ve örnek satır ekranın kendi alanlarına göre yazılır; düzen değişmez.
 
-**Canlı grafikler ve gösterge kartları (KAR-061, kullanıcı kararı, 01.01.2027; Linear EXA-151):** Kütüphanede canlı grafik renkleri (`--ui-canli-1…7`, `--ui-canli-diger`), `ax-gosterge`, `ax-cubuklar`, `ax-halka` ve 19 arşiv simgesi vardır. İlk kullanan Arşiv Yönetimi'dir; diğer modüllerin grafikleri bu kararla değişmez.
+**Canlı grafikler ve gösterge kartları (KAR-061, kullanıcı kararı, 01.01.2027; Linear EXA-151):** Kütüphanede canlı grafik renkleri (`--ui-canli-1…7`, `--ui-canli-diger`), `ax-gosterge`, `ax-cubuklar`, `ax-halka` ve 19 arşiv simgesi vardır. Gösterge kartı, çubuk ve halka grafik bütün modüllerde bu ortak örneklerden kullanılır; ilk kullanan Arşiv Yönetimi'dir, önceki modüllerin grafikleri kendi işlerinde geçirilir.
+
+**Köşeli ve oval (KAR-059, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir. Süzme düğmesi (`ax-suz`) ve durum rozeti (`ax-rozet`) oval kalır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
 
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 

@@ -40,6 +40,11 @@ class Kurallar(unittest.TestCase):
         with zipfile.ZipFile(io.BytesIO(excel.xlsx([('Sayfa', ['Ad', 'Adet'], [['=1+1', 3], ['<b>&\x01', 4]])]))) as z: x = z.read('xl/worksheets/sheet1.xml').decode()
         self.assertNotIn('<f>', x); self.assertEqual([c.findtext('.//{*}t') or c.findtext('{*}v') for c in ElementTree.fromstring(x).iterfind('.//{*}c')], ['Ad', 'Adet', '=1+1', '3', '<b>&', '4'])
 
+    def test_aile_sablonu(self):
+        """Şablonda metin biçimi vardır (baştaki sıfır silinmez); aile satırı yalnız ikinci sayfadaki örnektedir."""
+        with zipfile.ZipFile(io.BytesIO(sayfa.icerik('aile-listesi-sablonu.xlsx'))) as z: a, b, st = (z.read('xl/' + x).decode() for x in ('worksheets/sheet1.xml', 'worksheets/sheet2.xml', 'styles.xml'))
+        self.assertEqual((a.count('<row '), b.count('<row '), a.count('style="2"')), (1, 2, 7)); self.assertIn('numFmtId="49"', st); self.assertNotIn('style="2"', zipfile.ZipFile(io.BytesIO(excel.xlsx([('S', ['Ad'], [])]))).read('xl/worksheets/sheet1.xml').decode())
+
     def test_pdf_bez_talebi(self):
         u = lambda **x: {**UYE, 'cev': '', **x}; a = {'no': '1', 'ad': 'Aoi Sato', 'il': 'Isparta', 'ilce': 'Merkez'}; sayfa_say = lambda l: len(re.findall(rb'/Type /Page\b', pdf.rapor_pdf(l, 'Lale (1)', '01.01.2026 10:00', False, 2026)))
         l = [{**a, 'uyeler': [u(), u(hBez='L'), u(yil='2025', bBez='BABY_DIAPER_5')]}, {**a, 'no': '2', 'uyeler': [u(hBez='S'), u(yil='2025', bBez='BABY_DIAPER_4'), u(yil='2025', bBez='UNKNOWN')]}]
@@ -51,7 +56,7 @@ class Kurallar(unittest.TestCase):
 
 class Ekran(unittest.TestCase):
     def test_dosyalar(self):
-        uretilen = {'preact.js', 'sozluk.js', 'panel-sablon.js', 'form-sablon.js'}
+        uretilen = {'preact.js', 'sozluk.js', 'panel-sablon.js', 'form-sablon.js', 'aile-listesi-sablonu.xlsx'}
         self.assertEqual({f.name for f in sayfa.EKRAN.iterdir()}, (({*sayfa.PANEL, *sayfa.FORM} - uretilen) | {'panel.html', 'form.html', 'panel-sablon.html', 'form-sablon.html', 'ikon.json'}))
         for ad, liste in (('panel.html', sayfa.PANEL), ('form.html', sayfa.FORM)):
             h = (sayfa.EKRAN / ad).read_text('utf-8'); self.assertNotRegex(h, r'<script(?![^>]*src=)|\son\w+=|\sstyle='); self.assertLessEqual(set(re.findall(r'beden-olcu/(?:form/)?dosya/([\w.-]+)', h)), set(liste))

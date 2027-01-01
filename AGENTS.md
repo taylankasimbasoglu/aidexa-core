@@ -25,12 +25,15 @@ Hangi sohbette olursa olsun geçerlidir. Amaç: sohbet silinse bile işin tamam�
 
 ## DEĞİŞTİRİLEMEZ KURAL — prototip baştan Design System ile hazırlanır (kullanıcı kararı, 31.12.2026, KAR-056, KAR-057)
 
+Bütün tasarım kuralları ve olmazsa olmazlar tek yerdedir: [AIDEXA Tasarım Kuralları Kitabı](https://linear.app/taylankasimbasoglu/document/aidexa-tasarim-kurallari-kitabi-c31fc34a0901) (KAR-060, 01.01.2027). Prototip veya ekran hazırlamadan önce okunur; yeni kural verildiği turda oraya da yazılır.
+
 1. Her modülün prototipi, ilk ekranından itibaren Design System'deki renk, yazı, simge, düğme, menü, pencere ve form bilgileriyle hazırlanır. Kaynak: `shared/design-system/`, bileşen kataloğu ve Linear'daki "IDEXA Design System" belgesi.
 2. Prototip canlıya alınmadan önce KAR-057'deki uyum listesinin her satırına göre denetlenir ve prototipte düzeltilir. Amaç: canlıya alındıktan sonra yeniden düzeltme yapılmaması.
 3. Design System'de olmayan bileşen veya simge önce kullanıcıya görüntüyle sorulur, onaydan sonra kütüphaneye eklenir. Ekran kendi çizimini kullanmaz.
 4. Sol menüdeki "Ayarlar ve Tanımlar" satırı bütün modüllerde kütüphanedeki `gear` simgesini (sekiz dişli çark, `shared/design-system/icons/src/ui/gear.svg`) kullanır.
 5. Excel'den kayıt alan her ekran katalogdaki `ax-aktar` düzenini kullanır (kullanıcı kararı, 01.01.2027, KAR-058): "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Şablonun sütunları, açıklaması ve örnek satırı ekranın kendi alanlarına göre hazırlanır; ekrandaki sütunlar ile indirilen şablon aynı tanımdan gelir.
-6. Uyum listesi kullanıcının onayladığı prototiple çelişirse kendiliğinden değiştirilmez; fark kullanıcıya sorulur.
+6. Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir (kullanıcı kararı, 01.01.2027, KAR-059). Süzme için `ax-suz`, durum için `ax-rozet` kullanılır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
+7. Uyum listesi kullanıcının onayladığı prototiple çelişirse kendiliğinden değiştirilmez; fark kullanıcıya sorulur.
 
 ## Zorunlu başlangıç mekanizması (EXA-65 / 11, 16.12.2026)
 

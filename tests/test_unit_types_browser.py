@@ -46,7 +46,7 @@ def main():
         assert p.get_by_label('Fonksiyonel bağlı birim').input_value()=='u-yk' and p.get_by_label('Birim yöneticisi').input_value()=='kc-1'
         # agac
         p.get_by_role('button',name='Organizasyon ağacı',exact=True).click();p.get_by_role('heading',name='Organizasyon ağacı').wait_for()
-        tree=p.locator('.org-scroll').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and '⇢ Yönetim Kurulu' in t,t
+        tree=p.locator('.org-scroll').first;t=tree.inner_text();assert 'Yönetim Kurulu' in t and 'Genel Müdürlük' in t and 'Türsüz Birim' in t and tree.locator('.func',has_text='Yönetim Kurulu').locator('svg').count()==1,t
         # A-82 prototip duzeni: kok makam kutusu, en buyuk alt agac (0034) ortada, onun alt birimleri ikinci satirda
         root=p.locator('ul.org-top > li.org-li').first;assert 'org-mk' in root.locator(':scope > .org-box').get_attribute('class').split()
         assert root.locator(':scope > .org-box').inner_text().startswith('Başkan')  # yonetici gorevi baslik, birim adi alt satir

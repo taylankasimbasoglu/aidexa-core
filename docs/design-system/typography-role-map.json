@@ -6044,7 +6044,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 22,
-   "sutun": 51,
+   "sutun": 50,
    "kaynak_8de1c90": {
     "satir": 27,
     "sutun": 51
@@ -6249,7 +6249,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 45,
-   "sutun": 470,
+   "sutun": 469,
    "kaynak_8de1c90": {
     "satir": 56,
     "sutun": 470
@@ -9371,7 +9371,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 106,
-   "sutun": 343,
+   "sutun": 342,
    "kaynak_8de1c90": {
     "satir": 117,
     "sutun": 338
@@ -9406,7 +9406,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 106,
-   "sutun": 1018,
+   "sutun": 1017,
    "kaynak_8de1c90": {
     "satir": 117,
     "sutun": 1013
@@ -9440,7 +9440,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 106,
-   "sutun": 1454,
+   "sutun": 1453,
    "kaynak_8de1c90": {
     "satir": 117,
     "sutun": 1449
@@ -9469,7 +9469,7 @@
    "dosya": "portal/ui.css",
    "kapsam": "portal.ui",
    "satir": 106,
-   "sutun": 1495,
+   "sutun": 1494,
    "kaynak_8de1c90": {
     "satir": 117,
     "sutun": 1490
@@ -10349,7 +10349,7 @@
    "no": 301,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 81,
+   "satir": 82,
    "sutun": 51,
    "kaynak_8de1c90": {
     "satir": 78,
@@ -10379,7 +10379,7 @@
    "no": 302,
    "dosya": "aidexa_people/static/ui-kit.css",
    "kapsam": "people.ui-kit",
-   "satir": 84,
+   "satir": 85,
    "sutun": 35,
    "kaynak_8de1c90": {
     "satir": 81,
@@ -14707,7 +14707,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 111,
+   "satir": 112,
    "sutun": 25,
    "secici": ".ui-dialog h2",
    "baglam": "default",
@@ -14716,7 +14716,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 129,
+   "satir": 130,
    "sutun": 56,
    "secici": ":where(.ui-kpi) :where(strong)",
    "baglam": "default",
@@ -14725,7 +14725,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 162,
+   "satir": 163,
    "sutun": 71,
    "secici": ":where(.ui-table table)",
    "baglam": "default",
@@ -14734,7 +14734,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 181,
+   "satir": 182,
    "sutun": 106,
    "secici": ":where(.ui-field)",
    "baglam": "default",
@@ -14743,7 +14743,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 192,
+   "satir": 193,
    "sutun": 71,
    "secici": ":where(.ui-hint,.ui-field-error,.ui-required-note)",
    "baglam": "default",
@@ -14752,7 +14752,7 @@
   },
   {
    "dosya": "aidexa_people/static/ui-kit.css",
-   "satir": 204,
+   "satir": 205,
    "sutun": 145,
    "secici": ".ui-card-head",
    "baglam": "default",

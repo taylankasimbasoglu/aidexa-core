@@ -77,7 +77,7 @@
   }
   function bos(g, ana, alt) { var p = el('p', 'us-bos'); p.append(el('b', '', ana)); if (alt) p.append(el('small', '', alt)); g.replaceChildren(p); }
   function oku(u) { return fetch(u, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error(r.status); return r.json(); }); }
-  function alt(g, ad, adres) { var a = el('a', 'us-alt', ad), o = el('span', 'us-ok'); o.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'; a.append(o); a.href = adres; g.append(a); }
+  function alt(g, ad, adres) { var a = el('a', 'us-alt', ad + ' '); a.href = adres; a.insertAdjacentHTML('beforeend', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'); g.append(a); }
   function okundu(L) {
     var ids = L.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }); if (!ids.length) return;
     oku(API + '/context').then(function (c) {

@@ -81,6 +81,7 @@ class ArsivTarayici(unittest.TestCase):
         p = self.ac('ay', '/arsiv#entegre'); self.dugme(p, "Excel'den aktar")
         with p.expect_download() as d: self.dugme(p, 'Şablonu indir')
         sablon = Path(d.value.path()).read_bytes(); self.assertEqual(d.value.suggested_filename, 'arsiv-aktarim-sablonu.xlsx'); sec = lambda ad, b: p.set_input_files('input[type=file]', {'name': ad, 'mimeType': 'application/octet-stream', 'buffer': b})
+        self.dugme(p, 'Örnek listeyle dene'); self.bekle(p, 'hiçbiri kaydedilmez', '#x-sonuc'); self.bekle(p, '1 hatalı', '#x-sonuc'); self.assertEqual(p.locator('#x-sonuc button').all_inner_texts(), ['Örneği kapat']); self.cek(p, 'excel-ornek'); self.dugme(p, 'Örneği kapat'); self.assertEqual(len(self.oku()['gelen']), 0)  # KAR-058
         sec('bos.xlsx', b'bozuk'); self.bekle(p, 'başlıkları şablonla aynı değil', '#toast')
         sec('sablon.xlsx', sablon); self.bekle(p, '1 uygun', '#x-sonuc'); satir = lambda *v: ';'.join(v); B = 'Deneme Temsilciliği'; L = ['Belge türü;Birim;Seri ön eki;İlk numara;Son numara;Kullanım tarihi;Açıklama', satir('Gider Makbuzu', B, 'K', '1', '500', A.tr(), ''), satir('Gider Makbuzu', B, 'K', '400', '900', A.tr(), ''), satir('Yok', B, 'M', '1', '2', A.tr(), KOTU)]
         sec('liste.csv', '\n'.join(L).encode()); self.bekle(p, '1 uygun', '#x-sonuc'); self.bekle(p, '2 hatalı', '#x-sonuc'); self.bekle(p, 'Numara aralığı dosyada', '#x-sonuc'); self.cek(p, 'excel'); self.dugme(p, 'Uygun 1 satırı aktar'); self.bekle(p, 'K0001 – K0500', '#view'); self.assertEqual(len(self.oku()['gelen']), 1)

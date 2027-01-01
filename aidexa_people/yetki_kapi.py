@@ -5,6 +5,7 @@ yöneticisinindir. Kapsamı sınırlı rolde (kendi birimi, lokasyonu, kendisi) 
 Hassas bilgi ayrıca hassas.py içinde denetlenir.
 """
 from .domain import Missing, today
+from .teblig_duzen import unvan_yetkileri
 from .yetki import SALT_DISI, Yetki
 
 SALT = 'Rolünüz salt okunur; bu işlemi yapamazsınız.'
@@ -92,6 +93,14 @@ GET /admin/para/harcama/<ident>/belge/<alan> harcama-ve-avans
 GET /admin/para/bordro bordro-ve-puantaj calisan-karnesi personel-listesi personel-karti
 GET /admin/para/bordro/tutar bordro-ve-puantaj
 GET /admin/para/butce ik-butcesi
+GET /admin/hr/notices dijital-talimatlar
+GET /admin/hr/notices/<ident> dijital-talimatlar
+GET /admin/hr/notices/<ident>/files/<dosya_id> dijital-talimatlar
+GET /admin/hr/notice-sources dijital-talimatlar
+GET /admin/hr/notice-sources/<ident> dijital-talimatlar
+GET /admin/hr/notice-archive dijital-talimatlar dokuman-yonetimi
+GET /admin/hr/notice-archive/<ident> dijital-talimatlar dokuman-yonetimi
+GET /admin/hr/notice-archive/<ident>/files/<dosya_id> dijital-talimatlar dokuman-yonetimi
 ''')
 # İşlem: ekranlardan birinde 'işlem yapar' gerekir.
 YAPAR = _tablo('''
@@ -128,6 +137,8 @@ PUT /admin/hr/records/dokuman dokuman-yonetimi
 PUT /admin/hr/documents/folder/<ident> dokuman-yonetimi
 PUT /admin/hr/documents/instruction/<ident> dokuman-yonetimi
 PUT /admin/hr/documents/instruction/<ident>/remind dokuman-yonetimi
+PUT /admin/hr/documents/instruction/<ident>/review dokuman-yonetimi
+PUT /admin/hr/documents/instruction/<ident>/review-interval dokuman-yonetimi
 PUT /admin/hr/documents/personal/<ident> dokuman-yonetimi
 PATCH /admin/hr/documents/personal/<ident> dokuman-yonetimi
 PUT /admin/leave/<sub> izin-takvimi
@@ -170,6 +181,22 @@ PATCH /admin/para/borc personel-borclari
 PATCH /admin/para/harcama harcama-ve-avans
 PATCH /admin/para/bordro bordro-ve-puantaj
 PATCH /admin/para/butce ik-butcesi
+PUT /admin/hr/notices/<ident> dijital-talimatlar
+PATCH /admin/hr/notices/<ident> dijital-talimatlar
+PUT /admin/hr/notices/<ident>/revision dijital-talimatlar
+PUT /admin/hr/notice-audience dijital-talimatlar
+PUT /admin/hr/notice-types dijital-talimatlar
+PUT /admin/hr/notice-library/<ident> dijital-talimatlar
+PUT /admin/hr/notice-files/<ident> dijital-talimatlar
+PUT /admin/hr/notice-files/<ident>/<int:sira> dijital-talimatlar
+PUT /admin/hr/notice-settings dijital-talimatlar
+PUT /admin/hr/notice-sources/<ident> dijital-talimatlar
+PUT /admin/hr/notice-series/<ident> dijital-talimatlar
+PUT /admin/hr/notice-design dijital-talimatlar
+PUT /admin/hr/notice-numbers dijital-talimatlar
+PUT /admin/hr/notice-authority/<ident> dijital-talimatlar
+PUT /admin/hr/notices/<ident>/remind dijital-talimatlar
+PUT /admin/hr/notices/<ident>/questions/<soru> dijital-talimatlar
 PUT /admin/hr/definitions/<kind>/<ident> TANIM
 DELETE /admin/hr/definitions/<kind>/<ident> TANIM
 ''')
@@ -183,14 +210,19 @@ PATCH /admin/hr/people/<sub>/movement-requests/<ident> personel-karti personel-l
 PATCH /admin/attendance/corrections/<ident> giris-cikis
 PATCH /admin/attendance/overtime/<ident> giris-cikis ik-paneli
 ''')
+# Birim amirinin kararı: ekranı görmesi yeter, salt okunur rol yapamaz. Kimin neyi onaylayacağını modül denetler (teblig.py).
+AMIR = _tablo('''
+PATCH /admin/hr/notices/<ident>/decision dijital-talimatlar
+''')
 # Tanım türü -> tanımın yönetildiği ekran. Yeni tür burada yazılana kadar yalnız portal yöneticisinindir.
 TANIM = {**dict.fromkeys(('worktime', 'shift', 'shift_unit', 'reader', 'place'), 'takvim-ve-mesai-tanimlari'), 'delegation_rule': 'vekalet', 'component': 'benim-sayfam-yonetimi',
          **dict.fromkeys(('report_template', 'report_rule', 'timekeeper'), 'raporlar'), **dict.fromkeys(('notice_template', 'request_type', 'approval_flow', 'quiet_hours', 'org_setting'), 'sistem-ayarlari')}
-UCLAR = {**{k: (GOR, v) for k, v in OKU.items()}, **{k: (YAP, v) for k, v in YAPAR.items()}, **{k: (ONAY, v) for k, v in ONAYLAR.items()}}
+UCLAR = {**{k: (GOR, v) for k, v in OKU.items()}, **{k: (YAP, v) for k, v in YAPAR.items()}, **{k: (ONAY, v) for k, v in ONAYLAR.items()}, **{k: (GOR, v) for k, v in AMIR.items()}}
 
 # ---- Kapsamı sınırlı roller (seçebildikleri ekranlar: yetki.SINIRLI_EKRAN)
 KISISIZ = frozenset({'/admin/context', '/admin/units', '/admin/unit-types', '/admin/titles', '/admin/cities', '/admin/hr/reminders'})  # yanıtında başka personelin kaydı yoktur
-MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>'})  # modül kapsamı kendisi uygular
+MODUL_SUZER = frozenset({'/admin/hr/summary', '/admin/hr/changes', '/admin/para/borc', '/admin/para/bordro', '/admin/para/harcama', '/admin/attendance/files/<ident>', '/admin/hr/documents/<ident>', '/admin/hr/notices', '/admin/hr/notices/<ident>', '/admin/hr/notices/<ident>/files/<dosya_id>', '/admin/hr/notice-archive', '/admin/hr/notice-archive/<ident>', '/admin/hr/notice-archive/<ident>/files/<dosya_id>', '/admin/hr/notice-sources', '/admin/hr/notice-sources/<ident>'})  # modül kapsamı kendisi uygular
+MODUL_YAZAR = frozenset({('PUT', '/admin/hr/notices/<ident>'), ('PATCH', '/admin/hr/notices/<ident>'), ('PUT', '/admin/hr/notices/<ident>/revision'), ('PATCH', '/admin/hr/notices/<ident>/decision'), ('PUT', '/admin/hr/notice-audience'), ('PUT', '/admin/hr/notice-library/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>'), ('PUT', '/admin/hr/notice-sources/<ident>'), ('PUT', '/admin/hr/notice-files/<ident>/<int:sira>'), ('PUT', '/admin/hr/notices/<ident>/remind'), ('PUT', '/admin/hr/notices/<ident>/questions/<soru>')})  # yazmada kapsamı modül denetler
 # Kişinin yerini ve unvanını değiştiren işlem başka rol getirebilir; kapsamı sınırlı rol yapamaz.
 KURUM_ISTER = frozenset({('PUT', '/admin/people/<sub>'), ('PUT', '/admin/hr/people/<sub>/movements/<ident>'), ('PUT', '/admin/hr/people/<sub>/manager'), ('PATCH', '/admin/hr/people/<sub>/movement-requests/<ident>')})
 SAHIBI = {('PATCH', '/admin/attendance/entries/<ident>'): 'attendance_entry', ('PATCH', '/admin/attendance/corrections/<ident>'): 'attendance_correction', ('PATCH', '/admin/attendance/overtime/<ident>'): 'overtime_request',
@@ -277,7 +309,7 @@ class Karar:
         if ekranlar == KENDI: return Izin(kendi=True)
         if ekranlar == 'TANIM': ekranlar = TANIM.get(tur, '')
         def uyan(n): return [(k, x) for d, k, x in self.satir if (any(e.startswith('ik/') for e in d) if ekranlar == ORTAK else any(d.get('ik/' + e, 0) >= n for e in ekranlar.split()))]
-        L = uyan(en_az)
+        L = uyan(en_az) if (yontem, kural) not in AMIR else [(k, x) for k, x in uyan(en_az) if x == 'tam']
         if not L:
             g = {x for _, x in uyan(GOR)}
             return Izin(TANITIM if 'tanitim' in g and 'tam' not in g else SALT if g and 'tam' not in g else YOK)
@@ -287,7 +319,7 @@ class Karar:
             if kural in KISISIZ or kural in MODUL_SUZER or '<sub>' in kural: return Izin(sinir=S)
             return Izin(sinir=S, suz=SUZ[kural]) if kural in SUZ else Izin(KURUM)
         u = (yontem, kural)
-        return Izin(sinir=S) if u not in KURUM_ISTER and ('<sub>' in kural or u in SAHIBI or u in GOVDEDE or u == DEFTER) else Izin(KURUM)
+        return Izin(sinir=S) if u not in KURUM_ISTER and ('<sub>' in kural or u in SAHIBI or u in GOVDEDE or u in MODUL_YAZAR or u == DEFTER) else Izin(KURUM)
 
 
 class Kapi:
@@ -303,6 +335,7 @@ class Kapi:
         for k, r in L:
             tur = 'tanitim' if r['tour'] else 'salt' if r['all'] else 'tam'; ekran = {e: 1 for e in self.yetki.anahtar if not e.startswith(SALT_DISI)} if r['all'] else dict(r['screens'])
             satir.append((ekran, self.yetki.kisiler(c, k, r), tur)); vekil.append(k['_kisi'] if k['kind'] == 'vekalet' else None)
+        for k, r in unvan_yetkileri(c, sub): satir.append(({'ik/dijital-talimatlar': 2}, self.yetki.kisiler(c, k, r), 'tam')); vekil.append(None)  # unvana verilen tebliğ yetkisi (EXA-150); hazırlama ve onay ayrımını teblig.py yapar
         return Karar(sub, satir, vekil)
 
     def karar(self, sub):

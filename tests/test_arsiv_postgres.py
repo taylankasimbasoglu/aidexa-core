@@ -178,6 +178,15 @@ class ArsivPostgres(unittest.TestCase):
         with self.kok() as c: c.execute("DELETE FROM aidexa_people.arsiv_ayar WHERE anahtar='gunluk'"); c.execute('UPDATE aidexa_people.arsiv_talep SET iade_plan=%s', (g(-1),))
         self.oku(); self.assertEqual(sum(x['t'].startswith('İade gecikti') for x in self.oku()['kutu']), 1); i = self.oku('sor')['kutu'][0]['id']; self.is_('sor', 'okundu', bildirim=i); self.assertTrue(next(x for x in self.oku('sor')['kutu'] if x['id'] == i)['ok'])
 
+    def test_ortak_bildirim_zili(self):
+        """KAR-062: Arşiv bildirimleri ortak zilde kendi grubunda görünür; okundu ve okunmadı yapılır, onay bekleyen iş "acil"dir."""
+        from aidexa_people.arsiv.aidexa import Bildirimler
+        self.arsivle(); t = self.is_('sor', 'talep_ac', sahip='Birim Sorumlusu', belge='A1', belge_turu=self.tur['Gider Makbuzu'], nusha='Koçan seti', neden='x', iade_plan=g(2))['yeni'][0]
+        b = Bildirimler(self.s); kim = next(k for k in self.k.values() if any(x['baslik'] == 'Talep onayı bekliyor: ' + t for x in b.liste(k)['satirlar'])); once = b.liste(kim)
+        r = next(x for x in once['satirlar'] if x['baslik'] == 'Talep onayı bekliyor: ' + t); self.assertEqual((b.grup, b.ad, r['acil'], r['okundu'], r['adres']), ('arsiv', 'Arşiv Yönetimi', True, False, '/arsiv#talep=' + t))
+        b.okundu(kim, r['anahtar'], True); self.assertEqual(b.liste(kim)['okunmamis'], once['okunmamis'] - 1); b.okundu(kim, r['anahtar'], False); self.assertEqual(b.liste(kim)['okunmamis'], once['okunmamis'])
+        b.okundu(kim, None, True); self.assertEqual(b.liste(kim)['okunmamis'], 0); b.okundu('baskasi', r['anahtar'], False); self.assertEqual(b.liste(kim)['okunmamis'], 0)
+
     def test_calisma_rolu_izi_degistiremez(self):
         for q in ('UPDATE aidexa_people.arsiv_hareket SET kim=kim', 'DELETE FROM aidexa_people.arsiv_hareket', 'DELETE FROM aidexa_people.arsiv_paket'):
             with self.assertRaises(psycopg.errors.InsufficientPrivilege), self.s.tx() as c: c.execute(q)

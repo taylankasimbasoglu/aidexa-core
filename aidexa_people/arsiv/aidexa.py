@@ -11,16 +11,21 @@ GOVDE = 950_000  # Nginx sınırı 1 MB
 def acik(env=None): return (os.environ if env is None else env).get(ANAHTAR, '') == '1'
 
 
+# KAR-062: onay bekleyen ve geciken iş zilde kapatılamaz, "Hemen bakılacaklar" başlığında durur
+ACIL = ('Arşiv onayı bekliyor', 'Talep onayı bekliyor', 'İmha onayı bekliyor', 'Süre uzatma isteği', 'İade gecikti')
+
+
 class Bildirimler:
-    """Ana sayfadaki bildirim listesinin 'Arşiv Yönetimi' grubu."""
+    """KAR-062: ortak bildirim zilindeki 'Arşiv Yönetimi' grubu."""
+    grup, ad = 'arsiv', 'Arşiv Yönetimi'
     def __init__(self, store): self.store = store
     def liste(self, sub):
         with self.store.tx() as c:
             L = c.execute('SELECT id,baslik,metin,ekran,kayit,at,okundu_at IS NOT NULL AS okundu FROM ' + S + 'bildirim WHERE kisi=%s ORDER BY okundu_at IS NOT NULL,id DESC LIMIT 100', (sub,)).fetchall()
             n = c.execute('SELECT count(*) AS n FROM ' + S + 'bildirim WHERE kisi=%s AND okundu_at IS NULL', (sub,)).fetchone()['n']
-        return {'okunmamis': n, 'satirlar': [{'anahtar': str(r['id']), 'metin': r['baslik'] + (' · ' + r['metin'] if r['metin'] else ''), 'baslik': r['baslik'], 'tur': 'Arşiv Yönetimi', 'simge': 'arsiv', 'zaman': r['at'], 'okundu': r['okundu'], 'adres': SAYFA + '#' + r['ekran'], 'son': None} for r in L]}
-    def okundu(self, sub, anahtar):
-        with self.store.tx() as c: c.execute('UPDATE ' + S + 'bildirim SET okundu_at=clock_timestamp() WHERE kisi=%s AND okundu_at IS NULL' + ('' if anahtar is None else ' AND id=%s'), (sub,) if anahtar is None else (sub, int(anahtar)))
+        return {'okunmamis': n, 'satirlar': [{'anahtar': str(r['id']), 'metin': r['baslik'] + (' · ' + r['metin'] if r['metin'] else ''), 'baslik': r['baslik'], 'tur': self.ad, 'simge': 'arsiv', 'acil': r['baslik'].startswith(ACIL), 'zaman': r['at'], 'okundu': r['okundu'], 'adres': SAYFA + '#' + r['ekran'] + ('=' + r['kayit'] if r['kayit'] and r['ekran'] in ('talep', 'imha') else ''), 'son': None} for r in L]}
+    def okundu(self, sub, anahtar, okundu):
+        with self.store.tx() as c: c.execute('UPDATE ' + S + 'bildirim SET okundu_at=CASE WHEN %s THEN clock_timestamp() END WHERE kisi=%s AND (okundu_at IS NULL)=%s' + ('' if anahtar is None else ' AND id=%s'), (okundu, sub, okundu) if anahtar is None else (okundu, sub, okundu, int(anahtar)))
 
 
 def bagla(app, prefix, store, kim, body, wrap, istek):

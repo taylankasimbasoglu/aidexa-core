@@ -37,7 +37,7 @@ function sortBy(id,k){const so=S.sort[id];S.sort[id]=so&&so.k===k?{k,d:-so.d}:{k
 function pop(k){S.pop=S.pop===k?null:k;render();if(S.pop){const e=$('pf');e&&e.focus();}}
 function applyF(id,k){setF(id,k,$('pf').value);}
 function setF(id,k,v){S.filt[id]=S.filt[id]||{};S.filt[id][k]=v;S.pop=null;render();}
-document.addEventListener('click',()=>{if(S.pop||S.bell||S.pPop){S.pop=null;S.bell=false;S.pPop=null;render();}});
+document.addEventListener('click',()=>{if(S.pop||S.pPop){S.pop=null;S.pPop=null;render();}});
 const expBtn=(on,fn)=>`<button class="exp ${on?'on':''}" aria-label="${on?'İçeriği gizle':'İçeriği göster'}" ${H('click',function(event){event.stopPropagation();fn()})}>${ic(on?'minus':'plus')}</button>`;
 function icerikTbl(p){const man=p.kaynak==='Manuel';return `<table><thead><tr><th>Sıra</th><th>İçerik</th><th>${man&&!p.seriIlk?'İlk tarih':'İlk seri-sıra no'}</th><th>${man&&!p.seriIlk?'Son tarih':'Son seri-sıra no'}</th>${man&&p.seriIlk?'<th>Tarih aralığı</th>':''}<th>Adet</th></tr></thead><tbody>${pIcerik(p).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(l.ad)}</td><td class="mono">${esc(l.ilk)}</td><td class="mono">${esc(l.son)}</td>${man&&p.seriIlk?`<td class="mono">${l.ek}</td>`:''}<td>${l.adet}</td></tr>`).join('')}</tbody></table>`;}
 /* ---------- grafikler ---------- */

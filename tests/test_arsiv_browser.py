@@ -36,7 +36,7 @@ class ArsivTarayici(unittest.TestCase):
             return r.status_code, r.get_json()
         return AT.Sunucu(yanit)
 
-    def ac(self, kim, yol='/arsiv', **k): s = self.sunucu(kim); p = AT.ac(self.tar, s, yol, hata=self.hata, **k); p.sunucu = s; return p
+    def ac(self, kim, yol='/arsiv', zil=None, **k): s = self.sunucu(kim); s.zil = zil and (lambda: zil.liste(self.k[kim])); p = AT.ac(self.tar, s, yol, hata=self.hata, **k); p.sunucu = s; return p
     def git(self, p, e): p.evaluate('e=>go(e)', e); p.wait_for_selector('#view .ph h1')
     def dugme(self, p, ad, yer='#view'): p.locator(yer).get_by_role('button', name=ad, exact=isinstance(ad, str)).first.click()
     def bekle(self, p, metin, yer='body'):
@@ -70,6 +70,10 @@ class ArsivTarayici(unittest.TestCase):
         self.assertEqual(self.oku()['talep'][0]['on'], 2); self.git(p, 'durum'); p.sunucu.durum = 503; self.git(p, 'talep'); p.reload(); self.bekle(p, 'Arşiv kayıtları alınamadı', '#bos'); self.cek(p, 'hata'); p.sunucu.durum = 200; self.dugme(p, 'Yeniden dene', '#bos'); self.bekle(p, 'TL-001', '#view')
         self.dugme(p, re.compile('^Teslim et')); self.bekle(p, 'Arşivden Belge Talep Tutanağı', '#ovl'); self.assertTrue(self.oku()['talep'][0]['teslim']); self.cek(p, 'tutanak'); p.keyboard.press('Escape'); p.locator('#ovl .modal').wait_for(state='detached')
         self.dugme(p, 'İade al'); self.cek(p, 'iade'); self.dugme(p, 'İadeyi kaydet', '[role=dialog]'); p.locator('[role=dialog]').wait_for(state='detached'); self.assertEqual(self.oku()['talep'][0]['iade'], A.g()); self.saglam(p)
+        # KAR-062: ortak zil; bildirime basınca talep aynı sayfada açılır
+        from aidexa_people.arsiv.aidexa import Bildirimler
+        z = self.ac('tem', zil=Bildirimler(self.s)); z.locator('.sh-actions .zl-say').wait_for(); self.assertEqual(z.locator('#zil,.sh-actions .bell').count(), 0); z.locator('.sh-actions .zl').click(); self.cek(z, 'zil')
+        z.locator('.zl-pen .zl-ana', has_text='TL-001').first.click(); self.bekle(z, 'Talep', '#ekran-adi'); self.bekle(z, 'TL-001', '#view'); self.assertEqual(z.evaluate('S.selT'), 'TL-001'); self.saglam(z)
         # sorgulama ve konum
         self.git(p, 'sorgu'); p.fill('#sq', 'A0320'); self.dugme(p, 'Konumu bul'); self.bekle(p, 'P-0001', '#view'); self.cek(p, 'sorgu'); self.assertIn('R-01', p.inner_text('#view')); self.saglam(p)
 

@@ -6,7 +6,7 @@ from .titles import title_key
 
 IK_HEPSI = 'ik/*'
 IK_OKUR = ('ik/ik-paneli', 'ik/personel-listesi', 'ik/personel-karti', 'ik/calisan-karnesi', 'ik/organizasyon-semasi')
-EKIP = {**{k: 1 for k in IK_OKUR}, 'ik/izin-takvimi': 3, 'ik/giris-cikis': 2, 'ik/performans': 2}
+EKIP = {**{k: 1 for k in IK_OKUR}, 'ik/izin-takvimi': 3, 'ik/giris-cikis': 2, 'ik/performans': 2, 'ik/dijital-talimatlar': 2}
 
 
 def _alan(*app, duzey): return {'app/%s/*' % a: duzey for a in app}

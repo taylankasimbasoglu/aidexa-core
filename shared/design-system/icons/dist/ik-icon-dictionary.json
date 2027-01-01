@@ -12,7 +12,7 @@
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
   "ik": 314,
-  "ui_shared": 9
+  "ui_shared": 22
  },
  "entries": [
   {
@@ -3610,6 +3610,30 @@
    ]
   },
   {
+   "id": "ui/alert",
+   "symbol": "aidx-ui-alert",
+   "source": "shared/design-system/icons/src/ui/alert.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/archive",
+   "symbol": "aidx-ui-archive",
+   "source": "shared/design-system/icons/src/ui/archive.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/bell",
+   "symbol": "aidx-ui-bell",
+   "source": "shared/design-system/icons/src/ui/bell.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
    "id": "ui/book",
    "symbol": "aidx-ui-book",
    "source": "shared/design-system/icons/src/ui/book.svg",
@@ -3618,11 +3642,47 @@
    ]
   },
   {
+   "id": "ui/calendar",
+   "symbol": "aidx-ui-calendar",
+   "source": "shared/design-system/icons/src/ui/calendar.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/check",
+   "symbol": "aidx-ui-check",
+   "source": "shared/design-system/icons/src/ui/check.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
    "id": "ui/chevron-left",
    "symbol": "aidx-ui-chevron-left",
    "source": "shared/design-system/icons/src/ui/chevron-left.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/clock",
+   "symbol": "aidx-ui-clock",
+   "source": "shared/design-system/icons/src/ui/clock.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/filter",
+   "symbol": "aidx-ui-filter",
+   "source": "shared/design-system/icons/src/ui/filter.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
    ]
   },
   {
@@ -3656,7 +3716,24 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/heart",
+   "symbol": "aidx-ui-heart",
+   "source": "shared/design-system/icons/src/ui/heart.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/layers",
+   "symbol": "aidx-ui-layers",
+   "source": "shared/design-system/icons/src/ui/layers.svg",
+   "screens": [
+    "zil.js"
    ]
   },
   {
@@ -3736,6 +3813,36 @@
    ]
   },
   {
+   "id": "ui/search",
+   "symbol": "aidx-ui-search",
+   "source": "shared/design-system/icons/src/ui/search.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
+   ]
+  },
+  {
+   "id": "ui/shield",
+   "symbol": "aidx-ui-shield",
+   "source": "shared/design-system/icons/src/ui/shield.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/sort",
+   "symbol": "aidx-ui-sort",
+   "source": "shared/design-system/icons/src/ui/sort.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
+   ]
+  },
+  {
    "id": "ui/sparkles",
    "symbol": "aidx-ui-sparkles",
    "source": "shared/design-system/icons/src/ui/sparkles.svg",
@@ -3749,6 +3856,14 @@
    "source": "shared/design-system/icons/src/ui/tasks.svg",
    "screens": [
     "ust.js"
+   ]
+  },
+  {
+   "id": "ui/users",
+   "symbol": "aidx-ui-users",
+   "source": "shared/design-system/icons/src/ui/users.svg",
+   "screens": [
+    "zil.js"
    ]
   }
  ]

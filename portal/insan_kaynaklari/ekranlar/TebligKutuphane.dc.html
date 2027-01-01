@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kütüphane</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.tu{display:flex;flex-direction:column;gap:14px;min-width:0}.tur{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.tun{margin:0;font-size:13px;line-height:1.55;color:#39424e}.tuh{margin:0;font-size:13.5px;font-weight:600;color:#b10e1c}
+.tug{width:100%;max-width:300px;min-height:40px;box-sizing:border-box;padding:8px 11px;font:inherit;font-size:14px;color:#0b0f14;background:#fff;border:1px solid #9aa6b6;border-radius:8px}.tug:focus-visible{outline:3px solid #1d63ed;outline-offset:1px}
+.tus{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;min-height:34px;font-size:13px;font-weight:500;padding:5px 12px;border-radius:999px;border:1px solid #c5cfdb;background:#fff;color:#0b0f14}.tus:hover{background:#eef2f7}.tus:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.tus[aria-pressed=true]{background:#dbe6fc;border-color:#1d63ed;color:#1147b8;font-weight:600}
+.tuk{overflow-x:auto;border:1px solid #dfe5ec;border-radius:8px;background:#fff}.tut{width:100%;border-collapse:collapse;font-size:13px}.tut th{text-align:left;font-weight:600;font-size:12px;color:#39424e;padding:8px 10px;border-bottom:1px solid #dfe5ec}.tut td{padding:9px 10px;border-bottom:1px solid #eef1f5;vertical-align:top;overflow-wrap:anywhere}.tut tr:last-child td{border-bottom:0}.tut small{display:block;font-size:12px;color:#39424e;line-height:1.4}
+.tud{all:unset;cursor:pointer;color:#1147b8;font-weight:600;padding:4px 0}.tud:hover{text-decoration:underline}.tud:focus-visible{outline:3px solid #1d63ed;outline-offset:2px;border-radius:4px}.tud[disabled]{color:#4b5563;cursor:not-allowed}
+.tuc{display:inline-flex;align-items:center;font-size:12px;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid #dfe5ec;background:#fff;color:#14181d}.tuc.ok{background:#dcf5e3;color:#0e6b2f;border-color:#6fcf8b}.tuc.er{background:#fde0e1;color:#b10e1c;border-color:#f1a0a4}
+.tu h2{margin:0;font-size:17px;font-weight:600}.tu h2:focus{outline:none}
+</style>
+</helmet>
+<div class="tu">
+<sc-if value="{{hata}}" hint-placeholder-val="{{ false }}"><div class="tur"><p class="tuh" role="alert">{{hata}}</p><sc-if value="{{tekrar}}" hint-placeholder-val="{{ false }}"><button type="button" class="tud" onClick="{{tekrar}}">Yeniden dene</button></sc-if></div></sc-if>
+<sc-if value="{{yuk}}" hint-placeholder-val="{{ false }}"><p class="tun" role="status">Kütüphane alınıyor…</p></sc-if>
+<sc-if value="{{listede}}" hint-placeholder-val="{{ true }}"><div class="tu"><p class="tun">Yayımlanan her tebliğ kendiliğinden buraya gelir. Elle ekleme ve silme yoktur; eski sürümler saklanır.</p>
+<div class="tur"><span class="bky-ar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="kt-ara" class="tug" type="search" aria-label="Kütüphanede ara" placeholder="{{kYer}}" value="{{q}}" onInput="{{qYaz}}"></span><div role="group" id="kt-suz" aria-label="Kütüphaneyi süz" class="tur" style="gap: 6px"><sc-for list="{{suz}}" as="s" hint-placeholder-count="4"><button type="button" class="tus" aria-pressed="{{s.on}}" onClick="{{s.sec}}">{{s.l}}</button></sc-for></div></div>
+<sc-if value="{{dolu}}" hint-placeholder-val="{{ true }}"><div class="tuk"><table class="tut" style="min-width: 760px"><thead><tr><sc-for list="{{kBas}}" as="h" hint-placeholder-count="6"><th scope="col" aria-sort="{{h.yon}}" style="width: {{h.en}}"><span class="bky-sb">{{h.ad}}<button type="button" class="bky-sf" title="Sırala" data-on="{{h.sOn}}" aria-label="{{h.sA}}" onClick="{{h.sirala}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 4-3 3-3-3M5 4v16m11 0 3-3 3 3m-3 0V4"/></svg></button><button type="button" class="bky-sf" title="Filtrele" data-on="{{h.fOn}}" aria-label="{{h.fA}}" onClick="{{h.filtre}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8v8l-4-2v-6z"/></svg></button></span></th></sc-for></tr></thead><tbody><sc-for list="{{liste}}" as="r" hint-placeholder-count="5"><tr><td>{{r.no}}</td><td><button type="button" class="tud" onClick="{{r.ac}}">{{r.konu}}</button><small>{{r.tur}}</small></td><td>{{r.rev}}</td><td>{{r.yay}}</td><td>{{r.say}}</td><td><span class="tuc {{r.c}}">{{r.l}}</span></td></tr></sc-for></tbody></table></div></sc-if><sc-if value="{{bos}}" hint-placeholder-val="{{ false }}"><p class="tun">{{bosY}}</p></sc-if></div></sc-if>
+<sc-if value="{{belgede}}" hint-placeholder-val="{{ false }}"><div class="tu"><div><button type="button" class="tud" onClick="{{geri}}">Kütüphaneye dön</button><h2 id="tu-baslik" tabindex="-1" style="margin-top: 4px">{{kd.konu}}</h2><p class="tun" style="margin-top: 2px">{{kd.no}} · {{kd.tur}}</p></div>
+<div class="tuk"><table class="tut" style="min-width: 820px"><thead><tr><th scope="col" style="width: 9%">Sürüm</th><th scope="col" style="width: 11%">Yayın</th><th scope="col" style="width: 21%">Hazırlayan ve onaylayan</th><th scope="col" style="width: 23%">Ne değişti?</th><th scope="col" style="width: 12%">Tamamlayan</th><th scope="col" style="width: 15%">Durum</th><th scope="col" style="width: 9%">Belge</th></tr></thead><tbody><sc-for list="{{kd.s}}" as="r" hint-placeholder-count="2"><tr><td><b>{{r.rev}}</b></td><td>{{r.yay}}</td><td>{{r.haz}}<small>Onay: {{r.ony}}</small></td><td>{{r.fark}}</td><td>{{r.oran}}</td><td><span class="tuc {{r.c}}">{{r.l}}</span></td><td><button type="button" class="tud" aria-label="{{r.a}}" disabled="{{bekle}}" onClick="{{r.ac}}">Aç</button></td></tr></sc-for></tbody></table></div><p class="tun">Her açma, yazdırma ve indirme kayda geçer.</p></div></sc-if>
+<sc-if value="{{surumde}}" hint-placeholder-val="{{ false }}"><div class="tu"><div><button type="button" class="tud" onClick="{{surumlere}}">Sürümlere dön</button><div class="tur" style="margin-top: 4px"><h2 id="tu-baslik" tabindex="-1">{{sb.b}}</h2><span class="tuc {{sb.c}}">{{sb.l}}</span></div></div>
+<dc-import name="TebligBelge" d="{{sb.d}}" yazdirilir="{{sb.yazdirilir}}" hint-size="100%,600px"></dc-import>
+<sc-if value="{{sb.dosyaVar}}" hint-placeholder-val="{{ false }}"><div class="tur"><b style="font-size: 13px">Dosyalar:</b><sc-for list="{{sb.dosyalar}}" as="e" hint-placeholder-count="1"><a href="{{e.yol}}" download="{{e.ad}}" style="font-size: 13.5px; padding: 6px 0">{{e.l}}</a></sc-for></div></sc-if>
+<sc-if value="{{sb.erisimVar}}" hint-placeholder-val="{{ false }}"><div class="tu" style="gap: 6px"><button type="button" class="tud" style="align-self: flex-start" aria-expanded="{{erisimAc}}" onClick="{{erisimDeg}}">{{erisimY}}</button><sc-if value="{{erisimAc}}" hint-placeholder-val="{{ false }}"><div class="tuk" style="max-height: 300px; overflow-y: auto"><table class="tut"><thead><tr><th scope="col">Kişi</th><th scope="col">İşlem</th><th scope="col">Zaman</th></tr></thead><tbody><sc-for list="{{sb.erisim}}" as="x" hint-placeholder-count="2"><tr><td>{{x.ad}}</td><td>{{x.y}}</td><td>{{x.t}}</td></tr></sc-for></tbody></table></div></sc-if></div></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="">
+/* EXA-150: Kütüphane. Doküman Yönetimi ve Dijital Talimatlar aynı parçayı açar. Kimin neyi göreceğini sunucu belirler (aidexa_people/teblig_kutuphane.py).
+   no: verilirse o belgenin sürümleriyle açılır. */
+const G = window.BKY_GERCEK, YOL = '/admin/hr/notice-archive';
+const DUR = { yayinda: ['Yayında', 'ok'], yenilendi: ['Yerine yenisi geçti', ''], geri_cekildi: ['Geri çekildi', 'er'] }, ISLEM = { ac: 'Açtı', yazdir: 'Yazdırdı', dosya: 'Dosyayı açtı ya da indirdi' };
+const UZANTI = { 'application/pdf': '.pdf', 'image/jpeg': '.jpg', 'image/png': '.png' };
+const gun = (t) => t ? G.zaman(t).slice(0, 10) : '';
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { L: null, no: props.no || '', n: null, suz: 'hepsi', q: '', hata: '', bekle: false, erisimAc: false }; }
+  componentDidMount() { this.al(); }
+  componentWillUnmount() { this._bitti = true; }
+  al() { this.setState({ hata: '' }); G.oku(YOL).then((j) => { if (!this._bitti) this.setState({ L: j.items }); }, (e) => { if (!this._bitti) this.setState({ hata: e.message }); }); }
+  git(o) { this.setState({ hata: '', ...o }); setTimeout(() => { const h = document.getElementById('tu-baslik'); if (h) h.focus(); }, 0); }
+  ac(s) { if (this.state.bekle) return; this.setState({ bekle: true, hata: '' }); G.oku(YOL + '/' + s.id).then((n) => { if (!this._bitti) this.git({ n: { ...n, kaynak: n.belge ? YOL + '/' + s.id + '/files/' + n.belge.dosya : null }, bekle: false, erisimAc: false }); }, (e) => { if (!this._bitti) this.setState({ hata: e.message, bekle: false }); }); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), L = s.L || [], g = s.no && L.find((x) => x.no === s.no), n = g && s.n, son = (x) => x.surumler[0], cek = (x) => son(x).durum === 'geri_cekildi';
+    const S = [['hepsi', 'Hepsi', () => true]].concat([...new Set(L.map((x) => x.seri))].sort((a, b) => a.localeCompare(b, 'tr')).map((a) => ['s:' + a, a, (x) => x.seri === a]), [['cek', 'Geri çekilenler', cek]]), uy = (S.find((x) => x[0] === s.suz) || S[0])[2];
+    const o = { hata: s.hata, tekrar: s.L ? null : () => this.al(), yuk: !s.L && !s.hata, listede: !!s.L && !g, belgede: !!g && !n, surumde: !!n, bekle: s.bekle, q: s.q, qYaz: (e) => set({ q: e.target.value }), erisimAc: s.erisimAc, erisimDeg: () => set({ erisimAc: !s.erisimAc }), erisimY: s.erisimAc ? 'Açma kayıtlarını gizle' : 'Kim açtı, kim indirdi', kd: {}, sb: {},
+      suz: S.map((x) => ({ l: x[1] + ' (' + L.filter(x[2]).length + ')', on: s.suz === x[0], sec: () => set({ suz: x[0] }) })), geri: () => this.git({ no: '', n: null }), surumlere: () => { this.git({ n: null }); } };
+    const B = G.sutunlar(this, 'kS', [['Numara', '19%', (x) => x.no], ['Belge', '31%', (x) => x.konu + ' ' + x.tur], ['Güncel sürüm', '13%', (x) => son(x).rev], ['Yayın', '12%', (x) => gun(son(x).yayinAt), (x) => son(x).yayinAt], ['Sürüm sayısı', '12%', (x) => String(x.surumler.length), (x) => x.surumler.length], ['Durum', '13%', (x) => DUR[son(x).durum][0], null, true]], { ara: 'kt-ara', suz: 'kt-suz', suzuk: s.suz !== 'hepsi', q: s.q, yer: 'Numara veya konu ara', genel: (x) => x.no + ' ' + x.konu });
+    o.kBas = B.bas; o.kYer = B.yer; o.liste = B.uygula(L.filter(uy)).map((x) => ({ no: x.no, konu: x.konu, tur: x.tur, rev: son(x).rev, yay: gun(son(x).yayinAt), say: String(x.surumler.length), l: DUR[son(x).durum][0], c: DUR[son(x).durum][1], ac: () => this.git({ no: x.no, n: null }) }));
+    o.dolu = L.length > 0; o.bos = !o.liste.length; o.bosY = L.length ? 'Uyan belge yok.' : 'Görebileceğiniz yayımlanmış belge yok.';
+    if (g) o.kd = { konu: g.konu, no: g.no, tur: g.tur, s: g.surumler.map((x) => ({ rev: x.rev, yay: gun(x.yayinAt), haz: x.hazirlayanAd, ony: x.onaylayanAd, fark: x.revizyon ? x.degisiklik || 'Yazılmadı' : 'İlk yayın', oran: x.biten + ' / ' + x.kisi, l: DUR[x.durum][0], c: DUR[x.durum][1], a: x.rev + ' sürümünü aç', ac: () => this.ac(x) })) };
+    if (n) { const D = (n.belge ? [n.belge] : []).concat(n.ekler); o.sb = { d: n, b: n.no + ' / ' + n.rev, l: DUR[n.durum][0], c: DUR[n.durum][1], yazdirilir: () => G.oku(YOL + '/' + n.id + '?islem=yazdir'), dosyaVar: D.length > 0, dosyalar: D.map((e) => ({ l: e.ad, ad: e.ad + (UZANTI[e.bicim] || ''), yol: G.dosyaYolu(YOL + '/' + n.id + '/files/' + e.dosya) })), erisimVar: n.erisim.length > 0, erisim: n.erisim.map((x) => ({ ad: x.ad, y: ISLEM[x.islem], t: G.zaman(x.at) })) }; }
+    return o;
+  }
+}
+</script>
+</body>
+</html>

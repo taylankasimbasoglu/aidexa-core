@@ -3,7 +3,7 @@
 'use strict';
 let D=null,TODAYI='',TODAY='',BUYIL=0,UNITS=[];
 const M={gelen:[],paket:[],koli:[],sandik:[],raf:[]};
-const S={page:'durum',open:null,role:'',mini:false,unit:'',period:'',bell:false,filt:{},sort:{},gq:{},pop:null,sorgu:'',rF:'',rTo:'',exP:{},exK:{},selK:null,kTab:'paket',selS:null,sTab:'koli',selR:null,selT:null,sc:null,res:null,oTab:'koli',newIds:[],pF:'hazir',mTur:'',newTur:false,dP:'yil',uF:'Tümü',gY:'Tümü',pv:null,ldT:'paket',ldSel:null,newArch:false,
+const S={page:'durum',open:null,role:'',mini:false,unit:'',period:'',filt:{},sort:{},gq:{},pop:null,sorgu:'',rF:'',rTo:'',exP:{},exK:{},selK:null,kTab:'paket',selS:null,sTab:'koli',selR:null,selT:null,sc:null,res:null,oTab:'koli',newIds:[],pF:'hazir',mTur:'',newTur:false,dP:'yil',uF:'Tümü',gY:'Tümü',pv:null,ldT:'paket',ldSel:null,newArch:false,
  tur:[],kapT:[],depo:[],oda:[],kisi:[],talep:[],imhaL:[],sayimL:[],nos:{},kur:{},kurL:[],perm:{},bil:{},ld:{},dd:{},ent:{log:[]}};
 const R=()=>ROLES[S.role]||{n:'Rol verilmedi',lv:'',w:false,ap:'',hide:[]};
 const birimId=ad=>(UNITS.find(x=>x[0]===ad)||[])[2]||null;

@@ -3,7 +3,7 @@ import * as V from './veri.js';
 import { dsDugme, h, koru, kutuKapat, simgeDugme } from './dom.js';
 import { simge } from './simge.js';
 import { ekran } from './kopru.js';
-import { menuCiz, zilCiz } from './menu.js';
+import { menuCiz } from './menu.js';
 import { listeCiz } from './liste.js';
 import { bildirimCiz, onayCiz } from './onay.js';
 import { takvimCiz } from './takvim.js';
@@ -26,7 +26,7 @@ let hazir = false;
 
 function ciz(zorla = false) {
   if (!hazir) return;
-  menuCiz(menu); zilCiz($('zil-yer'));
+  menuCiz(menu);
   koru(ana, () => { ({ panel: panelCiz, onay: onayCiz, bildirim: bildirimCiz, takvim: takvimCiz, matris: matrisCiz, ekip: ekipCiz, hedef: hedefCiz, davet: davetCiz, odak: odakCiz, rapor: raporCiz, tanim: tanimCiz, kilavuz: kilavuzCiz }[S.ekran] || listeCiz)(ana); kilavuzDugme(ana); }); altCiz(alt);
   detayCiz(zorla);
   document.title = `${ana.querySelector('h1')?.firstChild?.textContent.trim() || 'Görevler'} | Görevler | AIDEXA CORE`;
@@ -71,6 +71,9 @@ async function basla() {
 // Kurulan hatırlatıcının zamanı gelince ekran açıkken de haber verilir; pencere açıkken ve sürüklerken beklenir.
 setInterval(() => { if (hazir && !document.hidden && !document.querySelector('dialog:modal,.acilir,.golge')) hatirlat(); }, 15000);
 addEventListener('hashchange', () => { if (hazir) bolumAc(); const g = /^#gorev-([0-9a-f-]{36})$/.exec(location.hash); if (hazir && g && g[1] !== S.detay) detayAc(g[1]); });
+// Ortak zilde okunan ya da yeni gelen görev bildirimi bu ekrandaki sayıya da yansır.
+let zilSayi = null;
+addEventListener('aidexa:bildirim', e => { const n = e.detail.gruplar.find(g => g.id === 'gorevler')?.okunmamis, once = zilSayi; zilSayi = n; if (hazir && once !== null && n !== once) V.bildirimYukle().then(() => ciz(), () => {}); });
 // Sekmeye dönünce liste tazelenir; açık pencere varken yazılan bozulmasın diye beklenir.
 let en = Date.now();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && hazir && Date.now() - en > 60000 && !document.querySelector('dialog[open],.acilir')) { en = Date.now(); tazele(false); } });

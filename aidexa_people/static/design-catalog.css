@@ -71,6 +71,9 @@ h2{font-size:18px;margin:0 0 8px}
 .ust-serit-ornek{display:flex;flex-wrap:wrap;gap:10px 28px;padding:14px 0}
 .ust-serit-ornek span{display:inline-flex;align-items:center;gap:8px;color:#39424e}
 .ust-serit-ornek svg{width:20px;height:20px}
+.zil-ornek{padding:14px 4px}.zil-ornek p{margin:0}.zil-ornek>p{margin-top:10px}
+.zil-ornek .zl-pen,.zil-ornek .zl-kartlar{position:static;margin-top:14px;padding:0;box-shadow:none}
+.zil-haller{display:flex;flex-wrap:wrap;gap:14px 36px;padding:10px 4px 14px}.zil-haller span{display:inline-flex;align-items:center;gap:12px}.zil-haller .zl-can,.zil-haller .zl-tik{display:grid;gap:0}.zil-haller .zl-halka{display:block}
 .ax-ornek-benim{display:grid;gap:16px;justify-items:start}.ax-ornek-benim .ax-alan{width:min(420px,100%)}
 /* KAR-054: düğme renkleri tablosu */
 .renk-tablo-kap{overflow-x:auto}.renk-tablo{width:100%;min-width:680px;border-collapse:collapse}
@@ -79,10 +82,3 @@ h2{font-size:18px;margin:0 0 8px}
 .renk-dizi{display:flex;flex-wrap:wrap;gap:8px}
 .renk-kare{display:flex;flex-wrap:wrap;gap:16px 28px;margin:0 0 16px;padding:0;list-style:none}.renk-kare li{display:flex;align-items:center;gap:10px}.renk-kare b{display:block}
 .ax-dugme.uzerinde{background:#edf3ff}.ax-dugme.ana.uzerinde{background:#1552d0;border-color:#1552d0}.ax-dugme.sil.uzerinde{background:#ff0000;border-color:#ff0000}
-.bildirim-ornek{display:grid;gap:8px;max-width:560px;padding:14px 0}.bildirim-ornek svg{width:20px;height:20px}
-.bildirim-zil{position:relative;width:32px;padding:6px;color:#39424e}.bildirim-zil svg{transform-origin:50% 12%;animation:bildirim-zil 10s ease-in-out infinite}
-.bildirim-zil b{position:absolute;top:-4px;right:-8px;min-width:18px;border-radius:9px;background:#b10e1c;color:#fff;text-align:center;font-size:11px}
-.bildirim-satir{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #c9dbfb;border-radius:8px;background:#f3f7ff;color:#243348}.bildirim-satir>svg{padding:7px;width:34px;height:34px;border-radius:8px;background:#e7effd;color:#1d63ed}
-.bildirim-satir span{flex:1}.bildirim-satir small{display:block;color:#56637a}.bildirim-satir i{width:8px;height:8px;border-radius:50%;background:#1d63ed}.bildirim-satir.okundu{border-color:#e0e6ee;background:#fff}
-@keyframes bildirim-zil{0%,91%,100%{transform:rotate(0)}92.5%{transform:rotate(14deg)}94%{transform:rotate(-12deg)}95.5%{transform:rotate(9deg)}97%{transform:rotate(-6deg)}98.5%{transform:rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){.bildirim-zil svg{animation:none}}

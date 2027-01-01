@@ -303,12 +303,14 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar
     from .arsiv import aidexa as arsiv  # EXA-151: Arşiv Yönetimi; AIDEXA_ARSIV_ACIK=1 ile açılır
-    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,arsiv.Bildirimler(store) if arsiv.acik() else None)
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=(arsiv.Bildirimler(store),) if arsiv.acik() else (),ik=ik_acik)
     def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
     def bildirim_liste(): return merkez.liste(*bildirim_kim())
     def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
     def bildirim_goreve(): return merkez.goreve_ekle(*bildirim_kim(),body())
-    routes+=[('GET','/me/bildirimler',bildirim_liste),('PUT','/me/bildirimler',bildirim_okundu),('POST','/me/bildirimler/gorev',bildirim_goreve)]
+    def bildirim_ayar(): return merkez.ayar_yaz(*bildirim_kim(),body())
+    def bildirim_ertele(): return merkez.ertele(*bildirim_kim(),body())
+    routes+=[('PUT','/me/bildirimler/ayar',bildirim_ayar),('POST','/me/bildirimler/ertele',bildirim_ertele),('GET','/me/bildirimler',bildirim_liste),('PUT','/me/bildirimler',bildirim_okundu),('POST','/me/bildirimler/gorev',bildirim_goreve)]
     for method,path,fn in routes: app.add_url_rule(prefix+path,'people_v1_'+fn.__name__,wrap(fn),methods=[method])
     # EXA-121 Izin Takvimi (leave_admin.py): IK adina giris, vekil degistirme, tur ve kural tanimlari.
     def leave_enter(sub,ident): return leave_admin.enter(actor(True),subject(sub),ident,body())

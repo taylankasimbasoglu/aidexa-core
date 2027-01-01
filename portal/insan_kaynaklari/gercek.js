@@ -31,7 +31,8 @@
     ailetalep: ['/admin/family-requests', liste], belgetalep: ['/admin/document-requests', liste], iletisimtalep: ['/admin/contact-requests', liste],
     kart: ['/admin/hr/records/kart', defterMi], degisiklik: ['/admin/hr/changes', function (j) { return Array.isArray(j.items) ? j : null; }],
     performans: ['/admin/hr/records/performans', defterMi], zimmet: ['/admin/hr/records/zimmet', defterMi],
-    dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' ? j : null; }],
+    dokuman: ['/admin/hr/records/dokuman', function (j) { return defterMi(j) && Array.isArray(j.dosyalar) && Array.isArray(j.yetkiler) && !!j.onaylar && typeof j.onaylar === 'object' && !!j.numaralar ? j : null; }],
+    teblig: ['/admin/hr/notices', function (j) { return Array.isArray(j.items) && Array.isArray(j.turler) && Array.isArray(j.hazir) && Array.isArray(j.gruplar) && Array.isArray(j.yerler) && Array.isArray(j.seriler) && !!j.duzen ? j : null; }],
     isg: ['/admin/hr/records/isg', defterMi], egitim: ['/admin/hr/records/egitim', defterMi], isgegitim: ['/admin/hr/learning', liste],
     isgsaglik: ['/admin/hr/safety/health', function (j) { return Array.isArray(j.items) && typeof j.kapali === 'string' ? j : null; }],
     vekalet: ['/admin/hr/delegations', function (j) { return Array.isArray(j.items) ? j : null; }],
@@ -66,8 +67,8 @@
     if (durum === 0) return 'Sunucuya ulaşılamadı.';
     return 'Sunucu isteği tamamlayamadı (' + durum + ').';
   }
-  function istek(yontem, yol, govde, kok) {
-    var kes = new AbortController(), t = setTimeout(function () { kes.abort(); }, SURE);
+  function istek(yontem, yol, govde, kok, sure) {
+    var kes = new AbortController(), t = setTimeout(function () { kes.abort(); }, sure || SURE);
     var o = { method: yontem, credentials: 'same-origin', cache: 'no-store', signal: kes.signal, headers: { Accept: 'application/json' } };
     if (yontem !== 'GET') { o.headers['Content-Type'] = 'application/json'; o.headers['X-CSRF-Token'] = veri.baglam.csrf; o.body = JSON.stringify(govde); }
     return fetch((kok || KOK) + yol, o).then(function (r) {
@@ -391,10 +392,76 @@
       var u = URL.createObjectURL(veri), a = document.createElement('a'); a.href = u; a.download = b.ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
     });
   }
+  /* Tebliğ dosyası (EXA-133): 700 KB'lik parçalarla yüklenir, kesilen parça yeniden denenir. mb: ayardaki sınır, yoksa boş. ilerle(yüzde).
+     Yanıtı kaybolan parça yeniden gönderilebilir; sunucu aynı parçayı iki kez yazmaz. Sonuç: { id, ad, bicim, boyut }. */
+  function dosyaYukle(yol, d, mb, ilerle) {
+    if (!d) return Promise.reject(hata(0, 'Dosya seçilmedi.'));
+    if (!d.size) return Promise.reject(hata(0, 'Dosya boş.'));
+    if (mb && d.size > mb * 1048576) return Promise.reject(hata(0, 'Dosya en çok ' + mb + ' MB olabilir.'));
+    var id = kimlik(), bicim = '';
+    function oku64(b) {
+      return new Promise(function (tamam, red) { var r = new FileReader(); r.onerror = function () { red(hata(0, 'Dosya okunamadı.')); }; r.onload = function () { tamam(String(r.result).split(',')[1] || ''); }; r.readAsDataURL(b); });
+    }
+    function gonderParca(i, icerik, kalan) {
+      return istek('PUT', yol + '/' + id + '/' + i, { icerik: icerik }, null, 180000).catch(function (e) {
+        if (!kalan || e.durum && e.durum < 500) throw e.durum === 0 ? hata(0, 'Bağlantı kesildi, dosya yüklenemedi. Yeniden deneyin.') : e;
+        return new Promise(function (t) { setTimeout(t, 1500); }).then(function () { return gonderParca(i, icerik, kalan - 1); });
+      });
+    }
+    return oku64(d.slice(0, 12)).then(function (bas) {
+      bicim = /^JVBERi0/.test(bas) ? 'application/pdf' : /^\/9j\//.test(bas) ? 'image/jpeg' : /^iVBORw0KGg/.test(bas) ? 'image/png' : '';
+      if (!bicim) throw hata(0, 'Yalnız PDF, JPEG ve PNG dosyası yüklenebilir. Word ve Excel dosyasını önce PDF olarak kaydedin.');
+      return bicim === 'application/pdf' ? pdfAc(d).then(function (x) { return x.loadingTask.destroy(); }) : null;  // açılamayan ya da parolalı PDF personele gitmez
+    }).then(function () { return istek('PUT', yol + '/' + id, { ad: d.name, boyut: d.size }); }).then(function (j) {
+      function sirada(i) {
+        if (ilerle) ilerle(Math.round(i * 100 / j.parca));
+        return i === j.parca ? null : oku64(d.slice(i * j.parcaBoyu, (i + 1) * j.parcaBoyu)).then(function (b) { return gonderParca(i, b, 2); }).then(function () { return sirada(i + 1); });
+      }
+      return sirada(0);
+    }).then(function () { return { id: id, ad: d.name.replace(/\.[^.]*$/, ''), bicim: bicim, boyut: d.size }; });
+  }
+  /* PDF sayfa içinde pdf.js ile çizilir (pdfjs/); belgedeki betik çalışmaz. kaynak: dosya ya da sunucu yolu. */
+  var pdfjs = null, VARLIK = document.documentElement.getAttribute('data-bky-varlik');
+  function pdfAc(kaynak) {
+    pdfjs = pdfjs || import(VARLIK + 'pdfjs/pdf.min.mjs').then(function (m) { m.GlobalWorkerOptions.workerSrc = VARLIK + 'pdfjs/pdf.worker.min.mjs'; return m; }, function () { pdfjs = null; throw hata(0, 'PDF görüntüleyici yüklenemedi. Sayfayı yenileyin.'); });
+    return Promise.all([pdfjs, typeof kaynak === 'string' ? dosyaAl(kaynak).then(function (b) { return b.arrayBuffer(); }) : kaynak.arrayBuffer()]).then(function (l) {
+      return l[0].getDocument({ data: new Uint8Array(l[1]), useWasm: false, wasmUrl: VARLIK + 'pdfjs/', enableXfa: false }).promise.catch(function (e) { throw hata(0, e && e.name === 'PasswordException' ? 'PDF parolalı. Parolasını kaldırıp yeniden kaydedin.' : 'PDF açılamadı. Dosya bozuk olabilir.'); });
+    });
+  }
+  /* PDF'i e içine çizer. Sayfaların yeri baştan ayrılır, görünen sayfa çizilir. o: { kok: kaydırılan kutu, acildi(), hata(metin) }.
+     Dönen: kapat() bırakır; hepsi() yazdırmadan önce bütün sayfaları çizer. */
+  function pdfYaz(e, kaynak, ad, o) {
+    var belge = null, goz = null, bitti = false, S = [];
+    function ciz(k, en) {
+      if (!k._p) return k._s; var p = k._p, c = document.createElement('canvas'), v0 = p.getViewport({ scale: 1 }), v = p.getViewport({ scale: Math.min(3, Math.max(k.clientWidth, en || 0) / v0.width * (window.devicePixelRatio || 1)) });
+      k._p = null; c.width = Math.ceil(v.width); c.height = Math.ceil(v.height); k.appendChild(c);
+      k._s = p.render({ canvas: c, viewport: v }).promise.catch(function () { if (!bitti) o.hata('Sayfa çizilemedi. Dosyayı indirip okuyabilirsiniz.'); }); return k._s;
+    }
+    function sayfa(d, i) {
+      if (bitti || i > d.numPages) return null;
+      return d.getPage(i).then(function (p) { var v = p.getViewport({ scale: 1 }), k = document.createElement('div'); k.style.aspectRatio = v.width + ' / ' + v.height; k.setAttribute('role', 'img'); k.setAttribute('aria-label', ad + ', sayfa ' + i + ' / ' + d.numPages); k._p = p; S.push(k); return sayfa(d, i + 1); });
+    }
+    e.textContent = 'Belge açılıyor…';
+    var hazir = pdfAc(kaynak).then(function (d) {
+      if (bitti) { d.loadingTask.destroy(); return; } belge = d;
+      return Promise.resolve(sayfa(d, 1)).then(function () {
+        if (bitti) return; e.replaceChildren.apply(e, S);
+        goz = new IntersectionObserver(function (L) { L.forEach(function (x) { if (x.isIntersecting) ciz(x.target); }); }, { root: o.kok || null, rootMargin: '600px 0px' });
+        S.forEach(function (k) { goz.observe(k); }); if (o.acildi) o.acildi();
+      });
+    }).catch(function (h) { if (!bitti) { e.textContent = ''; o.hata(h.message, true); } });
+    return { kapat: function () { bitti = true; if (goz) goz.disconnect(); if (belge) belge.loadingTask.destroy(); e.replaceChildren(); },
+      hepsi: function () { return hazir.then(function () { return S.reduce(function (z, k) { return z.then(function () { return ciz(k, 794); }); }, Promise.resolve()); }); } };
+  }
+  /* Seçilen resmin yüklenmeden önceki ön izlemesi (data: adresi). */
+  function resimOku(d) { return new Promise(function (tamam, red) { var r = new FileReader(); r.onerror = function () { red(hata(0, 'Dosya okunamadı.')); }; r.onload = function () { tamam(String(r.result)); }; r.readAsDataURL(d); }); }
+  function dosyaYolu(yol) { return KOK + yol; }
   /* Doküman Yönetimi dosyası. islem: goruntule | indir; sunucu her ikisini de kaydeder. */
   function dokumanAl(id, islem) { return dosyaAl('/admin/hr/documents/' + id + '?islem=' + islem); }
   /* Çalışanın kendisine açık kural, talimat ve kurum belgesi. */
   function benimBelgeAl(id, islem) { return dosyaAl('/me/documents/' + encodeURIComponent(id) + '?islem=' + islem); }
+  /* Çalışanın onayladığı sürüm; yenisi çıksa da açılır. */
+  function onayliBelgeAl(id, islem) { return dosyaAl('/me/approvals/' + encodeURIComponent(id) + '?islem=' + islem); }
   function tl(v) { var a = String(v).split('.'); return '₺ ' + a[0].replace(/\B(?=(\d{3})+$)/g, '.') + (a[1] && a[1] !== '00' ? ',' + a[1] : ''); }
 
   /* { p: liste satırı, kart, arac, aile, hs: hassas özet }. Kayıt yoksa 404 hatası. */
@@ -484,6 +551,29 @@
     tarih: function (x) { return x.year ? ozelIki(x.day) + '.' + ozelIki(x.month) + '.' + x.year : x.day + ' ' + AY[x.month - 1]; } };
   function tarih(s) { return s ? gunAy(s) + ' ' + s.slice(0, 4) : '—'; }
   function aralik(a, b) { return a === b ? tarih(a) : a.slice(0, 7) === b.slice(0, 7) ? Number(a.slice(8, 10)) + ' – ' + tarih(b) : (a.slice(0, 4) === b.slice(0, 4) ? gunAy(a) : tarih(a)) + ' – ' + tarih(b); }
+  /* KAR-035, KAR-038: liste başlığında Sırala ve Filtrele. S: [ad, genişlik, metin(satır), değer(satır) | null, süzgeçli mi]. Filtrele: süzgeçli sütunda süzme düğmelerine,
+     ötekilerde aramaya geçer ve aramayı o sütunla sınırlar. ayar: {ara: arama kutusunun kimliği, suz: süzme grubunun kimliği, suzuk: süzgeç açık mı, q, yer: genel ipucu, genel: aramanın baktığı metin} */
+  function sutunlar(ekran, alan, S, ayar) {
+    var d = ekran.state[alan] || {}, q = kucuk(ayar.q), on = d.f == null ? null : S[d.f];
+    function koy(o) { var y = {}; y[alan] = Object.assign({}, ekran.state[alan], o); ekran.setState(y); }
+    function git(id) { setTimeout(function () { var e = document.getElementById(id); if (e) (e.matches('input') ? e : e.querySelector('button')).focus(); }, 0); }
+    return {
+      yer: on ? on[0] + ' sütununda ara' : ayar.yer,
+      bas: S.map(function (x, i) {
+        var sirali = d.k === i, suzuk = x[4] ? !!ayar.suzuk : d.f === i;
+        return { ad: x[0], en: x[1], yon: sirali ? (d.t ? 'descending' : 'ascending') : 'none', sOn: sirali ? '1' : '0', fOn: suzuk ? '1' : '0', sA: x[0] + ' sütununa göre sırala', fA: x[0] + ' sütununu filtrele',
+          sirala: function () { koy({ k: i, t: sirali && !d.t }); }, filtre: function () { if (x[4]) return git(ayar.suz); koy({ f: d.f === i ? null : i }); git(ayar.ara); } };
+      }),
+      uygula: function (L) {
+        var m = on ? on[2] : ayar.genel, x = S[d.k], deger = x && (x[3] || x[2]);
+        L = L.filter(function (r) { return !q || kucuk(m(r)).indexOf(q) >= 0; });
+        return !x ? L : L.slice().sort(function (a, b) {
+          a = deger(a); b = deger(b); var ba = a == null || a === '', bb = b == null || b === '';
+          if (ba || bb) return ba - bb; /* boş değer her yönde sonda */
+          return (typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'tr', { numeric: true })) * (d.t ? -1 : 1);
+        });
+      } };
+  }
   function zaman(t) { var d = new Date(t || ''); return isNaN(d) ? '—' : d.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function gunEkle(s, n) { var d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function kisiBul(sub) { return (veri.kisi || []).find(function (p) { return p.subject === sub; }) || null; }
@@ -717,9 +807,9 @@
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,
-    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, tl: tl,
+    hassasOzet: hassasOzet, hassasGoster: hassasGoster, hassasYaz: hassasYaz, belgeOku: belgeOku, belgeYukle: belgeYukle, belgeSil: belgeSil, belgeIndir: belgeIndir, dokumanAl: dokumanAl, benimBelgeAl: benimBelgeAl, onayliBelgeAl: onayliBelgeAl, dosyaYukle: dosyaYukle, dosyaYolu: dosyaYolu, pdfAc: pdfAc, pdfYaz: pdfYaz, resimOku: resimOku, tl: tl,
     IZIN_SONUC: IZIN_SONUC, izinBakiye: izinBakiye, izinKurallari: izinKurallari, izinZinciri: izinZinciri, izinIstegi: izinIstegi, gunGecerli: gunGecerli, aileIstegi: aileIstegi, iletisimIstegi: iletisimIstegi, belgeIstegi: belgeIstegi, belgeAcik: belgeAcik,
-    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle };
+    kendi: kendi, kisiBul: kisiBul, calisan: calisan, bekleyen: bekleyen, bekleyenAl: bekleyenAl, yaklasan: yaklasan, gunSay: gunSay, gunAy: gunAy, tarih: tarih, ozelGun: ozelGun, aralik: aralik, zaman: zaman, gunEkle: gunEkle, sutunlar: sutunlar };
   window.BKY_HAZIR = new Promise(function (tamam) {
     function basla() {
       durum('Kayıtlar yükleniyor', kisisel ? 'Oturum bilginiz sunucudan alınıyor.' : 'Birim, unvan ve personel kayıtları sunucudan alınıyor.');

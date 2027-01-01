@@ -17,19 +17,13 @@ function renderSide(){const r=R(),cnt={gelen:S.gelen.filter(g=>g.durum!=='Biriki
   h+=`<div class="grp" ${H('mouseenter',function(){flyY(this);})} ${H('focusin',function(){flyY(this);})}><div class="ghr"><button class="gh ${cur?'cur':''}" ${H('click',()=>gAc(g.id))} ${mini()?`aria-label="${g.l}"`:''}>${ic(g.i)}<span>${g.l}</span></button><button type="button" class="ui-toggle" aria-expanded="${open}" aria-label="${g.l}: ${open?'alt listeyi kapat':'alt listeyi aç'}" title="${open?'Alt listeyi kapat':'Alt listeyi aç'}" ${H('click',function(){tg(g.id,this);})}>${ic('chev')}</button></div><div class="gb ${open?'open':''}"><div><div class="gb-in"${open||mini()?'':' inert'}><div class="fl-ad">${g.l}</div>${items.filter((x,i,a)=>x[0]!=='-'||(a[i+1]&&a[i+1][0]!=='-')).map(x=>x[0]==='-'?`<div class="gsub">${esc(x[1])}</div>`:`<button class="it ${S.page===x[0]?'on':''}" ${S.page===x[0]?'aria-current="page"':''} ${H('click',()=>go(x[0]))}><span>${ic(x[2]||'right')}${x[1]}</span>${cnt[x[0]]?`<em>${cnt[x[0]]}</em>`:''}</button>`).join('')}</div></div></div></div>`;}
  const n=$('menu'),y=n.scrollTop;koy(n,h);n.scrollTop=y;}
 
-/* ---------- üst şerit ve bildirimler ---------- */
+/* ---------- üst şerit (bildirim zili KAR-062 ile ortaktır: marka/zil.js) ---------- */
 function qGo(){if(S.page!=='sorgu')go('sorgu');const q=$('sq');if(q){q.focus();q.select();araP('sq',1);}}
 function kK(){const e=[...document.querySelectorAll('#view [data-ara]')].find(x=>x.offsetParent);if(e)araAc(e.dataset.ara,1);else qGo();}
-const bTal=()=>tScope().filter(t=>canT(t)||(R().w&&tDurum(t)==='İade gecikti')),bIm=()=>imhaS().filter(canIm),inb=()=>D.kutu.filter(x=>!x.ok);
-async function okundu(x){const l=x?[x]:inb();l.forEach(y=>{y.ok=true;});try{await iste(UC+'/islem',{islem:crypto.randomUUID(),tur:'okundu',bildirim:x?x.id:null});}catch{l.forEach(y=>{y.ok=false;});}}
-function inbGo(x){okundu(x);if(x.kayit){if(x.p==='talep')S.selT=x.kayit;if(x.p==='imha')S.imSel=x.kayit;}go(titleOf(x.p)&&!R().hide.includes(x.p)?x.p:'gorev');}
-function renderTop(){const gl=R().w?S.gelen.filter(g=>g.durum!=='Birikiyor'):[],ib=inb(),on=S.paket.filter(p=>pend(p)&&(canAp(p)||R().w)),im=bIm(),tl=bTal(),n=gl.length+ib.length+on.length+tl.length+im.length,us=unitsFor(R().lv),one=us.length<2;
- const li=(t,s,f)=>`<button class="li" ${H('click',()=>{S.bell=false;f();})}><span><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span></button>`;
+function renderTop(){const us=unitsFor(R().lv),one=us.length<2;
  $('ekran-adi').textContent=titleOf(S.page);$('kim').textContent=D.ben.ad+' · '+R().n;
  koy($('suz'),`<label class="pill"><span>Birim:</span><select id="u-birim" aria-label="Birim" ${H('change',function(){scGeri();Object.assign(S,{unit:this.value,uF:'Tümü',sec:{},sy:null,yk:null,res:null});render();})} ${one?'disabled':''}>${us.map(u=>`<option ${u===S.unit?'selected':''}>${esc(u)}</option>`).join('')}</select>${one?'':ic('chev',14)}</label>
- <label class="pill"><span>Dönem:</span><select id="u-donem" aria-label="Dönem" ${H('change',function(){S.period=this.value;render();})}>${[[BUYIL,BUYIL],['all','Tüm yıllar'],...YEARS.filter(y=>y!==BUYIL).sort((a,b)=>b-a).map(y=>[y,y])].map(([v,l])=>`<option value="${v}" ${String(v)===S.period?'selected':''}>${l}</option>`).join('')}</select>${ic('chev',14)}</label>`);
- const z=$('zil');z.setAttribute('aria-expanded',String(!!S.bell));koy(z,ic('bell')+(n?`<span class="dot">${n>99?'99+':n}</span>`:''));
- koy($('zil-p'),S.bell?`<div class="panel card" role="region" aria-label="Bildirimler" ${H('click',e=>e.stopPropagation())}><div class="ch"><h2>Bildirimler</h2>${ib.length?`<button class="btn sm" ${H('click',()=>{okundu();render();})}>Hepsini okundu say</button>`:''}</div><div class="list">${n?'':'<div class="empty">Bildirim yok</div>'}${ib.map(x=>li(x.t,x.s+' · '+x.zaman,()=>inbGo(x))).join('')}${on.slice(0,20).map(p=>li('Onay bekliyor: '+p.id,p.tur,()=>go('onay'))).join('')}${im.map(x=>li('İmha onayını bekliyor: '+x.id,x.pk.length+' paket',()=>{S.imSel=x.id;go('imha');})).join('')}${tl.slice(0,20).map(t=>li((canT(t)?'Talep onayını bekliyor: ':'İade gecikti: ')+t.id,t.tur+' · '+t.belge,()=>{S.selT=t.id;go('talep');})).join('')}${gl.slice(0,20).map(g=>li('Paketlenebilir: '+g.tur,g.pre+pad(g.ilk)+' – '+g.pre+pad(g.son),()=>go('gelen'))).join('')}</div><div class="zil-alt"><a href="/bildirim">Bütün modüllerin bildirimleri</a></div></div>`:'');}
+ <label class="pill"><span>Dönem:</span><select id="u-donem" aria-label="Dönem" ${H('change',function(){S.period=this.value;render();})}>${[[BUYIL,BUYIL],['all','Tüm yıllar'],...YEARS.filter(y=>y!==BUYIL).sort((a,b)=>b-a).map(y=>[y,y])].map(([v,l])=>`<option value="${v}" ${String(v)===S.period?'selected':''}>${l}</option>`).join('')}</select>${ic('chev',14)}</label>`);}
 
 /* ---------- KAR-035: arama çubuğu ---------- */
 const ARA={},ARS={};S.arO={};
@@ -64,20 +58,20 @@ function render(){if(!D)return;ISLEV.clear();
 /* Yükleniyor, hata ve yetkisiz hâlleri */
 function bosEkran(i,b,m,tekrar){$('app').hidden=true;const e=$('bos');e.hidden=false;koy(e,`<div class="card bos-k" role="${tekrar?'alert':'status'}">${ic(i,28)}<h1>${esc(b)}</h1><p>${esc(m)}</p><div class="acts">${tekrar?`<button class="btn p" ${H('click',basla)}>${ic('reset')} Yeniden dene</button>`:''}<a class="btn" href="/panel">Ana sayfaya dön</a></div></div>`);}
 
-/* ---------- adres: #ekran ya da #sorgu=KOD ---------- */
+/* ---------- adres: #ekran, #sorgu=KOD, #talep=NO ya da #imha=NO ---------- */
+const ADRES_SEC={sorgu:'sorgu',talep:'selT',imha:'imSel'};
 function adresYaz(y){const h='#'+S.page;if(location.hash!==h)history[y?'replaceState':'pushState'](null,'',h);document.title=(titleOf(S.page)||'Arşiv')+' · Arşiv Yönetimi · AIDEXA CORE';}
-function adresOku(){const [p,q]=decodeURI(location.hash.slice(1)).split('=');if(titleOf(p)&&p!=='-'){S.page=p;if(p==='sorgu'&&q)S.sorgu=q;const g=groupOf(p);if(g.items.length>1)S.alt[g.id]=true;}}
-addEventListener('popstate',()=>{const e=S.page;adresOku();if(D&&S.page!==e){scGeri();S.res=null;S.sec={};taslakKur();render();$('view').scrollTop=0;}});
+function adresOku(){const [p,q]=decodeURI(location.hash.slice(1)).split('=');if(!titleOf(p)||p==='-')return '';S.page=D&&R().hide.includes(p)?'gorev':p;if(q&&ADRES_SEC[p])S[ADRES_SEC[p]]=q;const g=groupOf(S.page);if(g&&g.items.length>1)S.alt[g.id]=true;return q||'';}
+addEventListener('popstate',async()=>{const e=S.page,q=adresOku();if(!D||S.page===e&&!q)return;if(q){try{await yenile();}catch{/* eldeki kayıtlarla gösterilir */}adresYaz(1);}scGeri();S.res=null;S.sec={};taslakKur();render();$('view').scrollTop=0;});
 
 /* ---------- klavye ---------- */
 document.addEventListener('keydown',e=>{
  if(!D||!S.role)return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();kK();return;}
- if(e.key==='Escape'){if(S.dlg){dlgKapat();return;}if(S.lpv){S.lpv=null;renderOv();return;}if(S.pv){S.pv=null;renderOv();return;}if(S.nav||S.pop||S.bell||S.pPop){S.nav=false;S.pop=S.pPop=null;S.bell=false;render();}return;}
+ if(e.key==='Escape'){if(S.dlg){dlgKapat();return;}if(S.lpv){S.lpv=null;renderOv();return;}if(S.pv){S.pv=null;renderOv();return;}if(S.nav||S.pop||S.pPop){S.nav=false;S.pop=S.pPop=null;render();}return;}
  const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],st=e.shiftKey?5:.5;if(!d||W()||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
  if(S.page==='t-form'&&S.fSel!=null){const f=getEls(S.dk||'koli')[S.fSel];if(!f)return;e.preventDefault();f.x=Math.max(0,f.x+d[0]*st);f.y=Math.max(0,f.y+d[1]*st);render();}
  else if(S.page==='t-etiket'&&S.ldSel!=null){const L=S.ld[S.ldT],f=L.el[S.ldSel];if(!f)return;e.preventDefault();f.x=Math.max(0,Math.min(L.w-2,f.x+d[0]*st));f.y=Math.max(0,Math.min(L.h-2,f.y+d[1]*st));render();}});
-$('zil').addEventListener('click',e=>{e.stopPropagation();if(!D||!S.role)return;S.pop=null;S.bell=!S.bell;render();});
 $('ara-ac').addEventListener('click',()=>{if(D&&S.role)qGo();});
 $('menu-ac').addEventListener('click',()=>{S.nav=!S.nav;render();});
 $('perde').addEventListener('click',()=>{S.nav=false;render();});

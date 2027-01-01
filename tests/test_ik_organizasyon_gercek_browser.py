@@ -383,7 +383,7 @@ def semalar(t):
         p.wait_for_timeout(200)
         m = p.inner_text('body')
         assert 'undefined' not in m and 'NaN' not in m, g
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     p = t.ac(a, SEMA)
     for g in ('Kişi şeması', 'Fonksiyonel şema'):
         p.get_by_role('button', name=g).first.click()
@@ -395,7 +395,7 @@ def semalar(t):
     p.get_by_label('Ekran, personel ya da birim ara').fill('yetim')
     p.wait_for_selector('.ua .sn')
     assert 'Mei Kimura' in p.inner_text('.ua .sn') and 'Yetim Birimi' in p.inner_text('.ua .sn') and 'Haruto Fujimoto' not in p.inner_text('.ua .sn')
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
 
 
 def resimler(t):

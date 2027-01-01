@@ -47,7 +47,7 @@
   /* ---- simge adı ---- */
   function adGizle() { if (ip) ip.hidden = true; }
   function adGoster(b) {
-    if (pen && penKim === b) return;
+    if (b.getAttribute('aria-expanded') === 'true') return; // kendi penceresi açıkken ad kutusu üstüne binmez
     if (b.title) b.removeAttribute('title');
     if (!ip) { ip = el('div', 'us-ad'); ip.setAttribute('aria-hidden', 'true'); document.body.append(ip); }
     ip.textContent = b.getAttribute('aria-label'); ip.hidden = false;

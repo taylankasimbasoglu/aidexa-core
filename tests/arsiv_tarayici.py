@@ -23,13 +23,16 @@ class Sunucu:
         if yol == '/arsiv' or yol.startswith('/arsiv/'): route.fulfill(body=sayfa.SAYFA, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': fx.CSP})
         elif yol.startswith(sayfa.VARLIK):
             ad = yol[len(sayfa.VARLIK):]; d = sayfa.klasor(ad); assert d, yol; route.fulfill(body=(d / ad).read_bytes(), content_type=TUR[Path(ad).suffix])
-        elif yol == '/portal-v127/context': route.fulfill(json={'csrf': CSRF, 'name': 'Deneme'})
+        elif yol in ('/portal-v127/context', '/panel/people-v1/context'): route.fulfill(json={'csrf': CSRF, 'name': 'Deneme'})
         elif yol == UC or yol.startswith(UC + '/'):
             if self.durum != 200: route.fulfill(status=self.durum, json={'error': 'Veri servisi işlemi tamamlanamadı'}); return
             if q.method != 'GET': assert q.headers.get('x-csrf-token') == CSRF
             kod, r = self.yanit(q.method, yol[len(UC):] + ('?' + u.query if u.query else ''), q.post_data_json if q.post_data else None)
             if self.kopar and q.method != 'GET': self.kopar -= 1; route.abort()  # kayıt yapıldı, yanıt gelmedi
             else: route.fulfill(status=kod, json=r)
+        elif getattr(self, 'zil', None) and yol.endswith('/me/bildirimler'):
+            x = self.zil(); x['satirlar'] = [{'modul': 'Arşiv Yönetimi', 'gorev': '', **r, 'zaman': r['zaman'].isoformat()} for r in x['satirlar']]
+            route.fulfill(json={**marka_fixture.BILDIRIM_YOK, 'okunmamis': x['okunmamis'], 'gruplar': [{'id': 'arsiv', 'ad': 'Arşiv Yönetimi', **x}]})
         elif not marka_fixture.sun(route, yol): route.fulfill(status=404)
 
 

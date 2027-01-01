@@ -89,6 +89,12 @@ class CalendarNotifications:
             if not row: raise Missing('Bildirim bulunamadı')
             return row
 
+    def mark_unread(self,sub,key):
+        with self.store.tx() as c:
+            self.store.lock(c,sub,staff=True)
+            self.reconcile(c,sub)
+            if not c.execute('UPDATE aidexa_people.calendar_notification SET read_at=NULL WHERE subject=%s AND notification_key=%s',(sub,key)).rowcount: raise Missing('Bildirim bulunamadı')
+
     def _count(self,c,sub):
         return c.execute('SELECT count(*) AS total FROM aidexa_people.calendar_notification WHERE subject=%s AND read_at IS NULL',(sub,)).fetchone()['total']
 

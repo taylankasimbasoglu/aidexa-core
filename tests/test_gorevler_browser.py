@@ -7,7 +7,7 @@ from uuid import uuid4
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from playwright.sync_api import sync_playwright
 from aidexa_people.domain import today
-from marka_fixture import sun
+from marka_fixture import BILDIRIM_YOK, sun
 from aidexa_people.gorevler import aidexa, kurallar as K
 
 P = '/panel/people-v1'; O = 'https://portal.test'; SAYFA = O + '/benim-sayfam?ekran=gorevler'; TUR = {'.css': 'text/css', '.js': 'text/javascript'}
@@ -79,7 +79,7 @@ def sunucu(r):
     u = urlsplit(r.request.url); m = r.request.method; p = u.path; d = r.request.post_data_json if r.request.post_data else None
     js = lambda s, v: r.fulfill(status=s, content_type='application/json', body=json.dumps(v))
     if p == '/benim-sayfam': return r.fulfill(status=200, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': aidexa.CSP}, body=(aidexa.EKRAN / 'gorevler.html').read_text('utf-8') if 'ekran=gorevler' in u.query else '<title>Benim Sayfam</title>')
-    if sun(r, p): return None
+    if p != P + '/me/bildirimler' and sun(r, p): return None
     assert '/portal-v127/insan-kaynaklari/' not in p, p  # İnsan Kaynakları kapalıyken de açılır
     if '/gorevler/dosya/' in p:
         ad = p.rsplit('/', 1)[1]; assert ad in (*aidexa.MODUL, *aidexa.ORTAK, *aidexa.KABUK), ad
@@ -137,6 +137,12 @@ def sunucu(r):
             if ad == 'grup': x['kisisel']['grup'] = ek['grup']; tamam.append({'id': str(k), **ek}); continue
             s, v = islem(x, {'version': surum, 'islem': ad, **ek}); tamam.append(v) if s == 200 else kalan.append({'id': str(k), 'neden': v['error']})
         return js(200, {'items': tamam, 'kalan': kalan})
+    if p == P + '/me/bildirimler':  # KAR-062: ortak zil aynı görev bildirimlerini gösterir
+        if m == 'PUT':
+            for b in bildirim:
+                if d['anahtar'] in (None, b['id']): b['okundu'] = d.get('okundu', True)
+        L = [{'anahtar': b['id'], 'metin': ('Mei Nakamura size “' + b['baslik'] + '” görevini verdi · kabulünüz bekleniyor' if b['tur'] == 'atama' else b['baslik']), 'baslik': b['baslik'], 'tur': 'Görev', 'simge': 'onay', 'zaman': b['at'], 'okundu': b['okundu'], 'acil': False, 'modul': 'Görevler', 'gorev': 'gorevim'} for b in bildirim]; n = sum(not b['okundu'] for b in bildirim)
+        return js(200, {**BILDIRIM_YOK, 'okunmamis': n, 'gruplar': [{'id': 'gorevler', 'ad': 'Görevler', 'okunmamis': n, 'satirlar': L}]})
     if p == P + '/gorevler/bildirimler':
         if m == 'PUT':
             for b in bildirim:
@@ -257,9 +263,10 @@ def main():
         dugme(p, 'Kabul et').click(); haber(p, 'Görev kabul edildi'); assert db[i['kabul']]['kabul'] == 'kabul' and menu(p, 'Kabul ve onay').locator('em').inner_text() == '0'
 
         # Zil ve bildirimler
-        p.locator('#zil').click(); z = p.locator('.zil-kutu'); z.get_by_text('Tüm bildirimleri gör').wait_for(); assert z.locator('.b-satir').count() == 3 and 'Mei Nakamura size “Arşiv kutularını say” görevini verdi · kabulünüz bekleniyor' in z.inner_text() and '2 gün önce' in z.inner_text()
-        z.get_by_text('Tüm bildirimleri gör').click(); p.get_by_text('3 okunmamış bildirim.').wait_for(); p.get_by_role('button', name='Süresi geçti').click(); assert p.locator('main .b-satir').count() == 1; dugme(p, 'Okundu say').click(); p.get_by_text('2 okunmamış bildirim.').wait_for(); dugme(p, 'Okunmadı yap').click(); p.get_by_text('3 okunmamış bildirim.').wait_for()
-        dugme(p, 'Tümünü okundu say').click(); p.get_by_text('0 okunmamış bildirim.').wait_for(); assert p.locator('.rozet-say').count() == 0
+        p.locator('#ust .zl').click(); z = p.locator('.zl-pen'); z.get_by_text('Mei Nakamura size “Arşiv kutularını say” görevini verdi · kabulünüz bekleniyor').wait_for(); assert z.locator('.zl-sat').count() == 3 and p.locator('#zil,.zil-kutu').count() == 0 and z.get_by_role('switch', name='Yalnız bu modül').count() == 1
+        z.locator('.zl-nok').first.click(); p.locator('#ust .zl-say', has_text='2').wait_for(); p.wait_for_timeout(300); assert menu(p, 'Bildirimler').locator('em').inner_text() == '2'; z.locator('.zl-nok').first.click(); p.locator('#ust .zl-say', has_text='3').wait_for(); p.keyboard.press('Escape'); z.wait_for(state='detached')
+        menu(p, 'Bildirimler').click(); p.get_by_text('3 okunmamış bildirim.').wait_for(); p.get_by_role('button', name='Süresi geçti').click(); assert p.locator('main .b-satir').count() == 1; dugme(p, 'Okundu say').click(); p.get_by_text('2 okunmamış bildirim.').wait_for(); dugme(p, 'Okunmadı yap').click(); p.get_by_text('3 okunmamış bildirim.').wait_for()
+        dugme(p, 'Tümünü okundu say').click(); p.get_by_text('0 okunmamış bildirim.').wait_for(); p.locator('#ust .zl-tik').wait_for()
 
         # Arşiv ve çöp kutusu: yalnız geri alma, kalıcı silme yok
         menu(p, 'Tüm görevler').click(); kart('Koçan sayımı').locator('.gorev-ad').click(); dugme(p, 'Arşivle').click(); haber(p, 'Görev arşivlendi'); dugme(p, 'Arşivden çıkar').wait_for(); p.keyboard.press('Escape'); assert kart('Koçan sayımı').count() == 0
@@ -285,7 +292,7 @@ def main():
 
         # Ortak kabuk: KAR-051 logo, KAR-052 üst şerit (zil en sağda), KAR-039 kalp düğmesi
         i = tohum(); p.goto('about:blank'); ac(p); p.locator('.mrk-alt').wait_for(); assert p.locator('#menu .brand').get_attribute('aria-label') == 'AIDEXA CORE: ana sayfaya git' and dugme(p, 'Logomuzun anlamı').is_visible() and p.get_by_role('link', name='Ana Sayfaya dön').is_visible() and p.get_by_role('link', name='Benim Sayfam').is_visible()
-        dugme(p, 'Kullanım kılavuzu').wait_for(); x = [e.bounding_box()['x'] for e in (p.locator('[data-us=yenilik]'), p.locator('[data-us=kilavuz]'), p.locator('#zil'))]; assert x == sorted(x) and p.locator('#zil').bounding_box()['x'] > 1180, x; p.locator('[data-us=kilavuz]').hover(); assert p.inner_text('.us-ad') == 'Kullanım kılavuzu'
+        dugme(p, 'Kullanım kılavuzu').wait_for(); x = [e.bounding_box()['x'] for e in (p.locator('[data-us=yenilik]'), p.locator('[data-us=kilavuz]'), p.locator('#ust .zl'))]; assert x == sorted(x) and p.locator('#ust .zl').bounding_box()['x'] > 1180, x; p.locator('[data-us=kilavuz]').hover(); assert p.inner_text('.us-ad') == 'Kullanım kılavuzu'
         p.locator('[data-us=gorev]').click(); p.locator('dialog.form').wait_for(); p.keyboard.press('Escape'); p.locator('#menu').hover(); dugme(p, 'Menüyü daralt').click(); bekle(p, "document.querySelector('#menu').offsetWidth===68&&document.querySelector('.govde').getBoundingClientRect().left===68"); assert menu(p, 'Acil İşler').get_attribute('title') == 'Acil İşler' and p.locator('#menu').evaluate('e=>e.scrollWidth<=e.clientWidth'); menu(p, 'Acil İşler').click(); assert p.inner_text('h1').startswith('Acil İşler')
         dugme(p, 'Menüyü aç').last.click(); bekle(p, "document.querySelector('#menu').offsetWidth===260"); menu(p, 'Tüm görevler').click()
 
@@ -489,7 +496,7 @@ def main():
         assert len(set(bas)) == n; p.locator('.klv-ic summary').first.click(); assert p.locator('.klv-ic details').first.get_attribute('open') is not None; p.fill('#klv-ara', 'pomodoro'); assert p.locator('.klv-yan .mo').count() == 1; p.fill('#klv-ara', 'zzz'); p.get_by_text('“zzz” için sonuç bulunamadı.').wait_for()
 
         # Zamanı gelen hatırlatıcı ekran açıkken haber verir
-        s = yeni(); s.clock.install(); db[i['dosya']]['kisisel']['hatirlatici'] = s.evaluate("new Date(Date.now()+60000).toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,16).replace(' ','T')"); ac(s); bildirim.insert(0, dict(id=str(uuid4()), tur='hatirlatici', olay='hatirlatici', kim='', gorev=i['dosya'], baslik='Personel dosyalarını düzenle', gun=None, at='2026-12-28T08:00:00Z', okundu=False)); s.clock.fast_forward(80000); haber(s, 'Hatırlatıcı: Personel dosyalarını düzenle'); assert s.inner_text('.rozet-say') == '4'; s.close()
+        s = yeni(); s.clock.install(); db[i['dosya']]['kisisel']['hatirlatici'] = s.evaluate("new Date(Date.now()+60000).toLocaleString('sv-SE',{timeZone:'Europe/Istanbul'}).slice(0,16).replace(' ','T')"); ac(s); bildirim.insert(0, dict(id=str(uuid4()), tur='hatirlatici', olay='hatirlatici', kim='', gorev=i['dosya'], baslik='Personel dosyalarını düzenle', gun=None, at='2026-12-28T08:00:00Z', okundu=False)); s.clock.fast_forward(80000); haber(s, 'Hatırlatıcı: Personel dosyalarını düzenle'); s.locator('#ust .zl-say', has_text='4').wait_for(); s.close()
 
         # Toplu çubuk menüyü örtmez: açık, daraltılmış
         menu(p, 'Tüm görevler').click(); kare('Saha turunu planla').check(); yer = lambda: p.locator('.toplu').bounding_box(); assert yer()['x'] >= 270, yer(); p.set_viewport_size({'width': 920, 'height': 800}); assert yer()['x'] >= 270 and yer()['x'] + yer()['width'] <= 915, yer(); p.set_viewport_size({'width': 1280, 'height': 900}); dugme(p, 'Seçimi temizle').click()

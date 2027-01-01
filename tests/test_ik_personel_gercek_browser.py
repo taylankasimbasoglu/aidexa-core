@@ -61,7 +61,7 @@ def yollar(a):
 
 
 def depo_bos(p):
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
 
 
 def bos_ve_ilk_kisi(t):

@@ -23,6 +23,17 @@ Hangi sohbette olursa olsun geçerlidir. Amaç: sohbet silinse bile işin tamam�
 5. **Küçük düzeltmeler:** Yeni ekran veya akış getirmeyen işlerde karar ve onaylanan görüntü yeterlidir; ayrı prototip istenmez.
 6. Sır, parola, anahtar ve gerçek kişisel veri Linear'a da prototip dosyasına da yazılmaz.
 
+## DEĞİŞTİRİLEMEZ KURAL — canlıya çıkış şartı (kullanıcı kararı, 01.01.2027, A-292)
+
+Bir modül bittiğinde iki şart tamamlanmadan canlıya çıkmaz ("bu iki kural mutlaka uygulanacak"):
+
+1. **Simgeler:** Modülün her yerindeki simge SVG'dir; emoji, yazı karakteri veya resim simge olarak kullanılmaz. Yeni simge kullanıcıya görüntüyle gösterilir, onaydan sonra `shared/design-system/icons/src/` altına eklenir ve modül simgeyi oradan alır.
+2. **Kayıtlar:** Kararlar, kurallar, iş akışları, tasarım dokümanı ve güncel prototip Linear'dadır (A-291).
+
+EXA işinde "Canlıya çıkış şartı: tamam" yorumu yoksa modülün PR'ı birleştirilmez ve kurulum metnine alınmaz.
+
+Yeni modüle başlayan sohbet önce [AIDEXA — Yeni Modül Başlangıç Talimatı](https://linear.app/taylankasimbasoglu/document/aidexa-yeni-modul-baslangic-talimati-d5007c0a91a1) belgesini okur ve adımlarını sırayla uygular (A-293).
+
 ## DEĞİŞTİRİLEMEZ KURAL — prototip baştan Design System ile hazırlanır (kullanıcı kararı, 31.12.2026, KAR-056, KAR-057)
 
 Bütün tasarım kuralları ve olmazsa olmazlar tek yerdedir: [AIDEXA Tasarım Kuralları Kitabı](https://linear.app/taylankasimbasoglu/document/aidexa-tasarim-kurallari-kitabi-c31fc34a0901) (KAR-060, 01.01.2027). Prototip veya ekran hazırlamadan önce okunur; yeni kural verildiği turda oraya da yazılır. Kitabın AIDEXA içindeki sayfası `aidexa_people/static/kurallar-kitabi.html` dosyasıdır; aynı kural oraya da eklenir, kapaktaki sayılar ve tarih güncellenir.

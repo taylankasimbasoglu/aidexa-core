@@ -1,9 +1,8 @@
-// Sol menü (GRV-K05) ve üstteki bildirim zili.
+// Sol menü (GRV-K05). Üstteki zil ortak zildir (KAR-062, portal/marka/zil.js).
 import * as V from './veri.js';
-import { bildir, h, koru, kutuAc, kutuKapat, simgeDugme } from './dom.js';
+import { h, koru } from './dom.js';
 import { simge } from './simge.js';
-import { hataGoster } from './islem.js';
-import { bildirimSatir, okundu, onaySayi } from './onay.js';
+import { onaySayi } from './onay.js';
 import { davetSayi } from './etkinlik.js';
 import { kilavuzAc } from './kilavuz.js';
 import { tanimAc } from './tanim.js';
@@ -50,18 +49,3 @@ export function menuCiz(kok) {
 }
 
 export const listeAnahtar = () => (S.modul ? `m:${S.birim}/${S.modul}` : S.birim ? 'b:' + S.birim : `f:${S.fil}${S.tur ? '/' + S.tur : ''}`);
-
-export function zilCiz(kok) {
-  const n = S.okunmamis, b = simgeDugme(`Bildirimler${n ? `, ${n} okunmamış` : ''}`, 'zil', () => zilAc(b), 'zil', { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', id: 'zil' });
-  if (n) b.append(h('span', { class: 'rozet-say', 'aria-hidden': 'true' }, n > 99 ? '99+' : String(n)));
-  koru(kok, () => kok.replaceChildren(b));
-}
-async function zilAc(b) {
-  const govde = h('div', {}, h('p', { class: 'soluk bosluk' }, 'Yükleniyor…')), k = kutuAc(b, govde, { sinif: 'zil-kutu', ad: 'Son bildirimler' }); if (!k) return;
-  try { await V.bildirimYukle(); } catch (e) { kutuKapat(); return hataGoster(e); }
-  if (!k.isConnected) return;
-  govde.replaceChildren(h('div', { class: 'zil-ust' }, h('b', {}, 'Bildirimler' + (S.okunmamis ? ` · ${S.okunmamis} okunmamış` : '')), !!S.okunmamis && h('button', { type: 'button', class: 'yazi-dugme', onclick: async () => { await okundu(null); kutuKapat(true); bildir('Tüm bildirimler okundu sayıldı'); } }, 'Tümünü okundu say')),
-    ...(S.bildirimler.length ? S.bildirimler.slice(0, 8).map(x => bildirimSatir(x, true)) : [h('p', { class: 'soluk bosluk' }, 'Bildirim yok.')]),
-    h('button', { type: 'button', class: 'zil-alt', onclick: () => { kutuKapat(); ekran.git({ ekran: 'bildirim' }); } }, simge('sag'), 'Tüm bildirimleri gör'));
-  k.yerles(); govde.querySelector('button')?.focus();
-}

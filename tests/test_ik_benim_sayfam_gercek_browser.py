@@ -93,7 +93,7 @@ def okuma(t):
     assert p.evaluate("['aidexa-prototip-benim-sayfam-v1'].every(k => localStorage.getItem(k) !== null)")  # eski kayıt okunmaz, yazılmaz
     assert not a.yazmalar
     p = ac(t, bf.BenimApi())
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     # A-260: yalnız üstte tek sıra kutu; sayılar kutunun içinde, altta ikinci sıra yok
     k = [x.replace('\n', ' ') for x in p.locator('[role=tab]').all_inner_texts()]
     assert len(k) == 8 and p.locator('main button.tile').count() == 0, k
@@ -692,7 +692,60 @@ def talimat_onayi(t):
     p.locator('text=Bilgi güvenliği politikası açılamadı').wait_for()
 
 
-SIRA = (okuma, talimat_onayi, yonetim_ayari, zimmet_ve_iletisim, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, vekil_izinli, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
+def onayladiklarim(t):
+    """Onaylanan sürümler listelenir; talimat yeni sekmede, tebliğ sayfada açılır. Satır durum değişince düşmez."""
+    a, k = bf.BenimApi(), lambda n: gf.kimlik('ony', n)
+    o = lambda n, c, ad, no, s, d: dict(id=k(n), cesit=c, ad=ad, no=no, surum=s, onay='2026-12-0%sT09:00:00+03:00' % n, durum=d)  # noqa: E731
+    a.onayli = [o('4', 'teblig', 'Yıllık izin planlaması', 'DFD-TBL-2026-0021', 'R0', 'tamam'), o('3', 'talimat', 'Araç kullanımı', 'DFD-TLM-2026-0002', 'v1.0', 'yenilendi'),
+                o('2', 'talimat', 'Depo sayımı', 'DFD-TLM-2026-0001', 'v2.0', 'gorev_disi'), o('1', 'belge', 'Bilgi güvenliği', '', 'v1.1', 'yururlukte')]
+    a.teblig[k('4')] = dict(id=k('4'), no='DFD-TBL-2026-0021', rev='R0', revizyon=0, konu='Yıllık izin planlaması', tur='Duyuru', oncelik='Normal', yururluk='2026-12-01', son='2026-12-10', durum='tamam', bitti=True, acildi=a.onayli[0]['onay'], onay=a.onayli[0]['onay'],
+                            imza=False, imzaAt=None, dosya=None, hazirlayanAd='Aiko Tanaka', yayinDurumu='yayinda', metin='İzin istekleri ay sonuna kadar girilir.', sinav=[], sorular=[], dosyaMb=None, beyan='Okudum, anladım, kabul ediyorum',
+                            belgeler=[dict(belge=k('4'), tip='ana', ad='Tebliğ metni', bicim=None, boyut=None, okundu=a.onayli[0]['onay'], kalan=0, acildi=True)])
+    for w in (1440, 390):
+        a.acilan.clear()
+        p = ac(t, a, w=w)
+        sekme(p, 'belge')
+        b = kart(p, 'Onayladıklarım')
+        assert b.locator('tbody tr').count() == 4
+        for x in ('Tamamlandı', 'Yerine yenisi geçti', 'Artık göreviniz dışında', 'Yürürlükte', '03.12.2026 09:00', 'DFD-TLM-2026-0002', 'v1.0'):
+            assert x in b.inner_text(), x
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        cek(p, 'onayladiklarim-%d' % w)
+        b.locator('button:has-text("Tebliğler")').click()
+        assert b.locator('tbody tr').count() == 1
+        b.locator('button:has-text("Talimat ve prosedürler")').click()
+        assert b.locator('tbody tr').count() == 3
+        b.locator('input[type=search]').fill('ARAÇ')
+        assert b.locator('tbody tr').count() == 1
+        with p.context.expect_page() as yeni:
+            b.locator('button:has-text("Araç kullanımı")').click()
+        for _ in range(40):
+            if a.acilan:
+                break
+            p.wait_for_timeout(50)
+        assert a.acilan == ['/me/approvals/%s?islem=goruntule' % k('3')], a.acilan
+        yeni.value.close()
+        b.locator('input[type=search]').fill('yok böyle')
+        assert 'Bu seçime uyan belge yok.' in b.inner_text()
+        b.locator('input[type=search]').fill('')
+        b.locator('button:has-text("Hepsi")').click()
+        b.locator('button:has-text("Yıllık izin planlaması")').click()
+        m = p.locator('#bs-panel-belge')
+        m.locator('text=İzin istekleri ay sonuna kadar girilir.').wait_for()
+        assert 'Onayınız: 04.12.2026' in m.inner_text() and not b.count() and not m.locator('input[type=checkbox]').count()
+        cek(p, 'onayladiklarim-teblig-%d' % w)
+        m.locator('button:has-text("Onayladıklarıma dön")').click()
+        b.wait_for()
+        assert b.locator('tbody tr').count() == 4
+        p.context.close()
+    a.onayli = []
+    p = ac(t, a)
+    sekme(p, 'belge')
+    assert 'Henüz onayladığınız belge yok.' in kart(p, 'Onayladıklarım').inner_text()
+    assert not a.yazmalar
+
+
+SIRA = (okuma, talimat_onayi, onayladiklarim, yonetim_ayari, zimmet_ve_iletisim, yonetici_ucu_yok, bos_kayit, tercihler, aile, iletisim, izin, vekil_izinli, belge, destek_ve_talep, kayip_yanit, durumlar, dar_ekran)
 
 
 def main():

@@ -38,7 +38,8 @@ function toast(m, bad) { const t = $('toast'); koy(t, `<div class="toast ${bad ?
 function kagit(boy) { const s = [...document.styleSheets].find(x => x.href && x.href.endsWith('/ekran.css')); if (!s) return; if (kagit.var) s.deleteRule(s.cssRules.length - 1); s.insertRule(`@page{size:${boy};margin:0}`, s.cssRules.length); kagit.var = 1; }
 
 /* ---- kayıt servisi */
-const UC = '/panel/people-v1/arsiv';
+const UC = document.body.dataset.uc || '/panel/people-v1/arsiv';  // ortak dosya: modül kendi ucunu sayfasında yazar
+let UC_EK = '';
 let csrf = '', mesgul = false;
 async function iste(yol, govde) {
   if (govde && !csrf) csrf = (await iste('/portal-v127/context')).csrf;
@@ -49,7 +50,7 @@ async function iste(yol, govde) {
   if (!r.ok || !d) throw Object.assign(new Error(r.status === 401 ? 'Oturumun kapandı. Sayfayı yenileyip yeniden giriş yap.' : (d && d.error) || (r.status === 403 ? 'Bu işlem için yetkin yok.' : 'Kayıt servisi yanıt vermedi. Biraz sonra yeniden dene.')), { kod: r.status });
   return d;
 }
-async function yenile() { yukle(await iste(UC)); }
+async function yenile() { yukle(await iste(UC + UC_EK)); }
 /* Bütün yazmalar buradan geçer. Başarılıysa ekran sunucunun son hâliyle çizilir ve '' döner; olmazsa nedeni döner.
    İşlem kimliği bağlantı koparsa yapılan tekrar denemede aynı kalır, kayıt iki kez yazılmaz. o.ok(yeni, yanıt): çizimden önce; o.m: bildirim metni; o.sessiz: hatayı çağıran gösterir. */
 async function yap(tur, veri, o = {}) {

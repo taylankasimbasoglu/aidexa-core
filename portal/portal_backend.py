@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans, arsiv, sartli_bagis, filo, mfa_policy
+import page_paths, people_mount, studio_identity, belge_kocan, belge_stok, insan_kaynaklari, giyim_performans, arsiv, sartli_bagis, filo, mfa_policy
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -310,7 +310,11 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     insan_kaynaklari.register(app,ik_guard,acik=ik_acik,bulunamadi=lambda:html_status(404),kisisel_guard=lambda:ik_guard(kisisel=True),
                               izin=lambda:(lambda k:k.adresler() if k else None)(karar()),yasak=lambda:html_status(403))
     bky_app=next(a for g in CATALOG for a in g['apps'] if a['id']==belge_kocan.APP_ID)
-    belge_kocan.register(app,bky_guard,acik=bky_acik,
+    # EXA-114: gerçek kayıtlı ekranlar açıkken örnek verili prototip sunulmaz.
+    if os.environ.get(belge_stok.ANAHTAR,'')=='1':
+        belge_stok.kaydet(app,bky_guard,lambda sayfa:protected(make_response(sayfa)),lambda:html_status(404),{s['path'] for s in bky_app['workspace']['sections']})
+        app.add_url_rule(belge_stok.VARLIK+'<ad>','portal_v127_belge_stok',lambda ad:modul_varlik(belge_stok,ad))
+    else:belge_kocan.register(app,bky_guard,acik=bky_acik,
                          kapali_sayfa=lambda:app_page(belge_kocan.APP_ID),bulunamadi=lambda:html_status(404),
                          menu_gruplari={s['path'] for s in bky_app['workspace']['sections']})
     for g in CATALOG:

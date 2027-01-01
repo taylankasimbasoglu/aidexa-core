@@ -15,7 +15,7 @@ KOK = DS.parents[1]
 ESLESME = {k[1:]: v[1:] for k, v in json.loads((DS / 'central-tokens.json').read_text(encoding='utf-8'))['decisions']['KAR-037']['eslesme'].items()}
 UZANTI = {'.html', '.css', '.js', '.mjs', '.py', '.json', '.svg'}
 # Canlı renge geçen ekranlar (kullanıcı kararı 25.12.2026). Yeni prototip alınan modülün klasörü buraya eklenir.
-KAPSAM = ('portal/insan_kaynaklari', 'portal/arsiv', 'portal/filo')
+KAPSAM = ('portal/insan_kaynaklari', 'portal/arsiv', 'portal/filo', 'portal/belge_stok')
 
 HEX = re.compile(r'(#|%23)([0-9a-fA-F]{6})(?=(?:[0-9a-fA-F]{2})?(?![0-9a-zA-Z_]))')
 RGB = re.compile(r'(rgba?\(\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(\s*,\s*)(\d{1,3})(?=\s*[,)])')

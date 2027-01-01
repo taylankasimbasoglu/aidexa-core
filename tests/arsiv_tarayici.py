@@ -16,23 +16,24 @@ def tarayici(pw): return pw.chromium.launch(executable_path=os.getenv('CHROMIUM_
 
 class Sunucu:
     """yanit(yöntem, yol, gövde) -> (kod, sözlük)"""
+    sayfa, kok, uc, grup = sayfa, '/arsiv', UC, ('arsiv', 'Arşiv Yönetimi')  # Belge Koçan testi kendi modülünü yazar
     def __init__(self, yanit): self.yanit, self.durum, self.kopar = yanit, 200, 0
 
     def sun(self, route):
         q = route.request; u = urlparse(q.url); yol = u.path
-        if yol == '/arsiv' or yol.startswith('/arsiv/'): route.fulfill(body=sayfa.SAYFA, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': fx.CSP})
-        elif yol.startswith(sayfa.VARLIK):
-            ad = yol[len(sayfa.VARLIK):]; d = sayfa.klasor(ad); assert d, yol; route.fulfill(body=(d / ad).read_bytes(), content_type=TUR[Path(ad).suffix])
+        if yol == self.kok or yol.startswith(self.kok + '/'): route.fulfill(body=self.sayfa.SAYFA, content_type='text/html; charset=utf-8', headers={'Content-Security-Policy': fx.CSP})
+        elif yol.startswith(self.sayfa.VARLIK):
+            ad = yol[len(self.sayfa.VARLIK):]; d = self.sayfa.klasor(ad); assert d, yol; route.fulfill(body=(d / ad).read_bytes(), content_type=TUR[Path(ad).suffix])
         elif yol in ('/portal-v127/context', '/panel/people-v1/context'): route.fulfill(json={'csrf': CSRF, 'name': 'Deneme'})
-        elif yol == UC or yol.startswith(UC + '/'):
+        elif yol == self.uc or yol.startswith(self.uc + '/'):
             if self.durum != 200: route.fulfill(status=self.durum, json={'error': 'Veri servisi işlemi tamamlanamadı'}); return
             if q.method != 'GET': assert q.headers.get('x-csrf-token') == CSRF
-            kod, r = self.yanit(q.method, yol[len(UC):] + ('?' + u.query if u.query else ''), q.post_data_json if q.post_data else None)
+            kod, r = self.yanit(q.method, yol[len(self.uc):] + ('?' + u.query if u.query else ''), q.post_data_json if q.post_data else None)
             if self.kopar and q.method != 'GET': self.kopar -= 1; route.abort()  # kayıt yapıldı, yanıt gelmedi
             else: route.fulfill(status=kod, json=r)
         elif getattr(self, 'zil', None) and yol.endswith('/me/bildirimler'):
-            x = self.zil(); x['satirlar'] = [{'modul': 'Arşiv Yönetimi', 'gorev': '', **r, 'zaman': r['zaman'].isoformat()} for r in x['satirlar']]
-            route.fulfill(json={**marka_fixture.BILDIRIM_YOK, 'okunmamis': x['okunmamis'], 'gruplar': [{'id': 'arsiv', 'ad': 'Arşiv Yönetimi', **x}]})
+            x = self.zil(); x['satirlar'] = [{'modul': self.grup[1], 'gorev': '', **r, 'zaman': r['zaman'].isoformat()} for r in x['satirlar']]
+            route.fulfill(json={**marka_fixture.BILDIRIM_YOK, 'okunmamis': x['okunmamis'], 'gruplar': [{'id': self.grup[0], 'ad': self.grup[1], **x}]})
         elif not marka_fixture.sun(route, yol): route.fulfill(status=404)
 
 

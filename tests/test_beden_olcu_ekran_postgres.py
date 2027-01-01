@@ -77,7 +77,7 @@ class BedenOlcuEkran(Ortak):
         menu = lambda ad: p.locator('#menu-ic').get_by_role('link', name=ad).click()
         dg('Yeni dağıtım').wait_for(); self.cek(p, 'p-liste-bos'); self.assertIn('Aoi Sato', p.inner_text('#kisi')); self.assertNotIn('Ege Bölge', p.content())
         # Tanımlar: nokta ekleme
-        menu('Tanımlar ve Ayarlar')
+        menu('Ayarlar ve Tanımlar')
         for ad, sira in (('Lale Kapalı Pazarı', '1'), ('Çınar Sosyal Tesisi', '2')):
             dg('Yeni teslimat noktası').click(); pen.get_by_label('Türkçe ad *').fill(ad); pen.get_by_label('Google Haritalar bağlantısı').fill('https://ornek.test/x'); dg('Noktayı kaydet').click(); expect(pen.get_by_role('alert')).to_be_visible()
             pen.get_by_label('Google Haritalar bağlantısı').fill('https://maps.app.goo.gl/ornek'); pen.get_by_label('Formdaki sırası *').fill(sira); dg('Noktayı kaydet').click(); expect(pen).to_have_count(0)

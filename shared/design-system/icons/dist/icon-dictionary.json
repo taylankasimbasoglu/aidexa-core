@@ -1,9 +1,9 @@
 {
- "version": "ds04-54e72e508d54",
+ "version": "ds04-289ad70d1279",
  "generator": "shared/design-system/icons/build_icons.py",
  "fallback": "ui/file",
  "counts": {
-  "ui": 70,
+  "ui": 71,
   "ui_aliases": 29,
   "art": 73,
   "art_unique": 42
@@ -200,6 +200,14 @@
    "symbol": "aidx-ui-folder",
    "source": "shared/design-system/icons/src/ui/folder.svg",
    "sha256": "a6f57c50cbb08ce72bc07852b4dfe4c98aca80cd16bddc80f32701fd667a294e"
+  },
+  {
+   "id": "ui/gear",
+   "set": "ui",
+   "key": "gear",
+   "symbol": "aidx-ui-gear",
+   "source": "shared/design-system/icons/src/ui/gear.svg",
+   "sha256": "1e3e172d767b3abd459294951166cdd4321d4867450f227f699aa4a03a156806"
   },
   {
    "id": "ui/globe",

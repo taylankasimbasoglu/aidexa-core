@@ -1,4 +1,4 @@
-// Tanımlar ve ayarlar: kurum ayarları. Yalnız portal yöneticisi açar ve değiştirir; yetkiyi sunucu denetler. Gizlilik kurallarını herkes okur.
+// Ayarlar ve Tanımlar: kurum ayarları. Yalnız portal yöneticisi açar ve değiştirir; yetkiyi sunucu denetler. Gizlilik kurallarını herkes okur.
 import * as V from './veri.js';
 import { bildir, bosDurum, dsDugme, h, simgeDugme } from './dom.js';
 import { simge } from './simge.js';
@@ -129,7 +129,7 @@ export const tanimSecili = () => (KUTU.some(x => x[0] === T.tanimSekme) ? T.tani
 
 export function tanimCiz(kok) {
   if (!S.sec.yonetici) return kok.replaceChildren(h('div', { class: 'baslik' }, h('h1', {}, 'Gizlilik ve KVKK')), h('section', { class: 'kart', 'aria-label': 'Gizlilik kuralları' }, kvkkPanel()));
-  const bas = h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Tanımlar ve ayarlar'), h('p', { class: 'alt-yazi' }, 'Kurum ayarları. Yaptığınız değişiklik herkes için geçerli olur ve kaydı tutulur.')));
+  const bas = h('div', { class: 'baslik' }, h('div', {}, h('h1', {}, 'Ayarlar ve Tanımlar'), h('p', { class: 'alt-yazi' }, 'Kurum ayarları. Yaptığınız değişiklik herkes için geçerli olur ve kaydı tutulur.')));
   if (!S.tanim) return kok.replaceChildren(bas, h('div', { class: 'kart' }, bosDurum('Yönetici doğrulaması gerekiyor', 'Bu ekran için doğrulama kodunuzla yeniden giriş yapmanız istenir. Doğrulama sayfası yeni sekmede açılır; bitince buraya dönüp yeniden deneyin.'),
     h('div', { class: 'dugmeler orta' }, h('a', { class: 'ui-btn btn-primary dg', href: ORG, target: '_blank', rel: 'noopener' }, 'Doğrulamayı aç'), dsDugme('ikinci', 'Tekrar dene', 'yenile', () => ekran.git({ ekran: 'tanim' })))));
   const q = ara.trim().toLocaleLowerCase('tr'), l = KUTU.filter(x => !q || `${x[1]} ${x[2]} ${x[4]}`.toLocaleLowerCase('tr').includes(q)), s = l.find(x => x[0] === tanimSecili()) || l[0];

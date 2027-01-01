@@ -72,7 +72,7 @@
 <select class="g" style="width:auto;flex:0 1 190px" aria-label="Duruma göre süz" value="{{fDurum}}" onChange="{{fDurumSec}}"><option value="">Tüm durumlar</option><sc-for list="{{durumlar}}" as="o"><option value="{{o}}">{{o}}</option></sc-for></select>
 <select class="g" style="width:auto;flex:0 1 200px" aria-label="Noktaya göre süz" value="{{fNokta}}" onChange="{{fNoktaSec}}"><option value="">Tüm noktalar</option><option value="yok">Noktası belirsiz</option><sc-for list="{{noktaOps}}" as="o"><option value="{{o.id}}">{{o.et}}</option></sc-for></select>
 <span style="flex:1 0 0"></span>
-<sc-if value="{{acikD}}"><button type="button" class="b k" onClick="{{excelAc}}">[[yukle]]Excel yükle</button><button type="button" class="b" onClick="{{aileEkle}}">[[arti]]Aile ekle</button></sc-if>
+<sc-if value="{{acikD}}"><button type="button" class="b k" onClick="{{excelAc}}">[[yukle]]Excel'den aktar</button><button type="button" class="b" onClick="{{aileEkle}}">[[arti]]Aile ekle</button></sc-if>
 </div>
 <sc-if value="{{seciliVar}}"><div style="background:#DBE6FC;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><strong>{{seciliSayi}} aile seçildi</strong>
 <button type="button" class="b k m" onClick="{{topluHazir}}">Mesaj hazırla</button><button type="button" class="b m" onClick="{{topluWa}}">[[wa]]Sırayla WhatsApp gönder</button><button type="button" class="b m" onClick="{{topluSms}}">[[sms]]Sırayla SMS gönder</button>
@@ -304,8 +304,12 @@
 <sc-if value="{{w.noktaNot}}"><p class="y">Çevirisi boş bırakılan dilde Türkçe ad görünür, sonra düzeltebilirsiniz.</p><p class="y">Harita bağlantısı için Google Haritalar'da yeri açın, Paylaş'a basın, bağlantıyı kopyalayıp yukarıdaki alana yapıştırın. Teslim günü mesajında ailelere gider.</p></sc-if>
 
 <sc-if value="{{w.excel1}}">
-<p>Dosyada <strong>Dosya No, Ad Soyad</strong> ve <strong>Telefon</strong> sütunları zorunludur. <strong>İl, İlçe, Mahalle</strong> ve <strong>Teslim Noktası</strong> varsa onlar da alınır. Sütunların sırası önemli değildir.</p>
-<div ondragover="{{excelUst}}" ondrop="{{excelBirak}}" style="border:2px dashed #8FB3F8;border-radius:8px;background:#F7FAFF;padding:28px 16px;text-align:center;display:grid;gap:10px;justify-items:center"><span style="color:#1D63ED">[[yukle]]</span><strong aria-live="polite">{{excelYazi}}</strong><label class="b" for="xlDosya">Dosya seç</label><input id="xlDosya" type="file" accept=".xlsx,.csv" onChange="{{excelSec}}" style="position:absolute;width:1px;height:1px;opacity:0"><span class="y">Dosyanın kendisi gönderilmez ve saklanmaz. Yalnız eklemeyi onayladığınız satırlar kaydedilir.</span></div>
+<div class="ax-aktar">
+<h3 class="ax-aktar-sutun">[[tablo]]Şablondaki sütunlar</h3>
+<p class="ax-aktar-not">{{aktar.not}}</p>
+<div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"><table><thead><tr><sc-for list="{{aktar.sutun}}" as="x"><th scope="col">{{x.ad}}</th></sc-for></tr></thead><tbody><tr><sc-for list="{{aktar.sutun}}" as="x"><td>{{x.v}}</td></sc-for></tr></tbody></table></div>
+<div class="ax-aktar-dugmeler"><button type="button" class="ana" onClick="{{aktar.indir}}">[[sablonIndir]]Şablonu indir</button><label for="xlDosya">[[sablonSec]]<span aria-live="polite">{{aktar.sec}}</span><input id="xlDosya" type="file" accept=".xlsx,.csv" onChange="{{excelSec}}"></label><button type="button" class="yazi" onClick="{{aktar.ornek}}">[[tablo]]Örnek listeyle dene</button></div>
+</div>
 </sc-if>
 <sc-if value="{{w.excel2}}">
 <p><strong>{{xl.ozet}}</strong></p>

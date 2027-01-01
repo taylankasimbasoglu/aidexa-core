@@ -1,4 +1,7 @@
 {
+"tablo": "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h18M3 14h18M9 4v16",
+"sablonIndir": "M12 3v12M7 10l5 5 5-5M4 21h16",
+"sablonSec": "M12 16V5M7 9l5-5 5 5M5 20h14",
 "sms": "M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5",
 "yukari": "M12 19V5M6 11l6-6 6 6",
 "asagi": "M12 5v14M6 13l6 6 6-6",

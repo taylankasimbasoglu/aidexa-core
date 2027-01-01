@@ -31,3 +31,5 @@ body{margin:0;background:#fff;color:#0b0f14;font:14px/20px "Segoe UI",Arial,sans
 .tt th{white-space:normal!important;vertical-align:bottom;line-height:17px}.tt th,.tt td{padding:7px 8px!important;text-align:center!important}.tt th:first-child,.tt td:first-child{text-align:left!important;padding-left:16px!important;white-space:nowrap}
 @media(max-width:760px){.ok{grid-template-columns:repeat(3,1fr)}.gz{display:none!important}}
 @media(max-width:900px){.kabuk{display:block}.sh-side{position:static;width:auto;height:auto;border-right:0;border-bottom:1px solid #dde2e9}#menu-ic{display:flex;flex-wrap:wrap;gap:4px}.sh-top{padding:8px 12px}.ana{padding:12px}}
+/* Excel'den aktar: panelin .bp h3, .bp p ve .ana kuralları ortak düzeni bozmasın */
+.bp .ax-aktar-not{margin-bottom:12px}.bp .ax-aktar-sutun{margin-bottom:4px;font-size:19px}.ax-aktar-dugmeler>.ana{flex-direction:row;gap:8px;max-width:none}

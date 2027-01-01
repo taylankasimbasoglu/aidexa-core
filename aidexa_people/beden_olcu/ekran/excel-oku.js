@@ -2,7 +2,7 @@
 'use strict';
 (() => {
 const XL_AD = { no: ['dosyano', 'dosyanumarasi', 'dosya'], ad: ['adsoyad', 'adisoyadi', 'adivesoyadi', 'advesoyad', 'isimsoyisim', 'anakisiadsoyad', 'anakisiadsoyadi', 'dosyasahibi'], isim: ['ad', 'adi', 'isim'], soy: ['soyad', 'soyadi', 'soyisim'], tel: ['telefon', 'telefonno', 'telefonnumarasi', 'ceptelefonu', 'ceptel', 'cep', 'tel', 'gsm'], il: ['il', 'sehir'], ilce: ['ilce'], mah: ['mahalle', 'mahallesi'], nokta: ['teslimnoktasi', 'teslimatnoktasi', 'teslimyeri', 'teslimalmanoktasi'] };
-const XL_ETIKET = { no: 'Dosya No', ad: 'Ad Soyad', tel: 'Telefon', il: 'İl', ilce: 'İlçe', mah: 'Mahalle', nokta: 'Teslim Noktası' };
+const XL_ETIKET = Object.fromEntries(BO.AKTAR.sutun.map(x => [x.k, x.ad]));
 const sade = x => String(x ?? '').toLocaleLowerCase('tr-TR').replace(/[ışğüöçâî]/g, c => ({ ı: 'i', ş: 's', ğ: 'g', ü: 'u', ö: 'o', ç: 'c', â: 'a', î: 'i' }[c])).replace(/[^a-z0-9]/g, '');
 const telDuz = x => { const l = [...String(x || '').matchAll(/(?:\+?90|0090|0)?[\s.-]*\(?(5\d{2})\)?[\s.-]*(\d{3})[\s.-]*(\d{2})[\s.-]*(\d{2})(?!\d)/g)]; return l.length && !/^\D*\d{11,}/.test(String(x).replace(/^\D*(?:0090|90|0)/, '')) ? { t: '0' + l[0].slice(1, 5).join(' '), n: l.length } : null; };
 const csvOku = t => { const ilk = t.split('\n')[0], a = [';', '\t', ','].sort((x, y) => ilk.split(y).length - ilk.split(x).length)[0], o = []; let s = [], h = '', q = false; for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { h += '"'; i++; } else q = false; } else h += c; } else if (c === '"' && !h) q = true; else if (c === a) { s.push(h); h = ''; } else if (c === '\n') { s.push(h.replace(/\r$/, '')); o.push(s); s = []; h = ''; } else h += c; } if (h || s.length) { s.push(h.replace(/\r$/, '')); o.push(s); } return o; };
@@ -52,5 +52,7 @@ const oku = async f => {
   let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { t = new TextDecoder('windows-1254').decode(b); }
   return xlSec([{ ad: '', l: csvOku(t.replace(/^\uFEFF/, '')) }]);
 };
-BO.EXCEL = { oku, telDuz, sade, ETIKET: XL_ETIKET };
+/** "Örnek listeyle dene": şablondaki örnek satırları okunmuş dosya gibi verir; kayıt yazılmaz. */
+const ornek = nokta => xlSec([{ ad: '', l: [BO.AKTAR.sutun.map(x => x.ad), ...BO.AKTAR.ornek.map(r => r.map((v, i) => BO.AKTAR.sutun[i].k === 'nokta' ? nokta || '' : v))] }]);
+BO.EXCEL = { oku, ornek, telDuz, sade, ETIKET: XL_ETIKET };
 })();

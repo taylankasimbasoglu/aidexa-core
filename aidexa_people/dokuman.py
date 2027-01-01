@@ -11,7 +11,9 @@ from psycopg.types.json import Jsonb
 from .db import uuid
 from .domain import Conflict, Forbidden, Invalid, Missing, day, shape, subject, text, today, version
 from .hassas import YETKI_YOK, Kapali, belge_adi, belge_coz
+from .teblig_duzen import talimat_numarasi
 from .hr_records import GRUP_TUR, HrRecords, Sec, Surum, kucuk, surum_sirasi
+from .talimat_gozden import durum as gozden_durumu
 
 PDF = 'application/pdf'
 TUR = Sec('Sözleşme', 'Taahhütname', 'Protokol', 'Tutanak')
@@ -72,6 +74,7 @@ class Dokumanlar:
         out = self.kayit.listing('dokuman')
         with self.store.tx() as c:
             out['yetkiler'] = c.execute('SELECT code,name FROM aidexa_people.duty WHERE active ORDER BY name,code').fetchall()
+            out['numaralar'] = {str(r['talimat']): r['no'] for r in c.execute('SELECT talimat,no FROM aidexa_people.talimat_no').fetchall()}; out['gozden'] = gozden_durumu(c)
             y = self.h.yetkiler(c, actor, None); out.update(yaz=y['yaz'], dosyalar=[], kapali='')
             kurum = self.h.gorur(c, actor, None, kurum=True)
             if not kurum and not self.h.gorur(c, actor, None): out['kapali'] = YETKI_YOK; return out
@@ -163,7 +166,7 @@ class Dokumanlar:
             self._kurum(c, actor, True); self._denet(c, degisen, True); (_, _, e, y), = degisen; y = y['data']
             if e and surum_sirasi(y['surum']) <= surum_sirasi(e['data']['surum']): raise Invalid('Yeni sürüm mevcut sürümden (v' + e['data']['surum'] + ') büyük olmalı')
             if e and not e['data']['on']: raise Conflict('Talimat yayından kaldırılmış; önce yayına alın')
-            self._ekle(c, actor, ident, d, {'not': notu}, True, yer='talimat', hedef=tid, surum=y['surum'], okundu=y['onay'])
+            self._ekle(c, actor, ident, d, {'not': notu}, True, yer='talimat', hedef=tid, surum=y['surum'], okundu=y['onay']); talimat_numarasi(c, actor, tid)
             if y['onay']:
                 from .okundu import Kadro, duyur, talimat_onay
                 duyur(c, y, Kadro(c).hedef(y['hedef']) - set(talimat_onay(c, tid, y)), 'yayin')

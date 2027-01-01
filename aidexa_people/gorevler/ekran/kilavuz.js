@@ -59,7 +59,7 @@ const BOLUM = [
   { id: 'odak', g: 2, b: 'Odak ve alışkanlık', o: 'Kişisel çalışma araçları; yalnız size özeldir.',
     k: [[20, 40, 170, 100, 'Pomodoro', 1], [215, 40, 170, 100, 'Alışkanlık serisi', 2], [410, 40, 170, 100, 'Geri sayım', 3], [120, 200, 360, 56, 'Yalnız siz görürsünüz', 4]],
     ad: ['Pomodoro ile süre tutarak çalışın. Sayfayı kapatırsanız süren sayaç sıfırlanır.', 'Alışkanlık serinizi izleyin.', 'Önemli bir gün için geri sayım ekleyin.', 'Bu kayıtları yalnız siz görürsünüz; amir ve yönetici göremez, görev geçmişine ve raporlara yazılmaz.'] },
-  { id: 'tanim', g: 3, b: 'Tanımlar ve ayarlar', o: 'Ekip, kural ve görünüm ayarları. Yalnız portal yöneticisi açabilir.',
+  { id: 'tanim', g: 3, b: 'Ayarlar ve Tanımlar', o: 'Ekip, kural ve görünüm ayarları. Yalnız portal yöneticisi açabilir.',
     k: [[20, 20, 180, 110, 'Birim, modül|ve personel', 1], [210, 20, 180, 110, 'Ekipler ve roller', 2], [400, 20, 180, 110, 'Aşama şablonları', 3], [20, 155, 180, 110, 'Atama kuralları', 4], [210, 155, 180, 110, 'Bildirim · Bitti|Otomasyon', 5], [400, 155, 180, 110, 'Renkler', 6]],
     ad: ['Birim ve personel Görevler’de tanımlanmaz; buradaki bağlantı Organizasyon yönetimi ekranını açar.', 'Ekipleri kurun ve rolleri belirleyin: Sahip (ekip amiri), İçerik düzenleyici, Salt okunur, Özel izinler.', 'Aşama şablonlarında adım başına sorumlu seçin.', 'Ekip ataması, kabul, amir onayı, tamamlama onayı ve son tarih kurallarını açıp kapatın.', 'Bildirim türlerini, Bitti grubunu ve otomasyon akışlarını yönetin.', 'Modül renklerini değiştirin ya da varsayılana döndürün; aynı renk ve düşük kontrast için uyarı çıkar. Yüzde renkleri de buradadır.'], ip: 'Ayarlar kurum içindir: değişiklik herkes için geçerli olur. Doğrulama kodunun süresi dolduysa ekran yeniden doğrulama ister.' },
   { id: 'otomasyon', g: 3, b: 'Otomasyon akışları', o: 'Bir olay olunca koşulu denetleyip işlemi kendiliğinden yapar. Yalnız portal yöneticisi kurar.',
@@ -77,7 +77,7 @@ const BOLUM = [
     ['Bildirimler ile Gelen görevler farkı nedir?', 'Bildirimler olay haberleridir. Gelen görevler, kaynağı Genel Merkez, Şube ya da Temsilcilik olan görevlerdir.'],
     ['Bir görevi ekibe nasıl veririm?', 'Ekibe görevi yalnız ekip amiri atar. Ekip rolünüz “Sahip (ekip amiri)” olmalıdır.'],
     ['Sildiğim görevi geri alabilir miyim?', 'Evet. Silinen görev Çöp kutusu’na gider; oradan “Geri al” ile döner.'],
-    ['Renkleri nasıl değiştiririm?', 'Modül ve yüzde renklerini portal yöneticisi Tanımlar ve ayarlar ekranından değiştirir. Tek bir görevin takvim rengini görev detayından seçebilirsiniz.'],
+    ['Renkleri nasıl değiştiririm?', 'Modül ve yüzde renklerini portal yöneticisi Ayarlar ve Tanımlar ekranından değiştirir. Tek bir görevin takvim rengini görev detayından seçebilirsiniz.'],
     ['Menüyü nasıl daraltırım?', 'Geniş ekranda menünün kenarındaki mavi kalp düğmesine basın. Seçiminiz hatırlanır.'],
     ['Rapor nasıl indirilir?', 'Raporlar ekranında CSV indir ya da Yazdır / PDF düğmesini kullanın.']] },
 ];

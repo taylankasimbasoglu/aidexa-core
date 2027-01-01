@@ -62,6 +62,12 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Ana menüde Görevler satırı (GRV-K29, kullanıcı kararı, 29.12.2026; Linear EXA-109):** Yazı Görevler'i aynı sekmede açar. Sağında modül satırlarındakiyle aynı "yeni sekmede aç" simgesi ve alt menü oku durur. Alt menü: Bugün, Tüm görevler, Görev takvimi, Gelen görevler, Ekip görevleri, Kabul ve onay, Raporlar. İlk girişte kapalıdır, son seçim hatırlanır; ok yalnız yeni Görevler açıkken görünür, daraltılmış menüde ikisi de gizlenir.
 
+**"Ayarlar ve Tanımlar" satırı (KAR-056, kullanıcı kararı, 31.12.2026; görüntü onayı 01.01.2027; Linear EXA-123):** Modülün ayarlarını açan menü satırı her modülde kütüphanedeki `gear` simgesini (sekiz dişli çark) taşır ve adı "Ayarlar ve Tanımlar"dır. Ana menüde "Ayarlar", İnsan Kaynakları'nda "Sistem Ayarları" adı kalır.
+
+**"Excel'den aktar" düzeni (KAR-058, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Excel'den kayıt alan her modül katalogdaki `ax-aktar` düzenini kullanır: aktarılacak liste, "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Sütunlar, açıklama ve örnek satır ekranın kendi alanlarına göre yazılır; düzen değişmez.
+
+**Köşeli ve oval (KAR-059, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir. Süzme düğmesi (`ax-suz`) ve durum rozeti (`ax-rozet`) oval kalır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

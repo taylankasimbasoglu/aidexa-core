@@ -77,7 +77,7 @@ class BedenOlcuEkran(Ortak):
         menu = lambda ad: p.locator('#menu-ic').get_by_role('link', name=ad).click()
         dg('Yeni dağıtım').wait_for(); self.cek(p, 'p-liste-bos'); self.assertIn('Aoi Sato', p.inner_text('#kisi')); self.assertNotIn('Ege Bölge', p.content())
         # Tanımlar: nokta ekleme
-        menu('Tanımlar ve Ayarlar')
+        menu('Ayarlar ve Tanımlar')
         for ad, sira in (('Lale Kapalı Pazarı', '1'), ('Çınar Sosyal Tesisi', '2')):
             dg('Yeni teslimat noktası').click(); pen.get_by_label('Türkçe ad *').fill(ad); pen.get_by_label('Google Haritalar bağlantısı').fill('https://ornek.test/x'); dg('Noktayı kaydet').click(); expect(pen.get_by_role('alert')).to_be_visible()
             pen.get_by_label('Google Haritalar bağlantısı').fill('https://maps.app.goo.gl/ornek'); pen.get_by_label('Formdaki sırası *').fill(sira); dg('Noktayı kaydet').click(); expect(pen).to_have_count(0)
@@ -86,11 +86,18 @@ class BedenOlcuEkran(Ortak):
         sekme('Genel Ayarlar'); p.get_by_label('İletişim telefonu').fill('0555 000 00 99'); expect(p.locator('#gnKvkk')).to_have_value('kapali'); p.select_option('#gnKvkk', label='Yayınlansın'); expect(p.locator('#gnRiza')).to_have_value('kapali'); dg('Genel ayarları kaydet').click(); haber('Genel ayarlar kaydedildi'); self.assertEqual(self.oku()['G'][self.t1]['kvkk'], 'yayinda')
         sekme('Beden Tablosu'); p.get_by_role('switch').first.click(); expect(p.get_by_role('switch').first).to_have_attribute('aria-checked', 'false'); p.get_by_role('switch').first.click(); expect(p.get_by_role('switch').first).to_have_attribute('aria-checked', 'true')
         # Dağıtım ve Excel
-        menu('Dağıtımlar'); dg('Yeni dağıtım').click(); pen.get_by_label('Dağıtımın adı *').fill('Burdur kış dağıtımı'); pen.get_by_text('Personel belirlesin').click(); self.cek(p, 'p-yeni'); dg('Dağıtımı oluştur').click(); dg('Excel yükle').wait_for()
-        dg('Excel yükle').click(); self.cek(p, 'p-excel-1'); p.set_input_files('#xlDosya', self.excel(['A-1', 'Aoi Sato', '5550000040', 'Burdur', 'Merkez', 'Örnek Mah.', 'Çınar Sosyal Tesisi'], ['A-2', 'Ren Tanaka', '0555 000 00 41', 'Burdur', 'Merkez', 'Deneme Mah.', ''], ['A-3', '', '0555 000 00 43', '', '', '', '']))
+        menu('Dağıtımlar'); dg('Yeni dağıtım').click(); pen.get_by_label('Dağıtımın adı *').fill('Burdur kış dağıtımı'); pen.get_by_text('Personel belirlesin').click(); self.cek(p, 'p-yeni'); dg('Dağıtımı oluştur').click(); dg("Excel'den aktar").wait_for()
+        dg("Excel'den aktar").click(); self.cek(p, 'p-excel-1')
+        # KAR-058: sütun tablosu şablonla aynı; örnek liste kayıt eklemez; indirilen boş şablon kayıt oluşturmaz
+        self.assertEqual(pen.locator('.ax-aktar th').all_inner_texts(), ['Dosya No', 'Ad Soyad', 'Telefon', 'İl', 'İlçe', 'Mahalle', 'Teslim Noktası']); self.assertEqual(pen.locator('.ax-aktar-dugmeler > *').evaluate_all('l => l.map(e => e.innerText.trim())'), ['Şablonu indir', 'Doldurulan şablonu seç', 'Örnek listeyle dene'])
+        self.assertEqual(pen.locator('.ax-aktar-dugmeler > *').evaluate_all('l => l.map(e => e.offsetHeight)'), [44, 44, 44])
+        dg('Örnek listeyle dene').click(); expect(pen).to_contain_text('Bu bir örnektir. Hiçbir aile eklenmez.'); expect(pen).to_contain_text('3 satır okundu'); expect(pen).to_contain_text('Cep telefonu hatalı'); expect(pen.get_by_role('button', name='aileyi ekle')).to_have_count(0); self.cek(p, 'p-excel-ornek'); dg('Geri dön').click()
+        with p.expect_download() as i: dg('Şablonu indir').click()
+        self.assertEqual(i.value.suggested_filename, 'aile-listesi-sablonu.xlsx'); p.set_input_files('#xlDosya', i.value.path()); expect(pen.get_by_role('alert')).to_contain_text('aile satırı yok'); self.cek(p, 'p-excel-bos')
+        p.set_input_files('#xlDosya', self.excel(['A-1', 'Aoi Sato', '5550000040', 'Burdur', 'Merkez', 'Örnek Mah.', 'Çınar Sosyal Tesisi'], ['A-2', 'Ren Tanaka', '0555 000 00 41', 'Burdur', 'Merkez', 'Deneme Mah.', ''], ['A-3', '', '0555 000 00 43', '', '', '', '']))
         expect(pen).to_contain_text('3 satır okundu'); self.cek(p, 'p-excel-2'); dg('2 aileyi ekle').click(); haber('2 aile eklendi, 1 satır alınmadı'); expect(p.locator('tbody tr')).to_have_count(2)
         d = self.sql('SELECT max(id) FROM aidexa_people.beden_dagitim')[0][0]; A = {a['no']: a for a in self.oku(d)['A']}; self.assertTrue(A['A-1']['nokta'])
-        dg('Excel yükle').click(); p.set_input_files('#xlDosya', self.excel(['A-2', 'Ren Tanaka', '0555 000 00 49', 'Burdur', 'Merkez', 'Deneme Mah.', 'Lale Kapalı Pazarı'])); pen.get_by_label('Kayıtlı aile için işlem').select_option('guncelle'); dg('1 kaydı güncelle').click(); haber('1 kayıt güncellendi')
+        dg("Excel'den aktar").click(); p.set_input_files('#xlDosya', self.excel(['A-2', 'Ren Tanaka', '0555 000 00 49', 'Burdur', 'Merkez', 'Deneme Mah.', 'Lale Kapalı Pazarı'])); pen.get_by_label('Kayıtlı aile için işlem').select_option('guncelle'); dg('1 kaydı güncelle').click(); haber('1 kayıt güncellendi')
         # Mesaj: hazırlama, WhatsApp'ta açma, gönderildi işareti
         sekme('Mesaj Hazırlama'); dg('2 mesajı hazırla').click(); expect(p.locator('.ana')).to_contain_text('2 mesaj hazırlandı'); self.cek(p, 'p-hazirla')
         sekme('Mesaj Listesi'); self.cek(p, 'p-mesajlar'); dg('Gönderilmeyenleri sırayla gönder', exact=False).click(); self.cek(p, 'p-wa')

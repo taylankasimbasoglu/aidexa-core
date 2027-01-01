@@ -1,0 +1,17 @@
+{
+  "ad": "aile-listesi-sablonu.xlsx",
+  "sutun": [
+    {"k": "no", "ad": "Dosya No", "zorunlu": true},
+    {"k": "ad", "ad": "Ad Soyad", "zorunlu": true},
+    {"k": "tel", "ad": "Telefon", "zorunlu": true},
+    {"k": "il", "ad": "İl"},
+    {"k": "ilce", "ad": "İlçe"},
+    {"k": "mah", "ad": "Mahalle"},
+    {"k": "nokta", "ad": "Teslim Noktası"}
+  ],
+  "ornek": [
+    ["A-0001", "Aoi Sato", "0555 000 00 40", "Burdur", "Merkez", "Örnek Mah.", "Çınar Sosyal Tesisi"],
+    ["A-0002", "Ren Tanaka", "0555 000 00 41", "Burdur", "Merkez", "Deneme Mah.", "Çınar Sosyal Tesisi"],
+    ["A-0003", "Yuna Ito", "0555 000", "Burdur", "Merkez", "Örnek Mah.", "Çınar Sosyal Tesisi"]
+  ]
+}

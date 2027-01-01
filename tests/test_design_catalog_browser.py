@@ -151,6 +151,7 @@ def ik_bilesenleri(b, p):
         yeni, eski = (dict(zip(OLCU, x.evaluate(olc))) for x in (p.locator('.ax-ornek ' + secici).first, q.locator(f'[data-i="{i}"]')))
         assert yeni == eski, (secici, sinif, {k: (yeni[k], eski[k]) for k in OLCU if yeni[k] != eski[k]})
     kod = {s: p.locator(f'#sec-ik-{s} .dugme-kod code').text_content() for s in ('dugme', 'sekme', 'rozet', 'suzme', 'form', 'kart', 'tablo', 'pencere')}
+    kod['excel'] = p.locator('#sec-excel-aktar .dugme-kod code').text_content()
     ac = lambda s: q.set_content('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">' + kod[s])
     q.set_viewport_size({'width': 320, 'height': 640})
     for s in kod:
@@ -165,6 +166,15 @@ def ik_bilesenleri(b, p):
     q.evaluate("document.addEventListener('ax-suz', e => { window.secilen = e.detail })")
     q.locator('.ax-suz').nth(1).click()
     assert q.evaluate('window.secilen') == 'bekleyen' and q.locator('[aria-pressed=true]').count() == 1
+    ac('excel')  # KAR-058: liste seçimi, üç düğmenin olayı ve dosya seçimi
+    q.evaluate("window.o = []; document.querySelector('.ax-aktar').addEventListener('ax-aktar', e => o.push([e.detail.is, e.detail.liste, e.detail.dosya ? e.detail.dosya.name : '']))")
+    gor = q.locator('[data-aktar-liste]:visible')
+    gor.get_by_text('Şablonu indir', exact=True).click()
+    q.get_by_text('Bağışlar', exact=True).click()
+    assert gor.count() == 1 and 'Bağışçı' in gor.inner_text() and q.locator('[aria-pressed=true]').inner_text() == 'Bağışlar'
+    gor.get_by_text('Örnek listeyle dene').click()
+    gor.locator('input[type=file]').set_input_files({'name': 'dolu.xlsx', 'mimeType': 'application/octet-stream', 'buffer': b'PK'})
+    assert q.evaluate('o') == [['indir', 'aktar-2', ''], ['ornek', 'aktar-1', ''], ['sec', 'aktar-1', 'dolu.xlsx']], q.evaluate('o')
     ac('pencere')
     pn = q.locator('dialog')
     for kapat in (lambda: q.keyboard.press('Escape'), lambda: q.locator('.ax-kapat').click(), lambda: q.get_by_text('Vazgeç').click(), lambda: q.get_by_text('Onayla', exact=True).click()):
@@ -369,9 +379,10 @@ def main():
             assert box and box['width'] >= 12 and box['height'] >= 12, box
         top = p.evaluate("(()=>{const h=document.querySelector('header.cat-top'),s=getComputedStyle(h);return [s.paddingLeft,s.backgroundColor,s.borderBottomColor,getComputedStyle(document.body).backgroundColor]})()")
         assert top == ['20px', 'rgb(255, 255, 255)', 'rgb(224, 224, 224)', 'rgb(250, 250, 250)'], top
-        back = p.locator('header.cat-top a.cat-link')
+        back = p.locator('header.cat-top a.cat-link').first
         assert back.get_attribute('href') == '/tasarim-yonetimi'
         assert back.locator('svg[aria-hidden="true"]').count() == 1
+        assert p.locator('header.cat-top a.cat-link').nth(1).get_attribute('href') == P + '/kurallar-kitabi.html'  # KAR-060
 
         # 6d) KAR-032: sıralama düğmelerinde tek SVG simge (ui-kit), metin ok yok.
         for i in range(p.locator('#tablo-alani th button').count()):

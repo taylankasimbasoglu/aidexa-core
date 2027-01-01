@@ -14,7 +14,7 @@
 <button type="button" class="b k" onClick="{{d.ac}}">Dağıtımı aç[[sag]]</button>
 </article>
 </sc-for>
-<sc-if value="{{listeBos}}"><div class="k1" style="text-align:center;padding:36px 16px"><strong>Henüz dağıtım yok</strong><p class="y" style="margin-top:4px">Önce Tanımlar ve Ayarlar bölümünden teslimat noktalarını ekleyin, sonra Yeni dağıtım düğmesine basın.</p></div></sc-if>
+<sc-if value="{{listeBos}}"><div class="k1" style="text-align:center;padding:36px 16px"><strong>Henüz dağıtım yok</strong><p class="y" style="margin-top:4px">Önce Ayarlar ve Tanımlar bölümünden teslimat noktalarını ekleyin, sonra Yeni dağıtım düğmesine basın.</p></div></sc-if>
 </div>
 </sc-if>
 
@@ -72,7 +72,7 @@
 <select class="g" style="width:auto;flex:0 1 190px" aria-label="Duruma göre süz" value="{{fDurum}}" onChange="{{fDurumSec}}"><option value="">Tüm durumlar</option><sc-for list="{{durumlar}}" as="o"><option value="{{o}}">{{o}}</option></sc-for></select>
 <select class="g" style="width:auto;flex:0 1 200px" aria-label="Noktaya göre süz" value="{{fNokta}}" onChange="{{fNoktaSec}}"><option value="">Tüm noktalar</option><option value="yok">Noktası belirsiz</option><sc-for list="{{noktaOps}}" as="o"><option value="{{o.id}}">{{o.et}}</option></sc-for></select>
 <span style="flex:1 0 0"></span>
-<sc-if value="{{acikD}}"><button type="button" class="b k" onClick="{{excelAc}}">[[yukle]]Excel yükle</button><button type="button" class="b" onClick="{{aileEkle}}">[[arti]]Aile ekle</button></sc-if>
+<sc-if value="{{acikD}}"><button type="button" class="b k" onClick="{{excelAc}}">[[yukle]]Excel'den aktar</button><button type="button" class="b" onClick="{{aileEkle}}">[[arti]]Aile ekle</button></sc-if>
 </div>
 <sc-if value="{{seciliVar}}"><div style="background:#DBE6FC;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><strong>{{seciliSayi}} aile seçildi</strong>
 <button type="button" class="b k m" onClick="{{topluHazir}}">Mesaj hazırla</button><button type="button" class="b m" onClick="{{topluWa}}">[[wa]]Sırayla WhatsApp gönder</button><button type="button" class="b m" onClick="{{topluSms}}">[[sms]]Sırayla SMS gönder</button>
@@ -225,7 +225,7 @@
 <section class="k1" style="max-width:820px;display:grid;gap:18px">
 <div><h2>Teslimat noktasını kim belirlesin?</h2><p class="y" style="margin:2px 0 10px">Bu dağıtımdaki bütün aileler için geçerlidir.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px"><label class="c"><input type="radio" name="ayarNokta" checked="{{ay.aile}}" onChange="{{ay.aileSec}}"><span><strong>Aile seçsin</strong><br><span class="y">Formda aktif noktalar listelenir, seçim zorunludur.</span></span></label><label class="c"><input type="radio" name="ayarNokta" checked="{{ay.per}}" onChange="{{ay.perSec}}"><span><strong>Personel belirlesin</strong><br><span class="y">Aile noktayı formda görmez, siz listeden atarsınız.</span></span></label></div></div>
-<div style="border-top:1px solid #E8ECF1;padding-top:16px"><h2>Bu dağıtımın teslimat noktaları</h2><p class="y" style="margin:2px 0 10px">Yeni nokta Tanımlar ve Ayarlar bölümünden eklenir. Hepsi işaretliyken eklenen nokta bu dağıtıma kendiliğinden gelir.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px"><sc-for list="{{ay.nk}}" as="n"><label class="c"><input type="checkbox" checked="{{n.v}}" onChange="{{n.s}}"><span><strong>{{n.ad}}</strong><br><span class="y">{{n.yer}}</span></span></label></sc-for></div></div>
+<div style="border-top:1px solid #E8ECF1;padding-top:16px"><h2>Bu dağıtımın teslimat noktaları</h2><p class="y" style="margin:2px 0 10px">Yeni nokta Ayarlar ve Tanımlar bölümünden eklenir. Hepsi işaretliyken eklenen nokta bu dağıtıma kendiliğinden gelir.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px"><sc-for list="{{ay.nk}}" as="n"><label class="c"><input type="checkbox" checked="{{n.v}}" onChange="{{n.s}}"><span><strong>{{n.ad}}</strong><br><span class="y">{{n.yer}}</span></span></label></sc-for></div></div>
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #E8ECF1;padding-top:16px"><div style="flex:1"><h2>İç giyim bedeni sorulsun</h2><p class="y">Açıkken formda her kişi için zorunlu alan olur.</p></div><button type="button" class="sw" role="switch" aria-checked="{{ay.ic}}" aria-label="İç giyim bedeni sorulsun" onClick="{{ay.icDeg}}"><span></span></button></div>
 <div style="border-top:1px solid #E8ECF1;padding-top:16px"><label class="l" for="aySure">Form bağlantısı kaç gün açık kalsın?</label><select id="aySure" class="g" style="max-width:220px" value="{{ay.sure}}" onChange="{{ay.sureSec}}"><sc-for list="{{ay.sureler}}" as="o"><option value="{{o.k}}">{{o.t}}</option></sc-for></select><p class="y" style="margin-top:4px">Süre, mesaj gönderildiğinde başlar. Dolunca bağlantı kendiliğinden kapanır. Değişiklik bundan sonra gönderilen mesajlarda geçerlidir.</p></div>
 <div style="border-top:1px solid #E8ECF1;padding-top:16px"><label class="l" for="ayMesaj">WhatsApp mesajı</label><textarea id="ayMesaj" class="g" rows="9" value="{{ay.mesaj}}" onChange="{{ay.mesajYaz}}"></textarea><p class="y" style="margin-top:4px">{{ay.ipucu}}</p></div>
@@ -238,7 +238,7 @@
 </sc-if>
 
 <sc-if value="{{e.tanim}}">
-<section class="k1" style="padding-bottom:0"><h1 style="font-size:23px;line-height:30px">Tanımlar ve Ayarlar</h1><p class="y">Teslimat noktaları ve genel ayarlar temsilciliğe özeldir. Beden tablosu, sözlük ve kılavuz ortaktır. Bir dağıtıma özel ayarlar o dağıtımın Ayarlar bölümündedir.</p>
+<section class="k1" style="padding-bottom:0"><h1 style="font-size:23px;line-height:30px">Ayarlar ve Tanımlar</h1><p class="y">Teslimat noktaları ve genel ayarlar temsilciliğe özeldir. Beden tablosu, sözlük ve kılavuz ortaktır. Bir dağıtıma özel ayarlar o dağıtımın Ayarlar bölümündedir.</p>
 <div role="tablist" aria-label="Tanım bölümleri" style="display:flex;flex-wrap:wrap;gap:0 10px;margin-top:10px"><sc-for list="{{tnSekme}}" as="s"><button type="button" role="tab" class="t" aria-selected="{{s.a}}" onClick="{{s.git}}">{{s.ad}}</button></sc-for></div></section>
 <sc-if value="{{tnYerel}}"><div style="max-width:420px"><label class="l" for="tnBirim">Hangi temsilcilik?</label><select id="tnBirim" class="g" value="{{tnB}}" onChange="{{tnBSec}}"><sc-for list="{{birimler}}" as="o"><option value="{{o.id}}">{{o.ad}}</option></sc-for></select></div></sc-if>
 </sc-if>
@@ -296,7 +296,7 @@
 </sc-if>
 
 <sc-if value="{{w.yeni}}">
-<div><h3>Bu dağıtımın teslimat noktaları</h3><p class="y" style="margin:2px 0 8px">Yeni nokta Tanımlar ve Ayarlar bölümünden eklenir. Hepsi işaretliyken eklenen nokta bu dağıtıma kendiliğinden gelir.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px"><sc-for list="{{w.nk}}" as="n"><label class="c"><input type="checkbox" checked="{{n.v}}" onChange="{{n.s}}"><span><strong>{{n.ad}}</strong><br><span class="y">{{n.yer}}</span></span></label></sc-for></div></div>
+<div><h3>Bu dağıtımın teslimat noktaları</h3><p class="y" style="margin:2px 0 8px">Yeni nokta Ayarlar ve Tanımlar bölümünden eklenir. Hepsi işaretliyken eklenen nokta bu dağıtıma kendiliğinden gelir.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px"><sc-for list="{{w.nk}}" as="n"><label class="c"><input type="checkbox" checked="{{n.v}}" onChange="{{n.s}}"><span><strong>{{n.ad}}</strong><br><span class="y">{{n.yer}}</span></span></label></sc-for></div></div>
 <div><strong>Teslimat noktasını kim belirlesin?</strong><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin-top:6px"><label class="c"><input type="radio" name="yeniNokta" checked="{{yn.aile}}" onChange="{{yn.aileSec}}"><span><strong>Aile seçsin</strong><br><span class="y">Formda noktalar listelenir.</span></span></label><label class="c"><input type="radio" name="yeniNokta" checked="{{yn.per}}" onChange="{{yn.perSec}}"><span><strong>Personel belirlesin</strong><br><span class="y">Aile noktayı formda görmez.</span></span></label></div></div>
 <div style="display:flex;gap:14px;align-items:center"><div style="flex:1"><strong>İç giyim bedeni sorulsun</strong><p class="y">Sonradan ayarlardan değiştirebilirsiniz.</p></div><button type="button" class="sw" role="switch" aria-checked="{{yn.ic}}" aria-label="İç giyim bedeni sorulsun" onClick="{{yn.icDeg}}"><span></span></button></div>
 </sc-if>
@@ -304,8 +304,12 @@
 <sc-if value="{{w.noktaNot}}"><p class="y">Çevirisi boş bırakılan dilde Türkçe ad görünür, sonra düzeltebilirsiniz.</p><p class="y">Harita bağlantısı için Google Haritalar'da yeri açın, Paylaş'a basın, bağlantıyı kopyalayıp yukarıdaki alana yapıştırın. Teslim günü mesajında ailelere gider.</p></sc-if>
 
 <sc-if value="{{w.excel1}}">
-<p>Dosyada <strong>Dosya No, Ad Soyad</strong> ve <strong>Telefon</strong> sütunları zorunludur. <strong>İl, İlçe, Mahalle</strong> ve <strong>Teslim Noktası</strong> varsa onlar da alınır. Sütunların sırası önemli değildir.</p>
-<div ondragover="{{excelUst}}" ondrop="{{excelBirak}}" style="border:2px dashed #8FB3F8;border-radius:8px;background:#F7FAFF;padding:28px 16px;text-align:center;display:grid;gap:10px;justify-items:center"><span style="color:#1D63ED">[[yukle]]</span><strong aria-live="polite">{{excelYazi}}</strong><label class="b" for="xlDosya">Dosya seç</label><input id="xlDosya" type="file" accept=".xlsx,.csv" onChange="{{excelSec}}" style="position:absolute;width:1px;height:1px;opacity:0"><span class="y">Dosyanın kendisi gönderilmez ve saklanmaz. Yalnız eklemeyi onayladığınız satırlar kaydedilir.</span></div>
+<div class="ax-aktar">
+<h3 class="ax-aktar-sutun">[[tablo]]Şablondaki sütunlar</h3>
+<p class="ax-aktar-not">{{aktar.not}}</p>
+<div class="ax-aktar-tablo" tabindex="0" role="group" aria-label="Şablondaki sütunlar"><table><thead><tr><sc-for list="{{aktar.sutun}}" as="x"><th scope="col">{{x.ad}}</th></sc-for></tr></thead><tbody><tr><sc-for list="{{aktar.sutun}}" as="x"><td>{{x.v}}</td></sc-for></tr></tbody></table></div>
+<div class="ax-aktar-dugmeler"><button type="button" class="ana" onClick="{{aktar.indir}}">[[sablonIndir]]Şablonu indir</button><label for="xlDosya">[[sablonSec]]<span aria-live="polite">{{aktar.sec}}</span><input id="xlDosya" type="file" accept=".xlsx,.csv" onChange="{{excelSec}}"></label><button type="button" class="yazi" onClick="{{aktar.ornek}}">[[tablo]]Örnek listeyle dene</button></div>
+</div>
 </sc-if>
 <sc-if value="{{w.excel2}}">
 <p><strong>{{xl.ozet}}</strong></p>

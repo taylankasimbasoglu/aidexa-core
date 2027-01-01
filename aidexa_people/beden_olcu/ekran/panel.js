@@ -1,7 +1,7 @@
 /* Personel paneli. Kayıtlar sunucudan gelir; her işlem sunucuda yapılır ve ekran dönen güncel kayıtla yenilenir. */
 'use strict';
 (() => {
-const { SOZLUK, YENI, IKON: IK } = BO, { oku: excelDosya, telDuz, sade, ETIKET: XL_ETIKET } = BO.EXCEL;
+const { SOZLUK, YENI, IKON: IK } = BO, { oku: excelDosya, ornek: excelOrnek, telDuz, sade, ETIKET: XL_ETIKET } = BO.EXCEL;
 const YOL = '/panel/people-v1/beden-olcu', YIL = new Date().getFullYear(), BOSTA = 6e5; // 10 dakika dokunulmayan ekran sunucuya sormaz: yönetici doğrulama süresi kendiliğinden uzamasın
 BO.FORM_DOSYA = YOL + '/dosya/';
 const BOS_DAG = { id: null, ad: '', birim: '', birimId: '', nokta: 'aile', nk: null, ic: false, sure: '7', durum: 'Açık', mesaj: '', sms: '', hat: '', tesM: '', tes: {} };
@@ -90,10 +90,10 @@ class Panel extends BO.Taban {
     catch (e) { if (this.state.p && !this.state.kucuk) this.setState(s => ({ p: s.p && { ...s.p, hata: e.message } })); else this.bildir(e.message); return null; }
   }
   dagAc(dag, sekme) { this.no++; this.setState({ ...SUZ, ekran: 'dagitim', dag, sekme, A: [], R: [], an: null, yukD: true, ayar: null, gn: null, p: null, sec: [] }, () => { this.taze = false; this.tazele(); }); }
-  async indir(uc) {
+  async indir(uc, dosyaAdi) {
     try {
       const r = await fetch(YOL + uc, { cache: 'no-store', credentials: 'same-origin' }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Dosya indirilemedi.');
-      const ad = (r.headers.get('Content-Disposition') || '').match(/filename\*=UTF-8''([^;]+)/i), u = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = u; a.download = ad ? decodeURIComponent(ad[1]) : 'rapor'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
+      const ad = (r.headers.get('Content-Disposition') || '').match(/filename\*=UTF-8''([^;]+)/i), u = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = u; a.download = ad ? decodeURIComponent(ad[1]) : dosyaAdi || 'rapor'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 6e4);
     } catch (e) { this.bildir(e.message); }
   }
   // ---- ekran ----
@@ -234,12 +234,12 @@ class Panel extends BO.Taban {
     }
     let xl = {};
     if (W === 'excel') {
-      baslik = 'Excel ile aile yükle'; genis = P.adim === 2 ? 1000 : 720; dugme = [VAZ];
+      baslik = "Excel'den aktar"; genis = P.adim === 2 ? 1000 : 720; dugme = [VAZ];
       if (P.adim === 2) {
         const noktaBul = x => { if (!x) return null; const n = x.match(/^(\d+)(?:[.,]0+)?$/), k = sade(x.replace(/^\d+\s*[·.\-)]\s*/, '')); return noktaOps.find(o => n ? o.no === +n[1] : sade(o.tr) === k) || null; };
-        const gor = {}, telV = {}; aileler.forEach(a => { const t = telDuz(a.tel); if (t && a.durum !== 'İptal') telV[t.t] = telV[t.t] || a.no; });
+        const gor = {}, telV = {}, kayitli = P.ornek ? [] : aileler; kayitli.forEach(a => { const t = telDuz(a.tel); if (t && a.durum !== 'İptal') telV[t.t] = telV[t.t] || a.no; });
         const satir = P.xl.satir.map(x => {
-          const no = kck(x.no), t = telDuz(x.tel), eski = aileler.find(a => kck(a.no) === no), nk = d.nokta === 'personel' ? noktaBul(x.nokta) : null, not = [], bos = [!x.no && 'dosya no', !x.ad && 'ad soyad', !x.tel && 'telefon'].filter(Boolean);
+          const no = kck(x.no), t = telDuz(x.tel), eski = kayitli.find(a => kck(a.no) === no), nk = d.nokta === 'personel' ? noktaBul(x.nokta) : null, not = [], bos = [!x.no && 'dosya no', !x.ad && 'ad soyad', !x.tel && 'telefon'].filter(Boolean);
           let h = bos.length ? bos.join(', ').replace(/^./, c => c.toLocaleUpperCase('tr-TR')) + ' eksik' : !t ? 'Cep telefonu hatalı: ' + x.tel : gor[no] ? 'Aynı dosya no ' + gor[no] + '. satırda da var' : ''; if (x.no && !gor[no] && !h) gor[no] = x.s;
           if (h) return { ...x, h, k: 'hata' };
           if (t.n > 1) not.push('İki numara yazılmış, ilki alınır'); if (d.nokta === 'personel' && x.nokta && !nk) not.push('Teslim noktası tanınmadı: ' + x.nokta);
@@ -250,10 +250,10 @@ class Panel extends BO.Taban {
         });
         const say = k => satir.filter(x => x.k === k).length, kr = P.kr || {}, gun = satir.filter(x => x.k === 'fark' && kr[x.s] === 'guncelle'), yeni = satir.filter(x => x.k === 'yeni'), L = satir.filter(x => !P.suz || x.k === P.suz || P.suz === 'uyari' && x.not && x.not.length);
         xl = { ozet: P.dosya + (P.xl.sayfa ? ' · ' + P.xl.sayfa + ' sayfası' : '') + ' · ' + satir.length + ' satır okundu', kutu: [['yeni', 'yeni aile', 'yesil'], ['fark', 'kayıtlı, bilgisi farklı', 'sari'], ['ayni', 'kayıtlı, değişiklik yok', 'gri'], ['hata', 'alınmayacak satır', 'kir']].map(([k, ad, r]) => ({ ad: say(k) + ' ' + ad, s: { background: TON[r][0], color: TON[r][1], borderColor: TON[r][2] } })), suz: P.suz || '', suzYaz: e => pk({ suz: e.target.value }), farkV: say('fark') > 0, hepsi: () => pk({ kr: Object.fromEntries(satir.filter(x => x.k === 'fark').map(x => [x.s, 'guncelle'])) }),
-          uyari: [P.xl.yokS.length ? 'Dosyada ' + P.xl.yokS.join(', ') + ' sütunu yok, bu bilgiler boş kalır.' : '', P.xl.noktaS && d.nokta === 'aile' ? 'Bu dağıtımda noktayı aile seçiyor. Dosyadaki Teslim Noktası sütunu kullanılmaz.' : ''].filter(Boolean).join(' '), bos: !L.length,
+          uyari: [P.ornek ? 'Bu bir örnektir. Hiçbir aile eklenmez.' : '', P.xl.yokS.length ? 'Dosyada ' + P.xl.yokS.join(', ') + ' sütunu yok, bu bilgiler boş kalır.' : '', P.xl.noktaS && d.nokta === 'aile' ? 'Bu dağıtımda noktayı aile seçiyor. Dosyadaki Teslim Noktası sütunu kullanılmaz.' : ''].filter(Boolean).join(' '), bos: !L.length,
           satir: L.map(x => ({ s: x.s, ad: x.ad || '(ad yok)', no: x.no || '(dosya no yok)', tel: x.y ? x.y.tel : x.tel || '—', yer: [x.il, x.ilce, x.mah].filter(Boolean).join(' / ') || '—', r: { yeni: 'Yeni aile', fark: 'Kayıtlı, bilgisi farklı', ayni: 'Kayıtlı, değişiklik yok', hata: x.h }[x.k], rS: x.k === 'hata' ? { color: '#B10E1C', fontWeight: 600 } : {}, d: [...(x.fY || []), ...(x.not || [])].join(' · '), tek: x.k === 'fark', duz: x.k !== 'fark', y: x.k === 'yeni' ? 'Eklenecek' : x.k === 'ayni' ? 'Dokunulmaz' : 'Alınmayacak', v: kr[x.s] || 'atla', deg: e => pk({ kr: { ...kr, [x.s]: e.target.value } }) })) };
         const top = [yeni.length && yeni.length + ' aileyi ekle', gun.length && gun.length + ' kaydı güncelle'].filter(Boolean).join(', ');
-        dugme = [D('Başka dosya seç', () => pk({ adim: 1, xl: null }), 'k'), VAZ, ...(top ? [D(P.gidiyor ? 'Kaydediliyor…' : top, () => {
+        dugme = [D(P.ornek ? 'Geri dön' : 'Başka dosya seç', () => pk({ adim: 1, xl: null, ornek: false }), 'k'), VAZ, ...(top && !P.ornek ? [D(P.gidiyor ? 'Kaydediliyor…' : top, () => {
           if (P.gidiyor) return; const is = [...yeni.map(x => ['yeni', x.y]), ...gun.map(x => ['guncelle', { id: x.eski.id, ...x.y }])]; kur({ p: { ...P, gidiyor: true } });
           (async () => { // sunucu bir seferde en çok 1000 satır alır
             const t = { eklenen: 0, guncellenen: 0, atlanan: 0 };
@@ -415,7 +415,7 @@ class Panel extends BO.Taban {
       w: { pdf: W === 'pdf', dagkapa: W === 'dagkapa', nk: W === 'yeni' ? nkL(P.nk, l => pk({ nk: l })) : [], alanli: alanlar.length > 0, yeni: W === 'yeni', noktaNot: W === 'nokta', excel1: W === 'excel' && P.adim === 1, excel2: W === 'excel' && P.adim === 2, wa: W === 'wa', detay: W === 'detay', gerekce: !!gerekceAd, form: W === 'form' },
       alanlar, gerekceAd, gerekce: (P && P.neden) || '', gerekceYaz: e => pk({ neden: e.target.value }),
       yn: W === 'yeni' ? { aile: P.nokta === 'aile', per: P.nokta === 'personel', ic: P.ic ? 'true' : 'false', aileSec: () => pk({ nokta: 'aile' }), perSec: () => pk({ nokta: 'personel' }), icDeg: () => pk({ ic: !P.ic }) } : {},
-      xl, excelSec: e => { const f_ = e.target.files[0]; e.target.value = ''; this.excelAl(f_); }, excelUst: e => e.preventDefault(), excelBirak: e => { e.preventDefault(); this.excelAl(e.dataTransfer.files[0]); }, excelYazi: P && P.okunuyor ? 'Dosya okunuyor…' : 'Excel dosyasını buraya bırakın',
+      xl, excelSec: e => { const f_ = e.target.files[0]; e.target.value = ''; this.excelAl(f_); }, aktar: { indir: () => this.indir('/dosya/' + BO.AKTAR.ad, BO.AKTAR.ad), not: 'Şablonu indir, doldur, sonra buradan seç. Dosya No, Ad Soyad ve Telefon zorunludur. Dosyanın kendisi saklanmaz; yalnız eklemeyi onayladığınız satırlar kaydedilir.', sutun: BO.AKTAR.sutun.map((x, i) => ({ ad: x.ad, v: BO.AKTAR.ornek[0][i] })), sec: P && P.okunuyor ? 'Dosya okunuyor…' : 'Doldurulan şablonu seç', ornek: () => pk({ adim: 2, ornek: true, hata: '', dosya: 'Örnek liste', xl: excelOrnek((noktaOps[0] || {}).tr), suz: '', kr: {} }) },
       wa: W === 'wa' ? { sira: P.sira.length > 1 ? 'Sırada bu aile dahil ' + P.sira.length + ' aile var. Her mesajı siz gönderirsiniz.' : 'Mesajı siz gönderirsiniz, sistem kendiliğinden göndermez.', metin: waMetin(), acildi: P.acildi, uz: P.kanal ? waMetin().length + ' karakter. SMS sizin telefonunuzdan ve kendi hattınızdan gider. Bu yüzden paneli telefonda açmanız gerekir.' : '', acikNot: P.kanal ? 'Bu metin telefonunuzun mesaj ekranında, ' + PA.tel + ' numarasına hazır açıldı. SMS\'i gönderdiyseniz işaretleyin.' : 'Bu mesaj ' + PA.tel + ' numarasının WhatsApp sohbetinde hazır açıldı. Mesajı gönderdiyseniz işaretleyin.', kutu: { background: P.kanal ? '#fff' : '#DCF8C6', borderRadius: '8px', padding: '12px', whiteSpace: 'pre-line', maxWidth: '440px', marginLeft: 'auto', overflowWrap: 'anywhere' }, zemin: { background: P.kanal ? '#ECEEF1' : '#E9E2D8', borderRadius: '8px', padding: '16px' } } : {},
       A: W === 'detay' ? { ...PA, cip: cip(PA.durum), nokta: String(PA.nokta || ''), yer: [PA.il, PA.ilce, PA.mah].filter(Boolean).join(' / '), kontrol: PA.durum === 'Kontrol Gerekli' ? PA.kontrol : '', waVar: waOlur(PA), wa: () => wa(PA), sms: () => sms([PA]), formVar: formlu(PA), bagVar: bagVar(PA), bagYazi: bagYazi(PA), bag: bag(PA), kapali: kapaliD, duzelir: !kapaliD && formlu(PA) && !KILIT.includes(PA.durum), formYok: !kapaliD && !formlu(PA) && PA.durum !== 'İptal',
         kontrolTamam: () => yapD('kontrol_tamam', { id: PA.id }), noktaSec: e => yapD('nokta_ata', { ids: [PA.id], nokta: e.target.value ? +e.target.value : null }).then(() => this.forceUpdate()),

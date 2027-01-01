@@ -1,16 +1,16 @@
 """GRV-K25–K28: ana sayfadaki gruplu bildirimler ve "Görevlere ekle" (gerçek PostgreSQL)."""
 import os, re, unittest
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
 import psycopg
 import test_gorevler_postgres as T
-from aidexa_people.bildirim_merkezi import DENEME, Merkez, gorev_metni
+from aidexa_people.bildirim_merkezi import DENEME, Merkez, bitis, gorev_metni
 from aidexa_people.calendar_notifications import CalendarNotifications
 from aidexa_people.calendar_reminders import reminders
 from aidexa_people.calendar_service import CalendarService
-from aidexa_people.domain import Conflict, Invalid, Missing, today
+from aidexa_people.domain import TZ, Conflict, Invalid, Missing, today
 from aidexa_people.gorevler.aidexa import HazirDegil
 from aidexa_people.hassas import Kapali
 from aidexa_people.social import Social
@@ -111,6 +111,57 @@ class Bildirimler(unittest.TestCase):
         with self.assertRaises(Invalid): self.m.okundu(a, True, {'grup': 'yonetim', 'anahtar': '7'})
         self.assertEqual(self.ekle_yonetici(a)['gruplar'][-1]['satirlar'][0]['gorev'], 'eklendi')
     def ekle_yonetici(self, a): return self.m.goreve_ekle(a, True, {'grup': 'yonetim', 'anahtar': '7', 'baslik': 'Yedek al', 'son': self.son, 'oncelik': 'critical'})
+
+    # KAR-062: ortak zil
+    def test_acil_ve_modul(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); self.ver(a, b); self.ayar_kabul = self.grup(b, 'gorevler')['satirlar'][0]; self.assertEqual(self.ayar_kabul['modul'], 'Görevler')
+        self.sql("INSERT INTO aidexa_people.calendar_notification(subject,notification_key,title,kind,starts) VALUES(%s,%s,'Tebliğ onayınızı bekliyor','notice_approval',current_date),(%s,%s,'İSG uyarısı','isg',current_date)", (b, 'a' * 64, b, 'b' * 64))
+        t = {s['anahtar']: s for s in self.grup(b, 'takvim')['satirlar']}; self.assertEqual([(t[k * 64]['acil'], t[k * 64]['modul']) for k in 'ab'], [(True, 'İnsan Kaynakları'), (False, 'İş Sağlığı ve Güvenliği')])
+        r = self.m.ayar_yaz(b, False, {'kapali': ['takvim']}); g = next(x for x in r['gruplar'] if x['id'] == 'takvim'); self.assertEqual(([s['anahtar'] for s in g['satirlar']], g['okunmamis'], r['ayar']['kapali']), (['a' * 64], 1, ['takvim']))  # onay bekleyen iş kapatılamaz
+        self.assertEqual(self.m.ayar_yaz(b, False, {'kapali': []})['ayar']['kapali'], [])
+
+    def test_okunmadi_yap(self):
+        a = self.kisi(); self.etkinlik(a, 'Yangın tatbikatı'); self.sql("INSERT INTO aidexa_people.recognition(id,subject,title,message,given_on) VALUES(%s,%s,'Başlık','Teşekkürler',current_date)", (str(uuid4()), a)); b = self.kisi(ad='Ren'); self.ver(b, a)
+        for g in ('gorevler', 'takvim', 'sosyal'):
+            s = self.grup(a, g)['satirlar'][0]; n = self.grup(a, g)['okunmamis']; d = {'grup': g, 'anahtar': s['anahtar']}
+            self.m.okundu(a, False, d); self.assertEqual(self.grup(a, g)['okunmamis'], n - 1, g); self.m.okundu(a, False, {**d, 'okundu': False}); self.assertEqual(self.grup(a, g)['okunmamis'], n, g)
+        with self.assertRaises(Invalid): self.m.okundu(a, False, {'grup': 'takvim', 'anahtar': None, 'okundu': False})
+        self.assertEqual(self.m.okundu(a, False, {'grup': None, 'anahtar': None})['okunmamis'], 0)
+
+    def test_sonra_hatirlat(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); self.etkinlik(a, 'Yangın tatbikatı'); self.m.liste(a); self.sql("UPDATE aidexa_people.calendar_notification SET created_at=created_at-interval '1 day' WHERE subject=%s", (a,)); bul = lambda: next((x for x in self.grup(a, 'takvim')['satirlar'] if x['baslik'] == 'Yangın tatbikatı'), None); s = bul(); n = self.grup(a, 'takvim')['okunmamis']; d = {'grup': 'takvim', 'anahtar': s['anahtar']}
+        self.m.ertele(a, False, {**d, 'sure': 'saat'}); self.assertIsNone(bul()); self.assertEqual(self.grup(a, 'takvim')['okunmamis'], n - 1)
+        self.m.okundu(a, False, {'grup': 'takvim', 'anahtar': None})  # tümünü okundu say, erteleneni yok etmez
+        self.m.ertele(a, False, {**d, 'sure': None}); self.assertFalse(bul()['okundu'])
+        self.m.ertele(a, False, {**d, 'sure': 'yarin'}); self.sql("UPDATE aidexa_people.bildirim_ertele SET bitis=now()-interval '1 minute' WHERE subject=%s", (a,)); self.assertGreater(bul()['zaman'], s['zaman'])
+        self.m.okundu(a, False, d)
+        with self.assertRaises(Conflict): self.m.ertele(a, False, {**d, 'sure': 'saat'})
+        with self.assertRaises(Invalid): self.m.ertele(a, False, {**d, 'sure': 'x'})
+        with self.assertRaises(Missing): self.m.ertele(b, False, {**d, 'sure': 'saat'})  # başkasının bildirimi
+
+    def test_sustur_ve_ayar(self):
+        a, b = self.kisi(), self.kisi(ad='Ren'); self.assertEqual(self.m.ayar(a), {'sus': None, 'susTur': None, 'kapali': [], 'kart': True})
+        r = self.m.ayar_yaz(a, False, {'sus': 'bugun', 'kart': False})['ayar']; self.assertEqual((r['susTur'], r['kart'], r['sus'].astimezone(TZ).date()), ('bugun', False, today() + timedelta(days=1))); self.assertEqual(self.m.ayar(b)['sus'], None)
+        self.sql("UPDATE aidexa_people.bildirim_ayar SET sus=now()-interval '1 second' WHERE subject=%s", (a,)); self.assertEqual(self.m.ayar(a)['susTur'], None); self.assertEqual(self.m.ayar_yaz(a, False, {'sus': None})['ayar']['kart'], False)
+        for d in ({}, {'sus': 'x'}, {'kapali': ['yonetim']}, {'kapali': ['yok']}, {'kapali': 'takvim'}, {'kart': 1}, {'baska': 1}):
+            with self.assertRaises(Invalid): self.m.ayar_yaz(a, False, d)
+        t = datetime(2027, 1, 31, 23, 30, tzinfo=TZ); self.assertEqual([bitis(k, t).strftime('%d.%m %H.%M') for k in ('saat', 'bugun', 'yarin')], ['01.02 00.30', '01.02 00.00', '01.02 08.00'])
+
+    def test_ik_onayi_bekleyenler(self):
+        a = self.kisi(); m = self.merkez(self.h); m.ik = True; bul = lambda: {s['anahtar'].split(':')[0]: s for s in self.grup(a, 'yonetim', m, yonetici=True)['satirlar']}; say = lambda s: int(s['metin'].split()[0]) if s else 0
+        once = bul(); i, k = str(uuid4()), str(uuid4()); self.sql("INSERT INTO aidexa_people.family_request(id,subject,family_id,action,name,kind,month,day) VALUES(%s,%s,%s,'add','Gizli Ad','child',1,2)", (i, a, str(uuid4()))); self.sql("INSERT INTO aidexa_people.document_request(id,subject,kind,reason) VALUES(%s,%s,'employment','x')", (k, a))
+        x = bul(); self.assertEqual((say(x['ik-aile']), say(x['ik-belge'])), (say(once.get('ik-aile')) + 1, say(once.get('ik-belge')) + 1)); self.assertEqual((x['ik-aile']['anahtar'], x['ik-aile']['acil'], x['ik-aile']['adres']), ('ik-aile:' + i, True, '/insan-kaynaklari/bildirimler')); self.assertNotIn('Gizli', str(x))
+        self.assertNotIn('yonetim', [g['id'] for g in m.liste(a)['gruplar']])  # yönetici olmayan görmez
+        self.sql("UPDATE aidexa_people.family_request SET status='approved' WHERE id=%s", (i,)); self.assertEqual(say(bul().get('ik-aile')), say(once.get('ik-aile')))
+
+    def test_modul_kaynagi(self):
+        class Kaynak:
+            grup, ad, okunan = 'arsiv', 'Arşiv Yönetimi', []
+            def liste(self, sub): return {'okunmamis': 1, 'satirlar': [{'anahtar': 'k1', 'metin': 'Koli teslimi onayınızı bekliyor', 'zaman': datetime.now(TZ), 'okundu': False, 'acil': True}]}
+            def okundu(self, *a): self.okunan.append(a)
+        a = self.kisi(); k = Kaynak(); m = Merkez(self.s, CalendarService(self.s), CalendarNotifications(self.s), reminders, Social(self.s), SimpleNamespace(bildirimler=lambda c, x: []), self.h, [k])
+        g = self.grup(a, 'arsiv', m); self.assertEqual((g['ad'], g['okunmamis'], g['satirlar'][0]['modul'], g['satirlar'][0]['acil'], g['satirlar'][0]['gorev']), ('Arşiv Yönetimi', 1, 'Arşiv Yönetimi', True, 'yok'))
+        m.okundu(a, False, {'grup': 'arsiv', 'anahtar': 'k1', 'okundu': False}); m.okundu(a, False, {'grup': None, 'anahtar': None}); self.assertEqual(k.okunan, [(a, 'k1', False), (a, None, True)])
 
 
 if __name__ == '__main__': unittest.main()

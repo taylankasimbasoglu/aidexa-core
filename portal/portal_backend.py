@@ -13,7 +13,7 @@ CATALOG=json.loads((ROOT/'catalog.json').read_text())
 assert len(CATALOG)==13 and sum(len(g['apps']) for g in CATALOG)==29
 
 # KAR-051: her modulun sol menusunde ayni olan logo ve "Anlami ?" penceresinin dosyalari.
-MARKA_DOSYALARI=frozenset({'marka.js','marka.css','pencere.js','pencere.css','pencere-dugme.js','pencere-dugme.css','logo.png','logo-marka.png','logo-kufi.svg','logo-izgara.svg','logo-anlam-yazi.woff2','ust.js','ust.css','kilavuz.json','isg-kayit.js'})
+MARKA_DOSYALARI=frozenset({'marka.js','marka.css','pencere.js','pencere.css','pencere-dugme.js','pencere-dugme.css','logo.png','logo-marka.png','logo-kufi.svg','logo-izgara.svg','logo-anlam-yazi.woff2','ust.js','ust.css','zil.js','zil.css','kilavuz.json','isg-kayit.js'})
 
 PERSONEL_GROUP='personel'  # A-17: katalogda olmayan sanal modul kimligi
 assert all(g['id']!=PERSONEL_GROUP for g in CATALOG)

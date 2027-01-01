@@ -1,5 +1,5 @@
 {
- "version": "ik-c7ace416ebc0",
+ "version": "ik-d637f7bcefb3",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,7 +11,7 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 314,
+  "ik": 313,
   "ui_shared": 9
  },
  "entries": [
@@ -3259,29 +3259,22 @@
    ]
   },
   {
-   "id": "ik/undo",
-   "symbol": "aidx-ik-undo",
-   "source": "shared/design-system/icons/src/ik/undo.svg",
-   "screens": [
-    "Bildirimler",
-    "IseAlim",
-    "SistemAyarlari",
-    "ZimmetPaneli"
-   ]
-  },
-  {
    "id": "ik/undo-2",
    "symbol": "aidx-ik-undo-2",
    "source": "shared/design-system/icons/src/ik/undo-2.svg",
    "screens": [
     "BenimSayfam",
+    "Bildirimler",
     "CalisanKarnesi",
     "Gorevler",
+    "IseAlim",
     "IseBaslatma",
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
     "OryantasyonTakip",
-    "PersonelListesi"
+    "PersonelListesi",
+    "SistemAyarlari",
+    "ZimmetPaneli"
    ]
   },
   {

@@ -43,7 +43,7 @@ export const SIMGE = {
   'sol': ['ui/chevron-left', '<path d="m15 5-7 7 7 7"/>'],
   'baglanti': ['ik/link', '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'],
   'tut': ['ui/grip', '<path d="M9 5.5h.01M9 12h.01M9 18.5h.01M15 5.5h.01M15 12h.01M15 18.5h.01"/>'],
-  'geri-al': ['ik/undo', '<path d="M3 7v6h6M3 13a9 9 0 1015-6.7"/>'],
+  'geri-al': ['ik/undo-2', '<path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5"/>'],
   'etiket': ['ik/tag', '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/>'],
   'kilit': ['ik/lock-outline', '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'],
   'nokta': ['ik/dot', '<circle cx="12" cy="12" r="3"/>'],

@@ -45,6 +45,7 @@ Yeni modülde dosyalar `aidexa_people/static/` altında modül adıyla açılır
 ## 4. Simge
 
 - Tek simge kaynağı KAR-014'tür: `aidx-icons.js` içindeki ortak sözlük (`window.AIDX_ICONS.icon(ad)`).
+- Geri al simgesi (KAR-064): ok ucu yayın ucuna bağlıdır; `ik/undo-2` kullanılır.
 - Sözlükte olmayan simge eklenmez; yeni simge gerekiyorsa KAR-014 kapsamında önce sözlüğe eklenir.
 - İnsan Kaynakları ekranlarında `ik` seti kullanılır (`shared/design-system/icons/src/ik`); yeni çizim eklendikten sonra `python3 shared/design-system/icons/ik_icons.py` çalıştırılır.
 - Fluent simge paketi eklenmez (KAR-024 D4).

@@ -70,6 +70,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Doküman Yönetimi simgeleri (KAR-063, kullanıcı kararı, 01.01.2027; Linear EXA-16):** Kütüphanede 20 renkli `dokuman-*` simgesi ve `lock-open` (Kilidi aç) çizgi simgesi vardır. Modülde bütün simgeler SVG'dir; dolap, klasör, kilit ve durumlar için KAR-061'deki arşiv simgeleri kullanılır.
 
+**Geri al simgesi (KAR-064, kullanıcı kararı, 01.01.2027; Linear EXA-16):** Geri al simgesinde ok ucu yayın ucuna bağlıdır (`ik/undo-2`). Ok ucu yaydan kopuk olan eski çizim kütüphaneden kaldırıldı, hiçbir ekranda kullanılmaz.
+
 **Köşeli ve oval (KAR-059, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir. Süzme düğmesi (`ax-suz`) ve durum rozeti (`ax-rozet`) oval kalır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
 
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.

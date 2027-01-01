@@ -1,4 +1,4 @@
-"""KAR-063 (kullanıcı kararı, 01.01.2027): Doküman Yönetimi simgeleri kütüphanede ve katalogdadır."""
+"""KAR-063, KAR-064 (kullanıcı kararları, 01.01.2027): Doküman Yönetimi simgeleri kütüphanededir; kopuk oklu geri al simgesi kullanılmaz."""
 import sys
 import unittest
 from pathlib import Path
@@ -18,6 +18,12 @@ class DokumanSimgeleri(unittest.TestCase):
     def test_kilidi_ac(self):
         for p in ('portal/portal.js', 'aidexa_people/static/aidx-icons.js'):
             self.assertIn("'lock-open':", (ROOT / p).read_text(encoding='utf-8'), p)
+
+    def test_geri_al_ok_ucu_yaya_bagli(self):
+        self.assertFalse((ROOT / 'shared/design-system/icons/src/ik/undo.svg').exists())
+        for d in ('portal', 'aidexa_people'):
+            for p in (ROOT / d).rglob('*'):
+                if p.suffix in ('.html', '.js'): self.assertNotIn('M3 7v6h6M3 13a9', p.read_text(encoding='utf-8'), p.name)
 
 
 if __name__ == '__main__':

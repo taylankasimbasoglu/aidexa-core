@@ -18,6 +18,8 @@ COPY --chmod=755 aidexa_people/ /app/aidexa_people/
 COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/
 # EXA-130: Giyim Performans sayfasi
 COPY --chmod=755 portal/giyim_performans/ /app/giyim_performans/
+# EXA-151: Arsiv Yonetimi sayfasi; canlida AIDEXA_ARSIV_ACIK=1 ile acilir
+COPY --chmod=755 portal/arsiv/ /app/arsiv/
 # EXA-137: Sartli Bagis sayfasi; canlida AIDEXA_SARTLI_BAGIS_ACIK=1 ile acilir
 COPY --chmod=755 portal/sartli_bagis/ /app/sartli_bagis/
 # DS-07 (EXA-64): sunucu tema dogrulamasi tek kaynaktan okur (izinli alanlar/kontrast ciftleri ve fabrika degerleri); yalniz okuma.

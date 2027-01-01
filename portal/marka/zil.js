@@ -20,9 +20,9 @@
     'chevron-left': '<path d="m15 5-7 7 7 7"/>'
   };
   var SIMGE = { atama: 'users', onay: 'shield', yaklasan: 'calendar', gecikme: 'alert', takili: 'alert', asama: 'layers', hatirlatici: 'clock', davet: 'calendar', otomasyon: 'gear', takvim: 'calendar', sosyal: 'heart', yonetim: 'shield', arsiv: 'archive' };
-  var NOT = { gorevler: 'Yeni görev, kabul ve hatırlatma', takvim: 'Toplantı, eğitim ve değişiklikler', sosyal: 'Doğum günü, teşekkür ve haberler' };
+  var NOT = { gorevler: 'Yeni görev, kabul ve hatırlatma', takvim: 'Toplantı, eğitim ve değişiklikler', sosyal: 'Doğum günü, teşekkür ve haberler', arsiv: 'Onay, talep, iade ve paketleme haberleri' };
   var SUS = [['saat', '1 saat'], ['bugun', 'Bugün'], ['yarin', 'Yarın 08.00’e kadar']];
-  var MODUL = [['/insan-kaynaklari', 'İnsan Kaynakları'], ['/idari-isler/isg', 'İş Sağlığı ve Güvenliği'], ['/benim-sayfam', 'Benim Sayfam']];
+  var MODUL = [['/arsiv', 'Arşiv Yönetimi'], ['/insan-kaynaklari', 'İnsan Kaynakları'], ['/idari-isler/isg', 'İş Sağlığı ve Güvenliği'], ['/benim-sayfam', 'Benim Sayfam']];
   var SAAT = { timeZone: 'Europe/Istanbul' };
 
   function el(t, c, m) { var e = document.createElement(t); if (c) e.className = c; if (m !== undefined && m !== null) e.textContent = m; return e; }

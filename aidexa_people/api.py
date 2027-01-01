@@ -302,7 +302,8 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     # GRV-K25–K28: ana sayfadaki gruplu bildirimler ve "Görevlere ekle"
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar
-    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ik=ik_acik)
+    from .arsiv import aidexa as arsiv  # EXA-151: Arşiv Yönetimi; AIDEXA_ARSIV_ACIK=1 ile açılır
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=(arsiv.Bildirimler(store),) if arsiv.acik() else (),ik=ik_acik)
     def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
     def bildirim_liste(): return merkez.liste(*bildirim_kim())
     def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
@@ -518,6 +519,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .isg_yonetim import IsgYonetim
     isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
     def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
+    if arsiv.acik(): arsiv.bagla(app,prefix,store,isg_kim,body,wrap,request)
     def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
     def isg_modul_yaz():
         kim=isg_kim();request.max_content_length=262144  # portal genel siniri 16 KB

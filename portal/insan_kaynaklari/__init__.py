@@ -41,7 +41,7 @@ KISISEL_VARLIK = frozenset({'bky.css', 'preact.min.js', 'bky-runtime.js', 'adres
 KENDI_VARLIK = {'gercek.js': 'text/javascript', 'menu.js': 'text/javascript', 'menu.css': 'text/css', 'tarih-kutu.js': 'text/javascript', 'tarih-kutu.css': 'text/css', 'tarih-takvim.svg': 'image/svg+xml', 'renkli-simge.js': 'text/javascript'}
 # PDF görüntüleyici: pdfjs-dist 6.5.438 (Apache-2.0), değiştirilmeden; lisansları klasördedir (EXA-133).
 PDFJS = {'pdfjs/' + d: 'text/javascript' for d in ('pdf.min.mjs', 'pdf.worker.min.mjs', 'jbig2_nowasm_fallback.js', 'openjpeg_nowasm_fallback.js')}
-# A-292: tarayıcının çizdiği liste oku, işaret, seçim noktası ve arama çarpısının yerine kütüphane çizimleri.
+# A-292, KAR-067: tarayıcının çizdiği liste oku, işaret, seçim noktası ve arama çarpısının yerine kütüphane çizimleri.
 KENDI_VARLIK.update({f'simge-{a}.svg': 'image/svg+xml' for a in ('liste-oku', 'isaret', 'secim', 'temizle')})
 KENDI_VARLIK.update(PDFJS)
 KISISEL_VARLIK |= frozenset(PDFJS)

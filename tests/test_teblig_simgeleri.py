@@ -1,4 +1,4 @@
-"""A-292: tebliğ ekranlarındaki her simge kütüphaneden gelen SVG'dir; karakter, emoji ya da resim simge olarak kullanılmaz."""
+"""A-292, KAR-067: tebliğ ekranlarındaki her simge kütüphaneden gelen SVG'dir; karakter, emoji ya da resim simge olarak kullanılmaz."""
 import re
 import sys
 import unittest
@@ -12,7 +12,7 @@ import ik_icons as I  # noqa: E402
 EKRAN = ROOT / 'portal/insan_kaynaklari/ekranlar'
 MODUL = ('DijitalTalimatlar', 'TebligBelge', 'TebligKutuphane', 'TebligTanim', 'TebligOku')
 SRC = ROOT / 'shared/design-system/icons/src'
-DOSYALAR = {'simge-liste-oku': 'ui/chevron-down', 'simge-isaret': 'ui/check', 'simge-secim': 'ik/dot', 'simge-temizle': 'ik/close'}
+DOSYALAR = {'simge-liste-oku': 'ik/chevron-expand', 'simge-isaret': 'ui/check', 'simge-secim': 'ik/dot', 'simge-temizle': 'ik/close'}
 # Ok, geometrik şekil, işaret ve emoji aralıkları ile çarpı.
 KARAKTER = re.compile('[\u00d7\u2190-\u21ff\u2300-\u23ff\u25a0-\u27bf\u2b00-\u2bff\U0001f000-\U0001faff]')
 # Başka kaydı açan ya da süzen, yazısı veriden gelen düğmeler; bunlar işlem düğmesi değildir.

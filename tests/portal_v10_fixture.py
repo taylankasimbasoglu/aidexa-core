@@ -40,7 +40,9 @@ def bildirimler(me, ekle=False):
     s, y = me.get('social') or {}, me.get('adminNotices')
     g = [{'id': 'gorevler', 'ad': 'Görevler', 'okunmamis': 0, 'satirlar': []}, {'id': 'takvim', 'ad': 'Takvim', 'okunmamis': me.get('calendarUnread', 0), 'satirlar': []}, {'id': 'sosyal', 'ad': 'Sosyal', 'okunmamis': s.get('unread', 0), 'satirlar': []}]
     if y is not None: g.append({'id': 'yonetim', 'ad': 'Yönetim', 'okunmamis': len(y), 'satirlar': [{'anahtar': str(n['id']), 'metin': n['message'], 'baslik': n['message'], 'tur': 'Şifreli bilgiler', 'simge': 'yonetim', 'zaman': n['created_at'], 'okundu': False, 'adres': '/admin#sifreli'} for n in y]})
-    return {'okunmamis': sum(x['okunmamis'] for x in g), 'acikGorev': s.get('openTasks'), 'gorevlereEkle': ekle, 'gruplar': g}
+    for x in g:
+        for r in x['satirlar']: r.setdefault('acil', False); r.setdefault('modul', '')
+    return {'kisi': 'k1', 'ayar': {'sus': None, 'susTur': None, 'kapali': [], 'kart': True}, 'okunmamis': sum(x['okunmamis'] for x in g), 'acikGorev': s.get('openTasks'), 'gorevlereEkle': ekle, 'gruplar': g}
 
 
 def make_handler(ctx, posts, people_me=None, extra=None):

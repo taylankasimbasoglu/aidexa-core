@@ -149,6 +149,30 @@
     say({ indir: 'Örnek sayfa: şablon, modülün kendi ekranından iner.', sec: 'Seçilen dosya: ' + (e.detail.dosya ? e.detail.dosya.name : ''), ornek: 'Örnek sayfa: denetim sonucu modülün kendi ekranında görünür.' }[e.detail.is]);
   });
 
+  // 10) KAR-062: ortak bildirim zili; örnek veri yalnız bu sayfadadır, sunucuya gitmez.
+  function zilOrnegi(kap, hal) {
+    function t(gunOnce, saat) { return new Date(Date.now() - gunOnce * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Istanbul' }) + 'T' + saat + ':00+03:00'; }
+    function s(a, metin, simge, modul, zaman, ek) { return Object.assign({ anahtar: a, metin: metin, baslik: metin, tur: modul, simge: simge, zaman: zaman, okundu: hal === 'tam', acil: false, modul: modul, gorev: 'yok' }, ek); }
+    var ayar = { sus: null, susTur: hal === 'sus' ? 'bugun' : null, kapali: [], kart: true }, sonra = [];
+    if (hal === 'sus') ayar.sus = t(-1, '00:00');
+    var G = [['gorevler', 'Görevler', [s('1', 'Haruto Sato size “Arşiv sayımı” görevini verdi · kabulünüz bekleniyor', 'onay', 'Görevler', t(0, '09:12'), { acil: true, gorev: 'gorevim' }), s('2', '“Aylık rapor” görevinin süresi doldu', 'gecikme', 'Görevler', t(0, '08:00'), { acil: true, gorev: 'gorevim' })]],
+      ['takvim', 'Takvim', [s('3', 'Yangın tatbikatı yarın 14.00’te', 'takvim', 'İnsan Kaynakları', t(0, '08:30'))]], ['sosyal', 'Sosyal', [s('4', 'Mei Nakamura yaşam haberinizi kutladı', 'sosyal', 'Benim Sayfam', t(1, '16:40'))]]];
+    function liste() {
+      var L = G.map(function (g) { var r = g[2].filter(function (x) { return sonra.indexOf(x.anahtar) < 0 && (ayar.kapali.indexOf(g[0]) < 0 || x.acil); }); return { id: g[0], ad: g[1], satirlar: r, okunmamis: r.filter(function (x) { return !x.okundu; }).length }; });
+      return { okunmamis: L.reduce(function (n, g) { return n + g.okunmamis; }, 0), gorevlereEkle: true, ayar: ayar, gruplar: L };
+    }
+    function gonder(yontem, yol, d) {
+      if (yol === '/ayar') { Object.keys(d).forEach(function (k) { if (k === 'sus') { ayar.susTur = d.sus; ayar.sus = d.sus && t(-1, '00:00'); } else ayar[k] = d[k]; }); }
+      else if (yol === '/ertele') { if (d.sure) sonra.push(d.anahtar); else sonra.splice(sonra.indexOf(d.anahtar), 1); }
+      else G.forEach(function (g) { if (!d.grup || g[0] === d.grup) g[2].forEach(function (x) { if (d.anahtar === null || x.anahtar === d.anahtar) { x.okundu = d.okundu !== false; if (yol === '/gorev') x.gorev = 'eklendi'; } }); });
+      return Promise.resolve(liste());
+    }
+    var z = window.AidexaZil.kur({ gonder: gonder, yerinde: kap, modul: 'İnsan Kaynakları', tam: function () { say('Örnek sayfa: bütün bildirimler ana sayfada açılır.'); }, git: function () {} }), b = document.createElement('button');
+    kap.prepend(b); z.ekle(b); z.uygula(liste(), true);
+  }
+  zilOrnegi(document.getElementById('ornek-zil'), 'var');
+  [['var', 'Okunmamış var'], ['tam', 'Hepsi okundu'], ['sus', 'Susturuldu']].forEach(function (x) { var k = document.createElement('span'); k.append(x[1]); document.getElementById('ornek-zil-haller').append(k); zilOrnegi(k, x[0]); });
+
   // 9) KAR-041: kodu kopyala.
   document.querySelectorAll('.dugme-kod').forEach(function (d) {
     var kod = d.querySelector('code'), b = document.createElement('button');

@@ -47,7 +47,7 @@ def main():
         for bad in FORBIDDEN:
             assert bad not in text, bad
         assert p.locator('.apptile').count() == len(permitted_apps), p.locator('.apptile').count()
-        p.wait_for_function("document.getElementById('navUnread').textContent==='3'")
+        p.wait_for_function("document.querySelector('.bellbutton .zl-say')?.textContent==='3'")
         kp = p.eval_on_selector_all('.kpi strong', 'bs=>bs.map(b=>b.textContent)')
         assert kp[:2] == ['3', str(len(permitted_apps))] and kp[2:] == ['4', '—'], kp  # EXA-109: Görevlerim gerçek sayıyı gösterir
         assert p.locator('.topbar #addTask').get_attribute('data-go') == '/benim-sayfam?ekran=gorevler&yeni=1'
@@ -56,7 +56,7 @@ def main():
         assert p.locator('svg.chartsvg, svg.donut').count() == 0
         assert 'Canlı duyuru servisi henüz bağlı değil.' in text
         # Gercek bildirim kaynagi (people API) baglanir.
-        p.wait_for_function("document.getElementById('navUnread').textContent==='3'")
+        p.wait_for_function("document.querySelector('.bellbutton .zl-say')?.textContent==='3'")
         assert p.inner_text('.taskrow .count') == '3'
         # Benim Sayfam ogesi (personel modulu bagli) ve V8'e donus.
         assert p.locator('#nav [data-go="/benim-sayfam"]').count() == 1

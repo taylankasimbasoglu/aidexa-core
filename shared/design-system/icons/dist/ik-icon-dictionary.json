@@ -12,7 +12,7 @@
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
   "ik": 314,
-  "ui_shared": 24
+  "ui_shared": 29
  },
  "entries": [
   {
@@ -3285,7 +3285,6 @@
    "source": "shared/design-system/icons/src/ik/undo.svg",
    "screens": [
     "Bildirimler",
-    "DijitalTalimatlar",
     "IseAlim",
     "SistemAyarlari",
     "ZimmetPaneli"
@@ -3298,6 +3297,7 @@
    "screens": [
     "BenimSayfam",
     "CalisanKarnesi",
+    "DijitalTalimatlar",
     "Gorevler",
     "IseBaslatma",
     "OrganizasyonSemasi",
@@ -3635,11 +3635,28 @@
    ]
   },
   {
+   "id": "ui/alert",
+   "symbol": "aidx-ui-alert",
+   "source": "shared/design-system/icons/src/ui/alert.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/archive",
+   "symbol": "aidx-ui-archive",
+   "source": "shared/design-system/icons/src/ui/archive.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
    "id": "ui/bell",
    "symbol": "aidx-ui-bell",
    "source": "shared/design-system/icons/src/ui/bell.svg",
    "screens": [
-    "DijitalTalimatlar"
+    "DijitalTalimatlar",
+    "zil.js"
    ]
   },
   {
@@ -3657,7 +3674,8 @@
    "symbol": "aidx-ui-calendar",
    "source": "shared/design-system/icons/src/ui/calendar.svg",
    "screens": [
-    "DijitalTalimatlar"
+    "DijitalTalimatlar",
+    "zil.js"
    ]
   },
   {
@@ -3667,7 +3685,8 @@
    "screens": [
     "DijitalTalimatlar",
     "TebligOku",
-    "TebligTanim"
+    "TebligTanim",
+    "zil.js"
    ]
   },
   {
@@ -3685,7 +3704,16 @@
    "symbol": "aidx-ui-chevron-left",
    "source": "shared/design-system/icons/src/ui/chevron-left.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/clock",
+   "symbol": "aidx-ui-clock",
+   "source": "shared/design-system/icons/src/ui/clock.svg",
+   "screens": [
+    "zil.js"
    ]
   },
   {
@@ -3754,7 +3782,16 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "zil.js"
+   ]
+  },
+  {
+   "id": "ui/heart",
+   "symbol": "aidx-ui-heart",
+   "source": "shared/design-system/icons/src/ui/heart.svg",
+   "screens": [
+    "zil.js"
    ]
   },
   {
@@ -3770,7 +3807,8 @@
    "symbol": "aidx-ui-layers",
    "source": "shared/design-system/icons/src/ui/layers.svg",
    "screens": [
-    "DijitalTalimatlar"
+    "DijitalTalimatlar",
+    "zil.js"
    ]
   },
   {
@@ -3874,6 +3912,14 @@
    ]
   },
   {
+   "id": "ui/shield",
+   "symbol": "aidx-ui-shield",
+   "source": "shared/design-system/icons/src/ui/shield.svg",
+   "screens": [
+    "zil.js"
+   ]
+  },
+  {
    "id": "ui/sort",
    "symbol": "aidx-ui-sort",
    "source": "shared/design-system/icons/src/ui/sort.svg",
@@ -3914,7 +3960,8 @@
    "symbol": "aidx-ui-users",
    "source": "shared/design-system/icons/src/ui/users.svg",
    "screens": [
-    "DijitalTalimatlar"
+    "DijitalTalimatlar",
+    "zil.js"
    ]
   }
  ]

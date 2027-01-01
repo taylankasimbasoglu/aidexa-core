@@ -26,7 +26,7 @@
 @page teblig{margin:16mm 14mm 18mm;@bottom-right{content:"Sayfa " counter(page) " / " counter(pages);font:9pt Arial,sans-serif;color:#39424e}}
 @page tebligsiz{margin:16mm 14mm 18mm}
 @media print{body:has(>#teblig-baski)>*:not(#teblig-baski){display:none!important}#teblig-baski{display:block;page:teblig}#teblig-baski.siz{page:tebligsiz}#teblig-baski .tkagit{display:block;border:0;box-shadow:none;padding:0;max-width:none}#teblig-baski .tkagit>*{margin-bottom:14px}#teblig-baski .tkust,#teblig-baski .tkbil{-webkit-print-color-adjust:exact;print-color-adjust:exact}#teblig-baski .tkpdf{display:block}#teblig-baski .tkpdf>div{border:0;aspect-ratio:auto!important;break-before:page}#teblig-baski .tkpdf img{display:block;max-width:100%;max-height:255mm;margin:0 auto}#teblig-baski .tkres{max-height:235mm}#teblig-baski .tksayfa{display:none}}
-/* A-292: simgelerin hepsi kütüphanedeki SVG çizimlerdir; tarayıcının çizdiği ok, işaret ve çarpı da. */
+/* A-292, KAR-067: simgelerin hepsi kütüphanedeki SVG çizimlerdir; tarayıcının çizdiği ok, işaret ve çarpı da. */
 .tkd{gap:8px}.tktel input[type=checkbox]{appearance:none;-webkit-appearance:none;margin:0;border:1.5px solid #6b7787;border-radius:4px;background:#fff center/14px no-repeat;cursor:pointer}.tktel input[type=checkbox]:checked{background-color:#1d63ed;border-color:#1d63ed;background-image:url("/portal-v127/insan-kaynaklari/simge-isaret.svg")}.tktel input[type=checkbox]:focus-visible{outline:3px solid #1d63ed;outline-offset:2px}.tktel input[type=checkbox]:disabled{background-color:#e4e8ed;border-color:#9aa6b6;cursor:not-allowed}@media(forced-colors:active){.tktel input[type=checkbox]{appearance:auto;-webkit-appearance:auto}}
 </style>
 </helmet>

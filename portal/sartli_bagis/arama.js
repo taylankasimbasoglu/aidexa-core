@@ -28,6 +28,7 @@ export function aramaKutusu(id, deger, { ad, degis, kayitlar, maxlength = 120 })
   q.addEventListener('input', () => { yaz(q.value); ciz(); gorun(true); });
   q.addEventListener('click', () => { if (panel.hidden) ac(); });
   kap.addEventListener('keydown', e => {
+    if (e.key === 'Tab') setTimeout(() => { if (!kap.contains(document.activeElement)) kap.kapat(); });
     const b = [...panel.querySelectorAll('.arasec')], i = b.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); kapat(true); }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !panel.hidden && b.length) { e.preventDefault(); const n = e.key === 'ArrowDown' ? i + 1 : i - 1; n < 0 ? q.focus() : b[Math.min(n, b.length - 1)].focus(); }

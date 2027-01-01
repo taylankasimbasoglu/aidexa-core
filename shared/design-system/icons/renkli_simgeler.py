@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KAR-053, KAR-061, KAR-063, KAR-066: hava durumu, özel gün, arşiv, doküman yönetimi ve çalışan için renkli simge takımı (64x64, AIDEXA çizimi).
+"""KAR-053, KAR-061, KAR-063, KAR-066, FLO-K27: hava durumu, özel gün, arşiv, doküman yönetimi, çalışan ve filo için renkli simge takımı (64x64, AIDEXA çizimi).
 
 Kaynak: shared/design-system/icons/src/renkli/*.svg
 Çıktı:  portal/insan_kaynaklari/renkli-simge.js ve bileşen kataloğunun "Renkli simgeler" bölümü.
@@ -36,7 +36,8 @@ AD = {'hava-acik': 'Açık', 'hava-az': 'Az bulutlu', 'hava-parcali': 'Parçalı
       'dokuman-calisma': 'Taslak', 'dokuman-surum': 'Sürümler', 'dokuman-word': 'Word', 'dokuman-excel': 'Excel', 'dokuman-sunum': 'PowerPoint',
       'dokuman-pdf': 'PDF', 'dokuman-tarama': 'Taranmış doküman', 'dokuman-cizim': 'Çizim', 'dokuman-kalite': 'Kalite dokümanı',
       'dokuman-sozlesme': 'Sözleşme', 'dokuman-sablon': 'Form ve diğer tipler', 'dokuman-firma': 'Tedarikçi, firma',
-      'calisan-erkek': 'Erkek çalışan', 'calisan-kadin': 'Kadın çalışan'}
+      'calisan-erkek': 'Erkek çalışan', 'calisan-kadin': 'Kadın çalışan',
+      'filo-arac': 'Araç', 'filo-gorev': 'Görev formu', 'filo-servis': 'Servis', 'filo-lastik': 'Lastik', 'filo-kaza': 'Kaza ve hasar', 'filo-ceza': 'Trafik cezası', 'filo-gider': 'Gider', 'filo-zimmet': 'Araç zimmeti', 'filo-demirbas': 'Demirbaş', 'filo-islem': 'Yapılan iş'}
 ACILIS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">'
 
 
@@ -56,7 +57,7 @@ def load(root=ROOT):
 
 def build(root=ROOT):
     s = load(root)
-    js = ('/* KAR-053, KAR-061, KAR-063, KAR-066: renkli hava durumu, özel gün, arşiv, doküman yönetimi ve çalışan simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
+    js = ('/* KAR-053, KAR-061, KAR-063, KAR-066, FLO-K27: renkli hava durumu, özel gün, arşiv, doküman yönetimi, çalışan ve filo simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
           '(function () {\n  var CIZIM = ' + json.dumps(s, ensure_ascii=False, indent=2).replace('\n', '\n  ') + ';\n'
           '  var KOD = ' + json.dumps({str(k): v for k, v in KOD.items()}) + ';\n'
           '  function svg(ad) { return Object.prototype.hasOwnProperty.call(CIZIM, ad) ? \'<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">\' + CIZIM[ad] + \'</svg>\' : \'\'; }\n'
@@ -67,7 +68,7 @@ def build(root=ROOT):
     li = lambda k: '<li>' + ACILIS.replace(' xmlns="http://www.w3.org/2000/svg"', ' width="48" height="48"') + s[k] + '</svg><span>' + AD[k.removesuffix('-gece')] + (' (gece)' if k.endswith('-gece') else '') + '</span><code>' + k + '</code></li>'
     html = (root / CATALOG).read_text(encoding='utf-8')
     a, b = html.index(BEGIN), html.index(END)
-    govde = '\n<h3>Hava durumu</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('hava')) + '\n</ul>\n<h3>Özel günler</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('ozel')) + '\n</ul>\n<h3>Arşiv</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('arsiv')) + '\n</ul>\n<h3>Doküman Yönetimi</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('dokuman')) + '\n</ul>\n<h3>Çalışan</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('calisan')) + '\n</ul>\n'
+    govde = '\n<h3>Hava durumu</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('hava')) + '\n</ul>\n<h3>Özel günler</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('ozel')) + '\n</ul>\n<h3>Arşiv</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('arsiv')) + '\n</ul>\n<h3>Doküman Yönetimi</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('dokuman')) + '\n</ul>\n<h3>Çalışan</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('calisan')) + '\n</ul>\n<h3>Araç ve filo</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('filo')) + '\n</ul>\n'
     return {JS: js, CATALOG: html[:a] + BEGIN + govde + html[b:]}
 
 

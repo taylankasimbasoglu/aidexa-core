@@ -368,6 +368,7 @@ class Api:
             a = yol.split('/')[-1]
             l = sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort']))
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
+            if a == 'zimmet': ek.update(getattr(self, 'zimmet_arac', {}))  # EXA-144
             if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': [], 'onaylar': {}, 'numaralar': {}, 'gozden': {}}  # dosyalı hâl ik_dokuman_fixture ile denenir
             if a == 'isg': ek = {'izin': self.isg_izin}  # A-287: bugün izinli olan ve vekili
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}

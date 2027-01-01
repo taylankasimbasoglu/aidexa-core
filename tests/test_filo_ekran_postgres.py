@@ -98,6 +98,35 @@ class FiloEkran(unittest.TestCase):
             y = p.locator(f'#pen [name={a}]').first
             y.select_option(v) if y.evaluate('e=>e.tagName') == 'SELECT' else y.fill(str(v))
 
+    def test_simgeler_svg(self):
+        """Modülün her simgesi SVG'dir: çizgi takımı, renkli takım ve sekme simgesi. Ana ekrana eklenen simgeyi iPhone yalnız PNG kabul eder."""
+        ic = PORTAL / 'filo'; self.assertIn('viewBox="0 0 64 64"', (ic / 'simge.svg').read_text(encoding='utf-8'))
+        for d in ('sayfa.html', 'telefon.html'): self.assertIn('<link rel="icon" type="image/svg+xml" href="/portal-v127/filo/simge.svg">', (ic / d).read_text(encoding='utf-8'))
+        v = self.arac(); p = self.sayfa(); expect(p.locator('.ax-gosterge-simge svg[viewBox="0 0 64 64"]')).to_have_count(4)
+        for x in p.evaluate('Object.values(RK)'): self.assertNotRegex(x, r'<(?!/?(?:g|path|circle|ellipse|rect)\b)|style=|href|url\(')
+        p.evaluate("""v=>{const g=(t,n)=>({id:n,v,tur:t,tarih:BUGUN,tutar:n,not:''});S.g=[g('Vergi',900)];S.lh=[{v,tarih:BUGUN,ac:'Takıldı'}]}""", v)
+        self.git(p, 'gecmis'); n = p.locator('.gec>li').count(); self.assertGreaterEqual(n, 2); expect(p.locator('.gt svg[viewBox="0 0 64 64"]')).to_have_count(n); self.assertNotIn('undefined', p.locator('#ana').inner_html()); self.cek(p, 'gecmis-simge')
+        p.set_viewport_size({'width': 390, 'height': 844}); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390)
+
+    def test_grafikler(self):
+        """KAR-061: gösterge kartı, çubuk ve halka katalogdaki biçimdedir; renk sırası sabit, yediden sonrası ve "Diğer" gridir, toplamlar kayıtla aynıdır."""
+        blok = lambda y: (m := y.read_text(encoding='utf-8'))[m.index('/* canlı grafik baş */'):m.index('/* canlı grafik son */')]
+        self.assertEqual(blok(PORTAL.parent / 'aidexa_people/static/bilesenler.css'), blok(PORTAL / 'filo/ekran.css'))
+        v = self.arac(); p = self.sayfa(); bos = p.locator('#ana .ax-halka'); expect(bos).to_have_count(0); expect(p.locator('#ana')).to_contain_text('Bu dönemde gider yok.')
+        k = p.locator('.ax-gosterge'); expect(k).to_have_count(4); self.assertEqual([x.get_attribute('href') for x in k.all()], ['#araclar', '#gorev', '#bakim', '#takvim']); expect(k.first).to_contain_text('Aktif araç'); expect(k.first.locator('b')).to_have_text('1')
+        p.evaluate("""v=>{const g=(t,n)=>({id:n,v,tur:t,tarih:BUGUN,tutar:n,not:''});S.g=[g('A',900),g('B',800),g('C',700),g('D',600),g('E',500),g('F',400),g('G',300),g('H',200),g('Diğer',100),{...g('A',5000),tarih:(+BUGUN.slice(0,4)-3)+'-01-05'}];ciz()}""", v)
+        c = p.locator('.ax-cubuklar li'); expect(c).to_have_count(6); expect(c.last).to_contain_text('4.500 TL'); self.assertEqual(c.last.locator('rect').nth(1).get_attribute('fill'), 'url(#ax-yesil)'); self.assertEqual(c.last.locator('rect').nth(1).get_attribute('width'), '100%')
+        h = p.locator('.ax-halka'); self.assertEqual(h.locator('circle').evaluate_all('l=>l.map(x=>x.getAttribute("stroke"))'), ['#1d63ed', '#f59e0b', '#10b981', '#8b5cf6', '#f4511e', '#0ea5e9', '#ec4899', '#64748b'])
+        self.assertEqual(h.locator('ul li').first.inner_text().split(), ['A', '900', 'TL,', '%20']); self.assertEqual(h.locator('ul li').last.inner_text().split(), ['Diğer', '300', 'TL,', '%6,7']); expect(h.locator('text')).to_have_text('4.500'); self.cek(p, 'grafik-genel')
+        self.git(p, 'rapor'); expect(p.locator('.ax-cubuklar li')).to_have_count(1); expect(p.locator('.ax-halka')).to_have_count(1); self.cek(p, 'grafik-rapor')
+        # Yıllık kontrol: 2027'nin kaydı 2028'de "Geçen yıl" olur; bu yıl geçen yılın aynı dönemiyle karşılaştırılır.
+        p.evaluate("""v=>{const g=(t,n,d)=>({id:n,v,tur:t,tarih:d,tutar:n,not:''});BUGUN='2028-03-15';S.g=[g('A',100,'2027-01-10'),g('B',300,'2027-03-20'),g('A',150,'2028-02-01'),g('A',50,'2025-12-31')];ciz()}""", v)
+        kt = lambda ad: p.locator('#ana .sz button', has_text=ad).click(); self.assertEqual([' '.join(x.split()) for x in p.locator('#ana .sz button').all_inner_texts()], ['Bu ay', 'Son 3 ay', 'Son 12 ay', 'Bu yıl 2028', 'Geçen yıl 2027', '2025'])
+        kt('Bu yıl'); expect(p.locator('#ana')).to_contain_text('2028 toplamı: 150,00 TL. 2027 yılının aynı döneminde: 100,00 TL. Fark: 50,00 TL fazla, %50.'); t = p.locator('#ana table').first.locator('tbody tr'); expect(t).to_have_count(12); self.assertEqual(t.nth(2).locator('td').all_inner_texts(), ['Mart', '300,00 TL', '0,00 TL', '-300,00 TL']); self.assertEqual(t.nth(3).locator('td').nth(2).inner_text(), '')
+        kt('Geçen yıl'); expect(p.locator('#ana .bas').first).to_contain_text('400,00 TL'); expect(p.locator('#ana')).to_contain_text('2027 toplamı: 400,00 TL. 2026 yılının tamamında: gider kaydı yok.'); self.assertEqual(p.evaluate('rapV().map(x=>x.ad)')[:3], ['Araca göre gider', 'Türe göre gider', 'Yıllık karşılaştırma']); self.cek(p, 'yil-rapor')
+        self.git(p, 'genel'); kt('Geçen yıl'); c = p.locator('.ax-cubuklar li'); expect(c).to_have_count(12); expect(c.nth(2)).to_contain_text('300 TL'); expect(p.locator('#ana')).to_contain_text('2027 yılının gideri'); self.cek(p, 'yil-genel')
+        p.set_viewport_size({'width': 390, 'height': 844}); self.git(p, 'genel'); self.assertLessEqual(p.evaluate('document.documentElement.scrollWidth'), 390); self.cek(p, 'grafik-390')
+
     def test_excel_sablon_ve_aktarim(self):
         p = self.sayfa(); self.git(p, 'araclar'); self.ac(p, 'aktar'); expect(p.locator('#pen')).to_contain_text('Şablonu indir'); self.cek(p, 'aktar-0')
         # KAR-058: düzen katalogdaki ax-aktar; sütunlar şablonla aynı, örnek liste kayıt yazmaz, liste kutusu şablonu değiştirir.

@@ -1,6 +1,6 @@
 """EXA-137: Şartlı Bağış ekranları, portalın genel güvenlik kuralıyla (CSP) tarayıcıda. Kurallar gerçek modülden, kayıtlar bellektedir; adlar uydurmadır.
 --gorsel DİZİN: ekran görüntüleri."""
-import io, json, re, sys, zipfile
+import copy, io, json, re, sys, zipfile
 from pathlib import Path
 from urllib.parse import quote, urlparse
 
@@ -152,16 +152,20 @@ with sync_playwright() as pw:
     doldur(p, **{'b-ara': '', 'b-bas': '02.12.2026', 'b-son': '02.12.2026'}); assert satirlar(p) == 2; ad, v = indir(p, '.bas button:has-text("PDF")'); assert v.startswith(b'%PDF'); p.click('.ax-tablo tbody button >> nth=0'); ad, v = indir(p, '.bas button:has-text("PDF")'); assert ad == 'sartli-bagis-ÖRN-002.pdf' or ad.endswith('.pdf')
 
     # Şablonla aktarım
-    git(p, 'aktar'); cek(p, 'aktar'); ad, v = indir(p, 'button:has-text("Şablonu indir")'); assert ad == 'sartli-bagis-bagislar-sablonu.xlsx'; bekle(p, 'Şablon indirildi.', '#icerik')
+    git(p, 'aktar'); cek(p, 'aktar'); once = copy.deepcopy(kayit.b.t)
+    for liste, sonuc in (('Bağışlar', 'Bu belge numarası daha önce girilmiş.'), ('Ailelere verilenler', 'Bu belge numarasıyla bağış yok.')):  # KAR-058: örnek liste yalnız gösterir
+        p.click(f'.ax-aktar-liste button:has-text("{liste}")'); p.click('button:has-text("Örnek listeyle dene")'); bekle(p, 'hiçbiri kaydedilmez', '#icerik'); bekle(p, sonuc, '#icerik'); assert not p.locator('#icerik button:has-text("aktar")').count(); cek(p, 'aktar-ornek'); p.click('#icerik button:has-text("Geri dön")')
+    assert kayit.b.t == once; p.click('.ax-aktar-liste button:has-text("Bağışlar")')
+    ad, v = indir(p, 'button:has-text("Şablonu indir")'); assert ad == 'sartli-bagis-bagislar-sablonu.xlsx'; bekle(p, 'Şablon indirildi.', '#icerik')
     p.set_input_files('input[type=file]', {'name': 'x.xlsx', 'mimeType': 'x', 'buffer': b'x'}); bekle(p, 'Excel dosyası değil', '#icerik'); p.set_input_files('input[type=file]', yaz_xlsx(v, [])); bekle(p, 'doldurulmuş satır yok', '#icerik')
     p.set_input_files('input[type=file]', yaz_xlsx(v, [[46361, 'ÖRN-010', 'B-10', 'Örnek Bağışçı 10', 'Gıda', '', 2500], ['05.12.2026', 'ÖRN-011', 'B-11', 'Örnek Bağışçı 11', 'Eğitim', 4, '1.250,50'], ['', 'ÖRN-001', 'B', 'B', 'Yok', '', 1]])); bekle(p, '2 satır uygun', '#icerik'); assert '4 × 1.250,5 TL' in p.inner_text('#icerik') and 'Tarih boş' in p.inner_text('#icerik'); cek(p, 'aktar-sonuc')
     p.click('button:has-text("2 satırı aktar")'); bekle(p, '2 bağış aktarıldı. 1 hatalı satır aktarılmadı.'); assert satirlar(p) == 5; p.click('#ileti button'); bekle(p, 'geri alındı'); assert satirlar(p) == 3
-    git(p, 'aktar'); p.click('.secenek:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v, [[46361]])); bekle(p, 'Bu, Bağışlar şablonu', '#icerik'); _, v2 = indir(p, 'button:has-text("Şablonu indir")')
+    git(p, 'aktar'); p.click('.ax-aktar-liste button:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v, [[46361]])); bekle(p, 'Bu, Bağışlar şablonu', '#icerik'); _, v2 = indir(p, 'button:has-text("Şablonu indir")')
     p.set_input_files('input[type=file]', yaz_xlsx(v2, [[46370, 'ÖRN-003', 'A-%04d' % i, 'Örnek Aile %d' % i, 'Eğitim', 0.5, 'GM-T'] for i in range(5000)])); bekle(p, '4.000 satır uygun', '#icerik'); assert s.boy < 900_000 and satirlar(p) == 200, s.boy  # 5.000 satır istek sınırına sığar
     p.click('button:has-text("4.000 satırı aktar")'); bekle(p, '4.000 verilen kaydı aktarıldı'); assert satirlar(p) == 200; p.click('.dahasi button'); assert satirlar(p) == 400; p.click('#ileti button'); bekle(p, 'geri alındı')
 
     # Başkasının yeni eklediği bağıştan aktarım: ekran bozulmaz
-    kayit.bagis(sart=o['egitim'], no='ÖRN-060'); git(p, 'aktar'); p.click('.secenek:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v2, [[46370, 'ÖRN-060', 'A-60', 'Örnek Aile 60', 'Eğitim', 5, 'GM-60']])); p.click('button:has-text("1 satırı aktar")'); bekle(p, '1 verilen kaydı aktarıldı'); assert 'ÖRN-060' in p.inner_text('#icerik'); p.click('#ileti button'); bekle(p, 'geri alındı')
+    kayit.bagis(sart=o['egitim'], no='ÖRN-060'); git(p, 'aktar'); p.click('.ax-aktar-liste button:has-text("Ailelere verilenler")'); p.set_input_files('input[type=file]', yaz_xlsx(v2, [[46370, 'ÖRN-060', 'A-60', 'Örnek Aile 60', 'Eğitim', 5, 'GM-60']])); p.click('button:has-text("1 satırı aktar")'); bekle(p, '1 verilen kaydı aktarıldı'); assert 'ÖRN-060' in p.inner_text('#icerik'); p.click('#ileti button'); bekle(p, 'geri alındı')
 
     # Tanımlar
     git(p, 'tanim'); p.click('[aria-label="Gıda adını değiştir"]'); doldur(p, **{'sart-ad': 'Gıda yardımı'}); p.click('.liste form button[type=submit]'); bekle(p, 'Gıda adı Gıda yardımı oldu.'); p.click('[aria-label="Eğitim şartını kullanımdan kaldır"]'); bekle(p, 'kullanımdan kaldırıldı'); cek(p, 'tanim'); git(p, 'giris'); assert 'Eğitim' not in p.inner_text('#g-sart'); p.go_back(); baslik(p, 'Tanımlar ve ayarlar')

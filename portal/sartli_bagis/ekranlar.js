@@ -1,6 +1,7 @@
 // EXA-137: dokuz sayfa ve bağış raporu. Her işlev düğüm döndürür; geçiş ve iletiler `is` nesnesinden gelir (ana.js).
 import { h, ik, dugme, bag, nf, tl, gun, bugun, kurus, kucuk, buyuk, sirala, sayi, K, DUR, cikislar, verilen, kalan, durum, yaz, alinan, sartAd, sartlar, kaydet, sil, denetle, aktar, indir } from './temel.js';
 import { oku, paketle } from './excel.js';
+import { ORNEK } from './ornek.js';
 import { aramaKutusu } from './arama.js';
 
 export const SAYFA = { genel: ['Genel bakış', 'genel'], bagislar: ['Şartlı bağışlar', 'liste'], bagiscilar: ['Bağışçılar', 'kisi'], giris: ['Bağış girişi', 'ekle'], ver: ['Aileye ver', 'ver'], verilenler: ['Ailelere verilenler', 'aileler'], belge: ['Belge takibi', 'zincir'], aktar: ["Excel'den aktar", 'aktar'], tanim: ['Tanımlar ve ayarlar', 'ayar'] };
@@ -252,16 +253,20 @@ function aktarma(_, is) {
       const r = await oku(f, tur); if (no !== sira) return; if (r.hata) return ilk(r.hata);
       try { const p = await paketle(r.satir), d = await denetle(tur, p); if (no === sira) sonuc(f.name, p, d); } catch (e) { if (no === sira) ilk(e.message); }
     });
-    kap.replaceChildren(h('div', { class: 'turler dar', role: 'group', 'aria-label': 'Aktarılacak liste' }, Object.entries(AD).map(([x, [ad, i]]) => h('button', { type: 'button', class: 'secenek', 'aria-pressed': String(x === tur), onclick: () => { S.ak = x; ilk(); kap.querySelector('[aria-pressed=true]').focus(); } }, ik(i), ad))),
-      alt('aktar', 'Şablondaki sütunlar'), h('p', { class: 'not' }, NOT[tur]), h('div', { class: 'kaydir' }, h('table', { class: 'sablon' }, h('thead', null, h('tr', null, k.map(c => h('th', { scope: 'col' }, c[1])))), h('tbody', null, h('tr', null, k.map(c => h('td', null, c[2])))))),
-      h('div', { class: 'satir' }, dugme('ana', 'indir', 'Şablonu indir', async e => { const b = e.currentTarget; b.disabled = true; try { await indir('/sablon/' + tur); if (no === sira) ilk('', 'Şablon indirildi.'); } catch (h_) { if (no === sira) ilk(h_.message); } finally { b.disabled = false; } }), h('label', { class: 'ax-dugme dosya' }, ik('aktar'), 'Doldurulan şablonu seç', dosya)), m);
+    // KAR-058: kütüphanedeki "Excel'den aktar" düzeni (ax-aktar)
+    kap.replaceChildren(h('div', { class: 'ax-aktar' },
+      h('div', { class: 'ax-aktar-liste', role: 'group', 'aria-label': 'Aktarılacak liste' }, Object.entries(AD).map(([x, [ad, i]]) => h('button', { type: 'button', 'aria-pressed': String(x === tur), onclick: () => { S.ak = x; ilk(); kap.querySelector('[aria-pressed=true]').focus(); } }, ik(i), ad))),
+      h('h2', { class: 'ax-aktar-sutun' }, ik('tablo'), 'Şablondaki sütunlar'), h('p', { class: 'ax-aktar-not' }, NOT[tur]),
+      h('div', { class: 'ax-aktar-tablo', tabindex: 0, role: 'group', 'aria-label': 'Şablondaki sütunlar' }, h('table', null, h('thead', null, h('tr', null, k.map(c => h('th', { scope: 'col' }, c[1])))), h('tbody', null, h('tr', null, k.map(c => h('td', null, c[2])))))),
+      h('div', { class: 'ax-aktar-dugmeler' }, h('button', { type: 'button', class: 'ana', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { await indir('/sablon/' + tur); if (no === sira) ilk('', 'Şablon indirildi.'); } catch (h_) { if (no === sira) ilk(h_.message); } finally { b.disabled = false; } } }, ik('indir'), 'Şablonu indir'),
+        h('label', null, ik('sec'), 'Doldurulan şablonu seç', dosya), h('button', { type: 'button', class: 'yazi', onclick: () => { sonuc('Örnek liste', '', ORNEK[tur], true); kap.querySelector('h2').focus(); } }, ik('tablo'), 'Örnek listeyle dene'))), m);
   }
-  function sonuc(ad, paket, d) {
+  function sonuc(ad, paket, d, ornek) {
     const no = ++sira, tur = S.ak, n = d.uygun + d.hatali;
-    kap.replaceChildren(alt('aktar', ad), h('p', { class: 'not', role: 'status' }, h('strong', { class: 'yesil' }, ik('tam'), nf(d.uygun) + ' satır uygun'), d.hatali > 0 && ['   ', h('strong', { class: 'kirmizi' }, ik('hata'), nf(d.hatali) + ' satır hatalı, aktarılmaz')]),
+    kap.replaceChildren(h('h2', { tabindex: -1 }, ik('aktar'), ad), ornek ? h('p', { class: 'not' }, 'Bu satırlar örnektir, hiçbiri kaydedilmez.') : '', h('p', { class: 'not', role: 'status' }, h('strong', { class: 'yesil' }, ik('tam'), nf(d.uygun) + ' satır uygun'), d.hatali > 0 && ['   ', h('strong', { class: 'kirmizi' }, ik('hata'), nf(d.hatali) + ' satır hatalı, aktarılmaz')]),
       h('div', { class: 'tablo sinirli', tabindex: 0 }, h('table', { class: 'ax-tablo' }, h('thead', null, h('tr', null, ['Satır', 'Sonuç', ...BAS[tur]].map(x => h('th', { scope: 'col' }, x)))), h('tbody', null, d.satir.map(r => h('tr', null, h('th', { scope: 'row' }, r.s), h('td', { class: r.ok ? 'yesil' : 'kirmizi' }, ik(r.ok ? 'tam' : 'hata'), r.sonuc), r.h.map(x => h('td', null, x))))))),
       n > d.satir.length && h('p', { class: 'not' }, 'İlk 200 satır gösteriliyor, hatalı olanlar üstte. Aktarınca uygun satırların tümü alınır.') || '',
-      h('div', { class: 'son' }, dugme('', 'carpi', 'Vazgeç', () => ilk()), d.uygun > 0 && dugme('ana', 'aktar', nf(d.uygun) + ' satırı aktar', async e => {
+      h('div', { class: 'son' }, ornek ? dugme('', 'geri', 'Geri dön', () => ilk()) : dugme('', 'carpi', 'Vazgeç', () => ilk()), !ornek && d.uygun > 0 && dugme('ana', 'aktar', nf(d.uygun) + ' satırı aktar', async e => {
         const b = e.currentTarget; b.disabled = true;
         try { const i = await aktar(tur, paket, d.uygun); if (tur === 'bagis') suzgec({}); is.git(tur === 'bagis' ? 'bagislar' : 'verilenler', '', nf(d.uygun) + (tur === 'bagis' ? ' bağış' : ' verilen kaydı') + ' aktarıldı.' + (d.hatali ? ` ${nf(d.hatali)} hatalı satır aktarılmadı.` : ''), i); } catch (h_) {
           is.hata(h_.message); b.disabled = false; if (h_.kod === 409) try { const y = await denetle(tur, paket); if (no === sira) sonuc(ad, paket, y); } catch { /* ileti ekranda */ }

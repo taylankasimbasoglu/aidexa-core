@@ -54,7 +54,8 @@ class Kaynak(unittest.TestCase):
             k = f.read_text(encoding='utf-8')
             for yasak in ('innerHTML', 'outerHTML', 'insertAdjacentHTML', 'XMLHttpRequest', 'sendBeacon', 'eval(', 'http://', 'https://'): self.assertNotIn(yasak, re.sub(r'http://(www\.w3\.org/2000/svg|schemas\.openxmlformats\.org)', '', k), (f.name, yasak))
             if f.name != 'temel.js': self.assertNotIn('fetch(', k, f.name)
-            self.assertNotRegex(k, r'ÖRN-|Örnek (Bağışçı|Aile)', f.name)  # örnek kayıt canlıya geçmez
+            if f.name == 'ornek.js': self.assertNotRegex(k, r'import|=>|\bis\.|\baktar\(', f.name)  # KAR-058: "Örnek listeyle dene" verisi; işlem yapmaz
+            else: self.assertNotRegex(k, r'ÖRN-|Örnek (Bağışçı|Aile)', f.name)  # örnek kayıt canlıya geçmez
         css = (PORTAL / 'sartli_bagis/ekran.css').read_text(encoding='utf-8')
         self.assertFalse([x for x in re.findall(r'font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px', css) if float(x) < 12])
         self.assertNotIn('INSERT', (ROOT / 'migrations/098_sartli_bagis.sql').read_text(encoding='utf-8').upper().replace('SELECT,INSERT', ''))

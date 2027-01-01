@@ -93,7 +93,7 @@ def okuma(t):
     assert p.evaluate("['aidexa-prototip-benim-sayfam-v1'].every(k => localStorage.getItem(k) !== null)")  # eski kayıt okunmaz, yazılmaz
     assert not a.yazmalar
     p = ac(t, bf.BenimApi())
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     # A-260: yalnız üstte tek sıra kutu; sayılar kutunun içinde, altta ikinci sıra yok
     k = [x.replace('\n', ' ') for x in p.locator('[role=tab]').all_inner_texts()]
     assert len(k) == 8 and p.locator('main button.tile').count() == 0, k

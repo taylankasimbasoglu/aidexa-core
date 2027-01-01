@@ -180,7 +180,7 @@ def sekmeler_ve_mobil(t):
     assert 'henüz sunucuya kaydedilmiyor' not in p.get_by_role('tabpanel', name='Denetim Kaydı').inner_text().lower() and p.url.endswith('#denetim')
     p.get_by_role('tab', name='Görev Yetkileri').click()
     p.wait_for_selector('text=1 yetki')
-    assert p.url.endswith('#yetki') and not a.yazmalar and p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.url.endswith('#yetki') and not a.yazmalar and p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     p = t.ac(a, YOL + '#yetki', 390, 844)
     p.wait_for_selector('text=1 yetki')
     assert p.evaluate('document.documentElement.scrollWidth') <= 391

@@ -87,7 +87,7 @@ def liste(t):
     assert '23–29 Kasım 2026' in h.inner_text() and a.sayac == n + 2
     assert p.evaluate('localStorage.length') >= 1 and not a.yazmalar  # eski kayda dokunulmaz, okunmaz
     p = t.ac(a, YOL, w=390, h=844, once=SAAT)
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0 and p.evaluate('document.documentElement.scrollWidth') <= 390
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0 and p.evaluate('document.documentElement.scrollWidth') <= 390
     cek(p, '21-giris-cikis-390')
 
 

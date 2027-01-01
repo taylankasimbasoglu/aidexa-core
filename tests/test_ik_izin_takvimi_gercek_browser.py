@@ -178,7 +178,7 @@ def kararlar(t):
     temiz(p)
     assert not any('RED' in x for x in a.yazmalar)
     # Tarayıcıdaki eski deneme kayıtları okunmaz, silinmez, değiştirilmez.
-    assert p.evaluate('localStorage.length') == 6 and 'Kobayashi' not in p.evaluate('JSON.stringify(localStorage)') and p.evaluate('sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length') == 6 and 'Kobayashi' not in p.evaluate('JSON.stringify(localStorage)') and p.evaluate('sessionStorage.length') == 0
 
 
 def bakiyeler(t):
@@ -215,7 +215,7 @@ def bakiyeler(t):
     mesaj(p, 'izin bakiyesi sunucuya kaydedildi')
     assert a.yazmalar[-1] == ('PUT', '/admin/leave/kisi-4', {'version': 5, 'carry': '2', 'earned': '14', 'used': '1.5', 'pending': '0', 'asOf': today().isoformat(), 'reference': 'İK-7'}), a.yazmalar[-1]
     assert not any('RED' in x for x in a.yazmalar) and 'Sora Mori' in p.inner_text('main table')
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     temiz(p)
 
 

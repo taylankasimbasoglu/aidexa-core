@@ -268,6 +268,14 @@ def main():
         k = dg.bounding_box(); assert (k['width'], k['height']) == (44, 28), k
         p.evaluate('document.activeElement.blur()')
 
+        # KAR-062: ortak bildirim zili örneği çalışır; üç hâli yan yana görünür, sunucuya istek gitmez.
+        zil = p.locator('#ornek-zil'); dz = zil.locator('.zl').first
+        assert dz.get_attribute('aria-label') == 'Bildirimler, 4 okunmamış' and p.locator('#ornek-zil-haller .zl').count() == 3
+        dz.click(); pen = zil.locator('.zl-pen'); pen.get_by_text('Hemen bakılacaklar').wait_for()
+        pen.get_by_role('button', name='Tümünü okundu say').click(); pen.get_by_text('Bildirimler okundu').wait_for()
+        assert dz.get_attribute('aria-label') == 'Bildirimler, hepsi okundu'
+        dz.click(); pen.wait_for(state='hidden')
+
         # KAR-041: her düğme bölümünde Özellikler ve Nasıl çalışır vardır.
         dugmeler = p.locator('section[data-dugme]')
         for i in range(dugmeler.count()):

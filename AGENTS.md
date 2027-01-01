@@ -28,8 +28,9 @@ Hangi sohbette olursa olsun geçerlidir. Amaç: sohbet silinse bile işin tamam�
 1. Her modülün prototipi, ilk ekranından itibaren Design System'deki renk, yazı, simge, düğme, menü, pencere ve form bilgileriyle hazırlanır. Kaynak: `shared/design-system/`, bileşen kataloğu ve Linear'daki "IDEXA Design System" belgesi.
 2. Prototip canlıya alınmadan önce KAR-057'deki uyum listesinin her satırına göre denetlenir ve prototipte düzeltilir. Amaç: canlıya alındıktan sonra yeniden düzeltme yapılmaması.
 3. Design System'de olmayan bileşen veya simge önce kullanıcıya görüntüyle sorulur, onaydan sonra kütüphaneye eklenir. Ekran kendi çizimini kullanmaz.
-4. Sol menüdeki "Ayarlar ve Tanımlar" satırı bütün modüllerde kütüphanedeki `gear` simgesini (sekiz dişli çark, `shared/design-system/icons/src/ik/gear.svg`) kullanır.
-5. Uyum listesi kullanıcının onayladığı prototiple çelişirse kendiliğinden değiştirilmez; fark kullanıcıya sorulur.
+4. Sol menüdeki "Ayarlar ve Tanımlar" satırı bütün modüllerde kütüphanedeki `gear` simgesini (sekiz dişli çark, `shared/design-system/icons/src/ui/gear.svg`) kullanır.
+5. Excel'den kayıt alan her ekran katalogdaki `ax-aktar` düzenini kullanır (kullanıcı kararı, 01.01.2027, KAR-058): "Şablondaki sütunlar", "Şablonu indir", "Doldurulan şablonu seç", "Örnek listeyle dene". Şablonun sütunları, açıklaması ve örnek satırı ekranın kendi alanlarına göre hazırlanır; ekrandaki sütunlar ile indirilen şablon aynı tanımdan gelir.
+6. Uyum listesi kullanıcının onayladığı prototiple çelişirse kendiliğinden değiştirilmez; fark kullanıcıya sorulur.
 
 ## Zorunlu başlangıç mekanizması (EXA-65 / 11, 16.12.2026)
 

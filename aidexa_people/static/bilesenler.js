@@ -39,3 +39,17 @@ document.querySelectorAll('[data-pencere]').forEach(function (d) {
   p.querySelectorAll('[data-kapat]').forEach(function (k) { k.addEventListener('click', function () { p.close(k.value); }); });
 });
 /* pencere son */
+/* excel aktar baş */
+document.querySelectorAll('.ax-aktar').forEach(function (k) {
+  var d = k.querySelectorAll('.ax-aktar-liste button');
+  d.forEach(function (x) {
+    x.addEventListener('click', function () {
+      d.forEach(function (y) { var s = y === x; y.setAttribute('aria-pressed', String(s)); document.getElementById(y.getAttribute('data-liste')).hidden = !s; });
+    });
+  });
+  // Modül 'ax-aktar' olayını dinler: is = indir, sec ya da ornek; liste = açık bölümün kimliği; dosya = seçilen şablon.
+  function bildir(e, is, dosya) { k.dispatchEvent(new CustomEvent('ax-aktar', { detail: { is: is, liste: e.target.closest('[data-aktar-liste]').id, dosya: dosya } })); }
+  k.addEventListener('click', function (e) { var b = e.target.closest('button[data-is]'); if (b) bildir(e, b.getAttribute('data-is')); });
+  k.addEventListener('change', function (e) { if (e.target.type === 'file' && e.target.files[0]) { bildir(e, 'sec', e.target.files[0]); e.target.value = ''; } });
+});
+/* excel aktar son */

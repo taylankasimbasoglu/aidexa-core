@@ -144,6 +144,11 @@
     window.aidexaTarih(document.getElementById(x[0]), x[1]);
   });
 
+  // 8) KAR-058: Excel'den aktar örneği; katalogda dosya inmez, kayıt yazılmaz.
+  document.querySelector('#sec-excel-aktar .ax-aktar').addEventListener('ax-aktar', function (e) {
+    say({ indir: 'Örnek sayfa: şablon, modülün kendi ekranından iner.', sec: 'Seçilen dosya: ' + (e.detail.dosya ? e.detail.dosya.name : ''), ornek: 'Örnek sayfa: denetim sonucu modülün kendi ekranında görünür.' }[e.detail.is]);
+  });
+
   // 9) KAR-041: kodu kopyala.
   document.querySelectorAll('.dugme-kod').forEach(function (d) {
     var kod = d.querySelector('code'), b = document.createElement('button');

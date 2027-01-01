@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KAR-053: hava durumu ve özel gün için renkli simge takımı (64x64, AIDEXA çizimi).
+"""KAR-053, KAR-061: hava durumu, özel gün ve arşiv için renkli simge takımı (64x64, AIDEXA çizimi).
 
 Kaynak: shared/design-system/icons/src/renkli/*.svg
 Çıktı:  portal/insan_kaynaklari/renkli-simge.js ve bileşen kataloğunun "Renkli simgeler" bölümü.
@@ -26,7 +26,11 @@ AD = {'hava-acik': 'Açık', 'hava-az': 'Az bulutlu', 'hava-parcali': 'Parçalı
       'hava-s-yagmur': 'Sağanak', 'hava-s-kuvvetli': 'Kuvvetli sağanak', 'hava-hafifkar': 'Hafif kar', 'hava-kar': 'Kar', 'hava-yogunkar': 'Yoğun kar',
       'hava-s-kar': 'Kar sağanağı', 'hava-s-yogunkar': 'Yoğun kar sağanağı', 'hava-firtina': 'Gök gürültülü sağanak', 'hava-dolu': 'Dolu',
       'ozel-cocuk': 'Çocuğumun doğum günü', 'ozel-es': 'Eşimin doğum günü', 'ozel-kendi': 'Kendi doğum günüm', 'ozel-aile': 'Diğer aile doğum günü',
-      'ozel-evlilik': 'Evlilik yıl dönümü', 'ozel-vefat': 'Vefat günü', 'ozel-diger': 'Diğer özel gün'}
+      'ozel-evlilik': 'Evlilik yıl dönümü', 'ozel-vefat': 'Vefat günü', 'ozel-diger': 'Diğer özel gün',
+      'arsiv-belge': 'Belge', 'arsiv-kocan': 'Koçan', 'arsiv-paket': 'Paket', 'arsiv-klasor': 'Klasör', 'arsiv-koli': 'Koli', 'arsiv-sandik': 'Arşiv sandığı',
+      'arsiv-raf': 'Raf', 'arsiv-dolap': 'Arşiv dolabı', 'arsiv-depo': 'Depo', 'arsiv-konum': 'Konum', 'arsiv-takvim': 'Takvim', 'arsiv-gelen': 'Gelen',
+      'arsiv-saat': 'Bekleyen', 'arsiv-onay': 'Onaylandı', 'arsiv-ret': 'Reddedildi', 'arsiv-geciken': 'Geciken', 'arsiv-kisi': 'Kişi', 'arsiv-kalkan': 'Yetki',
+      'arsiv-kilit': 'Kilit'}
 ACILIS = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">'
 
 
@@ -46,7 +50,7 @@ def load(root=ROOT):
 
 def build(root=ROOT):
     s = load(root)
-    js = ('/* KAR-053: renkli hava durumu ve özel gün simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
+    js = ('/* KAR-053, KAR-061: renkli hava durumu, özel gün ve arşiv simgeleri. shared/design-system/icons/renkli_simgeler.py üretir, elle düzenlemeyin. */\n'
           '(function () {\n  var CIZIM = ' + json.dumps(s, ensure_ascii=False, indent=2).replace('\n', '\n  ') + ';\n'
           '  var KOD = ' + json.dumps({str(k): v for k, v in KOD.items()}) + ';\n'
           '  function svg(ad) { return Object.prototype.hasOwnProperty.call(CIZIM, ad) ? \'<svg viewBox="0 0 64 64" fill="none" aria-hidden="true">\' + CIZIM[ad] + \'</svg>\' : \'\'; }\n'
@@ -57,7 +61,7 @@ def build(root=ROOT):
     li = lambda k: '<li>' + ACILIS.replace(' xmlns="http://www.w3.org/2000/svg"', ' width="48" height="48"') + s[k] + '</svg><span>' + AD[k.removesuffix('-gece')] + (' (gece)' if k.endswith('-gece') else '') + '</span><code>' + k + '</code></li>'
     html = (root / CATALOG).read_text(encoding='utf-8')
     a, b = html.index(BEGIN), html.index(END)
-    govde = '\n<h3>Hava durumu</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('hava')) + '\n</ul>\n<h3>Özel günler</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('ozel')) + '\n</ul>\n'
+    govde = '\n<h3>Hava durumu</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('hava')) + '\n</ul>\n<h3>Özel günler</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('ozel')) + '\n</ul>\n<h3>Arşiv</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('arsiv')) + '\n</ul>\n'
     return {JS: js, CATALOG: html[:a] + BEGIN + govde + html[b:]}
 
 

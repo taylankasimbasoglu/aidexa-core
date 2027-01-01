@@ -68,6 +68,8 @@ Sol menü ve daraltma, alt menü (KAR-031: geniş menüde aşağı açılır, da
 
 **Köşeli ve oval (KAR-059, kullanıcı kararı, 01.01.2027; Linear EXA-123):** Köşeli düğme işlem yapar (Kaydet, Sil); oval kutu listeyi süzer veya durumu gösterir. Süzme düğmesi (`ax-suz`) ve durum rozeti (`ax-rozet`) oval kalır. Görevler modülünün seçim sekmelerinde GRV-K20 geçerlidir.
 
+**Açılır kutu oku (KAR-065, kullanıcı kararı, 01.01.2027; Linear EXA-137):** Açılır kutunun oku kütüphanedeki SVG simgedir (`ik/chevron-expand`). Yeni ekranlar `ax-acilir` sarmalını kullanır; tarayıcının kendi oku görünmez.
+
 **KAR-048 (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Marka rengi #1d63ed. Logoda yalnız "CORE" yazısı bu renktedir; lacivert gövde, beyaz çizgiler, "AIDEXA" yazısı ve ortadaki ışıklı kalp değişmez. `ui/assets/logo.png` ve `reference/` altındaki özgün dosyalar olduğu gibi korunur.
 
 **İletişim bilgisi penceresi (kullanıcı kararı, 27.12.2026; Linear EXA-121):** Benim Sayfam › Hesabım'da iletişim bilgileri ayrı kutularda düzenlenir; İK onaylayınca karta kendiliğinden işlenir.

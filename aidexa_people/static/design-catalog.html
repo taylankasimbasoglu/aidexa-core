@@ -703,7 +703,7 @@ document.querySelectorAll('.ax-suzme').forEach(function (grup) {
 <p class="note">Bilgi girişi ve seçim kutuları. Esas görünüm: KAR-050.</p>
 <div class="ax-ornek ax-ornek-form">
 <label class="ax-alan"><span class="ax-etiket">Ad soyad</span><input class="ax-kutu" type="text" value="Örnek Kişi"></label>
-<label class="ax-alan"><span class="ax-etiket">Birim</span><select class="ax-kutu"><option>Birim 1</option><option>Birim 2</option></select></label>
+<label class="ax-alan"><span class="ax-etiket">Birim</span><span class="ax-acilir"><select class="ax-kutu"><option>Birim 1</option><option>Birim 2</option></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6"/></svg></span></label>
 <label class="ax-alan"><span class="ax-etiket">Telefon</span><input class="ax-kutu" type="text" value="12" aria-invalid="true" aria-describedby="tel-hata"><span class="ax-hata" id="tel-hata">Telefon numarası eksik.</span></label>
 <label class="ax-alan"><span class="ax-etiket">Sicil no</span><input class="ax-kutu" type="text" value="0001" disabled></label>
 <label class="ax-alan"><span class="ax-etiket">Açıklama</span><textarea class="ax-kutu"></textarea></label>
@@ -713,6 +713,7 @@ document.querySelectorAll('.ax-suzme').forEach(function (grup) {
 <li>Kutu yüksekliği 40 px, köşe 8 px, çerçeve gri #9aa6b6.</li>
 <li>Alanın adı kutunun üstünde 12 px yazar.</li>
 <li>Değiştirilemeyen kutu gri zeminlidir.</li>
+<li>Açılır kutunun oku kütüphanedeki SVG simgedir (ik/chevron-expand, 18 px); tarayıcının kendi oku görünmez (KAR-065).</li>
 <li>Hatalı kutunun çerçevesi kırmızıdır, nedeni altında yazar.</li>
 </ul></div>
 <div class="dugme-calisma"><h3>Nasıl çalışır</h3><ul>
@@ -733,10 +734,13 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-kutu:focus{border-color:#1d63ed;outline:3px solid #1d63ed;outline-offset:1px}
 .ax-kutu[aria-invalid=true]{border-color:#b10e1c}
 .ax-kutu:disabled{border-color:#cbd4de;background:#eef1f5;color:#4b5563;cursor:not-allowed}
+.ax-acilir{display:block;position:relative}
+.ax-acilir .ax-kutu{appearance:none;padding-right:38px;text-overflow:ellipsis}
+.ax-acilir svg{position:absolute;right:11px;top:50%;width:18px;height:18px;margin-top:-9px;color:#39424e;pointer-events:none}
 .ax-hata{display:block;margin-top:4px;color:#dc2626;font-size:12.5px}
 &lt;/style&gt;
 &lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Ad soyad&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="Örnek Kişi"&gt;&lt;/label&gt;
-&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Birim&lt;/span&gt;&lt;select class="ax-kutu"&gt;&lt;option&gt;Birim 1&lt;/option&gt;&lt;option&gt;Birim 2&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;
+&lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Birim&lt;/span&gt;&lt;span class="ax-acilir"&gt;&lt;select class="ax-kutu"&gt;&lt;option&gt;Birim 1&lt;/option&gt;&lt;option&gt;Birim 2&lt;/option&gt;&lt;/select&gt;&lt;svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M6 10l6 6 6-6"/&gt;&lt;/svg&gt;&lt;/span&gt;&lt;/label&gt;
 &lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Telefon&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="12" aria-invalid="true" aria-describedby="tel-hata"&gt;&lt;span class="ax-hata" id="tel-hata"&gt;Telefon numarası eksik.&lt;/span&gt;&lt;/label&gt;
 &lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Sicil no&lt;/span&gt;&lt;input class="ax-kutu" type="text" value="0001" disabled&gt;&lt;/label&gt;
 &lt;label class="ax-alan"&gt;&lt;span class="ax-etiket"&gt;Açıklama&lt;/span&gt;&lt;textarea class="ax-kutu"&gt;&lt;/textarea&gt;&lt;/label&gt;</code></pre>

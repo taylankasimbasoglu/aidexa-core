@@ -130,7 +130,7 @@ def bare_icons(text):
 
 def screens(root=ROOT):
     base = root / SCREENS
-    for p in sorted(base.glob('ekranlar/*.html')) + sorted(base.glob('*.js')) + sorted((root / 'portal/marka').glob('*.js')):
+    for p in sorted(base.glob('ekranlar/*.html')) + sorted(base.glob('*.js')) + sorted((root / 'portal/marka').glob('*.js')) + sorted((root / 'portal/filo').glob('*.js')):
         if not SKIP.search(p.name):
             yield p
 

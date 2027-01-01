@@ -1,5 +1,5 @@
 {
- "version": "ik-4e03e89e6244",
+ "version": "ik-f564f8dbe1bb",
  "generator": "shared/design-system/icons/ik_icons.py",
  "frame": {
   "viewBox": "0 0 24 24",
@@ -11,8 +11,8 @@
  },
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
-  "ik": 315,
-  "ui_shared": 8
+  "ik": 319,
+  "ui_shared": 9
  },
  "entries": [
   {
@@ -20,7 +20,8 @@
    "symbol": "aidx-ik-archive-box",
    "source": "shared/design-system/icons/src/ik/archive-box.svg",
    "screens": [
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -58,7 +59,8 @@
     "IzinTakvimi",
     "PersonelListesi",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -144,7 +146,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -230,7 +233,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -306,7 +310,8 @@
    "source": "shared/design-system/icons/src/ik/building-outline.svg",
    "screens": [
     "OrganizasyonSemasi",
-    "OrganizasyonSemasiTam"
+    "OrganizasyonSemasiTam",
+    "temel.js"
    ]
   },
   {
@@ -373,7 +378,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -409,7 +415,8 @@
    "source": "shared/design-system/icons/src/ik/camera.svg",
    "screens": [
     "CalisanKarnesi",
-    "PersonelListesi"
+    "PersonelListesi",
+    "temel.js"
    ]
   },
   {
@@ -425,7 +432,8 @@
    "symbol": "aidx-ik-car",
    "source": "shared/design-system/icons/src/ik/car.svg",
    "screens": [
-    "TalepMenu"
+    "TalepMenu",
+    "temel.js"
    ]
   },
   {
@@ -474,7 +482,8 @@
     "PersonelListesi",
     "Raporlar",
     "SistemAyarlari",
-    "Vekalet"
+    "Vekalet",
+    "temel.js"
    ]
   },
   {
@@ -688,7 +697,8 @@
    "source": "shared/design-system/icons/src/ik/clipboard-list.svg",
    "screens": [
     "IsgEgitimleri",
-    "Panel"
+    "Panel",
+    "temel.js"
    ]
   },
   {
@@ -784,7 +794,8 @@
     "Vekalet",
     "ZimmetPaneli",
     "pencere-dugme.js",
-    "pencere.js"
+    "pencere.js",
+    "temel.js"
    ]
   },
   {
@@ -957,7 +968,8 @@
     "PersonelKarti",
     "PersonelListesi",
     "Raporlar",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -998,7 +1010,8 @@
    "source": "shared/design-system/icons/src/ik/external-link.svg",
    "screens": [
     "IseAlim",
-    "PersonelListesi"
+    "PersonelListesi",
+    "temel.js"
    ]
   },
   {
@@ -1158,7 +1171,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -1236,7 +1250,8 @@
     "HarcamaAvans",
     "OrganizasyonTanimlari",
     "PersonelBorclari",
-    "PersonelListesi"
+    "PersonelListesi",
+    "temel.js"
    ]
   },
   {
@@ -1326,6 +1341,14 @@
    ]
   },
   {
+   "id": "ik/fuel",
+   "symbol": "aidx-ik-fuel",
+   "source": "shared/design-system/icons/src/ik/fuel.svg",
+   "screens": [
+    "temel.js"
+   ]
+  },
+  {
    "id": "ik/fullscreen",
    "symbol": "aidx-ik-fullscreen",
    "source": "shared/design-system/icons/src/ik/fullscreen.svg",
@@ -1333,6 +1356,14 @@
     "OrganizasyonSemasiTam",
     "PersonelListesi",
     "pencere-dugme.js"
+   ]
+  },
+  {
+   "id": "ik/gauge",
+   "symbol": "aidx-ik-gauge",
+   "source": "shared/design-system/icons/src/ik/gauge.svg",
+   "screens": [
+    "temel.js"
    ]
   },
   {
@@ -1365,7 +1396,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -1627,7 +1659,8 @@
    "symbol": "aidx-ik-house-outline-2",
    "source": "shared/design-system/icons/src/ik/house-outline-2.svg",
    "screens": [
-    "BenimSayfam"
+    "BenimSayfam",
+    "temel.js"
    ]
   },
   {
@@ -2244,7 +2277,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -2324,7 +2358,8 @@
     "Gorevler",
     "PersonelBorclari",
     "PersonelListesi",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -2531,7 +2566,8 @@
     "SistemAyarlari",
     "TakvimMesaiTanimlari",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -2674,6 +2710,14 @@
    ]
   },
   {
+   "id": "ik/qr-code",
+   "symbol": "aidx-ik-qr-code",
+   "source": "shared/design-system/icons/src/ik/qr-code.svg",
+   "screens": [
+    "temel.js"
+   ]
+  },
+  {
    "id": "ik/question-circle",
    "symbol": "aidx-ik-question-circle",
    "source": "shared/design-system/icons/src/ik/question-circle.svg",
@@ -2769,7 +2813,8 @@
     "HarcamaAvans",
     "IkButcesi",
     "PersonelBorclari",
-    "Raporlar"
+    "Raporlar",
+    "temel.js"
    ]
   },
   {
@@ -3175,6 +3220,14 @@
    ]
   },
   {
+   "id": "ik/tire",
+   "symbol": "aidx-ik-tire",
+   "source": "shared/design-system/icons/src/ik/tire.svg",
+   "screens": [
+    "temel.js"
+   ]
+  },
+  {
    "id": "ik/transfer",
    "symbol": "aidx-ik-transfer",
    "source": "shared/design-system/icons/src/ik/transfer.svg",
@@ -3203,7 +3256,8 @@
     "PersonelBorclari",
     "PersonelListesi",
     "TakvimMesaiTanimlari",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -3342,7 +3396,8 @@
    "source": "shared/design-system/icons/src/ik/upload.svg",
    "screens": [
     "DokumanYonetimi",
-    "PersonelListesi"
+    "PersonelListesi",
+    "temel.js"
    ]
   },
   {
@@ -3465,7 +3520,8 @@
    "symbol": "aidx-ik-user-check",
    "source": "shared/design-system/icons/src/ik/user-check.svg",
    "screens": [
-    "Performans"
+    "Performans",
+    "temel.js"
    ]
   },
   {
@@ -3541,7 +3597,8 @@
    "symbol": "aidx-ik-wallet-outline",
    "source": "shared/design-system/icons/src/ik/wallet-outline.svg",
    "screens": [
-    "IkButcesi"
+    "IkButcesi",
+    "temel.js"
    ]
   },
   {
@@ -3556,7 +3613,8 @@
     "IzinTakvimi",
     "Performans",
     "PersonelBorclari",
-    "Raporlar"
+    "Raporlar",
+    "temel.js"
    ]
   },
   {
@@ -3640,7 +3698,8 @@
    "symbol": "aidx-ik-wrench",
    "source": "shared/design-system/icons/src/ik/wrench.svg",
    "screens": [
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -3720,7 +3779,8 @@
     "TakvimMesaiTanimlari",
     "TalepMenu",
     "Vekalet",
-    "ZimmetPaneli"
+    "ZimmetPaneli",
+    "temel.js"
    ]
   },
   {
@@ -3733,6 +3793,14 @@
     "PersonelListesi",
     "SistemAyarlari",
     "TakvimMesaiTanimlari"
+   ]
+  },
+  {
+   "id": "ui/sort",
+   "symbol": "aidx-ui-sort",
+   "source": "shared/design-system/icons/src/ui/sort.svg",
+   "screens": [
+    "temel.js"
    ]
   },
   {

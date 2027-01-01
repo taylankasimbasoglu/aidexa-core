@@ -66,7 +66,7 @@ class FiloEkran(unittest.TestCase):
         self.arac(); p = self.sayfa(); n = p.locator('#menu a[href="#tanimlar"] use'); self.assertEqual(n.get_attribute('href'), '#i-ayar'); self.cek(p, 'ds-genel')
         kok = PORTAL.parent / 'shared/design-system/icons/src'; ic = {re.sub(r'\s+', ' ', re.sub(r'(?s).*?<svg[^>]*>|</svg>.*', '', x.read_text())).strip() for x in kok.glob('*/*.svg')}
         temel = (PORTAL / 'filo/temel.js').read_text(encoding='utf-8'); b = re.findall(r"(\w+):'(<[^']+)'", temel[temel.index('const IK='):temel.index("document.getElementById('ik')")])
-        self.assertGreater(len(b), 25); self.assertEqual({k for k, x in b if x not in ic}, {'km', 'lastik', 'kare', 'yakit'}); self.assertIn(dict(b)['ayar'], (kok / 'ik/gear.svg').read_text())
+        self.assertGreater(len(b), 25); self.assertEqual({k for k, x in b if x not in ic}, set()); self.assertIn(dict(b)['ayar'], (kok / 'ik/gear.svg').read_text())
         self.git(p, 'gider'); self.ac(p, 'yeniGider'); q = p.locator('#pen')
         for ad in ('Sola yasla', 'Sağa yasla', 'Küçült', 'Büyüt', 'Kapat'): expect(q.get_by_role('button', name=ad, exact=True)).to_have_count(1)
         expect(q.locator('.db')).not_to_be_visible(); t = q.locator('[name=tarih]'); self.assertRegex(t.evaluate('e=>e.selectionStart===undefined?"":Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").get.call(e)'), r'^\d\d\.\d\d\.\d{4}$')

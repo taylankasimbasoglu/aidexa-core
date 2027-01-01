@@ -81,12 +81,9 @@ button.cip:hover{background:var(--ui-btn-soft)}
 .mbas{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px 12px;font-size:12px;font-weight:600;color:var(--g-soluk)}
 .msatir .ui-toggle,.mbas .ui-toggle{margin-right:6px}
 
-/* Zil ve açılır kutular */
-.sd.zil{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--g-cizgi);color:var(--g-yazi)}
-.sd.zil .sg{width:18px;height:18px}
-.rozet-say{position:absolute;top:-4px;right:-4px;min-width:20px;padding:1px 5px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;text-align:center}
+/* Açılır kutular */
 .acilir{position:fixed;z-index:40;max-width:calc(100vw - 16px);background:#fff;border:1px solid var(--g-cizgi);border-radius:10px;box-shadow:0 10px 30px rgba(20,40,70,.18)}
-.acilir.menu,.acilir.suzgec,.acilir.zil-kutu{max-height:min(560px,calc(100vh - 16px));overflow-y:auto}
+.acilir.menu,.acilir.suzgec{max-height:min(560px,calc(100vh - 16px));overflow-y:auto}
 .acilir.menu{min-width:250px;padding:8px 0}
 .mb{padding:8px 16px 6px;font-size:12px;color:var(--g-soluk)}
 .menu-govde button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 16px;border:0;background:none;text-align:left;cursor:pointer}
@@ -96,9 +93,6 @@ button.cip:hover{background:var(--ui-btn-soft)}
 .menu-govde .mi{width:16px;display:inline-flex;color:var(--ui-btn)}
 .cizgi{height:1px;margin:6px 0;background:var(--g-cizgi)}
 .zil-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--g-cizgi)}
-.acilir.zil-kutu{width:380px}
-.zil-alt{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;border:0;background:none;color:var(--ui-btn);font-weight:600;cursor:pointer}
-.zil-alt:hover{background:var(--ui-btn-soft)}
 .acilir.suzgec{width:320px}
 .sz-satir{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;border:0;background:none;text-align:left;cursor:pointer}
 .sz-satir:hover{background:var(--g-uzeri)}
@@ -436,8 +430,6 @@ main:has(>.toplu){padding-bottom:200px!important}
 
 /* Bildirimler */
 .b-satir{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 16px;border:0;border-bottom:1px solid var(--g-cizgi);background:#fff;text-align:left}
-button.b-satir{cursor:pointer}
-button.b-satir:hover{background:var(--g-uzeri)}
 .b-satir:focus-visible{outline-offset:-3px}
 .b-satir.okunmadi{background:#f5f8ff}
 .b-satir small{display:block;margin-top:2px}

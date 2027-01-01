@@ -168,10 +168,10 @@
   "portal/portal.js:104 g.icon",
   "portal/portal.js:105 d.icon",
   "portal/portal.js:136 x.i",
-  "portal/portal.js:161 a.icon",
-  "portal/portal.js:209 a.icon",
-  "portal/portal.js:213 g.icon",
-  "portal/portal.js:262 x.dataset.icon",
+  "portal/portal.js:148 a.icon",
+  "portal/portal.js:190 a.icon",
+  "portal/portal.js:194 g.icon",
+  "portal/portal.js:243 x.dataset.icon",
   "portal/portal.js:58 i",
   "portal/portal.js:59 i",
   "portal/portal.js:62 i",
@@ -202,7 +202,7 @@
    "sha256": "d6f03f3a0b702e42620198ac5ae4bee50cadad36679fd49edf3e8aee583f4a11",
    "usages": [
     {
-     "source": "portal/portal.js:186",
+     "source": "portal/portal.js:167",
      "context": "icon()"
     },
     {
@@ -238,10 +238,6 @@
     },
     {
      "source": "portal/portal.js:83",
-     "context": "icon()"
-    },
-    {
-     "source": "portal/portal.js:156",
      "context": "icon()"
     },
     {
@@ -416,10 +412,6 @@
     {
      "source": "portal/portal.js:131",
      "context": "kpis() kartı"
-    },
-    {
-     "source": "portal/portal.js:155",
-     "context": "icon()"
     }
    ]
   },
@@ -452,11 +444,11 @@
      "context": "btn() simgesi"
     },
     {
-     "source": "portal/portal.js:209",
+     "source": "portal/portal.js:190",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:250",
+     "source": "portal/portal.js:231",
      "context": "icon()"
     }
    ]
@@ -474,7 +466,7 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:213",
+     "source": "portal/portal.js:194",
      "context": "icon()"
     }
    ]
@@ -893,7 +885,7 @@
    "sha256": "407f1eeaa94c6aed2d799064e3adf80479fba41c5c7ef298a187576642b003d2",
    "usages": [
     {
-     "source": "portal/portal.js:204",
+     "source": "portal/portal.js:185",
      "context": "icon()"
     },
     {
@@ -911,7 +903,7 @@
    "sha256": "2e81c5cfdcbe66664cbb32d38583de09ffe7f99e071695a1b41586b1a01ebf15",
    "usages": [
     {
-     "source": "portal/portal.js:204",
+     "source": "portal/portal.js:185",
      "context": "icon()"
     }
    ]
@@ -1208,11 +1200,11 @@
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:208",
+     "source": "portal/portal.js:189",
      "context": "icon()"
     },
     {
-     "source": "portal/portal.js:209",
+     "source": "portal/portal.js:190",
      "context": "icon()"
     },
     {

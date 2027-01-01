@@ -68,6 +68,8 @@ def bekle(p, metin, yer='#ileti'):
     except Exception: raise AssertionError((metin, p.inner_text('#ileti'), p.inner_text('#icerik')[:1500])) from None
 def baslik(p, m): assert p.inner_text('#icerik h1').strip() == m, p.inner_text('#icerik h1')
 def doldur(p, **d):
+    for k in d:
+        if k in ('ara', 'kara', 'b-ara') and not p.locator('#' + k).is_visible(): p.click(f'#{k}-d')
     for k, v in d.items(): (p.select_option if p.locator('#' + k).evaluate('e=>e.tagName') == 'SELECT' else p.fill)('#' + k, **({'label': v} if p.locator('#' + k).evaluate('e=>e.tagName') == 'SELECT' else {'value': v}))
 def kaydet(p): p.click('#icerik form button[type=submit]')
 def hata_metni(p, k, m): bekle(p, m, f'#{k}-h'); assert p.get_attribute('#' + k, 'aria-invalid') == 'true'
@@ -118,6 +120,13 @@ with sync_playwright() as pw:
     p.click('#durumlar button >> nth=0'); assert satirlar(p) == 2; git(p, 'bagiscilar'); p.click('#kdurum button >> nth=0'); doldur(p, kara='bağışçı 2'); assert satirlar(p) == 1; doldur(p, kara='yok'); assert 'uyan bağışçı yok' in p.inner_text('#icerik'); doldur(p, kara=''); p.click('[aria-label="Örnek Bağışçı 2 bağışlarını göster"]'); assert satirlar(p) == 1 and 'ÖRN-002' in ilk()
     doldur(p, ara=''); assert satirlar(p) == 3
 
+    # Arama (KAR-035): Ctrl + K, ok tuşları, Enter, Esc, son aramalar; sütundaki Filtrele de aramayı açar
+    git(p, 'bagiscilar'); odak = lambda: p.evaluate('document.activeElement.id'); assert not p.locator('#kara').is_visible() and p.locator('#kara-d').bounding_box()['height'] == 36
+    p.keyboard.press('Control+k'); assert odak() == 'kara' and 'Eşleşen sonuçlar' in p.inner_text('#kara-p') and '2 kayıt' in p.inner_text('#kara-p'); cek(p, 'bagiscilar-arama')
+    p.keyboard.press('ArrowDown'); p.keyboard.press('ArrowDown'); p.keyboard.press('Enter'); assert satirlar(p) == 1 and 'B-0002' in ilk() and odak() == 'kara-d' and p.input_value('#kara') == 'B-0002' and p.locator('#kara').is_visible() and not p.locator('#kara-p').is_visible(); cek(p, 'bagiscilar-aranan')
+    p.click('[aria-label="Aramayı temizle"]'); assert satirlar(p) == 2 and not p.locator('#kara').is_visible(); p.click('[aria-label="Bağışçı sütununu filtrele"]'); assert odak() == 'kara' and 'Son aramalar' in p.inner_text('#kara-p'); p.click('[aria-label="B-0002 aramasını sil"]'); assert 'Son aramalar' not in p.inner_text('#kara-p')
+    p.keyboard.type('olmayan'); assert 'Eşleşen sonuç bulunamadı' in p.inner_text('#kara-p'); p.keyboard.press('Escape'); assert odak() == 'kara-d'; p.click('[aria-label="Aramayı temizle"]'); p.keyboard.press('Control+k'); p.click('h1'); assert not p.locator('#kara-p').is_visible(); git(p, 'bagislar')
+
     # Bağış düzeltme: verilmiş bağışın şartı uyarıyla değişir, geri alınır; başkası değiştirdiyse güncel hâli gelir
     p.click('[aria-label="ÖRN-001 numaralı bağışın raporunu aç"]'); cek(p, 'rapor'); p.click('#bagis-sil'); assert 'Önce aşağıdaki verilenleri sil' in p.inner_text('#icerik')
     p.click('button:has-text("Bağışı düzelt")'); assert p.input_value('#g-tutar') == '10.000' and p.locator('#g-adet').is_hidden(); cek(p, 'duzelt'); doldur(p, **{'g-tutar': '3000'}); kaydet(p); hata_metni(p, 'g-tutar', '4.000 TL verilmiş')
@@ -160,6 +169,7 @@ with sync_playwright() as pw:
             git(p, k); assert p.evaluate('document.documentElement.scrollWidth') <= w, (w, k, p.evaluate('document.documentElement.scrollWidth'))
             assert not p.evaluate('[...document.querySelectorAll(".kabuk button,#icerik h1,#icerik h2,#icerik label")].filter(b=>b.offsetParent&&!b.querySelector("svg")&&!b.matches(".mrk-anlam,.tarih-ac")).map(b=>b.outerHTML.slice(0,120))'), k
             if w == 375: cek(p, 'dar-' + k)
+            if k == 'bagiscilar': p.evaluate('document.querySelector("#ktur-nakit b").textContent="12.345.678,90 TL"'); assert p.evaluate('[...document.querySelectorAll("#ktur button")].every(b=>b.scrollWidth<=b.clientWidth)') and p.evaluate('document.documentElement.scrollWidth') <= w, w; w == 375 and cek(p, 'dar-bagiscilar-buyuk')
 
     # Alt menü adresleri, yalnız görüntüleme ve hata durumları
     for yol, ad in (('bagis-amaci', 'Şartlı bağışlar'), ('tahsis', 'Aileye ver'), ('kontrol', 'Belge takibi')): baslik(ac(b, s, '/sartli-bagis/' + yol, hata=hata), ad)

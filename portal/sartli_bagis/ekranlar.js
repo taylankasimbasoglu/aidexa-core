@@ -1,6 +1,7 @@
 // EXA-137: dokuz sayfa ve bağış raporu. Her işlev düğüm döndürür; geçiş ve iletiler `is` nesnesinden gelir (ana.js).
 import { h, ik, dugme, bag, nf, tl, gun, bugun, kurus, kucuk, buyuk, sirala, sayi, K, DUR, cikislar, verilen, kalan, durum, yaz, alinan, sartAd, sartlar, kaydet, sil, denetle, aktar, indir } from './temel.js';
 import { oku, paketle } from './excel.js';
+import { aramaKutusu } from './arama.js';
 
 export const SAYFA = { genel: ['Genel bakış', 'genel'], bagislar: ['Şartlı bağışlar', 'liste'], bagiscilar: ['Bağışçılar', 'kisi'], giris: ['Bağış girişi', 'ekle'], ver: ['Aileye ver', 'ver'], verilenler: ['Ailelere verilenler', 'aileler'], belge: ['Belge takibi', 'zincir'], aktar: ["Excel'den aktar", 'aktar'], tanim: ['Tanımlar ve ayarlar', 'ayar'] };
 const TUR = { nakit: ['Nakit para', 'nakit'], kart: ['Alışveriş kartı', 'kart'] };
@@ -30,7 +31,7 @@ function tablo(id, sut, satirlar, bos, { ilk = 200, satir } = {}) {
       if (!c.k) return h('th', { scope: 'col' }, c.simge && ik(c.simge), c.ad);
       const on = c.k === k; return h('th', { scope: 'col', class: c.sag && 'sag', 'aria-sort': on && (yon > 0 ? 'ascending' : 'descending') }, c.ad + ' ',
         h('button', { type: 'button', class: 'bd' + (on ? ' etkin' : ''), id: `s-${id}-${c.k}`, 'aria-label': `${c.ad} sütununa göre sırala`, title: 'Sırala', onclick: () => { SIRA[id] = [c.k, on ? -yon : 1]; ciz(`s-${id}-${c.k}`); } }, ik('sirala')),
-        c.suz && h('button', { type: 'button', class: 'bd' + (c.etkin() ? ' etkin' : ''), 'aria-label': `${c.ad} sütununu filtrele`, title: 'Filtrele', onclick: () => document.querySelector(c.suz).focus() }, ik('huni')));
+        c.suz && h('button', { type: 'button', class: 'bd' + (c.etkin() ? ' etkin' : ''), 'aria-label': `${c.ad} sütununu filtrele`, title: 'Filtrele', onclick: () => { const e = document.querySelector(c.suz); e.ac ? e.ac() : e.focus(); } }, ik('huni')));
     }))), h('tbody', null, s.slice(0, n).flatMap(x => satir ? satir(x) : h('tr', null, sut.map(c => c.bas ? h('th', { scope: 'row' }, c.h(x)) : h('td', { class: c.sag && 'sag' }, c.h(x))))))),
     s.length > n && h('div', { class: 'dahasi' }, dugme('', 'asagi', `Daha fazla göster (${nf(s.length - n)} kayıt daha)`, () => { n += 200; ciz(); })) || '');
     if (odak) document.getElementById(odak).focus();
@@ -71,10 +72,10 @@ function genel(_, is) {
 
 /* ---- Şartlı bağışlar ---- */
 function liste(_, is) {
-  const q = girdi(S.q, { type: 'search', placeholder: 'Belge no, bağışçı ID veya adı' }), tur = secim(S.tur, 'Tümü', Object.entries(TUR).map(([k, x]) => [k, x[0]])), kul = new Set(bagislar().map(b => b.sart)), sart = secim(S.sart, 'Tümü', sartlar().filter(x => kul.has(x.id)).map(x => [x.id, x.ad])), dz = h('div', { class: 'ax-suzme suzme', id: 'durumlar', role: 'group', 'aria-label': 'Verilme durumu' });
+  const tur = secim(S.tur, 'Tümü', Object.entries(TUR).map(([k, x]) => [k, x[0]])), kul = new Set(bagislar().map(b => b.sart)), sart = secim(S.sart, 'Tümü', sartlar().filter(x => kul.has(x.id)).map(x => [x.id, x.ad])), dz = h('div', { class: 'ax-suzme suzme', id: 'durumlar', role: 'group', 'aria-label': 'Verilme durumu' });
   S.sart = sart.value;
   const temel = () => { const a = kucuk(S.q.trim()); return bagislar().filter(b => (!S.tur || b.tur === S.tur) && (!S.sart || b.sart === S.sart) && (S.kisi ? kucuk(b.bId) === S.kisi : !a || kucuk([b.no, b.bId, b.bAd].join(' ')).includes(a))).sort((x, y) => y.tarih.localeCompare(x.tarih) || sirala(y.no, x.no)); };
-  const d0 = Object.keys(DUR), ara = { suz: '#ara', etkin: () => !!S.q }, dur = { suz: '#durumlar button', etkin: () => !!S.durum };
+  const d0 = Object.keys(DUR), ara = { suz: '#ara-d', etkin: () => !!S.q }, dur = { suz: '#durumlar button', etkin: () => !!S.durum };
   const [t, ciz] = tablo('liste', [
     { k: 'no', ad: 'Belge no', bas: true, v: b => b.no, h: b => [b.no, h('div', null, gun(b.tarih))], ...ara }, { k: 'bAd', ad: 'Bağışçı', v: b => b.bAd, h: b => [b.bAd, h('div', null, b.bId)], ...ara }, { k: 'sart', ad: 'Şartı', v: b => sartAd(b.sart), h: b => sartAd(b.sart), suz: '#fsart', etkin: () => !!S.sart },
     { k: 'alinan', ad: 'Alınan', sag: true, v: b => b.miktar * b.birim, h: b => [alinan(b), h('div', null, b.tur === 'kart' ? 'Toplam ' + tl(kurus(b.miktar * b.birim)) : 'Nakit para')], suz: '#tur', etkin: () => !!S.tur },
@@ -82,9 +83,10 @@ function liste(_, is) {
     { ad: 'İşlem', simge: 'kalem', h: b => h('div', { class: 'islem' }, bag('rapor', 'Rapor', () => is.git('rapor', b.id), { 'aria-label': `${b.no} numaralı bağışın raporunu aç` }), K.yaz && kalan(b) > 0 && bag('ver', 'Aileye ver', () => is.git('ver', b.id), { 'aria-label': `${b.no} numaralı bağıştan aileye ver` })) }],
   () => temel().filter(b => !S.durum || durum(b) === S.durum), K.bagis.size ? 'Bu aramaya uyan bağış yok. Aramayı veya filtreleri değiştir.' : 'Henüz bağış girilmedi.');
   const durumlar = odak => { const l = temel(); dz.replaceChildren(...[['', 'Tümü', 'liste'], ...Object.entries(DUR).map(([k, ad]) => [k, ad, k])].map(([k, ad, i]) => h('button', { type: 'button', class: 'ax-suz', 'aria-pressed': String(S.durum === k), onclick: () => { S.durum = k; durumlar(k); ciz(); } }, ik(i), `${ad} (${nf(l.filter(b => !k || durum(b) === k).length)})`))); if (odak !== undefined) dz.querySelector('[aria-pressed=true]').focus(); };
-  const degis = () => { S.q = q.value; S.tur = tur.value; S.sart = sart.value; durumlar(); ciz(); };
-  q.addEventListener('input', () => { S.kisi = ''; degis(); }); tur.addEventListener('change', degis); sart.addEventListener('change', degis); durumlar();
-  return [baslik('liste', 'Şartlı bağışlar', K.yaz && dugme('', 'aktar', "Excel'den aktar", () => is.git('aktar')), verDugme(is), girisDugme(is)), h('div', { class: 'suz' }, suzAlan('ara', 'ara', 'Ara', q), suzAlan('tur', 'huni', 'Tür', tur), suzAlan('fsart', 'sart', 'Bağışın şartı', sart)), dz, t];
+  const degis = () => { S.tur = tur.value; S.sart = sart.value; durumlar(); ciz(); };
+  const q = aramaKutusu('ara', S.q, { ad: 'Belge no, bağışçı ID veya adı', degis: v => { S.q = v; S.kisi = ''; degis(); }, kayitlar: n => { const l = temel(); return { n: l.length, l: l.slice(0, n).map(b => ({ ad: `${b.no}, ${b.bAd}`, ek: gun(b.tarih), q: b.no })) }; } });
+  tur.addEventListener('change', degis); sart.addEventListener('change', degis); durumlar();
+  return [baslik('liste', 'Şartlı bağışlar', K.yaz && dugme('', 'aktar', "Excel'den aktar", () => is.git('aktar')), verDugme(is), girisDugme(is)), h('div', { class: 'suz' }, suzAlan('tur', 'huni', 'Tür', tur), suzAlan('fsart', 'sart', 'Bağışın şartı', sart)), h('div', { class: 'suzsatir' }, dz, q), t];
 }
 
 /* ---- Bağışçılar: her bağışçı tek satır (SBT-K23) ---- */
@@ -94,8 +96,8 @@ function bagiscilar(_, is) {
   // Kutu seçiliyse yalnız o türün bağışları sayılır ve yalnız o türün sütunları görünür
   const satir = (a, hep, l) => ({ a, l, id: hep[0].bId, ad: hep[0].bAd, n: l.length, yok: l.filter(b => durum(b) === 'yok').length, na: t(l, 'nakit', b => b.miktar), nk: t(l, 'nakit', b => kalan(b)), ka: t(l, 'kart', b => b.miktar), kk: t(l, 'kart', b => kalan(b)) });
   const arali = tur => { const s = kucuk(S.kq.trim()); return [...grup].map(([a, l]) => satir(a, l, l.filter(b => !tur || b.tur === tur))).filter(x => x.n && (!s || kucuk(x.id + ' ' + x.ad).includes(s))).sort((x, y) => sirala(x.ad, y.ad) || sirala(x.id, y.id)); };
-  const q = girdi(S.kq, { type: 'search', placeholder: 'Bağışçı ID veya adı' }), dz = h('div', { class: 'ax-suzme suzme', id: 'kdurum', role: 'group', 'aria-label': 'Dağıtım durumu' }), kz = h('div', { class: 'turkutular', id: 'ktur', role: 'group', 'aria-label': 'Bağış türü' });
-  const uyan = (x, k) => !k || x.yok > 0, ara = { suz: '#kara', etkin: () => !!S.kq }, dur = { suz: '#kdurum button', etkin: () => !!S.kdur }, git = (x, ek) => { suzgec({ q: x.id, kisi: x.a, tur: S.ktur, ...ek }); is.git('bagislar'); };
+  const dz = h('div', { class: 'ax-suzme suzme', id: 'kdurum', role: 'group', 'aria-label': 'Dağıtım durumu' }), kz = h('div', { class: 'turkutular', id: 'ktur', role: 'group', 'aria-label': 'Bağış türü' });
+  const uyan = (x, k) => !k || x.yok > 0, ara = { suz: '#kara-d', etkin: () => !!S.kq }, dur = { suz: '#kdurum button', etkin: () => !!S.kdur }, git = (x, ek) => { suzgec({ q: x.id, kisi: x.a, tur: S.ktur, ...ek }); is.git('bagislar'); };
   const s = (k, ad, f, koyu) => ({ k, ad, sag: true, v: x => x[k] ?? -1, h: x => x[k] === null ? 'Yok' : koyu ? h('strong', null, f(x[k])) : f(x[k]) }), kart = n => nf(n) + ' kart', sut = [];
   const sutunlar = () => sut.splice(0, sut.length, { k: 'ad', ad: 'Bağışçı', bas: true, v: x => x.ad, h: x => [bag('kisi', x.ad, () => git(x), { 'aria-label': `${x.ad} bağışlarını göster` }), h('div', null, x.id)], ...ara }, s('n', 'Bağış sayısı', nf),
     { ...s('yok', 'Verilmedi', nf), ...dur, h: x => x.yok ? bag('yok', nf(x.yok), () => git(x, { durum: 'yok' }), { 'aria-label': `${x.ad}: verilmemiş ${x.yok} bağışı göster` }, 'kr') : '0' },
@@ -110,8 +112,9 @@ function bagiscilar(_, is) {
     }));
     if (odak) document.getElementById(odak).focus();
   };
-  q.addEventListener('input', () => { S.kq = q.value; kutular(); dugmeler(); ciz(); }); kutular(); dugmeler();
-  return [baslik('kisi', 'Bağışçılar', girisDugme(is)), kz, h('div', { class: 'suz' }, suzAlan('kara', 'ara', 'Ara', q)), dz, tb];
+  kutular(); dugmeler();
+  const q = aramaKutusu('kara', S.kq, { ad: 'Bağışçı ID veya adı', degis: v => { S.kq = v; kutular(); dugmeler(); ciz(); }, kayitlar: n => { const l = arali(S.ktur); return { n: l.length, l: l.slice(0, n).map(x => ({ ad: x.ad, ek: x.id, q: x.id })) }; } });
+  return [baslik('kisi', 'Bağışçılar', girisDugme(is)), kz, h('div', { class: 'suzsatir' }, dz, q), tb];
 }
 
 /* ---- Bağış girişi ve düzeltme ---- */
@@ -220,16 +223,17 @@ function rapor(id, is) {
 
 /* ---- Belge takibi: alınan her belgenin altında teslim belgeleri. Süzme ve sıralama, inen raporla aynıdır (sartli_bagis_cikti.py). ---- */
 function belge(_, is) {
-  const q = girdi(S.bq, { type: 'search', placeholder: 'Alınan veya teslim belgesi, kişi adı', maxlength: 120 }), bas = girdi(S.bas, { type: 'date' }), son = girdi(S.son, { type: 'date' }), top = h('div');
+  const bas = girdi(S.bas, { type: 'date' }), son = girdi(S.son, { type: 'date' }), top = h('div');
   const suzulen = () => { const a = kucuk(S.bq.trim()); return bagislar().filter(b => (!S.bas || b.tarih >= S.bas) && (!S.son || b.tarih <= S.son) && (!a || kucuk([b.no, b.bId, b.bAd, ...cikislar(b).flatMap(c => [c.makbuz, c.aId, c.aAd])].join(' ')).includes(a))).sort((x, y) => x.tarih.localeCompare(y.tarih) || sirala(x.no, y.no)); };
   const toplam = () => top.replaceChildren(...Object.entries(TUR).flatMap(([t, [ad, i]]) => { const l = suzulen().filter(b => b.tur === t), y = f => t === 'kart' ? `${nf(topla(l, f))} kart (${tl(topla(l, b => f(b) * b.birim))})` : tl(topla(l, f)); return l.length ? [h('p', { class: 'not' }, ik(i), h('b', null, `${ad}: alınan ${y(b => b.miktar)}, teslim edilen ${y(b => verilen(b))}, kalan ${y(b => kalan(b))}`))] : []; }));
   const satir = b => { const l = cikislar(b); return [h('tr', { class: 'ust' }, h('td', null, bag('rapor', b.no, () => is.git('rapor', b.id), { 'aria-label': `${b.no} numaralı bağışın raporunu aç` })), h('td', { class: 'kirmizi' }, !l.length && [ik('yok'), 'Teslim edilmedi']), h('td', null, gun(b.tarih)), h('td', null, b.bAd, h('div', null, sartAd(b.sart))), h('td', { class: 'sag' }, alinan(b)), h('td', { class: 'sag' }, yaz(b, verilen(b))), h('td', { class: 'sag' }, yaz(b, kalan(b)))),
     ...l.map(c => h('tr', null, h('td'), h('td', null, ik('makbuz'), c.makbuz), h('td', null, gun(c.tarih)), h('td', null, c.aAd, h('div', null, c.aId)), h('td'), h('td', { class: 'sag' }, yaz(b, c.miktar)), h('td')))]; };
   const [t, ciz] = tablo('bt', [{ k: 'no', ad: 'Alınan belge', v: b => b.no }, { k: 'mk', ad: 'Teslim belgesi', v: b => (cikislar(b)[0] || { makbuz: '' }).makbuz }, { k: 'tarih', ad: 'Tarih', v: b => b.tarih }, { k: 'ad', ad: 'Bağışçı / Aile', v: b => b.bAd }, { k: 'a', ad: 'Alınan', sag: true, v: b => b.miktar * b.birim }, { k: 'v', ad: 'Teslim edilen', sag: true, v: b => verilen(b) * b.birim }, { k: 'kl', ad: 'Kalan', sag: true, v: b => kalan(b) * b.birim }],
     suzulen, K.bagis.size ? 'Bu aramaya uyan belge yok. Aramayı veya tarihleri değiştir.' : 'Henüz bağış girilmedi.', { satir });
-  const degis = () => { S.bq = q.value; S.bas = bas.value; S.son = son.value; ciz(); toplam(); }; for (const e of [q, bas, son]) e.addEventListener('input', degis); toplam();
+  const degis = () => { S.bas = bas.value; S.son = son.value; ciz(); toplam(); }; for (const e of [bas, son]) e.addEventListener('input', degis); toplam();
+  const q = aramaKutusu('b-ara', S.bq, { ad: 'Alınan veya teslim belgesi, kişi adı', degis: v => { S.bq = v; degis(); }, kayitlar: n => { const l = suzulen(); return { n: l.length, l: l.slice(0, n).map(b => ({ ad: `${b.no}, ${b.bAd}`, ek: gun(b.tarih), q: b.no })) }; } });
   const govde = () => { const [k, y] = SIRA.bt || ['', 1]; return { ara: S.bq, bas: S.bas, son: S.son, sira: k, yon: y }; };
-  return [baslik('zincir', 'Belge takibi', indirme(is, 'indir', 'PDF', '/rapor/belge/pdf', govde), indirme(is, 'indir', 'Excel', '/rapor/belge/xlsx', govde)), h('div', { class: 'suz' }, suzAlan('b-ara', 'ara', 'Ara', q), suzAlan('b-bas', 'takvim', 'Alınma tarihi, ilk gün', bas), suzAlan('b-son', 'takvim', 'Alınma tarihi, son gün', son)), t, top];
+  return [baslik('zincir', 'Belge takibi', indirme(is, 'indir', 'PDF', '/rapor/belge/pdf', govde), indirme(is, 'indir', 'Excel', '/rapor/belge/xlsx', govde)), h('div', { class: 'suz' }, suzAlan('b-bas', 'takvim', 'Alınma tarihi, ilk gün', bas), suzAlan('b-son', 'takvim', 'Alınma tarihi, son gün', son), q), t, top];
 }
 
 /* ---- Excel'den aktar ---- */

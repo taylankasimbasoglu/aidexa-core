@@ -4,6 +4,8 @@ Veri (API) ve dosya adresleri /panel/people-v1/... olarak kalir. /panel yalniz C
 Nginx canlida yalniz tanimli adresleri gecirir: buraya adres eklenince Nginx eki de guncellenmelidir.
 """
 PEOPLE_API = '/panel/people-v1'
+# EXA-144: onaylı telefonla doldurulan görev formu oturumsuzdur, oturum anahtarı (CSRF) yoktur. Köken denetimi bu uçların kendisindedir (aidexa_people/filo/aidexa.py).
+FILO_TELEFON = frozenset(PEOPLE_API + '/filo/telefon/' + x for x in ('kayit', 'islem', 'dosya'))
 ANASAYFA = '/Anasayfa'             # KAR-051: Calisma Sayfam ana sayfasi; AIDEXA_ANASAYFA_ACIK=1 iken /panel buraya yonlenir
 HOME = '/benim-sayfam'
 CARD = '/benim-sayfam/kartim'      # Benim Sayfam, personel karti penceresi acik
@@ -70,7 +72,8 @@ def own_csp(path, csp):
     """EXA-74: Belge Koçan yollarında yalnız iki sabit A4 sayfa stili özeti eklenir (belge_kocan.csp_for)."""
     import belge_kocan
     import insan_kaynaklari  # EXA-121: yalniz sabit yazdirma stilinin ozeti
-    return insan_kaynaklari.csp_for(path, belge_kocan.csp_for(path, csp))
+    import filo  # EXA-144: ana ekrana ekleme tanimi
+    return filo.csp_for(path, insan_kaynaklari.csp_for(path, belge_kocan.csp_for(path, csp)))
 
 
 def people_path(path):

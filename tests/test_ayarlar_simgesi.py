@@ -12,10 +12,10 @@ class AyarlarSimgesi(unittest.TestCase):
         for b in re.findall(r'<button[^>]*data-open="settings".*?</button>', oku('aidexa_people/static/live-home.html')): self.assertIn('data-icon="gear"', b)
 
     def test_moduller(self):
-        for p, desen in (('portal/isg_modulu/index.html', r"NI\.ayar='(.*?)';"), ('portal/giyim_performans/temel.js', r"ayarlar: '(.*?)'"), ('aidexa_people/gorevler/ekran/simge.js', r"'ayar': \['ui/gear', '(.*?)'\]")):
+        for p, desen in (('portal/isg_modulu/index.html', r"NI\.ayar='(.*?)';"), ('portal/giyim_performans/temel.js', r"ayarlar: '(.*?)'"), ('aidexa_people/gorevler/ekran/simge.js', r"'ayar': \['ui/gear', '(.*?)'\]"), ('portal/filo/temel.js', r"\bayar:'(.*?)'")):
             self.assertIn(YOL, re.search(desen, oku(p))[1], p)
         self.assertIn(YOL, json.loads(oku('aidexa_people/beden_olcu/ekran/ikon.json'))['ayar'])
-        for p in ('portal/isg_modulu/index.html', 'portal/giyim_performans/ekranlar.js', 'aidexa_people/gorevler/ekran/menu.js', 'aidexa_people/beden_olcu/ekran/panel.js'):
+        for p in ('portal/isg_modulu/index.html', 'portal/giyim_performans/ekranlar.js', 'aidexa_people/gorevler/ekran/menu.js', 'aidexa_people/beden_olcu/ekran/panel.js', 'portal/filo/ekranlar.js'):
             self.assertIn("'Ayarlar ve Tanımlar'", oku(p), p); self.assertNotRegex(oku(p), 'Tanımlar ve [Aa]yarlar', p)
 
     def test_insan_kaynaklari(self):

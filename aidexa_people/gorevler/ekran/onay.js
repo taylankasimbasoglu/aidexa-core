@@ -1,6 +1,6 @@
 // Kabul ve onay ekranı ile Bildirimler ekranı.
 import * as V from './veri.js';
-import { bildir, bosDurum, dsDugme, h, kutuKapat, simgeDugme } from './dom.js';
+import { bildir, bosDurum, dsDugme, h, simgeDugme } from './dom.js';
 import { simge } from './simge.js';
 import * as I from './islem.js';
 import { ekran } from './kopru.js';
@@ -67,13 +67,12 @@ function tamMetin(b) {
   })[b.olay] || `${x} görevinde değişiklik var`;
 }
 export async function okundu(idler, evet = true) {
-  try { S.okunmamis = (await V.api('PUT', '/gorevler/bildirimler', { idler, okundu: evet })).okunmamis; for (const b of S.bildirimler) if (!idler || idler.includes(b.id)) b.okundu = evet; ekran.ciz(); }
+  try { S.okunmamis = (await V.api('PUT', '/gorevler/bildirimler', { idler, okundu: evet })).okunmamis; for (const b of S.bildirimler) if (!idler || idler.includes(b.id)) b.okundu = evet; ekran.ciz(); dispatchEvent(new Event('aidexa:bildirim-yenile')); }
   catch (e) { await I.hataGoster(e); }
 }
-async function bildirimAc(b) { kutuKapat(); if (!b.okundu) await okundu([b.id]); if (b.gorev) return ekran.detayAc(b.gorev); if (b.etkinlik) { if (!S.etkinlikler.some(o => o.id === b.etkinlik)) await V.etkinlikYukle().catch(() => {}); ekran.etkinlikAc(b.etkinlik); } }
-export function bildirimSatir(b, kisa = false) {
+async function bildirimAc(b) { if (!b.okundu) await okundu([b.id]); if (b.gorev) return ekran.detayAc(b.gorev); if (b.etkinlik) { if (!S.etkinlikler.some(o => o.id === b.etkinlik)) await V.etkinlikYukle().catch(() => {}); ekran.etkinlikAc(b.etkinlik); } }
+export function bildirimSatir(b) {
   const [ad, ico] = OLAY_TUR[b.olay] || TUR[b.tur], govde = [h('span', { class: 'b-ik t-' + b.tur }, simge(ico)), h('span', { class: 'esne' }, h('span', { class: 'b-metin' }, !b.okundu && h('i', { class: 'yeni-nokta', role: 'img', 'aria-label': 'Okunmadı' }), metin(b)), h('small', { class: 'soluk' }, `${ad} · ${V.zaman(b.at)}`))];
-  if (kisa) return h('button', { type: 'button', class: 'b-satir' + (b.okundu ? '' : ' okunmadi'), onclick: () => bildirimAc(b) }, govde);
   return h('div', { class: 'b-satir' + (b.okundu ? '' : ' okunmadi') }, govde, h('span', { class: 'dugmeler' }, (b.gorev || b.etkinlik) && dsDugme('ikinci', b.gorev ? 'Göreve git' : 'Etkinliği aç', 'sag', () => bildirimAc(b), { class: 'kucuk', 'data-odak': 'bg-' + b.id }),
     simgeDugme(b.okundu ? 'Okunmadı yap' : 'Okundu say', b.okundu ? 'yenile' : 'tik', () => okundu([b.id], !b.okundu), 'cerceve', { 'data-odak': 'bo-' + b.id })));
 }

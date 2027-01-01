@@ -46,7 +46,7 @@ def cek(p, ad, tam=True):
 
 
 def depo_bos(p):
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
 
 
 def bol(p, ad):
@@ -376,7 +376,7 @@ def gorev_akisi(t):
     g.get_by_role('button', name='Kendi notum görevine başla').click()
     p.wait_for_selector('main > [role=alert]:has-text("Liste yenilendi")')
     assert not g.get_by_role('button', name='Kendi notum görevine başla').count()
-    assert not [k for k in p.evaluate('Object.keys(localStorage)') if not k.startswith('aidexa-prototip-')]
+    assert not [k for k in p.evaluate('Object.keys(localStorage)') if not k.startswith(('aidexa-prototip-', 'aidexa-zil-'))]
 
 
 def gorev_yeni_durumlar(t):

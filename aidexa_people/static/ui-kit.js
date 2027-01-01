@@ -7,6 +7,7 @@ if(window.AidexaUI)return;
 const NS='http://www.w3.org/2000/svg';
 // Paylaşılan SVG ikon kaynağı (portal ve personel ekranları aynı çizimi kullanır).
 const ICONS={
+ crumb:'<path d="M9 6l6 6-6 6"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  pencil:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
@@ -138,7 +139,7 @@ function pageHeader(){
  const ol=document.createElement('ol');
  const items=[[ 'AIDEXA Core',HOME_URL ]];
  if(main)items.push([MODULE_NAME,null]);else{items.push([MODULE_NAME,MODULE_URL]);items.push([sub,null])}
- for(const [text,href] of items){const li=document.createElement('li');if(href)li.append(crumbLink(text,href));else{const s=document.createElement('span');s.textContent=text;s.setAttribute('aria-current','page');li.append(s)}ol.append(li)}
+ for(const [text,href] of items){const li=document.createElement('li');if(ol.firstChild)li.append(icon('crumb'));if(href)li.append(crumbLink(text,href));else{const s=document.createElement('span');s.textContent=text;s.setAttribute('aria-current','page');li.append(s)}ol.append(li)}
  nav.append(ol);
  box.classList.add('ui-headcol');
  box.prepend(nav);

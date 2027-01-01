@@ -137,5 +137,5 @@ export function tanimCiz(kok) {
     h('span', { class: 'ta-s', 'aria-hidden': 'true' }, simge(ico)), h('span', { class: 'ta-m' }, h('b', {}, ad), h('span', { class: 'ta-oz' }, oz()), h('span', { class: 'ta-ac' }, ac)));
   kok.replaceChildren(bas, h('div', { class: 'ust-arac' }, h('label', { class: 'arama ta-ara' }, simge('ara'), h('input', { type: 'search', id: 'ta-ara', value: ara, placeholder: 'Ayar ara: renk, onay, ekip…', 'aria-label': 'Ayar ara', oninput: e => { ara = e.target.value; ekran.ciz(); } }))),
     h('div', { role: 'group', 'aria-label': 'Tanım ve ayar bölümleri' }, ['Organizasyon', 'Kurallar', 'Görünüm'].map(g => { const x = l.filter(y => y[1] === g); return x.length ? [h('div', { class: 'ta-grp' }, g), h('div', { class: 'ta-izg' }, x.map(kutu))] : null; })),
-    s ? h('section', { class: 'kart ta-detay', id: 'ta-detay', 'aria-label': s[2] }, h('p', { class: 'ta-yol' }, simge(s[3]), `${s[1]} › ${s[2]}`), h('h2', {}, s[2]), s[6]()) : h('p', { class: 'soluk bosluk', role: 'status' }, 'Aradığınız ayar bulunamadı.'));
+    s ? h('section', { class: 'kart ta-detay', id: 'ta-detay', 'aria-label': s[2] }, h('p', { class: 'ta-yol' }, simge(s[3]), s[1], simge('yol'), s[2]), h('h2', {}, s[2]), s[6]()) : h('p', { class: 'soluk bosluk', role: 'status' }, 'Aradığınız ayar bulunamadı.'));
 }

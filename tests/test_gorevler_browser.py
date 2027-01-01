@@ -450,7 +450,7 @@ def main():
 
         # Raporlar: dönem ve birim sunucudan okunur; hazır raporlar, tablolar, CSV (formül koruması) ve basım
         i = tohum(); g('=1+1;"x"', son=gun(1)); p.goto('about:blank'); ac(p); menu(p, 'Raporlar').click(); p.get_by_role('heading', name='Raporlar', exact=True).wait_for(); assert raporlar[-1]['bas'] == gun(0)[:8] + '01' and p.locator('.rp-kart>b').all_inner_texts() == ['7', '1', '%100', '2,5 gün', '1'], p.locator('.rp-kart>b').all_inner_texts()
-        assert '↓ 2 önceki döneme göre' in p.locator('.rp-kart').nth(0).inner_text() and 'önceki dönemle aynı' in p.locator('.rp-kart').nth(1).inner_text() and 'kıyas yok' in p.locator('.rp-kart').nth(2).inner_text() and p.locator('.rp-mod .cubuk.y3').count() == 1
+        assert '2 önceki döneme göre' in p.locator('.rp-kart').nth(0).inner_text() and p.locator('.rp-kart').nth(0).locator('svg path[d="M12 5v14M6 13l6 6 6-6"]').count() == 1 and 'önceki dönemle aynı' in p.locator('.rp-kart').nth(1).inner_text() and 'kıyas yok' in p.locator('.rp-kart').nth(2).inner_text() and p.locator('.rp-mod .cubuk.y3').count() == 1
         with p.expect_download() as inen: dugme(p, 'CSV indir').click()
         metin = Path(inen.value.path()).read_bytes().decode('utf-8'); assert metin.startswith('\ufeff"Görev";"Birim"') and '"\'=1+1;""x"""' in metin and inen.value.suggested_filename.startswith('faaliyet_raporu_'), metin[:400]
         p.get_by_role('tab', name='Geciken işler').click(); assert p.locator('.rp-govde tbody tr').count() == 1 and '2 gün' in p.inner_text('.rp-govde'); p.get_by_role('tab', name='Kabul ve onay süreleri').click(); s = p.inner_text('.rp-govde'); assert 'Arşiv kutularını say' in s and '2,2 gün' in s and '30 saat' not in s and '1,3 gün' in s, s

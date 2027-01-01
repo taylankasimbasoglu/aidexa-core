@@ -19,7 +19,7 @@ H.unit={
  type:T('Birimin türü (Kurul, Müdürlük, Temsilcilik vb.). Pasif türler yeni birimlere atanamaz.',null,false),
  managerTitle:T('Bu birimin yöneticisinin görev adı. Boş bırakırsanız seçilen türün varsayılan yönetici görevi kullanılır. En fazla 100 karakter.','Müdür',false),
  manager:T('Birimi yöneten personel. Yalnızca personel kartı bulunan aktif personel seçilebilir.',null,false),
- functional:T('Bu birimin işlevsel (fonksiyonel) olarak bağlı olduğu başka bir birim. Organizasyon ağacında “⇢” işaretiyle gösterilir. Kendisi seçilemez.',null,false),
+ functional:T('Bu birimin işlevsel (fonksiyonel) olarak bağlı olduğu başka bir birim. Organizasyon ağacında zincir simgesiyle gösterilir. Kendisi seçilemez.',null,false),
  city:T('Birimin bulunduğu şehir. Bu birime bağlı personel, Benim Sayfam’daki şehir ve hava durumu görsellerini bu şehirden görür. Boş bırakılırsa kurumsal varsayılan görsel gösterilir.','Antalya',false),
  hazard:T('Birimin iş sağlığı ve güvenliği tehlike sınıfı. Bu birime bağlı personel için geçerlidir; kişiye ayrıca sınıf atanırsa kişinin sınıfı geçerli olur.','Az tehlikeli',false),
  active

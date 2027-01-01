@@ -115,5 +115,4 @@ def goruntu(c, kim, dosya):
         z=[dict(id=z['id'], no='ZMT-%d' % z['data']['no'], ad=z['ad'], seri=z['data']['seri'], v=z['data'].get('arac') or 0, k=k(z['subject']), ks=z['subject'] or '', tarih=z['data']['d'], dur=z['data'].get('aracDurum') or 'Sağlam', s=z['version']) for z in ZD],
         d=[dict(id=d['id'], no=d['no'], v=d['arac'], k=k(d['kisi']), ks=d['kisi'], birim=birim.get(d['kisi'], ''), bt=zt(d['bas'])[0], bs=zt(d['bas'])[1], bkm=d['bkm'], et=zt(d['bit'])[0], es=zt(d['bit'])[1], ekm=d['ekm'], amac=d['amac'], not_=d['sorun']) for d in D],
         ip=[dict(v=x['arac'], tur=dict(yakit='Yakıt', gider='Gider', ceza='Trafik cezası', gorev='Araç görev formu', km='Kilometre', servis='Servis faturası düzeltildi', islem='Yapılan işlem')[x['tablo']], tarih=g(x['tarih']), ac=x['ozet'], tutar=say(x['tutar']), neden=x['neden'], kim=k(x['kim']), it=x['at'].astimezone(K.TZ).date().isoformat()) for x in IP],
-        **{'is': [dict(id=x['id'], no=x['no'], v=x['arac'], tarih=g(x['tarih']), b=x['baslik'], ac=x['aciklama'], k=k(x['kim'])) for x in IS]},
-        gor=[r['anahtar'] for r in hepsi(c, f'SELECT anahtar FROM {S}filo_zil WHERE kisi=%s', ben)]))
+        **{'is': [dict(id=x['id'], no=x['no'], v=x['arac'], tarih=g(x['tarih']), b=x['baslik'], ac=x['aciklama'], k=k(x['kim'])) for x in IS]}))

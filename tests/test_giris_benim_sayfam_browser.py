@@ -94,7 +94,7 @@ def personel(t):
     assert menu(p) == ['Benim Sayfam', 'Görevler', 'Bildirimler', 'Çalışma Sayfam', 'Yenilikler'], menu(p)
     assert p.title() == 'Benim Sayfam · AIDEXA CORE'
     assert not [y for y in yollar if '/admin' in y or 'kisiler' in y], yollar
-    assert p.locator('.sh-top .urz').inner_text() == '2'  # kendi okunmamış duyuruları
+    assert p.locator('.sh-mi .urz').inner_text() == '2'  # kendi okunmamış duyuruları
     cek(p, 'personel')
     izinli = ('BenimSayfam.', 'Gorevler', 'Bildirimler', 'EgitimAkademisi')  # Eğitime git: kişinin kendi gelişim sayfası
     for k in ('ozet', 'profil', 'belge', 'zimmet', 'egitim', 'isg', 'talimat', 'kurum', 'izin'):

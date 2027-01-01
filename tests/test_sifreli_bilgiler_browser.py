@@ -105,7 +105,7 @@ def main():
         for liste, sayi in (([{'id': 7, 'kind': 'hassas.denetim_zamani', 'message': 'Yedek üç aydır denetlenmedi <b>x</b>', 'created_at': '2026-12-27T08:00:00+00:00'}], 1), (None, 0)):
             q = b.new_page(viewport={'width': 1600, 'height': 1000}, device_scale_factor=2 if cek else 1); q.on('pageerror', lambda e: hatalar.append(str(e)))
             q.route(fx.BASE + '/**', fx.make_handler(fx.make_context(fx.default_grants()), [], {'status': 'linked', 'social': {'unread': 0}, 'calendarInbox': [], **({'adminNotices': liste} if liste else {})}))
-            q.route(fx.BASE + '/admin', lambda r: r.fulfill(status=200, content_type='text/html', body='<p>Admin</p>')); q.goto(fx.BASE + '/bildirim'); q.locator('.notice-group').first.wait_for(); n = q.locator('[data-notice-read][data-notice-group="yonetim"]'); assert n.count() == sayi and q.locator('.notice-group[aria-label="Yönetim"]').count() == sayi == q.locator('[data-notice-open="yonetim"]').count()
+            q.route(fx.BASE + '/admin', lambda r: r.fulfill(status=200, content_type='text/html', body='<p>Admin</p>')); q.goto(fx.BASE + '/bildirim'); q.locator('#modalBody .zl-suz').first.wait_for(); n = q.locator('#modalBody [data-bildirim^="yonetim/"] .zl-ana'); assert n.count() == sayi and q.locator('#modalBody .zl-suz', has_text='Yönetim').count() == sayi == q.locator('[data-notice-open="yonetim"]').count()
             if sayi: n.wait_for(); assert '<b>x</b>' in n.inner_text(); q.wait_for_timeout(400); cek and q.screenshot(path=cek + '/10-ana-sayfa-bildirim.png'); n.click(); q.wait_for_url('**/admin#sifreli')
             q.close()
         assert hatalar == [], hatalar

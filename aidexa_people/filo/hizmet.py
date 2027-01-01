@@ -75,15 +75,6 @@ class Filo:
     def oku(self, sub, roller, k):
         with self.store.tx() as c: return goruntu(c, self._kim(c, sub, roller, k), self.dosya)
 
-    def zil(self, sub, roller, k, d):
-        shape(d, ('anahtarlar',)); L = d['anahtarlar']
-        if not isinstance(L, list) or len(L) > 2000: raise Invalid('Geçersiz liste')
-        L = [text(x, 120) for x in L]
-        with self.store.tx() as c:
-            self._kim(c, sub, roller, k)
-            c.execute(f'DELETE FROM {S}filo_zil WHERE kisi=%s AND NOT anahtar=ANY(%s)', (sub, L)); c.execute(f'INSERT INTO {S}filo_zil(kisi,anahtar) SELECT %s,unnest(%s::text[]) ON CONFLICT DO NOTHING', (sub, L))
-        return {'ok': True}
-
     def islem(self, sub, roller, k, d):
         shape(d, ('istek', 'islem', 'veri')); istek = uuid(d['istek']); ad = d['islem']
         if not isinstance(ad, str) or ad not in ISLEMLER: raise Invalid('Geçersiz işlem')

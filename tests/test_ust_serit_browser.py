@@ -14,7 +14,7 @@ import portal_v10_fixture as fx  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 KOK = Path(__file__).resolve().parents[1]
-SIRA = ['Yardım', 'Yenilikler', 'Kullanım kılavuzu', 'Görev ekle', 'Bildirimler']
+SIRA = ['Yardım', 'Yenilikler', 'Kullanım kılavuzu', 'Görev ekle', 'Bildirimler, hepsi okundu']
 CEKIM = sys.argv[sys.argv.index('--gorsel') + 1] if '--gorsel' in sys.argv else None
 NOT = [{'id': f'00000000-0000-4000-8000-00000000000{i}', 'appVersion': '1.0', 'title': f'<b>Örnek</b> yenilik {i}', 'publishedAt': f'2026-12-2{i}T09:00:00+00:00', 'read': i < 5,
         'items': [{'kind': 'yeni', 'kindLabel': 'Yeni', 'text': 'Örnek', 'module': 'genel', 'moduleTitle': 'Genel'}] + ([{'kind': 'duzeltildi', 'kindLabel': 'Düzeltildi', 'text': 'Örnek', 'module': 'isg', 'moduleTitle': 'İSG'}] if i == 6 else [])}
@@ -37,6 +37,7 @@ def main():
                 yol = urlparse(route.request.url).path
                 if yol.endswith('/update-notice.js'):
                     return route.fulfill(status=200, content_type='text/javascript', body=(KOK / 'aidexa_people' / 'static' / 'update-notice.js').read_text(encoding='utf-8'))
+                if yol.endswith('/me/bildirimler'): return marka_fixture.sun(route)  # KAR-062: ortak zil
                 if yol.endswith('/me/releases/status'):
                     return route.fulfill(json={'unread': durum['okunmamis'], 'running': '1', 'update': None, 'key': 'k'})
                 if yol.endswith('/me/releases/read'):
@@ -76,7 +77,7 @@ def main():
             p.wait_for_function("document.querySelector('.us-nokta')?.hidden === false")
             serit = p.locator(':is(.topactions,.sh-top .sh-actions)')
             ip = p.locator('.us-ad')
-            dugmeler = serit.locator(':is(button,a)[aria-label]:not(.profilebutton)')
+            dugmeler = serit.locator(':is(button,a)[aria-label]:not(.profilebutton):visible')
             assert dugmeler.evaluate_all('L => L.map(e => e.getAttribute("aria-label"))') == SIRA, ad
             for i, isim in enumerate(SIRA):
                 dugmeler.nth(i).hover()

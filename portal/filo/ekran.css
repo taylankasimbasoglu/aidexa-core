@@ -12,13 +12,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media(min-width:761px){.menu-dar .ysk{display:none}}
 .ic{flex:1;display:flex;flex-direction:column}
 .ust{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid var(--c);min-height:58px;padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.kisi>:not(.us-d){order:1}.ust small{display:block;color:var(--a);font-size:12px}.kisi{display:flex;align-items:center;gap:9px}
-.zl{flex:none;position:relative;display:grid;place-items:center;width:44px;height:44px;margin-right:8px;border:1px solid #cbd4de;border-radius:50%;background:#fff;color:var(--a);cursor:pointer}.zl:hover{border-color:var(--m)}.zl svg{width:22px;height:22px;transform-origin:50% 10%}.zl span:empty{display:none}
-.zl span{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;border:2px solid #fff;background:#b10e1c;color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center}
-.zl.var{background:#dc2626;border-color:#dc2626;color:#fff}.zl.yeni svg{animation:sal 2.4s ease-in-out infinite}.zl.yeni::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:2px solid #dc2626;animation:dal 2.4s ease-out infinite;pointer-events:none}
-@keyframes sal{0%,50%,100%{transform:rotate(0)}8%,24%{transform:rotate(20deg)}16%,32%{transform:rotate(-20deg)}40%{transform:rotate(8deg)}}@keyframes dal{0%{transform:scale(1);opacity:.9}60%,100%{transform:scale(1.6);opacity:0}}
-@media(max-width:760px){.kisi>div{display:none}.zl{margin-right:2px}}
-@media(prefers-reduced-motion:reduce){.zl.yeni svg,.zl.yeni::after{animation:none}.zl.yeni::after{inset:-5px}}
+.kisi>:not(.us-d){order:1}.ust small{display:block;color:var(--a);font-size:12px}.kisi,.kisi .sh-user{display:flex;align-items:center;gap:9px}
+@media(max-width:760px){.kisi .sh-user>div{display:none}}
 .av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d3e1fd;font-size:12px;font-weight:600;flex:none}
 main{padding:22px 24px 60px;max-width:1500px;width:100%}
 h1{font-size:23px;margin:0;letter-spacing:-.3px}h2{font-size:17px;margin:0;font-weight:600}h3{font-size:14px;margin:18px 0 8px}

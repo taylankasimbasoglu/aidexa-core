@@ -14,6 +14,7 @@ from urllib.parse import parse_qsl
 from uuid import NAMESPACE_URL, uuid5
 
 import insan_kaynaklari_fixture as fx
+import marka_fixture
 
 from aidexa_people.calendar_service import fixed
 from aidexa_people.db import Invalid, Store, unit_row
@@ -902,6 +903,8 @@ class Api:
             if z:
                 kod, metin = z if isinstance(z, tuple) else (z, 'Servis hazır değil')
                 return route.fulfill(status=kod, content_type='application/json', body=json.dumps({'error': metin}))
+            if yol == '/me/bildirimler':  # KAR-062: ortak zil
+                return marka_fixture.sun(route)
             if yol == '/me/releases/status':  # KAR-052: ortak üst şerit okunmamış yenilik sayısını sorar
                 return route.fulfill(json={'unread': 0, 'running': '1', 'update': None, 'key': 'k'})
             if r.method == 'GET':

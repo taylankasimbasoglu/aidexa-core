@@ -1,6 +1,6 @@
 # Araç ve Filo: kurulum ve geri dönüş (EXA-144)
 
-Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak (3. adım) ve e-posta gönderimini açmak (4. adım) için kullanıcının ayrı onayı gerekir.**
+Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülün kurulumdan sonra açılması onaylıdır (3. adım; kullanıcı kararı, 01.01.2027 20:28, FLO-K28). E-posta gönderimini açmak (4. adım) için kullanıcının ayrı onayı gerekir.**
 
 ## Neyi etkiler
 
@@ -22,6 +22,8 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. **Modülü açmak
 Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 096_filo.sql` ve `Migration transaction committed` yazmalı. **Migration yeni imajdan önce çalışır:** Zimmet Paneli, Benim Sayfam ve işten ayrılış, modül kapalıyken de `filo_` tablolarını okur. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, menü eskisi gibi.
 
 ## 3. Modülü açma
+
+2. adımın denetimleri geçince, 1. adımdaki rol denetimi de tamamsa ayrıca sorulmadan yapılır.
 
 Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden oluşturulur** (`docker restart` yetmez).
 

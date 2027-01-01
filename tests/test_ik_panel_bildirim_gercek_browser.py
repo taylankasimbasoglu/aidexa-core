@@ -49,7 +49,9 @@ def satir(p, ad, metin=''):
 
 def rozet(p):
     p.wait_for_timeout(100)
-    return p.locator('.sh-top .urz').inner_text() if p.locator('.sh-top .urz').count() else ''
+    assert p.locator('.sh-top .urz').count() == 0 and p.locator('.sh-top .zl').count() == 1  # KAR-062: üst şeritte yalnız ortak zil
+    sol = p.locator('.sh-mi :is(.urz,.sh-badge)')
+    return sol.inner_text() if sol.count() else ''
 
 
 def sunucu():
@@ -109,7 +111,7 @@ def izin(t):
     a = sunucu()
     p = t.ac(a, BILDIRIM, once=ESKI)
     m = p.inner_text('main')
-    assert '8 talep İK onayı bekliyor' in m and p.locator('.sh-count').inner_text() == '10' and 'Sahte Tarayıcı' not in p.inner_text('body')
+    assert '8 talep İK onayı bekliyor' in m and rozet(p) == '10' and 'Sahte Tarayıcı' not in p.inner_text('body')
     for x in ('Emi · Çocuk · Doğum günü · 4 Şubat', 'Emi Kobayashi · Çocuk · Doğum günü · 05.02.2016', 'Kayıt silinsin', 'Gönderilmiyor', '2 okunmamış hatırlatma', 'Sessiz saatler', 'Deneme süresi bitiyor', 'İzin tamamlanacak'):
         assert x in m, x
     cek(p, '2-bildirimler')
@@ -156,7 +158,7 @@ def izin(t):
     mesaj(p, 'bilinmiyor', 'alert')
     assert not any('RED' in x for x in a.yazmalar) and p.evaluate('sessionStorage.length') == 0
     # Tarayıcıdaki eski deneme kayıtları okunmaz, silinmez, değiştirilmez.
-    assert p.evaluate('localStorage.length') == 6 and 'Kobayashi' not in p.evaluate('JSON.stringify(localStorage)')
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length') == 6 and 'Kobayashi' not in p.evaluate('JSON.stringify(localStorage)')
 
 
 def tercih(t):
@@ -167,10 +169,10 @@ def tercih(t):
     k.get_by_role('button', name='Deneme süresi bitiyor: okundu say').click()
     k.get_by_role('button', name='Deneme süresi bitiyor: okunmadı say').wait_for()
     assert a.yazmalar[-1][1:] == ('/admin/hr/reminders/read', {'keys': ['probation:kisi-6:%s:30' % a.kisiler[6]['probation_end']], 'read': True}), a.yazmalar[-1]
-    assert '1 okunmamış hatırlatma' in p.inner_text('main') and p.locator('.sh-count').inner_text() == '9'
+    assert '1 okunmamış hatırlatma' in p.inner_text('main') and rozet(p) == '9'
     p.get_by_role('button', name='Tümünü okundu say').click()
     p.wait_for_selector('main h1 + span:not(:has-text("okunmamış"))')
-    assert p.get_by_role('button', name='Tümünü okundu say').is_disabled() and p.locator('.sh-count').inner_text() == '8'
+    assert p.get_by_role('button', name='Tümünü okundu say').is_disabled() and rozet(p) == '8'
     # Onay bildirimi kapatılamaz; hatırlatma kapatılınca listeden ve rozetten düşer, tercih kişiye yazılır.
     s = p.locator('#tercihler')
     assert s.get_by_role('switch', name='İzin talepleri: portal bildirimi').is_disabled()
@@ -278,7 +280,7 @@ def belge(t):
     assert 'Elektronik (PDF)' in p.get_by_role('dialog').inner_text() and not p.get_by_role('dialog').get_by_role('button', name='Reddet').count()
     p.keyboard.press('Escape')
     assert not p.get_by_role('dialog').count() and not any('RED' in x for x in a.yazmalar)
-    assert p.evaluate('localStorage.length+sessionStorage.length') == 0
+    assert p.evaluate('Object.keys(localStorage).filter(k => !k.startsWith("aidexa-zil-")).length + sessionStorage.length') == 0
     temiz(p)
 
 
@@ -337,7 +339,7 @@ def panel(t):
     temiz(p)
     # Rozet listeleri kendisi almayan bağlı ekranda da gerçek sayıyı gösterir; alınamazsa sayı yazmaz.
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')
-    p.wait_for_selector('.sh-top .urz')
+    p.wait_for_selector('.sh-mi .urz')
     assert rozet(p) == '9'
     a.zorla = {'/admin/family-requests': 503}
     p = t.ac(a, '/insan-kaynaklari/organizasyon-tanimlari')

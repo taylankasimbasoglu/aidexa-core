@@ -149,7 +149,6 @@ CREATE TABLE aidexa_people.filo_eposta (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, kisi varchar(128) NOT NULL REFERENCES aidexa_people.person(subject), anahtar varchar(120) NOT NULL, konu varchar(200) NOT NULL, metin varchar(2000) NOT NULL, durum varchar(12) NOT NULL DEFAULT 'bekliyor' CHECK(durum IN ('bekliyor','gonderiliyor','gonderildi','hata')), deneme integer NOT NULL DEFAULT 0, sonraki timestamptz NOT NULL DEFAULT clock_timestamp(), gonderildi_at timestamptz, at timestamptz NOT NULL DEFAULT clock_timestamp(), UNIQUE(kisi,anahtar)
 );
 CREATE INDEX filo_eposta_sira ON aidexa_people.filo_eposta(sonraki) WHERE durum IN ('bekliyor','gonderiliyor');
-CREATE TABLE aidexa_people.filo_zil (kisi varchar(128) NOT NULL, anahtar varchar(120) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp(), PRIMARY KEY(kisi,anahtar));  -- zil listesinde görülenler
 -- Her işlem: istek numarası aynı isteğin iki kez işlenmesini önler, veri alanı gönderilen değerleri saklar.
 CREATE TABLE aidexa_people.filo_gecmis (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, istek uuid NOT NULL UNIQUE, islem varchar(24) NOT NULL, veri jsonb NOT NULL, yanit jsonb NOT NULL, kim varchar(128) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp()

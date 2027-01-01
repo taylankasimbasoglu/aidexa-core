@@ -35,7 +35,7 @@ class FiloPostgres(unittest.TestCase):
 
     def temizle(self):
         with self.kok() as c:
-            for t in ('zil', 'eposta', 'bildirim', 'gecmis', 'iptal', 'dosya', 'hareket', 'lastik', 'hasar', 'ceza', 'gider', 'yakit', 'islem', 'gorev', 'telefon', 'zimmet', 'parca', 'servis', 'tarih', 'km', 'arac', 'firma'): c.execute('DELETE FROM aidexa_people.filo_' + t)
+            for t in ('eposta', 'bildirim', 'gecmis', 'iptal', 'dosya', 'hareket', 'lastik', 'hasar', 'ceza', 'gider', 'yakit', 'islem', 'gorev', 'telefon', 'zimmet', 'parca', 'servis', 'tarih', 'km', 'arac', 'firma'): c.execute('DELETE FROM aidexa_people.filo_' + t)
             c.execute("UPDATE aidexa_people.filo_ayar SET gun='{30,7,1}',eposta_gun=2,km=1000,kime='{sorumlu,zimmetli}',sorumlular='{}',onaycilar='{}',version=1")
             c.execute("DELETE FROM aidexa_people.hr_record WHERE kind IN ('zdemirbas','zkalem','zkat') AND id=ANY(%s)", (list(getattr(self, 'dem', {}).values()),)); c.execute('DELETE FROM aidexa_people.hassas_anahtar'); c.execute('DELETE FROM aidexa_people.person_detail WHERE subject=ANY(%s)', (list(self.k.values()),)); c.execute('DELETE FROM aidexa_people.vehicle_authority WHERE subject=ANY(%s)', (list(self.k.values()),))
 
@@ -145,7 +145,12 @@ class FiloPostgres(unittest.TestCase):
         self.hata('size verilmemiş', 'sorumluYapti', 403, _c=self.sur, id=b['id']); self.is_('sorumluYapti', _c=c, id=b['id']); b = self.bir('b'); self.assertEqual(b['sor']['yap'], g())
         self.hata('bugünden sonra', 'tarihYenile', **dict(y, bitis=g(), s=b['s'])); self.is_('tarihYenile', **dict(y, tutar='1250.50', s=b['s'])); self.assertEqual((self.bir('b')['bitis'], self.bir('b')['sor']['yap'], self.bir('g')['tutar']), (g(300), '', 1250.5))
         self.is_('tarihEkle', v=v, tur='Kasko', bitis=g(5), pol='P-1', sir='Şirket', km=''); k = self.bir('b', tur='Kasko'); self.hata('eski poliçenin', 'tarihYenile', **dict(y, id=k['id'], s=1, pol='p-1', sir='Şirket'))
-        self.assertEqual(self.filo.put(self.e.P + '/filo/zil', json=dict(anahtarlar=['b1', 'c2']), headers=self.e.H).status_code, 200); self.assertEqual(sorted(self.oku()['gor']), ['b1', 'c2'])
+        # KAR-062: süresi geçen iş acildir; birden çok günün yalnız en yenisi, tarih yenilenince hiçbiri
+        with self.s.tx() as c: eposta.uret(c, False, 'https://x.test', today() + timedelta(days=400)); eposta.uret(c, False, 'https://x.test', today() + timedelta(days=401))
+        yan = self.istemci('yan', SURUCU); F = lambda: next(x for x in self.al(yan, '/me/bildirimler')['gruplar'] if x['id'] == 'filo')['satirlar']; A = [x for x in F() if x['acil']]; self.assertEqual([(x['simge'], x['okundu'], x['modul']) for x in A], [('gecikme', False, 'Araç ve Filo')])
+        U = self.e.P + '/me/bildirimler'; self.assertEqual(yan.put(U + '/ayar', json=dict(kapali=['filo']), headers=self.e.H).status_code, 200); self.assertEqual([x['anahtar'] for x in F()], [A[0]['anahtar']]); yan.put(U + '/ayar', json=dict(kapali=[]), headers=self.e.H)
+        for ok in (True, False): self.assertEqual(yan.put(U, json=dict(grup='filo', anahtar=A[0]['anahtar'], okundu=ok), headers=self.e.H).status_code, 200); self.assertEqual(next(x for x in F() if x['anahtar'] == A[0]['anahtar'])['okundu'], ok)
+        b = self.bir('b', id=b['id']); self.is_('tarihYenile', **dict(y, bitis=g(500), s=b['s'])); self.assertEqual([x for x in F() if x['acil']], [])
 
     def test_gorev_ceza_hasar(self):
         v = self.arac(); b = dict(v=v, km=1010, tarih=g(-1), saat='08:00', amac='Diğer'); self.is_('gorevBasla', _c=self.sur, **b); self.hata('Açık bir göreviniz', 'gorevBasla', 409, _c=self.sur, **b)

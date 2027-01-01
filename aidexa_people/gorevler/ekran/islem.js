@@ -52,7 +52,7 @@ let bakildi = new Date().toISOString();
 export async function hatirlat() {
   const an = new Date().toISOString(), zamani = g => new Date(g.kisisel.hatirlatici + ':00+03:00').toISOString(), l = V.hepsi().filter(g => g.kisisel.hatirlatici && V.acikMi(g) && zamani(g) > bakildi && zamani(g) <= an); if (!l.length) { bakildi = an; return; }
   try { await V.bildirimYukle(); bakildi = an; } catch { return; } // bağlantı gelince yeniden denenir
-  ekran.ciz(); for (const g of l) if (V.S.bildirimler.some(b => b.tur === 'hatirlatici' && b.gorev === g.id)) bildir('Hatırlatıcı: ' + g.baslik);
+  ekran.ciz(); dispatchEvent(new Event('aidexa:bildirim-yenile')); for (const g of l) if (V.S.bildirimler.some(b => b.tur === 'hatirlatici' && b.gorev === g.id)) bildir('Hatırlatıcı: ' + g.baslik);
 }
 export async function kisisel(id, alan, haber) {
   try { await sirala(id, () => V.api('PATCH', `/gorevler/kayit/${id}/kisisel`, alan)); Object.assign(V.S.gorevler.get(id).kisisel, alan); ekran.ciz(); if (haber) bildir(haber); return true; }

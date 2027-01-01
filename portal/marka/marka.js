@@ -12,6 +12,10 @@
     var c = document.createElement('link'), j = document.createElement('script');
     c.rel = 'stylesheet'; c.href = T + 'ust.css'; j.src = T + 'ust.js';
     document.head.appendChild(c); document.head.appendChild(j);
+    // KAR-062: aynı şeritlerde ortak bildirim zili
+    c = document.createElement('link'); j = document.createElement('script');
+    c.rel = 'stylesheet'; c.href = T + 'zil.css'; j.src = T + 'zil.js';
+    document.head.appendChild(c); document.head.appendChild(j);
   }
   function hazirla() {
     serit();

@@ -163,6 +163,8 @@ def ik_bilesenleri(b, p):
     assert q.evaluate('document.activeElement.id') == 's3' and q.locator('#b3').is_visible() and q.locator('#b1').is_hidden()
     q.locator('#s2').click()
     assert q.locator('#b2').is_visible() and q.locator('[aria-selected=true]').count() == 1
+    ac('form')  # KAR-065: açılır kutunun oku SVG'dir, tarayıcının oku gizlidir; oka basınca da kutu açılır
+    assert q.evaluate('getComputedStyle(document.querySelector(".ax-acilir select")).appearance') == 'none' and q.locator('.ax-acilir svg').bounding_box()['width'] == 18 and q.evaluate('(() => { const r = document.querySelector(".ax-acilir svg").getBoundingClientRect(); return document.elementFromPoint(r.x + 9, r.y + 9).tagName })()') == 'SELECT'
     ac('suzme')
     q.evaluate("document.addEventListener('ax-suz', e => { window.secilen = e.detail })")
     q.locator('.ax-suz').nth(1).click()

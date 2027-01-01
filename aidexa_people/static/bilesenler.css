@@ -52,6 +52,9 @@ textarea.ax-kutu{padding:9px 12px;min-height:80px;resize:vertical}
 .ax-kutu:focus{border-color:#1d63ed;outline:3px solid #1d63ed;outline-offset:1px}
 .ax-kutu[aria-invalid=true]{border-color:#b10e1c}
 .ax-kutu:disabled{border-color:#cbd4de;background:#eef1f5;color:#4b5563;cursor:not-allowed}
+.ax-acilir{display:block;position:relative}
+.ax-acilir .ax-kutu{appearance:none;padding-right:38px;text-overflow:ellipsis}
+.ax-acilir svg{position:absolute;right:11px;top:50%;width:18px;height:18px;margin-top:-9px;color:#39424e;pointer-events:none}
 .ax-hata{display:block;margin-top:4px;color:#dc2626;font-size:12.5px}
 /* form son */
 /* kart baş */

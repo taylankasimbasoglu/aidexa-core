@@ -1,5 +1,5 @@
 /* EXA-130: Giyim Performans ekranları. Ortak bileşenler bilesenler.css, tarih-secici.css, tarih-kutu.css ve menu.css dosyalarındadır.
-   Grafik renkleri Ayarlar ekranından seçilir (KAR-044, KAR-054); çubuk ve halka renkleri Görevler ekranındaki ortak yüzde bantlarıdır. */
+   Grafik renkleri Ayarlar ve Tanımlar ekranından seçilir (KAR-044, KAR-054); çubuk ve halka renkleri Görevler ekranındaki ortak yüzde bantlarıdır. */
 :root{--grafik-1:#1d63ed;--grafik-2:#c2410c}
 .kabuk{display:flex;min-height:100vh}.govde{flex:1;min-width:0}
 .sh-side{flex:0 0 248px;width:248px;position:sticky;top:0;height:100vh;overflow-x:hidden;overflow-y:auto;z-index:5}

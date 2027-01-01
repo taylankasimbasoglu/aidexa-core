@@ -290,7 +290,7 @@ class ReverifyTests(unittest.TestCase):
 
     # --- EXA-121: Insan Kaynaklari modulu ---
     IK_ROLES = ['portal-access', 'access-human-resources']
-    IK_PAGE = '/insan-kaynaklari/dijital-talimatlar'  # henüz yönetici API'sine bağlı olmayan modül sayfası
+    IK_PAGE = '/insan-kaynaklari/mobil-onaylar'  # henüz yönetici API'sine bağlı olmayan modül sayfası
     IK_BAGLI = '/insan-kaynaklari/personel-listesi'  # mfa_policy.HR_PAGES içindeki sayfa
 
     def test_hr_reverify_only_for_module_pages_and_open_switch(self):

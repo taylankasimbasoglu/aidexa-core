@@ -367,7 +367,7 @@ class Api:
             a = yol.split('/')[-1]
             l = sorted(self.defter[a].values(), key=lambda r: (r['kind'], r['sort']))
             ek = hr_records.zimmet_ek(l, [x for x in map(onboarding.asset_want, self.zimmet_planlari) if x]) if a == 'zimmet' else {}
-            if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': [], 'onaylar': {}}  # dosyalı hâl ik_dokuman_fixture ile denenir
+            if a == 'dokuman': ek = {'yetkiler': [], 'yaz': True, 'kapali': '', 'dosyalar': [], 'onaylar': {}, 'numaralar': {}, 'gozden': {}}  # dosyalı hâl ik_dokuman_fixture ile denenir
             if a == 'isg': ek = {'izin': self.isg_izin}  # A-287: bugün izinli olan ve vekili
             return {'items': l, 'log': self.defter_gunluk[a], 'today': today(), **ek}
         if yol in ('/context', '/me', '/me/tasks', '/me/task-people', '/me/goals'):
@@ -400,6 +400,10 @@ class Api:
         if yol == '/admin/hr/page':
             t = {g: dict(values={**v, **self.metin.get(g, ({}, None))[0]}, version=self.metin.get(g, ({}, None))[1]) for g, v in benim.TEXTS.items()}
             return {'today': today(), 'texts': t, 'topics': self.konular, 'announcements': [d for d in self.duyurular if {'kind': 'announcement', 'id': d['id']} not in self.silinen], 'removed': self.silinen, 'log': self.sayfa_gunluk[::-1]}
+        if yol == '/me/notices': return {'today': today(), 'items': []}
+        if yol == '/admin/hr/notices':  # boş liste; tebliğ akışının sahte deposu test_ik_teblig_gercek_browser içindedir
+            return dict(today=str(today()), hazirlar=True, kurum=True, birimler=None, items=[], ayar=dict(ana_sn=60, bilgi_sn=60, onay_sn=90, dosya_mb=None, amir_gun=1, ik_gun=3, izin_gun=3, gozden_ay=12, version=1), turler=[], gruplar=[], yerler=[], hazir=[], duzen=dict(kisaltma='DFD', ayrac='-', rev='R', talimatSeri='', kurum='Kurum', logoYer='sol', logo=None, renk='#1147b8', alanlar=[], alt='', version=1), seriler=[], unvanlar=None, unvanEtkin=True, numarasiz=0)
+        if yol == '/admin/hr/notice-archive': return dict(items=[])
         if yol == '/admin/hr/reminders':
             return self.hatirlatma()
         if yol == '/admin/hr/summary':

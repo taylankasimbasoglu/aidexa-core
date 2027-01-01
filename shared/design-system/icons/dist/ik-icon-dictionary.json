@@ -12,7 +12,7 @@
  "note": "stroke-width ekranda yerine göre 1.65-3 arasında verilir; sözlük çizimi tutar.",
  "counts": {
   "ik": 313,
-  "ui_shared": 9
+  "ui_shared": 12
  },
  "entries": [
   {
@@ -3619,6 +3619,17 @@
    ]
   },
   {
+   "id": "ui/filter",
+   "symbol": "aidx-ui-filter",
+   "source": "shared/design-system/icons/src/ui/filter.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
+   ]
+  },
+  {
    "id": "ui/gear",
    "symbol": "aidx-ui-gear",
    "source": "shared/design-system/icons/src/ui/gear.svg",
@@ -3726,6 +3737,28 @@
     "PersonelListesi",
     "SistemAyarlari",
     "TakvimMesaiTanimlari"
+   ]
+  },
+  {
+   "id": "ui/search",
+   "symbol": "aidx-ui-search",
+   "source": "shared/design-system/icons/src/ui/search.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
+   ]
+  },
+  {
+   "id": "ui/sort",
+   "symbol": "aidx-ui-sort",
+   "source": "shared/design-system/icons/src/ui/sort.svg",
+   "screens": [
+    "BenimSayfam",
+    "DijitalTalimatlar",
+    "TebligKutuphane",
+    "TebligTanim"
    ]
   },
   {

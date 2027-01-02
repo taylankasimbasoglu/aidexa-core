@@ -316,6 +316,7 @@
    "screens": [
     "OrganizasyonSemasi",
     "OrganizasyonSemasiTam",
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -422,6 +423,7 @@
     "CalisanKarnesi",
     "DijitalTalimatlar",
     "PersonelListesi",
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -456,7 +458,8 @@
    "source": "shared/design-system/icons/src/ik/check-circle.svg",
    "screens": [
     "DijitalTalimatlar",
-    "IzinTakvimi"
+    "IzinTakvimi",
+    "telefon.js"
    ]
   },
   {
@@ -806,6 +809,7 @@
     "ZimmetPaneli",
     "pencere-dugme.js",
     "pencere.js",
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -1361,6 +1365,7 @@
    "symbol": "aidx-ik-fuel",
    "source": "shared/design-system/icons/src/ik/fuel.svg",
    "screens": [
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -1379,6 +1384,7 @@
    "symbol": "aidx-ik-gauge",
    "source": "shared/design-system/icons/src/ik/gauge.svg",
    "screens": [
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -2560,7 +2566,8 @@
    "symbol": "aidx-ik-picture",
    "source": "shared/design-system/icons/src/ik/picture.svg",
    "screens": [
-    "Panel"
+    "Panel",
+    "telefon.js"
    ]
   },
   {
@@ -3600,6 +3607,7 @@
     "Performans",
     "PersonelBorclari",
     "Raporlar",
+    "telefon.js",
     "temel.js"
    ]
   },
@@ -3685,6 +3693,7 @@
    "source": "shared/design-system/icons/src/ik/wrench.svg",
    "screens": [
     "ZimmetPaneli",
+    "telefon.js",
     "temel.js"
    ]
   },

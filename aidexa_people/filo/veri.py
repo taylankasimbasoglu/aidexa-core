@@ -32,7 +32,7 @@ def surucu(c, ben):
 
 
 def yakit_araclari(c, kisi):
-    """Sürücünün yakıt fişi girebileceği araçlar: üzerine zimmetli olan, şu an ya da bugün görevde kullandığı."""
+    """Sürücünün yakıt fişi girebileceği ve arızasını bildirebileceği araçlar: üzerine zimmetli olan, şu an ya da bugün görevde kullandığı. Kural yalnız buradadır."""
     return [r['arac'] for r in hepsi(c, f'SELECT arac FROM {S}filo_gorev WHERE kisi=%s AND NOT iptal AND (bit IS NULL OR bit::date=%s) UNION SELECT arac FROM {S}filo_zimmet WHERE kisi=%s AND iade IS NULL', kisi, today(), kisi)]
 
 
@@ -62,7 +62,7 @@ def goruntu(c, kim, dosya):
     """kim: hizmet.Kim. dosya: şifreli dosya adını açan nesne (hizmet.Dosyalar)."""
     ben, filo, surucu_ = kim.sub, kim.filo, kim.surucu
     A = hepsi(c, f'SELECT a.*,u.name AS birim_ad FROM {S}filo_arac a LEFT JOIN {S}units u ON u.id=a.birim ORDER BY a.plaka'); Z = hepsi(c, f'SELECT * FROM {S}filo_zimmet ORDER BY id'); D = hepsi(c, f'SELECT * FROM {S}filo_gorev WHERE NOT iptal ORDER BY bas DESC,id DESC')
-    SV = hepsi(c, f'SELECT s.*,f.ad AS firma_ad FROM {S}filo_servis s JOIN {S}filo_firma f ON f.id=s.firma ORDER BY s.id'); acik = {z['arac']: z for z in Z if z['iade'] is None}; gorevde = {d['arac'] for d in D if d['bit'] is None}; serviste = {s['arac'] for s in SV if s['durum'] == 'Serviste'}
+    SV = hepsi(c, f'SELECT s.*,f.ad AS firma_ad FROM {S}filo_servis s LEFT JOIN {S}filo_firma f ON f.id=s.firma ORDER BY s.id'); acik = {z['arac']: z for z in Z if z['iade'] is None}; gorevde = {d['arac'] for d in D if d['bit'] is None}; serviste = {s['arac'] for s in SV if s['durum'] == 'Serviste'}
     benim = {a['id'] for a in A if not surucu_ or (a['id'] in acik and acik[a['id']]['kisi'] == ben)}
     B = [b for b in hepsi(c, f'SELECT * FROM {S}filo_tarih ORDER BY bitis,id') if b['arac'] in benim or b['sorumlu'] == ben]
     H = [h for h in hepsi(c, f'SELECT h.*,s.no AS srv FROM {S}filo_hasar h LEFT JOIN {S}filo_servis s ON s.id=h.servis ORDER BY h.id DESC') if h['arac'] in benim or ben in (h['kullanan'], h['bildiren'])]
@@ -89,7 +89,7 @@ def goruntu(c, kim, dosya):
         if a['id'] in benim: out.update(tip=a['tip'], yil=a['yil'], yakit=a['yakit'], birim=a['birim_ad'] or '', birimId=str(a['birim'] or ''), sasi=a['sasi'], motor=a['motor'], tescil=g(a['tescil']), sahip=a['sahip'], sahipAd=a['sahip_ad'], dn=a['demirbas_no'], not_=a['aciklama'], s=a['version'])
         return out
     def servis(s):
-        return dict(id=s['id'], no=s['no'], v=s['arac'], durum=s['durum'], acan=k(s['acan']), acanS=s['acan'], tarih=g(s['tarih']), neden=s['neden'], sikayet=s['sikayet'], firma=s['firma_ad'], onay=g(s['onay']), onaylayan=k(s['onaylayan']), giris=g(s['giris']), gkm=s['gkm'], yakit=s['yakit'], ekip=s['ekipman'], anahtar=s['anahtar'], hasar=s['hasar'], sinir=s['sinir'],
+        return dict(id=s['id'], no=s['no'], v=s['arac'], durum=s['durum'], acan=k(s['acan']), acanS=s['acan'], tarih=g(s['tarih']), neden=s['neden'], sikayet=s['sikayet'], firma=s['firma_ad'] or '', onay=g(s['onay']), onaylayan=k(s['onaylayan']), giris=g(s['giris']), gkm=s['gkm'], yakit=s['yakit'], ekip=s['ekipman'], anahtar=s['anahtar'], hasar=s['hasar'], sinir=s['sinir'],
                     cikis=g(s['cikis']), ckm=s['ckm'], islem=s['islem'], parca=[dict(id=p['id'], ad=p['ad'], adet=say(p['adet']), tur=p['tur'], tutar=say(p['tutar'])) for p in P.get(s['id'], ())], iscilik=say(s['iscilik']), diger=say(s['diger']), kdv=say(s['kdv']), toplam=say(s['toplam']), fatura=s['fatura'], ftar=g(s['fatura_tarihi']),
                     odeme=s['odeme'] or '', uneden=s['ucretsiz_neden'], kontrol=s['kontrol'], snt=g(s['sonraki_tarih']), snk=s['sonraki_km'] or '', kalan=s['kalan'], iptal=s['iptal_neden'], s=s['version'])
     tn = {l: [] for l in K.LISTE}

@@ -11,19 +11,19 @@ const belgeIslem = (tur, v, ek = {}, simge) => gonder(tur, { dokuman: +v, surum:
 const surumNo = v => (belge(v) || D.yetki.birimler.flatMap(b => b.kilitli).find(x => x.id === +v)).surum;
 
 /* Parça parça yükler; başlayınca düğmeler kapanır. Dosya değişmediyse yüklenen kopya yeniden kullanılır. */
-let yuklenen = null;
+let yuklenen = null, yarim = null;
 const oku64 = b => new Promise((ok, red) => { const r = new FileReader(); r.onerror = () => red(new Error('Dosya okunamadı.')); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.readAsDataURL(b); });
 async function yukle(f) {
   if (yuklenen && yuklenen.f === f) return yuklenen.id;
-  const p = P(), y = p.querySelector('#dosya-ad'), id = crypto.randomUUID(); mesgul = true; document.body.classList.add('mesgul'); p.querySelectorAll('.alt .ana').forEach(b => { b.disabled = true; });
+  const p = P(), y = p.querySelector('#dosya-ad'), e0 = yarim && yarim.f === f ? yarim : { f, id: crypto.randomUUID(), i: 0 }, id = e0.id; yarim = e0; mesgul = true; document.body.classList.add('mesgul'); p.querySelectorAll('.alt .ana').forEach(b => { b.disabled = true; });
   try {
     const { parca, parcaBoyu } = await iste(UC + '/dosya', { id, ad: f.name, boyut: f.size });
-    for (let i = 0; i < parca; i++) {
-      y.textContent = i === parca - 1 && parca > 1 ? 'Virüs taraması yapılıyor…' : `Yükleniyor: %${Math.round(i * 100 / parca)}`; const g = { icerik: await oku64(f.slice(i * parcaBoyu, (i + 1) * parcaBoyu)) };
+    for (let i = e0.i; i < parca; i++) {
+      e0.i = i; y.textContent = i === parca - 1 && parca > 1 ? 'Virüs taraması yapılıyor…' : `Yükleniyor: %${Math.round(i * 100 / parca)}`; const g = { icerik: await oku64(f.slice(i * parcaBoyu, (i + 1) * parcaBoyu)) };
       for (let n = 0; ; n++) { if (!p.isConnected) throw new Error('Yükleme bırakıldı.'); try { await iste(`${UC}/dosya/${id}/${i}`, g); break; } catch (e) { if (e.kod || n > 1) throw e; } }
     }
-    yuklenen = { f, id }; return id;
-  } finally { mesgul = false; document.body.classList.remove('mesgul'); if (p.isConnected) { y.textContent = f.name; p.querySelectorAll('.alt .ana').forEach(b => { b.disabled = false; }); } }
+    yuklenen = { f, id }; yarim = null; return id;
+  } catch (e) { if (e.kod && e.kod < 500) yarim = null; throw e; /* sunucu meşgulse aynı dosya kaldığı parçadan sürer */ } finally { mesgul = false; document.body.classList.remove('mesgul'); if (p.isConnected) { y.textContent = f.name; p.querySelectorAll('.alt .ana').forEach(b => { b.disabled = false; }); } }
 }
 /* Dosyalı pencerenin kaydı: önce dosya, sonra kayıt. */
 async function dosyali(tur, veri, f, simge) {
@@ -86,9 +86,10 @@ Object.assign(I, {
   yayinla(v) { return belgeIslem('dok_yayinla', v, {}, 'dokuman-yayin'); },
   geri(v) { pencere('Yazara geri gönder', alan('Neyin değişmesi gerekiyor?', yazi('neden')), dug('Geri gönder', 'reply', 'gerikaydet', v, 'ana')); },
   gerikaydet(v) { const neden = al('neden'); if (neden.length < 5) return hata('Gerekçeyi en az 5 karakterle yazın.'); return belgeIslem('dok_geri', v, { neden }, 'arsiv-ret'); },
-  kilit(v) { const k = D.yetki && D.yetki.birimler.flatMap(b => b.kilitli).find(x => x.id === +v), d = belge(v); pencere('Kilidi aç', `<div class="uy sari">${R('arsiv-kilit')}<div><b>${esc(k ? k.kisi : d.calisan)}</b> bu dokümanı düzeltiyor. Kilit açılırsa çalışma kopyası taslaklarda saklanır ve dokümanı başkası düzeltmeye alabilir. Bilgisayarında duran, geri verilmemiş değişiklikler burada yoktur.</div></div>`, dug('Kilidi aç', 'lock-open', 'kilitkaydet', v, 'ana')); },
+  kilit(v) { const k = D.yetki && D.yetki.birimler.flatMap(b => b.kilitli).find(x => x.id === +v), d = belge(v), t = k ? k.taslak : d.durum === 'taslak'; if (t) { pencere('Taslağı düzeltmeye aç', `<div class="uy sari">${R('arsiv-kilit')}<div><b>${esc(k ? k.kisi : d.calisan)}</b> bu taslağı onaya göndermedi. Açarsanız taslak saklanır ve dolabın başka bir tam yetkilisi düzeltmeye alabilir.</div></div>`, dug('Taslağı aç', 'lock-open', 'kilitkaydet', v, 'ana')); return; } pencere('Kilidi aç', `<div class="uy sari">${R('arsiv-kilit')}<div><b>${esc(k ? k.kisi : d.calisan)}</b> bu dokümanı düzeltiyor. Kilit açılırsa çalışma kopyası taslaklarda saklanır ve dokümanı başkası düzeltmeye alabilir. Bilgisayarında duran, geri verilmemiş değişiklikler burada yoktur.</div></div>`, dug('Kilidi aç', 'lock-open', 'kilitkaydet', v, 'ana')); },
   kilitkaydet(v) { return belgeIslem('dok_kilit', v); },
-  arsivno(v) { pencere('Arşiv belge numarası', `${alan('Arşiv Yönetimi belge numarası', met('arsiv_no', '', 40))}<p class="ax-not">Numarayı, kâğıt aslın Arşiv Yönetimi'ndeki kaydında yazdığı gibi yazın. Örnek: 2026-000415</p>`, dug('Kaydet', 'save-disk', 'arsivnokaydet', v, 'ana')); },
+  arsivno(v) { pencere('Arşiv belge numarası', `${alan('Arşiv Yönetimi belge numarası', met('arsiv_no', (D.dokuman && D.dokuman.id === +v && D.dokuman.arsivNo) || '', 40))}<p class="ax-not">Numarayı, kâğıt aslın Arşiv Yönetimi'ndeki kaydında yazdığı gibi yazın. Örnek: 2026-000415</p>`, dug('Kaydet', 'save-disk', 'arsivnokaydet', v, 'ana')); },
+  arsivduzelt(v) { I.arsivno(v); },
   arsivnokaydet(v) { const n = al('arsiv_no'); if (!n) return hata('Arşiv belge numarasını yazın.'); return belgeIslem('dok_arsivno', v, { arsiv_no: n }); },
   sorumlu(v) { const d = D.dokuman; pencere('Sorumluyu değiştir', `${alan('Yeni sorumlu', sec('kisi', [['', 'Seçin'], ...d.tamlar.map(k => [k.kisi, unvanli(k)])], d.sorumluKisi))}<p class="ax-not">Yalnız dolabın tam yetkilileri seçilebilir.</p>`, dug('Kaydet', 'save-disk', 'sorumlukaydet', v, 'ana')); },
   sorumlukaydet(v) { const kisi = al('kisi'); if (!kisi) return hata('Yeni sorumluyu seçin.'); return belgeIslem('dok_sorumlu', v, { kisi }, 'arsiv-kisi'); },

@@ -34,7 +34,7 @@ class Sunucu:
         elif not marka_fixture.sun(route, yol): route.fulfill(status=404)
 
 
-def ac(b, s, yol, w=1440, h=900, hata=None, bekle='#menu button, .bos', olcek=1):
+def ac(b, s, yol, w=1440, h=900, hata=None, bekle='#icerik:not([aria-busy])', olcek=1):
     c = b.new_context(timezone_id='Europe/Istanbul', locale='tr-TR', viewport={'width': w, 'height': h}, device_scale_factor=olcek); c.route('**/*', s.sun); p = c.new_page(); p.set_default_timeout(6000)
     if hata is not None:
         p.on('pageerror', lambda e: hata.append(str(e.stack or e))); p.on('console', lambda m: hata.append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)

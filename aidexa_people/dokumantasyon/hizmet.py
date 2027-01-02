@@ -31,7 +31,7 @@ class Oturum:
         self.admin = self.kalite and 'portal-admin' in roller
         self.dy = self.kalite and (self.admin or sub == self.k.doky)
         self.yonetici = sub in self.k.yoneticiler
-        self.butun_tipler = {t['id']: t for t in self.v.tipler()}; self.tipler = {i: t for i, t in self.butun_tipler.items() if t['aktif']}; self.odalar = {x['id']: x for x in self.v.odalar()}; self.dolaplar = {x['id']: x for x in self.v.dolaplar()}
+        self.butun_tipler = {t['id']: t for t in self.v.tipler()}; self.tipler = {i: t for i, t in self.butun_tipler.items() if t['aktif']}; self.odalar = {x['id']: x for x in self.v.odalar()}; self.dolaplar = {x['id']: x for x in self.v.dolaplar() if x['oda'] in self.odalar}
         self.yetkiler, self.talepciler = self.v.yetkiler(), self.v.talepciler(); self.klasorler = {x['id']: x for x in self.v.klasorler()}; self.ayar = {**AYAR, **{a: d for a, d in self.v.ayarlar().items() if a in AYAR}}
     @cached_property
     def belgeler(self): return Belgeler(self)
@@ -62,14 +62,14 @@ class Oturum:
     # ---- yazma yardımcıları
     def iz(self, konu, kayit, islem): self.v.hareket(konu, kayit, islem, self.ad, self.sub)
     def bildir(self, kisi, anahtar, baslik, mesaj, ekran, acil=False, vekile=None):
-        """vekile: talebi açan kişi; verilirse izindeki onaylayanın vekiline de haber gider, vekil kendi talebi için haber almaz."""
+        """vekile: talebi açan ya da dokümanı hazırlayan kişiler; verilirse izindeki onaylayanın vekiline de haber gider, vekil kendi talebi için haber almaz."""
         if kisi and kisi != self.sub: self.v.bildir(kisi, anahtar, baslik, mesaj, ekran, acil)
         v = kisi and vekile and self.k.vekili(kisi)
-        if v and v not in (self.sub, vekile): self.v.bildir(v, anahtar, baslik, f"{mesaj} ({self.k.kisiler[kisi]['ad']} vekili)", ekran, acil)
+        if v and v not in (self.sub, *vekile): self.v.bildir(v, anahtar, baslik, f"{mesaj} ({self.k.kisiler[kisi]['ad']} vekili)", ekran, acil)
     def talep_haberi(self, no, t, durum):
         """Sıradaki kişiye onay isteği, talebi açana ilerleme haberi."""
         a = self.k.onaylayan(durum, t['birim'], t['kisi'])
-        self.bildir(a, f'talep:{no}:{durum}', t['ad'], f"{t['tur']} talebi " + ('açılmayı bekliyor' if durum == 'dy' else 'onayınızı bekliyor'), 'talep', True, vekile=None if durum == 'dy' else t['kisi'])
+        self.bildir(a, f'talep:{no}:{durum}', t['ad'], f"{t['tur']} talebi " + ('açılmayı bekliyor' if durum == 'dy' else 'onayınızı bekliyor'), 'talep', True, vekile=None if durum == 'dy' else (t['kisi'],))
         if durum != 'birim': self.bildir(t['kisi'], f'talep:{no}:{durum}:acan', t['ad'], 'Talebiniz onaylandı, ' + ('genel müdüre' if durum == 'gm' else 'doküman yöneticisine') + ' geçti', 'taleplerim')
         return a
 
@@ -87,13 +87,13 @@ class Dokumantasyon(BelgeIslem):
             o = Oturum(c, sub, roller, k); o.yazar(); mb = o.ayar['dosya_mb']
             if not any(o.duzey(x) == 'tam' for x in o.dolaplar): raise Forbidden('Dosyayı yalnız bir dolabın tam yetkilisi yükler')
         return self.dosyalar.baslat(sub, d, mb)
-    def dosya_ac(self, sub, roller, k, no, islem):
-        """Sürümün dosyası. Açma ve indirme hareketlere yazılır; yazılamazsa dosya verilmez."""
+    def dosya_ac(self, sub, roller, k, no, islem, ekrandan=True):
+        """Sürümün dosyası. ekrandan: isteği modülün ekranı yaptı; adres çubuğundan açılan hassas dosya bilgisayara ineceği için verilmez. Açma ve indirme hareketlere yazılır; yazılamazsa dosya verilmez."""
         if islem not in ('gor', 'indir'): raise Invalid('İstek geçersiz')
         with self.store.tx() as c:
             o = Oturum(c, sub, roller, k); b = o.belgeler; s = o.v.surum(no); x = s and b.L.get(s['dokuman'])
             if not x or not b.gorur(x) or not b.surum_gorur(x, s): raise Missing('Doküman bulunamadı')
-            if islem == 'indir' and not b.indirir(x, s): raise Forbidden('Hassas doküman indirilemez.')
+            if (islem == 'indir' or not ekrandan) and not b.indirir(x, s): raise Forbidden('Hassas doküman indirilemez.')
             if islem == 'gor' and s['uzanti'] not in K.GORUNUR: raise Invalid('Bu dosya türü tarayıcıda açılmaz. Dosyayı indirin.')
             o.iz('dokuman', x['id'], f"R{s['no']} " + ('görüntülendi' if islem == 'gor' else 'indirildi')); r = o.v.dosya_bilgi(s['dosya'])
         return self.dosyalar.akis(r, f"{x['no']} R{s['no']} {x['ad']}".translate({ord(c): '-' for c in '/\\:*?"<>|'}))
@@ -226,7 +226,7 @@ class Dokumantasyon(BelgeIslem):
         eski = o.yetkiler.get(x['id'], {}); ad = lambda s: o.k.kisiler[s]['ad'] if s in o.k.kisiler else 'Ayrılan personel'
         giden = {s for s, z in eski.items() if z == 'tam' and s in o.k.yoneticiler and y.get(s) != 'tam'}
         for e in o.belgeler.L.values():
-            s = next((s for s in (e['sorumlu'], e['c'] and e['c']['kisi']) if s in giden), None) if e['dolap'] == x['id'] else None
+            s = next((s for s in (e['sorumlu'], e['c'] and not e['c']['serbest'] and e['c']['kisi']) if s in giden), None) if e['dolap'] == x['id'] else None
             if s: raise Invalid(f"{ad(s)}, \"{e['ad']}\" dokümanından sorumlu veya üzerinde çalışıyor. Önce onu devredin.")
         L = [f"{ad(s)}: {K.DUZEY.get(eski.get(s), 'Yok')}, yeni {K.DUZEY.get(y.get(s), 'Yok')}" for s in sorted({*eski, *y}) if eski.get(s) != y.get(s)]
         if L: o.v.yetki_yaz(x['id'], y); o.iz('dolap', x['id'], 'Yetkiler değişti. ' + '; '.join(L))

@@ -59,8 +59,8 @@ class Kurulum:
     def yap(self, kim, tur, no, kod=200, **d):
         x = self.sor('SELECT surum FROM aidexa_people.dokumantasyon_dokuman WHERE id=%s', no)[0][0]; return self.is_(kim, tur, kod, dokuman=no, **{'surum': x, **d})
     def olmaz(self, metin, kim, tur, no, kod=403, **d): self.assertIn(metin, self.yap(kim, tur, no, kod, **d)['error'])
-    def ac(self, kim, surum, islem='gor', kod=200):
-        r = self.istemci(kim).get(self.e.P + f'/dokumantasyon/dosya/{surum}?islem={islem}'); self.assertEqual(r.status_code, kod, r.data[:200]); return r
+    def ac(self, kim, surum, islem='gor', kod=200, **h):
+        r = self.istemci(kim).get(self.e.P + f'/dokumantasyon/dosya/{surum}?islem={islem}', headers=h); self.assertEqual(r.status_code, kod, r.data[:200]); return r
     def yayinda(self, **k): no = self.yeni(**k)['dokuman']; self.yap('sef', 'dok_gonder', no); self.yap('gm', 'dok_onayla', no); return no
     def zil(self, kim): return [(r[0], r[1]) for r in self.sor('SELECT baslik,metin FROM aidexa_people.dokumantasyon_bildirim WHERE kisi=%s ORDER BY id', self.k[kim])]
 
@@ -179,6 +179,42 @@ class Belge(Kurulum, unittest.TestCase):
     def test_taranmis_dokuman_arsiv_numarasi(self):
         self.kur(); no = self.yeni(dosya='Tarama.jpg', icerik=JPG)['dokuman']; self.assertEqual((self.dok('sef', no)['eksik'], self.dok('sef', no)['eylem'][0]), (True, 'arsivno')); self.olmaz('açık değil', 'sef', 'dok_gonder', no); self.olmaz('yazdığı gibi', 'sef', 'dok_arsivno', no, 400, arsiv_no='numara yok'); self.yap('sef', 'dok_arsivno', no, arsiv_no='2026-000415')
         self.assertIn('başka bir dokümanda', self.yeni(dosya='T.png', icerik=b'\x89PNG\r\n\x1a\n1', arsiv_no='2026-000415', kod=400)['error']); self.yap('sef', 'dok_gonder', no)
+
+    # ---- ayrı denetimin bulduğu durumlar
+    def pasif(self, kim):
+        with self.kok() as c: c.execute('UPDATE aidexa_people.person SET active=false WHERE subject=%s', (self.k[kim],))
+    def test_kisiye_ozel_dokuman_sahipsiz_kalmaz(self):
+        self.kur({'sef': 'tam', 'ipk': 'tam'}); no = self.yeni('ipk', sorumlu=self.k['ipk'], ozel=True)['dokuman']; self.pasif('ipk'); x = self.ayrinti('gm', no); self.assertEqual((x['durum'], x['yayin'], x['eylem'], [k['ad'] for k in x['tamlar']]), ('taslak', None, ['sorumlu'], ['Haruto Mori']))
+        self.al(self.istemci('gm'), '/me/bildirimler'); self.al(self.istemci('gm'), '/me/bildirimler'); self.assertEqual([m for _, m in self.zil('gm')].count('Aiko Kondo artık sorumlu değil, yeni sorumluyu seçin'), 1)
+        self.assertIsNone(self.dok('sef', no)); self.yap('gm', 'dok_sorumlu', no, kisi=self.k['sef']); self.assertEqual(self.dok('sef', no)['eylem'], ['gonder', 'al', 'yetki', 'sorumlu'] if self.dok('sef', no)['elimde'] else ['al', 'kilit', 'yetki', 'sorumlu'])
+    def test_yetkisi_biten_sorumlunun_yerine_yoneticisi_gecer(self):
+        self.kur({'sef': 'tam', 'ipk': 'tam'}); no = self.yeni('ipk', sorumlu=self.k['ipk'], ozel=True)['dokuman']
+        with self.kok() as c: c.execute('DELETE FROM aidexa_people.dokumantasyon_yetki WHERE kisi=%s', (self.k['ipk'],))
+        self.assertEqual([k for k in ('sef', 'gm', 'dy', 'ipk') if self.dok(k, no)], ['gm']); self.yap('gm', 'dok_sorumlu', no, kisi=self.k['sef']); self.assertIsNotNone(self.dok('sef', no))
+    def test_bekleyen_taslagi_baska_yetkili_acar(self):
+        self.kur({'sef': 'tam', 'ipk': 'tam', 'gm': 'oku'}); no = self.yayinda(); self.yap('ipk', 'dok_al', no); self.yap('ipk', 'dok_ver', no, aciklama='Madde 4 değişti', gecer=None); d = lambda: self.oku('sef')['yetki']['birimler'][0]; self.assertEqual(d()['kilitli'], []); self.izin('ipk', 'dis'); self.assertTrue(d()['kilitli'][0]['taslak'])
+        self.olmaz('üzerinde çalışıyor', 'sef', 'dok_al', no, 409); self.olmaz('tam yetkilisi', 'gm', 'dok_kilit', no); self.yap('sef', 'dok_kilit', no); self.assertEqual((self.dok('sef', no)['durum'], d()['kilitli']), ('taslak', [])); self.assertTrue(any('düzeltmesine açtı' in m for _, m in self.zil('ipk')))
+        self.yap('sef', 'dok_al', no); self.assertEqual([(s['no'], s['durum']) for s in self.ayrinti('sef', no)['surumler']], [(1, 'calisma'), (1, 'birakildi'), (0, 'yayinda')]); self.is_('sef', 'yetki', dolap=self.dolap, surum=d()['dolaplar'][0]['surum'], yetkiler={self.k['sef']: 'tam'})
+    def test_taslak_aciklamasi_salt_okunura_gorunmez(self):
+        self.kur({'sef': 'tam', 'ipk': 'tam', 'gm': 'oku'}); no = self.yayinda(); self.yap('sef', 'dok_al', no); self.yap('sef', 'dok_ver', no, aciklama='Gizli not; eski sürüm yayınlandı, görüntülendi', gecer=None)
+        self.assertEqual([h['islem'] for h in self.ayrinti('gm', no)['hareket'] + self.oku('gm')['sonHareket']], ['R0 yayınlandı'] * 2); self.assertTrue(any('Gizli not' in h['islem'] for h in self.oku('sef')['sonHareket']))
+    def test_son_onay_yeni_genel_mudurde(self):
+        self.kur({'sef': 'tam'}, onay=('dy',)); no = self.yeni(tip='Prosedür')['dokuman']; self.yap('sef', 'dok_gonder', no); self.yap('dy', 'dok_onayla', no)
+        with self.kok() as c: c.execute("UPDATE aidexa_people.units SET manager_subject=%s WHERE manager_subject=%s", (self.k['ipk'], self.k['gm']))
+        self.assertIsNone(self.dok('gm', no)); self.assertEqual(self.dok('ipk', no)['eylem'], ['onayla', 'geri']); self.al(self.istemci('ipk'), '/me/bildirimler'); self.assertIn(('Taşıma Sözleşmesi', 'Onayınızı bekliyor'), self.zil('ipk')); self.yap('ipk', 'dok_onayla', no)
+    def test_dosyayi_yukleyen_onaylayamaz(self):
+        self.kur(); no = self.yeni()['dokuman']; self.yap('sef', 'dok_al', no); self.yap('ipk', 'dok_kilit', no); self.yap('ipk', 'dok_al', no); self.yap('ipk', 'dok_ver', no, aciklama='Yalnız tarih', gecer=g(60)); self.yap('ipk', 'dok_gonder', no)
+        self.olmaz('açık değil', 'sef', 'dok_onayla', no); self.assertEqual(self.ayrinti('ipk', no)['onay']['adimlar'][0]['asil'], 'Kenji Sato'); self.yap('gm', 'dok_onayla', no)
+    def test_hassas_dosya_adres_cubugundan_inmez_ve_arsiv_no_duzelir(self):
+        self.kur(); no = self.yeni(dosya='T.jpg', icerik=JPG, hassas=True, arsiv_no='2026-000415')['dokuman']; s = self.ayrinti('sef', no)['surumler'][0]['id']; self.ac('sef', s, kod=403, **{'Sec-Fetch-Dest': 'document'}); self.ac('sef', s, **{'Sec-Fetch-Dest': 'empty'})
+        self.yap('sef', 'dok_arsivno', no, arsiv_no='2026-000416'); self.assertEqual(self.ayrinti('sef', no)['arsivNo'], '2026-000416'); self.assertIn('düzeltildi: 2026-000415, yeni 2026-000416', self.ayrinti('sef', no)['hareket'][0]['islem'])
+        n2 = self.yeni()['dokuman']; self.olmaz('açık değil', 'sef', 'dok_arsivno', n2, arsiv_no='2026-000417')
+    def test_yarim_yukleme_siniri_ve_temizligi(self):
+        self.kur()
+        for _ in range(20): f, _j = self.baslat('sef', 'A.pdf', 5)
+        self.baslat('sef', 'A.pdf', 5, 409); self.baslat('sef', 'A.pdf', 5, ident=f)
+        with self.kok() as c: c.execute("UPDATE aidexa_people.dokumantasyon_dosya SET at=at-interval '2 days'")
+        self.baslat('ipk', 'A.pdf', 5); self.assertEqual(self.sor('SELECT count(*) FROM aidexa_people.dokumantasyon_dosya'), [(18,)]); self.baslat('sef', 'A.pdf', 5)
 
     # ---- ayarlar, hatırlatma, tekrar
     def test_tip_tanimi(self):

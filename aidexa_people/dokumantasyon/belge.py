@@ -10,6 +10,7 @@ from . import kurallar as K
 from .alan import adi, evet, gecerlilik, iso, metin, sayi
 
 ESKIDI = 'Kayıt bu sırada değişti. Güncel hâli getirildi.'
+YAYIN = re.compile(r'R\d+ yayınlandı')  # yayının iz kaydı; kullanıcının yazdığı metin buna uymaz
 AYAR = {'dosya_mb': 50, 'onay_hatirlat': True}  # DOC-K28
 HASSAS_TUR = 'Hassas doküman PDF, JPG veya PNG olmalı. Öteki dosya türleri indirilmeden açılamaz, hassas dokümanın indirilmesi kapalıdır.'
 
@@ -17,24 +18,28 @@ HASSAS_TUR = 'Hassas doküman PDF, JPG veya PNG olmalı. Öteki dosya türleri i
 class Belgeler:
     """Oturumdaki kişinin dokümanlardaki yeri."""
     def __init__(self, o):
-        self.o, self.k, self.ben, self.L = o, o.k, o.sub, o.v.dokumanlar()
+        self.o, self.k, self.ben = o, o.k, o.sub
+        self.L = {i: d for i, d in o.v.dokumanlar().items() if d['dolap'] in o.dolaplar and d['klasor'] in o.klasorler and d['tip'] in o.butun_tipler}  # okuma sürerken eklenen kayıt bir sonraki okumada görünür
         self.eski = o.v.ayrilan({d['sorumlu'] for d in self.L.values()} - set(o.k.kisiler))
 
     def duzey(self, d, kisi=None): return None if kisi is None and not self.o.kalite else self.o.duzey(d['dolap'], kisi)
     def tamlar(self, dolap): return [k for k in self.o.yetkiler.get(dolap, {}) if self.o.duzey(dolap, k) == 'tam']
     def sorumlu(self, d):
-        """(sorumlu, ayrılan kişinin adı). Sorumlu ayrıldıysa sorumluluk yöneticisine, o yoksa dolabın biriminin yöneticisine geçer (DOC-K19)."""
-        s = d['sorumlu']
-        if s in self.k.kisiler: return s, ''
+        """(sorumlu, yerine kişi seçilecek eski sorumlunun adı). Sorumlu ayrıldıysa ya da dolapta artık tam yetkili değilse sorumluluk yöneticisine, o yoksa dolabın biriminin yöneticisine geçer (DOC-K19, K34)."""
+        s, k = d['sorumlu'], self.k
+        if s in k.kisiler:
+            if self.o.duzey(d['dolap'], s) == 'tam': return s, ''
+            return k.amir.get(s) or k.yoneten(self.o.dolaplar[d['dolap']]['birim']) or k.doky, k.kisiler[s]['ad']
         e = self.eski.get(s) or {}
-        return (e['amir'] if e.get('amir') in self.k.kisiler else self.k.yoneten(e.get('unit_id')) or self.k.yoneten(self.o.dolaplar[d['dolap']]['birim'])), e.get('ad') or 'Ayrılan personel'
+        return (e['amir'] if e.get('amir') in self.k.kisiler else self.k.yoneten(e.get('unit_id')) or self.k.yoneten(self.o.dolaplar[d['dolap']]['birim']) or k.doky), e.get('ad') or 'Ayrılan personel'
     def onay(self, d):
-        c = d['c']; return self.k.onay_adimi(c['onaylar'], c['onay_tur'], c['kisi'], self.ben) if c and c['durum'] == 'onay' else None
-    def yayincilar(self, d): return self.k.yayincilar(d['c']['kisi'], self.tamlar(d['dolap']))
+        c = d['c']; return self.k.onay_adimi(c['onaylar'], c['onay_tur'], c['kisi'], self.ben, c['yukleyen']) if c and c['durum'] == 'onay' else None
+    def onay_sahibi(self, c, i): return self.k.sahibi(c['onaylar'][i], c['kisi'], c['yukleyen'])
+    def yayincilar(self, d): return self.k.yayincilar(d['c']['kisi'], self.tamlar(d['dolap']), d['c']['yukleyen'])
     def yayin(self, d):
         """Yayın adımında kimin adına yayınlar; yetkisi yoksa None. Hazırlayan kendi dokümanını yayınlayamaz."""
         c = d['c']
-        if not c or c['durum'] != 'yayin' or c['kisi'] == self.ben: return None
+        if not c or c['durum'] != 'yayin' or self.ben in (c['kisi'], c['yukleyen']): return None
         Y = self.yayincilar(d); return self.ben if self.ben in Y else next((a for a in Y if self.k.vekili(a) == self.ben), None)
     def sirada(self, d): return self.onay(d) is not None or self.yayin(d) is not None
     def devralan(self, d): s, e = self.sorumlu(d); return bool(e) and s == self.ben
@@ -43,8 +48,11 @@ class Belgeler:
     def duzer(self, d): return self.duzey(d) == 'tam' and self.okur(d)
     def calismayi_gorur(self, d): return self.duzer(d) or self.sirada(d)
     def birim_yoneticisi(self, d): return self.k.yoneten(self.o.dolaplar[d['dolap']]['birim']) == self.ben
-    def eksik(self, d): return K.UZANTI[(d['c'] or d['y'])['uzanti']][0] == 'tarama' and not d['arsiv_no']  # DOC-K23, K24
-    def kilit_acar(self, d): c = d['c']; return bool(c) and c['durum'] == 'calisma' and c['kisi'] != self.ben and (self.duzer(d) and not self.o.red or self.birim_yoneticisi(d))
+    def taranmis(self, d): return K.UZANTI[(d['c'] or d['y'])['uzanti']][0] == 'tarama'
+    def eksik(self, d): return self.taranmis(d) and not d['arsiv_no']  # DOC-K23, K24
+    def kilit_acar(self, d):
+        """Başkasının kilidini açma ve başkasında bekleyen taslağı düzeltmeye açma (DOC-K33)."""
+        c = d['c']; return bool(c) and (c['durum'] == 'calisma' or c['durum'] == 'taslak' and not c['serbest']) and c['kisi'] != self.ben and (self.duzer(d) and not self.o.red or self.birim_yoneticisi(d))
     def alir(self, d):
         """Düzeltmeye alma: yayındaki doküman, kendi taslağı, kilidi açılmış taslak ya da yetkisi kalmamış kişinin taslağı."""
         c = d['c']; return self.duzer(d) and not self.o.red and (not c or c['durum'] == 'taslak' and (c['kisi'] == self.ben or c['serbest'] or c['kisi'] not in self.tamlar(d['dolap'])))
@@ -58,17 +66,21 @@ class Belgeler:
         if self.alir(d): e.append('al')
         if self.kilit_acar(d): e.append('kilit')
         if yaz: e.append('yetki')
+        if yaz and d['arsiv_no'] and self.taranmis(d): e.append('arsivduzelt')
         if yaz or self.devralan(d): e.append('sorumlu')
         return e
 
-    def durum(self, d): return d['c']['durum'] if d['c'] and self.calismayi_gorur(d) else 'yayinda'
+    def durum(self, d): return d['c']['durum'] if d['c'] and (self.calismayi_gorur(d) or not d['y']) else 'yayinda'
     def ad(self, kisi): return self.k.kisiler[kisi]['ad'] if kisi in self.k.kisiler else None
     def ozet(self, d):
         o, c, y = self.o, d['c'] if self.calismayi_gorur(d) else None, d['y']; s, e = self.sorumlu(d); dolap = o.dolaplar[d['dolap']]; g = y or d['c']
         return {'id': d['id'], 'no': d['no'], 'ad': d['ad'], 'tip': o.butun_tipler[d['tip']]['ad'], 'tur': K.UZANTI[g['uzanti']][0], 'dolap': d['dolap'], 'dolapAd': dolap['ad'], 'klasor': d['klasor'], 'klasorAd': o.klasorler[d['klasor']]['ad'], 'durum': self.durum(d),
                 'yayin': {'no': y['no'], 'tarih': iso(y['yayin_tarih'])} if y else None, 'gecer': iso(d['gecer'] if y else g['gecer']), 'sorumlu': self.ad(s) or '', 'ayrilan': e if e and s == self.ben else '', 'calisan': c['kisi_ad'] if c else '',
                 'hassas': d['hassas'], 'ozel': bool(d['ozel']), 'eksik': self.duzer(d) and self.eksik(d), 'sira': self.sirada(d), 'elimde': bool(c) and c['kisi'] == self.ben, 'surum': d['surum'], 'eylem': self.eylem(d)}
-    def kilitli(self, birim): return [{'id': d['id'], 'no': d['no'], 'ad': d['ad'], 'kisi': d['c']['kisi_ad'], 'tarih': iso(d['c']['tarih']), 'surum': d['surum']} for d in self.L.values() if d['c'] and d['c']['durum'] == 'calisma' and d['c']['kisi'] != self.ben and self.o.dolaplar[d['dolap']]['birim'] == birim]
+    def kilitli(self, birim):
+        """Birim yöneticisinin açabileceği kilitler; sahibi izindeyse bekleyen taslak da."""
+        bekler = lambda c: c['durum'] == 'calisma' or c['durum'] == 'taslak' and not c['serbest'] and bool((self.k.izin.get(c['kisi']) or {}).get('izinli'))
+        return [{'id': d['id'], 'no': d['no'], 'ad': d['ad'], 'kisi': d['c']['kisi_ad'], 'tarih': iso(d['c']['tarih']), 'surum': d['surum'], 'taslak': d['c']['durum'] == 'taslak'} for d in self.L.values() if d['c'] and bekler(d['c']) and d['c']['kisi'] != self.ben and self.o.dolaplar[d['dolap']]['birim'] == birim]
 
     def surum_gorur(self, d, s): return self.duzer(d) if s['durum'] == 'birakildi' else self.calismayi_gorur(d) if s['durum'] in K.ACIK else self.gorur(d)
     def indirir(self, d, s): return not d['hassas'] or s['durum'] == 'calisma' and s['kisi'] == self.ben  # kilidi olan kişi düzeltmek için dosyayı alır
@@ -77,30 +89,33 @@ class Belgeler:
         o, k = self.o, self.k; c = d['c'] if self.calismayi_gorur(d) else None; t = o.butun_tipler[d['tip']]; s, _ = self.sorumlu(d); dolap = o.dolaplar[d['dolap']]
         sv = lambda x: {'id': x['id'], 'no': x['no'], 'durum': x['durum'], 'tarih': iso(x['yayin_tarih'] or x['tarih']), 'kisi': x['yayinlayan_ad'] or x['kisi_ad'], 'aciklama': x['aciklama'], 'tur': K.UZANTI[x['uzanti']][0], 'acilir': x['uzanti'] in K.GORUNUR, 'iner': self.indirir(d, x)}
         V = [x for x in o.v.surumler(d['id']) if self.surum_gorur(d, x)]; H = o.v.hareketler(d['id']); duzer = self.duzer(d); kisiler = o.yetkiler.get(d['dolap'], {})
-        out = {**self.ozet(d), 'oda': o.odalar[dolap['oda']]['ad'], 'dolapAcik': bool(self.duzey(d)), 'firma': d['firma'], 'arsivNo': d['arsiv_no'] or '', 'tarama': K.UZANTI[(d['c'] or d['y'])['uzanti']][0] == 'tarama', 'yonetici': self.ad(k.yerine(s)) if s else None,
-               'surumler': [sv(x) for x in V], 'hareket': [{'at': x['at'], 'islem': x['islem'], 'kim': x['kim']} for x in H if duzer or 'yayınlandı' in x['islem']],
+        out = {**self.ozet(d), 'oda': o.odalar[dolap['oda']]['ad'], 'dolapAcik': bool(self.duzey(d)), 'firma': d['firma'], 'arsivNo': d['arsiv_no'] or '', 'tarama': self.taranmis(d), 'yonetici': self.ad(k.yerine(s)) if s else None,
+               'surumler': [sv(x) for x in V], 'hareket': [{'at': x['at'], 'islem': x['islem'], 'kim': x['kim']} for x in H if duzer or YAYIN.fullmatch(x['islem'])],
                'gorenler': [{'ad': self.ad(x), 'duzey': o.duzey(d['dolap'], x)} for x in sorted(kisiler, key=lambda x: self.ad(x) or '') if o.duzey(d['dolap'], x) and (not d['ozel'] or x in d['ozel'])] if self.duzey(d) else None,
                'calis': {'id': c['id'], 'no': c['no'], 'durum': c['durum'], 'kisi': c['kisi_ad'], 'tarih': iso(c['tarih']), 'geri': c['geri'], 'gecer': iso(c['gecer']), 'serbest': c['serbest']} if c else None,
-               'onay': {'kalite': t['kalite'], 'tur': (c and c['onay_tur']) or t['onay_tur'], 'gun': t['onay_gun'], 'tanim': [self.ad(x) or 'Ayrılan personel' for x in t['onaylayanlar'] if not (t['kalite'] and x == k.gm)], 'gm': self.ad(k.gm), 'adimlar': [self._adim(x, c['kisi']) for x in c['onaylar']] if c else [],
+               'onay': {'kalite': t['kalite'], 'tur': (c and c['onay_tur']) or t['onay_tur'], 'gun': t['onay_gun'], 'tanim': [self.ad(x) or 'Ayrılan personel' for x in t['onaylayanlar'] if not (t['kalite'] and x == k.gm)], 'gm': self.ad(k.gm), 'adimlar': [self._adim(x, c) for x in c['onaylar']] if c else [],
                         'yayincilar': [self.ad(x) for x in self.yayincilar(d)] if c and c['durum'] in ('onay', 'yayin') else []}}
         if duzer:
-            out['tamlar'] = [{'kisi': x, 'ad': self.ad(x), 'unvan': k.kisiler[x]['unvan']} for x in self.tamlar(d['dolap']) if not d['ozel'] or x in d['ozel']]; out['sorumluKisi'] = s
+            out['tamlar'] = [{'kisi': x, 'ad': self.ad(x), 'unvan': k.kisiler[x]['unvan']} for x in self.sorumlu_adaylari(d)]; out['sorumluKisi'] = '' if self.devralan(d) else s
             out['daralt'] = [{'kisi': x, 'ad': self.ad(x), 'secili': not d['ozel'] or x in d['ozel']} for x in sorted(kisiler, key=lambda x: self.ad(x) or '') if o.duzey(d['dolap'], x)]
-        elif self.devralan(d): out['tamlar'] = [{'kisi': x, 'ad': self.ad(x), 'unvan': k.kisiler[x]['unvan']} for x in self.tamlar(d['dolap']) if not d['ozel'] or x in d['ozel']]; out['sorumluKisi'] = ''
+        elif self.devralan(d): out['tamlar'] = [{'kisi': x, 'ad': self.ad(x), 'unvan': k.kisiler[x]['unvan']} for x in self.sorumlu_adaylari(d)]; out['sorumluKisi'] = ''
         return out
-    def _adim(self, x, haz):
+    def sorumlu_adaylari(self, d):
+        """Dokümanı görebilen tam yetkililer; sorumluluğu devralan yönetici kişiye özel dokümanda dolabın her tam yetkilisini seçebilir, yoksa doküman sahipsiz kalır."""
+        return [x for x in self.tamlar(d['dolap']) if not d['ozel'] or x in d['ozel'] or self.devralan(d)]
+    def _adim(self, x, c):
         if x.get('yapan'): return {'asil': x['asil_ad'], 'unvan': x['unvan'], 'yapan': x['yapan_ad'], 'vekil': x['asil'] != x['yapan'], 'tarih': x['tarih'], 'sira': None}
-        a = self.k.sahibi(x, haz); i = self.k.izin.get(a) or {}; v = a and self.k.vekili(a)
-        return {'asil': self.ad(a) or x['asil_ad'], 'unvan': x['unvan'], 'yapan': '', 'vekil': False, 'tarih': '', 'sira': {'izinli': bool(i.get('izinli')), 'vekil': self.ad(v) if v and v != haz else None}}
+        H = (c['kisi'], c['yukleyen']); a = self.k.sahibi(x, *H); i = self.k.izin.get(a) or {}; v = a and self.k.vekili(a)
+        return {'asil': self.ad(a) or x['asil_ad'], 'unvan': x['unvan'], 'yapan': '', 'vekil': False, 'tarih': '', 'sira': {'izinli': bool(i.get('izinli')), 'vekil': self.ad(v) if v and v not in H else None}}
 
 
 # ---- bildirim: aynı adımın haberi kişi başına bir kez yazılır
 def onay_anahtari(c, i): return f"dok:{c['id']}:{c['deneme']}:{i}"
 def onay_haberi(o, b, d, c, ek=''):
     """Sırası gelen onaylayanlara ve izindekinin vekiline haber."""
-    for i in o.k.siradakiler(c['onaylar'], c['onay_tur']): o.bildir(o.k.sahibi(c['onaylar'][i], c['kisi']), onay_anahtari(c, i) + ek, d['ad'], 'Onayınızı bekliyor', f"dok-{d['id']}", True, vekile=c['kisi'])
+    for i in o.k.siradakiler(c['onaylar'], c['onay_tur']): o.bildir(b.onay_sahibi(c, i), onay_anahtari(c, i) + ek, d['ad'], 'Onayınızı bekliyor', f"dok-{d['id']}", True, vekile=(c['kisi'], c['yukleyen']))
 def yayin_haberi(o, b, d, c):
-    for y in b.yayincilar(d): o.bildir(y, onay_anahtari(c, 'yayin'), d['ad'], 'Yayınlamanızı bekliyor', f"dok-{d['id']}", True, vekile=c['kisi'])
+    for y in b.yayincilar(d): o.bildir(y, onay_anahtari(c, 'yayin'), d['ad'], 'Yayınlamanızı bekliyor', f"dok-{d['id']}", True, vekile=(c['kisi'], c['yukleyen']))
 
 
 class BelgeIslem:
@@ -156,6 +171,8 @@ class BelgeIslem:
     def dok_kilit(self, o, d):
         b, x = self._belge(o, d, gorunmez=True); c = x['c']
         if not b.kilit_acar(x): raise Forbidden('Kilidi dolabın başka bir tam yetkilisi veya birimin yöneticisi açar')
+        if c['durum'] == 'taslak':  # taslak yerinde kalır, başka bir tam yetkili düzeltmeye alabilir
+            o.v.surum_yaz(c['id'], serbest=True); o.v.dokuman_yaz(x['id']); o.iz('dokuman', x['id'], c['kisi_ad'] + ' üzerindeki taslak düzeltmeye açıldı'); o.bildir(c['kisi'], f"dok:{c['id']}:serbest", x['ad'], o.ad + ' taslağınızı başka yetkililerin düzeltmesine açtı', f"dok-{x['id']}"); return 'Taslak düzeltmeye açıldı.'
         o.v.surum_yaz(c['id'], durum='birakildi')
         if not x['y']: o.v.surum_ekle(dokuman=x['id'], no=c['no'], durum='taslak', dosya=c['dosya'], kisi=c['kisi'], kisi_ad=c['kisi_ad'], aciklama=c['aciklama'], gecer=c['gecer'], geri=c['geri'], serbest=True)
         o.v.dokuman_yaz(x['id']); o.iz('dokuman', x['id'], c['kisi_ad'] + ' üzerindeki kilit açıldı'); o.bildir(c['kisi'], f"dok:{c['id']}:kilit", x['ad'], o.ad + ' kilidi açtı, yarım çalışmanız taslaklarda', f"dok-{x['id']}"); return 'Kilit açıldı.'
@@ -166,14 +183,14 @@ class BelgeIslem:
         if not t['onaylayanlar']: raise Invalid(f"\"{t['ad']}\" tipinin onaylayanları tanımlı değil. Doküman yöneticisi Ayarlar ve Tanımlar'da belirler.")
         if set(t['onaylayanlar']) - set(k.kisiler): raise Invalid(f"\"{t['ad']}\" tipinin onay tanımında ayrılan personel var. Doküman yöneticisi Ayarlar ve Tanımlar'da düzeltir.")
         if t['kalite'] and not k.gm: raise Invalid("Genel müdür İnsan Kaynakları'nda tanımlı değil; kalite dokümanı onaya gönderilemez.")
-        L = k.onay_listesi(t['onaylayanlar'], t['kalite'], o.sub)
+        L = k.onay_listesi(t['onaylayanlar'], t['kalite'], o.sub, c['yukleyen'])
         if any(a is None for a, _ in L): raise Invalid('Sizin yerinize onaylayacak kişi yok: amiriniz ve doküman yöneticisi tanımlı değil.')
         c = {**c, 'deneme': c['deneme'] + 1, 'onay_tur': t['onay_tur'], 'onaylar': [{'asil': a, 'asil_ad': k.kisiler[a]['ad'], 'unvan': k.kisiler[a]['unvan'], 'son': s} for a, s in L]}
         o.v.surum_yaz(c['id'], durum='onay', geri='', deneme=c['deneme'], onay_tur=c['onay_tur'], onaylar=c['onaylar'], adim_tarih=o.bugun); o.v.dokuman_yaz(x['id']); o.iz('dokuman', x['id'], f"R{c['no']} onaya gönderildi"); onay_haberi(o, b, x, c)
         return 'Onaya gönderildi: ' + ', '.join(a['asil_ad'] for a in c['onaylar'])
 
     def dok_onayla(self, o, d):
-        b, x = self._belge(o, d, 'onayla'); c = x['c']; i = b.onay(x); L = [dict(a) for a in c['onaylar']]; a = o.k.sahibi(L[i], c['kisi'])
+        b, x = self._belge(o, d, 'onayla'); c = x['c']; i = b.onay(x); L = [dict(a) for a in c['onaylar']]; a = b.onay_sahibi(c, i)
         if a != L[i]['asil']: L[i].update(asil=a, asil_ad=o.k.kisiler[a]['ad'], unvan=o.k.kisiler[a]['unvan'])
         L[i].update(yapan=o.sub, yapan_ad=o.ad, tarih=iso(o.bugun)); c = {**c, 'onaylar': L}; x = {**x, 'c': c}; o.v.surum_yaz(c['id'], onaylar=L, adim_tarih=o.bugun); o.iz('dokuman', x['id'], f"R{c['no']} onaylandı" + self._vekil(o, a))
         if any(not a.get('yapan') for a in L): o.v.dokuman_yaz(x['id']); onay_haberi(o, b, x, c); return 'Onayınız kaydedildi. Sıradaki onay bekleniyor.'
@@ -195,16 +212,18 @@ class BelgeIslem:
         b, x = self._belge(o, d, 'yayinla'); r = self._yayina(o, x, o.ad + self._vekil(o, b.yayin(x))); return f'{r} yayınlandı.' + (f" R{x['y']['no']} eski sürüm olarak saklandı." if x['y'] else '')
 
     def dok_geri(self, o, d):
-        b, x = self._belge(o, d, 'geri'); c = x['c']; n = metin(d, 'neden', 5, 1000, 'Gerekçeyi en az 5 karakterle yazın.'); i = b.onay(x); a = b.yayin(x) if i is None else o.k.sahibi(c['onaylar'][i], c['kisi'])
+        b, x = self._belge(o, d, 'geri'); c = x['c']; n = metin(d, 'neden', 5, 1000, 'Gerekçeyi en az 5 karakterle yazın.'); i = b.onay(x); a = b.yayin(x) if i is None else b.onay_sahibi(c, i)
         o.v.surum_yaz(c['id'], durum='taslak', geri=n, onaylar=[]); o.v.dokuman_yaz(x['id']); o.iz('dokuman', x['id'], 'Geri gönderildi: ' + n + self._vekil(o, a)); o.bildir(c['kisi'], onay_anahtari(c, 'geri'), x['ad'], 'Geri gönderildi: ' + n, f"dok-{x['id']}"); return 'Yazara geri gönderildi.'
 
     def dok_arsivno(self, o, d):
-        b, x = self._belge(o, d, 'arsivno'); n = self._arsiv_no(o, metin(d, 'arsiv_no', 1, 40, 'Arşiv belge numarasını yazın.'), x['id']); o.v.dokuman_yaz(x['id'], arsiv_no=n); o.iz('dokuman', x['id'], 'Arşiv belge numarası yazıldı: ' + n); return 'Numara kaydedildi. Doküman onaya gönderilebilir.'
+        b, x = self._belge(o, d); eski = x['arsiv_no']
+        if not {'arsivno', 'arsivduzelt'} & set(b.eylem(x)): raise Forbidden(o.red or 'Bu işlem şu anda size açık değil')
+        n = self._arsiv_no(o, metin(d, 'arsiv_no', 1, 40, 'Arşiv belge numarasını yazın.'), x['id']); o.v.dokuman_yaz(x['id'], arsiv_no=n); o.iz('dokuman', x['id'], 'Arşiv belge numarası ' + (f'düzeltildi: {eski}, yeni {n}' if eski else 'yazıldı: ' + n)); return 'Numara kaydedildi.' + ('' if eski else ' Doküman onaya gönderilebilir.')
 
     def dok_sorumlu(self, o, d):
         b, x = self._belge(o, d, 'sorumlu'); s = d.get('kisi')
-        if s not in b.tamlar(x['dolap']) or x['ozel'] and s not in x['ozel']: raise Invalid('Sorumlu, dokümanı görebilen tam yetkililerden seçilir.')
-        ad = b.ad(s); o.v.dokuman_yaz(x['id'], sorumlu=s); o.iz('dokuman', x['id'], 'Sorumlu: ' + ad); o.bildir(s, f"dok:{x['id']}:sorumlu:{d['islem']}", x['ad'], 'Bu dokümanın sorumlusu oldunuz', f"dok-{x['id']}"); return 'Sorumlu kaydedildi: ' + ad
+        if s not in b.sorumlu_adaylari(x): raise Invalid('Sorumlu, dokümanı görebilen tam yetkililerden seçilir.')
+        ad = b.ad(s); o.v.dokuman_yaz(x['id'], sorumlu=s, **({'ozel': sorted({*x['ozel'], s})} if x['ozel'] and s not in x['ozel'] else {})); o.iz('dokuman', x['id'], 'Sorumlu: ' + ad); o.bildir(s, f"dok:{x['id']}:sorumlu:{d['islem']}", x['ad'], 'Bu dokümanın sorumlusu oldunuz', f"dok-{x['id']}"); return 'Sorumlu kaydedildi: ' + ad
 
     def dok_yetki(self, o, d):
         """Yetki dokümanda daraltılır, genişletilmez (DOC-K13)."""

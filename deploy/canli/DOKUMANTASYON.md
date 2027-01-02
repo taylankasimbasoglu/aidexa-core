@@ -28,7 +28,7 @@ Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez 
 
 Açmadan önce üç koşul aranır; biri eksikse durulur ve kullanıcıya sorulur:
 
-1. **Virüs taraması:** portalın ulaşabildiği bir clamd hizmeti ve imzaların güncel kalması. Sunucuda yoksa kurmak ayrı izin ister. Portal ortamına `AIDEXA_DOKUMANTASYON_TARAMA` yazılır: soket yolu (`/…/clamd.sock`) ya da `adres:kapı`. clamd'nin `StreamMaxLength`, `MaxFileSize` ve `MaxScanSize` değerleri Ayarlar'daki dosya sınırından (başta 50 MB, en çok 200 MB) küçük olmamalıdır.
+1. **Virüs taraması:** portalın ulaşabildiği bir clamd hizmeti ve imzaların güncel kalması. Sunucuda yoksa kurmak ayrı izin ister. Portal ortamına `AIDEXA_DOKUMANTASYON_TARAMA` yazılır: soket yolu (`/…/clamd.sock`) ya da `adres:kapı`. clamd'nin `StreamMaxLength`, `MaxFileSize` ve `MaxScanSize` değerleri Ayarlar'daki dosya sınırından (başta 50 MB, en çok 200 MB) küçük olmamalıdır ve `AlertExceedsMax yes` yazılır; yoksa sınırı aşan dosya taranmadan temiz sayılabilir. Açmadan önce zararsız EICAR deneme dosyası, sınırın altında ve üstünde birer boyutla clamd'ye doğrudan gönderilip yanıta bakılır.
 2. **Hassas bilgi anahtarı** tanımlı ve yedeği alınmış. Yoksa dosya eklenemez.
 3. **Disk boşluğu** dosyalar ve yedekler için yeterli. Sonuç yalnız sayı olarak yazılır.
 

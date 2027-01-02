@@ -107,6 +107,11 @@ class Kurallar(unittest.TestCase):
         self.assertEqual((S(L(), 'Sıralı'), S(L('sef'), 'Sıralı'), S(L('sef', 'al', 'dy'), 'Sıralı')), ([0], [1], [3])); self.assertEqual((S(L(), 'Aynı anda'), S(L('al'), 'Aynı anda'), S(L('sef', 'al', 'dy'), 'Aynı anda')), ([0, 1, 2], [0, 2], [3])); self.assertEqual((S(L(), 'Karışık'), S(L('sef'), 'Karışık')), ([0], [1, 2]))
         k = self.kurum(izin={'sef': {'vekil': 'al'}}); self.assertEqual([k.onay_adimi(L(), 'Aynı anda', h, b) for h, b in (('per', 'al'), ('al', 'al'), ('per', 'sef'), ('per', 'gm'))], [1, None, 0, None]); self.assertEqual(k.onay_adimi(L(), 'Sıralı', 'per', 'al'), 0)
         self.assertEqual((k.sahibi({'asil': 'ayrildi'}, 'per'), k.sahibi({'asil': 'ayrildi'}, 'dy')), ('dy', 'gm'))
+        g = {'asil': 'eski_gm', 'son': True}; self.assertEqual((k.sahibi(g, 'per'), k.sahibi({**g, 'asil': 'sef'}, 'per'), k.sahibi(g, 'gm')), ('gm', 'gm', 'dy'))  # DOC-K38: son onay bugünkü genel müdürdedir
+
+    def test_dosyayi_yukleyen_de_onaylayamaz(self):
+        k = self.kurum(); self.assertEqual(k.onay_listesi(['sef', 'gm'], False, 'per', 'sef'), [('gm', False)]); self.assertEqual((k.yayincilar('per', ['sef', 'gm'], 'sef'), k.yayincilar('per', ['gm'], 'sef')), (['dy'] if k.amir['per'] == 'sef' else None, ['gm']))
+        L = [{'asil': 'sef', 'son': False}]; self.assertIsNone(k.onay_adimi(L, 'Sıralı', 'per', 'sef', 'sef'))
 
     def test_dosya_turu(self):
         for u, b, t in (('pdf', b'%PDF-1.7', 1), ('pdf', b'MZ\x90', 0), ('docx', b'PK\x03\x04', 1), ('xls', b'\xd0\xcf\x11\xe0', 1), ('jpeg', b'\xff\xd8\xff\xe0', 1), ('png', b'<svg', 0), ('dxf', b'  0\r\nSECTION', 1), ('dxf', b'MZ\0', 0), ('tif', b'II*\0', 1)): self.assertEqual(K.icerik_uyar(u, b), bool(t), (u, b))

@@ -5,7 +5,7 @@ from ..personnel import WORKING, managers
 from .kurallar import Kurum
 
 S = 'aidexa_people.dokumantasyon_'
-SURUM = 'SELECT s.id,s.dokuman,s.no,s.durum,s.dosya,s.kisi,s.kisi_ad,s.tarih,s.aciklama,s.gecer,s.geri,s.serbest,s.onaylar,s.onay_tur,s.deneme,s.adim_tarih,s.yayin_tarih,s.yayinlayan_ad,f.uzanti FROM ' + S + 'surum s JOIN ' + S + 'dosya f ON f.id=s.dosya '
+SURUM = 'SELECT s.id,s.dokuman,s.no,s.durum,s.dosya,s.kisi,s.kisi_ad,s.tarih,s.aciklama,s.gecer,s.geri,s.serbest,s.onaylar,s.onay_tur,s.deneme,s.adim_tarih,s.yayin_tarih,s.yayinlayan_ad,f.uzanti,f.kisi AS yukleyen FROM ' + S + 'surum s JOIN ' + S + 'dosya f ON f.id=s.dosya '
 KILIT = 8216016  # bütün yazmalar sıraya girer: aynı ad ve onay adımı denetimi aynı anda gelen iki istekte de doğru kalır
 
 
@@ -85,7 +85,8 @@ class Depo:
     def dokumanlar(self):
         """Bütün dokümanlar; y: yayındaki sürüm, c: hazırlanan sürüm (yoksa None)."""
         D = {r['id']: {**r, 'y': None, 'c': None} for r in self.hepsi('SELECT id,no,ad,tip,dolap,klasor,sorumlu,firma,gecer,hassas,ozel,arsiv_no,surum FROM ' + S + 'dokuman ORDER BY id')}
-        for r in self.hepsi(SURUM + "WHERE s.durum IN ('yayinda','calisma','taslak','onay','yayin')"): D[r['dokuman']]['y' if r['durum'] == 'yayinda' else 'c'] = r
+        for r in self.hepsi(SURUM + "WHERE s.durum IN ('yayinda','calisma','taslak','onay','yayin')"):
+            if r['dokuman'] in D: D[r['dokuman']]['y' if r['durum'] == 'yayinda' else 'c'] = r
         return D
     def surumler(self, dokuman): return self.hepsi(SURUM + 'WHERE s.dokuman=%s ORDER BY s.id DESC', dokuman)
     def surum(self, no): return self.bir(SURUM + 'WHERE s.id=%s', no)
@@ -110,17 +111,21 @@ class Depo:
     def son_hareketler(self, duzer, okur):
         """Salt okunur yetkili yalnız yayınları görür; yayınlanmamış çalışmanın hareketi ona gösterilmez."""
         f = lambda L: [str(x) for x in L]
-        return self.hepsi('SELECT at,kayit,islem,kim FROM ' + S + "hareket WHERE konu='dokuman' AND (kayit=ANY(%s) AND islem NOT LIKE '%%görüntülendi%%' OR kayit=ANY(%s) AND islem LIKE '%%yayınlandı%%') ORDER BY id DESC LIMIT 7", f(duzer), f(okur))
+        return self.hepsi('SELECT at,kayit,islem,kim FROM ' + S + "hareket WHERE konu='dokuman' AND (kayit=ANY(%s) AND islem !~ '^R[0-9]+ görüntülendi$' OR kayit=ANY(%s) AND islem ~ '^R[0-9]+ yayınlandı$') ORDER BY id DESC LIMIT 7", f(duzer), f(okur))
     def ayrilan(self, kisiler):
         """Artık çalışmayan kişilerin adı ve eski yöneticisi: {kişi: (ad, elle seçilen amir, birim)} (DOC-K19)."""
         return {r['subject']: r for r in self.hepsi("SELECT p.subject,concat_ws(' ',p.first_name,p.last_name) AS ad,p.unit_id,m.manager_subject AS amir FROM aidexa_people.person p LEFT JOIN aidexa_people.person_manager m ON m.subject=p.subject WHERE p.subject=ANY(%s)", list(kisiler))} if kisiler else {}
+    def sahipsiz(self, kisi):
+        """Sorumlusu ayrılmış doküman var mı ve kişi bunu devralacak biri olabilir mi?"""
+        return bool(self.bir('SELECT 1 AS v FROM ' + S + 'dokuman d WHERE NOT EXISTS(SELECT 1 FROM aidexa_people.person p WHERE p.subject=d.sorumlu AND ' + WORKING + ') LIMIT 1', today())
+                    and (self.gorevli(kisi) or self.bir('SELECT 1 AS v FROM aidexa_people.person_manager WHERE manager_subject=%s LIMIT 1', kisi)))
     def onay_gorevlisi(self, kisi):
         """Kişi, açık bir doküman onayının sahibi, böyle birinin vekili, birim yöneticisi ya da doküman yöneticisi olabilir mi? Zil her açılışta sorduğu için kurumun tamamı okunmaz."""
         if not self.bir('SELECT 1 AS v FROM ' + S + "surum WHERE durum IN ('onay','yayin') LIMIT 1"): return False
         g = today()
         return bool(self.gorevli(kisi) or self.bir('SELECT 1 AS v FROM ' + S + "ayar WHERE anahtar='yonetici' AND deger=to_jsonb(%s::text)", kisi) or self.bir('SELECT 1 AS v FROM ' + S + "surum WHERE durum='onay' AND onaylar @> jsonb_build_array(jsonb_build_object('asil',%s::text)) LIMIT 1", kisi)
                     or self.bir("SELECT 1 AS v FROM aidexa_people.leave_request WHERE deputy=%s AND status IN ('approved','completed') AND starts<=%s AND ends>=%s LIMIT 1", kisi, g, g) or self.bir("SELECT 1 AS v FROM aidexa_people.staff_delegation WHERE deputy=%s AND status='active' AND starts<=%s AND ends>=%s LIMIT 1", kisi, g, g)
-                    or self.bir('SELECT 1 AS v FROM ' + S + "yetki WHERE kisi=%s AND duzey='tam' LIMIT 1", kisi) or self.bir('SELECT 1 AS v FROM aidexa_people.person_manager WHERE manager_subject=%s LIMIT 1', kisi))
+                    or self.bir('SELECT 1 AS v FROM ' + S + "yetki WHERE kisi=%s AND duzey='tam' LIMIT 1", kisi) or self.bir('SELECT 1 AS v FROM aidexa_people.person_manager WHERE manager_subject=%s LIMIT 1', kisi) or self.bir("SELECT 1 AS v FROM aidexa_people.person WHERE subject=%s AND title='Genel Müdür'", kisi))
 
     # ---- iz, bildirim, aynı isteğin ikinci gelişi
     def hareket(self, konu, kayit, islem, kim, kisi): self.c.execute('INSERT INTO ' + S + 'hareket(konu,kayit,islem,kim,kisi) VALUES(%s,%s,%s,%s,%s)', (konu, str(kayit), islem[:2000], kim[:400], kisi))

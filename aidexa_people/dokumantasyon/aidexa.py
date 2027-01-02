@@ -19,7 +19,7 @@ class Bildirimler:
     def __init__(self, store): self.store = store
     def _sonradan(self, v, sub):
         """Onaylayan, talep geldikten sonra değişmiş olabilir: yeni yönetici ya da izin başlayınca vekil. Kişi zile baktığında, haberi yoksa yazılır."""
-        L = v.talep_acik() if v.gorevli(sub) else []; belge = v.onay_gorevlisi(sub)
+        L = v.talep_acik() if v.gorevli(sub) else []; belge = v.onay_gorevlisi(sub) or v.sahipsiz(sub)
         if belge: self._belge_sonradan(v, sub)
         if not L: return
         k = v.kurum()
@@ -32,8 +32,9 @@ class Bildirimler:
         o = Oturum(v.c, sub, (), None); b = o.belgeler
         for d in b.L.values():
             c = d['c']
+            if b.devralan(d): v.bildir(sub, f"dok:{d['id']}:devir:{d['sorumlu']}", d['ad'], b.sorumlu(d)[1] + ' artık sorumlu değil, yeni sorumluyu seçin', f"dok-{d['id']}", True)
             if not c or c['durum'] not in ('onay', 'yayin'): continue
-            i = b.onay(d); a = b.yayin(d) if i is None else o.k.sahibi(c['onaylar'][i], c['kisi'])
+            i = b.onay(d); a = b.yayin(d) if i is None else b.onay_sahibi(c, i)
             if a is None: continue
             i = 'yayin' if i is None else i; ek = '' if a == sub else f" ({o.k.kisiler[a]['ad']} vekili)"; n = onay_anahtari(c, i); ekran = f"dok-{d['id']}"
             v.bildir(sub, n, d['ad'], ('Yayınlamanızı' if i == 'yayin' else 'Onayınızı') + ' bekliyor' + ek, ekran, True)
@@ -67,7 +68,7 @@ def bagla(app, prefix, store, hassas, kim, body, wrap, istek):
     def dokumantasyon_oku(): a = istek.args.get('dokuman', ''); return h.oku(*kim(), int(a) if a.isascii() and a.isdigit() and len(a) < 16 else None)
     def dokumantasyon_dosya_baslat(): return h.dosya_baslat(*kim(), body())
     def dokumantasyon_dosya_parca(ident, sira): s = kim()[0]; istek.max_content_length = PARCA_GOVDE; return h.dosyalar.parca(s, ident, sira, body(PARCA_GOVDE))
-    def dokumantasyon_dosya_ac(no): return akis(app, *h.dosya_ac(*kim(), no, istek.args.get('islem')))
+    def dokumantasyon_dosya_ac(no): return akis(app, *h.dosya_ac(*kim(), no, istek.args.get('islem'), istek.headers.get('Sec-Fetch-Dest', 'empty') == 'empty'))
     def dokumantasyon_islem(): k = kim(); istek.max_content_length = GOVDE; return h.islem(*k, body(GOVDE))
     for yontem, yol, fn in (('GET', '', dokumantasyon_oku), ('POST', '/islem', dokumantasyon_islem), ('POST', '/dosya', dokumantasyon_dosya_baslat), ('POST', '/dosya/<ident>/<int:sira>', dokumantasyon_dosya_parca), ('GET', '/dosya/<int:no>', dokumantasyon_dosya_ac)):
         app.add_url_rule(prefix + '/dokumantasyon' + yol, 'people_v1_' + fn.__name__, wrap(fn), methods=[yontem])

@@ -61,7 +61,9 @@ class Kurum:
     def vekili(self, kisi):
         v = (self.izin.get(kisi) or {}).get('vekil'); return v if v in self.kisiler and v != kisi else None
 
-    def yerine(self, kisi): return next((x for x in (self.amir.get(kisi), self.doky) if x and x != kisi), None)
+    def yerine(self, kisi, haz=()):
+        """Kişinin yerine geçen: amiri, o yoksa doküman yöneticisi. haz: dokümanı hazırlayanlar; verilirse onlara geçmez, kimse kalmazsa genel müdüre gider."""
+        return next((x for x in (self.amir.get(kisi), self.doky, self.gm if haz else None) if x and x != kisi and x not in haz), None)
 
     def onaylayan(self, adim, birim, isteyen):
         """Adımın asıl sahibi. Kimse kendi talebini onaylamaz: adım amirine, o yoksa doküman yöneticisine geçer (DOC-K18)."""
@@ -78,17 +80,21 @@ class Kurum:
         if adim == 'birim' and self.onaylayan('gm', birim, isteyen) not in onaylayanlar: return 'gm'
         return 'dy'
 
-    # ---- doküman onayı (DOC-K11, K18, K31, K38, K40)
-    def onay_listesi(self, tanim, kalite, haz):
+    # ---- doküman onayı (DOC-K11, K18, K31, K38, K40). haz: taslağı hazırlayan; yukleyen: dosyayı başkası yüklediyse o kişi. İkisi de kendi işini onaylayamaz, yayınlayamaz
+    @staticmethod
+    def _haz(*x): return frozenset(x) - {None}
+    def onay_listesi(self, tanim, kalite, haz, yukleyen=None):
         """Onaya gönderilince kimlerin onaylayacağı: [(kişi, son onay mı)]. Hazırlayanın adımı amirine, o yoksa doküman yöneticisine geçer; kalite dokümanında son onay genel müdürdedir."""
-        L = list(dict.fromkeys(self.yerine(x) if x == haz else x for x in tanim))
+        H = self._haz(haz, yukleyen); L = list(dict.fromkeys(self.yerine(x, H) if x in H else x for x in tanim))
         if not kalite: return [(x, False) for x in L]
-        g = self.yerine(haz) if self.gm == haz else self.gm
+        g = self.yerine(self.gm, H) if self.gm in H else self.gm
         return [(x, False) for x in L if x != g] + [(g, True)]
 
-    def sahibi(self, o, haz):
-        """Onay adımının bugünkü sahibi. Onaylayan kurumdan ayrıldıysa adım doküman yöneticisine, o da hazırlayansa genel müdüre geçer."""
-        return o['asil'] if o['asil'] in self.kisiler else next((x for x in (self.doky, self.gm) if x and x != haz), None)
+    def sahibi(self, o, haz, yukleyen=None):
+        """Onay adımının bugünkü sahibi. Son onay, o gün genel müdür kimse onundur. Onaylayan kurumdan ayrıldıysa adım doküman yöneticisine, o da hazırlayansa genel müdüre geçer."""
+        H = self._haz(haz, yukleyen)
+        if o.get('son') and self.gm: return self.yerine(self.gm, H) if self.gm in H else self.gm
+        return o['asil'] if o['asil'] in self.kisiler else next((x for x in (self.doky, self.gm) if x and x not in H), None)
 
     @staticmethod
     def siradakiler(onaylar, tur):
@@ -96,13 +102,14 @@ class Kurum:
         bek = [i for i, o in enumerate(onaylar) if not o.get('yapan')]; B = [i for i in bek if not onaylar[i].get('son')] or bek
         return B if tur == 'Aynı anda' or tur == 'Karışık' and bek and bek[0] > 0 else B[:1]
 
-    def onay_adimi(self, onaylar, tur, haz, ben):
+    def onay_adimi(self, onaylar, tur, haz, ben, yukleyen=None):
         """Bu kişinin verebileceği onayın yeri ya da None. Kendi adımı vekâletten önce gelir; hazırlayan hiçbir adımı onaylayamaz."""
-        if ben == haz: return None
-        L = [(i, self.sahibi(onaylar[i], haz)) for i in self.siradakiler(onaylar, tur)]
+        if ben in (haz, yukleyen): return None
+        L = [(i, self.sahibi(onaylar[i], haz, yukleyen)) for i in self.siradakiler(onaylar, tur)]
         return next((i for i, a in L if a == ben), next((i for i, a in L if a and self.vekili(a) == ben), None))
 
-    def yayincilar(self, haz, tamlar):
+    def yayincilar(self, haz, tamlar, yukleyen=None):
         """Yayın adımının sahipleri: dolabın tam yetkilileri; hazırlayan da onlardansa amiri, o yoksa doküman yöneticisi (DOC-K17, K31)."""
-        if tamlar and haz not in tamlar: return list(tamlar)
-        y = self.yerine(haz); return [y] if y else []
+        H = self._haz(haz, yukleyen)
+        if tamlar and not H & set(tamlar): return list(tamlar)
+        y = self.yerine(haz, H); return [y] if y else []

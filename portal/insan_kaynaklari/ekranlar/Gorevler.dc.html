@@ -275,7 +275,7 @@ main h1{font-size:23px!important;font-weight:700!important;letter-spacing:-.4px}
 const G = window.BKY_GERCEK;
 const tar = (v) => String(v || '').slice(0, 10).split('-').reverse().join('.');
 const pad = (n) => String(n).padStart(2, '0');
-const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const bugun = window.BKY_GERCEK.bugun;
 const temiz = (v) => String(v || '').replace(/\s+/g, ' ').trim();
 const DAD = { gecikti: ['Gecikti', 'ch er'], doing: ['Devam ediyor', 'ch wn'], blocked: ['Takılı', 'ch er'], review: ['Onay bekliyor', 'ch wn'], new: ['Yeni', 'ch in'], done: ['Tamamlandı', 'ch ok'] };
 const SINIF = { gecikti: 'gecikti', doing: 'devam', blocked: 'devam', review: 'devam', new: 'yeni', done: 'tamam' };

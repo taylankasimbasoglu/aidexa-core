@@ -138,10 +138,10 @@ const pad = (n) => String(n).padStart(2, '0');
 const gun = (v) => (v ? String(v).slice(0, 10) : '');
 const tar = (v) => (v ? gun(v).split('-').reverse().join('.') : '');
 const tarih = (v) => { const a = gun(v).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); };
-const bugun = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const bugun = window.BKY_GERCEK.bugun;
 const kalan = (v) => Math.round((Date.UTC(+gun(v).slice(0, 4), +gun(v).slice(5, 7) - 1, +gun(v).slice(8, 10)) - Date.UTC(+bugun().slice(0, 4), +bugun().slice(5, 7) - 1, +bugun().slice(8, 10))) / 864e5);
 const sure = (a, b) => { let m = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()); if (b.getDate() < a.getDate()) m -= 1; m = Math.max(0, m); const y = Math.floor(m / 12), r = m % 12; return m < 1 ? '1 aydan az' : (y ? y + ' yıl' : '') + (y && r ? ' ' : '') + (r ? r + ' ay' : ''); };
-const kalanYazi = (v) => { const g = kalan(v), b = new Date(); return g < 0 ? 'Süresi doldu' : g === 0 ? 'Bugün doluyor' : g <= 60 ? g + ' gün kaldı' : sure(new Date(b.getFullYear(), b.getMonth(), b.getDate()), tarih(v)) + ' kaldı'; };
+const kalanYazi = (v) => { const g = kalan(v); return g < 0 ? 'Süresi doldu' : g === 0 ? 'Bugün doluyor' : g <= 60 ? g + ' gün kaldı' : sure(tarih(bugun()), tarih(v)) + ' kaldı'; };
 /* Telefon okunur biçimde yazılır: +90 500 111 22 33 ya da 0500 111 22 33. Tanınmayan yazım olduğu gibi kalır. */
 const tel = (v) => { const s = String(v || '').trim(), r = s.replace(/\D/g, ''), b = (x) => x.replace(/^(\d{3})(\d{3})(\d{2})(\d{2})$/, '$1 $2 $3 $4'); if (!/^[+\d\s().-]*$/.test(s)) return s; return r.length === 12 && r.slice(0, 2) === '90' ? '+90 ' + b(r.slice(2)) : r.length === 11 && r[0] === '0' ? '0' + b(r.slice(1)) : r.length === 10 && r[0] !== '0' ? '0' + b(r) : s; };
 const YOK = ['Girilmedi', 'Yetki gerekli', 'Yok', 'Kayıt yok', 'Uygulanmaz'];
@@ -222,7 +222,7 @@ class Component extends DCLogic {
       tek, var: !!k, bekle: !k && !hata && (x ? true : s.bekle), hata: hata || '', tekrar: () => (x ? x.tekrar() : this.ac(s.sub)), secilmedi: tek && !s.sub && l.length > 0, bosListe: tek && !l.length,
       sec: (e) => this.ac(e.target.value), secenek: [{ v: '', l: 'Seçin', sel: !s.sub }].concat(l.map((q) => ({ v: q.subject, l: (q.first_name + ' ' + q.last_name).trim() + ' · ' + (q.registry_no || 'sicil yok'), sel: q.subject === s.sub })).sort((a, c) => a.l.localeCompare(c.l, 'tr'))),
       nav: NAV.map((t, i) => ({ no: i + 1, label: t, sel: i === s.sek, cls: 'sk' + (i === s.sek ? ' on' : ''), pick: () => { this._h = null; this.setState({ sek: i, hsa: null, indHata: null }); } })), bolum: k ? this.bolumler(k, x, s.sek) : [],
-      k: { minH: tek ? '100vh' : '0', ad, unvan: p.title || 'Unvan girilmemiş', yer: p.unit || 'Birim girilmemiş', durum, durumCls: 'ch ' + (durum === 'Aktif' ? 'g' : durum === 'Deneme süresinde' ? 'a' : 'n'), kunye: !k ? [] : [['Sicil no', p.registry_no], ['İşe giriş', tar(p.start_date), p.start_date && sure(tarih(p.start_date), ay ? tarih(d.leave_date) : new Date())], ['Dahili', d.extension], ['Kurumsal hat', tel(d.corporate_line)], ['Tehlike sınıfı', L.tehlike[p.hazard_class || p.unit_hazard_class]],
+      k: { minH: tek ? '100vh' : '0', ad, unvan: p.title || 'Unvan girilmemiş', yer: p.unit || 'Birim girilmemiş', durum, durumCls: 'ch ' + (durum === 'Aktif' ? 'g' : durum === 'Deneme süresinde' ? 'a' : 'n'), kunye: !k ? [] : [['Sicil no', p.registry_no], ['İşe giriş', tar(p.start_date), p.start_date && sure(tarih(p.start_date), ay ? tarih(d.leave_date) : tarih(bugun()))], ['Dahili', d.extension], ['Kurumsal hat', tel(d.corporate_line)], ['Tehlike sınıfı', L.tehlike[p.hazard_class || p.unit_hazard_class]],
           ['Kurum aracı', k.arac.uses ? 'Kullanacak' : 'Kullanmayacak', k.arac.uses || k.arac.version != null ? 'Araç yetkisi: ' + y.t : '']].map((q) => ({ l: q[0], v: q[1] || 'Girilmedi', sin: q[1] ? '' : 'yok', not: q[2] || '' })),
         fotoStil: foto ? 'background-image:url("' + foto + '");background-size:cover;background-position:center' : '', fotoIni: foto || !k ? '' : G.harf(ad), fotoAria: foto ? ad + ' fotoğrafı' : 'Fotoğraf yok, baş harfli avatar' }
     };

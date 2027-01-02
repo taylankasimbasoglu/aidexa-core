@@ -68,6 +68,11 @@ def main():
         hr.update(AnahtarYedek(store, Hassas(store)).hatirlat())  # anahtar yedeği hatırlatmaları (A-272)
     except Exception as e:
         hr.update(failed=hr['failed'] + 1, keyError=type(e).__name__)
+    try:
+        from .belge_kocan.gunluk import zamanla
+        hr.update(zamanla(Store(os.environ['AIDEXA_PEOPLE_DSN'])))  # Belge Koçan: çelişki taraması, iade günü ve geciken onaylar (EXA-114)
+    except Exception as e:
+        hr.update(failed=hr['failed'] + 1, documentControlError=type(e).__name__)
     print(result, hr)
     if result['failed'] or hr['failed']:
         raise SystemExit(2)

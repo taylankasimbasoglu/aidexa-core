@@ -34,7 +34,7 @@ CREATE TABLE aidexa_people.bky_sayac (
 );
 CREATE TABLE aidexa_people.bky_giris (
  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, no varchar(20) NOT NULL UNIQUE, depo integer NOT NULL REFERENCES aidexa_people.bky_depo(id), karar_no varchar(60) NOT NULL DEFAULT '', karar_tarih date,
- devir boolean NOT NULL DEFAULT false, tarih date NOT NULL, kim varchar(300) NOT NULL, kisi varchar(128) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ devir boolean NOT NULL DEFAULT false, tarih date NOT NULL, kim varchar(300) NOT NULL, kisi varchar(128) NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp(), iptal varchar(1000) NOT NULL DEFAULT '', iptal_kim varchar(300) NOT NULL DEFAULT '',
  CHECK(devir OR (karar_no<>'' AND karar_tarih IS NOT NULL))
 );
 -- zincir: koçanın şimdiki depoya gelene kadar geçtiği depolar, iade bu sırayla geri gider. yolda, iade: süren işlem; dip: biten koçanın dibinin iade edildiği depo

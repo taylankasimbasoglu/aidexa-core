@@ -157,6 +157,16 @@ class Islemler(Talepler, Kayitlar, Ayarlar):
                                              f'{o.islem}:giris:{pid}', f"Belgeler {'şube' if sube else 'GM'} stoğuna alındı", f'{no} · {m}', 'kocan-belge-listesi')
         return 'Belgeler stoklara eklendi · ' + ' · '.join(ozet), yeni
 
+    def giris_iptal(self, o, d):
+        """Yanlış girilen stok: yalnız Admin ve yalnız o girişin hiçbir koçanı hareket görmemişse. Numara silinmez, kayıt iptal olarak kalır."""
+        o.iste('stok-girisi')
+        if o.rol != 'gm.adm': raise Forbidden('Stok girişini yalnız Admin iptal eder')
+        r = next(iter(o.v.satirlar('giris', 'no=%s', metin(d, 'no', 20, 'Giriş seçin'))), None); s = metin(d, 'sebep', 1000, 'İptal sebebi zorunlu')
+        if not r or r['iptal']: raise Missing('Stok girişi bulunamadı ya da zaten iptal edilmiş')
+        x = o.v.bir("SELECT count(*) FILTER(WHERE k.depo<>g.depo OR k.zincir<>'{}' OR k.yolda IS NOT NULL OR k.iade IS NOT NULL OR k.dip IS NOT NULL OR EXISTS(SELECT 1 FROM aidexa_people.bky_transfer_kocan t WHERE t.kocan=k.id) OR EXISTS(SELECT 1 FROM aidexa_people.bky_iade_kalem i WHERE i.kocan=k.id) OR EXISTS(SELECT 1 FROM aidexa_people.bky_kullanim u WHERE u.kocan=k.id)) AS n,count(*) AS hepsi FROM aidexa_people.bky_kocan k JOIN aidexa_people.bky_giris g ON g.id=k.giris WHERE k.giris=%s", r['id'])
+        if x['n']: raise Conflict(f"Bu girişin {x['n']} koçanı transfer edilmiş ya da kullanılmış; giriş iptal edilemez")
+        o.v.c.execute('DELETE FROM aidexa_people.bky_kocan WHERE giris=%s', (r['id'],)); o.v.degis('giris', r['id'], iptal=s, iptal_kim=o.kim); o.iz('Stok girişi', r['no'], f"İptal edildi · {x['hepsi']} koçan/paket stoktan çıkarıldı · {s}", o.depolar[r['depo']]['birim']); return r['no'] + ' iptal edildi'
+
     # ---- eldeki koçanların Excel'den bir kez aktarımı
     def devir(self, o, d):
         L = self._devir(o, d); h = [(n, m) for n, _, m in L if m]
@@ -318,12 +328,14 @@ def durum(o):
          'birimler': [{'id': str(b['id']), 'ad': b['ad'], 'kod': b['kod'], 'ust': bir(b['ust']), 'yapi': b['yapi'], 'yer': bir(b['yer']), 'aktif': b['aktif'], 'merkez': b['id'] == o.merkez} for b in B.values()],
          # tür, seri, ilk, son, hane, depo, durum, kalan, zimmet birimi, zimmetli kişi, zimmet tarihi, giriş tarihi, giriş no, kimlik, süren transfer, süren iade, dibin iade edildiği depo, (kullanılan, iptal, zayi, onay bekleyen), kişinin kendi zimmeti, kayıt girebilir
          'kocan': [[r['tur'], r['seri'], r['ilk'], r['son'], r['hane'], r['depo'], r['durum'], r['kalan'], bir(r['zimmet_birim']), r['zimmet_ad'], iso(r['zimmet_tarih']), iso(r['tarih']), r['no'], r['id'], r['yolda'], r['iade'], r['dip'], say.get(r['id'], (0, 0, 0, 0)), zimmetlim(o, r), r['durum'] == 'Aktif' and kayit_girer(o, r)] for r in L]}
+    no = {r['no'] for r in L}; d['girisler'] = {r['no']: [iso(r['tarih']), r['karar_no'], iso(r['karar_tarih']), r['depo'], r['kim'], r['devir'], r['iptal'], r['iptal_kim']] for r in o.v.liste('giris') if r['no'] in no or adm and r['iptal']}
+    d['asgari'] = o.ayar.get('asgari', {}) if o.rol not in K.ALT else {}
     d |= {'kullanan': {str(k): [str(x) for x in v] for k, v in o.v.kullanan().items()}, 'alicilar': alicilar(o)} | akis_durum(o) | kayit_durum(o) | ayar_durum(o)
     if adm:
         s = o.v.sayac(o.bugun.year)
         d |= {'kisiler': [{'id': p['subject'], 'ad': p['ad'], 'unvan': p['unvan'] or '', 'birim': bir(p['birim']), 'sicil': p['sicil'] or ''} for p in o.kisiler.values()],
               'atamalar': [{'id': x['id'], 'kisi': x['kisi'], 'ad': (o.kisiler.get(x['kisi']) or {}).get('ad') or o.v.adi(x['kisi']), 'rol': x['rol'], 'birim': bir(x['birim']), 'calisan': x['kisi'] in o.kisiler} for x in o.atamalar],
-              'asgari': o.ayar.get('asgari', {}), 'numaralar': [{'kod': k, 'ad': v, 'harf': o.harf(k), 'sonraki': s.get(k, 0) + 1} for k, v in K.SAYAC.items()],
+              'numaralar': [{'kod': k, 'ad': v, 'harf': o.harf(k), 'sonraki': s.get(k, 0) + 1} for k, v in K.SAYAC.items()],
               'varsayilan': K.tablo(), 'sabit': {e: [r for r in K.ROL if K.sabit(e, r)] for e in K.EKRAN}}
     return d
 

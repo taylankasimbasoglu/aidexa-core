@@ -8,7 +8,7 @@ S = 'aidexa_people.bky_'
 KILIT = 8216152  # bütün yazmalar sıraya girer: numara ve seri çakışması denetimi aynı anda gelen iki istekte de doğru kalır
 KOLON = {t: tuple(k.split()) for t, k in {
     'tur': 'id ad ad_anahtar sahip bicim nusha adet aktif iade', 'depo': 'id ad ad_anahtar birim sorumlu sorumlu2 aktif', 'rol': 'id kisi rol birim updated_by',
-    'giris': 'id no depo karar_no karar_tarih devir tarih kim kisi',
+    'giris': 'id no depo karar_no karar_tarih devir tarih kim kisi iptal iptal_kim',
     'talep': 'id no tarih isteyen alan veren gerekce durum adimlar sebep kim kisi at son_at', 'talep_kalem': 'id talep tur miktar onay', 'transfer': 'id no tur talep sebep depo alan alan_depo alan_kisi durum kismi adimlar eksik red tarih gonderim teslim tutanak kim kisi at son_at',
     'iade': 'id no birim depo alan durum kismi adimlar eksik red tarih gonderim teslim tutanak kim kisi at son_at', 'sirtlik': 'id birim ad ad_anahtar kisa', 'klasor': 'id sirtlik no tur', 'klasor_aralik': 'id klasor seri ilk son hane', 'form': 'id form surum tasarim kim kisi at'}.items()}
 JSON = ('adimlar', 'tasarim')

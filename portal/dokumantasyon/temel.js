@@ -29,17 +29,23 @@ async function iste(yol, govde) {
   if (!r.ok || !d) throw Object.assign(new Error(r.status === 401 ? 'Oturumunuz kapandı. Sayfayı yenileyip yeniden giriş yapın.' : (d && d.error) || (r.status === 403 ? 'Bu işlem için yetkiniz yok.' : 'Kayıt servisi yanıt vermedi. Biraz sonra yeniden deneyin.')), { kod: r.status });
   return d;
 }
-async function yenile() { D = await iste(UC); }
+const acikBelge = () => S.ekran === 'dokuman' && S.dok ? S.dok : 0;
+async function yenile() { D = await iste(UC + (acikBelge() ? '?dokuman=' + acikBelge() : '')); }
+/* Sürümün dosyası. islem: gor | indir; sunucu ikisini de hareketlere yazar. */
+async function dosyaAl(no, islem) {
+  let r; try { r = await fetch(`${UC}/dosya/${no}?islem=${islem}`, { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) { const b = await r.blob(), h = r.headers.get('Content-Disposition') || '', m = /filename\*=UTF-8''([^;]+)/.exec(h), n = /filename="?([^";]+)/.exec(h); b.ad = m ? decodeURIComponent(m[1]) : n ? n[1] : 'dokuman'; return b; } } catch { throw new Error('Dosya alınamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); }
+  let d = null; try { d = await r.json(); } catch { /* gövdesiz yanıt */ } throw new Error(r.status === 401 ? 'Oturumunuz kapandı. Sayfayı yenileyip yeniden giriş yapın.' : (d && d.error) || 'Dosya alınamadı. Biraz sonra yeniden deneyin.');
+}
 /* Bütün yazmalar buradan geçer. Başarılıysa ekran sunucunun son hâliyle çizilir ve '' döner; olmazsa nedeni döner.
    İşlem kimliği, bağlantı koparsa yapılan tekrar denemede aynı kalır; kayıt iki kez yazılmaz. */
 async function yap(tur, veri, simge) {
   if (mesgul) return 'Önceki işlem sürüyor, biraz bekleyin.';
   mesgul = true; document.body.classList.add('mesgul');
-  const g = { islem: crypto.randomUUID(), tur, ...veri };
+  const g = { islem: crypto.randomUUID(), tur, ...(acikBelge() ? { acik: acikBelge() } : {}), ...veri };
   try {
     let d;
     for (let n = 0; ; n++) { try { d = await iste(UC + '/islem', g); break; } catch (e) { if (e.kod || n) throw e; } }
-    D = d.durum; kapat(); ciz(); tost(d.mesaj, simge); return '';
+    D = d.durum; kapat(); if (d.dokuman) belgeYerles(d.dokuman); else if (acikBelge() && !D.dokuman) git('onay'); else ciz(); tost(d.mesaj, simge); return '';
   } catch (e) {
     if (e.kod === undefined) throw e;
     if ([403, 404, 409].includes(e.kod)) { try { await yenile(); ciz(); } catch { /* eldeki kayıtlar kalır */ } }
@@ -51,9 +57,9 @@ async function yap(tur, veri, simge) {
 function tost(m, s = 'arsiv-onay') { koy($('bildir'), `<div class="tost">${R(s)}<span>${esc(m)}</span></div>`); clearTimeout(tost.h); tost.h = setTimeout(() => $('bildir').replaceChildren(), 4200); }
 const P = () => document.querySelector('dialog[open]');
 function kapat() { P()?.close(); }
-function pencere(baslik, icerik, dugmeler) {
-  kapat(); const once = document.activeElement, p = document.createElement('dialog'); p.className = 'ax-pencere'; p.setAttribute('aria-labelledby', 'pb');
-  koy(p, `<div class="ax-pencere-bas"><h3 id="pb">${baslik}</h3></div>${icerik}<p id="hata" class="ax-hata" role="alert"></p><div class="alt">${dug('Vazgeç', 'close', 'kapat')}${dugmeler}</div>`);
+function pencere(baslik, icerik, dugmeler, sinif = '') {
+  kapat(); const once = document.activeElement, p = document.createElement('dialog'); p.className = ('ax-pencere ' + sinif).trim(); p.setAttribute('aria-labelledby', 'pb');
+  koy(p, `<div class="ax-pencere-bas"><h3 id="pb">${baslik}</h3></div>${icerik}<p id="hata" class="ax-hata" role="alert"></p><div class="alt">${dug(sinif ? 'Kapat' : 'Vazgeç', 'close', 'kapat')}${dugmeler}</div>`);
   p.addEventListener('close', () => { p.remove(); if (once && once.isConnected) once.focus(); }); document.body.append(p); p.showModal(); (p.querySelector('input:not([type=checkbox]),select,textarea') || p).focus(); return p;
 }
 const al = ad => { const e = P().querySelector(`[name="${CSS.escape(ad)}"]`); return e.type === 'checkbox' ? e.checked : e.value.trim(); };

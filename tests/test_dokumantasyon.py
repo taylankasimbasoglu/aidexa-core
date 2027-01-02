@@ -75,6 +75,9 @@ class Kaynak(unittest.TestCase):
     def test_veritabani_dosyasi_yalniz_tip_getirir(self):
         sql = (ROOT / 'migrations/103_dokumantasyon.sql').read_text(encoding='utf-8')
         self.assertEqual(set(re.findall(r'INSERT INTO aidexa_people\.(\w+)', sql)), {'dokumantasyon_tip'}); self.assertNotRegex(sql, r'(?i)\b(DROP|TRUNCATE|DELETE FROM|ALTER)\b')
+        sql = re.sub(r'(?m)--.*$', '', (ROOT / 'migrations/104_dokumantasyon_dokuman.sql').read_text(encoding='utf-8'))
+        self.assertNotRegex(sql, r'(?i)\b(DROP|TRUNCATE|DELETE FROM|INSERT INTO|UPDATE)\b'); self.assertEqual(re.findall(r'ALTER TABLE ([\w.]+)\s+(\w+)', sql), [('aidexa_people.dokumantasyon_tip', 'ADD')])
+        self.assertTrue(all(x.startswith('dokumantasyon_') for x in re.findall(r'CREATE TABLE aidexa_people\.(\w+)', sql)))
 
 
 class Kurallar(unittest.TestCase):
@@ -93,6 +96,26 @@ class Kurallar(unittest.TestCase):
 
     def test_vekil(self):
         k = self.kurum(izin={'sef': {'vekil': 'per'}}); self.assertTrue(k.onaylar_mi('birim', 'lo', 'al', 'per')); self.assertFalse(k.onaylar_mi('birim', 'lo', 'per', 'per')); self.assertFalse(self.kurum().onaylar_mi('birim', 'lo', 'al', 'per'))
+
+    def test_dokuman_onay_listesi_ve_yayinci(self):
+        k = self.kurum(); self.assertEqual(k.onay_listesi(['sef', 'per'], False, 'per'), [('sef', False)])  # DOC-K18: hazırlayanın adımı amirine
+        self.assertEqual(k.onay_listesi(['sef', 'gm'], True, 'per'), [('sef', False), ('gm', True)]); self.assertEqual(k.onay_listesi(['sef'], True, 'gm'), [('sef', False), ('dy', True)])  # DOC-K38
+        self.assertEqual((k.yayincilar('per', ['sef']), k.yayincilar('sef', ['sef', 'gm']), k.yayincilar('gm', ['gm'])), (['sef'], ['gm'], ['dy']))  # DOC-K31
+
+    def test_onay_turleri_ve_ayrilan(self):
+        L = lambda *y: [{'asil': a, 'son': a == 'gm', **({'yapan': a} if a in y else {})} for a in ('sef', 'al', 'dy', 'gm')]; S = K.Kurum.siradakiler
+        self.assertEqual((S(L(), 'Sıralı'), S(L('sef'), 'Sıralı'), S(L('sef', 'al', 'dy'), 'Sıralı')), ([0], [1], [3])); self.assertEqual((S(L(), 'Aynı anda'), S(L('al'), 'Aynı anda'), S(L('sef', 'al', 'dy'), 'Aynı anda')), ([0, 1, 2], [0, 2], [3])); self.assertEqual((S(L(), 'Karışık'), S(L('sef'), 'Karışık')), ([0], [1, 2]))
+        k = self.kurum(izin={'sef': {'vekil': 'al'}}); self.assertEqual([k.onay_adimi(L(), 'Aynı anda', h, b) for h, b in (('per', 'al'), ('al', 'al'), ('per', 'sef'), ('per', 'gm'))], [1, None, 0, None]); self.assertEqual(k.onay_adimi(L(), 'Sıralı', 'per', 'al'), 0)
+        self.assertEqual((k.sahibi({'asil': 'ayrildi'}, 'per'), k.sahibi({'asil': 'ayrildi'}, 'dy')), ('dy', 'gm'))
+        g = {'asil': 'eski_gm', 'son': True}; self.assertEqual((k.sahibi(g, 'per'), k.sahibi({**g, 'asil': 'sef'}, 'per'), k.sahibi(g, 'gm')), ('gm', 'gm', 'dy'))  # DOC-K38: son onay bugünkü genel müdürdedir
+
+    def test_dosyayi_yukleyen_de_onaylayamaz(self):
+        k = self.kurum(); self.assertEqual(k.onay_listesi(['sef', 'gm'], False, 'per', 'sef'), [('gm', False)]); self.assertEqual((k.yayincilar('per', ['sef', 'gm'], 'sef'), k.yayincilar('per', ['gm'], 'sef')), (['dy'] if k.amir['per'] == 'sef' else None, ['gm']))
+        L = [{'asil': 'sef', 'son': False}]; self.assertIsNone(k.onay_adimi(L, 'Sıralı', 'per', 'sef', 'sef'))
+
+    def test_dosya_turu(self):
+        for u, b, t in (('pdf', b'%PDF-1.7', 1), ('pdf', b'MZ\x90', 0), ('docx', b'PK\x03\x04', 1), ('xls', b'\xd0\xcf\x11\xe0', 1), ('jpeg', b'\xff\xd8\xff\xe0', 1), ('png', b'<svg', 0), ('dxf', b'  0\r\nSECTION', 1), ('dxf', b'MZ\0', 0), ('tif', b'II*\0', 1)): self.assertEqual(K.icerik_uyar(u, b), bool(t), (u, b))
+        self.assertFalse({'exe', 'html', 'svg', 'js', 'docm'} & set(K.UZANTI)); self.assertTrue(K.GORUNUR <= set(K.UZANTI))
 
 
 if __name__ == '__main__': unittest.main()

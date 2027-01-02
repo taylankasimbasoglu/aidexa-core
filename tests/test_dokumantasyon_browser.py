@@ -28,7 +28,7 @@ class DokumantasyonTarayici(unittest.TestCase):
 
     def sunucu(self, kim):
         def yanit(m, yol, g):
-            c = self.istemci(kim); u = self.e.P + '/dokumantasyon' + yol; r = c.get(u) if m == 'GET' else c.post(u, json=g, headers=self.e.H); return r.status_code, r.get_json()
+            c = self.istemci(kim); u = self.e.P + '/dokumantasyon' + yol; r = c.get(u) if m == 'GET' else c.post(u, json=g, headers=self.e.H); return r.status_code, r.get_json() if r.is_json else (r.data, dict(r.headers))
         return DT.Sunucu(yanit)
     def ac(self, kim, yol=M, s=None, **k): s = s or self.sunucu(kim); p = DT.ac(self.tar, s, yol, hata=self.hata_, olcek=2 if GORSEL else 1, **k); p.sunucu = s; return p
     def menu(self, p): return [x.split('\n')[0] for x in p.locator('#menu button span').all_inner_texts()]
@@ -44,13 +44,13 @@ class DokumantasyonTarayici(unittest.TestCase):
     def saglam(self, p): self.assertEqual(self.hata_, []); self.assertIsNone(p.evaluate('window.kotu||null'))
 
     def test_odadan_yetkiye(self):
-        p = self.ac('ben'); self.assertEqual(self.menu(p), ['Genel Durum', 'Kütüphane', 'Dolap Talepleri', 'Ayarlar ve Tanımlar']); self.assertEqual((p.inner_text('#yer'), p.inner_text('#modul')), ('Kalite', 'Dokümantasyon Yönetimi'))
+        p = self.ac('ben'); self.assertEqual(self.menu(p), ['Genel Durum', 'Kütüphane', 'Üzerimdekiler', 'Onay Bekleyenler', 'Dolap Talepleri', 'Ayarlar ve Tanımlar']); self.assertEqual((p.inner_text('#yer'), p.inner_text('#modul')), ('Kalite', 'Dokümantasyon Yönetimi'))
         self.git(p, 'Ayarlar ve Tanımlar'); self.bekle(p, 'Henüz oda yok'); self.cek(p, 'ayar-bos'); self.bas(p, 'Oda ekle'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'en az 3 karakter', 'dialog'); p.fill('dialog [name=ad]', 'Kalite Odası ' + KOTU); p.fill('dialog [name=aciklama]', 'Deneme odası'); p.press('dialog [name=aciklama]', 'Enter'); self.kapandi(p); self.bekle(p, 'Kalite Odası <img')
         self.bas(p, 'Dolap ekle'); p.fill('dialog [name=ad]', 'Lojistik Dolabı'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'Birim seçin', 'dialog'); p.select_option('dialog [name=birim]', label='Deneme Lojistik'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'En az bir doküman tipi', 'dialog')
         p.locator('dialog').get_by_label('Prosedür').check(); self.cek(p, 'dolap-ekle'); self.bas(p, 'Kaydet', 'dialog'); self.kapandi(p); self.bekle(p, 'Yetkileri Haruto Mori belirleyecek', '#bildir'); self.bekle(p, 'Yetkileri Haruto Mori belirler')
         self.bas(p, 'Düzenle'); self.assertTrue(p.locator('dialog [name=birim]').is_disabled()); p.locator('dialog').get_by_label('Sözleşme').check(); self.bas(p, 'Kaydet', 'dialog'); self.kapandi(p); self.bekle(p, 'Prosedür, Sözleşme')
         p.get_by_role('tab', name='Görevliler ve onay vekilleri').click(); self.bekle(p, 'Kenji Sato'); p.select_option('[name=doky]', label='Yuki Tanaka, Kalite Uzmanı'); self.bekle(p, 'Doküman yöneticisi kaydedildi: Yuki Tanaka', '#bildir'); self.cek(p, 'ayar-vekil'); self.saglam(p)
-        s = self.ac('sef'); self.assertEqual(self.menu(s), ['Genel Durum', 'Kütüphane', 'Birim Yetkileri', 'Dolap Talepleri']); self.git(s, 'Kütüphane'); self.bekle(s, 'Size açık dolap yok'); self.git(s, 'Birim Yetkileri'); self.bas(s, 'Yetkileri düzenle')
+        s = self.ac('sef'); self.assertEqual(self.menu(s), ['Genel Durum', 'Kütüphane', 'Üzerimdekiler', 'Onay Bekleyenler', 'Birim Yetkileri', 'Dolap Talepleri']); self.git(s, 'Kütüphane'); self.bekle(s, 'Size açık dolap yok'); self.git(s, 'Birim Yetkileri'); self.bas(s, 'Yetkileri düzenle')
         s.get_by_label('Aiko Kondo yetkisi').select_option('oku'); self.bas(s, 'Kaydet', 'dialog'); self.bekle(s, 'en az bir tam yetkili', 'dialog'); s.get_by_label('Haruto Mori yetkisi').select_option('tam'); self.cek(s, 'yetki-pencere'); self.bas(s, 'Kaydet', 'dialog'); self.kapandi(s); self.bekle(s, 'Aiko Kondo: Salt okunur'); self.cek(s, 'yetki')
         self.git(s, 'Kütüphane'); s.locator('.kutu').click(); s.wait_for_selector('.yol'); self.bas(s, 'Klasör ekle'); s.fill('dialog [name=ad]', '2027'); self.bas(s, 'Kaydet', 'dialog'); self.kapandi(s); self.assertEqual(s.locator('.kutu b').all_inner_texts(), ['2027', 'Genel']); self.cek(s, 'dolap')
         i = self.ac('ipk', M + s.evaluate('location.hash')); i.wait_for_selector('.yol'); self.assertEqual(i.locator('main').get_by_role('button', name='Klasör ekle').count(), 0); self.saglam(s)

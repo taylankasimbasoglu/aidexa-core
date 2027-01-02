@@ -11,8 +11,10 @@ ANAHTAR = 'AIDEXA_BELGE_KOCAN_VERI_ACIK'
 TABAN, VARLIK = '/belge-kocan', '/portal-v127/belge-stok/'
 KOK = Path(__file__).resolve().parent
 SAYFA = (KOK / 'sayfa.html').read_text(encoding='utf-8')
-ADRESLER = ('stok-girisi', 'kocan-belge-listesi', 'zimmetli', 'zimmetsiz', 'tanimlar', 'rol-yetkileri', 'ayarlar')
-KENDI = frozenset({'stok.css', 'simge.js', 'veri.js', 'giris.js', 'ekranlar.js', 'tanimlar.js', 'aktar.js', 'kabuk.js'})
+ADRESLER = ('genel-durum', 'gorevlerim', 'yeni-talep', 'taleplerim', 'gelen-talepler', 'kocan-belge-listesi', 'zimmetli', 'zimmetsiz', 'stok-girisi', 'kullanimlar', 'iade-islemleri', 'gelen-transferler', 'giden-transferler',
+            'gelen-transferler-temsilcilik', 'giden-transferler-temsilcilik', 'klasor-islemleri', 'rapor-birim-bazli-stok', 'rapor-kocan-takip-listesi', 'rapor-stok-girisleri', 'rapor-stok-cikislari', 'rapor-belge-kocan-kullanimi',
+            'rapor-iptal-ve-zayi', 'rapor-alinan-zimmetler', 'rapor-iade-edilen-zimmetler', 'rapor-zimmet-tutanaklari', 'rapor-transfer', 'rapor-klasor', 'rapor-celiski', 'tanimlar', 'rol-yetkileri', 'ayarlar', 'formlar')
+KENDI = frozenset({'stok.css', 'simge.js', 'veri.js', 'giris.js', 'ekranlar.js', 'tanimlar.js', 'aktar.js', 'ortak.js', 'cikti.js', 'talep.js', 'transfer.js', 'kullanim.js', 'iade.js', 'klasor.js', 'rapor.js', 'pano.js', 'form.js', 'kabuk.js'})
 ARSIV = frozenset({'ekran.css', 'secim-ok.svg', 'secim-tik.svg', 'temel.js', 'arama.js', 'tablo.js', 'soru.js', 'xlsx.js'})
 IK = frozenset({'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'menu.js', 'menu.css'})
 ORTAK = frozenset({'bilesenler.css', 'tarih-secici.js', 'tarih-secici.css'})

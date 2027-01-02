@@ -226,8 +226,9 @@ class Kayitlar:
         tam_ = set(gelen) == hep; eksik = metin(d, 'eksik', 1000, None if tam_ else 'Eksik gelen kayıtlar için açıklama zorunlu')
         o.v.c.execute('UPDATE ' + T + 'iade_kalem SET geldi=id=ANY(%s) WHERE iade=%s', (gelen, r['id'])); r |= {'kismi': not tam_, 'eksik': '' if tam_ else eksik}; kay = {'kismi': r['kismi'], 'eksik': r['eksik'], 'son_at': simdi()}
         o.iz('İade', r['no'], f'Sayıldı · {len(set(gelen))} / {len(hep)}' + ('' if tam_ else ' · ' + eksik), o.depolar[r['alan']]['birim'])
-        if r['depo'] is None: o.v.degis('iade', r['id'], **kay); return self._bitir(o, r)
-        b = str(o.depolar[r['alan']]['birim']); A = r['adimlar'] + [{'gorev': 'by', 'birim': b, 'karar': 'onay', 'kim': o.kim, 'kisi': o.sub, 'at': damga()}, {'gorev': 'mud', 'birim': b}]; r['adimlar'] = A; o.v.degis('iade', r['id'], durum='sayildi', adimlar=A, **kay)
+        b = str(o.depolar[r['alan']]['birim']); A = r['adimlar'] + [{'gorev': 'by', 'birim': b, 'karar': 'onay', 'kim': o.kim, 'kisi': o.sub, 'at': damga()}]
+        if r['depo'] is None: o.v.degis('iade', r['id'], adimlar=A, **kay); return self._bitir(o, r)
+        A.append({'gorev': 'mud', 'birim': b}); r['adimlar'] = A; o.v.degis('iade', r['id'], durum='sayildi', adimlar=A, **kay)
         haber(o, 'iade', onaycilar(o, r), f"iade2:{r['id']}", 'İade teslim onayınızı bekliyor', r['no'], 'iade-islemleri'); return r['no'] + ' sayıldı, müdür onayına gönderildi'
     def _bitir(self, o, r):
         L = [x for x in o.v.iade_kalem([r['id']])[r['id']] if x['geldi']]; self._coz(o, r)

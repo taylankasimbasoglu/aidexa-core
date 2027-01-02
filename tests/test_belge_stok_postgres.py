@@ -96,7 +96,7 @@ class BelgeStokPostgres(Ortak, unittest.TestCase):
         self.giris_hata('başka bir müdürlüğün', 'mby', self.satir('Ayni Bağış Alındı Belgesi', '', '501', '1000'), kod=403); self.giris_hata('kendi şubenize', 'sby', self.satir(seri='D'), kod=403); self.giris_hata('kendi şubenize', 'sby', self.satir(seri='D'), yer='s2', kod=403); self.giris_hata('bir şubeye', 'adm', self.satir(seri='D'), yer='t1')
         for kim in ('ssm', 'sal', 'tbs', 'ttm', 'den', 'lal', 'bos'): self.giris(kim, self.satir(seri='D'), kod=403)
         say = lambda kim: len(self.oku(kim)['kocan']); self.assertEqual({k: say(k) for k in ('adm', 'den', 'mby', 'mmd', 'lby', 'lal', 'sby', 'sbm', 'ssm', 'sal', 'tbs', 'ttm')}, dict(adm=5, den=5, mby=4, mmd=4, lby=1, lal=0, sby=2, sbm=2, ssm=2, sal=0, tbs=0, ttm=0))
-        self.assertIsNone(self.oku('bos')['gorev']); self.assertNotIn('kocan', self.oku('bos')); self.assertNotIn('kisiler', self.oku('mby')); self.assertNotIn('asgari', self.oku('den'))
+        self.assertIsNone(self.oku('bos')['gorev']); self.assertNotIn('kocan', self.oku('bos')); self.assertNotIn('kisiler', self.oku('mby')); self.assertEqual(self.oku('sal')['asgari'], {})
         for tur in ('belge_turu', 'kullanan', 'depo', 'rol_ver', 'rol_al', 'yetkiler', 'asgari', 'numara', 'devir'): self.is_('mby', tur, 403)
         self.assertEqual(self.gonder('mby', '/denetle', {'satirlar': [self.dsatir()]}).status_code, 403); self.assertEqual(self.istemci('mby', ('portal-access',)).get(self.e.P + '/belge-kocan').status_code, 403)
 

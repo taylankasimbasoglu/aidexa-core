@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MENULER = {
     'portal/v10.css': (r'\.navbutton|\.groupbutton|\.appbutton|\.fly-row|\.nav-tip-item', True),
     'portal/insan_kaynaklari/menu.css': (r'\.sh-mi', True),  # İnsan Kaynakları, Araç ve Filo, Şartlı Bağış, Giyim Performans
+    'portal/dokumantasyon/ekran.css': (r'\.sh-mi', 'yalniz'),  # seçili satır ve üzerine gelince menu.css'ten gelir
     'portal/arsiv/ekran.css': (r'\.ghr|\.gh|\.it', True),  # Arşiv ve Belge Koçan
     'portal/isg_modulu/index.html': (r'\.sh-mi', True),
     'aidexa_people/beden_olcu/ekran/panel.css': (r'\.sh-mi', True),
@@ -18,7 +19,7 @@ class MenuRenkleri(unittest.TestCase):
     def test_her_menu_ortak_renkleri_kullanir(self):
         for dosya, (_, sayi) in MENULER.items():
             metin = (ROOT / dosya).read_text(encoding='utf-8')
-            for ad in ('--menu-secili', '--menu-uzeri') + (('--menu-sayi', '--menu-sayi-yazi') if sayi else ()):
+            for ad in (() if sayi == 'yalniz' else ('--menu-secili', '--menu-uzeri')) + (('--menu-sayi', '--menu-sayi-yazi') if sayi else ()):
                 self.assertRegex(metin, r'var\(' + ad + r',', f'{dosya}: {ad} kullanılmıyor')
 
     def test_secili_satir_rengi_elle_yazilmaz(self):

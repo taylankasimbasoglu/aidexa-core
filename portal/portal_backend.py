@@ -5,7 +5,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import build_opener, HTTPRedirectHandler
 from datetime import datetime
 from zoneinfo import ZoneInfo
-import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans, arsiv, sartli_bagis, filo, mfa_policy
+import page_paths, people_mount, studio_identity, belge_kocan, insan_kaynaklari, giyim_performans, arsiv, dokumantasyon, sartli_bagis, filo, mfa_policy
 ROOT=Path(__file__).resolve().parent
 # EXA-99: aidx-icons.js tek kaynaktır; repo ve konteyner düzenleri farklı olduğu için ilk var olan konum alınır.
 ICONS_DIR=next((d for d in (ROOT/'aidexa_people'/'static',ROOT.parent/'aidexa_people'/'static') if (d/'aidx-icons.js').exists()),ROOT/'aidexa_people'/'static')
@@ -179,10 +179,13 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     ar_acik=os.environ.get(arsiv.ANAHTAR,'')=='1'
     # EXA-137: Şartlı Bağış açıkken uygulamanın adresleri kendi ekranını açar; giriş ve yetki kararı değişmez.
     sb_acik=os.environ.get(sartli_bagis.ANAHTAR,'')=='1'
-    kendi_sayfa={m.APP_ID:m.SAYFA for m,acik in ((giyim_performans,gp_acik),(sartli_bagis,sb_acik),(arsiv,ar_acik)) if acik}
+    # EXA-16: Dokümantasyon Yönetimi açıkken /kalite ve alt adresleri onun ekranını açar (DOC-K15, K20); giriş ve yetki kararı değişmez.
+    dk_acik=os.environ.get(dokumantasyon.ANAHTAR,'')=='1'
+    kendi_sayfa={m.APP_ID:m.SAYFA for m,acik in ((giyim_performans,gp_acik),(sartli_bagis,sb_acik),(arsiv,ar_acik),(dokumantasyon,dk_acik)) if acik}
     def app_page(app_id,bolum=None):
         # EXA-118: Beden Ölçü açıkken eski boş sayfanın adresi gerçek ekrana gider; yetkiyi o ekran denetler.
         if app_id=='giyim-yardimi' and app.extensions.get('aidexa_beden_olcu'):return page_paths.moved('/giyim-yardimi/beden-olcu')
+        if dk_acik and app_id==dokumantasyon.ESKI:return page_paths.moved(dokumantasyon.ADRES)  # DOC-K20: MOD-06.04'ün yerine geçer; yetkiyi yeni ekran denetler
         response=route_page(app_id=app_id,bolum=bolum)
         # EXA-144: oturum yokken karekodun adresi giriş yerine telefon formunu açar; sayfa kayıt içermez, yetkiyi telefon uçları denetler.
         if app_id==filo.APP_ID and app.extensions.get('aidexa_filo') and getattr(response,'status_code',None)==302 and filo.telefon_adresi(request.path,request.query_string):return protected(make_response(filo.TELEFON))
@@ -199,6 +202,12 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
         return response
     def giyim_varlik(ad):return modul_varlik(giyim_performans,ad)
     def arsiv_varlik(ad):return modul_varlik(arsiv,ad)
+    def dokuman_varlik(ad):
+        # Kayıt içermeyen sayfa dosyaları; Benim Sayfam'dan açan kişinin Kalite yetkisi olmayabilir, oturum yeterlidir.
+        if access() is None:abort(401)
+        yer=dokumantasyon.klasor(ad)
+        if yer is None:abort(404)
+        return protected(send_from_directory(yer,ad))
     def sartli_varlik(ad):return modul_varlik(sartli_bagis,ad)
     def modul_varlik(modul,ad):
         roles=access()
@@ -218,6 +227,7 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
                 if a['access_granted']:a.update(path='giyim-yardimi/beden-olcu',workspace={**a['workspace'],'sections':[]})
         if app.extensions.get('aidexa_filo'):  # EXA-144: menüler modülün kendi sayfasındadır
             for a in (a for g in data['catalog'] for a in g['apps'] if a['id']==filo.APP_ID and a['access_granted']):a['workspace']={**a['workspace'],'sections':[]}
+        if dk_acik:data['catalog']=dokumantasyon.menu(data['catalog'])
         data['admin_available']=bool(admin_enabled and 'portal-admin' in roles)
         # A-17: YONETIM menu bolumu gorunurlugu icin; yetki degildir (ekranlar kendi MFA/rol korumasini uygular).
         data['is_admin']='portal-admin' in roles
@@ -343,4 +353,5 @@ def register(app,verified_roles,publication=None,admin_enabled=False):
     app.add_url_rule(filo.VARLIK+'<ad>','portal_v127_filo',filo_varlik)
     if gp_acik:app.add_url_rule(giyim_performans.VARLIK+'<ad>','portal_v127_giyim_performans',giyim_varlik)
     if ar_acik:app.add_url_rule(arsiv.VARLIK+'<ad>','portal_v127_arsiv',arsiv_varlik)
+    if dk_acik:app.add_url_rule(dokumantasyon.VARLIK+'<ad>','portal_v127_dokumantasyon',dokuman_varlik)
     if sb_acik:app.add_url_rule(sartli_bagis.VARLIK+'<ad>','portal_v127_sartli_bagis',sartli_varlik)

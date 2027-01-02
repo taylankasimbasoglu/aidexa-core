@@ -151,17 +151,17 @@ def kisisel_dosya(ad, deger):
     return ad == 'ik_ekran' and deger in KISISEL or ad == 'ik_varlik' and (deger in KISISEL_VARLIK or deger.startswith('fonts/'))
 
 
-def giris_sayfasi(roles, izin=None):
+def giris_sayfasi(roles, izin=None, dolap_talebi=False):
     """/benim-sayfam: İK yetkisi olan kişi modül menüsünün tamamını, diğer personel yalnız kendi sayfalarını görür."""
-    return kabuk('BenimSayfam', giris=True, calisan=not yetkili(roles), izin=izin)
+    return kabuk('BenimSayfam', giris=True, calisan=not yetkili(roles), izin=izin, dolap_talebi=dolap_talebi)
 
 
-def kabuk(dosya, giris=False, calisan=False, izin=None):
+def kabuk(dosya, giris=False, calisan=False, izin=None, dolap_talebi=False):
     """izin: yetki düzeni etkinken kişiye açık ekran adresleri; menü yalnız bunları gösterir. None: hepsi. Yetki kararı sunucudadır."""
     kaynak, gerekli = kaynaklar(dosya)
     return ('<!doctype html>\n<html lang="tr" data-bky-ekran="' + escape(dosya) + '" data-bky-taban="' + TABAN + '/"'
             ' data-bky-varlik="' + VARLIK + '"' + (' data-bky-gercek="' + kaynak + '" data-bky-gerekli="' + gerekli + '"' if kaynak else '')
-            + (' data-gor="calisan"' if calisan else '') + (' data-izin="' + ' '.join(sorted(ADRES_DOSYA[a] for a in izin if a in ADRES_DOSYA)) + '"' if izin is not None else '') + '>\n<head>\n<meta charset="utf-8">\n'
+            + (' data-gor="calisan"' if calisan else '') + (' data-dolap-talebi="1"' if dolap_talebi else '') + (' data-izin="' + ' '.join(sorted(ADRES_DOSYA[a] for a in izin if a in ADRES_DOSYA)) + '"' if izin is not None else '') + '>\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
             '<title>' + escape(AD[dosya]) + (' · AIDEXA CORE' if giris else ' · İnsan Kaynakları Yönetimi') + '</title>\n'

@@ -54,8 +54,8 @@ a.navbutton{text-decoration:none}
 /* KAR-031 (22.12.2026, EXA-100): tek açık görünüm. Sol menü #f5f5f5, seçili satır #ebebeb + solda 3 px #315f97 çizgi, satır köşesi 4 px; sayfa #fafafa, çizgiler #e0e0e0 (:root). Metin renkleri değişmez (KAR-007, KAR-018). */
 .sidebar{background:#f5f5f5;border-right-color:#e0e0e0}
 .navbutton,.groupbutton,.appbutton{border-radius:4px}
-.navbutton:hover,.groupbutton:hover,.appbutton:hover{background:#ebebeb}
-.navbutton.active,.appbutton.active{background:#ebebeb;color:#243348;position:relative}
+.navbutton:hover,.groupbutton:hover,.appbutton:hover{background:var(--menu-uzeri,#ebebeb)}
+.navbutton.active,.appbutton.active{background:var(--menu-secili,#ebebeb);color:#243348;position:relative}
 .navbutton.active::before,.appbutton.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:#315f97}
 .navbutton.active svg,.appbutton.active svg{color:#315f97}
 .fly-active,.groupbutton.current-group{background:#ebebeb;color:#243348}
@@ -68,7 +68,7 @@ a.navbutton{text-decoration:none}
 #nav.acc .groupbutton.acc-open{background:#ebebeb}
 .navsub{margin:2px 0 6px 11px;padding-left:5px;border-left:1px solid #e0e0e0}
 .navsub .fly-row{border-radius:4px}
-.navsub .fly-row:hover,.navsub .fly-section:hover{background:#ebebeb}
+.navsub .fly-row:hover,.navsub .fly-section:hover{background:var(--menu-uzeri,#ebebeb)}
 .navsub .fly-close,.navsub .fly-expand{border-radius:4px}
 .navsub .fly-sections{border-left-color:#e0e0e0}
 /* KAR-033 (23.12.2026, EXA-103): profil düğmelerinde baş harf korunur, sağda aşağı ok SVG; daraltılmış menüde .chev kuralıyla gizlenir. */
@@ -85,7 +85,7 @@ a.navbutton{text-decoration:none}
 .admin-toggle[aria-expanded="false"] .admin-chev svg{transform:rotate(-90deg)}#navBottom.admin-closed [data-admin-item]{display:none}.collapsed #navBottom.admin-closed [data-admin-item]{display:flex}
 @media(max-width:760px){.shell:not(.mobileExpanded) #navBottom.admin-closed [data-admin-item]{display:flex}}
 /* A-16 ek (25.12.2026): daraltilmis menude alt menusuz ogelerin adi yazili yan panel. */
-.nav-tip{position:fixed;width:auto;min-width:0;padding:4px}.nav-tip-item{display:block;width:100%;border:0;background:transparent;text-align:left;white-space:nowrap;padding:8px 12px;border-radius:4px;color:#243348;font-weight:600}.nav-tip-item:hover{background:#ebebeb}
+.nav-tip{position:fixed;width:auto;min-width:0;padding:4px}.nav-tip-item{display:block;width:100%;border:0;background:transparent;text-align:left;white-space:nowrap;padding:8px 12px;border-radius:4px;color:#243348;font-weight:600}.nav-tip-item:hover{background:var(--menu-uzeri,#ebebeb)}
 /* A-18: simge ipucu (yazi boyutu .muted sinifindan, KAR-020 tablosunda yeni bildirim yok). */
 .grouptab-tip{position:absolute;right:0;bottom:calc(100% + 6px);width:max-content;max-width:190px;text-align:left;white-space:normal;background:#243348;color:#fff;padding:5px 9px;border-radius:6px;box-shadow:0 4px 12px #23354b33;pointer-events:none;opacity:0;visibility:hidden;z-index:20}.grouptab:hover .grouptab-tip,.grouptab:focus-visible .grouptab-tip{opacity:1;visibility:visible}
 /* KAR-040 / KAR-051 (kullanıcı kararı, 27.12.2026): alt menüyü açıp kapatan ok; kapalıyken sağa, açıkken aşağı bakar. */
@@ -114,7 +114,7 @@ a.navbutton{text-decoration:none}
 .noticerow .notice-expand[hidden]{display:none}.taskline .navtext{padding-right:52px}.taskline>.grouptab{position:absolute;top:50%;right:34px;transform:translateY(-50%);margin:0;color:#7b8794}.taskline>.grouptab:hover{background:#e7eef7;color:#315f97}
 .noticenav{margin:2px 0 6px 25px;padding-left:5px;border-left:1px solid #e0e0e0}.noticenav[hidden]{display:none}
 .noticeitem{display:flex;align-items:center;width:100%;min-height:34px;padding:6px 8px;border:0;border-radius:4px;background:none;color:#243348;text-align:left}.noticeitem>span{flex:1}.noticeitem:hover{background:#ebebeb}
-.noticecount{min-width:20px;padding:1px 6px;border-radius:10px;background:#e7effd;color:#1552d0;text-align:center}.noticecount[hidden]{display:none}
+.noticecount{min-width:20px;padding:1px 6px;border-radius:10px;background:var(--menu-sayi,#e7effd);color:var(--menu-sayi-yazi,#1552d0);text-align:center}.noticecount[hidden]{display:none}
 .collapsed .noticenav,.collapsed .notice-expand{display:none}.mobileExpanded.collapsed .noticenav:not([hidden]){display:block}.mobileExpanded.collapsed .notice-expand:not([hidden]){display:grid}
 @media(max-width:760px){.shell:not(.mobileExpanded) .noticenav,.shell:not(.mobileExpanded) .notice-expand{display:none}}
 .notice-form>label,.notice-pair label{display:block;margin-bottom:6px;font-weight:600}.notice-form>input{margin-bottom:14px}.notice-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice-pair .form-select{height:42px}.notice-source{margin-bottom:16px;padding:10px 12px;border:1px solid #c9dbfb;border-radius:8px;background:#f3f7ff;overflow-wrap:anywhere}.notice-source small{display:block;color:#56637a}.notice-error{color:#dc2626}.notice-error:empty{display:none}.modal-content:has(.notice-form) .modal-footer{display:none}.notice-buttons{display:flex;justify-content:flex-end;gap:10px}

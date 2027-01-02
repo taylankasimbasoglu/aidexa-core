@@ -69,8 +69,8 @@ button.cip:hover{background:var(--ui-btn-soft)}
 .yeni{display:flex;align-items:center;gap:12px;margin:8px 4px 14px;padding:13px 18px;border:1px solid var(--g-cizgi);border-radius:16px;background:#fff;box-shadow:0 2px 6px rgba(20,40,70,.12);font-weight:600;cursor:pointer}
 .yeni:hover{box-shadow:0 4px 12px rgba(20,40,70,.18)}
 .mo{display:flex;align-items:center;gap:12px;width:100%;padding:8px 12px;border:0;border-radius:0 20px 20px 0;background:none;color:#39424e;text-align:left;cursor:pointer}
-.mo:hover{background:var(--g-uzeri);color:var(--g-yazi)}
-.mo.on{background:var(--g-secili);color:var(--g-secili-yazi);font-weight:600}
+.mo:hover{background:var(--menu-uzeri,var(--g-uzeri));color:var(--g-yazi)}
+.mo.on{background:var(--menu-secili,var(--g-secili));color:var(--g-secili-yazi);font-weight:600}
 .mo:focus-visible{outline-offset:-3px}
 .mo .et{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mo em{font-style:normal;font-weight:600;font-size:13px;color:var(--g-soluk);margin-right:8px}

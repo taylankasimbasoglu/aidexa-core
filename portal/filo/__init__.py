@@ -18,7 +18,7 @@ KENDI = frozenset({'ekran.css', 'temel.js', 'ekranlar.js', 'islemler.js', 'aktar
                    'uygulama.webmanifest', 'simge.svg', 'simge-180.png', 'simge-192.png', 'simge-512.png'})
 IK = frozenset({'menu.js', 'menu.css', 'tarih-kutu.js', 'tarih-kutu.css', 'tarih-takvim.svg', 'renkli-simge.js'})  # KAR-039 kalp düğmesi, KAR-042 tarih kutusu ve renkli simgeler; kopyalanmaz, İnsan Kaynakları klasöründen sunulur
 ORTAK = frozenset({'tarih-secici.js', 'tarih-secici.css'})  # Design System tarih seçicisi (aidexa_people/static)
-GIRISSIZ = frozenset({'ekran.css', 'telefon.js', 'foto.js', 'simge.svg', 'simge-180.png'})  # telefon sayfasının dosyaları; kayıt içermez
+GIRISSIZ = frozenset({'ekran.css', 'telefon.js', 'foto.js', 'simge.svg', 'simge-180.png', 'uygulama.webmanifest', 'simge-192.png', 'simge-512.png'})  # telefon sayfasının ve ana ekran simgesinin dosyaları; kayıt içermez
 
 # Üst şeritteki "Kullanım kılavuzu" düğmesinin içeriği (portal/marka/ust.js); yalnız modül açıkken verilir.
 KILAVUZ = {'adres': '/filo#kilavuz', 'bolumler': [{'ad': ad, 'adres': '/filo#kilavuz-' + k} for k, ad in (

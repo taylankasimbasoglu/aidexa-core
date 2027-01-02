@@ -22,6 +22,8 @@ COPY --chmod=755 portal/isg_modulu/ /app/isg_modulu/
 COPY --chmod=755 portal/giyim_performans/ /app/giyim_performans/
 # EXA-151: Arsiv Yonetimi sayfasi; canlida AIDEXA_ARSIV_ACIK=1 ile acilir
 COPY --chmod=755 portal/arsiv/ /app/arsiv/
+# EXA-16: Dokumantasyon Yonetimi sayfasi (/kalite); canlida AIDEXA_DOKUMANTASYON_ACIK=1 ile acilir
+COPY --chmod=755 portal/dokumantasyon/ /app/dokumantasyon/
 # EXA-137: Sartli Bagis sayfasi; canlida AIDEXA_SARTLI_BAGIS_ACIK=1 ile acilir
 COPY --chmod=755 portal/sartli_bagis/ /app/sartli_bagis/
 # EXA-144: Arac ve Filo sayfasi

@@ -1,6 +1,6 @@
 # Dokümantasyon Yönetimi: kurulum ve geri dönüş (EXA-16, 1. aşama)
 
-Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. Bu sürüm oda, dolap, klasör, yetki ve talep ekranlarını getirir; doküman yükleme yoktur. **Modül kapalı kurulur. Açma (3. adım) için EXA-16'da A-292'nin "Canlıya çıkış şartı: tamam" yorumu aranır; yoksa 2. adımda durulur.** Keycloak, Nginx ya da veri silme gerektiren bir iş çıkarsa durulur, ayrı onay istenir.
+Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. Bu sürüm oda, dolap, klasör, yetki ve talep ekranlarını getirir; doküman yükleme yoktur. **Bu sürümde yalnız 1. ve 2. adım yapılır; modül kapalı kalır. 3. adım (açma), sonraki aşamalar bitip kullanıcı EXA-16'da modülü açma onayını yazınca yapılır. A-292'nin "Canlıya çıkış şartı: tamam" yorumu birleştirme ve kapalı kurulum içindir, açma onayı değildir.** Keycloak, Nginx ya da veri silme gerektiren bir iş çıkarsa durulur, ayrı onay istenir.
 
 ## Neyi etkiler
 

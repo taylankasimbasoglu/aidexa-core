@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; PORTAL = ROOT / 'portal'
 MISSING = [m for m in ('flask', 'flask_session', 'authlib', 'cachelib', 'requests') if importlib.util.find_spec(m) is None]
 URL = '/idari-isler/isg'
-SHA = 'f5b3ed77d93c0eb8e72ea26a699e58d6f50d9ca1a39bddbb6b61602318e68cdc'  # onayli dosya (23.12.2026); İSG-K11: kisi ve birim İK'dan, kayitlar saklanir (kullanici onayi 30.12.2026); A-286: bugun izinli sorumlu ve vekili (kullanici onayi 30.12.2026); KAR-056: ayarlar satirinin simgesi ve adi (kullanici onayi 01.01.2027); KAR-066: yardim ve muayene kutusu kutuphane simgesi (kullanici onayi 01.01.2027)
+SHA = '0ed574043fa269c30878d25fb139a0b482dae7674bec9c23926ad41de531c562'  # onayli dosya (23.12.2026); İSG-K11: kisi ve birim İK'dan, kayitlar saklanir (kullanici onayi 30.12.2026); A-286: bugun izinli sorumlu ve vekili (kullanici onayi 30.12.2026); KAR-056: ayarlar satirinin simgesi ve adi (kullanici onayi 01.01.2027); KAR-066: yardim ve muayene kutusu kutuphane simgesi (kullanici onayi 01.01.2027); KAR-069: menu renkleri ortak degiskenden (kullanici onayi 02.01.2027)
 sys.path.insert(0, str(PORTAL))
 import isg_modulu  # noqa: E402
 

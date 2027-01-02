@@ -684,7 +684,9 @@ class Component extends Kalici {
   setState(p, cb) { return this._d.yaz(p, cb, (q, c) => super.setState(q, c)); }
   /* Sunucu kabul etmediyse neden, işlemin yapıldığı pencerede ya da sekmede görünür. */
   yazHata(m) {
-    const S = this.state, p = { sm: null, tConf: null };
+    const s0 = this.state, p = { sm: null, tConf: null }; /* kaydı silinen pencere kapanır; neden, sekmede görünür */
+    if (s0.dm && !s0.deg.some((x) => x[0] === s0.dm.n)) p.dm = null; if (s0.hm && !s0.hedefler.some((x) => x.id === s0.hm.id)) p.hm = null; if (s0.ym && !s0.f360.some((x) => x.id === s0.ym.id)) p.ym = null;
+    const S = Object.assign({}, s0, p);
     if (S.dm) p.dm = Object.assign({}, S.dm, { err: m }); else if (S.hm) p.hm = Object.assign({}, S.hm, { err: m }); else if (S.ym) p.ym = Object.assign({}, S.ym, { err: m }); else if (S.tM) p.tM = Object.assign({}, S.tM, { msg: m });
     else if (S.tab === 't') p.tMsg = { t: 'er', m }; else if (S.tab === 'h') { p.gMesaj = m; p.gOk = false; } else if (S.tab === 'k') p.formMsg = m; else p.toast = m;
     this.setState(p);
@@ -856,6 +858,7 @@ class Component extends Kalici {
     const mKaydet = () => {
       if (!M) return;
       const d = M.d;
+      if (M.id && !({ donem: S.tdon, kat: S.tkat, sab: S.tsab, hat: S.that }[M.tip] || []).some((x) => x.id === M.id)) return mErr(G.SILINMIS);
       if (M.tip === 'donem') {
         if (!d.ad.trim()) return mErr('Dönem adını yazın.');
         if (S.tdon.some((x) => x.id !== M.id && x.ad.trim().toLocaleLowerCase('tr') === d.ad.trim().toLocaleLowerCase('tr'))) return mErr('Bu adla başka bir dönem var.');
@@ -932,6 +935,7 @@ class Component extends Kalici {
       fdKaydet: () => {
         const r = T.fValid(S.tfd, true);
         if (r) { T.tErr(r); return; }
+        if (!S.tform.some((f) => f.id === S.tfd.id)) { T.tErr(G.SILINMIS); return; }
         if (S.tform.some((f) => f.id !== S.tfd.id && f.ad.trim().toLocaleLowerCase('tr') === S.tfd.ad.trim().toLocaleLowerCase('tr'))) { T.tErr('Bu adla başka bir form var.'); return; }
         const f = Object.assign({}, S.tfd, { ad: S.tfd.ad.trim() });
         T.tPut({ tform: S.tform.map((x) => (x.id === f.id ? f : x)), tfd: clone(f) }, 'Form', 'Form güncellendi: ' + f.ad, '"' + f.ad + '" kaydedildi.' + (fUse(f.id).some((d) => d.durum === 'Açık') ? ' Değişiklik açık dönemde sonradan başlatılan değerlendirmelere uygulanır.' : ''));
@@ -1164,7 +1168,7 @@ class Component extends Kalici {
         const ag = parseInt(g.ag, 10);
         if (!g.ad.trim()) { set({ gMesaj: 'Hedefin adını yazın.', gOk: false }); return; }
         if (!ag || ag < 1 || ag > 100) { set({ gMesaj: 'Ağırlık 1 ile 100 arasında olmalı.', gOk: false }); return; }
-        const eskH = g.id ? S.hedefler.find((x) => x.id === g.id) : null; const bosta = 100 - top + (eskH ? eskH.ag : 0); if (ag > bosta && !(eskH && ag <= eskH.ag)) { set({ gMesaj: 'Toplam ağırlık 100\'ü aşıyor; en çok %' + Math.max(0, bosta) + ' verilebilir. Önce başka bir hedefin ağırlığını düşürün.', gOk: false }); return; }
+        const eskH = g.id ? S.hedefler.find((x) => x.id === g.id) : null; if (g.id && !eskH) { set({ gMesaj: G.SILINMIS, gOk: false }); return; } const bosta = 100 - top + (eskH ? eskH.ag : 0); if (ag > bosta && !(eskH && ag <= eskH.ag)) { set({ gMesaj: 'Toplam ağırlık 100\'ü aşıyor; en çok %' + Math.max(0, bosta) + ' verilebilir. Önce başka bir hedefin ağırlığını düşürün.', gOk: false }); return; }
         if (!sel.length) { set({ gMesaj: 'Hedef skalasında en az bir puan seçin.', gOk: false }); return; }
         const kat = kcur.tur === 'all' ? kcur.ad : kcur.ad + ': ' + (g.katDetay || (kcur.tur === 'yer' ? YERL[0] : BIRIML[0]));
         const sayisal = !!g.deger.trim();

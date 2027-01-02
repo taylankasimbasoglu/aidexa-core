@@ -773,8 +773,8 @@
           if (j._eski) o.hata('Kayıt sunucuya yazıldı ama ekran yenilenemedi. Yeni işlem yapmadan önce sayfayı yenileyin.');
         }, function (e) {
           kilit = false; sozler = [];
-          if (e.durum === 409) temel(oku());
-          o.hata(e.message);
+          // Neden, ekran sunucudaki hâle döndükten sonra yazılır; silinen kaydın penceresi o sırada bellidir.
+          if (e.durum === 409) temel(oku(), function () { o.hata(e.message); }); else o.hata(e.message);
         });
       } };
   }
@@ -802,8 +802,13 @@
   function tanimYaz(tur, kayit, data, active) { return yaz('PUT', '/admin/hr/definitions/' + tur + '/' + (kayit ? kayit.id : kimlik()), { version: kayit ? kayit.version : null, active: active !== false, data: data }); }
   function tanimSil(tur, kayit) { return yaz('DELETE', '/admin/hr/definitions/' + tur + '/' + kayit.id, { version: kayit.version }); }
 
+  /* Bugün: Türkiye günü (yyyy-aa-gg). Bilgisayarın saat dilimi sonucu değiştirmez. */
+  function bugun() { return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Istanbul' }).format(new Date()); }
+  /* Düzenlenen kayıt başka oturumda silindiyse pencere bunu yazar; "güncellendi" denmez. */
+  var SILINMIS = 'Bu kayıt silinmiş; değişiklik kaydedilemedi.';
+
   /* ---------- Ekranların kullandığı yüz ---------- */
-  window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
+  window.BKY_GERCEK = { gorCalisan: gorCalisan, okunmamisYaz: okunmamisYaz, KAYITSIZ: KAYITSIZ, bugun: bugun, SILINMIS: SILINMIS, veri: function () { return veri; }, yenile: yenile, yaz: yaz, kimlik: kimlik, ben: ben, harf: harf,
     neZaman: ne_zaman, tanim: tanim, yerler: yerler, kadro: kadro, oGun: oGun, hedefKitle: hedefKitle, defter: defter, sema: sema, gizliler: gizliler, gizliYaz: gizliYaz, yapiTarihi: yapiTarihi, kisiSay: kisiSay, arama: arama,
     oku: oku, gonder: gonder, tanimlar: tanimlar, tanimYaz: tanimYaz, tanimSil: tanimSil, yonetim: yonetim, kisiYolu: kisiYolu, kisiKaydi: kisiKaydi, foto: foto, resim: resim, resimAd: resimAd,
     METIN: METIN, KART0: KART0, calisanTurleri: calisanTurleri, turOf: turOf, temelTur: temelTur, kartL: kartL, kartYaz: kartYaz, degisen: degisen, zimmetler: zimmetler, performansi: performansi, degisiklikler: degisiklikler, kartGunlugu: kartGunlugu, arananBelge: arananBelge, dosyaVer: dosyaVer,

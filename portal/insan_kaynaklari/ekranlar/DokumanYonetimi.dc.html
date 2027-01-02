@@ -573,6 +573,8 @@ class Component extends DCLogic {
     if (this._okuma) { this._okuma.then(() => this.submitForm()); return; }
     const S = this.state, fm = S.form; if (!fm) return;
     const f = fm.f, bad = (m) => this.setState({ ferr: m }), tr = (a) => String(a).trim().toLocaleLowerCase('tr');
+    const L = { tal: S.tals, ver: S.tals, goz: S.tals, gar: S.tals, pbel: this.pbs(), pvoid: this.pbs(), cat: S.cats, fold: S.folders, grp: S.groups, tpl: S.tpls }[fm.kind];
+    if (fm.id && L && !L.some((x) => x.id === fm.id)) return bad(G.SILINMIS);
     if (fm.kind === 'tal') return this.talSubmit(fm, bad, tr);
     if (fm.kind === 'ver') return this.verSubmit(fm, bad);
     if (fm.kind === 'goz') { const ad = S.tals.find((a) => a.id === fm.id).ad; this.dosyaYaz('PUT', 'instruction/' + fm.id + '/review', { dosya: f.dosya, not: f.not.trim() }, { form: null, ferr: '', ynotice: 'Gözden geçirme kaydedildi: ' + ad + '. Personelden yeniden onay istenmez.' }, bad); return; }

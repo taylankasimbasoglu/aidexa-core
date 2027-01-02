@@ -449,7 +449,7 @@ const pad = (n) => String(n).padStart(2, '0');
 const gun = (v) => (v ? String(v).slice(0, 10) : '');
 const tar = (v) => (v ? gun(v).split('-').reverse().join('.') : '');
 const isoOf = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const bugun = () => isoOf(new Date());
+const bugun = G.bugun;
 const tarih = (v) => { const a = gun(v).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); };
 const once = (v) => { const d = tarih(v); d.setDate(d.getDate() - 1); return isoOf(d); };
 const temiz = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();

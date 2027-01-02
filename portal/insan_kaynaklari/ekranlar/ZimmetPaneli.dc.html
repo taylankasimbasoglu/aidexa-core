@@ -493,6 +493,8 @@ class Component extends DCLogic {
     if (e && e.preventDefault) e.preventDefault();
     const S = this.state, fm = S.form; if (!fm) return;
     const f = fm.f, bad = (m) => this.setState({ err: m }), E = this.enr(), tr = (a) => String(a).toLocaleLowerCase('tr');
+    const L = { item: S.items, kkdy: S.kkt, cat: S.cats, model: S.models, svc: S.svc, svcClose: S.svc, hurda: S.items, tpl: S.tpls }[fm.kind];
+    if (fm.id && L && !L.some((x) => x.id === fm.id)) return bad(G.SILINMIS);
     if (fm.kind === 'item') {
       if (!f.k) return bad('Kalem tanımı seçin.');
       const seri = f.seri.trim(); if (!seri) return bad('Seri no zorunludur.');
@@ -562,7 +564,7 @@ class Component extends DCLogic {
       const ad = f.ad.trim(), metin = f.metin.trim(); if (!ad) return bad('Şablon adı zorunludur.');
       if (S.tpls.some((t) => t.id !== fm.id && t.tur === f.tur && tr(t.ad) === tr(ad))) return bad('Bu türde aynı adla bir şablon var.');
       if (metin.length < 30) return bad('Tutanak metni en az 30 karakter olmalı.'); if (metin.indexOf('[KİŞİ]') < 0 || metin.indexOf('[DEMİRBAŞ]') < 0) return bad('Metinde [KİŞİ] ve [DEMİRBAŞ] alanları bulunmalı.');
-      if (fm.id) { const old = S.tpls.find((t) => t.id === fm.id); if (!old) return bad('Bu şablon silinmiş; değişiklik kaydedilemez.'); if (old.tur !== f.tur && old.def) return bad('Varsayılan şablonun türü değiştirilemez; önce başka şablonu varsayılan yapın.'); this.commit({ tpls: S.tpls.map((t) => (t.id === fm.id ? Object.assign({}, t, { tur: f.tur, ad, metin, def: old.tur === f.tur ? t.def : t.on && !S.tpls.some((a) => a.tur === f.tur && a.on) }) : t)), form: null }, 'Tutanak şablonu güncellendi: ' + ad, ad + ' güncellendi'); return; }
+      if (fm.id) { const old = S.tpls.find((t) => t.id === fm.id); if (old.tur !== f.tur && old.def) return bad('Varsayılan şablonun türü değiştirilemez; önce başka şablonu varsayılan yapın.'); this.commit({ tpls: S.tpls.map((t) => (t.id === fm.id ? Object.assign({}, t, { tur: f.tur, ad, metin, def: old.tur === f.tur ? t.def : t.on && !S.tpls.some((a) => a.tur === f.tur && a.on) }) : t)), form: null }, 'Tutanak şablonu güncellendi: ' + ad, ad + ' güncellendi'); return; }
       const first = !S.tpls.some((t) => t.tur === f.tur && t.on);
       this.commit({ tpls: S.tpls.concat([{ id: G.kimlik(), tur: f.tur, ad, metin, on: true, def: first }]), form: null }, 'Tutanak şablonu eklendi: ' + ad, ad + ' eklendi'); return;
     }

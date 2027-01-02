@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""KAR-053, KAR-061, KAR-063, KAR-066, FLO-K27: hava durumu, özel gün, arşiv, doküman yönetimi, çalışan ve filo için renkli simge takımı (64x64, AIDEXA çizimi).
+"""KAR-053, KAR-061, KAR-063, KAR-066, FLO-K27, TES-K15: hava durumu, özel gün, arşiv, doküman yönetimi, çalışan, filo, bina ve tesis için renkli simge takımı (64x64, AIDEXA çizimi).
 
 Kaynak: shared/design-system/icons/src/renkli/*.svg
 Çıktı:  portal/insan_kaynaklari/renkli-simge.js ve bileşen kataloğunun "Renkli simgeler" bölümü.
@@ -27,6 +27,11 @@ AD = {'hava-acik': 'Açık', 'hava-az': 'Az bulutlu', 'hava-parcali': 'Parçalı
       'hava-s-kar': 'Kar sağanağı', 'hava-s-yogunkar': 'Yoğun kar sağanağı', 'hava-firtina': 'Gök gürültülü sağanak', 'hava-dolu': 'Dolu',
       'ozel-cocuk': 'Çocuğumun doğum günü', 'ozel-es': 'Eşimin doğum günü', 'ozel-kendi': 'Kendi doğum günüm', 'ozel-aile': 'Diğer aile doğum günü',
       'ozel-evlilik': 'Evlilik yıl dönümü', 'ozel-vefat': 'Vefat günü', 'ozel-diger': 'Diğer özel gün',
+      'tesis-kapi': 'Kapı', 'tesis-pencere': 'Pencere', 'tesis-kepenk': 'Kepenk', 'tesis-ampul': 'Ampul', 'tesis-acik-rafli-dolap': 'Açık raflı dolap',
+      'tesis-afet-sandigi': 'Afet sandığı', 'tesis-yangin-tupu': 'Yangın tüpü', 'tesis-elektrik-panosu': 'Elektrik panosu', 'tesis-su-vanasi': 'Su vanası', 'tesis-acil-cikis': 'Acil çıkış',
+      'tesis-qr-etiketi': 'QR etiketi', 'tesis-yuk-asansoru': 'Yük asansörü', 'tesis-led-armatur': 'LED armatür', 'tesis-sistem-kasasi': 'Sistem kasası', 'tesis-guvenlik-kamerasi': 'Güvenlik kamerası',
+      'tesis-yangin-algilama': 'Yangın algılama', 'tesis-gaz-dedektoru': 'Gaz dedektörü', 'tesis-yangin-dolabi': 'Yangın dolabı', 'tesis-merdiven': 'Merdiven', 'tesis-kutuphane-masasi': 'Kütüphane masası',
+      'tesis-kutuphane-sandalyesi': 'Kütüphane sandalyesi', 'tesis-diger-parca': 'Diğer parça',
       'arsiv-belge': 'Belge', 'arsiv-kocan': 'Koçan', 'arsiv-paket': 'Paket', 'arsiv-klasor': 'Klasör', 'arsiv-koli': 'Koli', 'arsiv-sandik': 'Arşiv sandığı',
       'arsiv-raf': 'Raf', 'arsiv-dolap': 'Arşiv dolabı', 'arsiv-depo': 'Depo', 'arsiv-konum': 'Konum', 'arsiv-takvim': 'Takvim', 'arsiv-gelen': 'Gelen',
       'arsiv-saat': 'Bekleyen', 'arsiv-onay': 'Onaylandı', 'arsiv-ret': 'Reddedildi', 'arsiv-geciken': 'Geciken', 'arsiv-kisi': 'Kişi', 'arsiv-kalkan': 'Yetki',
@@ -69,6 +74,7 @@ def build(root=ROOT):
     html = (root / CATALOG).read_text(encoding='utf-8')
     a, b = html.index(BEGIN), html.index(END)
     govde = '\n<h3>Hava durumu</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('hava')) + '\n</ul>\n<h3>Özel günler</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('ozel')) + '\n</ul>\n<h3>Arşiv</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('arsiv')) + '\n</ul>\n<h3>Doküman Yönetimi</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('dokuman')) + '\n</ul>\n<h3>Çalışan</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('calisan')) + '\n</ul>\n<h3>Araç ve filo</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('filo')) + '\n</ul>\n'
+    govde += '<h3>Bina ve Tesis</h3>\n<ul class="renkli-simge">\n' + '\n'.join(li(k) for k in s if k.startswith('tesis')) + '\n</ul>\n'
     return {JS: js, CATALOG: html[:a] + BEGIN + govde + html[b:]}
 
 

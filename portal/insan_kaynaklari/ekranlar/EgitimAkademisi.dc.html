@@ -596,6 +596,7 @@ class Component extends DCLogic {
     const mTitle = !M ? '' : ({ alan: M.id ? 'Alanı düzenle' : 'Yeni alan', yet: M.id ? 'Yetkinliği düzenle' : 'Yeni yetkinlik', sev: M.id ? 'Seviyeyi düzenle' : 'Yeni seviye', egt: M.id ? 'Eğitim içeriğini düzenle' : 'Yeni eğitim içeriği', adim: M.id ? 'Gelişim adımını düzenle' : 'Yeni gelişim adımı' })[M.tip];
     const mKaydet = () => {
       if (!M) return; const d = M.d, ad = (d.ad || '').trim();
+      if (M.id && !{ alan: S.talan, yet: S.tyet, sev: S.tsev, egt: S.tegt, adim: S.tadim }[M.tip].some((x) => x.id === M.id)) return mErr(G.SILINMIS);
       if (M.tip === 'alan') {
         if (!ad) return mErr('Alan adını yazın.');
         if (S.talan.some((x) => x.id !== M.id && lo(x.ad) === lo(ad))) return mErr('Bu adla başka bir alan var.');

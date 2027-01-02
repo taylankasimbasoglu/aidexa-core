@@ -10,9 +10,9 @@ function dolapPenceresi(d, odaId, t) {
 const I = {
   kapat() { kapat(); },
   git(v) { git(v); },
-  dolap(v) { Object.assign(S, { ekran: 'kutuphane', dolap: +v, klasor: 0 }); adresYaz(); ciz(1); },
+  dolap(v) { Object.assign(S, { ekran: 'kutuphane', dolap: +v, klasor: 0, dok: 0 }); adresYaz(); ciz(1); },
   klasor(v) { S.klasor = S.klasor === +v ? 0 : +v; ciz(); },
-  asek(v) { S.asek = v; ciz(); },
+  asek(v) { S.asek = v; S.ayar = null; ciz(); },
   tekrar() { basla(); },
   odayeni() { odaPenceresi(); },
   odakaydet() { const ad = al('ad'); if (ad.length < 3) return hata('Oda adı en az 3 karakter olmalı.'); return gonder('oda', { ad, aciklama: al('aciklama'), ...(S.talep ? { talep: S.talep.id } : {}) }, 'dokuman-oda'); },

@@ -1,6 +1,6 @@
 /* EXA-16: ekranlar. Yalnız sunucunun verdiği kayıtlar çizilir; yetkisiz dolap yanıtta hiç yoktur. */
 'use strict';
-const S = { ekran: '', dolap: 0, klasor: 0, asek: 'yapi', talep: null };
+const S = { ekran: '', dolap: 0, klasor: 0, dok: 0, sek: 'genel', asek: 'yapi', talep: null, sira: {}, suz: {}, ayar: null };
 const DUZEY = { oku: 'Salt okunur', tam: 'Tam yetkili' };
 const dolap = id => D.dolaplar.find(d => d.id === +id), oda = id => D.odalar.find(o => o.id === +id), talep = id => D.talepler.find(t => t.id === +id);
 const yetkisiz = () => bos('arsiv-kilit', 'Bu ekran size açık değil', D.kalite ? 'Dolaba kimin gireceğini o birimin yöneticisi belirler.' : 'Dolap veya oda talebini, birim yöneticisinin talep rolü verdiği kişi açar.', D.kalite ? dug('Kütüphaneye git', 'arrow-right', 'git', 'kutuphane') : '');
@@ -21,19 +21,12 @@ function talepListe(L) {
 }
 
 const E = {
-  genel() {
-    if (!D.kalite) return yetkisiz();
-    const L = D.talepler.filter(t => D.bekleyen.includes(t.id));
-    return bas(R('dokuman-genel-durum'), 'Genel Durum', 'Sizi bekleyen işler ve size açık dolaplar.')
-      + `<div class="iki">${kart('Önce bakılacaklar', L.length ? `<ul class="liste">${L.map(t => `<li>${R('arsiv-gelen')}<div><button type="button" class="bag" data-a="git" data-v="talep">${esc(t.ad)}</button><small>${t.tur} talebi ${t.durum === 'dy' ? 'açılmayı' : 'onayınızı'} bekliyor</small></div></li>`).join('')}</ul>` : bos('arsiv-onay', 'Bekleyen iş yok', 'Onayınızı bekleyen talep geldiğinde burada görünür.'))}`
-      + kart('Dolaplarınız', D.dolaplar.length ? `<ul class="liste">${D.dolaplar.map(d => `<li>${R('arsiv-dolap')}<div><button type="button" class="bag" data-a="dolap" data-v="${d.id}">${esc(d.ad)}</button><small>${esc(d.birim)} · ${DUZEY[d.duzey]}</small></div></li>`).join('')}</ul>` : bos('arsiv-kilit', 'Size açık dolap yok', 'Dolaba kimin gireceğini o birimin yöneticisi belirler.')) + '</div>';
-  },
   kutuphane() {
     if (!D.kalite) return yetkisiz();
     if (S.dolap) return dolapEkrani();
-    const b = (p, ic) => bas(R('dokuman-kutuphane'), 'Kütüphane', p) + ic;
-    if (!D.dolaplar.length) return b('Yalnız yetkili olduğunuz dolaplar görünür.', bos('arsiv-kilit', 'Size açık dolap yok', 'Dolaba kimin gireceğini o birimin yöneticisi belirler.'));
-    return b('Oda, dolap ve klasör sırasıyla ilerleyin. Yalnız yetkili olduğunuz dolaplar görünür.', D.odalar.filter(o => D.dolaplar.some(d => d.oda === o.id)).map(o => `<section class="oda"><div class="bel">${R('dokuman-oda')}<div><h2>${esc(o.ad)}</h2><small>${esc(o.aciklama)}</small></div></div><div class="izgara">${D.dolaplar.filter(d => d.oda === o.id).map(d => `<button type="button" class="kutu" data-a="dolap" data-v="${d.id}">${R('arsiv-dolap')}<span><b>${esc(d.ad)}</b><small>${d.klasorler.length} klasör</small><small>${esc(d.birim)} · ${DUZEY[d.duzey]}</small></span></button>`).join('')}</div></section>`).join(''));
+    const b = (p, ic) => bas(R('dokuman-kutuphane'), 'Kütüphane', p, yeniDugme()) + ic;
+    if (!D.dolaplar.length) return b('Yalnız yetkili olduğunuz dolaplar görünür.', bos('arsiv-kilit', 'Size açık dolap yok', 'Dolaba kimin gireceğini o birimin yöneticisi belirler. Size gelen onaylar Onay Bekleyenler ekranında görünür.'));
+    return b('Oda, dolap ve klasör sırasıyla ilerleyin. Yalnız yetkili olduğunuz dolaplar görünür.', D.odalar.filter(o => D.dolaplar.some(d => d.oda === o.id)).map(o => `<section class="oda"><div class="bel">${R('dokuman-oda')}<div><h2>${esc(o.ad)}</h2><small>${esc(o.aciklama)}</small></div></div><div class="izgara">${D.dolaplar.filter(d => d.oda === o.id).map(d => `<button type="button" class="kutu" data-a="dolap" data-v="${d.id}">${R('arsiv-dolap')}<span><b>${esc(d.ad)}</b><small>${d.klasorler.length} klasör · ${D.dokumanlar.filter(x => x.dolap === d.id).length} doküman</small><small>${esc(d.birim)} · ${DUZEY[d.duzey]}</small></span></button>`).join('')}</div></section>`).join(''));
   },
   yetki() {
     if (!D.yetki) return yetkisiz();
@@ -41,7 +34,8 @@ const E = {
     return bas(R('arsiv-kalkan'), 'Birim Yetkileri', 'Biriminizin dolaplarına kimin gireceğini siz belirlersiniz. Yetki yalnız yöneticilere verilir.')
       + (B.map(b => (B.length > 1 ? `<h2>${esc(b.ad)}</h2>` : '')
         + kart('Dolaplar', b.dolaplar.length ? `<ul class="liste">${b.dolaplar.map(d => `<li>${R('arsiv-dolap')}<div><b>${esc(d.ad)}</b>${d.yetkili.map(k => `<small>${esc(k.ad)}: ${DUZEY[k.duzey]}</small>`).join('') || '<small>Henüz kimseye açılmadı</small>'}</div>${dug('Yetkileri düzenle', 'shield-check', 'yetki', d.id, 'kucuk')}</li>`).join('')}</ul>` : bos('arsiv-dolap', 'Biriminizin dolabı yok', 'Yeni dolabı, talep rolü verdiğiniz kişi Benim Sayfam\'dan ister.'))
-        + kart('Talep rolü', `<p class="ax-not">Yeni dolap veya oda talebini ${esc(b.ad)} biriminde yalnız bu kişi, Benim Sayfam'dan açar. Talep önce size gelir.</p><div class="alanlar">${alan('Talep rolü olan kişi', sec('talepci', [['', 'Seçilmedi'], ...b.adaylar.map(k => [k.kisi, unvanli(k)])], b.talepci, `data-birim="${b.id}"`))}</div>`)).join('') || bos('arsiv-kalkan', 'Biriminizde dolap ve personel yok', 'Dolap açılınca yetkileri burada belirlersiniz.'));
+        + kart('Talep rolü', `<p class="ax-not">Yeni dolap veya oda talebini ${esc(b.ad)} biriminde yalnız bu kişi, Benim Sayfam'dan açar. Talep önce size gelir.</p><div class="alanlar">${alan('Talep rolü olan kişi', sec('talepci', [['', 'Seçilmedi'], ...b.adaylar.map(k => [k.kisi, unvanli(k)])], b.talepci, `data-birim="${b.id}"`))}</div>`)
+        + (b.kilitli.length ? kart('Kilitli dokümanlar', `<ul class="liste">${b.kilitli.map(d => `<li>${R('arsiv-kilit')}<div><b>${esc(d.ad)}</b><small>${esc(d.no)} · ${esc(d.kisi)}, ${tar(d.tarih)} tarihinden beri düzeltiyor</small></div>${dug('Kilidi aç', 'lock-open', 'kilit', d.id, 'kucuk')}</li>`).join('')}</ul>`) : '')).join('') || bos('arsiv-kalkan', 'Biriminizde dolap ve personel yok', 'Dolap açılınca yetkileri burada belirlersiniz.'));
   },
   talep() {
     if (!D.talepGorur) return yetkisiz();
@@ -55,8 +49,8 @@ const E = {
   },
   ayar() {
     if (!D.yapi) return yetkisiz();
-    return bas(C('gear', 'ayar-simge'), 'Ayarlar ve Tanımlar', 'Oda ve dolaplar, doküman yöneticisi ve onay vekilleri.')
-      + `<div class="ax-sekmeler" role="tablist">${[['yapi', 'Oda, dolap ve klasörler', 'folder-outline'], ['vekil', 'Görevliler ve onay vekilleri', 'user-check']].map(t => `<button type="button" role="tab" class="ax-sekme" aria-selected="${S.asek === t[0]}" data-a="asek" data-v="${t[0]}">${C(t[2])}${t[1]}</button>`).join('')}</div>` + AYAR[S.asek]();
+    return bas(C('gear', 'ayar-simge'), 'Ayarlar ve Tanımlar', 'Oda ve dolaplar, doküman tipleri, onay adımları ve dosya sınırı.')
+      + `<div class="ax-sekmeler" role="tablist">${[['yapi', 'Oda, dolap ve klasörler', 'folder-outline'], ['tip', 'Doküman tipleri ve onay', 'stamp'], ['sinir', 'Uyarılar ve sınırlar', 'bell-outline'], ['vekil', 'Görevliler ve onay vekilleri', 'user-check']].map(t => `<button type="button" role="tab" class="ax-sekme" aria-selected="${S.asek === t[0]}" data-a="asek" data-v="${t[0]}">${C(t[2])}${t[1]}</button>`).join('')}</div>` + AYAR[S.asek]();
   },
 };
 const AYAR = {
@@ -72,9 +66,9 @@ const AYAR = {
 };
 function dolapEkrani() {
   const d = dolap(S.dolap); if (!d) return yetkisiz();
-  const k = d.klasorler.find(x => x.id === S.klasor);
+  const k = d.klasorler.find(x => x.id === S.klasor), H = D.dokumanlar.filter(x => x.dolap === d.id), L = k ? H.filter(x => x.klasor === k.id) : H;
   return `<div class="yol"><button type="button" class="bag" data-a="git" data-v="kutuphane">Kütüphane</button>${C('chevron-next')}<span>${esc(oda(d.oda).ad)}</span>${C('chevron-next')}<b>${esc(d.ad)}</b></div>`
-    + bas(R('arsiv-dolap'), esc(d.ad), `${esc(d.birim)} birimi · ${DUZEY[d.duzey]} · İzin verilen tipler: ${d.tipler.map(esc).join(', ')}`, (d.yetkilerim ? dug('Yetkiler', 'shield-check', 'yetki', d.id) : '') + (d.duzey === 'tam' && !D.salt ? dug('Klasör ekle', 'folder-outline', 'klasoryeni', d.id) : ''))
-    + `<div class="izgara">${d.klasorler.map(x => `<button type="button" class="kutu" aria-pressed="${x === k}" data-a="klasor" data-v="${x.id}">${R('arsiv-klasor')}<span><b>${esc(x.ad)}</b><small>Doküman yok</small></span></button>`).join('')}</div>`
-    + kart(k ? esc(k.ad) + ' klasörü' : 'Bütün klasörler', bos('arsiv-klasor', 'Bu klasörde doküman yok', 'Doküman ekleme bir sonraki aşamada açılacak.'), k ? dug('Hepsini göster', 'close', 'klasor', '', 'kucuk') : '');
+    + bas(R('arsiv-dolap'), esc(d.ad), `${esc(d.birim)} birimi · ${DUZEY[d.duzey]} · İzin verilen tipler: ${d.tipler.map(esc).join(', ')}`, (d.yetkilerim ? dug('Yetkiler', 'shield-check', 'yetki', d.id) : '') + (d.duzey === 'tam' && !D.salt ? dug('Klasör ekle', 'folder-outline', 'klasoryeni', d.id) + dug('Yeni doküman', 'plus', 'yeni', '', 'ana') : ''))
+    + `<div class="izgara">${d.klasorler.map(x => `<button type="button" class="kutu" aria-pressed="${x === k}" data-a="klasor" data-v="${x.id}">${R('arsiv-klasor')}<span><b>${esc(x.ad)}</b><small>${H.filter(d => d.klasor === x.id).length} doküman</small></span></button>`).join('')}</div>`
+    + kart(k ? esc(k.ad) + ' klasörü' : 'Bütün klasörler', L.length ? tablo(L, ['ad', 'tip', 'surum', 'durum', 'gecer', 'sorumlu']) : bos('arsiv-klasor', k ? 'Bu klasörde doküman yok' : 'Bu dolapta doküman yok', 'Yeni doküman ekleyebilir veya başka klasöre bakabilirsiniz.'), k ? dug('Hepsini göster', 'close', 'klasor', '', 'kucuk') : '');
 }

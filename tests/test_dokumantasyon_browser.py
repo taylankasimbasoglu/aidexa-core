@@ -28,7 +28,7 @@ class DokumantasyonTarayici(unittest.TestCase):
 
     def sunucu(self, kim):
         def yanit(m, yol, g):
-            c = self.istemci(kim); u = self.e.P + '/dokumantasyon' + yol; r = c.get(u) if m == 'GET' else c.post(u, json=g, headers=self.e.H); return r.status_code, r.get_json()
+            c = self.istemci(kim); u = self.e.P + '/dokumantasyon' + yol; r = c.get(u) if m == 'GET' else c.post(u, json=g, headers=self.e.H); return r.status_code, r.get_json() if r.is_json else (r.data, dict(r.headers))
         return DT.Sunucu(yanit)
     def ac(self, kim, yol=M, s=None, **k): s = s or self.sunucu(kim); p = DT.ac(self.tar, s, yol, hata=self.hata_, olcek=2 if GORSEL else 1, **k); p.sunucu = s; return p
     def menu(self, p): return [x.split('\n')[0] for x in p.locator('#menu button span').all_inner_texts()]
@@ -44,7 +44,7 @@ class DokumantasyonTarayici(unittest.TestCase):
     def saglam(self, p): self.assertEqual(self.hata_, []); self.assertIsNone(p.evaluate('window.kotu||null'))
 
     def test_odadan_yetkiye(self):
-        p = self.ac('ben'); self.assertEqual(self.menu(p), ['Genel Durum', 'Kütüphane', 'Dolap Talepleri', 'Ayarlar ve Tanımlar']); self.assertEqual((p.inner_text('#yer'), p.inner_text('#modul')), ('Kalite', 'Dokümantasyon Yönetimi'))
+        p = self.ac('ben'); self.assertEqual(self.menu(p), ['Genel Durum', 'Kütüphane', 'Üzerimdekiler', 'Onay Bekleyenler', 'Dolap Talepleri', 'Ayarlar ve Tanımlar']); self.assertEqual((p.inner_text('#yer'), p.inner_text('#modul')), ('Kalite', 'Dokümantasyon Yönetimi'))
         self.git(p, 'Ayarlar ve Tanımlar'); self.bekle(p, 'Henüz oda yok'); self.cek(p, 'ayar-bos'); self.bas(p, 'Oda ekle'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'en az 3 karakter', 'dialog'); p.fill('dialog [name=ad]', 'Kalite Odası ' + KOTU); p.fill('dialog [name=aciklama]', 'Deneme odası'); p.press('dialog [name=aciklama]', 'Enter'); self.kapandi(p); self.bekle(p, 'Kalite Odası <img')
         self.bas(p, 'Dolap ekle'); p.fill('dialog [name=ad]', 'Lojistik Dolabı'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'Birim seçin', 'dialog'); p.select_option('dialog [name=birim]', label='Deneme Lojistik'); self.bas(p, 'Kaydet', 'dialog'); self.bekle(p, 'En az bir doküman tipi', 'dialog')
         p.locator('dialog').get_by_label('Prosedür').check(); self.cek(p, 'dolap-ekle'); self.bas(p, 'Kaydet', 'dialog'); self.kapandi(p); self.bekle(p, 'Yetkileri Haruto Mori belirleyecek', '#bildir'); self.bekle(p, 'Yetkileri Haruto Mori belirler')

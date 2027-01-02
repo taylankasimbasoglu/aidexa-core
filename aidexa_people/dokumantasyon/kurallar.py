@@ -1,10 +1,26 @@
-"""EXA-16: veritabanı bilmeyen kurallar: birimin yöneticisi, genel müdür, vekil ve talebin onay sırası."""
+"""EXA-16: veritabanı bilmeyen kurallar: birimin yöneticisi, genel müdür, vekil, talebin ve dokümanın onay sırası, dosya türleri."""
 from ..personnel import unit_chain
 
 DUZEY = {'oku': 'Salt okunur', 'tam': 'Tam yetkili'}
 TUR = ('Dolap', 'Oda')
 SIRA = ('birim', 'gm', 'dy')  # DOC-K38: birim yöneticisi, genel müdür, sonra doküman yöneticisi açar
 ILK_KLASOR = 'Genel'
+ONAY_TUR = ('Sıralı', 'Aynı anda', 'Karışık')
+ACIK = ('calisma', 'taslak', 'onay', 'yayin')  # hazırlanan sürümün durumları
+# uzantı: (ekrandaki tür, MIME). Yalnız GORUNUR olanlar tarayıcıda açılır, ötekiler indirilir
+UZANTI = {'doc': ('word', 'application/msword'), 'docx': ('word', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), 'xls': ('excel', 'application/vnd.ms-excel'),
+          'xlsx': ('excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'), 'ppt': ('sunum', 'application/vnd.ms-powerpoint'), 'pptx': ('sunum', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'),
+          'pdf': ('pdf', 'application/pdf'), 'jpg': ('tarama', 'image/jpeg'), 'jpeg': ('tarama', 'image/jpeg'), 'png': ('tarama', 'image/png'), 'tif': ('tarama', 'image/tiff'), 'tiff': ('tarama', 'image/tiff'),
+          'dwg': ('cizim', 'application/acad'), 'dxf': ('cizim', 'application/dxf')}
+GORUNUR = frozenset(('pdf', 'jpg', 'jpeg', 'png'))
+_IMZA = {'doc': (b'\xd0\xcf\x11\xe0',), 'docx': (b'PK\x03\x04',), 'pdf': (b'%PDF-',), 'jpg': (b'\xff\xd8\xff',), 'png': (b'\x89PNG\r\n\x1a\n',), 'tif': (b'II*\0', b'MM\0*'), 'dwg': (b'AC10',)}
+_AYNI = {'xls': 'doc', 'ppt': 'doc', 'xlsx': 'docx', 'pptx': 'docx', 'jpeg': 'jpg', 'tiff': 'tif'}
+
+
+def icerik_uyar(uzanti, bas):
+    """Dosyanın başı uzantısıyla uyuşuyor mu? Adı değiştirilmiş dosya kabul edilmez."""
+    if uzanti == 'dxf': return bas.startswith(b'AutoCAD Binary DXF') or b'\0' not in bas[:4096] and bas.lstrip(b'\xef\xbb\xbf \t\r\n').split(b'\n', 1)[0].strip() in (b'0', b'999')
+    return bas.startswith(_IMZA[_AYNI.get(uzanti, uzanti)])
 
 
 def anahtar(ad):
@@ -61,3 +77,32 @@ class Kurum:
         """Onaydan sonraki adım. Genel müdür aynı talebi birim yöneticisi olarak onayladıysa ikinci kez sorulmaz."""
         if adim == 'birim' and self.onaylayan('gm', birim, isteyen) not in onaylayanlar: return 'gm'
         return 'dy'
+
+    # ---- doküman onayı (DOC-K11, K18, K31, K38, K40)
+    def onay_listesi(self, tanim, kalite, haz):
+        """Onaya gönderilince kimlerin onaylayacağı: [(kişi, son onay mı)]. Hazırlayanın adımı amirine, o yoksa doküman yöneticisine geçer; kalite dokümanında son onay genel müdürdedir."""
+        L = list(dict.fromkeys(self.yerine(x) if x == haz else x for x in tanim))
+        if not kalite: return [(x, False) for x in L]
+        g = self.yerine(haz) if self.gm == haz else self.gm
+        return [(x, False) for x in L if x != g] + [(g, True)]
+
+    def sahibi(self, o, haz):
+        """Onay adımının bugünkü sahibi. Onaylayan kurumdan ayrıldıysa adım doküman yöneticisine, o da hazırlayansa genel müdüre geçer."""
+        return o['asil'] if o['asil'] in self.kisiler else next((x for x in (self.doky, self.gm) if x and x != haz), None)
+
+    @staticmethod
+    def siradakiler(onaylar, tur):
+        """Şu an onay bekleyen adımların yerleri. Son onay öteki onaylar bitince gelir. Karışık: önce ilk kişi, sonra kalanlar aynı anda."""
+        bek = [i for i, o in enumerate(onaylar) if not o.get('yapan')]; B = [i for i in bek if not onaylar[i].get('son')] or bek
+        return B if tur == 'Aynı anda' or tur == 'Karışık' and bek and bek[0] > 0 else B[:1]
+
+    def onay_adimi(self, onaylar, tur, haz, ben):
+        """Bu kişinin verebileceği onayın yeri ya da None. Kendi adımı vekâletten önce gelir; hazırlayan hiçbir adımı onaylayamaz."""
+        if ben == haz: return None
+        L = [(i, self.sahibi(onaylar[i], haz)) for i in self.siradakiler(onaylar, tur)]
+        return next((i for i, a in L if a == ben), next((i for i, a in L if a and self.vekili(a) == ben), None))
+
+    def yayincilar(self, haz, tamlar):
+        """Yayın adımının sahipleri: dolabın tam yetkilileri; hazırlayan da onlardansa amiri, o yoksa doküman yöneticisi (DOC-K17, K31)."""
+        if tamlar and haz not in tamlar: return list(tamlar)
+        y = self.yerine(haz); return [y] if y else []

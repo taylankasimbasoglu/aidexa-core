@@ -523,7 +523,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
     def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
     if arsiv.acik(): arsiv.bagla(app,prefix,store,isg_kim,body,wrap,request)
-    if dokuman_acik: dokumantasyon.bagla(app,prefix,store,isg_kim,body,wrap,request)
+    if dokuman_acik: dokumantasyon.bagla(app,prefix,store,hassas,isg_kim,body,wrap,request)
     if filo.acik(): filo.bagla(app,prefix,store,hassas,hr_records,isg_kim,body,wrap,public_origin,request)
     def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
     def isg_modul_yaz():

@@ -303,8 +303,10 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     from .bildirim_merkezi import Merkez
     from .calendar_reminders import reminders as hatirlatmalar
     from .arsiv import aidexa as arsiv  # EXA-151: Arşiv Yönetimi; AIDEXA_ARSIV_ACIK=1 ile açılır
+    from .dokumantasyon import aidexa as dokumantasyon  # EXA-16: Dokümantasyon Yönetimi; AIDEXA_DOKUMANTASYON_ACIK=1 olana kadar kapalı
     from .filo import aidexa as filo  # EXA-144: Araç ve Filo; AIDEXA_FILO_ACIK=1 olana kadar kapalı
-    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=tuple(m.Bildirimler(store) for m in (arsiv,filo) if m.acik()),ik=ik_acik)
+    dokuman_acik=dokumantasyon.acik()
+    merkez=Merkez(store,cal,inbox,hatirlatmalar,social,anahtar_yedek,gorevler.hizmet(store,catalog,hassas) if gorevler.acik() else None,ekler=tuple(m.Bildirimler(store) for m in (arsiv,filo,dokumantasyon) if m.acik()),ik=ik_acik)
     def bildirim_kim(): a,roller=actor(with_roles=True);return a,'portal-admin' in roller
     def bildirim_liste(): return merkez.liste(*bildirim_kim())
     def bildirim_okundu(): return merkez.okundu(*bildirim_kim(),body())
@@ -521,6 +523,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
     isg_yonetim=IsgYonetim(store,hr_records,IsgSaglik(store,hassas),attendance._holidays)
     def isg_kim(): sub,roles=actor(with_roles=True);return sub,roles,sor(sub)
     if arsiv.acik(): arsiv.bagla(app,prefix,store,isg_kim,body,wrap,request)
+    if dokuman_acik: dokumantasyon.bagla(app,prefix,store,isg_kim,body,wrap,request)
     if filo.acik(): filo.bagla(app,prefix,store,hassas,hr_records,isg_kim,body,wrap,public_origin,request)
     def isg_modul_oku(): return isg_yonetim.oku(*isg_kim()[1:])
     def isg_modul_yaz():
@@ -870,6 +873,11 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
         # EXA-109: yeni ekran AIDEXA_GOREVLER_YENI=1 iken eskisinin yerine gecer; adres ve giris kurali ayni kalir.
         if not gorevler.acik(): return self_ui('self-tasks.html')
         actor();return gorevler.dosya('gorevler.html')
+    def dokuman_ui():
+        # EXA-16 (DOC-K32): Kalite yetkisi olmayan kişinin doküman talepleri ve onayları; kayıt içermez, yetkiyi uçlar denetler.
+        import dokumantasyon as sayfa
+        from flask import make_response
+        actor();response=make_response(sayfa.SAYFA);response.headers['Cache-Control']='no-store';return response
     def home_ui(asset='live-home.html'):
         from werkzeug.exceptions import HTTPException
         from flask import redirect
@@ -888,7 +896,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             # EXA-121 (kullanici karari 25.12.2026): giristen sonra acilan sayfa Insan Kaynaklari modulunun Benim Sayfam ekranidir.
             from flask import make_response
             import insan_kaynaklari
-            response=make_response(insan_kaynaklari.giris_sayfasi(roles,izin=(lambda k:k.adresler() if k else None)(sor(kim) if ik_erisim.ROL_IK in roles and 'portal-admin' not in roles else None)));response.headers['Cache-Control']='no-store'
+            response=make_response(insan_kaynaklari.giris_sayfasi(roles,izin=(lambda k:k.adresler() if k else None)(sor(kim) if ik_erisim.ROL_IK in roles and 'portal-admin' not in roles else None),dolap_talebi=dokuman_acik and dokumantasyon.talep_rolu(store,kim)));response.headers['Cache-Control']='no-store'
             response.headers['Content-Security-Policy']=home_csp+"; font-src 'self'"
             return response
         response=send_from_directory(Path(__file__).parent/'static',asset)
@@ -918,7 +926,7 @@ def register(app,store,verified_roles,verified_claims,verified_subject_exists,ex
             html=files.get(old) or old.rsplit('/',1)[1][:-3]+'.html'
             render=home_ui if old=='/me/home-ui' else view
             # EXA-109: /benim-sayfam?ekran=gorevler Gorevler sayfasidir; ayni yol oldugu icin giris yonlendirmesi ve Nginx degismez.
-            if old=='/me/home-ui': render=lambda asset:gorevler_ui() if request.args.get('ekran')=='gorevler' else home_ui(asset)
+            if old=='/me/home-ui': render=lambda asset:gorevler_ui() if request.args.get('ekran')=='gorevler' else dokuman_ui() if dokuman_acik and request.args.get('ekran')=='dokumanlar' else home_ui(asset)
             # Ayni dosyayi (management.html) birden cok adres kullanabilir; uç nokta adi adrese gore benzersiz olur.
             app.add_url_rule(new,'people_page_'+new.strip('/').replace('/','_').replace('-','_')+('_admin' if view is admin_ui else ''),page_view(lambda render=render,html=html,new=new:render(html)))
             app.add_url_rule(prefix+old,'people_moved'+old.replace('/','_').replace('-','_'),lambda new=new:moved(new))

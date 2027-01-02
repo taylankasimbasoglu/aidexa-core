@@ -31,8 +31,8 @@ class Dosyalar:
         parca = -(-n // PARCA)
         with self.store.tx() as c:
             c.execute('SELECT pg_advisory_xact_lock(%s,hashtext(%s))', (YUKLEME, sub))  # aynı anda gelen başlatmalar sınırı aşmasın
-            # Bir günden eski, hiçbir dokümana bağlanmamış yüklemeler azar azar bırakılır; büyük dosyada tek seferde silmek süre sınırını aşar
-            c.execute('DELETE FROM ' + S + "dosya WHERE id IN (SELECT d.id FROM " + S + "dosya d WHERE d.at<clock_timestamp()-interval '1 day' AND NOT EXISTS(SELECT 1 FROM " + S + 'surum s WHERE s.dosya=d.id) ORDER BY d.at LIMIT 3 FOR UPDATE SKIP LOCKED)')
+            # Bir günden eski, hiçbir dokümana bağlanmamış yüklemeler azar azar bırakılır; büyük dosyada tek seferde silmek süre sınırını aşar. ARRAY: IN ile planlayıcı alt sorguyu satır başına yineleyip sınırı aşabiliyor
+            c.execute('DELETE FROM ' + S + "dosya WHERE id=ANY(ARRAY(SELECT d.id FROM " + S + "dosya d WHERE d.at<clock_timestamp()-interval '1 day' AND NOT EXISTS(SELECT 1 FROM " + S + 'surum s WHERE s.dosya=d.id) ORDER BY d.at LIMIT 3 FOR UPDATE SKIP LOCKED))')
             if c.execute('SELECT count(*) AS n FROM ' + S + "dosya d WHERE d.kisi=%s AND d.id<>%s AND d.at>=clock_timestamp()-interval '1 day' AND NOT EXISTS(SELECT 1 FROM " + S + 'surum s WHERE s.dosya=d.id)', (sub, ident)).fetchone()['n'] >= YARIM: raise Conflict('Yarım kalan çok sayıda yüklemeniz var. Yarın yeniden deneyin.')
             if not c.execute('INSERT INTO ' + S + 'dosya(id,ad,uzanti,boyut,parca,kisi) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT(id) DO NOTHING RETURNING id', (ident, kok, uz, n, parca, sub)).fetchone():
                 r = c.execute('SELECT kisi,boyut FROM ' + S + 'dosya WHERE id=%s', (ident,)).fetchone()

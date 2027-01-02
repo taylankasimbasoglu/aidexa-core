@@ -31,7 +31,7 @@ def get(roles, path, sub='u1'):
 def filo(roles, sub='u1'):
     d = json.loads(get(roles, '/portal-v127/context', sub)['govde']); return next([a['access_granted'], a.get('workspace')] for g in d['catalog'] for a in g['apps'] if a['id'] == 'filo')
 P, V, ok, duz = '/filo', '/portal-v127/filo/', ['portal-access', 'access-fleet-management'], ['portal-access']
-print(json.dumps({'kilavuz': json.loads(get(ok, '/portal-v127/marka/kilavuz.json')['govde']), 'anon': [get(None, P + x)['loc'] for x in ('', '?telefon=12', '?telefon=12&x=//kotu')], 'tel': [get(None, P + x) for x in ('?telefon=', '?telefon=12')], 'tel_ust': get(None, P + '/bakim?telefon=1')['loc'], 'tel_dosya': [get(None, V + x)['code'] for x in ('ekran.css', 'telefon.js', 'simge-180.png')], 'tel_post': [app.test_client().post('/panel/people-v1/filo' + y, json={}, base_url=B, headers=h).status_code for y in ('/telefon/kayit', '/islem') for h in ({'Origin': 'https://kotu.example'}, {'Origin': B})], 'ok': [get(ok, P + x) for x in ('', '/arac-kayitlari', '/bakim', '/gider')], 'surucu': get(duz, P, 'surucu'), 'baska': get(duz, P), 'grup': get(duz, '/idari-isler', 'surucu')['code'],
+print(json.dumps({'kilavuz': json.loads(get(ok, '/portal-v127/marka/kilavuz.json')['govde']), 'anon': [get(None, P + x)['loc'] for x in ('', '?telefon=12', '?telefon=12&x=//kotu')], 'tel': [get(None, P + x) for x in ('?telefon=', '?telefon=12')], 'tel_ust': get(None, P + '/bakim?telefon=1')['loc'], 'tel_dosya': [get(None, V + x)['code'] for x in ('ekran.css', 'telefon.js', 'simge-180.png', 'uygulama.webmanifest', 'simge-192.png', 'simge-512.png')], 'tel_post': [app.test_client().post('/panel/people-v1/filo' + y, json={}, base_url=B, headers=h).status_code for y in ('/telefon/kayit', '/islem') for h in ({'Origin': 'https://kotu.example'}, {'Origin': B})], 'ok': [get(ok, P + x) for x in ('', '/arac-kayitlari', '/bakim', '/gider')], 'surucu': get(duz, P, 'surucu'), 'baska': get(duz, P), 'grup': get(duz, '/idari-isler', 'surucu')['code'],
     'menu': [filo(ok), filo(duz, 'surucu'), filo(duz)], 'v_anon': get(None, V + 'temel.js')['code'], 'v_yok': [get(ok, V + x)['code'] for x in ('__init__.py', 'sayfa.html', '../index.html')], 'dosya': {x: [(r := get(ok, V + x))['code'], r['type']] for x in json.loads(sys.argv[3])}, 'diger': get(ok, '/panel')['csp']}))
 '''
 
@@ -50,8 +50,8 @@ class SayfaYolu(unittest.TestCase):
     def test_acikken(self):
         o = calistir(True); self.assertEqual(o['anon'], ['/giris/baslat?next=/filo', None, '/giris/baslat?next=/filo'])
         # Telefon formu girişsiz açılır; yalnız iki yazma ucu oturum anahtarı istemez, onlar da başka siteden kabul edilmez (404: bu denemede uç bağlı değil).
-        for r in o['tel']: self.assertEqual((r['code'], r['govde']), (200, sayfa.TELEFON)); self.assertIn("script-src 'self'", r['csp']); self.assertIn('no-store', r['cache'])
-        self.assertEqual((o['tel_ust'], o['tel_dosya'], o['tel_post']), ('/giris/baslat?next=/filo', [200] * 3, [403, 404, 403, 403]))
+        for r in o['tel']: self.assertEqual((r['code'], r['govde']), (200, sayfa.TELEFON)); self.assertIn("script-src 'self'", r['csp']); self.assertIn("manifest-src 'self'", r['csp']); self.assertIn('no-store', r['cache'])
+        self.assertEqual((o['tel_ust'], o['tel_dosya'], o['tel_post']), ('/giris/baslat?next=/filo', [200] * 6, [403, 404, 403, 403]))
         for r in (*o['ok'], o['surucu']): self.assertEqual((r['code'], r['govde']), (200, sayfa.SAYFA)); self.assertIn("script-src 'self'; style-src 'self'", r['csp']); self.assertIn("manifest-src 'self'", r['csp']); self.assertIn('no-store', r['cache'])
         self.assertEqual((o['baska']['code'], o['grup'], o['v_anon'], o['v_yok']), (403, 200, 401, [404] * 3)); self.assertNotIn('filo/temel.js', o['baska']['govde']); self.assertNotIn('manifest-src', o['diger'])
         self.assertEqual([(a, (w or {}).get('sections')) for a, w in o['menu']], [(True, []), (True, []), (False, None)])
@@ -73,14 +73,17 @@ class Kaynak(unittest.TestCase):
         for yol in re.findall(r'(?:src|href)="([^"]+)"', sayfa.SAYFA + sayfa.TELEFON):
             if yol.startswith(sayfa.VARLIK): self.assertIsNotNone(sayfa.klasor(yol[len(sayfa.VARLIK):]), yol)
             else: self.assertTrue(yol.startswith(('/portal-v127/marka/', '/portal-v127/assets/')), yol)
-        self.assertEqual({y[len(sayfa.VARLIK):] for y in re.findall(r'(?:src|href)="([^"]+)"', sayfa.TELEFON) if y.startswith(sayfa.VARLIK)}, sayfa.GIRISSIZ)
+        # Telefon formu ana ekrandan uygulama gibi açılır (FLO-K30): tanım ve simgeleri girişsiz telefona da verilir.
+        m = json.loads((sayfa.KOK / 'uygulama.webmanifest').read_text(encoding='utf-8')); simgeler = {i['src'].rsplit('/', 1)[1] for i in m['icons']}; self.assertEqual((m['start_url'], m['display'], {i['sizes'] for i in m['icons']}), ('/filo?telefon=', 'standalone', {'192x192', '512x512'}))
+        self.assertEqual({y[len(sayfa.VARLIK):] for y in re.findall(r'(?:src|href)="([^"]+)"', sayfa.TELEFON) if y.startswith(sayfa.VARLIK)} | simgeler, sayfa.GIRISSIZ)
+        for d in (sayfa.SAYFA, sayfa.TELEFON): self.assertIn('<link rel="manifest" href="/portal-v127/filo/uygulama.webmanifest"', d); self.assertIn('<meta name="apple-mobile-web-app-title" content="%s">' % m['short_name'], d)
         self.assertNotRegex(sayfa.SAYFA + sayfa.TELEFON, r'<style|style="|<script(?![^>]*src=)|\son\w+=')
         for f in sayfa.KOK.glob('*.js'):
             if f.name == 'qrcode.js': continue
             k = f.read_text(encoding='utf-8').replace('` style="${stn[j]}"`', '')  # Excel sütun biçimi, sayfa stili değil
             for y in ('style="', 'eval(', 'localStorage', 'claude.ai', 'Deniz Örnek', 'onclick='): self.assertNotIn(y, k, (f.name, y))
             if f.name not in ('temel.js', 'telefon.js'): self.assertNotIn('fetch(', k, f.name)
-        m = json.loads((sayfa.KOK / 'uygulama.webmanifest').read_text(encoding='utf-8')); self.assertEqual(m['start_url'], '/filo?telefon='); self.assertEqual({i['src'].rsplit('/', 1)[1] for i in m['icons']} - sayfa.KENDI, set())
+        self.assertEqual(simgeler - sayfa.KENDI, set())
         self.assertFalse([x for x in re.findall(r'font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px', (sayfa.KOK / 'ekran.css').read_text(encoding='utf-8')) if float(x) < 12])
         self.assertIn('COPY --chmod=755 portal/filo/ /app/filo/', (PORTAL / 'Dockerfile').read_text(encoding='utf-8'))
 

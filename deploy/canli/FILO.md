@@ -33,6 +33,7 @@ Portal ortamına `AIDEXA_FILO_ACIK=1` eklenir, konteyner aynı imajla **yeniden 
 | `access-fleet-management` rolü olan kişiyle `/filo` | Araç ve Filo ekranı, araç listesi boş |
 | Rolü ve sürüş yetkisi olmayan kişiyle `/filo` | 403 |
 | `/filo?telefon=`, giriş yapmadan | Telefon kayıt formu; `/panel/people-v1/filo/telefon` 200. Nginx geçirmezse değişiklik için kullanıcıdan ayrı onay istenir |
+| `/portal-v127/filo/uygulama.webmanifest`, `simge-192.png`, `simge-512.png`, giriş yapmadan | 200; telefonun ana ekranına eklenen simge formu uygulama gibi açar (FLO-K30) |
 | `/filo/arac-kayitlari`, `/filo/bakim`, `/filo/gider` | Yeni modül; eski sayfa hiçbirinde görünmez |
 
 Canlıya deneme aracı yazılmaz. İlk iş: `Ayarlar ve Tanımlar › Hatırlatmalar` ekranında filo sorumlusu ve servis onaylayan seçilir. İlk kayıtlar `Excel'den aktar › Şablonu indir` ile girilebilir.

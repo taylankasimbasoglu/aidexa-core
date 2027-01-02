@@ -4,7 +4,7 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. Bu sürüm oda, d
 
 ## Neyi etkiler
 
-- Veritabanına `dokumantasyon_` ile başlayan yeni tablolar eklenir (`102_dokumantasyon.sql`). Var olan tablo ve veri değişmez. Yalnız 16 doküman tipi hazır gelir; kişi, oda, dolap ya da yetki yazılmaz.
+- Veritabanına `dokumantasyon_` ile başlayan yeni tablolar eklenir (`103_dokumantasyon.sql`). Var olan tablo ve veri değişmez. Yalnız 16 doküman tipi hazır gelir; kişi, oda, dolap ya da yetki yazılmaz.
 - `AIDEXA_DOKUMANTASYON_ACIK=1` verilmedikçe Kalite'nin sayfaları ve menüsü eskisi gibi kalır, `/panel/people-v1/dokumantasyon` uçları 404 döner.
 - Açılınca `/kalite` ve alt adresleri bu modülü gösterir, `/dokumantasyon` (MOD-06.04) `/kalite/dokumanlar` adresine yönlenir ve menüden kalkar (DOC-K20). Kalite'nin "Süreçler" ve "Denetimler" boş sayfaları menüde görünmez.
 - İnsan Kaynakları'ndaki bugünkü Doküman Yönetimi ekranı ve dosyaları değişmez; taşıma sonraki aşamadadır (DOC-K29).
@@ -14,13 +14,13 @@ Sır, parola, sunucu adresi ve kişisel veri rapora yazılmaz. Bu sürüm oda, d
 
 ## 1. Ön kontrol ve yedek
 
-1. Zorunlu kontroller yeşil. `schema_migrations` içinde `102` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
+1. Zorunlu kontroller yeşil. `schema_migrations` içinde `103` ile başlayan kayıt yok; aynı numara `main`'de başka işe verildiyse önce numara değişir.
 2. İnsan Kaynakları'nda Genel Müdürlük biriminin yöneticisi tanımlı mı bakılır; değilse talepler genel müdür adımında bekler. Sonuç "var/yok" olarak yazılır, kişi adı yazılmaz.
 3. Portal veritabanının tam yedeği, çalışan imajın etiketi, ortam dosyası ve konteyner tanımı alınır.
 
 ## 2. Portal ve veritabanı (modül kapalı)
 
-Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 102_dokumantasyon.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, Kalite menüsü eskisi gibi.
+Portal imajı main commit'inden derlenir. `migrate.py` sahip hesabıyla bir kez çalışır; `Applied 103_dokumantasyon.sql` ve `Migration transaction committed` yazmalı. Portal yeni imajla başlar. Denetim: `/saglik` ve `/giris` 200, `/app/VERSION` = sha7, günlükte hata yok, Kalite menüsü eskisi gibi.
 
 ## 3. Modülü açma
 

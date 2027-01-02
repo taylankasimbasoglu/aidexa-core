@@ -99,6 +99,9 @@ def secimler(v, L, ad, en_az=0):
     return v
 
 
+ARIZA_DEGIL = ('Periyodik bakım', 'Muayene öncesi kontrol')  # servis nedeni olup telefondaki araç arızasında seçilmeyenler
+
+
 def uzun(v, sinir, zorunlu=False, ad='Açıklama'):
     """Çok satırlı metin: satır sonu dışında denetim karakteri alınmaz."""
     if not isinstance(v, str): raise Invalid(ad + ' geçersiz')

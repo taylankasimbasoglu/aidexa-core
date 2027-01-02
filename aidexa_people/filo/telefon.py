@@ -1,6 +1,6 @@
 """EXA-144: Telefondan görev formu. Personel bir kez ad, soyad, birim ve lokasyon yazar; filo sorumlusu İnsan Kaynakları kaydıyla eşleştirip onaylar (kullanıcı kararı, 31.12.2026).
 
-Telefonu tanıtan anahtar rastgeledir, yalnız telefonun çerezinde durur; veritabanında özeti saklanır. Onaylı telefon yalnız görev başlatır, bitirir, yakıt fişi girer ve fotoğraflı kaza veya hasar bildirir:
+Telefonu tanıtan anahtar rastgeledir, yalnız telefonun çerezinde durur; veritabanında özeti saklanır. Onaylı telefon yalnız görev başlatır, bitirir, yakıt fişi girer, araç arızası ve fotoğraflı kaza veya hasar bildirir:
 başka kayıt görmez, başka işlem yapamaz. Sürüş yetkisi ve çalışan kaydı her istekte yeniden denetlenir (Filo.islem).
 """
 import hashlib, re, secrets
@@ -13,8 +13,8 @@ from .veri import ADLI, S, ayar, hepsi, surucu, tek, yakit_araclari, zt
 CEREZ = '__Host-aidexa-telefon'
 OMUR = 400 * 86400  # tarayıcıların kabul ettiği en uzun süre; her açılışta yenilenir
 BEKLEYEN = 50  # aynı anda onay bekleyen en çok kayıt: adresi bilen biri listeyi dolduramasın
-ISLEM = ('gorevBasla', 'gorevBitir', 'hasarYaz', 'yakit')
-BAG = re.compile(r'(?:(?:GRV|HSR)-[0-9]{4,}|YKT-[0-9]+)')  # telefondan yalnız kendi görevine, hasar bildirimine ve yakıt fişine dosya eklenir
+ISLEM = ('gorevBasla', 'gorevBitir', 'hasarYaz', 'yakit', 'arizaBildir')
+BAG = re.compile(r'(?:(?:GRV|HSR|SRV)-[0-9]{4,}|YKT-[0-9]+)')  # telefondan yalnız kendi görevine, hasar ve arıza bildirimine ve yakıt fişine dosya eklenir
 YOK = {'durum': 'yok'}
 
 
@@ -42,6 +42,7 @@ class Telefon:
             g = tek(c, f'SELECT g.*,a.plaka FROM {S}filo_gorev g JOIN {S}filo_arac a ON a.id=g.arac WHERE g.kisi=%s AND g.bit IS NULL AND NOT g.iptal', kisi); z = tek(c, f'SELECT arac FROM {S}filo_zimmet WHERE kisi=%s AND iade IS NULL ORDER BY id DESC LIMIT 1', kisi); bas = zt(g['bas']) if g else None
             return {'durum': 'onayli', 'ad': tek(c, f'SELECT {ADLI} AS ad FROM {S}person p WHERE p.subject=%s', kisi)['ad'], 'simdi': '%s %s' % zt(K.simdi()), 'zimmet': z['arac'] if z else None,
                     'cinsler': [r['ad'] for r in hepsi(c, f"SELECT ad FROM {S}filo_tanim WHERE liste='cins' AND aktif ORDER BY id")],
+                    'arizalar': [r['ad'] for r in hepsi(c, f"SELECT ad FROM {S}filo_tanim WHERE liste='neden' AND aktif ORDER BY id") if r['ad'] not in K.ARIZA_DEGIL],
                     'yakitAraclar': [dict(id=a['id'], plaka=a['plaka'], ad=a['ad'], yakit=a['yakit']) for a in hepsi(c, f'SELECT id,plaka,ad,yakit FROM {S}filo_arac WHERE aktif AND id=ANY(%s) ORDER BY plaka', yakit_araclari(c, kisi))],
                     'fotograf': not self.filo.dosya.kapali(), 'hasarlar': [r['ad'] for r in hepsi(c, f"SELECT ad FROM {S}filo_tanim WHERE liste='hasar' AND aktif ORDER BY id")], 'tutanaklar': list(K.TUTANAK),
                     'gorev': dict(id=g['id'], v=g['arac'], plaka=g['plaka'], bt=bas[0], bs=bas[1], km=g['bkm'], amac=g['amac']) if g else None,
@@ -68,7 +69,7 @@ class Telefon:
 
     def dosya(self, anahtar, d):
         shape(d, ('id', 'v', 'bag', 'tur', 'ad', 'icerik'))
-        if not isinstance(d['bag'], str) or not BAG.fullmatch(d['bag']) or d['tur'] not in ('Görev fotoğrafı', 'Hasar fotoğrafı', 'Yakıt fişi'): raise Invalid('Geçersiz dosya yeri')
+        if not isinstance(d['bag'], str) or not BAG.fullmatch(d['bag']) or d['tur'] not in ('Görev fotoğrafı', 'Hasar fotoğrafı', 'Yakıt fişi', 'Servis fotoğrafı'): raise Invalid('Geçersiz dosya yeri')
         return self.filo.dosya_ekle(self._kisi(anahtar), frozenset(), None, d['id'], {k: v for k, v in d.items() if k != 'id'})
 
     def _kisi(self, anahtar):

@@ -71,7 +71,7 @@ class Kaynak(unittest.TestCase):
         self.assertIn("C('gear'", hepsi)  # KAR-057: Ayarlar ve Tanımlar
 
     def test_veritabani_dosyasi_yalniz_tip_getirir(self):
-        sql = (ROOT / 'migrations/102_dokumantasyon.sql').read_text(encoding='utf-8')
+        sql = (ROOT / 'migrations/103_dokumantasyon.sql').read_text(encoding='utf-8')
         self.assertEqual(set(re.findall(r'INSERT INTO aidexa_people\.(\w+)', sql)), {'dokumantasyon_tip'}); self.assertNotRegex(sql, r'(?i)\b(DROP|TRUNCATE|DELETE FROM|ALTER)\b')
 
 

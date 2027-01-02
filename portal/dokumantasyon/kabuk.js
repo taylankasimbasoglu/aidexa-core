@@ -1,10 +1,11 @@
 /* EXA-16: sol menü, adres ve çizim. En son yüklenir ve modülü başlatır. */
 'use strict';
+/* KAR-068: sol menü simgeleri tek renktir; adlar simge.js'tedir. */
 function menu() {
-  const t = D.talepci.length || D.talepler.some(x => x.benim) ? [['taleplerim', 'Dolap ve Oda Talebi', 'arsiv-gelen']] : [];
-  const y = [...(D.yetki ? [['yetki', 'Birim Yetkileri', 'arsiv-kalkan']] : []), ...(D.talepGorur ? [['talep', 'Dolap Talepleri', 'arsiv-gelen']] : [])];
+  const t = D.talepci.length || D.talepler.some(x => x.benim) ? [['taleplerim', 'Dolap ve Oda Talebi', 'file-text']] : [];
+  const y = [...(D.yetki ? [['yetki', 'Birim Yetkileri', 'shield-check']] : []), ...(D.talepGorur ? [['talep', 'Dolap Talepleri', 'file-text']] : [])];
   if (!D.kalite) return t.length || y.length ? [['Benim Sayfam', [...t, ...y]]] : [];
-  return [['Dokümanlar', [['genel', 'Genel Durum', 'dokuman-genel-durum'], ['kutuphane', 'Kütüphane', 'dokuman-kutuphane']]], ...(t.length ? [['İşlerim', t]] : []), ...(y.length || D.yapi ? [['Yönetim', y]] : [])];
+  return [['Dokümanlar', [['genel', 'Genel Durum', 'dashboard'], ['kutuphane', 'Kütüphane', 'book']]], ...(t.length ? [['İşlerim', t]] : []), ...(y.length || D.yapi ? [['Yönetim', y]] : [])];
 }
 const ilkEkran = () => menu().flatMap(g => g[1])[0]?.[0] || '';
 const izinli = e => e === 'ayar' ? !!D.yapi : menu().some(g => g[1].some(x => x[0] === e));
@@ -15,7 +16,7 @@ function git(v) { Object.assign(S, { ekran: v, dolap: 0, klasor: 0 }); adresYaz(
 function ciz(bastan) {
   const b = D.bekleyen.length, mi = (k, a, s, n) => `<button type="button" class="sh-mi ${S.ekran === k ? 'sel' : ''}" ${S.ekran === k ? 'aria-current="page"' : ''} data-a="git" data-v="${k}">${s}<span>${a}</span>${n ? `<i class="sayi">${n}</i>` : ''}</button>`;
   if (S.ekran && !izinli(S.ekran)) { S.ekran = ilkEkran(); S.dolap = 0; adresYaz(1); }
-  koy($('menu'), menu().map(([g, L]) => `<div class="sh-gh">${g}</div>` + L.map(([k, a, s]) => mi(k, a, R(s), k === 'talep' && b)).join('')).join('') + (D.yapi ? mi('ayar', 'Ayarlar ve Tanımlar', C('gear', '')) : ''));
+  koy($('menu'), menu().map(([g, L]) => `<div class="sh-gh">${g}</div>` + L.map(([k, a, s]) => mi(k, a, C(s, ''), k === 'talep' && b)).join('')).join('') + (D.yapi ? mi('ayar', 'Ayarlar ve Tanımlar', C('gear', '')) : ''));
   const yer = D.kalite ? ['Kalite', 'Dokümantasyon Yönetimi'] : ['AIDEXA CORE', 'Benim Sayfam']; $('yer').textContent = yer[0]; $('modul').textContent = $('marka-alt').textContent = yer[1]; document.title = yer[1] + ' · AIDEXA CORE';
   koy($('kim'), `<span class="ax-avatar">${esc(harf(D.ben.ad))}</span><div>${esc(D.ben.ad)}<br><small>${esc(D.ben.unvan)}</small></div>`);
   const m = $('icerik'); m.removeAttribute('aria-busy'); koy(m, (D.salt ? `<div class="uy">${R('arsiv-kilit')}<div>${esc(D.salt)}</div></div>` : '') + (E[S.ekran] || yetkisiz)());

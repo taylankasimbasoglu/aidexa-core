@@ -13,8 +13,6 @@ svg{flex:none;display:block}
 .sh-side{flex:0 0 248px;width:248px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
 .sh-mi{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;cursor:pointer}
 .sh-mi:focus-visible{outline:3px solid #1d63ed;outline-offset:-2px}
-html .sh-mi svg{width:24px;height:24px}
-html .sh-mi .cizgi svg{width:22px;height:22px;margin:0 1px}
 .sh-gh{padding:14px 10px 6px;color:#39424e;font-size:12px;font-weight:700}
 .sh-mi .sayi{margin-left:auto;padding:1px 8px;border-radius:999px;background:var(--menu-sayi,#dbe6fc);color:var(--menu-sayi-yazi,#1147b8);font-size:12px;font-weight:600}
 .menu-dar .sh-mi .sayi{display:none}

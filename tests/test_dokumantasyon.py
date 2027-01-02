@@ -69,6 +69,8 @@ class Kaynak(unittest.TestCase):
         renkli = (PORTAL / 'insan_kaynaklari/renkli-simge.js').read_text(encoding='utf-8')
         for ad in set(re.findall(r"'((?:arsiv|dokuman)-[\w-]+)'", hepsi)): self.assertRegex(renkli, "['\"]?" + ad + "['\"]?\\s*:", ad)
         self.assertIn("C('gear'", hepsi)  # KAR-057: Ayarlar ve Tanımlar
+        kabuk = (sayfa.KOK / 'kabuk.js').read_text(encoding='utf-8'); govde = kabuk[kabuk.index('function menu()'):kabuk.index('const ilkEkran')]
+        self.assertEqual({x for x in re.findall(r"\['[\w]+', '[^']+', '([\w-]+)'\]", govde)} - {ad for ad, _, _ in l}, set()); self.assertEqual(govde.count("'dashboard'"), 1)  # KAR-068: sol menü tek renk
 
     def test_veritabani_dosyasi_yalniz_tip_getirir(self):
         sql = (ROOT / 'migrations/103_dokumantasyon.sql').read_text(encoding='utf-8')

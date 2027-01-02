@@ -59,12 +59,12 @@ class BelgeStokTarayici(unittest.TestCase):
         self.is_('adm', 'devir', satirlar=[self.dsatir(ilk='151', son='200', depo='Deneme Şube deposu', zimmet_birim='Deneme Şube Birimi', zimmet_sicil='P9999001', kalan=12), self.dsatir(ilk='1', son='100', zimmet_birim='Deneme Mağaza')])
 
     def test_listeler_ve_gorev_secimi(self):
-        self.doldur(); p = self.ac('adm', zil=None); self.assertTrue(p.url.endswith('/kocan-belge-listesi')); self.bekle(p, 'Toplam 39 kayıt', '#view'); self.assertEqual(p.locator('#tb-ls tr').count(), 20); self.cek(p, 'liste')
+        self.doldur(); p = self.ac('adm', zil=None); self.assertTrue(p.url.endswith('/genel-durum')); p.evaluate("()=>go('kocan-belge-listesi')"); self.bekle(p, 'Toplam 39 kayıt', '#view'); self.assertEqual(p.locator('#tb-ls tr').count(), 20); self.cek(p, 'liste')
         p.fill('#ls-q', 'A101023'); self.bekle(p, 'Koçan A101001 - A101050', '#view'); self.assertEqual(p.locator('#tb-ls tr').count(), 1); p.fill('#ls-q', ''); self.dugme(p, 'Zimmet: Şube'); self.assertEqual(p.locator('#tb-ls tr').count(), 1); self.bekle(p, 'Deneme Şube Birimi', '#tb-ls'); self.dugme(p, 'Tümü')
         p.select_option('#ls-depo', label='Deneme Şube deposu'); self.assertEqual(p.locator('#tb-ls tr').count(), 3); p.select_option('#ls-depo', ''); p.select_option('#tf-ls select', '50'); self.assertEqual(p.locator('#tb-ls tr').count(), 39)
         self.dugme(p, 'Yetkiler'); self.bekle(p, 'Yalnız görür (salt okunur)', '.stk-yt'); self.cek(p, 'yetkiler'); p.keyboard.press('Escape'); self.assertEqual(p.locator('.stk-yt .pop').count(), 0)
         self.dugme(p, 'Zimmetli', '#menu'); self.bekle(p, 'Kapsam: tüm birimler', '#view'); self.dugme(p, 'Aralıklar'); self.bekle(p, 'E151 - E200', '.stk-ar'); self.cek(p, 'zimmetli'); self.dugme(p, 'GM birimleri'); self.assertEqual(p.locator('.stk-ar').count(), 0); self.dugme(p, 'Aralıklar'); self.bekle(p, 'E1 - E100', '.stk-ar')
-        self.dugme(p, 'Zimmetsiz', '#menu'); self.dugme(p, 'GM depoları'); self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.stk-sec [aria-pressed=true]')).backgroundColor"), 'rgb(29, 99, 237)'); self.assertEqual(p.locator('#tb-zimmetsiz tr').count(), 2); self.cek(p, 'zimmetsiz'); self.assertEqual(p.locator('#sekme > span').count(), 3); p.go_back(); self.assertTrue(p.url.endswith('/zimmetli')); self.bekle(p, 'GM birimleri', '#view')
+        self.dugme(p, 'Zimmetsiz', '#menu'); self.dugme(p, 'GM depoları'); self.assertEqual(p.evaluate("getComputedStyle(document.querySelector('.stk-sec [aria-pressed=true]')).backgroundColor"), 'rgb(29, 99, 237)'); self.assertEqual(p.locator('#tb-zimmetsiz tr').count(), 2); self.cek(p, 'zimmetsiz'); self.assertEqual(p.locator('#sekme > span').count(), 4); p.go_back(); self.assertTrue(p.url.endswith('/zimmetli')); self.bekle(p, 'GM birimleri', '#view')
         # iki görevi olan kişi kendi görevleri arasında geçer
         self.is_('adm', 'rol_ver', kisi=self.k['mby'], verilen='sube.sby', birim=self.u['s1']); p = self.ac('mby', 'kocan-belge-listesi'); self.assertEqual(p.locator('#menu .it').all_inner_texts().count('Tanımlar'), 0); self.bekle(p, 'Toplam 39 kayıt', '#view')
         p.select_option('#u-rol', label='Şube Belge Yöneticisi'); self.bekle(p, 'Toplam 3 kayıt', '#view'); p.reload(); self.bekle(p, 'Toplam 3 kayıt', '#view'); self.saglam(p)
@@ -74,7 +74,7 @@ class BelgeStokTarayici(unittest.TestCase):
         self.dugme(p, 'Varsayılana dön'); self.dugme(p, 'Kaydet'); self.bekle(p, 'Değişiklik yok.', '#view')
         self.dugme(p, 'Ayarlar', '#menu .gb-in'); t = self.tur['Gider Makbuzu']; p.select_option('#asg-b', self.u['mali']); p.fill(f'#asg-{t}', '5'); self.cek(p, 'ayarlar'); self.dugme(p, 'Kaydet'); self.bekle(p, 'asgari stok kaydedildi'); self.assertEqual(self.oku()['asgari'], {self.u['mali']: {str(t): 5}})
         self.dugme(p, 'Numaralandırma'); p.fill('#num-S-n', '1'); self.dugme(p, 'Kaydet'); self.bekle(p, 'numarasına kadar verildi', '#toast'); p.fill('#num-S-n', '90'); self.dugme(p, 'Kaydet'); self.bekle(p, 'Stok Giriş Zimmet Belgesi kaydedildi', '#toast'); self.cek(p, 'numaralandirma'); self.saglam(p)
-        p = self.ac('den', 'stok-girisi'); self.assertTrue(p.locator(f'#gr-{t}-n1').is_disabled()); self.assertEqual(p.locator('#view .btn.p:enabled').count(), 0); p = self.ac('sal'); self.assertTrue(p.url.endswith('/zimmetli')); self.bekle(p, 'Gider Makbuzu', '#view'); p = self.ac('bos'); self.bekle(p, 'rolün henüz verilmedi'); self.saglam(p)
+        p = self.ac('den', 'stok-girisi'); self.assertTrue(p.locator(f'#gr-{t}-n1').is_disabled()); self.assertEqual(p.locator('#view .btn.p:enabled').count(), 0); p = self.ac('sal'); self.assertTrue(p.url.endswith('/gorevlerim')); p.evaluate("()=>go('zimmetli')"); self.bekle(p, 'Gider Makbuzu', '#view'); p = self.ac('bos'); self.bekle(p, 'rolün henüz verilmedi'); self.saglam(p)
 
     def test_excelden_aktar(self):
         self.kur(); p = self.ac('adm', 'kocan-belge-listesi'); self.dugme(p, re.compile("Excel'den aktar")); self.dugme(p, 'Örnek listeyle dene'); self.bekle(p, '2 uygun', '#x-sonuc'); self.cek(p, 'excel'); self.assertEqual(p.locator('#x-sonuc .btn.p').count(), 0)
@@ -94,7 +94,7 @@ class BelgeStokTarayici(unittest.TestCase):
             for e in belge_stok.ADRESLER:
                 p.evaluate('e=>go(e)', e); self.tasma(p); self.cek(p, f'tel-{w}-{e}') if w == 390 else None
                 if e == 'tanimlar':
-                    for k in ('birim', 'alt', 'depo', 'rol', 'durum', 'tur'): p.evaluate('k=>{S.tn=k;render()}', k); self.tasma(p)
+                    for k in ('birim', 'alt', 'depo', 'rol', 'durum', 'akis', 'tur'): p.evaluate('k=>{S.tn=k;render()}', k); self.tasma(p)
             self.saglam(p)
         p.evaluate("()=>{S.excel=true;go('kocan-belge-listesi')}"); self.tasma(p)
         from aidexa_people.belge_kocan import aidexa as bag

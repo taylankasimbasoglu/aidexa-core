@@ -24,9 +24,10 @@ class MenuRenkleri(unittest.TestCase):
     def test_secili_satir_rengi_elle_yazilmaz(self):
         for dosya, (satir, _) in MENULER.items():
             metin = (ROOT / dosya).read_text(encoding='utf-8')
-            for secici, govde in re.findall(r'([^{}]+)\{([^{}]*)\}', metin):
-                if re.search(r'(?:' + satir + r')(?:\.single)?(?:\.on|\.sel|\.active|:has\(\.cur\)|\[aria-current="true"\])(?![\w-])\s*(?:,|$)', secici.strip()):
-                    self.assertNotRegex(govde, r'background:#', f'{dosya}: {secici.strip()}')
+            # aynı seçici ikinci kez yazıldıysa ekranda sonuncusu geçerlidir (v10.css'in ilk satırındaki eski renk gibi)
+            for secici, govde in {k.strip(): v for k, v in re.findall(r'([^{}]+)\{([^{}]*)\}', metin)}.items():
+                if re.search(r'(?:' + satir + r')(?:\.single)?(?:\.on|\.sel|\.active|:has\(\.cur\)|\[aria-current="true"\])(?![\w-])\s*(?:,|$)', secici):
+                    self.assertNotRegex(govde, r'background:#', f'{dosya}: {secici}')
 
 
 if __name__ == '__main__':

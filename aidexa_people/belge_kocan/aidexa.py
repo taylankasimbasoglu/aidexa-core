@@ -31,5 +31,9 @@ def bagla(app, prefix, store, kim, body, wrap, istek):
     def belge_kocan_oku(): return h.oku(*kim(), istek.args.get('gorev'))
     def belge_kocan_islem(): k = kim(); return h.islem(*k, buyuk())
     def belge_kocan_denetle(): k = kim(); return h.denetle(*k, buyuk())
-    for yontem, yol, fn in (('GET', '', belge_kocan_oku), ('POST', '/islem', belge_kocan_islem), ('POST', '/denetle', belge_kocan_denetle)):
+    def belge_kocan_kullanim(): return h.yapraklar(*kim(), istek.args.get('gorev'), istek.args.get('bas'), istek.args.get('son'))
+    def belge_kocan_cikti(): k = kim(); return h.cikti(*k, body())
+    def belge_kocan_logo():
+        v = h.logo(*kim(), istek.args.get('gorev')); return app.response_class(v[0], mimetype=v[1])
+    for yontem, yol, fn in (('GET', '/logo', belge_kocan_logo), ('GET', '/kullanim', belge_kocan_kullanim), ('POST', '/cikti', belge_kocan_cikti), ('GET', '', belge_kocan_oku), ('POST', '/islem', belge_kocan_islem), ('POST', '/denetle', belge_kocan_denetle)):
         app.add_url_rule(prefix + '/belge-kocan' + yol, 'people_v1_' + fn.__name__, wrap(fn), methods=[yontem])

@@ -9,7 +9,7 @@ from aidexa_people.domain import today
 HAZIR = os.getenv('AIDEXA_PEOPLE_TEST_DSN') and os.getenv('AIDEXA_PEOPLE_TEST_ONLY') == 'YES'
 if HAZIR: import test_yetki_kapi as T
 ROL = ('portal-access', 'access-serial-document-control'); YONETICI = (*ROL, 'portal-admin')
-TABLO = 'islem bildirim hareket kocan giris sayac ayar rol depo tur_birim'.split()
+TABLO = "celiski iade_kalem kullanim klasor_aralik klasor sirtlik form islem bildirim hareket transfer_kocan transfer talep_kalem talep iade kocan giris sayac ayar rol depo tur_birim".split()
 # ad: (rol, birim)
 KISI = {'adm': ('gm.adm', 'gm'), 'den': ('gm.den', 'gm'), 'mby': ('gm.by', 'mali'), 'mmd': ('gm.mud', 'mali'), 'lby': ('gm.by', 'loj'), 'lal': ('gm.alt', 'lalt'), 'sby': ('sube.sby', 's1'), 'sbm': ('sube.bm', 's1a'), 'ssm': ('sube.sm', 's1'), 'sal': ('sube.alt', 's1a'),
         'tbs': ('tem.bs', 't1'), 'ttm': ('tem.tm', 't1'), 'bos': (None, 'mali')}
@@ -17,8 +17,8 @@ BIRIM = (('gm', None, 'GENEL_MUDURLUK', 'BG', 'Deneme Genel Müdürlük'), ('mal
          ('s1', 'gm', 'SUBE', 'BS', 'Deneme Şubesi'), ('s1a', 's1', None, 'BA', 'Deneme Şube Birimi'), ('s2', 'gm', 'SUBE', 'B2', 'Öteki Şube'), ('t1', 'gm', 'TEMSILCILIK', 'BT', 'Deneme Temsilciliği'))
 
 
-@unittest.skipUnless(HAZIR, 'Dedicated PostgreSQL test database not configured')
-class BelgeStokPostgres(unittest.TestCase):
+class Ortak:
+    """Kişiler, birimler ve istek yardımcıları; öteki Belge Koçan testleri de kullanır."""
     kok, al = (T.Uygulama.kok, T.Uygulama.al) if HAZIR else (None,) * 2
 
     def setUp(self):
@@ -42,7 +42,7 @@ class BelgeStokPostgres(unittest.TestCase):
 
     def temizle(self):
         with self.kok() as c:
-            for t in TABLO: c.execute('DELETE FROM aidexa_people.bky_' + t)
+            c.execute('TRUNCATE ' + ','.join('aidexa_people.bky_' + t for t in TABLO))
             c.execute("DELETE FROM aidexa_people.bky_tur WHERE ad LIKE 'Deneme%'"); c.execute('UPDATE aidexa_people.bky_tur SET sahip=NULL,aktif=true')
 
     def istemci(self, kim, roller=ROL, acik='1'):
@@ -67,6 +67,9 @@ class BelgeStokPostgres(unittest.TestCase):
     def giris_hata(self, metin, kim='mby', *satirlar, kod=400, **k): self.assertIn(metin, self.giris(kim, *satirlar, kod=kod, **k)['error'])
     def dsatir(self, **k): return {**dict(belge='Gider Makbuzu', seri='E', ilk='1', son='50', depo='Deneme Mali İşler deposu', karar_no='', karar_tarih='', zimmet_birim='', zimmet_sicil='', kalan=None), **k}
 
+
+@unittest.skipUnless(HAZIR, 'Dedicated PostgreSQL test database not configured')
+class BelgeStokPostgres(Ortak, unittest.TestCase):
     def test_stok_girisi_ve_numara(self):
         self.giris_hata('sahibi olan müdürlük', 'adm'); self.belge('Gider Makbuzu', 'mali'); self.giris_hata('depo tanımlı değil'); self.kur()
         y = self.giris('adm', self.satir(), self.satir('Ayni Bağış Alındı Belgesi', '', '600001', '601000')); gg = today().strftime('%d%m%y'); self.assertEqual(y['yeni'], [f'S{gg}0001', f'S{gg}0002'])

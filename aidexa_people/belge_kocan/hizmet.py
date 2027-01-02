@@ -3,6 +3,8 @@
 Kişi birden çok birimde görevli olabilir (K-79); `rol` hangi göreviyle çalıştığını söyler ve yalnız kendi görevleri arasından kabul edilir.
 Bütün yazmalar tek kilitle sıraya girer. Aynı `islem` kimliği ikinci kez gelirse yeniden yapılmaz, ilk sonuç döner.
 """
+import base64
+
 from ..arsiv.hizmet import dizi, evet, gunu, iso, metin, sec, tam
 from ..bordro import buyuk
 from ..db import uuid, vekaleten
@@ -10,6 +12,9 @@ from ..domain import Conflict, Forbidden, Invalid, Missing, today
 from ..isg_yonetim import yetki
 from ..yetki_kapi import KURUM
 from . import kurallar as K
+from .akis import Talepler, akis_durum
+from .ayar import Ayarlar, ayar_durum
+from .kayit import Kayitlar, kayit_durum, kayit_girer, yaprak_yaz, zimmetlim
 from .veri import Depo
 
 UYGULAMA = 'serial-document-control'  # katalogdaki uygulama; sayfayı açan yetkiyle aynıdır
@@ -43,6 +48,7 @@ class Oturum:
     # ---- yetki
     def duzey(self, ekran): return self.tablo[ekran][self.rol] if self.rol else ''
     def iste(self, ekran):
+        if self.z.red: raise Forbidden(self.z.red)
         if self.duzey(ekran) != 'i': raise Forbidden(YETKI_YOK)
     def gorur(self, *ekranlar):
         if not any(self.duzey(e) for e in ekranlar): raise Forbidden(YETKI_YOK)
@@ -62,7 +68,7 @@ class Oturum:
         """Görülebilen koçanlar (K-06): SQL koşulu ve değerleri."""
         if self.rol in K.KURUM: return 'true', ()
         if self.rol in K.ALT: return '(k.zimmet_kisi=%s OR k.zimmet_kisi IS NULL AND k.zimmet_birim=%s)', (self.sub, self.birim)
-        if self.yapi == 'gm': return 'k.tur=ANY(%s)', ([t['id'] for t in self.turler.values() if self.sahip_mi(t)],)
+        if self.yapi == 'gm': return '(k.tur=ANY(%s) OR k.zimmet_kisi=%s)', ([t['id'] for t in self.turler.values() if self.sahip_mi(t)], self.sub)
         y = self.birimler[self.birim]['yer']; L = [b['id'] for b in self.birimler.values() if b['yer'] == y]
         return '(k.zimmet_birim=ANY(%s) OR k.zimmet_birim IS NULL AND d.birim=ANY(%s))', (L, L)
 
@@ -124,7 +130,7 @@ def _satir(o, d, t, gorulen):
     gorulen.append((t['id'], seri, ilk, son)); return seri, hane, K.parcala(t, ilk, son)
 
 
-class Islemler:
+class Islemler(Talepler, Kayitlar, Ayarlar):
     # ---- stok girişi (K-05, K-06)
     def giris(self, o, d):
         o.iste('stok-girisi'); karar, tarih = metin(d, 'karar_no', 60, 'Yön.Kur. Kararı girilmedi'), gunu(d, 'karar_tarih', 'Karar Tarihi GG.AA.YYYY biçiminde olmalı')
@@ -204,7 +210,7 @@ class Islemler:
         ad = metin(d, 'ad', 120, 'Belge adı zorunlu'); b = o.birim_sec(d, 'sahip', 'Sahibi olan müdürlüğü seçin'); bicim = sec(d, 'bicim', K.NUSHA); nusha = sec(d, 'nusha', K.NUSHA[bicim], 'Nüsha, belgenin biçimine uymuyor'); adet = tam(d, 'adet', 'Adet 1 ile 10000 arasında bir tam sayı olmalı', 1, 10000)
         if b['yapi'] != 'gm' or b['id'] == o.merkez: raise Invalid('Belgenin sahibi bir Genel Merkez müdürlüğüdür')
         if any(t['id'] != i and t['ad_anahtar'] == K.sade(ad) for t in o.turler.values()): raise Conflict('Bu adla bir belge türü zaten var')
-        r = {'ad': ad, 'ad_anahtar': K.sade(ad), 'sahip': b['id'], 'bicim': bicim, 'nusha': nusha, 'adet': adet, 'aktif': evet(d, 'aktif')}
+        r = {'ad': ad, 'ad_anahtar': K.sade(ad), 'sahip': b['id'], 'bicim': bicim, 'nusha': nusha, 'adet': adet, 'aktif': evet(d, 'aktif'), 'iade': sec(d, 'iade', ('gm', 'yapi')) if 'iade' in d else e['iade'] if e else 'yapi'}
         if e and o.v.turde_kocan(i):
             if (bicim, adet) != (e['bicim'], e['adet']): raise Conflict('Bu türde kayıtlı koçan var; biçim ve adet değişmez. Farklı koçan için yeni belge türü ekleyin.')
             if b['id'] != e['sahip'] and e['sahip']: raise Conflict('Bu türde kayıtlı koçan var; sahibi olan müdürlük değişmez')
@@ -291,23 +297,31 @@ class Islemler:
 ISLEM = {k: getattr(Islemler(), k) for k in dir(Islemler) if not k.startswith('_')}
 
 
+def alicilar(o):
+    """İç transferde teslim alabilecek kişiler; yalnız depodan sorumlu görevlere gönderilir."""
+    if o.rol not in (*K.DEPOCU, 'gm.mud', 'gm.adm'): return []
+    y = o.birimler[o.birim]['yer'] if o.birim in o.birimler and o.yapi != 'gm' else None
+    return [{'kisi': a['kisi'], 'ad': o.kisiler[a['kisi']]['ad'], 'rol': K.ROL[a['rol']], 'birim': str(a['birim'])} for a in o.atamalar if a['kisi'] in o.kisiler and a['rol'] not in K.KURUM and a['rol'].split('.')[0] == o.yapi and (not y or o.birimler[a['birim']]['yer'] == y)]
+
+
 def durum(o):
     """Ekranın ihtiyaç duyduğu her şey; yalnız kişinin görevinin görebildiği kayıtlar."""
     ben = {'ad': o.ad}; B = o.birimler
     gorev = [{'id': a['id'], 'rol': a['rol'], 'ad': K.ROL[a['rol']], 'yapi': K.YAPI[a['rol'].split('.')[0]], 'birim': str(a['birim']) if a['birim'] else None, 'birimAd': o.bad(a['birim'])} for a in o.gorevler]
     if not o.rol: return {'ben': ben, 'gorevler': [], 'gorev': None, 'neden': ROL_YOK}
-    adm = o.rol == 'gm.adm'; kosul, a = o.kosul(); L = o.v.kocanlar(kosul, *a) if any(o.duzey(e) for e in ('kocan-belge-listesi', 'zimmetli', 'zimmetsiz')) else []
-    if not o.duzey('kocan-belge-listesi'): L = [r for r in L if o.duzey('zimmetli' if r['zimmet_birim'] else 'zimmetsiz')]
+    adm = o.rol == 'gm.adm'; kosul, a = o.kosul(); L = o.v.kocanlar(kosul, *a); say = o.v.sayilar(kosul, *a)
+    if not any(o.duzey(e) for e in ('kocan-belge-listesi', 'genel-durum', 'giden-transferler', 'giden-transferler-temsilcilik', 'rapor-birim-bazli-stok')): L = [r for r in L if o.duzey('zimmetli' if r['zimmet_birim'] else 'zimmetsiz') or r['zimmet_kisi'] == o.sub]
     bir = lambda x: str(x) if x else None
     d = {'ben': ben, 'gorevler': gorev, 'gorev': o.gorev['id'], 'neden': o.z.red, 'bugun': iso(o.bugun), 'yetki': {e: o.tablo[e][o.rol] for e in K.EKRAN}, 'tablo': o.tablo, 'yapi': o.yapi, 'yer': bir(B[o.birim]['yer']) if o.birim in B else None,
-         'turler': [{'id': t['id'], 'ad': t['ad'], 'sahip': bir(t['sahip']), 'bicim': t['bicim'], 'nusha': t['nusha'], 'adet': t['adet'], 'aktif': t['aktif'], 'girer': o.tur_gorur(t)} for t in o.turler.values()],
+         'turler': [{'id': t['id'], 'ad': t['ad'], 'sahip': bir(t['sahip']), 'bicim': t['bicim'], 'nusha': t['nusha'], 'adet': t['adet'], 'aktif': t['aktif'], 'iade': t['iade'], 'girer': o.tur_gorur(t)} for t in o.turler.values()],
          'depolar': [{'id': p['id'], 'ad': p['ad'], 'birim': bir(p['birim']), 'sorumlu': p['sorumlu'] if adm else None, 'sorumlu2': p['sorumlu2'] if adm else None, 'aktif': p['aktif']} for p in o.depolar.values()],
          'birimler': [{'id': str(b['id']), 'ad': b['ad'], 'kod': b['kod'], 'ust': bir(b['ust']), 'yapi': b['yapi'], 'yer': bir(b['yer']), 'aktif': b['aktif'], 'merkez': b['id'] == o.merkez} for b in B.values()],
-         # tür, seri, ilk, son, hane, depo, durum, kalan, zimmet birimi, zimmetli kişi, zimmet tarihi, giriş tarihi, giriş no
-         'kocan': [[r['tur'], r['seri'], r['ilk'], r['son'], r['hane'], r['depo'], r['durum'], r['kalan'], bir(r['zimmet_birim']), r['zimmet_ad'], iso(r['zimmet_tarih']), iso(r['tarih']), r['no']] for r in L]}
+         # tür, seri, ilk, son, hane, depo, durum, kalan, zimmet birimi, zimmetli kişi, zimmet tarihi, giriş tarihi, giriş no, kimlik, süren transfer, süren iade, dibin iade edildiği depo, (kullanılan, iptal, zayi, onay bekleyen), kişinin kendi zimmeti, kayıt girebilir
+         'kocan': [[r['tur'], r['seri'], r['ilk'], r['son'], r['hane'], r['depo'], r['durum'], r['kalan'], bir(r['zimmet_birim']), r['zimmet_ad'], iso(r['zimmet_tarih']), iso(r['tarih']), r['no'], r['id'], r['yolda'], r['iade'], r['dip'], say.get(r['id'], (0, 0, 0, 0)), zimmetlim(o, r), r['durum'] == 'Aktif' and kayit_girer(o, r)] for r in L]}
+    d |= {'kullanan': {str(k): [str(x) for x in v] for k, v in o.v.kullanan().items()}, 'alicilar': alicilar(o)} | akis_durum(o) | kayit_durum(o) | ayar_durum(o)
     if adm:
         s = o.v.sayac(o.bugun.year)
-        d |= {'kullanan': {str(k): [str(x) for x in v] for k, v in o.v.kullanan().items()}, 'kisiler': [{'id': p['subject'], 'ad': p['ad'], 'unvan': p['unvan'] or '', 'birim': bir(p['birim']), 'sicil': p['sicil'] or ''} for p in o.kisiler.values()],
+        d |= {'kisiler': [{'id': p['subject'], 'ad': p['ad'], 'unvan': p['unvan'] or '', 'birim': bir(p['birim']), 'sicil': p['sicil'] or ''} for p in o.kisiler.values()],
               'atamalar': [{'id': x['id'], 'kisi': x['kisi'], 'ad': (o.kisiler.get(x['kisi']) or {}).get('ad') or o.v.adi(x['kisi']), 'rol': x['rol'], 'birim': bir(x['birim']), 'calisan': x['kisi'] in o.kisiler} for x in o.atamalar],
               'asgari': o.ayar.get('asgari', {}), 'numaralar': [{'kod': k, 'ad': v, 'harf': o.harf(k), 'sonraki': s.get(k, 0) + 1} for k, v in K.SAYAC.items()],
               'varsayilan': K.tablo(), 'sabit': {e: [r for r in K.ROL if K.sabit(e, r)] for e in K.EKRAN}}
@@ -347,6 +361,28 @@ class BelgeKocan:
                 o = Oturum(c, self.store, sub, roller, k, g)
             return {**once['sonuc'], 'durum': durum(o)}
 
+    def yapraklar(self, sub, roller, k, gorev, bas, son):
+        """Dönemin onaylı kullanım, iptal ve zayi kayıtları; yalnız görevin gördüğü koçanlar."""
+        with self.store.tx() as c:
+            o = Oturum(c, self.store, sub, roller, k, self._gorev(gorev)); a, b = gunu({'t': bas}, 't', 'Başlangıç tarihi geçersiz'), gunu({'t': son}, 't', 'Bitiş tarihi geçersiz')
+            if not o.rol: raise Forbidden(ROL_YOK)
+            if b < a: raise Invalid('Bitiş tarihi başlangıçtan önce olamaz')
+            kosul, x = o.kosul(); return {'satirlar': [yaprak_yaz(o, r) for r in o.v.yapraklar("u.onay='onay' AND u.tarih BETWEEN %s AND %s AND (u.kisi=%s OR " + kosul + ')', a, b, sub, *x)][:100000]}
+
+    def logo(self, sub, roller, k, gorev=None):
+        with self.store.tx() as c:
+            o = Oturum(c, self.store, sub, roller, k, self._gorev(gorev)); v = o.ayar.get('logo')
+            if not o.rol or not v: raise Missing('Kurum logosu yüklenmemiş')
+            return base64.b64decode(v['veri']), v['tip']
+
+    def cikti(self, sub, roller, k, d):
+        """Yazdırılan, PDF ya da Excel olarak alınan çıktı denetim izine yazılır (K-76)."""
+        with self.store.tx() as c:
+            o = Oturum(c, self.store, sub, roller, k, self._gorev(d.get('gorev'))); ad, bicim = metin(d, 'ad', 200, 'Çıktı adı yok'), sec(d, 'bicim', ('Yazdır', 'PDF', 'Excel'))
+            if not o.rol: raise Forbidden(ROL_YOK)
+            o.iz('Çıktı', ad, bicim, o.birim); return {'tamam': True}
+
     def denetle(self, sub, roller, k, d):
-        """Devir dosyasının satırları: kayıt yazmadan hatalarıyla."""
-        with self.store.tx() as c: return {'hatalar': [h for _, _, h in Islemler()._devir(Oturum(c, self.store, sub, roller, k, self._gorev(d.get('gorev'))), d)]}
+        """Excel dosyasının satırları: kayıt yazmadan hatalarıyla."""
+        ne = Islemler()._aktar if d.get('ne') == 'kullanim' else Islemler()._devir
+        with self.store.tx() as c: return {'hatalar': [h for _, _, h in ne(Oturum(c, self.store, sub, roller, k, self._gorev(d.get('gorev'))), d)]}
